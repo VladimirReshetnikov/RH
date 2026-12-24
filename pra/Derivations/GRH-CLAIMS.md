@@ -5212,6 +5212,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalActionProductRecurrence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductRecurrence.lean) | At a generated model point, `actionProduct_unique` identifies the product at k with any programmed sequence satisfying its initial and successor equations up to matrix equality for steps below k. |
 | [`Analysis/LinearAlgebra/Local/RationalActionProductCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductCongruence.lean) | Theorem `actionProduct_congr` compares products with pointwise equal factors below k, allowing independent parameters. Theorem `actionProduct_constant` identifies the result with the orbit product when every such factor equals one column. |
 | [`Analysis/LinearAlgebra/Local/RationalActionProductMultiply`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductMultiply.lean) | For a multiplicative linear action on a commutative algebra, `actionProduct_mul` factors the product of pointwise products into the two separate action products. The action can be noninvertible. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitActionProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitActionProduct.lean) | Theorem `PeriodicAction.unit_product` proves that a product along a periodic action is a unit whenever every factor below the given length is a unit. |
+| [`Analysis/LinearAlgebra/Local/RationalActionProductBlock`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductBlock.lean) | Theorem `actionProduct_block` recovers the product at h + k by starting from a column equal to the value at h and applying k factors matching the rows from h onward. |
+| [`Analysis/LinearAlgebra/Local/RationalActionProductStart`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductStart.lean) | For a multiplicative linear action S on a commutative algebra, `actionProduct_start` factors the product starting at u into the product starting at the identity times S^k u. |
+| [`Analysis/LinearAlgebra/Local/RationalActionProductRotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductRotation.lean) | For a periodic multiplicative action fixing the identity in a commutative algebra, `actionProduct_rotate` shows that moving the first row of a full period to the end applies the action once to the product. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27103,6 +27107,36 @@ identity. Their product obeys the required
 successor law because the action preserves
 multiplication and the factors commute.
 Apply uniqueness at the given length.
+
+#### Blocks of products under a periodic action
+
+[Preserve units throughout the product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitActionProduct.lean).
+Test integrality and norm one together
+by bounded induction. The initial column
+is the identity. At each step the action
+preserves the preceding unit and the
+next factor is a unit as well.
+
+[Restart at a given position](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductBlock.lean).
+The original product at h + i follows
+the same recursion as the shifted block.
+Compare the initial columns at h and the
+factors at h + i, then use uniqueness
+through the end of the block.
+
+[Track the contribution of the initial column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductStart.lean).
+At length zero the extra factor is u.
+Each step applies S once more to this
+factor because S preserves multiplication.
+After k steps it contributes S^k u.
+
+[Rotate a full period by one row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductRotation.lean).
+Start the remaining block at the first
+factor. After the last application of S
+this factor has traversed a full period
+and returns to its original value.
+Place it last to obtain the rotated
+product.
 
 #### A prime product for the selected progression
 
