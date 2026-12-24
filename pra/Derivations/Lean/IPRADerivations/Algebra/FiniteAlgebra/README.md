@@ -486,3 +486,18 @@ certificates, Frobenius local inequality, and phase separation
 `tag_marker_lowered_score_restore`, `tag_exchange_degree_bound`,
 `tag_phase_test_margin_sum`, `separate_phases_algebraic_identity`,
 `paired_rows_intercept_strict_order`).
+
+[`FiniteValueReadsAndKnowledgeRules`](FiniteValueReadsAndKnowledgeRules.lean)
+formalizes OpenAI ERH §6 (`Reading a finite value`, Lemmas `t:reveal` and
+`t:marginal`, eq. `t:baseline`, Theorem `t:read`, Corollary `t:diagonalread`,
+and Theorem `t:knowledge`) in 16 embedded-iPRA theorems with zero `GRH/` imports:
+convex-hull and reveal bounds (`reveal_convex_hull_zero_increment`,
+`reveal_label_upper_bound`, `reveal_two_step_subadditive`), additive-sharing
+baseline and independent diagonal reads (`read_baseline_identity`,
+`read_available_decomposition_zero`, `read_zero_profile_free`,
+`read_profile_monotone_gap`, `read_joint_two_scale_convexity`,
+`diagonal_read_exact_increment`, `diagonal_read_fresh_origin_exact`,
+`diagonal_read_covered_zero`), and marginal and knowledge rules
+(`marginal_increment_free_bound`, `knowledge_sum_rule_meet`,
+`knowledge_alt_rule_join`, `knowledge_monotone_decrease`,
+`knowledge_order_swap_free`).
