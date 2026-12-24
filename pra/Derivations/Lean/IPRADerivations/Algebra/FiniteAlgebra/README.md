@@ -345,3 +345,15 @@ the two contributions force positivity at a positive squared weight.
 [ResidueProjectionScale](ResidueProjectionScale.lean) compares a row
 modulo p with its multiple by t modulo tp. Scaling and cancellation work
 coordinate by coordinate, including for a noninvertible multiplier.
+
+[DigitAssemblyAndCarryCancellation](DigitAssemblyAndCarryCancellation.lean)
+formalizes in embedded iPRA (zero `GRH/` imports) radix output decoding and
+three-share lifted carries (`radixOutput`, `threeShareCarry`,
+`threeShare_exact_lift`, `threeShareCarry_bound`), the aperture support height
+and profile (`apertureSupportHeight`, `apertureProfile`), triangular
+carry-perturbed digit reads (`triangular_digit_read_cleared`,
+`triangular_digit_read_recip`, `triangular_digit_read_sqrt_recip`),
+sharing-term cancellation (`sharing_cancellation_assembly`), the three-block
+precision loss schedule (`three_block_interval_partition`,
+`three_block_loss_sum`), and the abstract two-bounds contradiction
+(`two_bounds_rh_contradiction`).
