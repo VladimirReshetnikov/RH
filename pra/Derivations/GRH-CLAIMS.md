@@ -5204,6 +5204,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalUnitClassScore`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassScore.lean) | The program `classScore` reads the height of a matching unit or defaults to the input height. Theorems `UnitCongruence.score_unit` and `UnitCongruence.score_word` identify each score with a height in the class and realize every such height up to H. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitClassMinimum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassMinimum.lean) | Given a comparison test, `UnitCongruence.minimum` finds a unit of least height in any given class by minimizing the score with the input height as the search bound. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitHeightDescent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitHeightDescent.lean) | For a congruence with a comparison test, `UnitCongruence.reduction` bounds representatives by H if every unit above H admits a shorter equivalent. Theorem `UnitSubgroup.reduction` specializes this to shortening by a subgroup element. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitNormSearch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitNormSearch.lean) | The formula in `liftFormula_at` checks the subgroup test and a prescribed orbit product on a unit word. Theorems `liftIndex_at` and `liftWord_at` unfold the bounded search and its decoded output at each target. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitNormPreimage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitNormPreimage.lean) | Given a membership test and a subgroup unit of height at most B(v) with orbit product v, `UnitSubgroup.search` proves the computed word represents a subgroup unit with that orbit product. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitSubgroupLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitSubgroupLift.lean) | Theorem `UnitSubgroup.kernel_lift` computes a lift from a membership test and a height bound on norm preimages of fixed subgroup units. Theorem `UnitSubgroup.power_gap` converts a quotient membership condition into the orbit gap for cosets. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitSubgroup`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitSubgroup.lean) | Under separation and SI = I, `CyclicInclusion.index_of_unit_subgroup` bounds the cyclic norm index below by n using a stable subgroup with a membership test, height shortening, bounded norm preimages and a unit with fixed coset and the orbit gap. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27034,6 +27038,37 @@ were above H, the step would give a
 shorter unit in its class. For cosets,
 multiplication by a suitable subgroup
 element supplies this step.
+
+#### Finding a norm preimage in a subgroup
+
+[Search for a unit with a prescribed orbit product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitNormSearch.lean).
+Use the target to compute the height bound
+for the list of unit words. Search the list
+for a word passing the subgroup test whose
+orbit product equals the target.
+
+[Verify the search from one bounded preimage](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitNormPreimage.lean).
+Encode a witness in the height box.
+Its word passes both tests since
+membership and the orbit product respect
+matrix equality. The least matching
+index therefore lies in range and passes
+both tests as well.
+
+[Apply the search in the identity coset](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitSubgroupLift.lean).
+Fixed units in this coset belong to the
+subgroup, so the norm bound gives the
+witness needed for the search. For the
+orbit gap, test membership of a fixed
+unit divided by a prefix product.
+
+[Use a subgroup to bound the cyclic norm index](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitSubgroup.lean).
+The membership test compares cosets,
+height descent gives bounded representatives,
+and the search lifts fixed subgroup units.
+The quotient tests supply a fixed coset
+and the orbit gap. Apply the unit class
+criterion to get index at least n.
 
 #### A prime product for the selected progression
 

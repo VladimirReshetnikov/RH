@@ -1668,6 +1668,48 @@ $F(u)$ exhibits a fixed lift of $J_i$. This proves
 combines these facts with the lift on the kernel. The unit $v$ need
 only be fixed after projection.
 
+## Constructing the finite quotient from an integral unit subgroup
+
+[CyclicInclusion.index_of_unit_subgroup](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitSubgroup.lean)
+is the resulting conditional index theorem. Keep the cyclic inclusion,
+separating coefficients and fixed original inclusion from the preceding
+argument. Write $S$ for the transported action and $Z_i(v)$ for its
+orbit product. The following data suffice on the enlarged upper order.
+
+1. A [subgroup](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitSubgroup.lean)
+   $\Lambda$ of integral units, stable under $S$, with a primitive
+   recursive membership test on units.
+2. A height $H$ such that for each unit $x$ of height greater than $H$
+   some $u\in\Lambda$ has $\mathrm{ht}(ux)<\mathrm{ht}(x)$.
+3. A primitive recursive bound $B(x)$ such that every fixed
+   $x\in\Lambda$ admits $u\in\Lambda$ with $Z_n(u)=x$ and
+   $\mathrm{ht}(u)\le B(x)$.
+4. A unit $v$ with $S(v)/v\in\Lambda$. For $i<n$ and a fixed unit
+   $w$, require that $w/Z_i(v)\in\Lambda$ implies $i=0$.
+
+Here is how the proof obtains the finite programs.
+
+* Test two units by [membership of their ratio](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCosetTest.lean).
+  To minimize height within the class of $x$, search all unit words
+  up to the height of $x$. Assign a nonmatching row the height of
+  $x$ itself. The [minimum](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassMinimum.lean)
+  is realized in the class and no taller unit could improve it. Hence
+  [one shortening step](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitHeightDescent.lean)
+  forces this minimum to be at most $H$, also at nonstandard heights.
+* The words of height at most $H$ now cover all classes. Retain the
+  first representative of each class. The [lookup theorem](Lean/IPRADerivations/Foundations/GeneratedModels/ClassListLabels.lean)
+  applies to arbitrary covered inputs. It gives
+  [exact class labels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassList.lean)
+  even for units outside the search box.
+* Compute multiplication, the action, the change $S(x)/x$ and
+  the norm on representatives. [Stability of every prefix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableOrbit.lean)
+  follows by bounded induction, giving the
+  [unit projection](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelProjection.lean).
+  A [second bounded search](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitNormPreimage.lean)
+  tests the subgroup predicate and orbit product on words of height
+  at most $B(x)$. This supplies the required norm lift without choosing
+  a preferred preimage in the arithmetic hypotheses.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -1680,6 +1722,5 @@ only be fixed after projection.
    primes. For larger indices, justify the required norm class
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
-   point, including a finite unit projection with the indicated
-   kernel lift and one unit satisfying the fixed-lift condition,
-   or another proof of the unit bound.
+   point. For the unit bound, construct the subgroup and distinguished
+   unit and verify conditions 1–4 above, or give another proof of the bound.
