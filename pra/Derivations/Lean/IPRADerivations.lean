@@ -25697,6 +25697,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGaugePullback
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPathScore
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPathProduct
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPathComparison
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalColumnMinimum
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalColumnArgmin
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPathProgram
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPathOptimum
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPathEstimates
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching

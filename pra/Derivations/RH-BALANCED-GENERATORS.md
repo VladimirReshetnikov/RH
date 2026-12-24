@@ -1,8 +1,9 @@
 # A finite search for balanced generators
 
 **Status.** This is a proof plan for the [ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone).
-Lean verifies the determinant and step estimates under the score
-hypotheses, and bounds the multiplier between two balanced generators.
+Lean verifies the bounded search for a minimizing column at each
+positive time, the norm and step bounds for its output, and the
+multiplier bound between two balanced generators.
 Constructing a balanced representative in each orbit remains open in iPRA.
 
 The [coset estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCosetCounts.lean)
@@ -72,18 +73,32 @@ $$
 s_t(x)=\max(M\|x\|,t\|Gx\|).
 $$
 
-The score of $e$ is at most $M^3 E$, so it suffices to search that
-coefficient box and give zero a score above this cap. Break ties by
-the enumeration order. Set $x_0=e$ separately.
+The [score](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathScore.lean)
+dominates height. Use $R=s_t(e)$ as the search radius. Every column
+outside the box scores above $R$. Inside the box, add $R+1$ to the
+score of zero. The nonzero seed $e$ beats this penalty.
+
+The search [encodes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenteredColumn.lean)
+each column of height at most $R$ as $d$ digits in base $2R+1$.
+[Decoding](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenteredRecovery.lean)
+recovers the normalized column. The [minimum theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnArgmin.lean)
+applies to any score program invariant under normalization and
+dominating height. The term [pick](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathOptimum.lean)
+instantiates it for $s_t$. Set $x_0=e$ separately.
 
 At $t=M^2$, comparison with $\gamma$ gives $\|Gx_t\|\le r$. At each
 $t\ge 2$, the inequality $t\le 2(t-1)$ and minimality at $t-1$ give
 $s_t(x_{t-1})\le 2s_t(x_t)$. At $t=1$ we have $s_1(e)\le ME$ and
 $s_1(x_1)\ge M$. Thus every step has ratio at most $B=2E$.
+The [comparison lemmas](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathComparison.lean)
+include the first step. The [estimates for the chosen columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathEstimates.lean)
+give the final image bound assuming such a $\gamma$, the bound on
+$h(x_t)$ below, and the numerator bound between positive times.
 
 Fix a positive $t$ and abbreviate $x=x_t$, $h=h(x)$. The score obeys
 the triangle inequality, scales exactly under natural multiplication,
-and satisfies $s_t(xv)\le K s_t(x)\|v\|$ by associativity. Apply the
+and satisfies the [product bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathProduct.lean)
+$s_t(xv)\le K s_t(x)\|v\|$ by associativity. Apply the
 short multiple result to $X^\#$ to get a nonzero $v=X^\#z$ with
 $\|v\|^d\le h^{d-1}$. Then $z\ne 0$, $Xv=hz$, and
 
@@ -188,10 +203,9 @@ power and every coefficient scales by the same positive integer.
 
 ## Lean work remaining
 
-1. Instantiate the score laws for $s_t$ and prove its product estimate.
-   Supply the score ratios and endpoint comparisons along the path.
-2. Implement bounded minimization, including the exceptional index
-   zero. Compute the least occurrence of a key by bounded search.
+1. Supply the initial short multiple, choose $M$ and connect the seed
+   at index zero to the positive-time search.
+2. Compute the least occurrence of a key by bounded search.
    Iterate the index, unit and inverse as one tuple. Supply a default
    in-range key at zero for the pigeonhole theorem.
 3. Enumerate the bounded units and formalize the lexicographic test.

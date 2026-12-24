@@ -4359,6 +4359,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPathScore`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathScore.lean) | For an integral square matrix G, `score_gauge` makes the score sₜ(X) = max(M·‖X‖, t·‖GX‖) a gauge. When M ≥ 1, `height_le_score` bounds the original height by this score. |
 | [`Analysis/LinearAlgebra/Local/RationalPathProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathProduct.lean) | For G given by multiplication in the algebra, `score_product` bounds sₜ(XW) by K·‖W‖·sₜ(X). In the field case, `path_norm` and `path_step` bound the absolute norm of a nonzero minimizer and the numerator height for a column within a factor b of its score. |
 | [`Analysis/LinearAlgebra/Local/RationalPathComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathComparison.lean) | For u ≤ t ≤ 2u, `adjacent_score` compares an earlier minimizer at time t with any nonzero integral competitor at cost two. Theorems `first_score`, `seed_radius` and `last_height` bound the initial comparison, a uniform search radius and the terminal image height. |
+| [`Analysis/LinearAlgebra/Local/RationalColumnMinimum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnMinimum.lean) | The program `best` searches a centered box with a penalty of H+1 at zero. Theorems `bounded_compare` and `best_spec` compare with a nonzero integral column of height at most H and exclude zero when its normalized score is also at most H. |
+| [`Analysis/LinearAlgebra/Local/RationalColumnArgmin`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnArgmin.lean) | The condition `regular` asks that a score dominate height and be unchanged by normalization on integral columns. Given a nonzero integral seed of score at most H, `minimum` proves that the finite search yields a global minimizer over nonzero integral columns. |
+| [`Analysis/LinearAlgebra/Local/RationalPathProgram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathProgram.lean) | Theorem `program_at` evaluates the binary term for the path score on X and the packed parameters G,d,M,t. For integral G and positive M, `program_regular` proves invariance under normalization and domination of height. |
+| [`Analysis/LinearAlgebra/Local/RationalPathOptimum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathOptimum.lean) | The program `pick` searches at radius sₜ(e) for a nonzero integral seed e. Theorem `pick_spec` gives a nonzero integral minimizer at every time, and `pick_lower` gives the lower bound required by the determinant argument. |
+| [`Analysis/LinearAlgebra/Local/RationalPathEstimates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathEstimates.lean) | In the field case `pick_norm` bounds the selected absolute norm by K^d and `pick_adjacent` bounds the numerator height by 2·(K+2)^d·K^d for u ≤ t ≤ 2u. For integral G, `pick_last` transfers a short image bound from a nonzero integral competitor of height at most M to the selection at M². |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19964,6 +19969,39 @@ bounds the height of a minimizer by `M²E` for
 `M ≥ 1` and `t ≤ M²`. At `t = M²`, a nonzero integral
 column of height at most `M` and image height at most
 `r ≥ 1` gives the same image bound for the minimizer.
+
+#### Finding a global minimizer by finite search
+
+[Search the centered box of height H](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnMinimum.lean).
+Add `H+1` to the score at zero. If a nonzero integral
+column in the box has normalized score at most `H`,
+the selected column is nonzero and integral, and its
+score is at most `H`.
+
+[Extend the comparison to all nonzero integral columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnArgmin.lean).
+Suppose the score dominates height and is unchanged
+by normalization. A nonzero integral seed of score
+at most `H` lies in the search box. Every column
+outside the box scores above `H`, so the bounded
+search finds a global minimum.
+
+[Encode the path score as a binary program](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathProgram.lean).
+Its inputs are the column and a single code for
+`G,d,M,t`. With integral `G` and `M ≥ 1`, it
+respects normalization and dominates height.
+
+[Choose a minimizer at every time t](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathOptimum.lean).
+Use the current score `sₜ(e)` of a nonzero integral
+seed as the search radius. The selected column is
+integral and nonzero, and its score is a lower
+bound for all nonzero integral competitors.
+
+[Apply the bounds to the columns Xₜ chosen by this search](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathEstimates.lean).
+In the field case, `N(Xₜ) ≤ K^d`. For `u ≤ t ≤ 2u`,
+`‖R(Xₜ)♯Xᵤ‖ ≤ 2·(K+2)^d·K^d`. For any integral `G`,
+a nonzero integral column `γ` with `‖γ‖ ≤ M` and
+`‖Gγ‖ ≤ r`, where `r ≥ 1`, gives `‖GXₜ‖ ≤ r`
+at the final time `t = M²`.
 
 #### A prime product for the selected progression
 
