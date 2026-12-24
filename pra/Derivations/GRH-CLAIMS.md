@@ -4637,6 +4637,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalTableProgram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProgram.lean) | The structure `ClassTable` stores common order data, a reference ideal, capacity and cutoff, with programs for the multipliers and modulus of each factor. Theorem `tableProducts_at` evaluates the ternary product program at a factor and a row. |
 | [`Analysis/LinearAlgebra/Local/RationalTableLabels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableLabels.lean) | Theorem `tableLabels_at` evaluates a label program on the class of a row. Given a label law for the complementary kernel action on that class, `product_label` proves the same law at the product row whenever the output is in range. |
 | [`Analysis/LinearAlgebra/Local/RationalTableFactors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableFactors.lean) | At a point of a generated model, `ClassTable.Valid` records the order, reference ideal, capacity bound, a kernel pair for each factor and separation from earlier factors. Theorems `Valid.length` and `Valid.occupied` bound the count and show that an in-range product has occupied source and target. |
+| [`Analysis/LinearAlgebra/Local/RationalTableModel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableModel.lean) | In a generated model, `Valid.cancel` recovers equal inputs from equal in-range products, and `Valid.size` scales padded size by the kernel degree. For an output outside the interval, `Valid.cut` bounds the scaled size below by the cutoff. |
+| [`Analysis/LinearAlgebra/Local/RationalTableAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableAction.lean) | The condition `Acts` specifies the label action on active class addresses. Theorem `Valid.active` proves that each occupied index has an active address. Theorem `Valid.action` transfers the given law to every in-range product and label column within the stated bound. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableMultiples`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableMultiples.lean) | On occupied class rows, `Valid.multiple_iff` identifies the sieve’s image condition for a factor with its kernel test. Theorem `Valid.earlier` shows that multiplication inside the reserved interval preserves and reflects the image condition for each earlier factor. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableProductStep`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableProductStep.lean) | For a valid class table and a factor in range, `Valid.productStep` supplies the reciprocal sieve step from the stated degree and a label law on active classes. It derives cancellation, occupancy, the two size laws and preservation of earlier divisibility tests. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22195,6 +22199,34 @@ witness for each earlier factor. The witnesses
 can depend on the addresses and the model point.
 The capacity bounds the number of occupied rows,
 and every in-range product connects two such rows.
+
+#### Using the class table in the sieve
+
+[Apply multiplication laws in a generated model](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableModel.lean).
+Below the reserved endpoint, multiplication by
+a fixed factor is injective and scales padded size
+by its degree. At overflow the scaled input size
+is at least the cutoff.
+
+[Restrict the label hypothesis to active classes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableAction.lean).
+An in-range product has an occupied input,
+so its source class is active. The label law
+on active addresses therefore supplies the
+corresponding identity on table rows.
+
+[Recognize multiples in the class table](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableMultiples.lean).
+For an occupied row, there is a preimage
+under multiplication by a factor exactly when the row
+passes its kernel test. For an in-range product
+the separation witnesses transfer this condition
+in both directions for all earlier factors.
+
+[Supply one multiplication step for the reciprocal sieve](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableProductStep.lean).
+For a valid table and a factor in range, give the
+numerical degree and the action on active classes.
+The row laws supply cancellation, occupancy,
+the exact size and overflow estimates, and the
+equivalence of earlier divisibility tests.
 
 #### A prime product for the selected progression
 
