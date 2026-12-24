@@ -5380,6 +5380,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalWeightedRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWeightedRecovery.lean) | Given the row recovery certificate, `WeightedPlaces.recovery` bounds R times the coefficient height by twice the image height for every integral column. The decoder can use a different rectangular matrix. |
 | [`Analysis/LinearAlgebra/Local/RationalWeightedProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWeightedProduct.lean) | Given the row tests, recovery certificate and positive Q and R, `WeightedPlaces.image_product` yields `ImageProduct` with constant C whenever 8 L R + 8 s Δ d ≤ Q R d C. |
 | [`Analysis/LinearAlgebra/Local/RationalWeightedCost`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWeightedCost.lean) | Under the row tests and recovery hypotheses, `WeightedPlaces.uniform_product` gives `ImageProduct` with `rowCost` equal to 8(L₀ + Δ₀) whenever L ≤ L₀ Q and s Δ ≤ Δ₀ Q R. |
+| [`Analysis/LinearAlgebra/Gram/RationalTailScaleSlice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleSlice.lean) | For an integral square matrix G and integral column v, `head_slice` and `tail_slice` read the absolute numerator in a scaled product as the absolute evaluation of a matching row U multiplied by 1 or s according to its block. |
+| [`Analysis/LinearAlgebra/Local/RationalRowPosition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowPosition.lean) | The inductive predicate `RowPosition` assigns a row of G to U with weight one on the leading block or s on the remaining block. Theorems `RowPosition.index` and `RowPosition.bounds` give k < d and 1 ≤ t ≤ s for d = a + b and positive s. |
+| [`Analysis/LinearAlgebra/Local/RationalPlacedEntry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacedEntry.lean) | For integral G and v, `RowPosition.read` identifies the absolute numerator at the assigned coordinate with t times the absolute row evaluation. Theorem `RowPosition.bound` bounds that value by the scaled image height. |
+| [`Analysis/LinearAlgebra/Local/RationalPlacedPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacedPair.lean) | A `PlacedPair` assigns real and imaginary rows at a common weight. Theorem `PlacedPair.read` writes the weighted Gaussian norm as the sum of two coordinate magnitudes and `PlacedPair.weighs` bounds it by twice the image height. |
+| [`Analysis/LinearAlgebra/Local/RationalPlacedMaximum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacedMaximum.lean) | If either coordinate of a placed pair attains the image height, theorem `PlacedPair.maximum` bounds that height by the weighted Gaussian norm of the pair. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceLayout`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceLayout.lean) | For an integral G with d = a + b and positive d and s, `PlaceLayout.weighted` constructs `WeightedPlaces` when every place has a pair of rows of equal weight and each row occurs in a pair. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28515,6 +28521,52 @@ If L ≤ L₀ Q and s Δ ≤ Δ₀ Q R,
 the common cost 8(L₀ + Δ₀) works
 for all weights and precisions
 satisfying these bounds.
+
+#### Weighted places from a row assignment
+
+[Read a scaled coordinate from a matching row](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleSlice.lean).
+Given a row U equal to a slice of G,
+evaluate U on the input column.
+The absolute numerator in the scaled
+image is the absolute value of this
+evaluation times one in the first
+block or s in the second.
+
+[Assign a row and weight to an evaluation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowPosition.lean).
+A leading position i < a has weight
+one. A later position a + j with
+j < b has weight s. Both cases
+record equality of the matrix row
+with the prescribed evaluation row.
+
+[Read the assigned coordinate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacedEntry.lean).
+The two slice identities express
+the entry magnitude as t times the
+absolute evaluation of U. The height
+of the transformed column bounds
+this quantity at every position.
+
+[Read both coordinates at the same weight](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacedPair.lean).
+Add the two absolute numerators to
+obtain the weighted Gaussian norm.
+Each is at most the image height,
+so twice the image height bounds
+the weighted evaluation.
+
+[Use a pair containing a maximal coordinate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacedMaximum.lean).
+One of the two summands in the
+weighted norm equals the height of
+the transformed column. The other
+is nonnegative, so their sum is at
+least that height.
+
+[Obtain both height comparisons from a row assignment](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceLayout.lean).
+Assign a pair to each place and cover
+each row by some pair. The first
+condition gives the unweighted bounds.
+The second supplies a weighted pair
+containing a maximal coordinate of
+any transformed input.
 
 #### A prime product for the selected progression
 

@@ -2035,6 +2035,40 @@ with $H_F(v)\le H$. The primitive recursive term
 then gives a unit with $H_F(w)\le d^2 C J\,\mathrm{ht}(e)\,H$.
 No independent estimate of $N$ is needed.
 
+## Concentrating the evaluation at one place
+
+In dimension $d=2r$, put the selected real and imaginary rows at the
+top of the integral matrix $G$. Form $F$ by multiplying all other rows
+by $s=X^r$, with $X\ge1$. For $r\ge1$ the
+[determinant multiplier](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakMatrix.lean)
+is exactly
+
+$$
+  (X^r)^{2(r-1)}=(X^{r-1})^d .
+$$
+
+Thus if $G$ is nonsingular and its entries have absolute value at most
+$L$, the budget for $F$ is $H=dL X^{r-1}$. This calculation allows
+$r=1$, when the second block is empty.
+
+To check the product estimate, give each place a pair of rows with
+the same weight $t$, either $1$ or $s$. Require that every row belongs
+to such a pair. The [two checks](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceLayout.lean)
+give $t\,s_i(v)\le2H_F(v)$, and for each integral $v$ some pair
+satisfies $H_F(v)\le t\,s_i(v)$. The latter pair may depend on $v$.
+The reconstruction test above gives $R\,\mathrm{ht}(v)\le2H_F(v)$
+[even before extracting a unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWeightedRecovery.lean).
+
+Suppose the basis images have size at most $JQ$ and the basis
+multiplication errors at most $\Delta$, with $s\Delta\le BQR$.
+For $vy$ take a pair containing a maximal coordinate of $F(vy)$.
+Use its weight also on $v$, and the ordinary basis bound on $y$.
+The error term uses $t\le s$ and the reconstruction estimate for $v$.
+This proves [ImageProduct with $C=8(J+B)$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWeightedCost.lean).
+In particular $\Delta=QB$ is permitted when $R\ge X^r$.
+The [resulting unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakUnit.lean)
+has $H_F(w)\le\mathrm{unitCost}(p,C)\,dL X^{r-1}$.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
