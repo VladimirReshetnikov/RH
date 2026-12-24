@@ -1787,6 +1787,35 @@ reduces the unit hypotheses of the cyclic index bound to a nonempty
 family of seed units, the bound on all exponent differences and a
 single step of strict height descent above a threshold.
 
+## A sufficient height inequality for descent
+
+Write $r=nq$, let $E_i=P(\Delta_i)$ for the indicator of one cell
+and let $W=P(\mathbf{1})$ for the whole table. We use
+[$h(x)=d^2D\,\mathrm{ht}(x)$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitSize.lean),
+where $D$ bounds the structure constants. This gives $h(xy)\le h(x)h(y)$
+and $h(x)\ge1$ for units. In particular
+[$h(a^k)\le h(a)^k h(e)$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitPowerHeight.lean),
+where $e$ is the identity. We retain the factor $h(e)$ even at exponent zero.
+
+Each [multiplier](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakMultiplier.lean)
+$E_i^r/W$ belongs to $\Lambda$ because $r\Delta_i$ and $\mathbf{1}$
+have the same total. To show that some multiplier works, suppose
+$h(W^{-1})\le C$. Suppose also that for every unit $y$ there is a cell
+$i$ with $h(E_i)\le A$ such that every unit $z$ satisfies
+
+$$
+  2C h(E_i z) \le h(z)+J h(zy).
+$$
+
+[SeedUnits.descent](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakDescent.lean)
+then gives strict height descent above $L=J A^r h(e)$. Indeed, take
+$y=x^{-1}$ and keep the selected cell fixed. At $z_k=E_i^k x$,
+the error term is $J h(E_i^k)\le L$ for $k\le r$. If
+$h(z_k)\le h(x)$ and $\mathrm{ht}(x)>L$, the inequality gives
+$C h(z_{k+1})<h(x)$. Since $C\ge1$, this [induction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitContractionPower.lean)
+continues through step $r$. Multiplication by $W^{-1}$ then gives
+$\mathrm{ht}((E_i^r/W)x)<\mathrm{ht}(x)$.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -1800,5 +1829,5 @@ single step of strict height descent above a threshold.
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
    point. For the unit bound, construct the seeds and prove the bound
-   on exponent differences. Prove strict height descent for large
-   units, or give another proof of the index bound.
+   on exponent differences. Verify the one-step inequality and
+   inverse bound above, or give another proof of height descent.

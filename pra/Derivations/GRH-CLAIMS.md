@@ -5288,6 +5288,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalUnitPowerHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitPowerHeight.lean) | Theorem `UnitColumn.power_upper` bounds the size of v^k by the size of v raised to k times the size of the identity, for any natural k. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitExpansion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitExpansion.lean) | The condition `UnitExpansion` allows a second expanding unit with small mixed product. Theorem `UnitExpansion.step` forces expansion by the original unit after any step that preserves or increases size. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitGrowth`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitGrowth.lean) | For T ≥ 1, theorem `UnitExpansion.power_lower` bounds the size of v^k below by T^k times the identity size, assuming expansion and the first step at the identity. |
+| [`Core/ScaledDescent`](Lean/IPRADerivations/Core/ScaledDescent.lean) | Theorem `ScaledDescent.descend` derives C a < x from 2 C a ≤ z + D y when z ≤ x and y ≤ F with D F < x. Theorem `ScaledDescent.weaken` drops a positive scale to give a ≤ x. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitPowerProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitPowerProduct.lean) | The term `powerTimes` computes v^i w. Theorem `UnitColumn.pow_mul` certifies that it is a unit. The size identities at zero, at a successor and after cancellation of w track these products. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitContraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitContraction.lean) | The condition `UnitContraction` bounds twice the scaled size after a multiplication. Theorem `UnitContraction.step` controls the error by a power bound and gives strict descent relative to the initial unit. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitContractionPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitContractionPower.lean) | For positive C and r, theorem `UnitContraction.power_drop` iterates contraction under the power bound to prove C times the height of v^r w is strictly less than the height of w. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakDescent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakDescent.lean) | Theorem `SeedUnits.descent` gives shortening in the balanced orbit subgroup when each inverse admits a contracting cell of bounded size and C bounds the inverse of the full orbit product. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27730,6 +27735,42 @@ accumulated lower bound and expansion
 from the current power to the next.
 An initial factor T ≥ 1 thus gives
 a factor of T^k at exponent k.
+
+#### Contraction of unit powers
+
+[Deduce strict descent from two bounds](Lean/IPRADerivations/Core/ScaledDescent.lean).
+If one term is at most x and the
+other is strictly smaller than x,
+their sum is below twice x. Cancel
+two to bound the scaled next value.
+
+[Track a unit multiplied by powers](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitPowerProduct.lean).
+Begin with the size of w and multiply
+by v at each step. Multiplying by the
+inverse of w recovers the size of the
+power alone.
+
+[Bound the error after cancellation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitContraction.lean).
+At v^i w the test against the inverse
+of w leaves v^i. For i ≤ r a common
+power bound controls the error. When
+the initial size exceeds this error,
+the next scaled size is strictly below
+the initial size.
+
+[Iterate contraction at bounded powers](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitContractionPower.lean).
+Bounded induction keeps the sizes
+through exponent r at most the initial
+size. At the last step retain the strict
+bound and cancel the common basis factor
+to compare the two column heights.
+
+[Shorten in the balanced orbit subgroup](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakDescent.lean).
+Choose a contracting cell for the
+inverse of the unit to shorten. Apply
+the height comparison at exponent n q,
+then account for the inverse of the
+full orbit product.
 
 #### A prime product for the selected progression
 
