@@ -4645,6 +4645,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalUnitSpan`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitSpan.lean) | For an integral member X of relative size one in a full ideal, `unit_span` identifies its principal lattice with the whole ideal. For nonzero X, `unit_divides` gives divisibility of every integral member by X and `unit_homothety` places the ideal in the class of the order. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitMember`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitMember.lean) | For positive cutoff, `unit_index` proves that `unitIndex` is in the occupied range, has relative size one and belongs to the principal class. Its construction transports the algebra unit to the chosen representative of that class. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitBlock`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitBlock.lean) | Theorem `block_unit_unique` gives at most one occupied word of relative size one per ideal block. Theorem `class_unit_address` forces every accepted row of that size into the principal class, and `class_unit_word` gives uniqueness of its word there. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitIndex.lean) | Theorem `unit_address` identifies the class of any occupied index of size one as the principal class. Theorem `unit_unique` proves equality of any two such indices by recovering their class addresses and words. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitRow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitRow.lean) | At positive cutoff, `unit_row` proves that index zero is occupied, has size one and carries the principal class. Theorem `unit_only` forces any occupied index of size one to be zero. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitPrefix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitPrefix.lean) | Theorem `nonunit_size` gives size at least two at every nonzero occupied index. At positive cutoff, `unit_prefix` proves that the count through size one is exactly one. |
+| [`Analysis/LinearAlgebra/Local/RationalTableUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableUnit.lean) | For a valid table at positive cutoff, `Valid.unit` gives occupancy, size one and the principal class at index zero. Theorem `Valid.unit_action` transfers a fixed label of the principal class to row zero. Theorem `Valid.nonunit` bounds the size of every other occupied row below by two. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22258,6 +22262,31 @@ Each such row belongs to the principal class.
 Two members of relative size one in a single
 ideal divide each other, so they represent the
 same principal ideal and have the same occupied word.
+
+#### Identifying the first row of the table
+
+[Prove uniqueness of the occupied index of size one](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitIndex.lean).
+Each such index has the principal class address.
+The word is unique within that class, and these
+two coordinates determine the index.
+
+[Place the unit at index zero](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitRow.lean).
+At positive cutoff the constructed unit gives
+an occupied row of size one. Since sizes are
+positive and nondecreasing, the first row also
+has size one. Uniqueness identifies the two.
+
+[Count the first size block](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitPrefix.lean).
+At positive cutoff the prefix through size one
+contains exactly one occupied row. All other
+occupied rows have size at least two.
+
+[Read the first label action in a generated model](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableUnit.lean).
+At positive cutoff the first occupied row has
+size one and the principal class address. If
+the principal class fixes a label, the first
+row fixes it too. Other occupied rows have
+size at least two.
 
 #### A prime product for the selected progression
 
