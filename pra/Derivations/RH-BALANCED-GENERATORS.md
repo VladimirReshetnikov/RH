@@ -1640,6 +1640,34 @@ the norm lift on the kernel and the stated condition on $H$
 for projections of fixed units. Constructing the actual projection
 and verifying those two properties remain arithmetic work.
 
+## One unit supplies both the shifts and norm descent
+
+Let $v$ be a unit whose class $g=\pi(v)$ is fixed by the induced
+action, so $G(g)=1$. Set $J_i=\pi(Z_i(v))$ using the orbit product of
+length $i$. The [internal induction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectedUnitPowers.lean)
+proves $G(J_i)=1$. Indeed, $J_0=1$ and the orbit recursion gives
+$J_{i+1}=J_i g$ whenever $J_i$ is fixed. In particular $J_n=F(g)$.
+
+The [subgroup](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationExtensionSubgroup.lean)
+$H$ is enumerated by the $n|R|$ entries $J_i F(u)$ with $i<n$ and
+$u\in R$. Repetitions are allowed. Reduction at $n$ absorbs $F(g)$
+in the second factor. Assume the following single
+[condition on fixed lifts](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedPowerGap.lean).
+
+> If $i<n$ and $J_i$ has a lift to a genuinely fixed unit, then $i=0$.
+
+The [image of fixed units](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedUnitImage.lean)
+contains every $F(u)$ and is closed under division. Thus two equal
+entries with different shifts would give a fixed lift for the power
+at the positive difference of the two indices. Likewise, whenever
+two fixed units differ modulo projection by $J_i F(u)$, division by
+$F(u)$ exhibits a fixed lift of $J_i$. This proves
+[norm descent](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerNormDescent.lean).
+
+[CyclicInclusion.index_of_unit_powers](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitPowers.lean)
+combines these facts with the lift on the kernel. The unit $v$ need
+only be fixed after projection.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -1653,4 +1681,5 @@ and verifying those two properties remain arithmetic work.
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
    point, including a finite unit projection with the indicated
-   kernel lift, norm descent and $n$ separated shifts, or another proof of the unit bound.
+   kernel lift and one unit satisfying the fixed-lift condition,
+   or another proof of the unit bound.

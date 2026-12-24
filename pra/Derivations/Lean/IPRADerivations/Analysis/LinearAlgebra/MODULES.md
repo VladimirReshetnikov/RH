@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,011 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,014 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -634,6 +634,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalFixedUnitImage`](Local/RationalFixedUnitImage.lean) | Lattice index bounds | Theorem `UnitProjection.norm_image` puts the finite norm image inside the projection of fixed units. Theorems `FixedImage.mul` and `FixedImage.factor` give closure of that projection under products and division. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedPowerGap`](Local/RationalFixedPowerGap.lean) | Lattice index bounds | Given J(n) = F(g), G(g) = e and `FixedPowerGap`, `UnitProjection.shifts` supplies n shifts separated modulo the norm image, in the extension of that image by the powers of g. |
 | [`Analysis/LinearAlgebra/Local/RationalPowerNormDescent`](Local/RationalPowerNormDescent.lean) | Lattice index bounds | Under `FixedPowerGap`, `UnitProjection.norm_descent` reduces a translation between projected fixed units by J(r)F(u), for r below n, to translation by F(u) alone. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitOrbitPrefix`](Local/RationalUnitOrbitPrefix.lean) | Lattice index bounds | For a unit under a periodic action, `UnitColumn.prefix` proves that every prefix of its orbit product is a unit. The rule `projectedOrbit_at` computes its projection at a given length. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitProjectionAction`](Local/RationalUnitProjectionAction.lean) | Lattice index bounds | The projection preserves the identity by `UnitProjection.identity`. If G(π(v)) = e, then `UnitProjection.action_fixed` gives π(Sv) = π(v). |
+| [`Analysis/LinearAlgebra/Local/RationalProjectedUnitPowers`](Local/RationalProjectedUnitPowers.lean) | Lattice index bounds | If G(π(v)) = e, `UnitProjection.norm_cycle` proves that the projected orbit products are the successive powers of π(v), with the nth entry equal to F(π(v)). |
 | [`Analysis/LinearAlgebra/Local/RationalBlockIndicator`](Local/RationalBlockIndicator.lean) | Ideal class rows | The term `blockBit` checks the word bound, membership in the zero coset and the orbit cutoff with any number of parameters. Theorem `blockBit_cases` proves it is binary, and `blockBit_iff` identifies acceptance with `occupied` at arity one. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRow`](Local/RationalClassRow.lean) | Ideal class rows | The bit `classRow` tests a class address and a word. Theorem `classRow_iff` characterizes acceptance by `classBit` and occupancy. Under the order hypotheses, `classRow_bounds` places accepted addresses and words below `classLimit` and `wordLimit`, with relative size from one through v. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRowMaps`](Local/RationalClassRowMaps.lean) | Ideal class rows | Theorems `classPush_at` and `classPull_at` identify forward and reverse word maps with the corresponding subideal row programs at specified class addresses. The predicate `rowTest` checks membership in the kernel of T on the target lattice. |

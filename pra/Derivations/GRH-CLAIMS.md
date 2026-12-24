@@ -5173,6 +5173,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteAlgebra/TranslationPowerDifference`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationPowerDifference.lean) | For i ≤ j below n, `NormCycle.difference` reduces J(i)F(u) = J(j)F(v) to J(j−i)F(v) = F(u). If such a difference must vanish, `NormCycle.separate` recovers equality of the exponents. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedPowerGap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedPowerGap.lean) | Given J(n) = F(g), G(g) = e and `FixedPowerGap`, `UnitProjection.shifts` supplies n shifts separated modulo the norm image, in the extension of that image by the powers of g. |
 | [`Analysis/LinearAlgebra/Local/RationalPowerNormDescent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerNormDescent.lean) | Under `FixedPowerGap`, `UnitProjection.norm_descent` reduces a translation between projected fixed units by J(r)F(u), for r below n, to translation by F(u) alone. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitOrbitPrefix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitOrbitPrefix.lean) | For a unit under a periodic action, `UnitColumn.prefix` proves that every prefix of its orbit product is a unit. The rule `projectedOrbit_at` computes its projection at a given length. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitProjectionAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitProjectionAction.lean) | The projection preserves the identity by `UnitProjection.identity`. If G(π(v)) = e, then `UnitProjection.action_fixed` gives π(Sv) = π(v). |
+| [`Analysis/LinearAlgebra/Local/RationalProjectedUnitPowers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectedUnitPowers.lean) | If G(π(v)) = e, `UnitProjection.norm_cycle` proves that the projected orbit products are the successive powers of π(v), with the nth entry equal to F(π(v)). |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitPowers`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitPowers.lean) | Given separation, SI = I, a unit projection and a kernel norm lift, `CyclicInclusion.index_of_unit_powers` gives a cyclic norm index at least n from one unit v with G(π(v)) = e and the fixed power gap. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26766,6 +26770,37 @@ are projections of fixed units. Hence the
 power factor has a fixed lift as well.
 Its exponent must be zero, leaving a
 translation by the norm factor alone.
+
+#### Powers from projected orbit products
+
+[Project each prefix of a unit orbit product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitOrbitPrefix.lean).
+The first i factors have an integral
+product of norm one for every i.
+Applying the projection to this product
+defines a table entry at each length.
+
+[Check the projected identity and fixed points](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitProjectionAction.lean).
+The image of the identity is idempotent,
+hence equal to the table identity by
+cancellation. A unit whose projection
+lies in the kernel of G has the same
+projection after applying S.
+
+[Verify the power recurrence](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectedUnitPowers.lean).
+Bounded induction keeps each projected
+prefix in the kernel of G. The action
+therefore fixes its projection, so the
+next projected prefix multiplies it by
+π(v). At length n the orbit equation
+gives F(π(v)).
+
+[Use one unit to bound the norm index](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitPowers.lean).
+The projected orbit products supply the
+power cycle. Its extension is a subgroup,
+and the fixed power gap supplies both
+norm descent and the separated shifts.
+The unit quotient bound then gives a
+cyclic norm index at least n.
 
 #### A prime product for the selected progression
 
