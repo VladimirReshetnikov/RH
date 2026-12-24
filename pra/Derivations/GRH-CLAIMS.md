@@ -5081,6 +5081,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalStabilizerQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerQuotient.lean) | In a maximal order, `OrderProgram.Maximal.stabilizer_quotient` computes an integral quotient U/b when an integral matrix factors multiplication by U on a full ideal through its dilation by positive b. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealMapFactor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealMapFactor.lean) | Theorem `full_image` places LV in the full ideal L for an integral column V. If an integral map P sends L into a full ideal R, `MapsIdeal.factor` computes an integral matrix W with PL = RW. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedClassQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassQuotient.lean) | In a maximal order with generator S of positive period n, `PeriodicAction.integral_quotient` computes the integral quotient of the orbit product of U by b^n when U is integral, b is positive and the twisted action sends a full ideal L into bL. |
+| [`Analysis/LinearAlgebra/Local/RationalActionWeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionWeight.lean) | Theorem `preimage_weight` preserves the index of a full lattice under preimage by a square integral matrix with an integral left inverse. Theorem `PeriodicAction.action_weight` gives the same index for a full ideal and its image under a periodic action. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitQuotientUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitQuotientUnit.lean) | For positive b, an integral multiplier of absolute norm b^d and an orbit product b^N η with η integral, `orbit_quotient_unit` gives absolute norm one for η. Theorem `orbit_quotient_fixed` transfers invariance of the product to η. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedMultiplier.lean) | For a full ideal L whose class is fixed, `PeriodicAction.fixed_multiplier_norm` gives the computed multiplier absolute norm b^d, where b is the image ideal index. Theorem `PeriodicAction.multiplier_maps` sends L into bL by the twist attached to a homothety of the image with L. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedClassUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassUnit.lean) | For a full ideal with fixed class in a maximal order, `PeriodicAction.fixed_unit` computes an integral unit η fixed by the generator and writes the orbit product of the computed multiplier as b^n η for the image ideal index b. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26004,6 +26008,41 @@ multiplication by the orbit product,
 and the accumulated scale is b^n.
 Maximality gives an integral quotient
 and the exact product identity.
+
+#### Fixed classes and units from orbit products
+
+[Preserve the ideal index under a periodic action](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionWeight.lean).
+For the preimage K of L under T write
+TK = LY with Y integral. An integral
+left inverse S gives K = SLY. Taking
+weights supplies the reverse divisibility
+to the general preimage bound, so the
+two indices agree.
+
+[Remove the scale from a cyclic product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitQuotientUnit.lean).
+Over a period N the product has norm
+b^(dN). Writing the product as b^N η
+contributes the same factor to its norm.
+Cancellation gives norm one for η.
+Cancel b^N in the fixed product equation
+to see that the generator fixes η.
+
+[Compute the multiplier for a fixed class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedMultiplier.lean).
+The original and transported ideals
+have equal indices. The norm formula
+for the multiplier therefore reduces
+to b^d for their common index b.
+Applying the homothety to each
+transported member sends the twisted
+action on L into bL.
+
+[Produce a fixed unit from an invariant class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassUnit.lean).
+Apply the integral quotient theorem
+to the twisted action on the given
+ideal. The multiplier norm formula
+makes the quotient a unit, and
+invariance of its orbit product shows
+that the generator fixes this unit.
 
 #### A prime product for the selected progression
 
