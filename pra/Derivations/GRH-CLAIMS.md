@@ -4512,6 +4512,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalHomothetyComposition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyComposition.lean) | Given XB = bA and YC = cB, `homothety_trans` exhibits (XY)C = (bc)A with explicit integral changes of generators in any rational algebra. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealData`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealData.lean) | The formulas `orderData` and `fullIdeal` collect the field, integrality, index and stability conditions. Theorems `fullIdeal_of_entry`, `fullIdeal_factor` and `equivalent_of_span` connect them to the bounded list, ideal coordinates and the homothety test. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealEquivalence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealEquivalence.lean) | For full ideals of the given order, `equivalent_refl`, `equivalent_symm` and `equivalent_trans` prove that acceptance by the homothety bit is an equivalence relation. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealClassSearch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClassSearch.lean) | The term `classIndex` searches for the first accepted address representing a full ideal up to homothety. Theorems `classIndex_le` and `classIndex_spec` prove minimality and success below `classLimit`. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealClassIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClassIndex.lean) | For full ideals, `classIndex_iff` identifies equality of class addresses with acceptance by the homothety test. By `classIndex_fixed`, the representative at the chosen address has that same address. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealClassList`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClassList.lean) | The mask `classBit` keeps exactly one address per homothety class of full ideals. Theorem `class_entry` bounds the address and lattice index, `class_list` proves coverage and `class_unique` proves uniqueness. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealRows.lean) | For a full ideal, `ideal_relative_exact` gives the norm as the index times relative size. Theorem `ideal_row_size` bounds this size in accepted rows, and `ideal_row_index` locates an accepted row for each nonzero member under the cutoff. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21170,6 +21174,39 @@ On full ideals of the order, the identity multiplier
 gives reflexivity. Reverse or compose witnesses
 returned by the search, then apply completeness
 of the search to obtain symmetry and transitivity.
+
+#### Canonical addresses for ideal classes
+
+[Find the least address for a full ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClassSearch.lean).
+Search the bounded list for an address passing
+both the ideal filter and the homothety test.
+The short member construction gives a passing
+address below `classLimit`, so the least such
+address also represents the given full ideal.
+
+[Identify a class by its address](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClassIndex.lean).
+Homothetic ideals have the same passing addresses
+and hence the same least one. Conversely, a shared
+address gives a common representative, so the two
+ideals are homothetic. Applying the search to the
+chosen representative returns its own address.
+
+[Keep one address per homothety class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClassList.lean).
+The mask retains an accepted ideal address only
+when the search on its lattice returns that same
+address. Every full ideal has such a representative,
+and homothetic representatives have equal addresses.
+Every passing address is below `classLimit` and the
+lattice index is at most `classBound`.
+
+[Read rows at a relative norm cutoff](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealRows.lean).
+For an integral member of a full ideal, relative
+size is the absolute determinant of the coordinate
+matrix of multiplication. Its product with the
+ideal index is the absolute norm. Each accepted
+row has size between one and the cutoff. Each
+nonzero member within the cutoff yields a row
+with the same size and principal ideal.
 
 #### A prime product for the selected progression
 

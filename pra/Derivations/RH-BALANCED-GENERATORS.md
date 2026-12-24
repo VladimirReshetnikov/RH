@@ -14,8 +14,9 @@ holds up to entrywise equality. The
 [variation theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionVariation.lean)
 bounds changes of the selection bit along every integral affine line.
 The [principal ideal count](#principal-ideals-and-the-zero-coset) uses
-these representatives. Extending the count to all ideal classes remains
-part of the [ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone).
+these representatives. A [bounded class list](#one-address-per-ideal-class)
+now indexes the lattices for the full count. Connecting their rows to
+the prime multiplication table remains part of the [ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone).
 
 The [coset estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCosetCounts.lean)
 and [dilation estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormDilationCounts.lean)
@@ -396,11 +397,52 @@ satisfy the following properties.
 * `row_unique` rules out two distinct accepted rows for one principal
   ideal. It needs no factorization.
 
+## One address per ideal class
+
+The [order and ideal hypotheses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealData.lean)
+specify a full integral lattice $A$ of positive index that is stable
+under multiplication by each basis element. For every $x\in A$,
+the columns of its multiplication matrix $X$ are therefore in $A$.
+The theorem `fullIdeal_factor` computes an integral matrix $R$ with
+$X=AR$. In particular, the [row theorems](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealRows.lean)
+now give the exact relative size $|\det R|$ and an index for every
+eligible member without requiring a separate factorization as input.
+
+Here two ideals are in the same class if one is a nonzero field
+multiple of the other. The construction works with full ideals of
+an order. It does not assume that every such ideal is invertible.
+
+1. **Cover the classes.** Let $D$ bound the structure constants and
+   put $M=(d^2D)^d$. A [short member](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassReduction.lean)
+   gives $X=AR$ with $1\le b=|\det R|\le M$. Then
+   $X R^\#=bA$, so the lattice of $R^\#$ belongs to the same class
+   and has index $b^{d-1}$. Its description as the solutions of
+   $Rz\equiv0\pmod b$ only needs $b$ and the residues of $R$.
+   The [address filter](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealList.lean)
+   examines $M(M^d)^d$ slots and retains full ideals of index at
+   most $M^{d-1}$.
+2. **Decide equality of classes.** For full ideals $A,B$ let
+   $c=|\det B|$. If $\gamma B=A$, then $c\gamma$ is integral
+   because $c$ times the identity belongs to $B$. For an integral
+   multiplier $x$, the [two tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyTest.lean)
+   $XB\subseteq cA$ and $h(x)=c^{d-1}|\det A|$ imply $XB=cA$ by
+   equality of indices. Replacing $x$ by a unit multiple preserves
+   $XB$. Hence the [bounded search](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetySearch.lean)
+   can use the box of radius $C(c^{d-1}|\det A|+1)$.
+3. **Remove duplicates.** Choose the least passing address in the
+   class of the input. The theorem [classIndex_iff](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClassIndex.lean)
+   identifies equality of these indices with the homothety test.
+   Keep an address if it passes the filter and computing the class
+   index of its decoded lattice returns that very address. The
+   [class list](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClassList.lean)
+   has coverage, uniqueness and the stated bounds by `class_list`,
+   `class_unique` and `class_entry`.
+
 ## Lean work remaining
 
-1. Supply the factorization uniformly for the lattices representing
-   ideal classes. Prove the correspondence with integral ideals in
-   each class and construct a bounded enumeration of the classes.
+1. Transport members between homothetic lattices and verify the
+   correspondence between the rows and the integral ideals to be
+   counted in the ordinary RH argument.
 2. Construct the multiplication and prime data for those rows, verify
    coverage and the required label counts, and connect them to the
    [scaled lattice estimates](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SurfaceScaledLabelEstimate.lean)
