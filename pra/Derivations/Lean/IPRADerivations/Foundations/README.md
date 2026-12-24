@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **685 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **687 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -70,6 +70,19 @@ For `1 ≤ b ≤ a`, this keeps the first `d` digits
 in their original positions and gives a code below
 `a^d`. If `w < b^d`, recoding back to radix `b`
 recovers `w`.
+
+## Grouping finite addresses by grade
+
+[Pack a grade and two bounded coordinates](GradedBox.lean).
+The grade starts at one and the two coordinates
+start at zero. Use `unpack_pack` to recover the
+coordinates, or `pack_unpack` to recover a position.
+
+[Cut the list at a grade threshold](GradedBoxPrefix.lean).
+Use `grade_le_iff` for the exact prefix length.
+Given a position in the prefix, `stride_pos`
+proves positivity of the block length and
+`bounds` gives all three coordinate bounds.
 
 ## Reading a coded sequence
 
@@ -577,7 +590,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (479 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (481 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

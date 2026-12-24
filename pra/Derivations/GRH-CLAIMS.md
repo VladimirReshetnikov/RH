@@ -4593,6 +4593,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassRowDivision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowDivision.lean) | For an accepted target row passing the kernel test, `class_division` produces an accepted source row. Its relative size times the reference degree equals the target size and fits the cutoff. Applying `classPush` recovers the target word. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRowEarlier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowEarlier.lean) | For an accepted source whose scaled size fits the cutoff, `class_earlier` shows that a row test separated from the multiplication step holds on the target exactly when it holds on the source. The separation witness may use equal moduli. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRowTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowTest.lean) | Theorem `rowTestBit_iff` expresses kernel membership by one coset code comparison. On an accepted target, `rowTestBit_image` characterizes a result of one by acceptance of the computed source, the scaled size bound and recovery of the target word by multiplication. |
+| [`Foundations/GradedBox`](Lean/IPRADerivations/Foundations/GradedBox.lean) | The term `pack` encodes a positive grade, an address below J and a word below W. Theorems `pack_lt` and `unpack_pack` bound the position and recover valid coordinates. Theorem `pack_unpack` reconstructs any position, including when J or W is zero. |
+| [`Foundations/GradedBoxPrefix`](Lean/IPRADerivations/Foundations/GradedBoxPrefix.lean) | For positive J·W, `grade_mono` proves that the grade is nondecreasing and `grade_le_iff` identifies grades at most v with positions below v·J·W. From a position in this range, `bounds` gives the bounds on all three coordinates. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRowBox`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowBox.lean) | At fixed cutoff v, `row_position` bounds the position of an accepted row and recovers its relative size, class address and word. Theorem `row_prefix` places each accepted row of size at most t before the threshold for t, retaining the word bound for v. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRowFilter`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowFilter.lean) | The bit `rawBit` retains an accepted class row exactly at its true relative size. Theorem `raw_entry` recovers the row and proves that repacking gives the same position. Theorem `raw_position` shows that each accepted row passes the filter at its assigned position. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21864,6 +21868,31 @@ One coset code comparison suffices. It succeeds
 exactly when the computed source is accepted,
 its scaled size fits the cutoff and multiplication
 returns the original word.
+
+#### Enumerating rows by positive size
+
+[Pack a grade, address and word into one position](Lean/IPRADerivations/Foundations/GradedBox.lean).
+Each positive grade occupies a contiguous block
+of J times W positions. Division with remainder
+recovers all three coordinates on their ranges.
+
+[Turn a grade threshold into a prefix](Lean/IPRADerivations/Foundations/GradedBoxPrefix.lean).
+When the block length is positive, a position has
+grade at most v exactly when it lies in the first
+v blocks. Any position inside this prefix already
+witnesses positivity of the block length.
+
+[Assign each accepted class row a position](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowBox.lean).
+Its relative size determines the grade. The word
+bound stays fixed at the original cutoff v when
+restricting attention to rows of size at most t.
+
+[Keep each accepted row at its true size](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowFilter.lean).
+The filter checks row acceptance and compares
+the decoded grade with the relative size.
+Repacking a retained row returns its original
+position. Each accepted row passes the filter
+at the position assigned to it.
 
 #### A prime product for the selected progression
 
