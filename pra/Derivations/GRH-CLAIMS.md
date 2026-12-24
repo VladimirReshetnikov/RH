@@ -4726,6 +4726,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalKernelIterationIdeal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationIdeal.lean) | Theorem `bounded_fullIdeal` gives a bounded test for a full ideal. On a valid table at a positive modulus, `Valid.layer_full` uses this test to prove that each prefix of the iteration yields a full ideal. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelIterationMember`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationMember.lean) | For an integral column X, `layer_member` gives membership after a prefix of length j from preservation of membership at each address below j with the chosen modulus. No condition is imposed at skipped addresses. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelIterationMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationMultiplier.lean) | In a valid table, `Valid.layer_multiplier` places each multiplier at a fixed positive modulus in the ideal immediately before its own step. Strong induction supplies membership of the earlier multipliers, and separation keeps the later one in their kernels. |
+| [`Foundations/HistogramFiberProduct`](Lean/IPRADerivations/Foundations/HistogramFiberProduct.lean) | The program `fiberProduct` multiplies the weights w(i) at indices i below J with g(i) = u. It starts at one. Theorems `fiberProduct_take` and `fiberProduct_skip` give the two successor cases, including zero weights. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelIterationBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationBound.lean) | At any positive modulus p in a valid table, `Valid.layer_scaled_unit` keeps pe in the ideal after each prefix. By `Valid.layer_weight_dvd`, each such ideal has index dividing p^d. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelIterationIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationIndex.lean) | At a matching address of a valid table, `Valid.layer_weight_take` multiplies the ideal index by the degree measured on the reference ideal. At a different modulus, `layer_weight_skip` leaves the index unchanged. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeDegreeProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeDegreeProduct.lean) | For any positive modulus p, `Valid.degree_product` identifies the product of degrees at p in each prefix with the index of the corresponding iterated kernel. Theorem `Valid.degree_product_dvd` proves that the product divides p^d. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22920,6 +22924,34 @@ each earlier multiplier into the ideal just
 before its step. At matching addresses the
 separation identity then carries the later
 multiplier through that step.
+
+#### Products of kernel degrees at one modulus
+
+[Multiply weights over a fiber of a finite map](Lean/IPRADerivations/Foundations/HistogramFiberProduct.lean).
+Start with one. At each new index i, multiply
+by the weight w(i) if g(i) equals the chosen
+key u. A different key leaves the product
+unchanged even when the weight is zero.
+
+[Keep the scaled unit in every layer](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationBound.lean).
+Each matching multiplier belongs to the ideal
+at its own step, so taking its kernel preserves
+pe. Thus the index after every prefix divides
+`p^d` for the fixed positive modulus p.
+
+[Track the index at each address](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationIndex.lean).
+A kernel pair gives the same degree on the
+current ideal as on the reference ideal.
+Thus each matching step multiplies the
+index by its listed degree, and skipped
+addresses leave the index unchanged.
+
+[Identify the product of degrees with the ideal index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeDegreeProduct.lean).
+Both start at one and follow the same two
+successor rules. Bounded induction proves
+equality at every prefix. The product over
+the entries of modulus p therefore divides
+`p^d` for every positive p.
 
 #### A prime product for the selected progression
 
