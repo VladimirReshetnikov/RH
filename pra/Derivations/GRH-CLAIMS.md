@@ -4516,6 +4516,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalIdealClassIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClassIndex.lean) | For full ideals, `classIndex_iff` identifies equality of class addresses with acceptance by the homothety test. By `classIndex_fixed`, the representative at the chosen address has that same address. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealClassList`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClassList.lean) | The mask `classBit` keeps exactly one address per homothety class of full ideals. Theorem `class_entry` bounds the address and lattice index, `class_list` proves coverage and `class_unique` proves uniqueness. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealRows.lean) | For a full ideal, `ideal_relative_exact` gives the norm as the index times relative size. Theorem `ideal_row_size` bounds this size in accepted rows, and `ideal_row_index` locates an accepted row for each nonzero member under the cutoff. |
+| [`Analysis/LinearAlgebra/Local/RationalHomothetyMember`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyMember.lean) | For full ideals with XB = bA, `move_member` maps an integral member Y of B to an integral member Z of A satisfying XY = bZ, using the lattice coordinates of Y. |
+| [`Analysis/LinearAlgebra/Local/RationalHomothetySize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetySize.lean) | Theorem `homothety_weight` compares the indices of XB and bA. For an integral multiplier, positive b and XY = bZ, `homothety_size_at` proves equal relative sizes of the corresponding ideal members. |
+| [`Analysis/LinearAlgebra/Local/RationalPrincipalFactorTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalFactorTransfer.lean) | Given XY = bZ and XP = bQ, `right_factor_transfer` takes YU = P to ZU = Q for positive b. Theorem `right_factor_reflect` gives the converse for X of positive norm. |
+| [`Analysis/LinearAlgebra/Local/RationalHomothetyPrincipal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyPrincipal.lean) | For integral members related by a common homothety, `homothety_divides` preserves and reflects divisibility by a nonzero member. Applying it in both orders gives `homothety_principal` for equality of principal ideals. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealClassTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClassTransfer.lean) | Theorem `send_member` moves nonzero members between equivalent full ideals without changing relative size, and `send_principal` preserves and reflects equality of principal ideals. Theorem `send_class_member` transports members from the canonical representative. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21207,6 +21212,44 @@ ideal index is the absolute norm. Each accepted
 row has size between one and the cutoff. Each
 nonzero member within the cutoff yields a row
 with the same size and principal ideal.
+
+#### Transporting members between equivalent ideals
+
+[Move a member through a homothety](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyMember.lean).
+Given `XB = bA` and an integral member `Y = Bw`,
+the reverse change of generators `V` satisfies
+`XB = bAV` as a matrix identity. The column
+`Z = AVw` belongs to `A` and satisfies `XY = bZ`.
+
+[Preserve the relative size](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetySize.lean).
+For integral `X` the lattice equation gives
+`norm(X)·index(B) = b^d·index(A)`. The member
+equation gives the same relation for the two
+absolute norms. Cancelling the positive index
+of `bA` proves that relative size is unchanged.
+
+[Transport a right factor unchanged](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalFactorTransfer.lean).
+If `XY = bZ` and `XP = bQ`, then `YU = P`
+implies `ZU = Q` by cancelling positive `b`.
+Conversely, a positive norm for `X` lets us
+cancel multiplication by `X` to recover
+`YU = P` with exactly the same factor.
+
+[Compare principal ideals on either side](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyPrincipal.lean).
+The integral quotient witnessing divisibility
+works in both directions. Thus two nonzero
+members generate the same principal ideal
+exactly when their images generate the same
+principal ideal.
+
+[Transfer from the canonical representative](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClassTransfer.lean).
+The successful homothety search supplies a
+multiplier and a change of generators. The term
+`sendMember` uses these to send each nonzero
+member of the chosen representative into the
+input ideal, preserving nonvanishing and relative
+size. Two such members generate equal principal
+ideals exactly when their images do.
 
 #### A prime product for the selected progression
 
