@@ -4710,6 +4710,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalKernelScan`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelScan.lean) | For a table whose active candidates have prime kernels at prime moduli up to the cutoff, `Candidates.matches_iff` reads the scan as kernel inclusion between active addresses at the same prime. Theorem `Candidates.laws` verifies the covering laws. |
 | [`Analysis/LinearAlgebra/Local/RationalRetainedKernels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRetainedKernels.lean) | At each retained position, `retained_at` reads the modulus and multiplier from the same original address. Theorem `Candidates.primeList` certifies a list of length `keptCount` with no entry whose kernel lies in an earlier kernel at the same prime. |
 | [`Analysis/LinearAlgebra/Local/RationalRetainedCoverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRetainedCoverage.lean) | Suppose every prime kernel up to the cutoff lies in the kernel of an active candidate at the same prime. Theorem `Candidates.cover` gives a retained entry at that prime whose kernel still contains the target. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelDegreeTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelDegreeTest.lean) | For T nonzero modulo a positive p, `primeKernel_iff_degree` characterizes the prime kernel property by a bounded comparison. Each nonzero multiple of T among the p^d residue trials must have kernel index at least that of T on the order. |
+| [`Analysis/LinearAlgebra/Local/RationalStableKernelBit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableKernelBit.lean) | The bounded formula `kernelStable` combines the nonzero residue test with the index comparison for every trial. Theorems `kernelPrimeBit_cases` and `kernelPrimeBit_spec` prove that `kernelPrimeBit` takes values zero or one and returns one exactly when the formula holds. |
+| [`Analysis/LinearAlgebra/Local/RationalDecidePrimeKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDecidePrimeKernel.lean) | With order data, a positive modulus p and an integral multiplier T, `kernelPrimeBit_iff` identifies a result of one with the prime kernel property at a generated model point, even when the search bound is nonstandard. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeKernelResidues`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelResidues.lean) | For integral multipliers with equal residue keys modulo a positive p, `kernelLE_of_residue` gives kernel inclusion on the order. Applying it in both directions, `PrimeKernel.of_residue` transfers the prime kernel property to the new representative. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22786,6 +22790,36 @@ has a retained cover. Given a candidate
 containing a target prime kernel, compose
 inclusions at the target prime to obtain
 a retained entry containing that kernel.
+
+#### Deciding the prime kernel property
+
+[Compare the indices of nonzero residue multiples](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelDegreeTest.lean).
+For T nonzero modulo p, the kernel is prime
+exactly when none of the nonzero multiples
+among the `p^d` trials has smaller kernel
+index. The reverse implication uses the
+residue key of any proposed multiplier to
+prove cancellation.
+
+[Compile the bounded comparisons into a bit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableKernelBit.lean).
+The formula `kernelStable` tests the input
+residue for nonvanishing and checks the index
+inequality at each active trial. Bounded
+reflection yields a program returning one
+exactly when the formula holds.
+
+[Verify the kernel decision at a model point](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDecidePrimeKernel.lean).
+For integral T and positive p, the bit returns
+one exactly when T is nonzero modulo p and its
+kernel has the cancellation property. Bounded
+evaluation covers nonstandard trial counts.
+
+[Change the representative of a prime kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelResidues.lean).
+Two integral columns with equal residue keys
+are multiples of each other by the unit
+modulo p. The resulting mutual inclusions
+transfer cancellation, and the zero residue
+test preserves nonvanishing.
 
 #### A prime product for the selected progression
 
