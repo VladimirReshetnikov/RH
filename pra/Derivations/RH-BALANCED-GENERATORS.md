@@ -1120,10 +1120,32 @@ uses these hypotheses to prove $P^r\le K_r L$ with $r$ computed
 from the actual image. The finite image and coefficient are fixed
 before choosing $L$.
 
+## Comparing two orders at one cutoff
+
+Take the upper estimate for the base and the lower estimate for
+a second order. Let $P$ and $Q$ be the corresponding selected
+Euler products, with $P^r\le C L$ and $L\le A Q$. A
+[projection](Lean/IPRADerivations/Foundations/GeneratedModels/SelectionOverflow.lean)
+sends each retained factor of $Q$ to an equal selected factor of
+$P$, with at most $n$ preimages per selected target. Excluded
+factors can all go to one extra position of ratio one. Thus
+$Q\le P^n$.
+
+The [comparison theorem](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderImageBound.lean)
+uses the single cutoff $L=1+A(AC)^n$. If $r>n$, then
+$P^{n+1}\le CL\le ACP^n$ gives $P\le AC$, contradicting
+$L\le AP^n$. Hence $r\le n$. All products are compared by
+clearing positive denominators in iPRA.
+
+If the image contains $(V(i),i)$ for every $i<n$ and an extra
+point $(y,s)$, the [same table covers the graph](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderGraphCover.lean)
+and that point. The two orders can depend on the extra point.
+
 ## Lean work remaining
 
-1. Construct the arithmetic tags and verify the local laws,
-   forward translation and the test on selected factors.
-2. Relate the selected factors in the upper and lower estimates
-   to the required arithmetic products, accounting for the change
-   of order at exceptional primes.
+1. Construct the arithmetic tags and verify their local identities.
+2. Construct the projection for the extensions used in the proof,
+   verify the splitting and multiplicity assertions, and account
+   for the exceptional primes.
+3. Supply the arithmetic witnesses for the graph and the extra
+   point, including the required lower bound for the norm quotient.

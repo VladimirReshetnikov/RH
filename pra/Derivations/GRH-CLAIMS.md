@@ -4880,6 +4880,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/GeneratedModels/MappedRatioComparison`](Lean/IPRADerivations/Foundations/GeneratedModels/MappedRatioComparison.lean) | At a model point, `mapped_ratio_le` compares the source product with the dth power of the target product by separate inequalities on source rows and target fibers. Only the target denominators must be positive, and a target of ratio one allows any multiplicity. |
 | [`Foundations/GeneratedModels/SelectionMultiplicity`](Lean/IPRADerivations/Foundations/GeneratedModels/SelectionMultiplicity.lean) | Under a bounded map sending each selected source to a selected target of equal size, `weight_power_le` bounds the source weight ratio by the dth power of the target ratio. Each selected target may have at most d preimages among all source rows. Unselected targets need no cap. |
 | [`Foundations/GeneratedModels/SelectionOverflow`](Lean/IPRADerivations/Foundations/GeneratedModels/SelectionOverflow.lean) | A `Projects` map may send unselected sources to the target length N. Selected sources must reach selected targets of the same size below N, with at most d preimages per selected target. Theorem `Projects.bound` gives the dth power comparison even for N = 0. |
+| [`Foundations/GeneratedModels/SelectionExponentBound`](Lean/IPRADerivations/Foundations/GeneratedModels/SelectionExponentBound.lean) | For a projection of multiplicity at most d on selected targets and source and target weight ratios X and Y, `Projects.lower` passes L ≤ A X to L ≤ A Y^d. If Y^r ≤ B L at the same cutoff L > A(AB)^d, `Projects.exponent_le` gives r ≤ d. |
+| [`Analysis/LinearAlgebra/Local/RationalClassImageGraph`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassImageGraph.lean) | Theorem `Occurs.hasPair` locates the two tags of any active class on the fixed table. When the image has size at most n and active classes realize all (V(i),i) for i below n and an extra pair (y,r), `graph_covered` supplies a bounded graph cover. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderImageBound`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderImageBound.lean) | Theorem `tag_card_le` bounds the distinct tag pairs of the enlarged base order by n using two order presentations, the tag laws and an `EulerProjection` of multiplicity at most n at `comparisonCut`. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderGraphCover`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderGraphCover.lean) | Given the two order data, tag laws and Euler projection, `tag_cover` supplies a bounded graph cover whenever active base classes realize every graph point and the extra pair. The orders and projection may depend on the extra pair. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24172,6 +24176,39 @@ It absorbs any number of excluded rows and
 contributes a factor of one to the ratio.
 Cancelling the extra factor gives the bound
 for the original target, even if it is empty.
+
+#### Bounding the size of a tag image at one cutoff
+
+[Compare the projection multiplicity with the target exponent](Lean/IPRADerivations/Foundations/GeneratedModels/SelectionExponentBound.lean).
+Write X and Y for the source and target
+weight ratios. The projection takes the
+lower estimate L ≤ A X to L ≤ A Y^d.
+Together with Y^r ≤ B L at one value
+L > A(AB)^d, this gives r ≤ d.
+
+[Cover a graph and one extra pair by class tags](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassImageGraph.lean).
+The fixed table has a row for each active class.
+It therefore realizes every given pair of tags
+at a row of that same table. An upper bound n
+on the number of distinct pairs gives a cover
+when all n graph points and the extra pair
+occur.
+
+[Compare the Euler products of two enlarged orders](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderImageBound.lean).
+Compute one cutoff from the two coefficients
+and the proposed bound n. The projection keeps
+all degree-one source factors of modulus at
+least B + 2, checks the target tag conditions
+and bounds each selected fiber by n. The two
+Euler estimates then bound the image size
+of the base order by n.
+
+[Cover the graph and the extra pair using the projection](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderGraphCover.lean).
+The projection bounds the number of distinct
+tag pairs by n. Active classes witnessing the
+n graph points and the extra pair therefore
+give a bounded cover. The two order programs
+and the projection may vary with that pair.
 
 #### A prime product for the selected progression
 
