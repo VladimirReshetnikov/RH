@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **106 Lean modules** (78 at the top level plus 2 subdirectories). Formal statements of RH, Dirichlet GRH, and Dedekind ERH as literal iPRA sentences (`Hypotheses.lean`, `Hierarchy.lean`, `StandardReading.lean`), together with internal equivalences, Cayley/Taylor packets, and single-cutoff prime criteria. For the WIP proof of `RiemannIPRA.GRH`, see [`../GRH/README.md`](../GRH/README.md).
+This directory contains **107 Lean modules** (79 at the top level plus 2 subdirectories). Formal statements of RH, Dirichlet GRH, and Dedekind ERH as literal iPRA sentences (`Hypotheses.lean`, `Hierarchy.lean`, `StandardReading.lean`), together with internal equivalences, Cayley/Taylor packets, and single-cutoff prime criteria. For the WIP proof of `RiemannIPRA.GRH`, see [`../GRH/README.md`](../GRH/README.md).
 
 ## Subdirectories
 
