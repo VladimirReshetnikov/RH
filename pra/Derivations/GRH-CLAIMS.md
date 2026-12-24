@@ -4904,6 +4904,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassPresentationKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassPresentationKernel.lean) | The structure `ClassPresentations` records a common modulus and the computed witnesses for all active classes. At any common class modulus k, `presentation_principal` proves that the search succeeds for the principal class. Theorem `presentation_step` carries success at an active address to its image under a paired kernel at the same k. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePresentations`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePresentations.lean) | Given a valid table with predecessors, a positive cutoff v ≥ classBound(d,D)^d and a common modulus k, `Valid.presentations` constructs `ClassPresentations` by quantifier-free induction on active addresses. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPresentations`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPresentations.lean) | From the original order data, `OrderProgram.enlarged_presentations_at` computes presentations of every active class of the enlarged order at any common class modulus. Theorem `OrderProgram.enlarged_presentations` specializes to its computed class denominator. |
+| [`Analysis/LinearAlgebra/Local/RationalPresentationDecomposition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationDecomposition.lean) | For m > 0, `presentation_decomposition` uses the product certificate XY = m(e + mW) and the quotient equation YZ = mU to express Z as XU + (me)((−W)Z). |
+| [`Analysis/LinearAlgebra/Local/RationalBinaryIdealProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBinaryIdealProduct.lean) | The structure `IdealProduct` records that a full ideal C contains each product of members of A and B and that every member of C is a sum of two such products. Theorems `InIdeal.congr`, `InIdeal.add` and `InIdeal.left` preserve integral membership in a full ideal. |
+| [`Analysis/LinearAlgebra/Local/RationalPresentationProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationProduct.lean) | If A contains me and has a presentation at modulus and precision m with multiplier Y, `IdealPresentation.product` computes its product with a full ideal B as the kernel on B of multiplication by Y modulo m. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealProductClass`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealProductClass.lean) | Theorem `IdealProduct.into` puts the product inside any full ideal containing all pairwise products. Theorem `IdealProduct.swap` exchanges the factors, and `IdealProduct.class_eq` gives equal class indices for any two product ideals of the same factors. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24382,6 +24386,38 @@ covers all classes and its ordered list
 supplies predecessors. Thus the original
 order data suffice for presentations at
 the enlarged order’s class denominator.
+
+#### Computing products of full ideals
+
+[Decompose a kernel member into two products](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationDecomposition.lean).
+Multiply YZ = mU by X and substitute
+XY = m(e + mW). Cancelling m expresses
+Z using the two generators X and me,
+with coefficients U and (−W)Z.
+
+[Specify a product of ideals by two-term decompositions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBinaryIdealProduct.lean).
+Record integral membership together with
+the lattice condition. The product ideal
+must contain each XY with X in A and Y in B.
+Conversely, each member of the product must
+have the form XY + UV with X and U in A
+and Y and V in B.
+
+[Compute the product with a single kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationProduct.lean).
+For an element Z of the kernel on B,
+write YZ = mU with U in B. The decomposition
+of Z has coefficients U and (−W)Z in B
+and generators X and me in A. Conversely,
+the presentation test puts every product
+from A and B in this kernel.
+
+[Exchange the factors and identify the product class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealProductClass.lean).
+Each two-term decomposition lies in every
+full ideal containing the pairwise products.
+Applying this inclusion both ways identifies
+the class indices of two product ideals.
+Commutativity lets the two factors exchange
+roles in each summand.
 
 #### A prime product for the selected progression
 
