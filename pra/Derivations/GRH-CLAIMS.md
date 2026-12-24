@@ -5025,6 +5025,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCyclicNormInvariant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormInvariant.lean) | Theorem `CyclicDescent.invariant` shows that the computed cyclic norm takes equal values on each integral column X and its image SX under the generator. |
 | [`Analysis/LinearAlgebra/Local/RationalActionReader`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionReader.lean) | Theorem `actionReader_at` evaluates the binary action program at X as SX. Theorem `action_product` shows that a matrix preserving multiplication sends XY = aZ to (SX)(SY) = a(SZ) for any rational scalar a. |
 | [`Analysis/LinearAlgebra/Local/RationalActionNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionNorm.lean) | Theorem `CyclicDescent.periodic` extracts an integral unital action of positive period on the enlarged source order. Theorem `PeriodicAction.relativeNorm` gives the action program the laws of a relative norm of degree one. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicActionInverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicActionInverse.lean) | Theorems `back_right` and `back_left` show that S^(N−1) is a two-sided inverse when S has positive period N. Theorem `back_integer` gives integrality for integral S. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicInverseAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicInverseAction.lean) | Theorems `back_apply` and `apply_back` cancel the two actions on columns. Theorems `back_matrix` and `back_respects` transfer the regular representation law and the bounded multiplication test to the inverse. |
+| [`Analysis/LinearAlgebra/Local/RationalActionPreimage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionPreimage.lean) | The program `actionIdeal` computes the image of an ideal as its preimage under the inverse action. Theorems `PeriodicAction.inverse_integral`, `PeriodicAction.ideal` and `PeriodicAction.pull` give integrality of the inverse, fullness of the new ideal and recovery of members of the original ideal. |
+| [`Analysis/LinearAlgebra/Local/RationalActionMembers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionMembers.lean) | Theorem `PeriodicAction.push` sends members of a full ideal into its computed image. Theorem `PeriodicAction.onto` gives a preimage in the original ideal for every member of the computed image. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25483,6 +25487,37 @@ sends scaled products to products with
 the same scale. Its binary program thus
 defines a relative norm from the order
 to itself.
+
+#### Inverting periodic actions on ideals
+
+[Compute the inverse of a periodic matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicActionInverse.lean).
+For positive N, multiplying S^(N−1) by S
+on the left gives the identity by the
+period law. Commutation gives the right
+product as well. Integral powers keep
+the inverse integral.
+
+[Recover the multiplication law for the inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicInverseAction.lean).
+Apply the action law to the inverse
+image of a column. Cancel the forward
+action on each side to obtain the
+intertwining identity for the inverse.
+Testing this on basis columns proves
+preservation of multiplication.
+
+[Compute the image of an ideal by a preimage](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionPreimage.lean).
+Pull the original full ideal back along
+the integral inverse action. The resulting
+lattice is a full ideal, and the inverse
+takes each of its members into the
+original ideal.
+
+[Identify the members of the image ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionMembers.lean).
+Apply the inverse to a column SX
+to recover X in the original ideal.
+Conversely each member of the computed
+image has an integral preimage obtained
+by the same inverse action.
 
 #### A prime product for the selected progression
 
