@@ -4540,6 +4540,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalMultiplierExchange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMultiplierExchange.lean) | Given UX = bY and UZ = bW in a commutative algebra, `exchange` carries TX = mZ to TY = mW for positive b. Theorem `exchange_reflect` proves the converse when U has positive norm. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealCriterion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealCriterion.lean) | For an integral multiplier T and positive m, `kernel_full` proves that the members of a full ideal A satisfying TX ∈ mA form a full ideal by verifying stability on every generator. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealKernelTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealKernelTransfer.lean) | For homothetic full ideals, `kernel_transfer` preserves and reflects membership in the multiplication kernel for corresponding members. Theorem `send_kernel` applies this equivalence to the computed member map, including zero. |
+| [`Analysis/LinearAlgebra/Local/RationalComaximalSplit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalComaximalSplit.lean) | For U + V equal to the algebra unit, `split_product` gives X = UX + VX. For integral T, U and R satisfying TU = mR with positive m, `kernel_multiple` puts UX in the multiplication kernel for each member X of a full ideal. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealKernelIntersection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealKernelIntersection.lean) | Theorem `kernel_mono` transports kernel membership to a larger ideal. For a restriction to a second kernel, `kernel_intersection` checks both X and its quotient, and `kernel_value_subideal` proves the quotient condition necessary. |
+| [`Analysis/LinearAlgebra/Local/RationalComaximalKernels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalComaximalKernels.lean) | Given an integral decomposition U + V = e with TU = mR and SV = nW, `kernel_both` and `kernel_restrict_iff` identify successive kernels with their intersection, even for equal positive moduli. |
+| [`Analysis/LinearAlgebra/Local/RationalSubidealEarlier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealEarlier.lean) | For a source ideal homothetic to the T-kernel and a comaximal S-test, `push_earlier` proves that the source and image rows agree on the S-test whenever the occupied source row meets the scaled cutoff. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21417,6 +21421,40 @@ members satisfy `TX ∈ mB` and `TY ∈ mA` under
 exactly the same conditions. The integral coordinate
 maps move the quotient witness in either direction,
 even when it is zero.
+
+#### Restricting multiplication kernels to subideals
+
+[Split an ideal member using the unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalComaximalSplit.lean).
+Decompose the unit as `U + V` to write any
+member `X` as `UX + VX`. For integral elements
+satisfying `TU = mR` with positive `m`, the
+equation `T(UX) = m(RX)` puts the first summand
+in the corresponding kernel.
+
+[Restrict the congruence to a smaller ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealKernelIntersection.lean).
+Kernel membership passes to the larger ideal
+under inclusion. To impose `TX = mY` inside
+a second kernel, both `X` and its quotient `Y`
+must belong to that kernel. Since `m` is positive,
+the quotient computed in the larger ideal agrees
+with the one computed in the subideal.
+
+[Intersect comaximal kernels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalComaximalKernels.lean).
+The condition `separates` supplies integral
+`U + V = e`, `TU = mR` and `SV = nW`.
+For a member satisfying both kernel tests,
+the two summands `UX` and `VX` each satisfy
+the second test inside the first kernel.
+This proves that successive kernels give
+the intersection, even when the moduli agree.
+
+[Keep an earlier test unchanged on the image row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealEarlier.lean).
+Take a source ideal homothetic to the kernel for
+`T` in the ambient ideal. For an occupied source
+row meeting the scaled cutoff, transfer the test
+for `S` through the homothety. Comaximality allows
+the same test in the ambient ideal, and selecting
+the generator of the image row preserves its result.
 
 #### A prime product for the selected progression
 
