@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,208 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,213 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -222,6 +222,11 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalPeakPrecision`](Local/RationalPeakPrecision.lean) | Short solutions | For r ≥ 2 and B positive, theorem `PeakPlan.Valid.precision` gives `PeakPlan.Ready`, including Q = c R, H ≤ R, H ≤ Q, X^(r−1) = X Y and the strict separation of `peakConstant` times Q from X R. |
 | [`Analysis/LinearAlgebra/Local/RationalPlannedPeaks`](Local/RationalPlannedPeaks.lean) | Short solutions | For d = 2 n q and a periodic action, `PeakPlan.Ready.peaks` combines the basis tests, recovery and a layout for each column to certify `SeedUnits` and all five `PlacePeaks` bounds for the computed family. |
 | [`Analysis/LinearAlgebra/Local/RationalPlannedComparison`](Local/RationalPlannedComparison.lean) | Short solutions | Theorems `PeakPlan.Ready.cap` and `PeakPlan.Ready.recovery` give 2 J Q ≤ K² X Z and reuse recovery at X Z. For r ≥ 2 and positive B, `PeakPlan.choose_precision` constructs a ready plan with both R and Q at least an arbitrary threshold T. |
+| [`Analysis/LinearAlgebra/Local/RationalPairExchange`](Local/RationalPairExchange.lean) | Short solutions | For d = 2r and t < r, `RationalPairExchange.permutes` proves that exchanging row pairs 0 and t is its own inverse. Theorem `at_pair` preserves the position inside each pair and `layouts_at` gives the matrix with pair (pred n) q + j first. |
+| [`Analysis/LinearAlgebra/Local/RationalRecoveryWeight`](Local/RationalRecoveryWeight.lean) | Short solutions | From S I = T A + E with all entries of E bounded by D and d D < S, theorem `weight_of_recovery` proves that the determinant weight of A is positive. |
+| [`Analysis/LinearAlgebra/Local/RationalPermutedWeight`](Local/RationalPermutedWeight.lean) | Short solutions | Given inverse permutations of the row indices, `RationalPermutationMatrix.select_weight` preserves positivity of the determinant weight under row selection. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectedRows`](Local/RationalSelectedRows.lean) | Short solutions | For a row program with values below d, `select_integer` preserves integrality of a d by k matrix and `select_entries` preserves a common entry bound. Repeated rows are allowed. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectedSlice`](Local/RationalSelectedSlice.lean) | Short solutions | For any row program f and i < d, theorem `select_slice` identifies the one-row slice at i in the selected matrix with the source slice at f(i,z) across all k columns. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationKey`](Local/RationalApproximationKey.lean) | Short solutions | For each multiple iV, `key_at` reads the residues modulo Q of the correction column used in rounding modulo J. Theorem `key_range` places every key below Q^d for positive Q, independently of J and V. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationCollision`](Local/RationalApproximationCollision.lean) | Short solutions | For positive Q, `collision` computes indices i < j ≤ Q^d whose correction columns have the same residue key modulo Q. The search includes the multiple with index zero. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationIdentity`](Local/RationalApproximationIdentity.lean) | Short solutions | Given i < j, R = iV+JC, S = jV+JD and D−C = QZ, `combine` gives S−R = (j−i)V + (JQ)Z as an equality of rational columns. |

@@ -5436,6 +5436,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPlannedPeaks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlannedPeaks.lean) | For d = 2 n q and a periodic action, `PeakPlan.Ready.peaks` combines the basis tests, recovery and a layout for each column to certify `SeedUnits` and all five `PlacePeaks` bounds for the computed family. |
 | [`Analysis/LinearAlgebra/Local/RationalPlannedComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlannedComparison.lean) | Theorems `PeakPlan.Ready.cap` and `PeakPlan.Ready.recovery` give 2 J Q ≤ K² X Z and reuse recovery at X Z. For r ≥ 2 and positive B, `PeakPlan.choose_precision` constructs a ready plan with both R and Q at least an arbitrary threshold T. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEvaluationIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEvaluationIndex.lean) | For a cyclic inclusion with separation, S I = I, d = 2 n m, n m ≥ 2 and positive B, `CyclicInclusion.index_of_evaluations` gives norm index at least n from basis tests, recovery and one layout per column at the computed precision. It derives the seed and peak conditions. |
+| [`Analysis/LinearAlgebra/Local/RationalPairExchange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairExchange.lean) | For d = 2r and t < r, `RationalPairExchange.permutes` proves that exchanging row pairs 0 and t is its own inverse. Theorem `at_pair` preserves the position inside each pair and `layouts_at` gives the matrix with pair (pred n) q + j first. |
+| [`Analysis/LinearAlgebra/Local/RationalRecoveryWeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRecoveryWeight.lean) | From S I = T A + E with all entries of E bounded by D and d D < S, theorem `weight_of_recovery` proves that the determinant weight of A is positive. |
+| [`Analysis/LinearAlgebra/Local/RationalPermutedWeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPermutedWeight.lean) | Given inverse permutations of the row indices, `RationalPermutationMatrix.select_weight` preserves positivity of the determinant weight under row selection. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectedRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedRows.lean) | For a row program with values below d, `select_integer` preserves integrality of a d by k matrix and `select_entries` preserves a common entry bound. Repeated rows are allowed. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectedSlice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedSlice.lean) | For any row program f and i < d, theorem `select_slice` identifies the one-row slice at i in the selected matrix with the source slice at f(i,z) across all k columns. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29007,6 +29012,43 @@ seeds and their peak bounds. Reuse
 the decoder at the output scale to
 deduce that the norm index is at
 least n.
+
+#### Producing the layouts from one matrix
+
+[Exchange two pairs of consecutive rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairExchange.lean).
+Swap the first pair with pair t,
+preserving the order within both
+pairs. For column j use the pair
+in the last block at index
+(pred n) q + j.
+
+[Prove nonsingularity from the recovery equation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRecoveryWeight.lean).
+On a kernel column of A the error
+matrix E acts by S. Clear denominators
+and compare heights. A nonzero column
+would imply S ≤ d D, contradicting
+the strict error bound.
+
+[Preserve nonsingularity when permuting rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPermutedWeight.lean).
+Undo the row selection by applying
+the inverse permutation matrix.
+The original determinant is a product
+with the selected determinant as
+one factor, so this factor is nonzero.
+
+[Keep the original entry bound after selection](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedRows.lean).
+Each entry of the new rectangular
+matrix is an entry of the source.
+A range check on the selected row
+suffices for both the integrality
+and the entry bound.
+
+[Recover a selected row as a matrix slice](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedSlice.lean).
+Read each of its k entries at
+the corresponding source index.
+The resulting equality of rows
+also holds when several positions
+select the same row.
 
 #### A prime product for the selected progression
 
