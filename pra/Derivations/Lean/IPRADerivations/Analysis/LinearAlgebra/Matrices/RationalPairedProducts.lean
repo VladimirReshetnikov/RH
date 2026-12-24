@@ -19,7 +19,8 @@ open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalReciprocal (bound_congr)
 open RationalAlgebra (add_congr multiply_congr)
 open RationalArithmetic (add multiply subst_multiply)
-open RationalDivision (subtract subst_subtract subtract_congr subtract_rationalEq_congr
+open RationalArgmin (rationalEq rationalEq_congr)
+open RationalDivision (add_rationalEq_congr subtract subst_subtract subtract_congr subtract_rationalEq_congr
   rationalEq_of_eq rationalEq_refl multiply_rationalEq_congr)
 open RationalGaussianEmbedding (embed subst_embed embed_congr)
 open RationalStarAlgebraTraceForm (matMulSumBody inst2_matMulSumBody matMul_cell_eq_ratSum)
@@ -34,6 +35,19 @@ private theorem pair_as_sum {n : ℕ} {Γ : List (Fm PTm n)} (A B i j b : PTm n)
       add (inst2 matMulSumBody (b*two+zero) (pairT A (pairT B (pairT i j))))
         (inst2 matMulSumBody (b*two+one) (pairT A (pairT B (pairT i j)))) :=
   .eqSymm (add_congr (inst2_matMulSumBody _ _ _ _ _) (inst2_matMulSumBody _ _ _ _ _))
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- Extend the inner dimension of a product by one pair. -/
+theorem pair_prefix (A B b : PTm n) {i j m k : PTm n}
+    (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j k) :
+    Γ ⊢[PRAAx] rationalEq (cell (matMul A B m (succ b*two) k) i j)
+      (add (cell (matMul A B m (b*two) k) i j) (pairTerm A B i j b)) := by
+  have old := matMul_cell_eq_ratSum A B m (b*two) k i j hi hj
+  have step := RationalFiniteSum.next_pair (Γ := Γ) matMulSumBody b (pairT A (pairT B (pairT i j)))
+  have rhs := add_rationalEq_congr old (rationalEq_of_eq (pair_as_sum A B i j b))
+  exact rationalEq_congr (.eqRefl _) (step.eqTrans rhs.eqSymm)
+    (matMul_cell_eq_ratSum A B m (succ b*two) k i j hi hj)
 
 /-- The outside dimensions and observed cells can differ. The products
 share only the inner dimension, divided into consecutive pairs. -/
@@ -61,6 +75,7 @@ theorem paired_products {M : PRAModel} {x : M.V} {m d n k l N i j u v : PTm 1}
     (rationalEq_of_eq (multiply_rationalEq_congr (rationalEq_refl c) a)) b
   exact bound_congr (embed_congr eq.eqSymm) (.eqRefl _) (.eqRefl _) raw
 
+#print axioms pair_prefix
 #print axioms paired_products
 
 end LeanProofs.IPRA.Analysis.RationalMatrixAlgebra

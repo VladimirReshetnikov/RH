@@ -37,7 +37,7 @@ private theorem empty_pairs (f : PTm 2) (x : PTm n) :
   (sum_congr f (zero_mul two) (.eqRefl x)).eqTrans
     ((sum_zero f x).eqTrans zero_fraction.eqSymm)
 
-private theorem next_pair (f : PTm 2) (i x : PTm n) :
+theorem next_pair (f : PTm 2) (i x : PTm n) :
     Γ ⊢[PRAAx] sum f (succ i*two) x ≐ add (sum f (i*two) x)
       (add (inst2 f (i*two+zero) x) (inst2 f (i*two+one) x)) := by
   have len : Γ ⊢[PRAAx] succ i*two ≐ succ (succ (i*two)) := by ipra_ring
@@ -82,6 +82,7 @@ theorem paired_bound {M : PRAModel} {z : M.V} (f g : PTm 2) (x y c N L : PTm 1)
     exact (subtract_congr (multiply_congr (.eqRefl c) (next_pair f i x))
       (next_pair g i y)).eqTrans (split_error _ _ _ _ _)
 
+#print axioms next_pair
 #print axioms paired_bound
 
 end LeanProofs.IPRA.Analysis.RationalFiniteSum
