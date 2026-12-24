@@ -5398,6 +5398,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrbitRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRows.lean) | The program `orbitRows` multiplies a base row on the right by S^k and `orbitRows_integer` preserves integrality. The construction `PlaceRows.orbit` applies this to the real and imaginary rows together. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitEvaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitEvaluation.lean) | For Y equal to S^α v as a column and S of period n, `orbit_dot` and `PeriodicAction.orbit_evaluate` give exact equality of the dot product and Gaussian evaluation codes at k on Y and at (k+α) modulo n on v. |
 | [`AnalyticNumberTheory/ModularArithmetic/CyclicLastIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/CyclicLastIndex.lean) | For positive n, `toLast_lt` places the cyclic shift of any k in range. For i < n, `toLast_self` and `toLast_unique` show that i is the unique index below n shifted to n−1 by adding n−1−i modulo n. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakCellEvaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakCellEvaluation.lean) | For orbit rows, `PeriodicAction.peak_size` identifies the size of cell (i,j) at (k,l) with the size of the jth seed at (`toLast` n i k, l). |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitEnvelope`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitEnvelope.lean) | Theorem `PeriodicAction.envelope` transfers a seed envelope with exceptional place (n−1,j) to the cell (i,j) with exceptional place (i,j) and the same bounds. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakOrbit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakOrbit.lean) | Given one compatible layout per seed and a periodic action, `PeakTests.orbit` gives `SeedUnits` for `peakFamily` and a `SeedEnvelope` at every cell with the same constant `peakConstant` times Q. |
+| [`Analysis/LinearAlgebra/Local/RationalInverseHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInverseHeight.lean) | For a unit of size at most H, `UnitColumn.inverse_height` bounds the size of its computed inverse by the order factor times `stepBound` evaluated at d, H and the height of the identity. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceSizeEquality`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceSizeEquality.lean) | Theorem `PlaceRows.size_at` identifies a Gaussian size table entry with the row evaluation size. Theorems `PlaceRows.size_congr` and `PlaceRows.size_matEq` give exact equality of sizes for equal indices and rationally equal columns respectively. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakDetector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakDetector.lean) | For a unit with a seed envelope and a detection certificate at scale R, `SeedEnvelope.detect` shows that the evaluation at the chosen place is at least R times the unit size when L < X R. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28667,6 +28673,54 @@ Adding n−1−i modulo n sends i to
 n−1. Cancelling the same offset
 shows that no other index below
 n reaches that position.
+
+#### Evaluation bounds for translated seeds
+
+[Read an orbit cell at a shifted place](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakCellEvaluation.lean).
+The action on the jth seed shifts
+the evaluating row by n−1−i modulo
+n and leaves the column index l
+unchanged. Taking the Gaussian norm
+preserves the exact equality.
+
+[Move the exceptional place to the chosen cell](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitEnvelope.lean).
+Apply the seed bounds at the shifted
+index. Among rows k below n only i
+shifts to the last row, so the
+stronger bound holds away from
+(i,j) with its original constant.
+
+[Use one evaluation matrix per seed](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakOrbit.lean).
+Apply the tests once per column
+and transport the bounds along
+its orbit. The same constant works
+at all n q cells, each with its
+own exceptional place.
+
+[Control the size of the inverse unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInverseHeight.lean).
+Multiplication by the unit has
+absolute determinant one. Apply
+the adjugate estimate to the
+identity column using coefficient
+height as the gauge. Multiply by
+the order factor to bound the
+size of the inverse.
+
+[Compare sizes under changes of indices or columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceSizeEquality.lean).
+Read each evaluation through the
+Gaussian size table. Its index law
+handles equal places. Rationally
+equal columns give equal product
+codes for both rows and therefore
+equal evaluation sizes.
+
+[Locate the detecting place of a unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakDetector.lean).
+The detecting evaluation has size
+at least R because the unit has
+positive size. At any other place,
+X times the evaluation is at most L.
+If L < X R the entire lower bound
+must hold at the chosen place.
 
 #### A prime product for the selected progression
 
