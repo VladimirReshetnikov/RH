@@ -4569,6 +4569,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalKernelNormDivisor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelNormDivisor.lean) | For integral T, α and Y with Tα = mY and positive m, `kernel_divides_norm` proves that the kernel degree on every full ideal divides the norm of α, including when this norm is zero. |
 | [`DiophantineNumberTheory/Divisibility/PairedDivisors`](Lean/IPRADerivations/DiophantineNumberTheory/Divisibility/PairedDivisors.lean) | For qr = P > 0 with q ∣ a and r ∣ b, `paired_divisors` proves q = gcd(P,a) when ab = Pc and gcd(P,c) = 1. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitResidueNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitResidueNorm.lean) | For positive m and integral G = e + mX in an algebra with integral unit and basis matrices, `norm_coprime_power` proves gcd(m^k, norm(G)) = 1 for every natural k. |
+| [`Analysis/LinearAlgebra/Local/RationalPairedKernelVolume`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernelVolume.lean) | Under the `kernelPair` hypotheses, `paired_volume` shows that taking the kernels for S then T multiplies the absolute determinant of a full ideal A by m^d. |
+| [`Analysis/LinearAlgebra/Local/RationalPairedKernelDegree`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernelDegree.lean) | For a complementary pair, `paired_degrees` gives m^d as the degree of the T-kernel in A times the degree of the S-kernel inside that T-kernel. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelNormPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelNormPair.lean) | For integral solutions TX = mU and SY = mV with XY = mG and G = e + mW, `paired_norms` gives norm(X)·norm(Y) = m^d·norm(G) and gcd(m^d,norm(G)) = 1. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelDegreeGcd`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelDegreeGcd.lean) | Given `kernelPair` and `kernelNormPair`, `kernel_degree_gcd` computes the degree for T as gcd(m^d,norm(X)), and `kernel_degree_of_norm_pair` gives equality of this degree across all full ideals of the order. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21676,6 +21680,38 @@ the identity by an integral multiple of `m`.
 The determinant criterion gives coprimality of
 `norm(G)` with `m`, and hence with every power
 of the positive modulus.
+
+#### Computing the degree from a norm certificate
+
+[Compute the determinant after two restrictions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernelVolume.lean).
+For a pair satisfying the product and Bézout
+identities, the successive kernels and `mA`
+contain each other. Their absolute determinants
+agree, so the two restrictions multiply the
+original absolute determinant by `m^d`.
+
+[Multiply the two relative indices](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernelDegree.lean).
+First restrict `A` by `T`, then restrict the
+result by `S`. Each degree multiplies the
+absolute determinant of its input. Cancelling
+the positive determinant of `A` gives `m^d`
+as the product of these degrees.
+
+[Separate the factors of the modulus power](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelNormPair.lean).
+The certificate `kernelNormPair` consists of
+integral solutions `TX = mU`, `SY = mV`
+with `XY = mG` and `G = e + mW`. Their norms
+multiply to `m^d·norm(G)`, and the last factor
+is coprime to `m^d`. The certificate is independent
+of the choice of full ideal.
+
+[Compute the degree independently of the ideal class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelDegreeGcd.lean).
+The successive degrees divide `norm(X)` and
+`norm(Y)`, respectively, and multiply to `m^d`.
+By coprimality of the remaining factor, the first
+degree equals `gcd(m^d,norm(X))`. Given both
+certificates, the same formula applies to every
+full ideal of the order.
 
 #### A prime product for the selected progression
 
