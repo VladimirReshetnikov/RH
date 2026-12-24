@@ -4605,6 +4605,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalIndexedProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedProduct.lean) | If the degree times the size at a valid index fits the cutoff, `index_product` puts the image in range, proves the kernel test, identifies the exact size and target class, and recovers the input index by division. |
 | [`Analysis/LinearAlgebra/Local/RationalIndexedDivision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedDivision.lean) | For a valid index passing the divisibility test, `index_division` computes a valid preimage. The reference degree times the preimage size gives the target size within the cutoff, and multiplication returns the target index. |
 | [`Analysis/LinearAlgebra/Local/RationalIndexedEarlier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedEarlier.lean) | For a valid row whose scaled size fits the cutoff, `index_earlier` proves that each separated divisibility test holds at the product index exactly when it holds at the source. This applies even when the moduli coincide. |
+| [`Analysis/LinearAlgebra/Local/RationalBlockResize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockResize.lean) | If an occupied row fits a new cutoff, `resize_spec` locates an occupied row for the same principal ideal with the same relative size. Theorem `resize_inverse` recovers the original word on returning to the original cutoff. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRowCutoff`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowCutoff.lean) | Theorem `class_resize` transports an accepted row to any cutoff admitting its size, keeps the class address and relative size fixed, and recovers the starting word by reversing the change. |
+| [`Analysis/LinearAlgebra/Local/RationalIndexResize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexResize.lean) | For a valid index whose size fits a new cutoff, `resize_index` computes a valid index in the new table with unchanged size and class. Reversing the change recovers the original index. |
+| [`Analysis/LinearAlgebra/Local/RationalPrefixResize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrefixResize.lean) | Theorem `rowTotal_mono` gives monotonicity in the size threshold at a fixed cutoff. For t ≤ v, `resize_down` and `resize_up` give inverse maps between the prefix through size t at cutoff v and the whole table built at cutoff t. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21955,6 +21959,31 @@ kernel, divisibility before multiplication is
 equivalent to divisibility afterward. The
 separation witness suffices even for two
 kernels over the same rational prime.
+
+#### Comparing rows across cutoffs
+
+[Locate the same principal ideal in a different box](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockResize.lean).
+Whenever the relative size fits the new cutoff,
+the new word represents the same principal ideal
+and has the same size. Uniqueness in the original
+box recovers the starting word on the return trip.
+
+[Change the cutoff within a class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowCutoff.lean).
+The new word remains accepted at the same class
+address and retains its relative size. Reversing
+the cutoff change recovers the original word.
+
+[Compute the rank in the new table](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexResize.lean).
+The word can change with the grid, so the
+program recomputes its rank. Both the relative
+size and the class are preserved, and the
+reverse map recovers the original rank.
+
+[Identify the prefix with a table at the smaller cutoff](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrefixResize.lean).
+For `t ≤ v`, shrinking the grid sends the prefix
+through t to the full table built at t. Enlarging
+the grid maps it back into the prefix. Both
+compositions recover their input indices.
 
 #### A prime product for the selected progression
 
