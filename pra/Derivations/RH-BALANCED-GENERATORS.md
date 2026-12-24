@@ -787,13 +787,43 @@ list, coverage proof or choice of partners is required as input.
    The [retained list](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRetainedKernels.lean)
    has no earlier entry covering a later one.
 
+## Multiplicity of the degrees
+
+The bound holds on every prefix of the prime list. For a fixed
+prime $p$, [iterate the kernels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIteration.lean)
+starting at the order and skipping all entries at other primes.
+Write $A$ for the current ideal. Two facts ensure that the final
+ideal still contains $pe$.
+
+* Every multiplier belongs to $A$ when its turn arrives. Indeed,
+  suppose $T,S\in A$ are separated at $p$ by $U+V=e$, $TU=pR$,
+  $SV=pW$. Then $TS=p(RS+WT)$ and $RS+WT\in A$. Hence $S$
+  [survives the step at $T$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSeparatedMultiplier.lean).
+  [Strong induction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationMultiplier.lean)
+  applies this to all earlier multipliers.
+* Since $T\in A$, the equation $T(pe)=pT$ preserves membership of
+  the [scaled unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationBound.lean).
+
+The index multiplies at each matching step by the degree computed
+on the reference ideal. The resulting [product of the degrees](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeDegreeProduct.lean)
+therefore divides the norm $p^d$. Each degree is a nontrivial
+divisor of $p^d$, hence at least $p$. If $k$ entries lie above $p$,
+then $p^k\le p^d$ and [the count is at most $d$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelMultiplicity.lean).
+
+The [least prime factor](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/PrimePowerIndicator.lean)
+of any such degree is $p$. All entries of one degree therefore lie
+above a single prime. This gives the same [multiplicity bound for
+the degrees](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeMultiplicity.lean),
+including the sieve representation with two subtracted.
+
 ## Lean work remaining
 
 1. Obtain an order satisfying the local maximality condition.
-   Prove the degree multiplicity bounds. The full list suffices
-   for the sieve. A shorter prefix needs a proof that it retains
-   every factor of degree at most $v$.
-2. Construct the label action for ordinary RH and prove the
+2. Arrange the factors so the initial segment contains the chosen
+   degree-one factors and a longer prefix retains exactly the factors
+   of degree at most $v$. This supplies the cutoff requirements of
+   the Euler weight estimates.
+3. Construct the label action for ordinary RH and prove the
    corresponding counts. Apply the
    [scaled lattice estimates](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SurfaceScaledLabelEstimate.lean)
    to the resulting table.

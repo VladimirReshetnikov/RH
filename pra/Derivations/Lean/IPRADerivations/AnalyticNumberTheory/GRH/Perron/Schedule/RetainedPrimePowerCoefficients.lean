@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.Prime
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.LocalEulerScheduledUnit
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalHarmonicLogDyadicBound
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.PrimePowerMangoldt
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.PrimePowerIndicator
 
 /-! The original finite character and logarithm observations on the prime-power rows. -/
 
@@ -12,14 +13,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrimePowerCoefficient
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (lpf μz lpf_dvd lpf_prime prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val val_eq_succ_pred_of_dvd)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrVal)
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (p_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (val_pw)
-open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (prime_dvd_pw)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bit_cases bounded_reflection)
-open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open PrimePowerIndicator (indicator_iff indicator_cases indicator_at_small)
 open GaussianRationalHorner (qmul qzero qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
@@ -30,87 +25,10 @@ open StandardGaussianFiniteFolds (naturalPoint)
 open ComplexPhase (logSample)
 open ChangedLevelCharacterSamples (sample)
 
+export PrimePowerIndicator (base exponent subst_base subst_exponent base_prime base_divides
+  base_at_power indicator subst_indicator indicator_support indicator_at_power)
+
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-- The least prime factor, with the search input padded to two at
-the two zero-coefficient indices. -/
-def base (N : PTm n) : PTm n := lpf (succ (succ (monus N two)))
-
-def exponent (N : PTm n) : PTm n := val (base N) N
-
-ipra_subst base [lpf,μz,Search.mu,subst_ap2,LeanProofs.IPRA.PTm.subst_monus]
-ipra_subst exponent [val,Search.mu,subst_ap2,subst_pairT,subst_base]
-
-theorem base_prime (N : PTm n) : Γ ⊢[PRAAx] prime (base N) := lpf_prime (monus N two)
-
-private theorem padded_index (N : PTm n) (hN : Γ ⊢[PRAAx] le two N) :
-    Γ ⊢[PRAAx] succ (succ (monus N two)) ≐ N :=
-  ((eq_add_of_le hN).eqTrans (by ipra_ring)).eqSymm
-
-theorem base_divides (N : PTm n) (hN : Γ ⊢[PRAAx] le two N) :
-    Γ ⊢[PRAAx] dvd (base N) N ⋏ le (base N) N := by
-  have eq := padded_index N hN
-  have d := lpf_dvd (Γ := Γ) (monus N two)
-  exact .andI ((congrAp2 remF eq (.eqRefl _)).eqSymm.eqTrans d.andE₁)
-    (le_congr (.eqRefl _) eq d.andE₂)
-
-private theorem prime_power_at_least_two (p j : PTm n)
-    (hp : Γ ⊢[PRAAx] prime p) (hj : Γ ⊢[PRAAx] le one j) :
-    Γ ⊢[PRAAx] le two (pw p j) :=
-  le_trans hp.andE₁
-    (le_congr (pw_one p) (.eqRefl _) (PowerCleared.pw_le_exp (p_pos hp.andE₁) hj))
-
-theorem base_at_power (p j : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hj : Γ ⊢[PRAAx] le one j) :
-    Γ ⊢[PRAAx] base (pw p j) ≐ p := by
-  let N := pw p j
-  have d := (base_divides N (prime_power_at_least_two p j hp hj)).andE₁
-  have h := base_prime (Γ := Γ) N
-  exact prime_eq_of_dvd hp h.andE₁ (prime_dvd_pw h d)
-
-private def supportSyntax : BFm 3 :=
-  .and (.le (var 2) (var 0)) (.eq (var 1) (var 0))
-
-/-- The coefficient is active exactly at a positive prime power. -/
-def indicator (N : PTm n) : PTm n :=
-  bit supportSyntax ![N,pw (base N) (exponent N),two]
-
-theorem subst_indicator {m : ℕ} (σ : Fin n → PTm m) (N : PTm n) :
-    Syn.subst σ (indicator N) = indicator (Syn.subst σ N) := by
-  simp only [indicator,bit_subst,subst_vecCons,subst_vecEmpty,pw,subst_ap2,subst_base,subst_exponent,
-    two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]
-
-private theorem indicator_iff (N : PTm n) :
-    Γ ⊢[PRAAx] Fm.iff (indicator N ≐ one)
-      (le two N ⋏ (pw (base N) (exponent N) ≐ N)) := by
-  simpa only [indicator,supportSyntax,formula,BFm.le,le,Fm.subst_and,Fm.subst_eq,
-    LeanProofs.IPRA.PTm.subst_monus,ConciseIPRA.PTm.subst_zero,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
-    using bounded_reflection (Γ := Γ) supportSyntax ![N,pw (base N) (exponent N),two]
-
-theorem indicator_support (N : PTm n) (h : Γ ⊢[PRAAx] indicator N ≐ one) :
-    Γ ⊢[PRAAx] prime (base N) ⋏ le one (exponent N) ⋏ (pw (base N) (exponent N) ≐ N) := by
-  have valid := (indicator_iff N).iffMp h
-  have primeBase := base_prime (Γ := Γ) N
-  have v := val_eq_succ_pred_of_dvd primeBase.andE₁ (p_pos valid.andE₁)
-    (base_divides N valid.andE₁).andE₁
-  exact .andI primeBase (.andI (Common.one_le_of_pos v) valid.andE₂)
-
-theorem indicator_at_power (p j : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hj : Γ ⊢[PRAAx] le one j) :
-    Γ ⊢[PRAAx] indicator (pw p j) ≐ one := by
-  let N := pw p j
-  have b := base_at_power p j hp hj
-  have e : Γ ⊢[PRAAx] exponent N ≐ j :=
-    (congrVal b (.eqRefl N)).eqTrans (val_pw j hp.andE₁)
-  exact (indicator_iff N).iffMpr (.andI (prime_power_at_least_two p j hp hj) (congrPw b e))
-
-private theorem indicator_cases (N : PTm n) :
-    Γ ⊢[PRAAx] (indicator N ≐ zero) ⋎ (indicator N ≐ one) :=
-  bit_cases supportSyntax ![N,pw (base N) (exponent N),two]
-
-private theorem indicator_at_small (N : PTm n) (h : Γ ⊢[PRAAx] lt N two) :
-    Γ ⊢[PRAAx] indicator N ≐ zero := by
-  refine .orE (indicator_cases N) Prf.hyp0 ?_
-  exact le_lt_absurd _ ((indicator_iff N).iffMp Prf.hyp0).andE₁ h.wk
 
 /-- The literal coefficient: the original retained character sample at
 the power, times the original harmonic logarithm sample at its prime base. -/

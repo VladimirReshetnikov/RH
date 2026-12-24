@@ -4734,6 +4734,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/HistogramPrefixCount`](Lean/IPRADerivations/Foundations/HistogramPrefixCount.lean) | The histogram count starts at zero by `count_zero` and increases by the indicator of a match at each step by `count_succ`. Theorems `count_take` and `count_skip` distinguish the two cases. |
 | [`Foundations/GeneratedModels/HistogramFiberBound`](Lean/IPRADerivations/Foundations/GeneratedModels/HistogramFiberBound.lean) | If all weights on a fiber of size c are at least B, `fiber_power_le` gives B^c as a lower bound on their product. For B ≥ 2, `count_of_fiber_dvd` gives c ≤ d when this product divides B^d. Weights outside the fiber are unrestricted. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelMultiplicity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelMultiplicity.lean) | In a valid table, `Valid.degree_ge_modulus` bounds every nontrivial degree at a prime p from below by p. Thus `Valid.modulus_count` gives at most d occurrences of p in any prefix in which all entries at p have degree at least two. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/PrimePowerIndicator`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/PrimePowerIndicator.lean) | The prime-power indicator recovers a prime base and positive exponent on its support by `indicator_support`, and `indicator_at_power` proves the converse. For a prime p and N ≥ 2 dividing p^j, `base_of_dvd_power` identifies the least prime factor of N as p. |
+| [`Foundations/GeneratedModels/HistogramFiberInclusion`](Lean/IPRADerivations/Foundations/GeneratedModels/HistogramFiberInclusion.lean) | Theorem `count_le_of_inclusion` compares two histogram counts over one prefix when every address counted by the first test is also counted by the second. The two keys, programs and parameters may differ. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeBases`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeBases.lean) | Given a prime list valid with its computed partners, `PrimeList.modulus_count` bounds every modulus count by d on each prefix. Theorem `PrimeList.base_copies` gives the same multiplicity bound and a range below v for the encoded bases p − 2. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeMultiplicity`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeMultiplicity.lean) | Given a prime list valid with its computed partners, `PrimeList.modulus_of_degree` recovers the modulus as the least prime factor of u + 2 whenever the encoded degree is u. Theorem `PrimeList.degree_count` bounds every such count by d in any prefix. Theorem `PrimeList.degree_copies` adds the range bound when all prefix degrees fit the cutoff. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22984,6 +22988,35 @@ In a prefix where every degree at p is at
 least two, each such degree is at least p.
 Their product divides `p^d`, so at most d
 addresses in the prefix have modulus p.
+
+#### Recovering the prime from the degree
+
+[Recognize positive powers of primes](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/PrimePowerIndicator.lean).
+The indicator uses the least prime factor as
+the candidate base and its valuation as the
+exponent. For a prime p, any divisor of
+`p^j` that is at least two has base p.
+
+[Compare histogram counts by inclusion](Lean/IPRADerivations/Foundations/GeneratedModels/HistogramFiberInclusion.lean).
+When every address counted by one test also
+passes a second test, the first count is at
+most the second on the common prefix. The
+keys and programs may differ.
+
+[Count occurrences of a modulus on a prime list](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeBases.lean).
+For a prime list valid with computed partners,
+each modulus occurs at most d times in any
+prefix. Subtracting two from each listed prime
+gives keys below the cutoff v with the same
+multiplicity bound.
+
+[Bound the multiplicity of each degree](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeMultiplicity.lean).
+An encoded degree u means that the degree
+is `u + 2`. It divides a power of its prime
+modulus, hence that modulus is the least
+prime factor of `u + 2`. The count for u is
+therefore at most the count at a single prime,
+which is at most d.
 
 #### A prime product for the selected progression
 
