@@ -1038,9 +1038,43 @@ Neither coefficient depends on $L$. The estimates at this stage
 refer to the prime kernels of the computed table, so a comparison
 with a specified family of arithmetic primes still matters.
 
+## Why the label counts agree
+
+Write $a(j)$ for the action of an active class $a$ on input $j$
+and $\ell(a)=a(0)$. Assume every label occurs as $\ell(a)$ and
+$a(\ell(z))=z(\ell(a))$ for any two active classes. Translation
+by additive labels has this symmetry.
+
+Fix an output $i$ and let $H(j)$ count active $z$ with $z(j)=i$.
+A factor shifts the active classes by a bijection $K$ and the
+labels by a permutation $\sigma$, with $(Kz)(j)=\sigma(z(j))$.
+Then
+
+$$
+(Kz)(\ell(a)) = \sigma(a(\ell(z))) =
+(Ka)(\ell(z)) = z(\ell(Ka)).
+$$
+
+[Reindexing by the kernel](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelSymmetry.lean)
+gives $H(\ell(a))=H(\sigma(\ell(a)))$. The factor list covers
+every nonunit row, and a preimage occurs
+[strictly earlier](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedPredecessor.lean).
+[Bounded induction](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableCountInvariant.lean)
+propagates $H(0)$ from the unit row to every occupied row.
+
+Every active class has a [representative](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassSeed.lean)
+in the table. Take its lattice index times the unit. The
+[cutoff covers the required size](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerWidth.lean)
+for positive $r,L$. Surjectivity therefore gives $H(j)=H(0)$ for
+every label $j$. [OrderProgram.euler_symmetric](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSymmetricUpper.lean)
+uses this to prove the upper estimate directly from symmetry,
+surjectivity and the action on the same list of factors.
+
 ## Lean work remaining
 
-1. Construct the balanced label action for ordinary RH.
+1. Construct the symmetric action on the image of the arithmetic
+   labels, including the factor laws and the selected factors'
+   action as the identity.
 2. Relate the selected factors in the upper and lower estimates
    to the required arithmetic products, accounting for the change
    of order at exceptional primes.

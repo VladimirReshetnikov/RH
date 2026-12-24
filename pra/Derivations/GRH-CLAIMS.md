@@ -4842,6 +4842,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableShiftCounts`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableShiftCounts.lean) | When a kernel shift at input j gives the same outputs as the original classes at k, `count_shift` proves equal counts for every output label using the inverse shift from the paired kernel. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelSymmetry`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelSymmetry.lean) | With a positive label count and symmetry on active classes at zero, `LabelAction.shift_count` preserves every output multiplicity when one factor moves the input label obtained by applying an active class to zero. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableFactorInduction`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableFactorInduction.lean) | Theorem `Predecessors.induction` propagates a bounded test from row zero to all occupied rows when each factorization through an earlier row preserves the test. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableCountInvariant`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableCountInvariant.lean) | Given symmetry, predecessors and a valid table with positive rank and cutoff, `LabelAction.row_count` proves that every output occurs as often at the image of zero under an occupied row as at zero. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBalancedImage`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBalancedImage.lean) | For a valid table with predecessors, positive rank and positive cutoff v ≥ classBound(d,D)^d, `LabelAction.balanced` derives balance from symmetry and surjectivity of the active classes acting on zero. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedBalance`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedBalance.lean) | Theorem `ordered_balance` derives balance from the symmetric surjective action on the two sieve prefixes, using the order data, reference ideal, capacity, local maximality, positive rank and a positive cutoff reaching every class. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerWidth`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerWidth.lean) | Given order data, positive L and positive rank, `euler_width` proves that the cutoff of the Euler table is at least its capacity tableFactor(e,d,D) + d. |
+| [`Analysis/LinearAlgebra/Local/RationalClassSeedBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassSeedBound.lean) | Theorem `class_seed_bound` derives classBound(d,D)^d ≤ tableFactor(e,d,D) from the order data, so the table factor already covers the cutoff needed for a row in every active class. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSymmetricUpper`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSymmetricUpper.lean) | For positive L and r, `OrderProgram.euler_symmetric` bounds the rth power of the Euler weight on the enlarged order from the original order data and a symmetric surjective label action. The computed cutoff supplies every required class and yields balance. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23855,6 +23861,48 @@ Start with the unit row. Every other occupied
 row has an earlier predecessor, so strong
 bounded induction applies whenever the test
 passes from that predecessor to its product.
+
+#### Deriving balance from symmetry and surjectivity
+
+[Propagate the equality of counts to every occupied row](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableCountInvariant.lean).
+The unit row fixes zero, and each factor
+preserves output multiplicities. Induction
+over earlier rows uses the equality of two
+rank terms as its bounded test.
+
+[Extend the count equality to every input](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBalancedImage.lean).
+Surjectivity gives an active class taking
+zero to the requested input. Once the cutoff
+reaches classBound(d,D)^d, that class occurs
+in an occupied row. Its count equality works
+for every output, giving balance.
+
+[Use the same ordered factors for descent and the sieve](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedBalance.lean).
+The computed prefix gives both a valid table
+and predecessors. The label action on the two
+sieve prefixes therefore suffices for the
+balance argument under symmetry, surjectivity
+and the stated size bounds.
+
+[Check the width of the Euler table](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerWidth.lean).
+For positive rank the sensitivity factor
+is positive. The squared capacity in the
+error schedule then ensures that the
+cutoff covers the capacity itself.
+
+[Bound the class threshold by the table factor](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassSeedBound.lean).
+The word factor includes the class bound
+in each of the d coordinates. There is at
+least one class address because the order
+itself gives an ideal. Their product covers
+the threshold for all active classes.
+
+[Apply the upper bound to a symmetric surjective action](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSymmetricUpper.lean).
+The Euler cutoff covers the class threshold
+on the enlarged order. The same table gives
+both the rows witnessing surjectivity and
+the factors used for descent. This proves
+the balance needed for the Euler upper bound.
 
 #### A prime product for the selected progression
 
