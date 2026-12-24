@@ -4198,6 +4198,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Inequalities/NonnegativeArithmetic/ReciprocalIndicator`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalIndicator.lean) | For positive sizes, `sum_indicator` writes a reciprocal sum selected by f(i) = b using zero or one numerators. The selected entries need only represent the required rational values. Theorem `indicator_sum_le` bounds the sum of those numerators by the prefix length. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/SortedReciprocalGap`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/SortedReciprocalGap.lean) | For sorted positive sizes with i < C u(i), `sorted.indicator_gap` bounds the gap of two selected reciprocal sums on every prefix by Z when H+C ≤ Z. The required gap H compares the sums of full threshold contributions strictly below each size that occurs. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelThresholdComparison`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelThresholdComparison.lean) | For sorted positive sizes with l < C u(l), `ordinaryPrefix.of_thresholds` gives the comparison on all prefixes at Z ≥ H+C. For each label i and column j it assumes a gap H between the full threshold sums for i in columns j and zero. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalGeometricBlocks`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalGeometricBlocks.lean) | Suppose the first C terms sum to at most A. For mb ≤ t < mV, bound each term from C·2^t through C·2^(t+1)−1 by 1/(2^b·2^t). Then `geometric_blocks` bounds the sum through length C·2^(mV) by A+2mC. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalPrefixExtension`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalPrefixExtension.lean) | The program `extendByZero` copies a prefix of length m at parameter y and returns rational zero afterwards. For N ≥ m, `extend_sum` gives the same output code for the extended sum of length N as for the original sum of length m. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalDyadicMajorant`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalDyadicMajorant.lean) | For H,e ≥ 1, assume term i is at most H/(2^b·(i+1)) whenever 2^(eb) ≤ i+1. Then `dyadic_majorant` bounds the sum over any finite length by H²+2eH. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/DyadicPowerDiscrepancy`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicPowerDiscrepancy.lean) | For e ≥ 1, `dyadic_of_power` turns d^e ≤ H^e v^(e−1) and 2^(eb) ≤ v into 2^b d ≤ Hv by comparing e-th powers. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdError`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdError.lean) | At v = t+1 let d be the positive part of the difference of two counts. Theorem `layer_le` bounds the first contribution by the second plus d/(v(v+1)). Under 2^j d ≤ Hv, `error_le` bounds this error by H/(2^j v). |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdComparison`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdComparison.lean) | Take H,e ≥ 1. For 1 ≤ v ≤ m, assume 2^j d(v) ≤ Hv whenever 2^(ej) ≤ v, where d(v) is the excess count. Theorem `dyadicExcess.upper` gives a one-sided bound H²+2eH on the difference of the weighted sums. With the reverse hypothesis, `dyadicExcess.compare` gives the same bound in both directions. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PowerThresholdGap`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PowerThresholdGap.lean) | For positive sizes and H,e ≥ 1, assume each one-sided excess d satisfies d^e ≤ H^e v^(e−1) at every positive threshold v below an occupied size. Then `powerExcess.compare` gives `thresholdGap` with bound H²+2eH, regardless of the order of the sizes. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelCountEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelCountEstimate.lean) | For H,e ≥ 1 and power bounds on both excess counts for every label and column against column zero, `ordinaryPrefix.of_counts` controls the reciprocal prefixes of sorted positive sizes satisfying the rank bound. Under the remaining sieve hypotheses, `productTable.weight_bound_of_counts` gives the weight estimate at Z = H²+2eH+3C. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18824,6 +18832,55 @@ estimates for every such pair, sorted positive sizes and the
 rank bound, `ordinaryPrefix.of_thresholds` gives the required
 comparison for `Z ≥ H+C`. The arithmetic application still has
 to establish the full threshold estimates.
+
+#### Dyadic bounds for finite sums
+
+Suppose the first `C` terms sum to at most `A`. In the
+[doubling intervals](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalGeometricBlocks.lean) beginning at `C·2^t`, bound each
+term by `1/(2^b·2^t)` when `mb ≤ t < mV`. After `b`
+blocks of `m` doublings the running sum plus `2mC/2^b`
+is at most `A+2mC`.
+
+To handle an arbitrary length, [extend the list by zero](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalPrefixExtension.lean).
+The extension preserves every term before the cutoff and
+the exact code of the sum over any longer range.
+
+For positive `H,e`, [bound the sum uniformly in its length](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalDyadicMajorant.lean)
+when term `i` is at most `H/(2^b·(i+1))` for each `b`
+with `2^(eb) ≤ i+1`. The first `H` positions cost at
+most `H²` and the remaining blocks cost at most `2eH`.
+
+For natural discrepancies, [compare powers](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicPowerDiscrepancy.lean) to get
+`2^b d ≤ Hv` from `d^e ≤ H^e v^(e−1)` whenever
+`e ≥ 1` and `2^(eb) ≤ v`. This step uses integer
+arithmetic throughout.
+
+For two counts at `v ≥ 1`, [take the positive part of their difference](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdError.lean)
+and call it `d`. The one-sided error in the two contributions is
+at most `d/(v(v+1))`. When `2^j d ≤ Hv`, this error is
+at most `H/(2^j v)`.
+
+Assume the dyadic estimate holds for `1 ≤ v ≤ m`
+and every `j` with `2^(ej) ≤ v`. For positive `H,e`,
+[summing the one-sided errors](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdComparison.lean) costs at most `H²+2eH`.
+Applying the estimate in both directions bounds the gap
+by the same number, independently of `m`.
+
+For positive sizes and positive `H,e`, impose the power
+bound on both excesses at every positive threshold below
+an occupied size. This [controls all the threshold sums](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PowerThresholdGap.lean)
+by the same gap `H²+2eH` in any ordering of the entries.
+
+For each label, [compare its counts in column j and column zero](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelCountEstimate.lean)
+using the power bound in both directions with `H,e ≥ 1`.
+For sorted positive sizes satisfying the rank bound, this gives
+the ordinary prefix
+comparisons. The sieve uses `Z = H²+2eH+3C` to cover both
+the prefix and rank allowances. Under the remaining product
+table hypotheses it gives
+`W^r ≤ coefficient(d,r,Z)·L·D^r`
+for the selected weight `W` and denominator `D`.
+The application still requires power bounds for the actual counts.
 
 #### A prime product for the selected progression
 

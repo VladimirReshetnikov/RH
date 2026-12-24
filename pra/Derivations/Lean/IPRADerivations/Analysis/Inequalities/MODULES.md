@@ -1,6 +1,6 @@
 # `Analysis/Inequalities` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 52 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 54 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -25,6 +25,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Inequalities/NonnegativeArithmetic/SortedReciprocalSum`](NonnegativeArithmetic/SortedReciprocalSum.lean) | Weighted powers | For a nonempty prefix of sorted positive sizes ending at size v, `sorted.decompose` expresses the reciprocal sum as the total prefix weight divided by v plus contributions from full counts strictly below v. Natural weights may vary even within a tie. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/ReciprocalIndicator`](NonnegativeArithmetic/ReciprocalIndicator.lean) | Weighted powers | For positive sizes, `sum_indicator` writes a reciprocal sum selected by f(i) = b using zero or one numerators. The selected entries need only represent the required rational values. Theorem `indicator_sum_le` bounds the sum of those numerators by the prefix length. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/SortedReciprocalGap`](NonnegativeArithmetic/SortedReciprocalGap.lean) | Weighted powers | For sorted positive sizes with i < C u(i), `sorted.indicator_gap` bounds the gap of two selected reciprocal sums on every prefix by Z when H+C ≤ Z. The required gap H compares the sums of full threshold contributions strictly below each size that occurs. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/DyadicPowerDiscrepancy`](NonnegativeArithmetic/DyadicPowerDiscrepancy.lean) | Weighted powers | For e ≥ 1, `dyadic_of_power` turns d^e ≤ H^e v^(e−1) and 2^(eb) ≤ v into 2^b d ≤ Hv by comparing e-th powers. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PowerThresholdGap`](NonnegativeArithmetic/PowerThresholdGap.lean) | Weighted powers | For positive sizes and H,e ≥ 1, assume each one-sided excess d satisfies d^e ≤ H^e v^(e−1) at every positive threshold v below an occupied size. Then `powerExcess.compare` gives `thresholdGap` with bound H²+2eH, regardless of the order of the sizes. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/ReciprocalTable`](NonnegativeArithmetic/ReciprocalTable.lean) | Weighted powers | Given uᵢ ≥ 1 and i < Cuᵢ at all C·2^(mV) positions, `table_rank` supplies the ranked ordinary and damped reciprocal lists. For positive sizes, `table_restricted` permits a common selection of both lists. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/ReciprocalMaskBound`](NonnegativeArithmetic/ReciprocalMaskBound.lean) | Weighted powers | Let q,u ≥ 1. If a selects 1/u under P and b selects 1/(qu) under P ∧ Q, `mask_mul_le` proves b ≤ (1/q)a for arbitrary rational codes. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DampedMaskRow`](NonnegativeArithmetic/DampedMaskRow.lean) | Weighted powers | For u ≥ 1, `row.of_mask` compares the selected weight at qu with w(q) times the selected weight at u. A selected source whose image is missing must satisfy qu ≥ 2^(mV). |
