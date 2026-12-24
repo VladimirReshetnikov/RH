@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,176 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,181 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -190,6 +190,11 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalPeakEnvelope`](Local/RationalPeakEnvelope.lean) | Short solutions | Theorem `PeakTests.envelope_of_bound` converts a bound H X^(r−1) on all certified weighted evaluations into a `SeedEnvelope`. Every place has size at most H X^(r−1) and at all other places X times the size is at most H. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakEstimates`](Local/RationalPeakEstimates.lean) | Short solutions | Theorem `PeakTests.estimates` certifies the computed unit and gives a `SeedEnvelope` with H equal to `peakConstant` times Q for each admissible layout. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakFamily`](Local/RationalPeakFamily.lean) | Short solutions | The program `peakFamily` takes the matrix for each column j and computes its unit. Theorem `PeakTests.family` gives `SeedUnits` and a common envelope bound with distinguished place (pred n, j) for all j < q. |
+| [`Analysis/LinearAlgebra/Local/RationalActionProductSingle`](Local/RationalActionProductSingle.lean) | Short solutions | For an action product of length N with column v at position i and the unit elsewhere, `PeriodicAction.actionProduct_single` identifies the result as the action of S^(N−1−i) on v. |
+| [`Analysis/LinearAlgebra/Local/RationalMonomialSingle`](Local/RationalMonomialSingle.lean) | Short solutions | For the indicator of cell (i,j) and j < q, theorem `monomial_single` gives the jth seed column as the value of the monomial in row i. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakCellPower`](Local/RationalPeakCellPower.lean) | Short solutions | For i < n and j < q, `PeriodicAction.peak_cell_power` identifies `peakCell` at (i,j) as the jth seed acted on by S^(n−1−i). |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitRows`](Local/RationalOrbitRows.lean) | Short solutions | The program `orbitRows` multiplies a base row on the right by S^k and `orbitRows_integer` preserves integrality. The construction `PlaceRows.orbit` applies this to the real and imaginary rows together. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitEvaluation`](Local/RationalOrbitEvaluation.lean) | Short solutions | For Y equal to S^α v as a column and S of period n, `orbit_dot` and `PeriodicAction.orbit_evaluate` give exact equality of the dot product and Gaussian evaluation codes at k on Y and at (k+α) modulo n on v. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationKey`](Local/RationalApproximationKey.lean) | Short solutions | For each multiple iV, `key_at` reads the residues modulo Q of the correction column used in rounding modulo J. Theorem `key_range` places every key below Q^d for positive Q, independently of J and V. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationCollision`](Local/RationalApproximationCollision.lean) | Short solutions | For positive Q, `collision` computes indices i < j ≤ Q^d whose correction columns have the same residue key modulo Q. The search includes the multiple with index zero. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationIdentity`](Local/RationalApproximationIdentity.lean) | Short solutions | Given i < j, R = iV+JC, S = jV+JD and D−C = QZ, `combine` gives S−R = (j−i)V + (JQ)Z as an equality of rational columns. |

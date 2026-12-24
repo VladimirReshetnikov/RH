@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,086 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,088 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -140,6 +140,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/AdditiveKernel`](ModularArithmetic/AdditiveKernel.lean) | Residue labels | Closure of the zero fibre under translation by x puts every multiple of x in it by `zero_multiples_of_step`. For prime p, `trivial_additive_kernel` proves that an additive kernel modulo p^(k+1) missing a multiple of p^k contains only the zero residue. |
 | [`AnalyticNumberTheory/ModularArithmetic/SignedLabelKernel`](ModularArithmetic/SignedLabelKernel.lean) | Residue labels | For prime p, `signed_multiple` deduces p^(k+1) ∣ |z| from equal labels of the two parts of z, translation invariance of label equality at distance |z|, and a multiple of p^k distinguished from zero. |
 | [`AnalyticNumberTheory/ModularArithmetic/PeriodicTranslation`](ModularArithmetic/PeriodicTranslation.lean) | Residue labels | For an additive label of positive period m, `cancel_offset` deduces L(x) = L(0) from L(a+x) = L(a) by translating by (m−1)a. Theorem `periodic_translation` gives the resulting equivalence on residues. |
+| [`AnalyticNumberTheory/ModularArithmetic/CyclicLastIndex`](ModularArithmetic/CyclicLastIndex.lean) | Residue labels | For positive n, `toLast_lt` places the cyclic shift of any k in range. For i < n, `toLast_self` and `toLast_unique` show that i is the unique index below n shifted to n−1 by adding n−1−i modulo n. |
 | [`AnalyticNumberTheory/ModularArithmetic/SignedLabelSums`](ModularArithmetic/SignedLabelSums.lean) | Residue labels | For prime p and an additive label of period p^(k+1) distinguishing some multiple of p^k from zero, `signed_sum_multiple` derives divisibility by p^(k+1) from equal folds of the labels of the two natural parts of the summands. |
 | [`AnalyticNumberTheory/ModularArithmetic/PeriodicSignedLabels`](ModularArithmetic/PeriodicSignedLabels.lean) | Residue labels | For an additive label V with V(m) = V(0), `periodic_signed_residue` turns the congruence a−b ≡ x modulo m into V(a) = V(b+x). Theorem `periodic_signed_zero` handles the zero residue. |
 | [`AnalyticNumberTheory/ModularArithmetic/SignedLabelProduct`](ModularArithmetic/SignedLabelProduct.lean) | Residue labels | Given natural representatives of signed differences in the label image, `product_label` proves equality of the two total labels when the representative labels fold to L(0). Theorem `multiple_of_product` gives prime-power divisibility with the period and detection hypotheses. |

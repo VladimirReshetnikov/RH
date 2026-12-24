@@ -5392,6 +5392,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPeakEnvelope`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakEnvelope.lean) | Theorem `PeakTests.envelope_of_bound` converts a bound H X^(r−1) on all certified weighted evaluations into a `SeedEnvelope`. Every place has size at most H X^(r−1) and at all other places X times the size is at most H. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakEstimates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakEstimates.lean) | Theorem `PeakTests.estimates` certifies the computed unit and gives a `SeedEnvelope` with H equal to `peakConstant` times Q for each admissible layout. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakFamily`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakFamily.lean) | The program `peakFamily` takes the matrix for each column j and computes its unit. Theorem `PeakTests.family` gives `SeedUnits` and a common envelope bound with distinguished place (pred n, j) for all j < q. |
+| [`Analysis/LinearAlgebra/Local/RationalActionProductSingle`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductSingle.lean) | For an action product of length N with column v at position i and the unit elsewhere, `PeriodicAction.actionProduct_single` identifies the result as the action of S^(N−1−i) on v. |
+| [`Analysis/LinearAlgebra/Local/RationalMonomialSingle`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMonomialSingle.lean) | For the indicator of cell (i,j) and j < q, theorem `monomial_single` gives the jth seed column as the value of the monomial in row i. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakCellPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakCellPower.lean) | For i < n and j < q, `PeriodicAction.peak_cell_power` identifies `peakCell` at (i,j) as the jth seed acted on by S^(n−1−i). |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRows.lean) | The program `orbitRows` multiplies a base row on the right by S^k and `orbitRows_integer` preserves integrality. The construction `PlaceRows.orbit` applies this to the real and imaginary rows together. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitEvaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitEvaluation.lean) | For Y equal to S^α v as a column and S of period n, `orbit_dot` and `PeriodicAction.orbit_evaluate` give exact equality of the dot product and Gaussian evaluation codes at k on Y and at (k+α) modulo n on v. |
+| [`AnalyticNumberTheory/ModularArithmetic/CyclicLastIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/CyclicLastIndex.lean) | For positive n, `toLast_lt` places the cyclic shift of any k in range. For i < n, `toLast_self` and `toLast_unique` show that i is the unique index below n shifted to n−1 by adding n−1−i modulo n. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28618,6 +28624,49 @@ assigned to (pred n, j) and compute
 the corresponding unit. Each column
 inherits the two bounds with the
 same constant.
+
+#### Transport along the cyclic action
+
+[Evaluate an action product supported at one position](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductSingle.lean).
+The prefix before i contributes
+the unit. Insert the column v at i
+and apply the action once for each
+remaining factor, giving N−1−i
+applications in total.
+
+[Select one seed by an exponent table](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMonomialSingle.lean).
+In the occupied row the chosen
+exponent is one and all other
+exponents are zero. The action
+is the identity, so the row
+monomial equals that seed.
+
+[Compute the action power at one cell](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakCellPower.lean).
+Only the occupied row contributes
+a seed to the orbit product. The
+remaining n−1−i rows apply the
+action to that seed, so the last
+row has exponent zero.
+
+[Generate place rows from one pair of base rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRows.lean).
+Right multiplication by S^k gives
+the row at position k. Integral
+base rows and an integral action
+matrix give integral rows throughout
+the orbit.
+
+[Transport an evaluation by changing the row index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitEvaluation.lean).
+Move the action on the input column
+to the row and add the exponents.
+Reducing modulo the period gives
+the same evaluation code for the
+shifted row on the original column.
+
+[Translate an index to the last position](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/CyclicLastIndex.lean).
+Adding n−1−i modulo n sends i to
+n−1. Cancelling the same offset
+shows that no other index below
+n reaches that position.
 
 #### A prime product for the selected progression
 
