@@ -4916,6 +4916,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassProductCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassProductCongruence.lean) | Given class presentations, `left_unit` proves that multiplying on the left by the principal class fixes an active address. If each active left factor preserves label equality, `ProductCongruence.laws` derives the unit, symmetry and substitution laws for the two product tags. |
 | [`Analysis/LinearAlgebra/Local/RationalClassProductTranslation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassProductTranslation.lean) | For a paired kernel, `shifted_product` expresses its shift as multiplication by the shifted principal class. Given class presentations, `ProductCongruence.respects` preserves label equality under that shift and `ProductCongruence.translates` carries the two product tag equations to shifted witnesses. |
 | [`Analysis/LinearAlgebra/Local/RationalClassTagCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagCongruence.lean) | At a generated model point, `equal_tags` characterizes equal labels on active classes by the two tag equalities. Given class presentations, `product_congruence` combines `TagCongruence` for each program into a congruence for the joint image. |
+| [`Analysis/LinearAlgebra/Local/RationalPresentationPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationPair.lean) | At positive m, `presentation_pair` turns an integral certificate XY = mG with G = e + mW into a kernel pair with multipliers Y and X. The relation G − mW = e provides the Bézout identity directly. |
+| [`Analysis/LinearAlgebra/Local/RationalPresentationWeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationWeight.lean) | For a full ideal A containing me with a presentation at modulus and precision m, `presentation_weight` identifies its absolute determinant with the degree of the Y kernel on the order. |
+| [`Analysis/LinearAlgebra/Local/RationalPresentationIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationIndex.lean) | For a presented full ideal A containing me at modulus and precision m, `IdealPresentation.index` multiplies its index by the degree of the X kernel on the order to give m^d. Theorem `IdealPresentation.weight_product` identifies the weight of the Y kernel on any full ideal B with the product of the weights of A and B. |
+| [`Analysis/LinearAlgebra/Local/RationalPresentationCofactor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationCofactor.lean) | Under the presentation residue and index equations, `cofactor_size` proves that a common integer cofactor times the relative size of a member Z equals the norm of U when YZ = mU. Theorem `cofactor_generator` specializes to Z = X and U = G. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24487,6 +24491,36 @@ active classes. Preserve each tag equality
 under multiplication by the same active
 class, then combine the two results to
 recover equal product labels.
+
+#### Computing ideal indices from presentations
+
+[Recover a kernel pair from the two presentation columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationPair.lean).
+The product certificate gives XY = mG
+and G = e + mW. The relation G − mW = e
+supplies explicit Bézout coefficients for
+the kernel pair with multipliers Y and X.
+
+[Read the ideal index as a kernel degree](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationWeight.lean).
+The kernel of the test multiplier on the
+order computes the product of A with the
+unit ideal. Mutual inclusion gives the same
+index as A, and the order has index one.
+
+[Read the complementary index and the product weight](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationIndex.lean).
+The paired kernel degrees on the order
+multiply to m^d, so the X degree supplies
+the complementary factor for the index of A.
+The Y degree is unchanged on a second full
+ideal B. Taking its kernel therefore multiplies
+the weight of B by the weight of A.
+
+[Convert relative sizes to norms with one cofactor](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationCofactor.lean).
+The X kernel degree divides the norm of Y.
+Its quotient gives a cofactor independent
+of the member Z. Multiplying the relative
+size of Z by this cofactor yields the norm
+of the integral quotient U in YZ = mU.
+For X this gives the norm of G.
 
 #### A prime product for the selected progression
 
