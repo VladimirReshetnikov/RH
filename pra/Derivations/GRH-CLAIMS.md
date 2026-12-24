@@ -4936,6 +4936,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalNormPresentation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormPresentation.lean) | For an ideal presentation at modulus and precision m, `RelativeNorm.split` gives integral γ, P and Q with ν(X)ν(Y) = m^n γ and γP + m^n Q = e. The absolute norm of γ is coprime to m^n. |
 | [`Analysis/LinearAlgebra/Local/RationalNormImageTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageTransfer.lean) | Given C = AB and a norm image J of B, `NormImage.transfer_factor` takes a test tν(W) ∈ sL on every W in C to a test (tν(X))Z ∈ sL for each X in A and Z in J. |
 | [`Analysis/LinearAlgebra/Local/RationalNormImageKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageKernel.lean) | For a presentation X, Y of A at m with me in A, `NormImage.kernel` constructs an image of AB from an image J of B by taking the kernel of multiplication by ν(Y) modulo m^n on J. |
+| [`Analysis/LinearAlgebra/Local/RationalNormImageHomothety`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageHomothety.lean) | Theorem `RelativeNorm.live` preserves nonzero integral elements. Given a relative norm and norm images of two full ideals with the same class index, `NormImage.class_eq` gives equality of the target class indices. |
+| [`Analysis/LinearAlgebra/Local/RationalClassNormProgram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNormProgram.lean) | The binary term `normReader` computes the target class index of one kernel at modulus k^n. Given class presentations, `RelativeNorm.canonical` identifies that kernel as a norm image of a source ideal in the specified active class. Theorem `NormImage.address` compares the computed index to any image of any ideal in the class. |
+| [`Analysis/LinearAlgebra/Local/RationalClassNormAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNormAction.lean) | With source class presentations, `RelativeNorm.active` and `RelativeNorm.principal` preserve active addresses and the principal class. Theorem `RelativeNorm.action` computes the norm address of a product by applying the kernel determined by its first factor to the norm address of its second. |
+| [`Analysis/LinearAlgebra/Local/RationalClassNormCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNormCongruence.lean) | Theorem `RelativeNorm.congruence` proves tag congruence of the class norm reader from source presentations alone. Given target presentations as well, `RelativeNorm.multiplicative` identifies the norm address of a product with the product of the two norm addresses. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24666,6 +24670,40 @@ multiplicativity gives membership for every
 norm from AB. The tests with X and me as
 the two fixed factors combine by the unit
 splitting to give the full transfer law.
+
+#### Relative norms on ideal classes
+
+[Transfer a homothety to the image ideals](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageHomothety.lean).
+The relative norm carries a nonzero multiplier
+to a nonzero multiplier and raises the positive
+denominator to the power n. Applying the image
+test in each direction gives equality of the
+target class indices whenever the source ideals
+represent the same class.
+
+[Read a class norm from a single presentation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNormProgram.lean).
+Use the second presentation column Y at the
+source class. The kernel of multiplication
+by ν(Y) modulo k^n in the target order gives
+a norm image. Its class index agrees with the
+index obtained from any other image of a
+representative of the same source class.
+
+[Compute the norm address of a product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNormAction.lean).
+Active classes map to active classes and
+the principal class maps to the principal
+class. Fix the first factor i. Multiplication
+by i on the source acts on norm addresses by
+the target kernel for ν(Yᵢ) modulo k^n, where
+Yᵢ is the second presentation column at i.
+
+[Use the class norm as a multiplicative tag](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNormCongruence.lean).
+For a fixed first factor, the same target kernel
+acts on both norm addresses. It preserves
+equality, so source presentations suffice for
+tag congruence. With target presentations too,
+the kernel action gives the product of the
+two target classes.
 
 #### A prime product for the selected progression
 

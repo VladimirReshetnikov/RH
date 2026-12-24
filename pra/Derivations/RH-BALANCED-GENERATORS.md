@@ -1235,11 +1235,36 @@ For two tags, [independent congruences suffice](Lean/IPRADerivations/Analysis/Li
 Every kernel acts by multiplication by the shifted principal
 class, giving the [translation law](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassProductTranslation.lean).
 
+## Relative norm as the second tag
+
+Fix two orders $H,F$. The [relative norm interface](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeNorm.lean)
+takes an integral element map $ν$ preserving the unit and absolute
+norm, and a degree $n$. Its scaled product law sends $xy=mz$
+to $ν(x)ν(y)=m^nν(z)$ for positive $m$.
+
+For a full ideal $B$ in $H$, define its [image](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImage.lean)
+by two properties. It contains all $ν(z)$ for $z$ in $B$, and
+every test $tZ∈sL$ holding on these elements extends to the
+image. The unit ideal has this property. If the presentation of
+$A$ uses $Y$ at modulus $k$, one [kernel step](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageKernel.lean)
+with $ν(Y)$ at modulus $k^n$ turns an image of $B$ into one of
+$AB$. A [Bézout identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormPresentation.lean)
+obtained from the absolute norm handles the sum in this step.
+The argument works at modulus one and uses no additivity of $ν$.
+
+Transferring both inclusions of $uB=bA$ gives
+[representative independence](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageHomothety.lean).
+Consequently the [reader](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNormProgram.lean)
+can use a canonical presentation and the unit ideal. It sends
+the principal class to the principal class and [respects multiplication](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNormCongruence.lean).
+The congruence needed for the joint image requires presentations
+only in $H$.
+
 ## Lean work remaining
 
-1. Supply the concrete residue character and its principal norm
-   law, construct the second tag via relative norms, and prove
-   that selected factors send the principal class to label zero.
+1. Construct the relative norm map for the specific extensions,
+   supply the residue character and prove its principal norm law.
+   Identify both tags on selected factors.
 2. Construct the projection for the extensions used in the proof,
    verify the splitting and multiplicity assertions, and account
    for the exceptional primes.
