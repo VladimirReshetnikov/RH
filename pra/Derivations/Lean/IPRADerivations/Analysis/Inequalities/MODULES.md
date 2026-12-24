@@ -1,6 +1,6 @@
 # `Analysis/Inequalities` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 86 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 87 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -76,6 +76,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixStep`](NonnegativeArithmetic/PlacePrefixStep.lean) | Product bounds | Under the height and precision bounds, theorem `PlacePrefix.step` advances the estimate on X^k Y to one on X^(k+1) Z when the new factor satisfies X E ≤ c Q or has the distinguished index and value. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/PlacePrecisionPadding`](NonnegativeArithmetic/PlacePrecisionPadding.lean) | Product bounds | For positive K and B, theorem `PlaceScale.padding` bounds H by the precision at error parameter 4 K B. Theorem `PlaceScale.widen` gives H ≤ K X Z whenever H ≤ Z with K and X positive. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/PlaceScaleTail`](NonnegativeArithmetic/PlaceScaleTail.lean) | Product bounds | For r ≥ 2, `PlaceScale.tail` gives X^(r−1) = X X^(r−2). With c² < X, positive R and Q = c R, `PlaceScale.separate` turns L ≤ c Q into L < X R. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceRecoveryScale`](NonnegativeArithmetic/PlaceRecoveryScale.lean) | Product bounds | The threshold `PlaceScale.recoveryCost` is d² C (J F + Z). If c meets this bound, R is positive and Q = c R, then `PlaceScale.recovery_fit` bounds d² C Q (J R F + Z) by Q². |
 | [`Analysis/Inequalities/PositiveRadius/GaussianCompactPositiveRadiusDominance`](PositiveRadius/GaussianCompactPositiveRadiusDominance.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Sum the original weighted row dominance bounds on a true compact quadrature. |
 | [`Analysis/Inequalities/PositiveRadius/GaussianCompactPositiveRadiusObservations`](PositiveRadius/GaussianCompactPositiveRadiusObservations.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Obtain independent observation bounds for a compact quadrature dominated by its actual real companion. |
 | [`Analysis/Inequalities/WeightedComparison/GaussianWeightedHalfDecayEndpoint`](WeightedComparison/GaussianWeightedHalfDecayEndpoint.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Bounds the original half-decay quadrature using its lower endpoint and an explicit mesh error. |

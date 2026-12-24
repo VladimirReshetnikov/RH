@@ -5458,6 +5458,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalMatrixStack`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatrixStack.lean) | Theorem `slice_of_codes` turns equality of row entry codes into equality of one-row matrices. For d = 2 n q, `PlaceRows.matrix_stacked` verifies the prescribed order of the computed matrix rows. |
 | [`Analysis/LinearAlgebra/Local/RationalEvaluationMatrixBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEvaluationMatrixBound.lean) | For d = 2 n q and positive q, `PlaceRows.tests.matrix_row` identifies each matrix row with a tested integral row. Theorem `PlaceRows.tests.matrix_bounds` derives integrality and the common entry bound L for the computed square matrix. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRecoveryIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRecoveryIndex.lean) | For a separated cyclic inclusion with S I = I, d = 2 n m, n m ≥ 2 and positive B, `CyclicInclusion.index_of_recovery` proves the norm index is at least n from the basis tests and one approximate inverse for the computed evaluation matrix. |
+| [`Analysis/LinearAlgebra/Gram/RationalEntryEnvelope`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEntryEnvelope.lean) | For any rational matrix A, `RationalEntryHeight.envelope` bounds every entry by one plus the height of A. Theorem `RationalEmbeddedLength.entries_mono` allows any larger bound. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceRecoveryScale`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceRecoveryScale.lean) | The threshold `PlaceScale.recoveryCost` is d² C (J F + Z). If c meets this bound, R is positive and Q = c R, then `PlaceScale.recovery_fit` bounds d² C Q (J R F + Z) by Q². |
+| [`Analysis/LinearAlgebra/Local/RationalFactoredRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFactoredRecovery.lean) | Given P H = I and Q² H = W G + E, `SquareRecovery.of_factor` uses P W and P E to certify recovery for G at R. It requires entry bounds C, J Q and Q Z on P, W and E, positivity and Q = c R with c meeting the recovery threshold. |
+| [`Analysis/LinearAlgebra/Local/RationalPairingRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairingRecovery.lean) | For nonsingular H, `pairingThreshold` uses the height of the rational inverse to fix a threshold before the plan selects Q. With Q² H = W G + E and entry bounds U Q and Q Z on W and E, `SquareRecovery.of_pairing` gives recovery for G at the chosen scale. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPairingIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPairingIndex.lean) | For a separated cyclic inclusion with S I = I, d = 2 n m, n m ≥ 2 and positive B and L, `CyclicInclusion.index_of_pairing` gives norm index at least n from basis tests and Q² H = Y G + E for the evaluation matrix G, nonsingular H and entry bounds L Q and Q Z on Y and E. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29196,6 +29201,45 @@ and a common entry bound. One
 approximate inverse supplies recovery
 and every required peak layout, so
 the norm index is at least n.
+
+#### Recovery from a rational pairing
+
+[Choose a positive bound for a rational matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEntryEnvelope.lean).
+Bound each entry by the height of the
+rectangle, then increase the bound by
+one to ensure positivity even when
+all entries vanish.
+
+[Budget the two recovery terms before choosing Q](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceRecoveryScale.lean).
+Use d² C (J F + Z) as a lower
+bound for c. With Q = c R and R
+positive, the decoder and residual
+terms together fit within Q².
+
+[Factor the recovery matrix through a left inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFactoredRecovery.lean).
+Multiply Q² H = W G + E on the
+left by P with P H = I. This gives
+the decoder P W and error P E.
+Bound both products entry by entry
+and apply the scalar estimate.
+
+[Derive recovery from one nonsingular pairing](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairingRecovery.lean).
+Take P to be the rational inverse of H
+and bound its entries by one plus
+its height. Add the resulting cost
+to the requested threshold T before
+choosing the precision. The linear
+bounds on W and E then certify
+recovery at the chosen scale.
+
+[Prove the cyclic index bound from a fixed pairing](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPairingIndex.lean).
+Fix a nonsingular H and choose Q
+with the threshold from its inverse.
+For the orbit evaluation matrix G,
+verify Q² H = Y G + E with the stated
+linear bounds. The pairing gives
+recovery and the basis tests yield a
+norm index of at least n.
 
 #### A prime product for the selected progression
 
