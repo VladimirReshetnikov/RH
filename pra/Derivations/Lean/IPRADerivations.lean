@@ -25657,6 +25657,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetSelection
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetPartition
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetBalance
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNormCosetCounts
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNormScaling
+import IPRADerivations.Foundations.PositiveScaleComparison
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.ResidueGridCoarse
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNormCoarse
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNormDilationCounts
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching

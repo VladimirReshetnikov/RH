@@ -4319,6 +4319,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCosetPartition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetPartition.lean) | For an integral center and reference column Y, `partition` divides the box sum into c parts, each within J = c^(d−1)·d·L^(d−1)·K of the count in the chosen coset. Only the unrestricted test needs the uniform line variation bound K. |
 | [`Analysis/LinearAlgebra/Local/RationalCosetBalance`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetBalance.lean) | At a model point, `balance` compares the unrestricted sum R with c times the selected coset sum V. Adding the c bounds with error J per part gives a difference of at most c·J between R and c·V. |
 | [`Analysis/LinearAlgebra/Gram/RationalNormCosetCounts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCosetCounts.lean) | For an integral basis and a nonsingular integral matrix A of positive size d, `norm_coset_at` uses the line bound 2d at a model point. The closed iPRA theorem `norm_coset` compares the full count below an inclusive norm cutoff with c times the count in the chosen coset, with error at most 2d²·c^d·L^(d−1) for c the absolute determinant of A. |
+| [`Analysis/LinearAlgebra/Gram/RationalNormScaling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormScaling.lean) | With an integral basis of size d and integral column Y, `norm_scale` gives the absolute norm of X as q^d times that of Y whenever X and qY agree entrywise. It requires no separate integrality proof for the code of X. |
+| [`Foundations/PositiveScaleComparison`](Lean/IPRADerivations/Foundations/PositiveScaleComparison.lean) | For a positive common factor a, `choose_scale` proves equality of the indicators for a·u ≤ a·v and u ≤ v, including the case u = v. |
+| [`Analysis/FiniteOperations/FiniteSums/ResidueGridCoarse`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridCoarse.lean) | By `atZero.count_eq`, agreement of a fine test F with a coarse test G at each zero-offset sample identifies the zero grid count with the coarse sum. For positive L,q and a uniform line bound K on F, `regular.scaled` bounds the gap between the fine sum and q^d times the coarse sum by q^d·d·L^(pred d)·K. |
+| [`Analysis/LinearAlgebra/Gram/RationalNormCoarse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCoarse.lean) | With an integral basis and center and positive L,q, `norm_at_zero` proves that the fine norm test on the zero residue grid agrees pointwise with the coarse one. The side and center scale by q, and the inclusive cutoff scales by q^d. |
+| [`Analysis/LinearAlgebra/Gram/RationalNormDilationCounts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormDilationCounts.lean) | For an integral basis and center and positive L,q, `norm_dilation_at` compares the count at side Lq, center qC and cutoff q^d·t with q^d times the original count. The closed iPRA theorem `norm_dilation` bounds the difference by q^d·d·L^(pred d)·(d+d), including dimension zero. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19661,6 +19666,41 @@ closed iPRA theorem `norm_coset` gives
 `|R−cV| ≤ 2d²·c^d·L^(d−1)` for any positive `L`,
 integral columns `C,Y` and common cutoff. The
 bound is uniform in both the cutoff and the coset.
+
+#### Dilation of a box with a norm cutoff
+
+[Scale the absolute norm](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormScaling.lean) in an integral basis
+of size `d`. If `Y` is integral and `X` agrees
+entrywise with `qY`, the absolute determinant of
+the multiplication matrix for `X` is `q^d` times
+the one for `Y`.
+
+[Cancel a positive common factor in the inclusive comparison](Lean/IPRADerivations/Foundations/PositiveScaleComparison.lean).
+In particular, multiplying both the norm and its cutoff
+by `q^d` preserves the indicator when `q` is positive.
+
+[Identify the count on the zero residue grid](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridCoarse.lean)
+with the coarse sum by checking the two tests at
+each coarse word. If the fine test has line variation
+at most `K`, the full fine sum differs from `q^d`
+times the coarse sum by at most `q^d·d·L^(pred d)·K`
+for positive `L,q`.
+
+[Match the two norm tests on the zero grid](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCoarse.lean).
+For center `qC` and side `Lq`, the translated fine
+column at offset zero is `q` times the coarse column
+at center `C`. With an integral basis and integral
+center, the fine test at `q^d·t` therefore agrees
+with the coarse test at `t`.
+
+[Compare the two norm counts](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormDilationCounts.lean)
+by applying the variation bound `2d` on the fine
+box. For positive `L,q`, the closed iPRA theorem
+`norm_dilation` bounds the gap between the fine
+count and `q^d` times the coarse count by
+`q^d·d·L^(pred d)·(d+d)`. In positive dimension
+this equals `2d²·q^d·L^(d−1)`, and in dimension
+zero the gap vanishes.
 
 #### A prime product for the selected progression
 

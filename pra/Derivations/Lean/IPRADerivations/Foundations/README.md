@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **671 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **672 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -33,6 +33,9 @@ increases from `y` to `y+z`. The increase in the capped value is
 `minimum_removed` tracks the loss below the original cap.
 The same module proves `nonzero_le_self`, which bounds the indicator
 of a nonzero count by the count itself.
+
+[Cancel a positive common factor](PositiveScaleComparison.lean) in the indicator for
+`u ≤ v`. The result preserves the equality case.
 
 When `g(i) < N` for all `i < J`, [`weighted_count`](NaturalHistogram.lean)
 rewrites `Σ_{u<N} f(u) · #{i < J | g(i) = u}` as `Σ_{i<J} f(g(i))`.
@@ -518,7 +521,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (465 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (466 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.
