@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **49 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive analytic inequalities: nonnegative arithmetic, contraction, positive-radius, and weighted AM–GM / Cauchy–Schwarz comparisons.
+This directory contains **50 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive analytic inequalities: nonnegative arithmetic, contraction, positive-radius, and weighted AM–GM / Cauchy–Schwarz comparisons.
 
 [Bound a weighted sum of powers](NonnegativeArithmetic/WeightedPowerSum.lean).
 If `u ≤ pv`, `F ≤ A` and `e(p+j)F ≤ A`, then
@@ -16,6 +16,9 @@ through `N+1` to obtain the uniform bound two.
 
 [Allow each factor to occur at most `d` times](NonnegativeArithmetic/QuadraticMultiplicity.lean) and
 raise the product to the power `r` for a bound of `2^(dr)`.
+
+[Choose the exponent in a dyadic error bound](NonnegativeArithmetic/DeterminantErrorSchedule.lean) so that
+`2AKU² ≤ 2^V` for `U = 4CmV`.
 
 [Cover a dyadic power at a square exponent](NonnegativeArithmetic/DyadicBounds.lean).
 For `b ≥ 2` and `e ≤ b²`, both `b` and `2^e` are at most
@@ -48,7 +51,7 @@ uses natural powers to combine a unit bound and an inverse-square bound.
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Contraction/` | 7 | Exact and inexact contraction inequalities. |
-| `NonnegativeArithmetic/` | 28 | Nonnegative arithmetic, [tuple coverage](NonnegativeArithmetic/TupleCoverage.lean), [weighted coverage](NonnegativeArithmetic/TupleWeights.lean), [monotonicity of marked word counts](NonnegativeArithmetic/TupleMonotonicity.lean), [individual widths from a product bound](NonnegativeArithmetic/ProductWidths.lean), [rounding to whole periods](NonnegativeArithmetic/RetainedBlocks.lean), [room for power-sized periods](NonnegativeArithmetic/PowerPeriodRoom.lean), [rounding a group count](NonnegativeArithmetic/PeriodicGroups.lean), [dyadic bounds for products](NonnegativeArithmetic/DyadicBounds.lean), [dyadic polynomial bounds](NonnegativeArithmetic/DyadicPolynomialBound.lean), [power bounds for weighted squares](NonnegativeArithmetic/ProductPowerBound.lean), [cost of the complement](NonnegativeArithmetic/ComplementCost.lean), and [geometric decay log budgets](NonnegativeArithmetic/GeometricDecayLogBudget.lean). |
+| `NonnegativeArithmetic/` | 29 | Nonnegative arithmetic, [tuple coverage](NonnegativeArithmetic/TupleCoverage.lean), [weighted coverage](NonnegativeArithmetic/TupleWeights.lean), [monotonicity of marked word counts](NonnegativeArithmetic/TupleMonotonicity.lean), [individual widths from a product bound](NonnegativeArithmetic/ProductWidths.lean), [rounding to whole periods](NonnegativeArithmetic/RetainedBlocks.lean), [room for power-sized periods](NonnegativeArithmetic/PowerPeriodRoom.lean), [rounding a group count](NonnegativeArithmetic/PeriodicGroups.lean), [dyadic bounds for products](NonnegativeArithmetic/DyadicBounds.lean), [dyadic polynomial bounds](NonnegativeArithmetic/DyadicPolynomialBound.lean), [power bounds for weighted squares](NonnegativeArithmetic/ProductPowerBound.lean), [cost of the complement](NonnegativeArithmetic/ComplementCost.lean), and [geometric decay log budgets](NonnegativeArithmetic/GeometricDecayLogBudget.lean). |
 | `PositiveRadius/` | 2 | Positive-radius apartness and lower bounds. |
 | `Weighted/` | 4 | Weighted AM–GM and Cauchy–Schwarz inequalities. |
 | `WeightedComparison/` | 6 | Weighted comparison bounds. |

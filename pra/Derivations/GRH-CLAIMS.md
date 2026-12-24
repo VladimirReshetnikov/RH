@@ -4048,6 +4048,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalFixedSelector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFixedSelector.lean) | If p fixes every index below N, `matrix_of_fixed` identifies its selector with the identity. Theorem `fixed_determinant` gives the exact determinant (1−z)^N of the Euler factor for any rational z. |
 | [`Analysis/RationalArithmetic/OrderBounds/RationalPowerComplement`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalPowerComplement.lean) | If z represents a/b and b = a+c, `complement` represents 1−z by c/b. For b ≥ 1, `absolute_power` gives c^N/b^N for the absolute value of (1−z)^N. |
 | [`Analysis/LinearAlgebra/Gram/RationalEulerUpdate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEulerUpdate.lean) | For z = u/(qv), q,v ≥ 1 and u ≤ v, `update_bound` bounds the absolute determinant after an approximate Euler step by (1 + 1/q²)^N times the previous absolute determinant plus the determinant error. If every index is fixed, `update_fixed` uses the exact multiplier (((q−1)v + (v−u))/(qv))^N. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalAffineEstimate`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalAffineEstimate.lean) | Suppose h ≤ pH + gs with g ≥ 1 and s ≥ 0. From h′ ≤ ch + e, 0 ≤ c ≤ a, a ≥ 1 and e ≥ 0, `advance` gives h′ ≤ pcH + ga(s+e). |
+| [`Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalAffineIteration`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalAffineIteration.lean) | For hᵢ₊₁ ≤ cᵢhᵢ + eᵢ, cᵢ,eᵢ ≥ 0 and aᵢ ≥ max(1,cᵢ), `bound` gives hₙ ≤ (∏cᵢ)h₀ + (∏aᵢ)∑eᵢ. This allows vanishing multipliers. |
+| [`Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalAffineSteps`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalAffineSteps.lean) | At a point of a PRA model, `rows_of_steps` derives the bounded premise from the affine step at every named index below N. Theorem `bound_of_steps` then gives the product and sum estimate at N, including nonstandard lengths. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/DeterminantErrorSchedule`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DeterminantErrorSchedule.lean) | Theorem `cube_le` gives V³ ≤ 2^V for V ≥ 10. Setting V = 10 + 32AKC²m² and U = 4CmV, `paid` gives 2AKU² ≤ 2^V. |
+| [`Analysis/LinearAlgebra/Determinants/RationalDeterminantChain`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantChain.lean) | At a model point let Sᵢ₊₁ approximate LᵢSᵢ. Given the entry, tolerance and scalar bounds in `link`, `chain` bounds the final absolute determinant by (∏cᵢ) times the initial absolute determinant plus (∏aᵢ)∑eᵢ. The matrices Lᵢ and tolerances may be chosen separately at each step. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalHalfAbsorption`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalHalfAbsorption.lean) | For rational codes with 1 ≤ M + E and E ≤ 1/2, `half_le_of_add` gives 1/2 ≤ M and `one_le_double_of_add` gives 1 ≤ 2M. |
+| [`Analysis/LinearAlgebra/Gram/RationalEulerChain`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEulerChain.lean) | Given the Euler approximation and scalar bounds, `eulerStep.to_link` accepts the quadratic multiplier or the exact multiplier when all indices are fixed. If the final absolute determinant is at least one and (∏aᵢ)∑eᵢ ≤ 1/2, `euler_chain` bounds (∏cᵢ) times the initial absolute determinant below by 1/2. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -17852,6 +17859,44 @@ bounded by `B` and differ entrywise by at most `P/Q` with `Q ≥ 1`.
 Then `|det C| ≤ (1+1/q²)^N |det S| + sensitivity(N,B) P/Q`.
 If every index is fixed, the multiplier can be replaced by
 `(((q−1)v + (v−u))/(qv))^N`.
+
+#### Iterating a determinant estimate
+
+For [an affine step](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalAffineEstimate.lean) `h′ ≤ ch + e`, assume `c,e ≥ 0`
+and `a ≥ max(1,c)`. The coefficient `c` multiplies the main
+term, and `a` bounds the growth of the accumulated error.
+
+[Iterate these bounds](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalAffineIteration.lean) over the indices below `n`
+to obtain `hₙ ≤ (∏cᵢ)h₀ + (∏aᵢ)∑eᵢ`. The estimate also
+applies when some `cᵢ` are zero.
+
+At a model point, [check each named index](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalAffineSteps.lean)
+below the length. Bounded search supplies the universal
+premise for the iteration, even at nonstandard lengths.
+
+For a [dyadic error estimate](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DeterminantErrorSchedule.lean), take
+`V = 10 + 32AKC²m²` and `U = 4CmV`. Then `2AKU² ≤ 2^V`
+by the inequality `V³ ≤ 2^V` for `V ≥ 10`.
+
+For a [chain of approximate matrix products](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantChain.lean),
+write `hᵢ = |det Sᵢ|`. At each step choose `Lᵢ`, an entry
+bound `B` for `Sᵢ₊₁` and `LᵢSᵢ`, and a tolerance `P/Q`
+covering their entrywise differences. It suffices that
+`|det Lᵢ| ≤ cᵢ`, `aᵢ ≥ max(1,cᵢ)` and
+`sensitivity(N,B) P/Q ≤ eᵢ` with `Q ≥ 1`. The iteration
+uses uniform terms for `Sᵢ,cᵢ,aᵢ,eᵢ` and allows separate
+witnesses for the other data at each index.
+
+An [error of at most one half](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalHalfAbsorption.lean) can be removed
+from the lower estimate `1 ≤ M + E` to give `1/2 ≤ M`,
+and hence `1 ≤ 2M`.
+
+In [a chain of Euler steps](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEulerChain.lean) each `cᵢ` may be
+`(1 + 1/q²)^N` or, when the selector fixes every index,
+the exact `(1 − u/(qv))^N`. The error multiplier `aᵢ` must
+cover the quadratic bound in either case. Given the local
+approximations and bounds, `|det Sⱼ| ≥ 1` at the final index
+and `(∏aᵢ)∑eᵢ ≤ 1/2` imply `(∏cᵢ)|det S₀| ≥ 1/2`.
 
 #### A prime product for the selected progression
 
