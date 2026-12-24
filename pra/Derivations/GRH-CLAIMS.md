@@ -4838,6 +4838,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassSeed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassSeed.lean) | At any cutoff v ≥ classBound(d,D)^d, `class_seed` supplies an occupied row for each active class j and proves that reading its class returns j. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePredecessor`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePredecessor.lean) | On a valid class table, `Valid.mul_strict` shows that an in-range product by a factor of degree at least two increases the row index. For a covering list of such factors, `Valid.predecessor` gives every occupied nonunit row a strictly earlier preimage. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedPredecessor`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedPredecessor.lean) | Under the order, reference ideal, capacity and local maximality assumptions, `ordered_predecessors` finds all predecessors needed for descent using only the prefix through the computed degree cutoff. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelCounts`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelCounts.lean) | For a fixed output label i, `labelCount_at` evaluates the binary program `labelCount` at an input label j as the number of active classes sending j to i. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableShiftCounts`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableShiftCounts.lean) | When a kernel shift at input j gives the same outputs as the original classes at k, `count_shift` proves equal counts for every output label using the inverse shift from the paired kernel. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelSymmetry`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelSymmetry.lean) | With a positive label count and symmetry on active classes at zero, `LabelAction.shift_count` preserves every output multiplicity when one factor moves the input label obtained by applying an active class to zero. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableFactorInduction`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableFactorInduction.lean) | Theorem `Predecessors.induction` propagates a bounded test from row zero to all occupied rows when each factorization through an earlier row preserves the test. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23822,6 +23826,35 @@ for every occupied row other than zero.
 The retained prefix of the ordered list still
 covers the nonunit rows. Each such row has
 a predecessor using a factor in that prefix.
+
+#### Comparing label counts along table factors
+
+[Read the label count with a variable input](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelCounts.lean).
+Fix the output label i and leave the input
+j as an argument of the rank computation.
+The result counts the active classes that
+send j to i. This form lets bounded induction
+vary the input label.
+
+[Compare two input labels by a kernel permutation](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableShiftCounts.lean).
+Suppose that shifting each active class
+and applying it to j gives the original
+class action on k. The partner kernel
+reverses this shift, so the two inputs
+give the same count for each output.
+
+[Preserve multiplicities across one factor](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelSymmetry.lean).
+Symmetry at zero lets the two active classes
+exchange roles. This moves the effect of a
+factor from the input label to a permutation
+of the active class addresses. The count for
+each output label stays fixed.
+
+[Induct over occupied rows by factorization](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableFactorInduction.lean).
+Start with the unit row. Every other occupied
+row has an earlier predecessor, so strong
+bounded induction applies whenever the test
+passes from that predecessor to its product.
 
 #### A prime product for the selected progression
 
