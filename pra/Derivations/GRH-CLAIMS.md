@@ -4912,6 +4912,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalKernelAddressCommutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelAddressCommutation.lean) | Theorem `kernel_on_class` identifies a shift of the class of A with the class of its kernel ideal. For integral multipliers and positive moduli, `kernel_address_comm` proves that the two shifts commute on active classes at a generated model point. |
 | [`Analysis/LinearAlgebra/Local/RationalClassMultiplication`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMultiplication.lean) | The term `classTimes` shifts the second address by the test multiplier from the first presentation. For active classes, `ClassPresentations.product` supplies the product ideal, `ClassPresentations.active` verifies its address and `ClassPresentations.comm` proves symmetry. |
 | [`Analysis/LinearAlgebra/Local/RationalClassMultiplicationLaws`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMultiplicationLaws.lean) | Theorems `IdealProduct.unit` and `ClassPresentations.unit` identify the principal class as the identity. Theorem `ClassPresentations.shift` moves any integral kernel shift of positive modulus from the first factor to the product. Theorem `ClassPresentations.assoc` gives associativity on active addresses. |
+| [`Analysis/LinearAlgebra/Local/RationalClassProductTags`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassProductTags.lean) | Theorem `productTag_at` evaluates a tag on the product of two class addresses. Given presentations on the active classes, `produces_product` equates realization of both product tags by an active witness with equality of its label and the product label. |
+| [`Analysis/LinearAlgebra/Local/RationalClassProductCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassProductCongruence.lean) | Given class presentations, `left_unit` proves that multiplying on the left by the principal class fixes an active address. If each active left factor preserves label equality, `ProductCongruence.laws` derives the unit, symmetry and substitution laws for the two product tags. |
+| [`Analysis/LinearAlgebra/Local/RationalClassProductTranslation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassProductTranslation.lean) | For a paired kernel, `shifted_product` expresses its shift as multiplication by the shifted principal class. Given class presentations, `ProductCongruence.respects` preserves label equality under that shift and `ProductCongruence.translates` carries the two product tag equations to shifted witnesses. |
+| [`Analysis/LinearAlgebra/Local/RationalClassTagCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagCongruence.lean) | At a generated model point, `equal_tags` characterizes equal labels on active classes by the two tag equalities. Given class presentations, `product_congruence` combines `TagCongruence` for each program into a congruence for the joint image. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24453,6 +24457,36 @@ factor gives the same result as shifting
 the product. Taking that shift to be
 multiplication by a third class gives
 associativity.
+
+#### Passing class multiplication to pairs of tags
+
+[Read the two tags of a class product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassProductTags.lean).
+Evaluate each tag program at the computed
+product address. For active inputs, an
+active witness realizes the two outputs
+exactly when it shares the product label.
+
+[Derive the three tag laws from one congruence](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassProductCongruence.lean).
+Require multiplication by each active class
+to preserve label equality in the other
+argument. This yields the substitution law.
+The unit and commutativity of class products
+supply the other two laws.
+
+[Apply the congruence to each paired shift](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassProductTranslation.lean).
+Shifting the principal class and multiplying
+by an active address gives the shift of that
+address. Thus the same congruence preserves
+label equality for every paired shift. The
+product tag equations then hold after shifting
+the first input and the witness together.
+
+[Check congruence separately for the two tags](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagCongruence.lean).
+Equal labels give equality of both tags on
+active classes. Preserve each tag equality
+under multiplication by the same active
+class, then combine the two results to
+recover equal product labels.
 
 #### A prime product for the selected progression
 
