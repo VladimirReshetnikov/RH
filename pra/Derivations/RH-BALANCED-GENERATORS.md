@@ -1342,6 +1342,35 @@ recovers the column. The coset criterion shows that every
 active address occurs. Both counts use [bounded arithmetic](Lean/IPRADerivations/Foundations/GeneratedModels/RectangleCounting.lean),
 including the choice of a preimage by search.
 
+## Integral maps on computed maximal orders
+
+A rectangular map can have a denominator $m$ after changing bases.
+Write $W$ for its integral numerator, $u$ and $e$ for the two units
+and $L$ for multiplication in the target. Suppose
+$Wu=me$ and $L(Y)W=mWB$ with integral $Y,B$ and $m>0$.
+
+The [divisibility argument](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerIntegral.lean)
+uses the ideal of elements $z$ for which $L(z)W=mR$ with integral $R$.
+Applying the equation to $u$ gives $z=Ru$. Commuting multiplication
+by $z$ with multiplication by $Y$ gives $L(Y)R=mRB$.
+Thus $Yz/m=RBu$ belongs to the same ideal, with witness $RB$.
+The ideal contains $m$ times the order, so maximality gives $Y/m$
+in the target order.
+
+For old coordinates given by $G_H/C_H$ and $G_F/C_F$, the
+[transport formula](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransport.lean)
+takes an integral map $P$ to
+$W=C_F\operatorname{adj}(G_F)PG_H$ with $m=|\det G_F|C_H$.
+Here the adjugate is normalized to give the absolute determinant.
+For a projection, the multiplication identity at $G_H X$ suffices to
+[divide $WX$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportIntegral.lean).
+The resulting values preserve
+[scaled products](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportProduct.lean)
+on that domain. For an inclusion or an automorphism the identity
+holds everywhere, giving a single
+[integral matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportMatrix.lean)
+that preserves the unit and the multiplication action.
+
 ## Lean work remaining
 
 1. Construct the relative norm map for the specific extensions,

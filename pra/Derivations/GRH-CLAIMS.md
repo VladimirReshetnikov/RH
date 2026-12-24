@@ -4984,6 +4984,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalBasisTransportUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportUnit.lean) | If P sends X to Y in the original coordinates, `transport_image` sends the new source coordinates under the numerator to the new target coordinates times the denominator. Theorem `transport_unit` specializes this identity to a map preserving the unit. |
 | [`Analysis/LinearAlgebra/Local/RationalTransportIntertwining`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransportIntertwining.lean) | Given scaled changes of basis with GW = cbPH, `transport_intertwining` transfers an intertwining identity at HX for P to the new coordinates at X for W, with scale ba. It uses positivity of c and of the target basis weight. |
 | [`Analysis/LinearAlgebra/Local/RationalBasisTransportIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportIntegral.lean) | For an integral unital map P and an integral column X in the enlarged source coordinates, `transport_link` converts preservation of the old action at HX to an intertwining equation. Theorem `transport_integral` shows the computed value is integral and recovers the numerator applied to X after scaling by the denominator. |
+| [`Analysis/LinearAlgebra/Local/RationalIntertwinerDivision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerDivision.lean) | Given a scaled intertwining identity for W and WX = mA with m positive, `divide_action` gives the unscaled action of A on W. When W = mV, `divide_action_matrix` gives the action identity for V and `divide_action_unit` recovers VX = A. |
+| [`Analysis/LinearAlgebra/Local/RationalIntertwinerProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerProduct.lean) | Suppose WX = mA, WY = mB and WZ = mC with positive m. Theorem `divide_product` transfers XY = aZ to AB = aC for a rational scalar a using the intertwining equation at X alone. |
+| [`Analysis/LinearAlgebra/Local/RationalBasisTransportProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportProduct.lean) | The `UnitalTransport` structure records order data and an integral map preserving the original unit. Given action tests at the relevant inputs, `UnitalTransport.value` computes integral images, `UnitalTransport.value_unit` preserves the enlarged unit and `UnitalTransport.value_product` transfers XY = aZ. |
+| [`Analysis/LinearAlgebra/Local/RationalBasisTransportMatrix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportMatrix.lean) | For an integral unital map preserving the old action at every input, `UnitalTransport.matrix` gives an integral transported matrix whose multiple by the positive denominator is the computed numerator. It maps the enlarged unit to the target unit and preserves the action on every input. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25114,6 +25118,38 @@ the enlarged bases and preservation of the
 unit give divisibility of WX by the common
 denominator, using maximality of the target
 order. The computed quotient is integral.
+
+#### Products and matrices after changing bases
+
+[Cancel the positive scale in the action](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerDivision.lean).
+For WX = mA, cancel m from the intertwining
+equation to obtain L(A)W = WL(X). When
+W itself equals mV, cancel again to get
+the action equation for V and the exact
+image VX = A.
+
+[Transport a scaled product by its first factor](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerProduct.lean).
+Let A, B and C be the three images of
+X, Y and Z after division by m. Apply
+L(A)W = WL(X) to Y and use XY = aZ.
+Cancelling the positive m gives AB = aC
+with the same rational scalar a.
+
+[Use transported values at individual inputs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportProduct.lean).
+An integral unital map gives an integral
+transported value at each input satisfying
+the action test. Testing the unit gives
+the enlarged target unit. For a relation
+XY = aZ, testing X, Y and Z gives the
+corresponding relation on their values.
+
+[Construct a single matrix for all inputs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportMatrix.lean).
+When the original action identity holds
+everywhere, divide the entire numerator
+by its denominator. The resulting integral
+matrix sends the enlarged unit to the new
+target unit and satisfies the action
+identity at every input.
 
 #### A prime product for the selected progression
 
