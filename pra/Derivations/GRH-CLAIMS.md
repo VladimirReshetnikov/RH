@@ -4597,6 +4597,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/GradedBoxPrefix`](Lean/IPRADerivations/Foundations/GradedBoxPrefix.lean) | For positive J·W, `grade_mono` proves that the grade is nondecreasing and `grade_le_iff` identifies grades at most v with positions below v·J·W. From a position in this range, `bounds` gives the bounds on all three coordinates. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRowBox`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowBox.lean) | At fixed cutoff v, `row_position` bounds the position of an accepted row and recovers its relative size, class address and word. Theorem `row_prefix` places each accepted row of size at most t before the threshold for t, retaining the word bound for v. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRowFilter`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowFilter.lean) | The bit `rawBit` retains an accepted class row exactly at its true relative size. Theorem `raw_entry` recovers the row and proves that repacking gives the same position. Theorem `raw_position` shows that each accepted row passes the filter at its assigned position. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRowSearch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowSearch.lean) | Theorem `rowProgram_at` evaluates the packed acceptance test. The term `rowTotal` counts retained rows through a grade threshold at a fixed cutoff. Theorem `row_select` recovers a retained position of any requested rank below the full count. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRowIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowIndex.lean) | Theorem `index_entry` decodes any in-range index to an accepted row of the stated size and recovers the index. For an accepted row, `row_index_at` bounds its rank and recovers the relative size, class address and word. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRowOrder`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowOrder.lean) | Theorems `index_size_bounds` and `index_size_mono` show that valid indices have nondecreasing sizes from one through v. Theorem `index_prefix` proves that the size at a valid index r is at most t exactly when r is below the count through t. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRowRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowRecovery.lean) | Theorems `index_recover` and `index_unique` recover a valid index from its class address and word even when sizes tie. Theorem `index_bound` gives r < C·s for a row of size s at index r if the count through s is at most C·s. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21893,6 +21897,33 @@ the decoded grade with the relative size.
 Repacking a retained row returns its original
 position. Each accepted row passes the filter
 at the position assigned to it.
+
+#### Indexing the retained class rows
+
+[Count and select the rows that pass the filter](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowSearch.lean).
+One binary program reads the position and five
+packed parameters. Its prefix count uses the
+original cutoff. Each rank below the full count
+selects a retained position with that rank.
+
+[Give the retained rows consecutive indices](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowIndex.lean).
+The index of an accepted row counts earlier
+retained positions. Reading this index recovers
+the size, class address and word. Conversely,
+the row decoded from each valid index is accepted
+and has the original index.
+
+[Read size thresholds as index prefixes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowOrder.lean).
+The retained sizes lie between one and v and
+are nondecreasing. For each valid index r,
+the size is at most t exactly when r is less
+than the prefix count through t.
+
+[Recover an index and bound it by the row size](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowRecovery.lean).
+A class address and word determine at most one
+valid index, including among rows of equal size.
+If the count through size s is at most C times s,
+each index of size s is strictly below C times s.
 
 #### A prime product for the selected progression
 
