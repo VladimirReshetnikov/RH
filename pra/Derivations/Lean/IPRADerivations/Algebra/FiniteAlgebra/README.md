@@ -469,3 +469,20 @@ birth increment errors and order-swap bounds
 carry balance, balanced `τ = R^{-1/2}` loss, and aperture profile bounds
 (`three_share_digit_sum_balance`, `balanced_precision_loss_sum`,
 `aperture_taper_profile_bounds`, `full_digit_initial_HJ_accumulation`).
+
+[`SymmetricAlgebraPressureAndTagProbes`](SymmetricAlgebraPressureAndTagProbes.lean)
+formalizes OpenAI ERH §§7–9 (`Pressure and masks for symmetric algebras`,
+`Radial probes for finite tensors`, and `Frobenius and the pressure of a product`,
+eqs. `r:hinge`, `r:rescale`, `r:masks`, `t:probe-increment`, `t:completion`,
+`r:twotag`, `r:localineq`, `r:exchange`, `r:test`, `r:separatephases`, `r:pairrows`)
+in 16 embedded-iPRA theorems with zero `GRH/` imports: Bose measure rescaling and
+mask decomposition (`hinge_gain_scale_identity`, `radial_measure_projection_bound`,
+`mask_decomposition_min_bounds`, `mask_alternative_join_bounds`), radial probes and
+depth-to-increment rules (`probe_product_depth_subadditive`,
+`probe_frobenius_power_depth_scale`, `probe_split_min_le_of_either`,
+`probe_increment_bound_telescoping`, `probe_completion_destination_bound`), and tag
+certificates, Frobenius local inequality, and phase separation
+(`twotag_profile_lower_and_cases`, `tag_degree_marker_charge_identity`,
+`tag_marker_lowered_score_restore`, `tag_exchange_degree_bound`,
+`tag_phase_test_margin_sum`, `separate_phases_algebraic_identity`,
+`paired_rows_intercept_strict_order`).
