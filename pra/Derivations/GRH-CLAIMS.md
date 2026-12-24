@@ -5298,6 +5298,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalUnitMixedPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitMixedPower.lean) | If the size of v w is at most B, theorem `UnitColumn.mixed_power` bounds the size of v^k w^k z by B^k times the size of z. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitExponentBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitExponentBound.lean) | Theorem `UnitExpansion.exponent_le` bounds N by the size of v when v z = w^m, m ≤ N and the expansion factor dominates twice the product of the mixed growth and inverse size bounds. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakExponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakExponent.lean) | Theorem `SeedUnits.complement_product` turns completion of the numerator table into a power of the full orbit product after cancellation. Theorem `SeedUnits.peak_exponent` bounds the complementary table sum by the size of the unit under the power comparison hypotheses. |
+| [`Foundations/GeneratedModels/MaximumAttained`](Lean/IPRADerivations/Foundations/GeneratedModels/MaximumAttained.lean) | At a generated model point, theorem `maximum_attained` supplies a named index below a positive bound where the program attains its range maximum. |
+| [`Foundations/GeneratedModels/BoxMaximum`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxMaximum.lean) | At a generated model point, theorem `box_maximum` gives an in-range pair of indices whose entry dominates every entry of a nonempty rectangular table. |
+| [`Foundations/GeneratedModels/BoxComplement`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxComplement.lean) | The program `complementBox` computes D by truncated subtraction. Theorem `box_complement_of_le` gives `BoxComplement` when A exceeds B by at most m at every cell, and `BoxComplement.cell` reads A + D = m + B there. |
+| [`Foundations/GeneratedModels/BoxComplementSum`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxComplementSum.lean) | Theorem `box_cell_le` bounds any entry by the rectangular sum. Theorem `BoxComplement.total` computes the sum of D as m times the number of cells when A and B have equal totals. |
+| [`Foundations/GeneratedModels/BoxComplementBound`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxComplementBound.lean) | For nonempty rectangles with equal totals, theorem `box_complement` constructs a complement vanishing at a largest truncated difference. Its total bounds both directions of every entrywise difference. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27812,6 +27817,40 @@ a constant table. Cancelling the common
 denominator gives the required product
 equation. The exponent to bound is the
 sum of the entries of D.
+
+#### Maximum entries and complementary tables
+
+[Find an index attaining a range maximum](Lean/IPRADerivations/Foundations/GeneratedModels/MaximumAttained.lean).
+If the first value falls short, the
+maximum is positive. Its predecessor
+cannot bound the whole range. A named
+counterexample then attains the maximum.
+
+[Choose a largest cell](Lean/IPRADerivations/Foundations/GeneratedModels/BoxMaximum.lean).
+Compute the maximum in each row.
+Choose a row attaining the largest
+of these values, then a column that
+attains the maximum in that row.
+
+[Complete a table to a constant excess](Lean/IPRADerivations/Foundations/GeneratedModels/BoxComplement.lean).
+Let m bound the positive differences
+of A over B. Subtract A from m + B
+entry by entry to obtain D. The bound
+ensures A + D = m + B at every cell.
+
+[Compute the total of the complement](Lean/IPRADerivations/Foundations/GeneratedModels/BoxComplementSum.lean).
+Sum A + D = m + B over the rectangle.
+When A and B have the same total, their
+contributions cancel and the remaining
+sum is m times the number of cells.
+
+[Choose a complementary table with a zero cell](Lean/IPRADerivations/Foundations/GeneratedModels/BoxComplementBound.lean).
+Take m to be the largest truncated
+difference of A over B. The complement
+vanishes there, including when m is
+zero and the whole complement has sum
+zero. Its total bounds the differences
+in both directions at every cell.
 
 #### A prime product for the selected progression
 
