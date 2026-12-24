@@ -579,8 +579,7 @@ $$
 $$
 
 To enumerate in order of size, place the word $k$ of class $i$ and
-size $s$ at
-$$(s-1)JW_v+iW_v+k.$$
+size $s$ at $(s-1)JW_v+iW_v+k$.
 The [filter](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowFilter.lean)
 checks that the class is active, the word is occupied and its computed
 size equals $s$. [Rank and select](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowIndex.lean)
@@ -619,6 +618,24 @@ takes each occupied index with $q s(r)\le v$ to one of size $q s(r)$.
 inverts this map on exactly the rows passing the kernel test.
 [Earlier tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedEarlier.lean)
 are preserved when the corresponding separation witnesses are supplied.
+
+### Reserving the sieve interval
+
+Choose any $P\ge F$ and reserve $[0,Pv)$. The
+[size program](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableSizes.lean)
+returns $v$ on unused inputs. It remains sorted and satisfies
+$1\le s(r)$ and $r<Ps(r)$ on the entire interval. The
+[product program](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProduct.lean)
+returns the endpoint $Pv$ for unused inputs and for products above
+the cutoff. A product of size exactly $v$ is retained.
+
+[Cancellation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProductImage.lean)
+holds whenever the output is in range. The
+[preimage and cutoff laws](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProductCut.lean)
+supply a source for each occupied row passing the test and give
+$v\le q s(r)$ in the overflow case. Thus the single overflow value
+can be shared by many inputs without creating a repeated product
+inside the sieve.
 
 ## Lean work remaining
 

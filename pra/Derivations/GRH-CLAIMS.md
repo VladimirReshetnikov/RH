@@ -4629,6 +4629,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPaddedSize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPaddedSize.lean) | Theorems `padded_active` and `padded_tail` identify `paddedSize` with the original size at valid indices and the cutoff v elsewhere. Theorems `padded_le` and `padded_mono` give the global upper bound v and monotonicity. |
 | [`Analysis/LinearAlgebra/Local/RationalPaddedBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPaddedBound.lean) | For C at least `tableFactor`, `padded_length` bounds the full count by C·v. For every index r below C·v, `padded_bounds` gives a positive padded size s with r < C·s, including unused positions. |
 | [`Analysis/LinearAlgebra/Local/RationalTableSizes`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableSizes.lean) | Theorem `tableSizes_at` evaluates the binary size program. Theorem `tableSizes_sorted` verifies `BinaryDamping.sorted` on every prefix. With order data and C at least the table factor, `tableSizes_bounds` gives positivity and the strict index bound below C·v in each generated model. |
+| [`Analysis/LinearAlgebra/Local/RationalIndexedCancellation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedCancellation.lean) | For valid inputs whose scaled sizes fit the cutoff, `index_cancel` derives equality of indices from equality of their products. Theorem `index_preimage` uses `indexPull` to find an eligible preimage of any valid row passing the kernel test. |
+| [`Analysis/LinearAlgebra/Local/RationalTableProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProduct.lean) | The program `tableProduct` returns C·v for an unused input or a scaled size above v. Theorem `tableProduct_at` gives `indexPush` for an occupied input of scaled size at most v, and `product_input` recovers these conditions from an output below C·v. |
+| [`Analysis/LinearAlgebra/Local/RationalTableProductImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProductImage.lean) | For C at least the table factor, `product_inside` sends eligible inputs below C·v. For any output below that bound, `product_image` gives occupied source and target, the kernel test, exact scaling of padded size and the target class. Theorem `product_cancel` gives injectivity there. |
+| [`Analysis/LinearAlgebra/Local/RationalTableProductCut`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProductCut.lean) | For C at least the table factor, `product_cut` proves that overflow implies the degree times the padded input size is at least v. Theorem `product_preimage` computes an input below C·v by `indexPull` for every occupied target passing the divisibility test. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22133,6 +22137,34 @@ in every generated model. With the order data
 and the bound on C, the positive size and
 strict index estimates hold throughout the
 reserved interval.
+
+#### Restricting products to the reserved interval
+
+[Cancel a common multiplication step](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedCancellation.lean).
+When both inputs are valid and both scaled
+sizes fit the cutoff, division recovers each
+source. Every valid target passing the test
+has an explicit preimage in this range.
+
+[Use one overflow value for table multiplication](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProduct.lean).
+Unused inputs and oversized products both return
+the endpoint C times v. An occupied input whose
+scaled size is exactly v still uses the ordinary
+product map.
+
+[Read products below the overflow value](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProductImage.lean).
+The source and target are both occupied.
+The product passes the divisibility test, the
+padded size scales by the degree and the class
+changes by the complementary action. Equal
+products below the endpoint have equal inputs.
+
+[Bound overflow and recover preimages](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProductCut.lean).
+An unused input has padded size v, and the
+degree is positive. Thus even for unused inputs,
+overflow implies that the scaled size is at least v.
+Each occupied target passing the divisibility test
+has a preimage inside the reserved interval.
 
 #### A prime product for the selected progression
 
