@@ -4892,6 +4892,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalHomothetyDivision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyDivision.lean) | In a commutative rational algebra with b and m positive, `homothety_division` deduces TZ = kW from u(ke) = bY₀, YY₀ = mT, uZ = bZ′ and YZ′ = mW by cancelling the two positive scalars. |
 | [`Analysis/LinearAlgebra/Local/RationalPresentationKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationKernel.lean) | Theorem `compose_division` combines successive quotient equations. For a paired kernel of modulus p on a full ideal, `IdealPresentation.extend` uses supplied generators P and Q to replace X and Y by PX and QY at modulus pm. Theorem `IdealPresentation.kernel` obtains this presentation at any fixed positive precision k. |
 | [`Analysis/LinearAlgebra/Local/RationalPresentationTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationTransfer.lean) | Given a presentation of a full ideal A at precision k > 0, `IdealPresentation.transport` transfers it to a homothetic full ideal B containing ke and sets the new modulus to k. Theorem `IdealPresentation.transfer` takes a successful homothety test in place of the explicit lattice equality. |
+| [`Analysis/LinearAlgebra/Local/RationalProductResidueTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProductResidueTest.lean) | For integral columns X and Y and positive m, `product_residue_test` turns equality of the keys of XY and me modulo m² into the equation XY = m(e + mW) with a computed integral W. Theorem `product_residue_key` recovers that equality from the certificate. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealPresentationTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealPresentationTest.lean) | For a full ideal A, integral Y and positive m, `presentation_test_iff` equates the column test for inclusion of A in the order kernel of Y with divisibility of YZ by m for every integral member Z of A. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealMemberResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealMemberResidue.lean) | For positive m and a full ideal containing me, `member_of_residue` transfers membership between integral columns with equal keys modulo m. Theorem `product_key_congr` transfers the product key when both factors are replaced by congruent integral columns. |
+| [`Analysis/LinearAlgebra/Local/RationalPresentationResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationResidue.lean) | For a full ideal A containing me and a presentation with modulus and precision both m, `IdealPresentation.of_residue` permits independent replacement of the two columns by integral representatives modulo m². |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24277,6 +24281,36 @@ ke. Pull the chosen member back to B and
 use the image of ke to compute the new test
 multiplier. The resulting presentation has
 both modulus and precision k.
+
+#### Testing ideal presentations by residue keys
+
+[Test a normalized product by a single key equality](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProductResidueTest.lean).
+Compare XY with me modulo m². Equal keys
+supply an integral quotient W of their
+difference by m², giving XY = m(e + mW).
+Any witness to this identity also gives
+the key equality.
+
+[Test the multiplier on the basis columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealPresentationTest.lean).
+The order kernel of Y consists of columns
+whose products with Y are divisible by m.
+Testing the columns of A for membership in
+this kernel suffices to establish the test
+on every integral member of A.
+
+[Transfer ideal membership and products by residues](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealMemberResidue.lean).
+An ideal containing me contains every
+integral multiple of me. Hence a change
+by a multiple of m preserves membership.
+The key of an algebra product also depends
+only on the residue of each factor.
+
+[Change both presentation columns modulo m²](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationResidue.lean).
+The product test at precision m uses the full
+keys modulo m². Reducing those keys modulo m
+also preserves membership and the multiplier
+test when the ideal contains me. Hence each
+column can be replaced independently.
 
 #### A prime product for the selected progression
 
