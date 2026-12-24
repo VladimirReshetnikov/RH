@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorAction
-import IPRADerivations.Foundations.FilteredEnumeration
+import IPRADerivations.Foundations.FilteredRankBound
 
 /-! # Counting units of a monic polynomial quotient over `𝔽_p`
 
@@ -26,9 +26,9 @@ namespace LeanProofs.IPRA.Algebra.PolynomialWords.QuotientUnits
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open LeanProofs.IPRA.Foundations.BoundedReflection
-  (allB exB wit ex_intro ex_elim ex_cases sgB sg_cases one_ne_zero)
+  (allB exB wit ex_intro ex_elim ex_cases sgB one_ne_zero)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration
-  (rank rank_zero rank_succ rank_mono rank_lt_of_kept)
+  (rank rank_zero rank_succ rank_lt_of_kept rank_cap)
 open LeanProofs.IPRA.Signum (sg)
 open WordField (valid subst_valid base pos comm right_zero)
 open WordField.Annihilator (ring unit_lt act_one act_comm act_zero)
@@ -105,25 +105,13 @@ theorem mul_inv_of_unit {p N H a : PTm n}
     · exact .botE _ (hne.impE (eqb_of_ne hno))
   exact .andI hel.andE₁ heq
 
-private theorem rank_le_bound (K : PTm 2) (B z : PTm n) :
-    Γ ⊢[PRAAx] le (rank K B z) B := by
-  ipra_induct B using [rank, subst_ap2]
-  · exact le_congr (rank_zero K z).eqSymm (.eqRefl zero) (le_refl zero)
-  · ipra_step [ih] using [rank, subst_ap2]
-    ipra_scope i sh Δ shifting [z]
-    have hsg : Δ ⊢[PRAAx] le (sg (inst2 K i z')) one := by
-      ipra_cases (sg_cases (inst2 K i z')) as [hz, ho]
-      · exact le_congr hz.eqSymm (.eqRefl one) (zero_le one)
-      · exact le_congr ho.eqSymm (.eqRefl one) (le_refl one)
-    exact le_congr (rank_succ K i z').eqSymm (succ_eq_add_one i).eqSymm (Common.add_le_add ih hsg)
-
 theorem unit_bounds (p N H : PTm n) (h : Γ ⊢[PRAAx] ring p N H) :
     Γ ⊢[PRAAx] le one (units p N H) ⋏ le (units p N H) (pw p N) := by
   have a := unit_lt h
   have c := unit_of_mul_one (a := one) a (act_one h a)
   have d := rank_lt_of_kept hasInverse
     (.impI (one_ne_zero _ (c.wk.eqSymm.eqTrans Prf.hyp0))) a
-  exact .andI (le_trans (Common.one_le_succ _) d) (rank_le_bound hasInverse (pw p N) (parameters p N H))
+  exact .andI (le_trans (Common.one_le_succ _) d) (rank_cap hasInverse (pw p N) (parameters p N H))
 
 theorem zero_not_unit_of_ring {p N H : PTm n} (h : Γ ⊢[PRAAx] ring p N H) :
     Γ ⊢[PRAAx] inst2 hasInverse zero (parameters p N H) ≐ zero := by

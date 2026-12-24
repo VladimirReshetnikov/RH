@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftPoleGrid
+import IPRADerivations.Foundations.FilteredRankBound
 
 /-!
 # Large rounded pole samples in one signed left bin
@@ -16,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftPoleBoxCount
 
 open_ipra
 open LeanProofs.IPRA.Foundations.BoundedReflection (sgB inst2_sgB)
-open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank rank_mono)
+open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank rank_mono rank_cap)
 open LeanProofs.IPRA.Signum (sg sg_succ)
 open LeanProofs.IPRA.Common (congrSg)
 open RetainedSelectedMeshSchedule (reportHeightDivisions)
@@ -163,14 +164,6 @@ theorem large_count_le_box (J j R N r T : PTm n) (top : Bool)
     Γ ⊢[PRAAx] le (largeCount J j R N r T top) (heightCount j R r T top*bandCount J N r T) :=
   le_trans (large_count_le_product J j R N r T top posN posT)
     (mul_le_mul_right (bandCount J N r T) (rank_mono (heightBody top) (le_succ_self _) (boxData j R r T)))
-
-private theorem rank_cap (A : PTm 2) (N x : PTm n) :
-    Γ ⊢[PRAAx] le (rank A N x) N := by
-  refine le_congr (.eqRefl _) (Common.mul_one_right N) (sum_le_uniform_bound _ (.allI (.impI ?_)))
-  rw [inst2_sgB]
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  simpa only [Δ, one, Syn.shift, PTm.subst_succ, PTm.subst_zero] using
-    Common.sg_le_one (Γ := Δ) (inst2 A (var 0) (Syn.shift x))
 
 /-- The two-dimensional inverse-threshold bound on the literal grid. -/
 theorem large_count_scaled (J j R N r T : PTm n) (top : Bool)
