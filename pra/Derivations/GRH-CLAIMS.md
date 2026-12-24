@@ -4366,8 +4366,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPathEstimates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathEstimates.lean) | In the field case `pick_norm` bounds the selected absolute norm by K^d and `pick_adjacent` bounds the numerator height by 2·(K+2)^d·K^d for u ≤ t ≤ 2u. For integral G, `pick_last` transfers a short image bound from a nonzero integral competitor of height at most M to the selection at M². |
 | [`Foundations/KeyDescent`](Lean/IPRADerivations/Foundations/KeyDescent.lean) | From a positive index i, `nextIndex` moves to the predecessor of the first positive position with the same key. Zero stays fixed. Theorems `nextIndex_excludes` and `index_distinct` show that the descent visits each key at most once at positive indices. |
 | [`Foundations/KeyDescentTermination`](Lean/IPRADerivations/Foundations/KeyDescentTermination.lean) | If every key at positions 1 through I lies below S, `terminal` shows that the descent from I reaches zero within S steps. The key assigned to zero is unrestricted. |
+| [`Foundations/KeyDescentCarry`](Lean/IPRADerivations/Foundations/KeyDescentCarry.lean) | Theorems `carry_zero` and `carry_succ` give the initial value and recurrence for an auxiliary computation along a key descent. Each update sees the current value, the index before the jump and a fixed parameter. |
 | [`Analysis/LinearAlgebra/Local/RationalColumnKey`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnKey.lean) | For 1 ≤ h ≤ H, `key_lt` places the modulus and the d coordinate residues modulo h in one key below H·H^d. For integral columns, `key_quotient` recovers a common modulus and an integral quotient of the column difference from equality of keys. |
 | [`Analysis/LinearAlgebra/Local/RationalKeyUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKeyUnit.lean) | Using positive absolute norms at most H as moduli, `unit_of_key` constructs integral inverse multipliers V and W from equal keys of integral columns X and Y. It proves XV = Y, YW = X and VW = WV = e in an algebra with integral basis and identity. |
+| [`Analysis/LinearAlgebra/Local/RationalHeightTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHeightTransfer.lean) | In a commutative algebra `transfer_scaled` passes XV = qY to BV = qB′ for B = XA and B′ = YA. For the adjugate step with positive N(X), `height_transfer` gives ‖B′‖ ≤ KJ‖B‖ when X,Y,B,B′ are integral and the numerator height is at most J. |
+| [`Analysis/LinearAlgebra/Local/RationalPathShort`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathShort.lean) | For a nonsingular integral matrix G in positive dimension d, `short_image` supplies a nonzero integral competitor γ with nonzero image and ‖Gγ‖^d at most the absolute determinant of G. |
+| [`Analysis/LinearAlgebra/Local/RationalPathSeed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathSeed.lean) | Choose `span` M = max(1, ‖γ‖, ‖Ge‖) for the short competitor and a nonzero integral seed e. Theorem `seed_bound` gives ‖Ge‖ ≤ M‖e‖. At `finish` = M², `last_power` bounds the d-th power of the selected image height by the absolute determinant of G. |
+| [`Analysis/LinearAlgebra/Local/RationalPathColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathColumn.lean) | The program `column` returns e at zero and the chosen minimizer at positive times. Theorem `column_spec` gives nonzero integral columns throughout. In the field case, `column_norm` bounds the absolute norm by K^d at every positive time. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20021,6 +20026,11 @@ index after `S` steps would give `S+1` distinct keys
 below `S`. Thus the index at time `S` is zero.
 This imposes no condition on the key at zero.
 
+[Carry a value along this descent](Lean/IPRADerivations/Foundations/KeyDescentCarry.lean).
+Each update reads the current value, the index
+before the jump and a fixed parameter. The sequence
+of indices remains independent of the carried value.
+
 #### Recognizing associates by their column keys
 
 [Encode a positive modulus h ≤ H and the d residues of X modulo h](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnKey.lean)
@@ -20035,6 +20045,31 @@ For equal keys with common modulus `h`, write
 `X`, then `V = R(X)♯Z + e` satisfies `XV = Y`.
 Reversing the construction gives an integral `W`
 with `YW = X` and `VW = WV = e`.
+
+[Transfer the height bound across a step with a common factor A](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHeightTransfer.lean).
+In a commutative algebra put `B = XA` and `B′ = YA`.
+For `V = R(X)♯Y` we have `BV = N(X)·B′`.
+If `X,Y,B,B′` are integral, `N(X) ≥ 1` and `‖V‖ ≤ J`,
+then `‖B′‖ ≤ KJ‖B‖`. The factor `A` can be rational.
+
+#### Choosing the path parameters
+
+[Find a nonzero integral competitor γ with a short image](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathShort.lean)
+for a nonsingular integral matrix `G` of positive dimension
+`d`. Its image is nonzero and `‖Gγ‖^d` is at most
+the absolute determinant of `G`.
+
+[Set M = max(1, ‖γ‖, ‖Ge‖)](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathSeed.lean)
+for a nonzero integral seed `e`. This ensures
+`‖Ge‖ ≤ M‖e‖`. At time `M²` the chosen minimizer
+`X` satisfies `‖GX‖^d ≤ |det G|`.
+
+[Use the given seed e as the column at time zero](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathColumn.lean).
+At positive times take the chosen minimizer. Every
+column is integral and nonzero. For multiplication by
+an integral element in the field case, with `e` the
+identity, each column at positive time has absolute
+norm at most `K^d`.
 
 #### A prime product for the selected progression
 
