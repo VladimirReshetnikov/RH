@@ -4010,6 +4010,16 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSplitFamily`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSplitFamily.lean) | Given a factored conductor M at a model point, `split_family` supplies one field of degree m = φ(M), one row generator and reduction data at the finite quotient cutoff C = (m·m·1)^m. Every prime q > C with q−1 = hM and h ≥ 1 gives split data at the same cutoff. |
 | [`AnalyticNumberTheory/Primes/Elementary/PrimeNumerals`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/PrimeNumerals.lean) | The numerals 2, 3, 5, 7 and 11 are prime. For arbitrary natural numbers a < b whose numerals are provably prime, `coprime_of_lt` gives gcd(a,b) = 1. |
 | [`GRH/Completion/OrdinarySplitFamily`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinarySplitFamily.lean) | At a model point `factored` gives the ordinary conductor M at base modulus 18480 in prime powers. For primes d,p and any k, `split_family` supplies the common field, generator and cutoff for M·d·p^k. The primes may coincide or divide M, and k may be zero. |
+| [`Foundations/GeneratedModels/BoundedInjections`](Lean/IPRADerivations/Foundations/GeneratedModels/BoundedInjections.lean) | At a point of a PRA model, `boundedInto_iff` and `boundedInjective_iff` reduce the range and injectivity tests to term instances. For an injection from indices below M to indices below N, `injection_le` gives M ≤ N. |
+| [`Foundations/GeneratedModels/ClassSize`](Lean/IPRADerivations/Foundations/GeneratedModels/ClassSize.lean) | Given an equivalence relation on the rows, `size_le_of_labels` bounds its class count by R when every label is below R and equal labels imply equivalent rows. One class may have several labels. |
+| [`Foundations/GeneratedModels/ClassCover`](Lean/IPRADerivations/Foundations/GeneratedModels/ClassCover.lean) | Theorem `least_match` finds the first matching row by bounded search. For two equivalence relations, `size_le_of_cover` bounds the first class count by the second when every source row has a match and equivalent matches imply equivalent sources. |
+| [`Foundations/GeneratedModels/JointImage`](Lean/IPRADerivations/Foundations/GeneratedModels/JointImage.lean) | Theorem `joint_size_le` bounds the distinct pairs in a first table by those in a second table containing every pair from the first. The tables can have different lengths and repeated rows. |
+| [`Foundations/GeneratedModels/GraphCover`](Lean/IPRADerivations/Foundations/GeneratedModels/GraphCover.lean) | If a table of at most M distinct pairs contains (V(i), i) for i < M and also (y,r), `graphCovered.bound` gives the same bound for the graph with that extra point. The covering table may depend on the point. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGraphCover`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGraphCover.lean) | For each unit i modulo M, cover the common graph and the pair of its label and signed coefficient residue modulo m by a table of at most m distinct pairs. Theorem `graphTests_of_cover` then gives the Voronoi graph tests. |
+| [`Foundations/RatioExponentBound`](Lean/IPRADerivations/Foundations/RatioExponentBound.lean) | For W = a/b ≥ 1 with b ≥ 1, suppose L ≤ A W^n and W^r ≤ B L. Then `exponent_le` gives r ≤ n if L > A (AB)^n. For two ratios, `excess` compares their bases at equal positive exponents, and `gap` turns a strict exponent gap into a prescribed factor between the ratios. |
+| [`Foundations/GeneratedModels/GraphWeightBound`](Lean/IPRADerivations/Foundations/GeneratedModels/GraphWeightBound.lean) | For a table containing the graph and an extra point, `graphCovered.of_weights` bounds the number k of distinct pairs by M. It assumes positive denominators, a/b ≥ 1, s/t ≤ a/b, L ≤ A (s/t)^M, (a/b)^k ≤ B L and L > A (AB)^M. |
+| [`Foundations/GeneratedModels/WeightedSelection`](Lean/IPRADerivations/Foundations/GeneratedModels/WeightedSelection.lean) | At each row set d = U+1. A zero test result gives numerator d+1 and every other result gives d. The product of the denominators is positive. Theorem `weight_le` compares products by inclusion of the selected rows, and `product_pair_le` multiplies rowwise comparisons of pairs of factors. |
+| [`Foundations/GeneratedModels/WeightedAvoidance`](Lean/IPRADerivations/Foundations/GeneratedModels/WeightedAvoidance.lean) | Assume T ⊆ C and F ∩ T ⊆ G. Theorem `avoid` finds a row in F outside both G and C if W(F) W(T) > W(G) W(C). Theorem `avoid_of_estimates` derives the strict comparison from four bounds at one sufficiently large cutoff. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -17640,6 +17650,54 @@ the required factorization. For its value `M` and primes `d,p`,
 the split family for `M·d·p^k` allows `d = p`, divisors of `M`
 and `k = 0`. The construction is uniform over eligible split
 primes.
+
+#### Counting distinct pairs at a model point
+
+[Check an injection on named terms](Lean/IPRADerivations/Foundations/GeneratedModels/BoundedInjections.lean) to compare two
+internal bounds. Both bounds may be nonstandard.
+
+For a [label bound](Lean/IPRADerivations/Foundations/GeneratedModels/ClassSize.lean) it suffices that labels lie
+below `R` and equal labels imply equivalent rows. Reading
+one representative per class gives at most `R` classes.
+
+To [compare two quotients](Lean/IPRADerivations/Foundations/GeneratedModels/ClassCover.lean), find a target match
+for every source row. If equivalent matches imply equivalent
+sources, the target class count bounds the source class count.
+
+Applied to [tables of pairs](Lean/IPRADerivations/Foundations/GeneratedModels/JointImage.lean), inclusion of their
+images suffices to compare the numbers of distinct pairs.
+
+To [bound a graph with an extra point](Lean/IPRADerivations/Foundations/GeneratedModels/GraphCover.lean), exhibit
+a table containing all `M` graph pairs and the extra point,
+with at most `M` distinct pairs. Its length is unrestricted.
+
+For [signed Voronoi coefficients](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGraphCover.lean), each unit may
+have its own covering table. The graph and reader are fixed.
+The test still requires a cover with at most `m` distinct
+pairs for each unit.
+
+[Compare exponents at one cutoff](Lean/IPRADerivations/Foundations/RatioExponentBound.lean). If `W ≥ 1`,
+`L ≤ A W^n` and `W^r ≤ B L`, then `L > A (AB)^n` forces
+`r ≤ n`. All comparisons use products of natural numbers
+after clearing positive denominators.
+
+For [a graph and an extra point](Lean/IPRADerivations/Foundations/GeneratedModels/GraphWeightBound.lean), let `k` count
+the distinct pairs in a covering table. Suppose `s/t ≤ a/b`
+and `a/b ≥ 1` with positive denominators. The estimates
+`L ≤ A (s/t)^M` and `(a/b)^k ≤ B L` at `L > A (AB)^M`
+give `k ≤ M`, as required for the graph test.
+
+For [products over selected rows](Lean/IPRADerivations/Foundations/GeneratedModels/WeightedSelection.lean), each row has
+a positive denominator `d`. A selected row contributes
+`(d+1)/d` and every other row contributes one. For example,
+`d = p−1` gives the Euler factor `p/(p−1)` for a prime `p`.
+
+Suppose `T ⊆ C` and `F ∩ T ⊆ G`. To [find a row in F outside G and C](Lean/IPRADerivations/Foundations/GeneratedModels/WeightedAvoidance.lean),
+it suffices to show `W(F) W(T) > W(G) W(C)` for the normalized
+products `W`. Take `n < r`, `m ≥ 1` and `K = PQ`. At a cutoff
+`L > A K^n (A K^n B)^n`, the inequalities `L ≤ A W(F)^n`
+and `W(G)^r ≤ B L` give `W(F) > K W(G)`. At the same cutoff,
+`L ≤ P W(T)^m` and `W(C)^m ≤ Q L` give `W(C) ≤ K W(T)`.
 
 #### A prime product for the selected progression
 
