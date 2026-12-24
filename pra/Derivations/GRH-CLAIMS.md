@@ -4268,6 +4268,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/FiniteOperations/FiniteSums/CoordinateSizes`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/CoordinateSizes.lean) | For axis i < d, put H = L^(d−i−1) and D = L^i. Theorem `sizes` gives L^d = (HL)D, and `surface` gives L^(d−1) = HD for the number of coordinate lines. |
 | [`Analysis/FiniteOperations/FiniteSums/CoordinateComparison`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/CoordinateComparison.lean) | On each line parallel to axis i < d, assume the two samples read the same indicator at qj+r and qj+s with r,s ≤ q and variation at most K through qL. Then `comparable.distance` gives a gap K on that line and `axis_distance` gives L^(d−1)K for the entire box. |
 | [`Analysis/FiniteOperations/FiniteSums/CoordinateSweep`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/CoordinateSweep.lean) | Suppose successive stages i and i+1 of a program on L^d positions meet the line comparison hypotheses for axis i with a common bound K. By bounded induction, `sweep` puts the initial and final sums within d·L^(pred d)·K. For d = 0 the two stages coincide. |
+| [`Analysis/FiniteOperations/FiniteSums/ResidueHybrid`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueHybrid.lean) | For positive q, `hybrid_low` and `hybrid_high` read the digits of a mixed residue word at stage i from s below i and r elsewhere. Theorems `hybrid_zero` and `hybrid_end` identify the endpoints r and s when both fit in d digits. |
+| [`Analysis/FiniteOperations/FiniteSums/CoordinateWord`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/CoordinateWord.lean) | For L positive, the base-L word (hL+j)·L^i+l has digit j at i when j<L and l<L^i. Theorems `word_low`, `word_mid` and `word_high` read its lower digits from l, its middle digit from j and its higher digits from h. |
+| [`Analysis/FiniteOperations/FiniteSums/ResidueGridDigits`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridDigits.lean) | Combine the coarse word with the mixed residue word by `WordZip.join`. On a line at stages i and i+1, `trace_low` and `trace_high` give the same outer digits at every sample j, while `trace_mid` gives qj plus the current residue digit. |
+| [`Analysis/FiniteOperations/FiniteSums/ResidueGridCounts`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridCounts.lean) | Theorem `reader_at` evaluates a program F at the word formed from a coarse index and a residue word. Theorems `stage_at` and `stage_count` identify the stage program and its sum over L^d inputs with evaluation and counting at the corresponding mixed offset. |
+| [`Analysis/FiniteOperations/FiniteSums/LineRegularity`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/LineRegularity.lean) | At a model point, `regular` asks for an indicator of variation at most K on each coordinate line, extending through the endpoint A. The indicator may depend on the line. Theorem `trace_aligned` shows that samples at adjacent stages agree away from the chosen coordinate. |
+| [`Analysis/FiniteOperations/FiniteSums/ResidueGridLines`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridLines.lean) | Theorem `trace_lt` places the joined sample in the grid. With the same fixed outer digits, `agrees.samples` reads the stage program as an arithmetic progression through the line indicator. Then `regular.comparable` supplies the comparison data for the two adjacent stages. |
+| [`Analysis/FiniteOperations/FiniteSums/ResidueGridComparison`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridComparison.lean) | In a box of side Lq with L and q positive, `regular.compare` bounds the difference of counts on any two grids with offsets below q^d by d·L^(pred d)·K. The hypothesis is a uniform line variation bound K. Theorem `count_congr` transports the two endpoint counts. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19279,6 +19286,51 @@ axis `i`. Adding these bounds gives at most
 `d·L^(pred d)·K` between the initial and final sums. An
 application must supply the stage program and justify the
 line comparisons.
+
+#### Comparing residue grids
+
+[Replace the low digits of a residue word](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueHybrid.lean)
+one at a time. At stage `i`, use the low `i` base-`q`
+digits of `s` and the remaining digits of `r`.
+For positive `q` and `r,s < q^d`, this sequence
+starts at `r` and ends at `s`.
+
+[Vary the middle digit of a grid word](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/CoordinateWord.lean).
+For `l < L^i` and `j < L`, the index
+`(hL+j)·L^i+l` has digit `j` at position `i`.
+Holding `h` and `l` fixed leaves all other digits unchanged.
+
+[Read the coordinates of the resulting grid point](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridDigits.lean).
+At stages `i` and `i+1` the lower coordinates take their
+residues from `s`, and the higher ones from `r`. Only
+coordinate `i` varies, through the progressions
+`qj + rᵢ` and `qj + sᵢ` for `j < L`.
+
+[Count the grid at each stage](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridCounts.lean)
+with a single program. For each of the `L^d` coarse
+words, form its grid point using the current residue
+word, evaluate `F` there and sum the values. The
+endpoint identities recover the sums at `r` and `s`.
+
+The [line regularity hypothesis](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/LineRegularity.lean)
+allows a different bit program on each coordinate line.
+It must agree with the test for every digit below `A`
+and have a variation bound `K` through the endpoint
+`A`. Samples at the two adjacent stages lie on one
+such line, so one program suffices for both.
+
+[Identify both stage programs with samples of the line indicator](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridLines.lean).
+Every joined word lies in the grid. Each offset is a
+base-`q` digit, and the variation bound covers the
+endpoint `qL`. This supplies the hypotheses of the
+coordinate comparison on every line.
+
+[Compare the two residue grid counts](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridComparison.lean)
+by sweeping through the `d` coordinates. If `L,q ≥ 1`,
+`r,s < q^d` and the test satisfies the line regularity
+hypothesis with bound `K`, the counts differ by at most
+`d·L^(pred d)·K`. In positive dimension the factor
+`L^(d−1)` counts the lines along each axis.
 
 #### A prime product for the selected progression
 

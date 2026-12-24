@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **86 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
+This directory contains **93 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
 
 [Read the nonpositivity bit of a signed sum](FiniteDifferences/SignedSelectorAdd.lean)
 as one of the two input bits, including the case of a zero sum.
@@ -126,6 +126,37 @@ by comparing successive stages of a single program.
 The gap between the first and last counts is at most
 `d·L^(pred d)·K`.
 
+[Interpolate between two residue words](FiniteSums/ResidueHybrid.lean)
+by taking the low digits from the second word and the
+remaining digits from the first.
+
+[Read the low, middle and high digits](FiniteSums/CoordinateWord.lean)
+of `(hL+j)·L^i+l` to identify the coordinate that
+varies along a line.
+
+[Combine the two digit calculations](FiniteSums/ResidueGridDigits.lean)
+to read the coordinates of a line in the joined grid.
+The middle coordinate runs through two progressions
+with the same step `q`.
+
+[Evaluate a program on a residue grid](FiniteSums/ResidueGridCounts.lean)
+and identify the sum at each stage with the count at
+the mixed offset.
+
+[Specify a variation bound on each coordinate line](FiniteSums/LineRegularity.lean).
+Both progressions lie on the same line, so the same
+indicator controls them even when its definition depends
+on the line.
+
+[Apply the regularity assumption to two adjacent stages](FiniteSums/ResidueGridLines.lean).
+Each stage samples the common indicator at step `q`
+with a residue digit as offset.
+
+[Compare counts at two arbitrary offsets](FiniteSums/ResidueGridComparison.lean)
+in a box of side `Lq`. With `r,s < q^d` and a uniform
+line variation bound `K`, the difference is at most
+`d·L^(pred d)·K` for positive `L` and `q`.
+
 [Paired signed sums](FiniteSums/SignedUniform.lean) admit a uniform bound on their linear combination, with the order of a double sum exchangeable.
 For a weakly decreasing list of signed terms, [`block_bounds`](FiniteSums/SignedBlocks.lean)
 bounds the sum over `[j,k)` above by `(k-j) V[j]` and below by `(k-j) V[m-1]`,
@@ -139,7 +170,7 @@ Equality at the upper bound forces the block to be constant by `plateau`.
 |---|---:|---|
 | `FiniteDifferences/` | 35 | Discrete forward/higher difference operators and identities. |
 | `FiniteProducts/` | 9 | [Powers of products](FiniteProducts/PowerProducts.lean). Finite product identities and bounds. |
-| `FiniteSums/` | 19 | [Select a large summand](FiniteSums/FourierSelection.lean), [transfer the bound to named values](FiniteSums/FourierNamedSelection.lean), and [find a common index with two nonzero factors](FiniteSums/FourierFactors.lean). Finite sum identities and bounds. |
+| `FiniteSums/` | 26 | [Select a large summand](FiniteSums/FourierSelection.lean), [transfer the bound to named values](FiniteSums/FourierNamedSelection.lean), and [find a common index with two nonzero factors](FiniteSums/FourierFactors.lean). Finite sum identities and bounds. |
 | `PeriodicGrids/` | 23 | Signed observations, periodic derivative certificates, cubic Taylor identities, and discrete derivatives. |
 
 ## Catalog and related ledgers
