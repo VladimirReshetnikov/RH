@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,105 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,107 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -728,6 +728,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalUnitMixedPower`](Local/RationalUnitMixedPower.lean) | Lattice index bounds | If the size of v w is at most B, theorem `UnitColumn.mixed_power` bounds the size of v^k w^k z by B^k times the size of z. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitExponentBound`](Local/RationalUnitExponentBound.lean) | Lattice index bounds | Theorem `UnitExpansion.exponent_le` bounds N by the size of v when v z = w^m, m ≤ N and the expansion factor dominates twice the product of the mixed growth and inverse size bounds. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakExponent`](Local/RationalPeakExponent.lean) | Lattice index bounds | Theorem `SeedUnits.complement_product` turns completion of the numerator table into a power of the full orbit product after cancellation. Theorem `SeedUnits.peak_exponent` bounds the complementary table sum by the size of the unit under the power comparison hypotheses. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitPrefixCell`](Local/RationalOrbitPrefixCell.lean) | Lattice index bounds | The empty orbit monomial is the identity and `cut_value_full` recovers the full monomial. Theorem `PeriodicAction.cut_value_succ` multiplies the previous value by the cell monomial raised to the entry at the cut. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitSlice`](Local/RationalOrbitSlice.lean) | Lattice index bounds | Theorem `UnitColumn.pow_mul_congr` preserves size after multiplication by a fixed power on equal unit columns. Theorem `SeedUnits.slice_size` reads the same size for the packed program and the explicit orbit prefix. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockIndicator`](Local/RationalBlockIndicator.lean) | Ideal class rows | The term `blockBit` checks the word bound, membership in the zero coset and the orbit cutoff with any number of parameters. Theorem `blockBit_cases` proves it is binary, and `blockBit_iff` identifies acceptance with `occupied` at arity one. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRow`](Local/RationalClassRow.lean) | Ideal class rows | The bit `classRow` tests a class address and a word. Theorem `classRow_iff` characterizes acceptance by `classBit` and occupancy. Under the order hypotheses, `classRow_bounds` places accepted addresses and words below `classLimit` and `wordLimit`, with relative size from one through v. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRowMaps`](Local/RationalClassRowMaps.lean) | Ideal class rows | Theorems `classPush_at` and `classPull_at` identify forward and reverse word maps with the corresponding subideal row programs at specified class addresses. The predicate `rowTest` checks membership in the kernel of T on the target lattice. |

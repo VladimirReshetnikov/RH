@@ -5303,6 +5303,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/GeneratedModels/BoxComplement`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxComplement.lean) | The program `complementBox` computes D by truncated subtraction. Theorem `box_complement_of_le` gives `BoxComplement` when A exceeds B by at most m at every cell, and `BoxComplement.cell` reads A + D = m + B there. |
 | [`Foundations/GeneratedModels/BoxComplementSum`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxComplementSum.lean) | Theorem `box_cell_le` bounds any entry by the rectangular sum. Theorem `BoxComplement.total` computes the sum of D as m times the number of cells when A and B have equal totals. |
 | [`Foundations/GeneratedModels/BoxComplementBound`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxComplementBound.lean) | For nonempty rectangles with equal totals, theorem `box_complement` constructs a complement vanishing at a largest truncated difference. Its total bounds both directions of every entrywise difference. |
+| [`Foundations/GeneratedModels/BoxPrefix`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPrefix.lean) | The term `cutBox` retains a prefix of a rectangular table in row-major order. Theorems `cutBox_in`, `cutBox_out` and `cutBox_full` evaluate entries before the cut, beyond it and at full length. |
+| [`Foundations/GeneratedModels/BoxCellIndex`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxCellIndex.lean) | Theorem `cellBox_flat` replaces the two coordinate tests by equality of row-major indices. Theorem `flat_hit` recovers a table entry by quotient and remainder when the indices agree. |
+| [`Foundations/GeneratedModels/BoxPrefixStep`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPrefixStep.lean) | The term `flatEntry` reads the value at index k. Theorem `cutBox_step` expresses the prefix of length k + 1 as the previous prefix plus the indicator of cell k scaled by its value. |
+| [`Foundations/GeneratedModels/BoxPrefixParameter`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPrefixParameter.lean) | The term `packedCut` encodes the width, cutoff and original parameter together. Theorems `packedCut_at` and `packedCut_total` preserve entries and sums. The prefix sum starts at zero and increases by the next entry at each step. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitPrefixCell`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitPrefixCell.lean) | The empty orbit monomial is the identity and `cut_value_full` recovers the full monomial. Theorem `PeriodicAction.cut_value_succ` multiplies the previous value by the cell monomial raised to the entry at the cut. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitSlice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSlice.lean) | Theorem `UnitColumn.pow_mul_congr` preserves size after multiplication by a fixed power on equal unit columns. Theorem `SeedUnits.slice_size` reads the same size for the packed program and the explicit orbit prefix. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27851,6 +27857,45 @@ vanishes there, including when m is
 zero and the whole complement has sum
 zero. Its total bounds the differences
 in both directions at every cell.
+
+#### Prefixes of a rectangular table
+
+[Keep the first k cells](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPrefix.lean).
+In a table with q columns, cell (i, j)
+has index i q + j. Keep its value
+when the index is below k and set
+the remaining entries to zero.
+
+[Locate the next cell by its index](Lean/IPRADerivations/Foundations/GeneratedModels/BoxCellIndex.lean).
+Divide the index by the number of
+columns to find the row and use the
+remainder for the column. Testing both
+coordinates gives one equality test
+on the original index.
+
+[Append the next cell](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPrefixStep.lean).
+When the cut advances by one, earlier
+cells keep their values and later cells
+stay zero. The change is the indicator
+of cell k multiplied by its value.
+
+[Carry the cutoff as a parameter](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPrefixParameter.lean).
+Pack the width q and cutoff k with the
+original parameter so a fixed program
+reads every prefix. The new cell gives
+the recurrence for the prefix weight.
+
+[Build an orbit monomial one cell at a time](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitPrefixCell.lean).
+The empty prefix gives the identity.
+Each added cell contributes its orbit
+value raised to that entry. The full
+prefix recovers the table monomial.
+
+[Read a partial product at a variable cutoff](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSlice.lean).
+Recover the seed and prefix from their
+shared parameter. Multiplication by
+a fixed unit power preserves the size
+equality between the two presentations.
 
 #### A prime product for the selected progression
 
