@@ -50,6 +50,14 @@ three results are available in the iPRA derivation library.
   Round each $iV$ modulo $J$ for $0\le i\le Q^d$ and match two correction
   columns modulo $Q$. Subtracting the rounded columns gives $W$.
 
+The [height term](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeight.lean) uses the
+[finite maximum](Lean/IPRADerivations/Core/BoundedSums.lean).
+Lean verifies that its value on integral columns is the
+[least entry bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeightBounds.lean), that it
+[respects equality and detects zero](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeightLaws.lean),
+[scales exactly](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeightScale.lean) and
+[obeys the triangle inequality](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeightTriangle.lean).
+
 ## A path of minimizers
 
 Fix $\alpha\ne 0$. Put $G$ equal to multiplication by $\alpha$,
@@ -165,10 +173,9 @@ power and every coefficient scales by the same positive integer.
 
 ## Lean work remaining
 
-1. Define height with the [finite maximum](Lean/IPRADerivations/Core/BoundedSums.lean).
-   Prove its laws for integral columns and its equivalence with the
-   existing entry bounds. Prove the shared estimate with arithmetic
-   terms for the constants.
+1. Prove the shared estimate with arithmetic terms for the constants.
+   Apply the height laws to the score and derive the bound on the
+   norm of a minimizer.
 2. Implement bounded minimization, including the exceptional index
    zero. Compute the least occurrence of a key by bounded search.
    Iterate the index, unit and inverse as one tuple. Supply a default

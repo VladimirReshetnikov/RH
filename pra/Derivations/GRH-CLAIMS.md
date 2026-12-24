@@ -4332,6 +4332,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalApproximationCollision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationCollision.lean) | For positive Q, `collision` computes indices i < j ≤ Q^d whose correction columns have the same residue key modulo Q. The search includes the multiple with index zero. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationIdentity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationIdentity.lean) | Given i < j, R = iV+JC, S = jV+JD and D−C = QZ, `combine` gives S−R = (j−i)V + (JQ)Z as an equality of rational columns. |
 | [`Analysis/LinearAlgebra/Local/RationalColumnApproximation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnApproximation.lean) | For any integral column V of length d and positive J,Q, `approximate` computes a multiplier 1 ≤ ℓ ≤ Q^d and integral columns Z,W with W = ℓV + (JQ)Z. Every entry of W has absolute value at most J. |
+| [`Analysis/LinearAlgebra/Matrices/RationalColumnHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeight.lean) | Theorem `weight_at` identifies the absolute numerator of each first-column entry. Theorems `cell_le` and `height_le` characterize the maximum over d rows, and `mul_height_le` bounds its product with a natural factor by checking each scaled entry. |
+| [`Analysis/LinearAlgebra/Matrices/RationalColumnHeightBounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeightBounds.lean) | Theorems `entries_of_le` and `entries_height` bound the embedded entries of any column by its height or a larger radius. For integral columns `le_of_entries` gives the converse and `entries_iff` characterizes the least radius. |
+| [`Analysis/LinearAlgebra/Matrices/RationalColumnHeightLaws`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeightLaws.lean) | Theorem `height_congr` gives equal heights for integral columns with equal rational entries. For arbitrary denominators `height_zero` and `zero_of_height_zero` characterize the zero column, and `height_pos` gives a positive height for any nonzero column. |
+| [`Analysis/LinearAlgebra/Matrices/RationalColumnHeightScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeightScale.lean) | For integral X, `scale_at` multiplies each absolute numerator by the natural scalar q. Theorem `height_scale` gives height(qX) = q·height(X), including q = 0 and dimension zero. |
+| [`Analysis/LinearAlgebra/Matrices/RationalColumnHeightTriangle`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeightTriangle.lean) | For integral columns, `add_le_at` and `neg_at` control the absolute numerators entrywise. Theorem `height_neg` preserves the maximum under negation, and `height_add` and `height_sub` bound the heights of the sum and difference by the sum of the two heights. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19765,6 +19770,36 @@ remainder difference gives an integral `W` with
 `W = ℓV + (JQ)Z`. The multiplier `ℓ = j−i`
 lies between `1` and `Q^d`, and every entry of
 `W` has absolute value at most `J`.
+
+#### Maximum height of an integral column
+
+[Take the maximum absolute numerator](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeight.lean) in the first
+`d` rows of a column. This is `RationalColumnHeight.height`.
+It uses the same weights that `RationalColumnBudget.height`
+sums. A common bound on the scaled weights also bounds
+the scaled maximum.
+
+[Relate the maximum to a bound on all coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeightBounds.lean).
+For every column, the height bounds all embedded
+entries. For an integral column it is the least such
+natural bound, so checking a radius `H` is equivalent
+to comparing the height with `H`.
+
+[Detect the zero column by its height](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeightLaws.lean).
+The height vanishes exactly when every entry is
+zero, even with arbitrary denominators. For two
+integral columns, entrywise rational equality also
+implies equal heights.
+
+[Scale an integral column by a natural number q](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeightScale.lean).
+Each absolute numerator scales by `q`, so the maximum
+does too. This also covers the zero scalar and the
+empty column.
+
+[Apply the triangle inequality to column heights](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeightTriangle.lean).
+Negation preserves the height of an integral column.
+For integral `X,Y` the heights of `X+Y` and `X−Y`
+are both at most `height(X)+height(Y)`.
 
 #### A prime product for the selected progression
 
