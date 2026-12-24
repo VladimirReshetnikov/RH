@@ -543,3 +543,15 @@ geometric construction lower-bound assembly (`geometric_mirror_and_twist_chain`,
 `geometric_lower_bound_assembled`), and master contradiction synthesis
 (`excess_pipeline_scale_and_variance`, `diagonal_read_and_knowledge_closure`,
 `master_erh_contradiction`, `master_erh_target_of_excess_gap`).
+
+[`FinitaryCommonScaleAndCutSchedule`](FinitaryCommonScaleAndCutSchedule.lean) replaces
+non-constructive limit/ultrafilter choices in `RH-PRIME-BANDS.md` items 2–3 and OpenAI
+ERH §§5.4 & 10.2 with explicit primitive-recursive schedules inside `Prf PRAAx` (zero
+`GRH/` imports): effective cut-slope selection (`cutSlope`, `cutSlope_pos`,
+`cutSlope_clears_budget`, `cutSlope_enforces_central_origin`), finite pigeonhole
+witness extraction (`sum_fail_two_witness`, `sum_fail_four_witness`,
+`scaled_error_sum_budget`, `finite_cut_displacement_vanishes`), and explicit
+common-scale parameter schedule plugged into `master_erh_contradiction`
+(`biniBatchSize`, `lowDigitPrecision`, `bini_batch_absorbs_m`,
+`common_scale_exponent_room`, `effective_common_scale_budget`,
+`finitary_erh_contradiction`).
