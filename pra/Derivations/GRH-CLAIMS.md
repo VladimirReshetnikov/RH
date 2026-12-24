@@ -4076,6 +4076,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalColumnDifferenceDet`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnDifferenceDet.lean) | The column transformation is upper triangular. For r ≥ 1, `determinant_difference` computes its determinant as u, including u = 0. |
 | [`Analysis/LinearAlgebra/Determinants/RationalCenteredDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalCenteredDeterminant.lean) | For r,m ≥ 1, `determinant_bound` bounds the determinant magnitude of an r × r matrix by m(rJ)^r when column zero has entries bounded by mJ and each remaining column differs from column zero by at most J in each entry. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CenteredEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CenteredEulerWeight.lean) | For d,L,r ≥ 1 and m = 12dL, `Family.centered_weight` gives w^r ≤ 2·2^(dr)·2^r·12d·(rZ)^r·L for the normalized selected weight w under the finite Euler chain assumptions and initial column and difference bounds mZ and Z. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/BinaryLengthProduct`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryLengthProduct.lean) | For β(u) = binaryLength(u^D), `beta_mul_le` gives β(uv) ≤ β(u)+β(v). For positive u,v, `add_le_beta_mul` bounds the excess by two. If 2^k ≤ u, `le_beta` gives kD ≤ β(u). |
+| [`Analysis/Inequalities/NonnegativeArithmetic/GeometricHalfLife`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/GeometricHalfLife.lean) | For positive a, `half_block` gives 2a^a ≤ (a+1)^a. For j ≥ ab, `blocks` gives 2^b a^j ≤ (a+1)^j. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/GeometricExponentGap`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/GeometricExponentGap.lean) | Let m ≥ 1 and t = mD/(mD+1). For j ≤ k ≤ j+m, `geometric_gap` gives 0 ≤ D(t^j−t^k) ≤ 1 after clearing denominators. The initial exponent j is arbitrary. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalScaledFractionGap`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalScaledFractionGap.lean) | For positive B,E,D,z, `scaled_gap` takes the cleared inequalities for 0 ≤ A/B−C/E ≤ 1/D to the rational comparisons C/(zE) ≤ A/(zB) ≤ C/(zE)+1/(Dz). |
+| [`Analysis/Inequalities/NonnegativeArithmetic/GeometricReciprocal`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/GeometricReciprocal.lean) | For G(j,z) = (a/(a+1))^j/z with positive denominators, `geometric_mul` gives G(i,x)G(j,y) = G(i+j,xy). At a = mD ≥ 1, `geometric_close` bounds the loss over m steps by 1/(Dz). For a ≥ 1 and j ≥ ab, `geometric_tail` gives G(j,z) ≤ 1/(2^b z). |
+| [`Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedReciprocal`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedReciprocal.lean) | For positive D,x,y let w(x) = (mD/(mD+1))^β(x)/x with β(x) = binaryLength(x^D). For m ≥ 2, `product_close` gives 0 ≤ w(xy)−w(x)w(y) ≤ 1/(Dxy). For m ≥ 1, D = 2^V and xy ≥ 2^(mV), `product_tail` gives w(x)w(y) ≤ 1/(Dxy). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18031,6 +18037,34 @@ for the normalized selected weight `w`, where
 `coefficient d r Z = 2·2^(dr)·2^r·12d·(rZ)^r`. The theorem clears
 the denominator of `w` and uses the local Euler estimates, label
 bounds, exact selected factors and final determinant lower bound.
+
+#### Bounds for geometric powers at binary lengths
+
+Write `β(u) = binaryLength(u^D)`. For positive factors, the
+[product estimate](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryLengthProduct.lean) gives
+`β(uv) ≤ β(u)+β(v) ≤ β(uv)+2`. Also `2^k ≤ u` implies `kD ≤ β(u)`.
+
+For positive `a`, [each block of a steps](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/GeometricHalfLife.lean) contributes a factor
+at most `1/2`. Thus `(a/(a+1))^j ≤ 2^(−b)` whenever `ab ≤ j`.
+
+With `m,D ≥ 1` and `t = mD/(mD+1)`, an [exponent increase](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/GeometricExponentGap.lean)
+of at most `m` reduces the geometric power by at most `1/D`.
+
+[Divide both fractions](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalScaledFractionGap.lean) by the same positive `z` to
+reduce the gap bound from `1/D` to `1/(Dz)` without changing
+the direction of the comparison.
+
+For [geometrically weighted reciprocals](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/GeometricReciprocal.lean)
+`G(j,z) = (a/(a+1))^j/z` with `z ≥ 1`, multiplication adds
+exponents and multiplies denominators exactly. For `a ≥ 1`
+and `j ≥ ab`, one has `G(j,z) ≤ 1/(2^b z)`.
+
+Set `a = mD` and use the [damped weight](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedReciprocal.lean)
+`w(x) = G(β(x),x)` for positive `x`. Then `0 ≤ w(x) ≤ 1/x`.
+For `m ≥ 2` and positive `D,x,y` the rounding error satisfies
+`0 ≤ w(xy) − w(x)w(y) ≤ 1/(Dxy)`. For `D = 2^V` and
+`xy ≥ 2^(mV)`, the product `w(x)w(y)` itself is at most
+`1/(Dxy)`, even when `m = 1`.
 
 #### A prime product for the selected progression
 
