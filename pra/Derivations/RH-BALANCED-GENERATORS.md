@@ -2091,6 +2091,40 @@ row in the orbit product applies the action once. These estimates
 give upper bounds only. A lower bound at the exceptional place and
 control of the full product are still needed.
 
+## Translating the seeds and recovering lower bounds
+
+Choose one real and one imaginary row for each column $j$. Precompose
+them with $S^k$ to obtain the rows at $(k,j)$. The
+[single-cell product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakCellPower.lean)
+at $(i,j)$ is $E_{ij}=S^{n-1-i}V_j$. Reading it at $(k,l)$ gives
+exactly the reading of $V_j$ at $((k+n-1-i)\bmod n,l)$. Only $k=i$
+takes the first index back to the last row. Thus the
+[two upper bounds](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakOrbit.lean)
+hold for the entire array with the original constants.
+
+Write $r=nq$, let $W$ be the product of the array, and fix one place
+$m$ with its corresponding cell $E_m$. The next target is a constant
+$A$ independent of $X$ and $Q$ such that
+
+$$
+ X^r s_m(W)\le A\bigl(Q+rX s_m(E_m)\bigr).
+$$
+
+The [following deductions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProductDetection.lean)
+are conditional on this estimate. Choose a comparison with $Q=cR$,
+$U=cQ$, $\eta=QD$ and $c\ge C_0$. First the upper bound on
+$s_m(E_m)$ gives $s_m(W)\le A(1+rc)Q$. If the estimate holds at
+every place this yields $h(W)\le H=cA(1+rc)$. The
+[inverse height estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInverseHeight.lean)
+gives $h(W^{-1})\le I=\mathrm{inverseCost}(p,H)$.
+
+If $X R>C_0 Q$, only $m$ can [detect the height](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakDetector.lean)
+of $E_m$. Apply the product estimate for evaluations to
+$E_m=W(W^{-1}E_m)$. Since $h(W^{-1}E_m)\le I h(E_m)$, we can
+cancel $h(E_m)>0$. For $2DHI\le R$ this gives $Q\le Gs_m(W)$ with
+$G=4c^2 I$. Finally $2GA\le X$ lets us absorb the constant term
+and deduce $Q X^{r-1}\le 2GAr\,s_m(E_m)$.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -2105,5 +2139,6 @@ control of the full product are still needed.
 3. Supply the arithmetic witnesses for the graph and the extra
    point. For the unit bound, construct the scaled evaluation rows
    and reconstruction matrices for the required orders. Verify the
-   basis and matrix tests, then construct seed units with the stated
-   peaks and bounds on their full product.
+   basis, recovery and row placement tests for the seed program.
+   Prove the product estimate above for the orbit of these seeds and
+   choose one precision meeting all the required inequalities.

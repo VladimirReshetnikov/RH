@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,187 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,190 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -201,6 +201,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalInverseHeight`](Local/RationalInverseHeight.lean) | Short solutions | For a unit of size at most H, `UnitColumn.inverse_height` bounds the size of its computed inverse by the order factor times `stepBound` evaluated at d, H and the height of the identity. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaceSizeEquality`](Local/RationalPlaceSizeEquality.lean) | Short solutions | Theorem `PlaceRows.size_at` identifies a Gaussian size table entry with the row evaluation size. Theorems `PlaceRows.size_congr` and `PlaceRows.size_matEq` give exact equality of sizes for equal indices and rationally equal columns respectively. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakDetector`](Local/RationalPeakDetector.lean) | Short solutions | For a unit with a seed envelope and a detection certificate at scale R, `SeedEnvelope.detect` shows that the evaluation at the chosen place is at least R times the unit size when L < X R. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitColumnDivision`](Local/RationalUnitColumnDivision.lean) | Short solutions | For units v and w with inverse of w of size at most I, `UnitColumn.divide` constructs the unit z = w⁻¹ v, proves w z = v as columns and bounds the size of z by I times the size of v. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceQuotient`](Local/RationalPlaceQuotient.lean) | Short solutions | At a place detecting v, `UnitColumn.place_lower` gives Q ≤ 4 c² I times the evaluation size of w. It uses the place comparison, Q = c R, bounds H and I on w and its inverse, and 2 D H I ≤ R. |
+| [`Analysis/LinearAlgebra/Local/RationalProductDetection`](Local/RationalProductDetection.lean) | Short solutions | Theorem `SeedEnvelope.product_upper` bounds the full product evaluation independently of X. Given a unit size bound H, the place comparison, separation and error allowances, `SeedEnvelope.lower_bounds` bounds both the full product and the chosen seed evaluations from below using `productFactor`. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationKey`](Local/RationalApproximationKey.lean) | Short solutions | For each multiple iV, `key_at` reads the residues modulo Q of the correction column used in rounding modulo J. Theorem `key_range` places every key below Q^d for positive Q, independently of J and V. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationCollision`](Local/RationalApproximationCollision.lean) | Short solutions | For positive Q, `collision` computes indices i < j ≤ Q^d whose correction columns have the same residue key modulo Q. The search includes the multiple with index zero. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationIdentity`](Local/RationalApproximationIdentity.lean) | Short solutions | Given i < j, R = iV+JC, S = jV+JD and D−C = QZ, `combine` gives S−R = (j−i)V + (JQ)Z as an equality of rational columns. |

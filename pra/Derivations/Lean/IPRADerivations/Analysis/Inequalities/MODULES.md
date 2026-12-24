@@ -1,6 +1,6 @@
 # `Analysis/Inequalities` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 76 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 79 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -66,6 +66,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Inequalities/NonnegativeArithmetic/PlaceScaleContraction`](NonnegativeArithmetic/PlaceScaleContraction.lean) | Product bounds | Theorems `cost` and `loss` bound the coefficients for the inverse and the contraction error. Theorems `away` and `same` verify the two contraction inequalities using a common error bound. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/PlaceScalePrecision`](NonnegativeArithmetic/PlaceScalePrecision.lean) | Product bounds | For linear error η ≤ R t, the term `precision` multiplies the sum of the seed bound and twice the full product bound by t. Theorems `seed_error` and `whole_error` verify both error allowances at that precision. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/WeightedProductBudget`](NonnegativeArithmetic/WeightedProductBudget.lean) | Product bounds | Theorem `WeightedProductBudget.bound` gives t Z ≤ d C H Y from a product estimate, input bounds and a recovery inequality. For defect coefficient 4 Δ d, `fit` gives C = 8(L₀ + Δ₀) under L ≤ L₀ Q, s Δ ≤ Δ₀ Q R and d positive. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceQuotientBound`](NonnegativeArithmetic/PlaceQuotientBound.lean) | Product bounds | Assume Q = c R, R v ≤ E and a product estimate Q E ≤ 2 W Z + Q D h z with positive Q and v. Under Z ≤ c Q z, h ≤ H, z ≤ I v and 2 D H I ≤ R, `PlaceQuotientBound.lower` gives Q ≤ 4 c² I W. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceProductUpper`](NonnegativeArithmetic/PlaceProductUpper.lean) | Product bounds | For positive X and r, `PlaceProductUpper.upper` combines E ≤ c Q X^(r−1) and X^r W ≤ M(Q + r X E) to obtain W ≤ M(1 + r c) Q independently of X. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlacePeakLower`](NonnegativeArithmetic/PlacePeakLower.lean) | Product bounds | For positive X and r, `PlacePeakLower.high` combines Q ≤ G W and X^r W ≤ M(Q + r X E) under 2 G M ≤ X to obtain Q X^(r−1) ≤ 2 G M r E. |
 | [`Analysis/Inequalities/PositiveRadius/GaussianCompactPositiveRadiusDominance`](PositiveRadius/GaussianCompactPositiveRadiusDominance.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Sum the original weighted row dominance bounds on a true compact quadrature. |
 | [`Analysis/Inequalities/PositiveRadius/GaussianCompactPositiveRadiusObservations`](PositiveRadius/GaussianCompactPositiveRadiusObservations.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Obtain independent observation bounds for a compact quadrature dominated by its actual real companion. |
 | [`Analysis/Inequalities/WeightedComparison/GaussianWeightedHalfDecayEndpoint`](WeightedComparison/GaussianWeightedHalfDecayEndpoint.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Bounds the original half-decay quadrature using its lower endpoint and an explicit mesh error. |

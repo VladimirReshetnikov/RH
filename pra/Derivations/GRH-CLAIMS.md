@@ -5404,6 +5404,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalInverseHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInverseHeight.lean) | For a unit of size at most H, `UnitColumn.inverse_height` bounds the size of its computed inverse by the order factor times `stepBound` evaluated at d, H and the height of the identity. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaceSizeEquality`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceSizeEquality.lean) | Theorem `PlaceRows.size_at` identifies a Gaussian size table entry with the row evaluation size. Theorems `PlaceRows.size_congr` and `PlaceRows.size_matEq` give exact equality of sizes for equal indices and rationally equal columns respectively. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakDetector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakDetector.lean) | For a unit with a seed envelope and a detection certificate at scale R, `SeedEnvelope.detect` shows that the evaluation at the chosen place is at least R times the unit size when L < X R. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitColumnDivision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitColumnDivision.lean) | For units v and w with inverse of w of size at most I, `UnitColumn.divide` constructs the unit z = w⁻¹ v, proves w z = v as columns and bounds the size of z by I times the size of v. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceQuotientBound`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceQuotientBound.lean) | Assume Q = c R, R v ≤ E and a product estimate Q E ≤ 2 W Z + Q D h z with positive Q and v. Under Z ≤ c Q z, h ≤ H, z ≤ I v and 2 D H I ≤ R, `PlaceQuotientBound.lower` gives Q ≤ 4 c² I W. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceQuotient.lean) | At a place detecting v, `UnitColumn.place_lower` gives Q ≤ 4 c² I times the evaluation size of w. It uses the place comparison, Q = c R, bounds H and I on w and its inverse, and 2 D H I ≤ R. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceProductUpper`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceProductUpper.lean) | For positive X and r, `PlaceProductUpper.upper` combines E ≤ c Q X^(r−1) and X^r W ≤ M(Q + r X E) to obtain W ≤ M(1 + r c) Q independently of X. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlacePeakLower`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePeakLower.lean) | For positive X and r, `PlacePeakLower.high` combines Q ≤ G W and X^r W ≤ M(Q + r X E) under 2 G M ≤ X to obtain Q X^(r−1) ≤ 2 G M r E. |
+| [`Analysis/LinearAlgebra/Local/RationalProductDetection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProductDetection.lean) | Theorem `SeedEnvelope.product_upper` bounds the full product evaluation independently of X. Given a unit size bound H, the place comparison, separation and error allowances, `SeedEnvelope.lower_bounds` bounds both the full product and the chosen seed evaluations from below using `productFactor`. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28721,6 +28727,54 @@ positive size. At any other place,
 X times the evaluation is at most L.
 If L < X R the entire lower bound
 must hold at the chosen place.
+
+#### Product detection by division of units
+
+[Divide a unit by another unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitColumnDivision.lean).
+Form z by multiplying v by the
+inverse of w. Associativity and
+the inverse identity give w z = v.
+The product estimate bounds the
+size of z using the given bound
+for the inverse of w.
+
+[Obtain a lower bound by cancelling the detected size](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceQuotientBound.lean).
+The quotient estimate z ≤ I v
+bounds the product error by Q D H I v.
+When 2 D H I ≤ R this uses at most
+half the lower bound Q R v. Cancelling
+Q v leaves R ≤ 4 c I W, and Q = c R
+gives Q ≤ 4 c² I W.
+
+[Detect one unit at a place detecting another](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceQuotient.lean).
+Write the detected unit as w times
+the quotient. Evaluate this product
+at the same place and apply the
+quotient estimate using bounds on
+the sizes of w and its inverse.
+
+[Remove the scale from the full product bound](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceProductUpper.lean).
+The factor X on the exceptional
+evaluation completes the power X^r.
+Use the seed bound and cancel X^r
+to obtain W ≤ M(1 + r c) Q.
+
+[Isolate the chosen evaluation in the product bound](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePeakLower.lean).
+Since 2 G M ≤ X ≤ X^r, the term
+G M Q uses at most half of X^r Q.
+Move it to the other side and
+cancel the positive X to obtain
+Q X^(r−1) ≤ 2 G M r E.
+
+[Use one product inequality for upper and lower estimates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProductDetection.lean).
+The seed envelope first yields an
+upper bound for the product evaluation.
+Given the product size bound H, use
+the inverse estimate and division
+to bound its evaluation from below.
+Insert this bound into the original
+inequality to obtain a lower bound
+for the seed at the same place.
 
 #### A prime product for the selected progression
 
