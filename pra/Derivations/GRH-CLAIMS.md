@@ -4482,6 +4482,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalShortIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortIndex.lean) | Theorem `short_norm` bounds the norm of a short member by the ambient index times (d²D)^d. In the field case, if multiplication by that member factors integrally as AR, `short_index` gives 1 ≤ weight(R) ≤ (d²D)^d. |
 | [`Analysis/LinearAlgebra/Local/RationalAdjugateTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjugateTransfer.lean) | For AR = G with nonsingular integral R, `transfer_adjugate` gives G·adj(R) = weight(R)·A using the signed adjugate. In positive dimension, `adjugate_bound` turns weight(R) ≤ B into 1 ≤ weight(adj(R)) ≤ B^(d−1). |
 | [`Analysis/LinearAlgebra/Local/RationalClassReduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassReduction.lean) | In the field case, assume multiplication by the short nonzero member X factors integrally as AR. Theorem `class_reduction` gives an integral B with 1 ≤ weight(B) ≤ ((d²D)^d)^(d−1) and regRep(X)·B = weight(R)·A, certifying a homothetic lattice of bounded index. |
+| [`Analysis/LinearAlgebra/Local/RationalLevelResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelResidue.lean) | For b the positive absolute determinant of an integral matrix R, `toAdj_spec` and `fromAdj_spec` recover the lattice of the signed adjugate from b and the residue key of R modulo b. In positive dimension, `encoded_weight` gives index b^(d−1). |
+| [`Analysis/LinearAlgebra/Local/RationalLatticeAddress`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeAddress.lean) | For 1 ≤ b = weight(R) ≤ C, `address_lt` bounds the address by C·(C^d)^d and `candidate_address` recovers the encoded basis. For positive C, `candidate_spec` gives a full integral lattice of index at most C^d at every address. |
+| [`Analysis/LinearAlgebra/Local/RationalLatticeSpan`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeSpan.lean) | The predicate `sameLattice` records integral U,V with AU = B and BV = A. Theorem `sameLattice_image` preserves these witnesses under common left multiplication. Theorem `sameLattice_mem` transfers membership for nonsingular integral bases. |
+| [`Analysis/LinearAlgebra/Local/RationalDecodedLattice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDecodedLattice.lean) | For integral R with 1 ≤ b = weight(R) ≤ C in positive dimension, `decoded_lattice` gives the exact index b^(d−1) of the basis at its address and the two integral changes of generators relating it to adj(R). |
+| [`Analysis/LinearAlgebra/Local/RationalClassSearch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassSearch.lean) | In the field case, assume the short member X has integral factorization regRep(X) = AR. With C = (d²D)^d, `class_address` finds an address below C·(C^d)^d for a lattice of index at most C^(d−1) whose image under multiplication by X is the lattice of weight(R)·A. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20915,6 +20920,44 @@ The matrix identity `regRep(X)·B = b·A` certifies
 that multiplication by `X` sends the new lattice
 to `b` times the old one. The new index is at
 most `((d²D)^d)^(d−1)`.
+
+#### Bounded data for the adjugate lattice
+
+[Recover the lattice from the matrix residues](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelResidue.lean).
+For `b = weight(R) ≥ 1`, the key for the entries of
+`R` modulo `b` lies below `b^(d²)`. Decoding the kernel
+modulo `b` gives an integral basis with integral changes
+of generators to and from the signed adjugate. Its
+index in positive dimension is `b^(d−1)`.
+
+[Pack the determinant and residue key](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeAddress.lean).
+For `1 ≤ b ≤ C`, store `b − 1` in the low digit
+and the key in the remaining digits. The address
+is below `C·(C^d)^d`. For positive `C`, decoding
+any address gives a full integral lattice of
+index at most `C^d`.
+
+[Record integral changes of generators](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeSpan.lean).
+Integral matrices `U,V` with `AU = B` and `BV = A`
+certify both inclusions of the generated lattices.
+The same witnesses work after any common linear map,
+even a singular one. For full integral bases the
+witnesses also transfer the membership test.
+
+[Verify the lattice at the computed address](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDecodedLattice.lean).
+For integral `R` with `1 ≤ b = weight(R) ≤ C`
+and `d ≥ 1`, the candidate has index `b^(d−1)`.
+The programs `toAdj` and `fromAdj` witness equality
+of its lattice with the one generated by `adj(R)`.
+
+[Find a bounded address for a homothetic lattice](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassSearch.lean).
+In the field case suppose the short member `X`
+satisfies `regRep(X) = AR` with integral `R`.
+For `C = (d²D)^d` the computed address is below
+`C·(C^d)^d`. Its lattice has index at most `C^(d−1)`,
+and multiplication by `X` carries it onto the lattice
+of `weight(R)·A`. The list can contain repeated
+lattices and lattices that fail the ideal condition.
 
 #### A prime product for the selected progression
 
