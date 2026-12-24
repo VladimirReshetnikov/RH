@@ -5121,6 +5121,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalMatchedOutputActive`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedOutputActive.lean) | Under the presentation, separation and unit choice hypotheses, `CyclicInclusion.output_active` gives an active class in the lower enlarged order for each active fixed address and label below m. |
 | [`Analysis/LinearAlgebra/Local/RationalMatchedOutputClass`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedOutputClass.lean) | For two active fixed classes and choice indices below m, `CyclicInclusion.output_class` recovers equality of the input classes from equality of the fixed unit tags and matched outputs. |
 | [`Analysis/LinearAlgebra/Local/RationalMatchedOutputLabel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedOutputLabel.lean) | At one active fixed class, `CyclicInclusion.output_label` uses SI = I and separation of the unit choices to recover equality of labels below m from equal matched outputs. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedIdentityUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedIdentityUnit.lean) | The identity is a fixed unit by `PeriodicAction.identity_fixed`, so `PeriodicAction.tag_positive` gives 1 ≤ h from the unit choice hypotheses. |
+| [`Analysis/LinearAlgebra/Local/RationalMatchedClassEmbedding`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedClassEmbedding.lean) | Under separation, class presentations, unit choices and SI = I, `CyclicInclusion.fixed_embedding` embeds fixed classes with labels below m into tags below h paired with active classes in the lower enlarged order. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitChoiceIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitChoiceIndex.lean) | With presentations for both enlarged orders, separation, SI = I and unit choices satisfying nh ≤ m, `CyclicInclusion.index_of_choices` bounds the cyclic norm quotient size below by n. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderCyclicIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderCyclicIndex.lean) | Using the canonical class denominators of both computed maximal orders, `CyclicInclusion.maximal_index` gives n ≤ the size of `maximalCyclicQuotient` under separation, SI = I and unit choices with nh ≤ m. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26347,6 +26351,34 @@ witnesses use the same reference kernel.
 Equal contracted outputs give a unit
 relating the two factors. Separation
 then identifies their choice indices.
+
+#### Counting fixed classes with unit choices
+
+[Show that the tag bound is positive](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedIdentityUnit.lean).
+The identity element has norm one and
+is fixed by the action. Its tag lies
+below h, giving 1 ≤ h.
+
+[Embed labelled fixed classes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedClassEmbedding.lean).
+Send the fixed class and label to its unit
+tag and contracted output. Equality of the
+two coordinates first identifies the class.
+With the class fixed, equality of outputs
+identifies the label.
+
+[Deduce a lower bound on the norm index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitChoiceIndex.lean).
+The fixed class embedding compares m
+labels for each fixed class with h tags
+for each class in the lower order.
+Use the positive tag bound and nh ≤ m
+to deduce a quotient size of at least n.
+
+[Use the computed maximal orders](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderCyclicIndex.lean).
+The canonical class denominator of each
+order supplies its presentation. Thus
+the lower bound n on the cyclic norm
+index uses the separation and unit choice
+data, SI = I and nh ≤ m.
 
 #### A prime product for the selected progression
 

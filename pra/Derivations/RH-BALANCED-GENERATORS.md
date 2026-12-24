@@ -1529,31 +1529,45 @@ selects the same representative for every class with a given tag.
 The arithmetic choice of tags must still ensure that units with
 equal tags differ by a norm of a unit.
 
-## A fixed unit from each fixed class
+## From fixed units to the cyclic index bound
 
-For a fixed class use its canonical ideal $L$ and the computed image
-$L'=\sigma(L)$. These have equal indices by
-[the inverse-action calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionWeight.lean).
-Compute a nonzero integral $U$ such that $UL'=bL$, with $b$ the
-index of $L'$. This convention gives $(U/b)\sigma(L)=L$.
+Suppose two fixed classes with canonical ideals $A,B$ receive
+the same tag. Write $U S(A)=bA$ and $V S(B)=cB$ as above. Choose $B$
+by the bounded search, so it depends only on the tag. Let
+$\eta=Z_n(U)/b^n$ and $\theta=Z_n(V)/c^n$.
+[UnitChoices](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitChoices.lean)
+asks for $m$ nonzero integral columns $w$ satisfying
+$\eta Z_n(w)=\theta$. Two labels must agree whenever there is
+a unit $v$ with $w'S(v)=wv$.
 
-In matrix coordinates $[U]SL=bLW$ for an integral $W$.
-[Iterating](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedLattice.lean)
-through the period gives $[Z_n(U)]L=b^nLW^n$, where $Z_n$
-is the orbit product. Maximality implies that
-$\eta=Z_n(U)/b^n$ is integral. The absolute norm of $U$ is
-$b^d$, with $d$ the dimension of the source. The quotient therefore
-has absolute norm one. The action fixes it since it cyclically
-permutes the factors. This proves
-[PeriodicAction.fixed_unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassUnit.lean).
+The orbit products of $bV$ and $cUw$ agree. The
+[adjusted Hilbert 90 witness](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjustedWitness.lean)
+therefore gives a nonzero integral $\gamma$ with
+$bV S(\gamma)=cUw\gamma$. Let $R$ be the kernel presenting
+the class of $A$ relative to $B$. For $z\in R$ apply the
+[product test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelActionStep.lean)
+at the modulus times the identity and at the presenting column of $B$.
+This gives $cU S(z)=bV z'$ with $z'\in R$. Cancellation yields
+$S(\gamma z)=\gamma w z'$, proving that $\gamma R$ is stable.
 
-A [binary term](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedUnitReader.lean)
-computes this unit from a class address. Any bounded tag on fixed
-units now gives a bounded tag on the fixed classes. A
-[bounded search](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedTagRepresentative.lean)
-selects the same representative for every class with a given tag.
-The arithmetic choice of tags must still ensure that units with
-equal tags differ by a norm of a unit.
+The [output](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedOutput.lean)
+is the class of the contraction of $\gamma R$. Equal outputs
+give equal upper classes by lifting a homothety. With the same tag,
+the two reference ideals agree. Cancelling their class recovers
+[the original class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedOutputClass.lean).
+At that class the two multipliers of $R$ differ, after the lift,
+by a unit $v$. The inclusion is fixed by the action, so the two
+orbit equations imply $w'S(v)=wv$. This recovers
+[the label](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedOutputLabel.lean).
+
+These maps give the
+[fixed-class embedding](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedClassEmbedding.lean).
+The identity unit ensures $h>0$. With $nh\le m$,
+[CyclicInclusion.maximal_index](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderCyclicIndex.lean)
+gives $n\le |C/\mathrm{im}\,G|$ using the computed class
+denominators in both orders. Its hypotheses are a cyclic inclusion
+fixed by the generator, the separating coefficients, the unit
+choices and the numerical inequality.
 
 ## Lean work remaining
 
@@ -1567,5 +1581,4 @@ equal tags differ by a norm of a unit.
    primes. For larger indices, justify the required norm class
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
-   point, including the embedding above and its numerical bound
-   from the unit arithmetic.
+   point, including the unit choices and the bound $nh\le m$.
