@@ -5077,6 +5077,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassHomothety`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassHomothety.lean) | For full ideals A and B of the same class, `member_homothety` gives a nonzero integral multiplier u and r equal to the index of B with uB = rA on members. Theorem `MemberHomothety.class_eq` recovers class equality from such a relation with positive r. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedHomothety`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedHomothety.lean) | With a separating filter and two stable full ideals, `CyclicDescent.homothety_of_fixed` extends the two tests for uR = rL from fixed members of R and L to all members, for nonzero integral u and positive r. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicHomothety`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicHomothety.lean) | With a separating filter, `CyclicInclusion.lift_homothety` lifts a homothety of contractions to two stable full ideals. Theorem `CyclicInclusion.reflect_class` deduces equality of their ideal classes from equality of the contracted classes. |
+| [`Analysis/LinearAlgebra/Local/RationalTwistedLattice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedLattice.lean) | Theorem `power_nat_scale` factors b^j from the jth power of bW. Theorem `twisted_lattice` carries PI = bIW to P^j I = b^j I W^j for a rectangular generator matrix I. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerQuotient.lean) | In a maximal order, `OrderProgram.Maximal.stabilizer_quotient` computes an integral quotient U/b when an integral matrix factors multiplication by U on a full ideal through its dilation by positive b. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealMapFactor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealMapFactor.lean) | Theorem `full_image` places LV in the full ideal L for an integral column V. If an integral map P sends L into a full ideal R, `MapsIdeal.factor` computes an integral matrix W with PL = RW. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedClassQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassQuotient.lean) | In a maximal order with generator S of positive period n, `PeriodicAction.integral_quotient` computes the integral quotient of the orbit product of U by b^n when U is integral, b is positive and the twisted action sends a full ideal L into bL. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25967,6 +25971,39 @@ equations and use the trace argument
 for both stable ideals. In particular,
 equal contracted classes imply equal
 classes in the extension.
+
+#### Scaled lattice actions and integral quotients
+
+[Iterate an action on lattice generators](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedLattice.lean).
+Regard PI = bIW as intertwining P
+with the matrix bW. Pass to the jth
+powers, then extract the scalar b^j.
+The identity works for any number of
+generator columns.
+
+[Divide an ideal multiplier in a maximal order](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerQuotient.lean).
+An integral factorization through the
+dilated ideal supplies all the column
+tests for maximality. These tests show
+that b divides the multiplier U. The
+scalar lattice then gives the integral
+quotient and its equation.
+
+[Recover coordinates of a map between ideals](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealMapFactor.lean).
+Apply the map to LV for each integral
+column V. The result belongs to the
+target ideal R. The lattice image test
+then gives a single integral coordinate
+matrix W with PL = RW.
+
+[Divide the orbit product by the accumulated scale](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassQuotient.lean).
+Factor the twisted action on L through
+bL and iterate the equation n times.
+At the period, the remaining action is
+multiplication by the orbit product,
+and the accumulated scale is b^n.
+Maximality gives an integral quotient
+and the exact product identity.
 
 #### A prime product for the selected progression
 
