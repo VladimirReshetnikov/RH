@@ -5208,6 +5208,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalUnitNormPreimage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitNormPreimage.lean) | Given a membership test and a subgroup unit of height at most B(v) with orbit product v, `UnitSubgroup.search` proves the computed word represents a subgroup unit with that orbit product. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitSubgroupLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitSubgroupLift.lean) | Theorem `UnitSubgroup.kernel_lift` computes a lift from a membership test and a height bound on norm preimages of fixed subgroup units. Theorem `UnitSubgroup.power_gap` converts a quotient membership condition into the orbit gap for cosets. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitSubgroup`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitSubgroup.lean) | Under separation and SI = I, `CyclicInclusion.index_of_unit_subgroup` bounds the cyclic norm index below by n using a stable subgroup with a membership test, height shortening, bounded norm preimages and a unit with fixed coset and the orbit gap. |
+| [`Analysis/LinearAlgebra/Local/RationalActionProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProduct.lean) | The program `actionProduct` starts at e by `actionProduct_zero`. At each step `actionProduct_succ` applies the matrix S to the previous product and multiplies the result by the next factor from a binary program. |
+| [`Analysis/LinearAlgebra/Local/RationalActionProductRecurrence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductRecurrence.lean) | At a generated model point, `actionProduct_unique` identifies the product at k with any programmed sequence satisfying its initial and successor equations up to matrix equality for steps below k. |
+| [`Analysis/LinearAlgebra/Local/RationalActionProductCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductCongruence.lean) | Theorem `actionProduct_congr` compares products with pointwise equal factors below k, allowing independent parameters. Theorem `actionProduct_constant` identifies the result with the orbit product when every such factor equals one column. |
+| [`Analysis/LinearAlgebra/Local/RationalActionProductMultiply`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductMultiply.lean) | For a multiplicative linear action on a commutative algebra, `actionProduct_mul` factors the product of pointwise products into the two separate action products. The action can be noninvertible. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27069,6 +27073,36 @@ and the search lifts fixed subgroup units.
 The quotient tests supply a fixed coset
 and the orbit gap. Apply the unit class
 criterion to get index at least n.
+
+#### Products with a varying factor
+
+[Compute successive products under a linear action](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProduct.lean).
+Start at e. At step k, apply S to
+the accumulated column and multiply
+by the factor read at k with the given
+parameter. This defines a single program
+for every prefix length.
+
+[Identify a product by its recurrence](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductRecurrence.lean).
+Compare the programmed columns by a
+bounded test for matrix equality.
+Induction up to k uses the initial
+value and the successor law only at
+indices below k.
+
+[Replace factors by equal columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductCongruence.lean).
+Two factor programs agreeing below k
+give the same recurrence up to matrix
+equality. When the factors all equal v,
+the orbit product of v satisfies this
+recurrence as well.
+
+[Factor a product of pointwise products](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductMultiply.lean).
+The two separate products start at the
+identity. Their product obeys the required
+successor law because the action preserves
+multiplication and the factors commute.
+Apply uniqueness at the given length.
 
 #### A prime product for the selected progression
 
