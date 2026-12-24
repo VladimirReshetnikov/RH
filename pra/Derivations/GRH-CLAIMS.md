@@ -12768,6 +12768,11 @@ to this formalization (part numbers refer to the artifact bundles):
 
 ## The RH milestone
 
+The [balanced generator plan](RH-BALANCED-GENERATORS.md) describes how
+the norm counts on finite boxes might be turned into counts of
+principal ideals. It separates the verified estimates from the
+remaining work on units and orbit representatives.
+
 **Done (16 December 2026): the quartic action at every prime term in the
 classes 5, 13 and 17 modulo 28.**
 [`quartic_action_of_prime`](Lean/IPRADerivations/Algebra/DividedPowers/KummerSquareModel.lean)

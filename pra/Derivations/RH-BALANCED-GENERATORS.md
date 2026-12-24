@@ -1,0 +1,184 @@
+# A finite search for balanced generators
+
+**Status.** This is a proof plan for the [ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone).
+Lean verifies the linked ingredients. The uniform bound and the construction
+of an orbit representative remain open in iPRA.
+
+The [coset estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCosetCounts.lean)
+and [dilation estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormDilationCounts.lean)
+count columns in a finite box. When counting principal ideals, all unit
+multiples of a generator must contribute just once. A norm cutoff alone
+can leave infinitely many such columns. We want a constant $C$ depending
+only on the order and its basis such that every nonzero integral
+$\alpha$ has an associate satisfying
+
+$$
+\|\alpha u\|_\infty^d \le C^d h(\alpha), \qquad u\text{ a unit}.
+$$
+
+A second uniform bound on transitions between such associates will
+allow a bounded lexicographic comparison. Both bounds must work inside
+arithmetic, even for nonstandard dimensions and search lengths.
+
+## Notation and checked ingredients
+
+Work in a commutative order of degree $d\ge 1$ in a field. Use a fixed
+integral basis. Write $\|x\|$ for the largest absolute coefficient,
+$X$ for multiplication by $x$, and $h(x)=|\det X|$. Put
+$X^\#=h(x)X^{-1}$ for $x\ne 0$. This is an integral matrix, with
+the sign chosen so $XX^\#=h(x)I$. Take $E\ge 1$ bounding the height of
+the identity $e$ and $D\ge 1$ bounding the structure constants. Set
+$K=d^2D$ and $H=K^d$. We have
+
+$$
+\|xz\|\le K\|x\|\|z\|,\qquad h(x)\le H\|x\|^d .
+$$
+
+The first inequality follows by counting the terms in each coefficient.
+The [basis bounds](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisBox.lean)
+give entrywise estimates and the second inequality. The following
+three results are available in the iPRA derivation library.
+
+* [A short multiple](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortMultiple.lean)
+  of a nonsingular integral matrix $L$ is a nonzero integral column
+  $Lz$ with $\|Lz\|^d\le|\det L|$. Use `solution` with $u=1$ and $t=|\det L|$.
+* [The absolute determinant of the signed adjugate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetWidth.lean)
+  is $h(x)^{d-1}$.
+* [Simultaneous approximation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnApproximation.lean)
+  gives, for any integral column $V$ and positive $J,Q$, integral $W,Z$ and
+  $1\le \ell\le Q^d$ with $W=\ell V+JQZ$ and $\|W\|\le J$.
+  Round each $iV$ modulo $J$ for $0\le i\le Q^d$ and match two correction
+  columns modulo $Q$. Subtracting the rounded columns gives $W$.
+
+## A path of minimizers
+
+Fix $\alpha\ne 0$. Put $G$ equal to multiplication by $\alpha$,
+$n=h(\alpha)$ and $r=\lfloor n^{1/d}\rfloor$. The short multiple of
+$G$ gives $\gamma$ with $0<\|G\gamma\|\le r$. Choose
+$M\ge\max(1,\|\gamma\|,\|\alpha\|)$, which can depend on $\alpha$.
+For $1\le t\le M^2$ choose a nonzero integral $x_t$ minimizing
+
+$$
+s_t(x)=\max(M\|x\|,t\|Gx\|).
+$$
+
+The score of $e$ is at most $M^3 E$, so it suffices to search that
+coefficient box and give zero a score above this cap. Break ties by
+the enumeration order. Set $x_0=e$ separately.
+
+At $t=M^2$, comparison with $\gamma$ gives $\|Gx_t\|\le r$. At each
+$t\ge 2$, the inequality $t\le 2(t-1)$ and minimality at $t-1$ give
+$s_t(x_{t-1})\le 2s_t(x_t)$. At $t=1$ we have $s_1(e)\le ME$ and
+$s_1(x_1)\ge M$. Thus every step has ratio at most $B=2E$.
+
+Fix a positive $t$ and abbreviate $x=x_t$, $h=h(x)$. The score obeys
+the triangle inequality, scales exactly under natural multiplication,
+and satisfies $s_t(xv)\le K s_t(x)\|v\|$ by associativity. Apply the
+short multiple result to $X^\#$ to get a nonzero $v=X^\#z$ with
+$\|v\|^d\le h^{d-1}$. Then $z\ne 0$, $Xv=hz$, and
+
+$$
+h s_t(x)\le h s_t(z)=s_t(Xv)\le K s_t(x)\|v\|.
+$$
+
+Cancel the positive score, raise to the power $d$ and cancel $h^{d-1}$.
+This gives $h\le H$ independently of $\alpha$ and $t$.
+
+## One estimate for two uses of approximation
+
+Suppose an integral column $V$ satisfies $XV=a y$ with $1\le a\le A$.
+Let $s$ be a nonnegative integer score, subadditive, invariant under
+negation and homogeneous for natural scalars. Suppose $m,b,g$ are positive
+integers such that
+
+$$
+s(XW)\le K\|W\|m,\qquad s(y)\le b m,\qquad
+m\le g\,s(XZ)\ \text{for every nonzero integral } Z.
+$$
+
+Take $Q=4Kg$, $P=Q^d$ and $J=PAb$. Apply simultaneous approximation
+to $V$. We obtain
+
+$$
+JQ\,s(XZ) \le s(XW)+\ell a\,s(y)
+           \le (KJ+PAb)m=(K+1)Jm .
+$$
+
+If $Z\ne 0$, cancellation gives $Q\le(K+1)g$, a contradiction.
+Thus $Z=0$ and $\|V\|\le\|\ell V\|=\|W\|\le J$.
+
+For a step along the path, use $y=x_{t-1}$ and $V=X^\# y$. Here
+$a=h(x)$, $A=H$, $s=s_t$, $m=s_t(x)$, $b=B$ and $g=1$.
+The lower bound follows by minimality since $XZ\ne 0$ for $Z\ne 0$.
+We conclude that $\|X^\# y\|\le J_0=(4K)^d H B$ for every step.
+
+## A bounded number of steps
+
+Key each positive index $i$ by the pair consisting of $h(x_i)-1$
+and the $d$ residues of $x_i$ modulo $h(x_i)$. Encode the second
+component below $H^d$. There are at most $S=H\cdot H^d$ keys.
+If the keys at $i,j$ agree, then
+$x_i-x_j=h(x_j)z$ for an [integral column $z$](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeRectQuotient.lean).
+Consequently $x_i=x_j v$ with $v=e+X_j^\#z$. Reversing the roles
+gives an integral inverse by cancellation, so $v$ is a unit.
+
+Start with $i=M^2$ and $u=e$, carrying $b_i=\alpha x_i u$. While
+$i>0$ use the following transition.
+
+1. Find the least positive $j\le i$ with the current key. Replace
+   $(i,u)$ by $(j,vu)$ with $v$ as above. The carried column is unchanged.
+2. Decrease $j$ to $j-1$ and retain the updated unit.
+   The new column $b'$ satisfies
+   $h(x_j)b'=b_i(X_j^\#x_{j-1})$ by associativity and commutativity.
+   Hence $\|b'\|\le KJ_0\|b_i\|$.
+
+No later positive index can have the key just used. Iterate exactly
+$S$ times, fixing index zero once reached. If the final index were
+positive, all $S+1$ visited indices would have distinct keys, contrary
+to finite pigeonhole. Since $x_0=e$ and the initial column has height
+at most $r$, this gives the desired associate with $C=(KJ_0)^S$.
+
+## A bounded comparison of all candidates
+
+Call $x$ balanced if $\|x\|^d\le C^d h(x)$. Suppose $x,y$ are
+balanced generators of the same nonzero principal ideal.
+Then $y=xV$ for an integral unit $V$ and $h(y)=h(x)$.
+For $m=\max(\|x\|,\|y\|)$ and nonzero integral $Z$,
+
+$$
+m^d\le C^d h(x)\le C^d h(xZ)\le (CK\|xZ\|)^d.
+$$
+
+Apply the same approximation estimate with $s$ the coefficient
+height, $a=A=b=1$ and $g=CK$. This bounds $\|V\|$ by $(4CK^2)^d$.
+The comparison is symmetric in the two heights.
+
+Unit membership is a finite test. A unit has absolute norm one by
+multiplicativity, and $h(V)=1$ gives an integral inverse by applying
+the signed adjugate of multiplication by $V$ to $e$.
+
+Test a nonzero balanced $x$ against every integral unit in that box. Keep $x$ if it precedes or equals every balanced $xV$ in
+lexicographic order on the signed coefficients. This selects exactly
+one generator per orbit. Positive integer dilation preserves the
+balance tests and the ordering, since the norm scales by the $d$th
+power and every coefficient scales by the same positive integer.
+
+## Lean work remaining
+
+1. Define height with the [finite maximum](Lean/IPRADerivations/Core/BoundedSums.lean).
+   Prove its laws for integral columns and its equivalence with the
+   existing entry bounds. Prove the shared estimate with arithmetic
+   terms for the constants.
+2. Implement bounded minimization, including the exceptional index
+   zero. Compute the least occurrence of a key by bounded search.
+   Iterate the index, unit and inverse as one tuple. Supply a default
+   in-range key at zero for the pigeonhole theorem.
+3. Enumerate the bounded units and formalize the lexicographic test.
+   Bound changes on each line via the [absolute comparison](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonVariation.lean),
+   the [signed comparisons](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedComparisonVariation.lean)
+   and [bounded conjunction](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ConjunctionVariation.lean).
+   In particular the power of each affine coefficient needs a signed
+   difference table with degree bound $d$.
+4. Prove the box support and the identities relating the selected sums
+   to the ordinary ideal counts. The norm estimates alone do not
+   establish these identities or the prime estimates needed for RH.

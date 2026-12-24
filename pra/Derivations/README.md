@@ -26,6 +26,7 @@ Build `IPRADerivations` (namespace `LeanProofs.IPRA`) from the RH repository roo
 | [`GRH-CLAIMS.md`](GRH-CLAIMS.md) | Live obligation-by-obligation and module-by-module ledger for the WIP GRH formalization in iPRA. |
 | [`GRH-FINITE-CHARACTER.md`](GRH-FINITE-CHARACTER.md) | A finite count for the ordinary RH character estimate: the factor of two for the normalized split phase, and what the ordinary RH application still requires. |
 | [`RH-PRIME-BANDS.md`](RH-PRIME-BANDS.md) | A finite comparison of the ordinary RH milestone with the OpenAI proof of RH; it recommends keeping the determinant proof as the main route and testing Gaussian smoothing at the finite root cut as a separate one. |
+| [`RH-BALANCED-GENERATORS.md`](RH-BALANCED-GENERATORS.md) | Finite search for one generator per associate orbit, with checked ingredients and remaining iPRA steps. |
 | [`QRH-STRATEGY.md`](QRH-STRATEGY.md) | Comparison of the QRH and GRH proofs, reusable iPRA infrastructure, and a proposed fixed-exponent milestone on the determinant route. |
 | [`GAMMA-CLAIMS.md`](GAMMA-CLAIMS.md) | Source-ledger audit for all 62 Gamma-function claim families. |
 | [`FINITE-DEMAND-CLAIMS.md`](FINITE-DEMAND-CLAIMS.md) | Audit of all 17 theorem environments in the finite-demand packet. |
