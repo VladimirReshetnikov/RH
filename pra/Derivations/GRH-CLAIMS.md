@@ -4814,6 +4814,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOverorderRegular`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderRegular.lean) | For any rational column X, `over_regular_column` identifies column j of (CG)ρ′(X) with column j of ρ(GX)G, where ρ′ and ρ denote the new and original regular representations. |
 | [`Analysis/LinearAlgebra/Local/RationalOverorderChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderChange.lean) | Theorem `over_change` gives (CG)ρ′(X) = ρ(GX)G for the two regular representations. For arbitrary rational X and Y, `over_product` yields CG(X⋆Y) = (GX)(GY), where ⋆ denotes the product in the computed table. |
 | [`Analysis/LinearAlgebra/Local/RationalOverorderUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderUnit.lean) | Let G be the computed stabilizer basis of a full ideal at positive C. Theorem `over_unit` gives an integral column u = `overUnit` satisfying Gu = Ce, the coordinates of the original unit in the basis G/C. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderScalar`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderScalar.lean) | Given GU = CX, `over_scalar` proves Gρ′(U) = ρ(X)G for the computed and original regular representations. For X equal to the original unit, `over_left_unit` gives the identity action and `over_right_unit` gives the right unit law on each generator. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderAssociativity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderAssociativity.lean) | Theorem `over_assoc` identifies the product of the jth and kth basis actions with the regular action of their product column. Theorem `over_commute` uses symmetry of these columns to show that the two actions commute. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderAlgebra`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderAlgebra.lean) | For a full integral basis G and positive C satisfying `overClosed`, `over_algebra` combines the unit, associativity and commutativity laws into `isCommRatAlg` for the computed table and any unit column U with GU = Ce. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderField`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderField.lean) | For AR = SG with A and G nonsingular, `transfer_field_test` transfers the disjunction of zero matrix or nonzero determinant from S to R. Theorem `over_field_at` specializes it to a regular representation at a column X using A = CG. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23633,6 +23637,33 @@ clears the denominator in the product law.
 The stabilizer contains Ce. Its coordinates
 u in G are integral and satisfy Gu = Ce,
 so u represents the original unit in G/C.
+
+#### Algebra laws for the computed order
+
+[Transfer multiplication by an original element](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderScalar.lean).
+When GU = CX, cancel C in the matrix identity
+to get Gρ′(U) = ρ(X)G. Taking X to be the unit
+gives the identity action on the left. Symmetry
+gives the right unit law on basis vectors.
+
+[Compose the basis actions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderAssociativity.lean).
+The product of two basis actions introduces
+two factors of C. Cancelling the scales shows
+that the composite equals the action of the
+product column. Symmetry now gives commutation.
+
+[Assemble the commutative algebra](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderAlgebra.lean).
+The matrix identities supply the two unit
+laws, associativity and commutativity for
+the computed table. The unit can be any
+column U satisfying GU = Ce.
+
+[Transfer the field test one column at a time](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderField.lean).
+Use the relation AR = SG with nonsingular
+A and G. If S is zero, cancellation gives
+R = 0. Otherwise a nonzero determinant of S
+forces a nonzero determinant of R. Taking
+A = CG transfers the test to the new action.
 
 #### A prime product for the selected progression
 
