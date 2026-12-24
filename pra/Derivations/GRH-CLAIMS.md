@@ -4834,6 +4834,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDyadicLower`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDyadicLower.lean) | At cutoff 2^L for every L, `dyadic_lower` bounds L times the denominator by (C + 2C(B+2)^d) times the selected weight, where C is the density factor. It assumes the order data, local maximality and selection of each first-prefix factor at a prime p ≥ B + 2. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEulerLower`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEulerLower.lean) | From the original order data, `OrderProgram.euler_lower` obtains the dyadic lower estimate on the computed enlarged order for any L and B when the selection includes every first-prefix factor at p ≥ B + 2. The order is independent of both parameters. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEulerUpper`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEulerUpper.lean) | For positive L and r, `OrderProgram.euler_upper` derives the rth power weight bound from the original order data, balance and the label action on the computed order. At r = 1, `OrderProgram.euler_single` works for any selection given just the original order data and positive L. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealScalarSize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealScalarSize.lean) | For a full ideal A of index c, `ideal_scalar_size` proves that ce is an integral nonzero member of A with relative size at most c^d. |
+| [`Analysis/LinearAlgebra/Local/RationalClassSeed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassSeed.lean) | At any cutoff v ≥ classBound(d,D)^d, `class_seed` supplies an occupied row for each active class j and proves that reading its class returns j. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePredecessor`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePredecessor.lean) | On a valid class table, `Valid.mul_strict` shows that an in-range product by a factor of degree at least two increases the row index. For a covering list of such factors, `Valid.predecessor` gives every occupied nonunit row a strictly earlier preimage. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedPredecessor`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedPredecessor.lean) | Under the order, reference ideal, capacity and local maximality assumptions, `ordered_predecessors` finds all predecessors needed for descent using only the prefix through the computed degree cutoff. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23792,6 +23796,32 @@ upper bound on the rth power of the weight.
 With one label the estimate holds for every
 selection. The computed order supplies local
 maximality in both cases.
+
+#### Finding all classes in a table and reducing row indices
+
+[Find a small nonzero member in each full ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealScalarSize.lean).
+Multiply the unit by the ideal index c.
+The resulting element belongs to the ideal
+and has norm c^d. Its relative size is
+therefore at most c^d.
+
+[Locate every active class at a common cutoff](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassSeed.lean).
+The representative indices are bounded by
+the class bound. Raising that bound to d
+gives a cutoff at which every active class
+has an occupied row.
+
+[Find a strictly earlier row by removing a factor](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePredecessor.lean).
+A factor of degree at least two increases the
+positive row size. Since the table is sorted,
+its product lies strictly later whenever in
+range. Coverage supplies such a factorization
+for every occupied row other than zero.
+
+[Restrict descent to the computed degree cutoff](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedPredecessor.lean).
+The retained prefix of the ordered list still
+covers the nonunit rows. Each such row has
+a predecessor using a factor in that prefix.
 
 #### A prime product for the selected progression
 
