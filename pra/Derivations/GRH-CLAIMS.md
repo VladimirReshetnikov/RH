@@ -4997,6 +4997,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCyclicProductNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductNorm.lean) | For an integral multiplicative action of positive period, `orbitProduct_norm_step` multiplies the preceding absolute norm by the norm of X. Theorem `orbitProduct_norm` gives the j-th power of the norm of X at any product length j. |
 | [`Analysis/LinearAlgebra/Local/RationalBasisNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisNorm.lean) | For an enlarged basis H/a of rank d, `OrderProgram.basis_norm` computes the original absolute norm of HX as a^d times the enlarged norm of the integral column X. |
 | [`Analysis/LinearAlgebra/Local/RationalBasisTransportNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportNorm.lean) | For a transported image Y of X, `transport_coordinates` clears both basis denominators and `transport_image_norm` computes the original target norm. When the source rank is n times the target rank, `transport_norm` carries an n-th power relation between the original norms to the enlarged orders. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicNormProgram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormProgram.lean) | The binary program `cyclicReader` forms the orbit product of length n in the enlarged source order and projects it using the transported coordinates. Theorem `cyclicReader_at` identifies the evaluation at X with `cyclicValue`. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicDescent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicDescent.lean) | The `CyclicDescent` hypotheses require the projection action and norm identities only on integral fixed columns. Theorem `CyclicDescent.product` proves that a full period product is integral and fixed. Theorem `CyclicDescent.value` gives an integral projected value and its scaled coordinate identity. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicNormAbsolute`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormAbsolute.lean) | Theorem `CyclicDescent.fixed_norm` transfers the n-th power relation between absolute norms of fixed elements to the enlarged orders. Theorem `CyclicDescent.absolute` proves that the projected orbit product and its original input have the same absolute norm. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicRelativeNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicRelativeNorm.lean) | Theorems `CyclicDescent.unit_value` and `CyclicDescent.link` preserve the unit and send XY = aZ to the corresponding identity with scale a^n. Theorem `CyclicDescent.relativeNorm` makes the computed reader a relative norm of degree n between the enlarged orders. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25231,6 +25235,41 @@ norm of Y times a raised to the target
 rank. The rank relation makes the powers
 of a agree in the n-th power equation,
 so they cancel.
+
+#### Relative norms by cyclic descent
+
+[Compute the projected cyclic product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormProgram.lean).
+Form the product of length n for the
+action S in the enlarged source order.
+Apply the transported numerator to the
+product and divide by the transport
+denominator to compute a target column.
+
+[Restrict the projection tests to fixed elements](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicDescent.lean).
+Assume an integral unital multiplicative
+action of positive period n with the rank
+relation for the two orders. A full period
+product is integral and fixed. Hence the
+projection law on integral fixed columns
+suffices to recover an integral value and
+its exact scaled coordinate equation.
+
+[Recover the absolute norm from its positive power](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormAbsolute.lean).
+The full period product has norm equal to
+the n-th power of the input norm. It is
+fixed, so the same norm is the n-th power
+of the norm of its projection. Since n is
+positive, equality of these natural powers
+gives equality of the underlying norms.
+
+[Obtain a relative norm on the enlarged orders](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicRelativeNorm.lean).
+The product of the unit projects to the
+target unit. For XY = aZ, apply the cyclic
+product law and project the three fixed
+products to obtain the scale a^n.
+Together with integrality and equality of
+absolute norms this supplies every law of
+a relative norm for the binary reader.
 
 #### A prime product for the selected progression
 

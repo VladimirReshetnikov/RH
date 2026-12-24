@@ -1371,10 +1371,35 @@ holds everywhere, giving a single
 [integral matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportMatrix.lean)
 that preserves the unit and the multiplication action.
 
+## A term for the cyclic norm
+
+For a multiplicative action $S$ fixing the unit, form the
+[cyclic product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProduct.lean)
+$Z_j(X)=(L(X)S)^je$. This uses the existing matrix power operation.
+Two formulas describe the next step.
+
+$$
+Z_{j+1}(X)=X\,S(Z_j(X))=(S^j X)\,Z_j(X).
+$$
+
+If $S^n=1$, these formulas prove that
+[$Z_n(X)$ is fixed](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductStep.lean)
+even when $X=0$. A scaled product $XY=aT$ gives
+$Z_n(X)Z_n(Y)=a^n Z_n(T)$ by induction.
+
+The [binary term](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormProgram.lean)
+projects $Z_n$ to the smaller order. The proof uses the projection
+laws only on fixed elements. Writing $h$ for absolute norm, the
+[absolute norm calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormAbsolute.lean)
+compares $h_F(\nu X)^n=h_H(Z_n(X))=h_H(X)^n$ and reflects equality
+through the positive power. Together these give
+[the relative norm laws](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicRelativeNorm.lean)
+under the [cyclic descent hypotheses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicDescent.lean).
+
 ## Lean work remaining
 
-1. Construct the relative norm map for the specific extensions,
-   supply the residue character and prove its principal norm law.
+1. Supply cyclic actions and fixed-element projection laws for
+   the specific extensions. Construct the residue character and prove its principal norm law.
    Verify the character and norm tests on selected factors.
 2. Construct the projection for the extensions used in the proof,
    verify the splitting and multiplicity assertions, and account
