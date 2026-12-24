@@ -4170,6 +4170,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDyadicMesh`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDyadicMesh.lean) | For J ≥ 2^k let S = ∑_{i<J} ⌊2^k/(i+1)⌋. Theorem `dyadic_mesh` turns S·D ≤ C·2^k·W into (k+2)D ≤ 2CW. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicReciprocalMesh`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicReciprocalMesh.lean) | For a reciprocal list of length N ≥ 2^k with positive sizes, suppose the first 2^k positions are active and satisfy uᵢ ≤ C(i+1). If its sum is at most W/D with D ≥ 1, `reciprocalList.growth` gives (k+2)D ≤ 2CW. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DyadicSieveWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DyadicSieveWeight.lean) | Given a multiplication table with all sizes positive and at least 2^k occupied positions, assume uᵢ ≤ C(i+1) on the first 2^k. Theorem `productTable.growth` proves (k+2)D ≤ 2CW for the numerator W and denominator D of the complete Euler product. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/ReciprocalSquareProduct`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalSquareProduct.lean) | For 2 ≤ p ≤ N+1, `telescope` evaluates the product of p²/((p−1)(p+1)) as 2(N+1)/(N+2) after clearing denominators. The bound 2 includes the empty product. |
+| [`Foundations/GeneratedModels/PairedProductComparison`](Lean/IPRADerivations/Foundations/GeneratedModels/PairedProductComparison.lean) | At a model point, `mixed_product_le` multiplies inequalities FᵢGᵢ ≤ HᵢKᵢ with separate parameters for the two pairs of lists. If ∏G ≥ 1 and ∏K ≤ C∏G, `product_ratio_le` gives ∏F ≤ C∏H. |
+| [`Foundations/GeneratedModels/HistogramProductMajorant`](Lean/IPRADerivations/Foundations/GeneratedModels/HistogramProductMajorant.lean) | Assume 1 ≤ Bᵢ ≤ Aᵢ and ∏A ≤ R∏B. If each index occurs at most d times and FⱼBᵢ ≤ HⱼAᵢ at each occurrence, `boundedCopies.majorant` gives ∏F ≤ R^d ∏H. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/ReciprocalSquareCutoff`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalSquareCutoff.lean) | For p = i+2, multiply by (p+1)/p only when i < x. Theorem `extra_bound` bounds the correction by (x+2)/2, even if the list ends before x. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/ReciprocalSquareEnvelope`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalSquareEnvelope.lean) | At p = i+2 the factor is p/(p−1) for i < x and p²/(p²−1) otherwise. Theorem `envelope_bound` bounds the product by x+2. Theorem `row_bound` compares q/(q−1) with this factor for q ≥ p and, when i ≥ x, q ≥ p². |
+| [`Analysis/Inequalities/NonnegativeArithmetic/QuadraticSelection`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/QuadraticSelection.lean) | Write p = bᵢ+2 and q = gᵢ+2. If each base occurs at most d times and omitted factors satisfy q ≥ p, strengthened to q ≥ p² for bᵢ ≥ B, `full_le` bounds the full weight by (B+2)^d times the selected weight. |
+| [`Foundations/GeneratedModels/PrefixWeightExtension`](Lean/IPRADerivations/Foundations/GeneratedModels/PrefixWeightExtension.lean) | The test `restrictTo` retains exactly the selected rows below N. For N ≤ J, `weight_restrict` proves that applying this test to all J rows gives the same ratio as the original selection on the first N. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SieveDegreeOne`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SieveDegreeOne.lean) | Under the size and prefix hypotheses of `productTable.growth`, assume N ≤ J, at most d rows per base and q ≥ p on every omitted row, with q ≥ p² for p ≥ B+2. Theorem `productTable.degree_one_growth` gives (k+2)D(N) ≤ 2C(B+2)^d W(N) for the selected prefix. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18627,6 +18635,50 @@ Apply this comparison to [the full Euler product](Lean/IPRADerivations/AnalyticN
 positive sizes and at least `2^k` occupied positions. The bound
 `uᵢ ≤ C(i+1)` on the first `2^k` positions then gives
 `(k+2)D ≤ 2CW`.
+
+#### Retaining the factors of degree one
+
+To control the factors omitted from the full product, start with
+[the exact product of p²/(p²−1)](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalSquareProduct.lean) for all integers
+`2 ≤ p ≤ N+1`. It equals `2(N+1)/(N+2)` and is at most two.
+
+[Multiply the comparisons](Lean/IPRADerivations/Foundations/GeneratedModels/PairedProductComparison.lean)
+`FᵢGᵢ ≤ HᵢKᵢ` with one parameter for F and H and another for G
+and K. A bound `∏K ≤ C∏G` and positivity of `∏G` then give
+`∏F ≤ C∏H`.
+
+[Allow each comparison index to occur at most d times](Lean/IPRADerivations/Foundations/GeneratedModels/HistogramProductMajorant.lean).
+For `1 ≤ Bᵢ ≤ Aᵢ` and `∏A ≤ R∏B`, a list of comparisons
+`FⱼBᵢ ≤ HⱼAᵢ` gives `∏F ≤ R^d ∏H`. This permits omitted
+indices and does not require a sorted list.
+
+At the first `x` indices, [include the extra factor (p+1)/p](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalSquareCutoff.lean)
+with `p = i+2`. The correction is at most `(x+2)/2`. The factors
+after the cutoff contribute equally to the numerator and denominator.
+
+The [resulting product](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalSquareEnvelope.lean) is at most `x+2`.
+The factor at `p = i+2` is `p/(p−1)` for `i < x` and
+`p²/(p²−1)` thereafter. It dominates `q/(q−1)` if `q ≥ p`
+and, for `i ≥ x`, `q ≥ p²`.
+
+[Compare the full and selected products](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/QuadraticSelection.lean) using base
+indices `bᵢ` of multiplicity at most `d`. For each omitted row
+write `p = bᵢ+2` and `q = gᵢ+2`. Require `q ≥ p` everywhere
+on those rows and `q ≥ p²` when `bᵢ ≥ B`. The full weight is
+at most `(B+2)^d` times the selected weight.
+
+To [extend a selected prefix](Lean/IPRADerivations/Foundations/GeneratedModels/PrefixWeightExtension.lean) from length `N` to `J ≥ N`,
+turn off the selection after the prefix. The additional rows contribute
+the same factors to both products, so the ratio stays unchanged.
+
+Apply this to [the selected product on the first N rows](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SieveDegreeOne.lean).
+With the size bounds of `productTable.growth`, `N ≤ J`,
+multiplicity at most `d` and the preceding comparisons for
+every omitted row, `productTable.degree_one_growth` gives
+`(k+2)D(N) ≤ 2C(B+2)^d W(N)`. Here `W(N)` uses only the selected
+factors before N and `D(N)` is the denominator of that prefix.
+The application must still supply the multiplication table and
+verify the comparison for all omissions, including the tail.
 
 #### A prime product for the selected progression
 
