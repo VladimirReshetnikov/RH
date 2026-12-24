@@ -1,6 +1,6 @@
 # `Analysis/Inequalities` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 40 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 42 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -20,6 +20,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Inequalities/NonnegativeArithmetic/DampedMass`](NonnegativeArithmetic/DampedMass.lean) | Weighted powers | Under `ranked` with C,m ≥ 1, `ranked.damped_mass` bounds the sum of the first C·2^(mV) damped terms by C+2mC for every V. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/BinaryDampingWeight`](NonnegativeArithmetic/BinaryDampingWeight.lean) | Weighted powers | The factor (mD/(mD+1))^β(u) is nonincreasing, lies in [0,1] and equals one at u = 1. For u ≥ 1, `factor_reciprocal` recovers the damped reciprocal by multiplying the factor by 1/u. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DampedPrefix`](NonnegativeArithmetic/DampedPrefix.lean) | Weighted powers | For each positive size u, `restricted.weighted` treats the ordinary and damped reciprocal as a term and its weighted value, and allows both terms to vanish at omitted rows. For nondecreasing sizes, `descending` supplies the common nonincreasing weights. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/ReciprocalTable`](NonnegativeArithmetic/ReciprocalTable.lean) | Weighted powers | Given uᵢ ≥ 1 and i < Cuᵢ at all C·2^(mV) positions, `table_rank` supplies the ranked ordinary and damped reciprocal lists. For positive sizes, `table_restricted` permits a common selection of both lists. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/DampedMaskRow`](NonnegativeArithmetic/DampedMaskRow.lean) | Weighted powers | For u ≥ 1, `row.of_mask` compares the selected weight at qu with w(q) times the selected weight at u. A selected source whose image is missing must satisfy qu ≥ 2^(mV). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/QuadraticProduct`](NonnegativeArithmetic/QuadraticProduct.lean) | Finite products | Theorem `prefix_bound` bounds the product of 1 + 1/q² for q from 2 through N+1 by 2(N+1)/(N+2). Theorem `bound` gives the uniform upper bound 2. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/QuadraticMultiplicity`](NonnegativeArithmetic/QuadraticMultiplicity.lean) | Finite products | If every q in a list from 2 through N+1 occurs at most d times, `repeated` bounds the product of (1 + 1/q²)^r along the list by 2^(dr). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DeterminantErrorSchedule`](NonnegativeArithmetic/DeterminantErrorSchedule.lean) | Dyadic bounds | Theorem `cube_le` gives V³ ≤ 2^V for V ≥ 10. Setting V = 10 + 32AKC²m² and U = 4CmV, `paid` gives 2AKU² ≤ 2^V. |

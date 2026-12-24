@@ -4129,6 +4129,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalListDeletion`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalListDeletion.lean) | At a model point, suppose Fᵢ = Gᵢ + Rᵢ as rational values and A has the same sum code as R. Theorem `deletion` recovers the retained total ∑Gᵢ as ∑Fᵢ − ∑Aᵢ in rational value. |
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPartialPullback`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPartialPullback.lean) | The pullback reads g(p(i)) when p(i) lies in range and zero otherwise. For a partial matching, `matching.sum_pull` gives the original sum code if g vanishes at all positions without a preimage. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicSieveDeletion`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicSieveDeletion.lean) | Given a label permutation, bounded cell lists before and after deletion and one partial matching on positions, `sieveStep.of_deletion` constructs a sieve step from the termwise splits, zero unmatched removed terms and the damped row comparisons for the pullbacks. |
+| [`Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalMaskDifference`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalMaskDifference.lean) | At a model point let a,b select the same weight w under tests P,Q. If Q implies P, `pick.diff` shows that a−b selects w exactly on P ∧ ¬Q. For nonnegative w, `pick.interval` bounds each selection between zero and w. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/ReciprocalTable`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalTable.lean) | Given uᵢ ≥ 1 and i < Cuᵢ at all C·2^(mV) positions, `table_rank` supplies the ranked ordinary and damped reciprocal lists. For positive sizes, `table_restricted` permits a common selection of both lists. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/DampedMaskRow`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DampedMaskRow.lean) | For u ≥ 1, `row.of_mask` compares the selected weight at qu with w(q) times the selected weight at u. A selected source whose image is missing must satisfy qu ≥ 2^(mV). |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPullbackMask`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPullbackMask.lean) | If each in-range image at p(i) selects a weight w under P, `pull_pick` proves that the pullback selects w under P ∧ p(i) < N. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMaskedCells`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMaskedCells.lean) | For entries given by sums of selected damped reciprocals, `maskedCells.lists` derives list bounds from positive sizes. For two selections on the same table, `maskedCells.removal` identifies the difference at a position where the second test implies the first. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMatchedStep`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMatchedStep.lean) | Given positive sizes, a label permutation and two nested cell selections, `matched.step` supplies a sieve step from a partial matching that multiplies sizes by q, respects the cutoff and identifies removals with selections in the inverse row. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaskedEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaskedEulerWeight.lean) | For positive sizes, `ordinaryColumns.harmonic` pairs ordinary prefix tests with cells using the same selections. Under the ranked sieve bounds, `masked_weight` gives w^r ≤ coefficient d r Z · L from sorted sizes, matched cells, initial prefix gaps, fixed actions on selected steps and a terminal identity. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18345,6 +18352,48 @@ by all cells. In each cell split the old list into retained and
 removed terms. Require removed terms without preimages to vanish
 and check the damped comparison on the pullback against the
 scaled list from the inverse row. These data supply `sieveStep`.
+
+#### Deletion with nested selections
+
+For [two selections of a common weight](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalMaskDifference.lean), let the
+second test imply the first. Subtracting their list terms selects
+the weight on the positions removed by the second test. The
+tests may be external predicates at a model point.
+
+For [one table of positive sizes](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalTable.lean), the position
+bounds `i < Cuᵢ` up to length `C·2^(mV)` give the rank test
+for the complete lists of `1/uᵢ` and `w(uᵢ)`. Using the same
+selection on both lists gives the required restriction.
+
+In [one damped row](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DampedMaskRow.lean) the source test selects `w(u)` for
+`u ≥ 1`. Its image selects `w(qu)` when the source passes and
+the image lies inside the list. Each selected source with no
+image must have `qu ≥ 2^(mV)`.
+
+[Pulling a selection back](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPullbackMask.lean) along `p` adds the test
+`p(i) < N`. Only images inside the list need a weight comparison.
+
+For [matrix cells read from one table](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMaskedCells.lean), each entry
+has a list program that selects terms of the same damped list.
+Positive sizes give the cell bounds. Nested selections identify
+the difference list at each position.
+
+In [a matched sieve step](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMatchedStep.lean), a partial bijection
+sends size `u` to `qu`. A missing image requires `qu ≥ 2^(mV)`.
+Each removed position needs a preimage. At an image, removal
+in cell `(i,j)` must agree with the old selection at the source
+in cell `(p⁻¹(i),j)` for the given row permutation `p`.
+
+The [Euler bound with matched selections](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaskedEulerWeight.lean) keeps
+`N ≤ J`, positive `d,L,r`, `d ≤ C`, `Z ≥ 3C` and the ranked
+cutoff `X`. Each `qᵢ = gᵢ+2 ≤ X` occurs at most `d` times
+and the first `N` are prime and at most `2^L`. Use one sorted
+list of `CX` positive sizes satisfying `i < Cuᵢ`. At stage zero
+use the cell selections for ordinary reciprocal sums too and
+bound every prefix difference from column zero by `Z`. Require
+matched selections between stages, permutations fixing all labels
+at selected prefix steps and a final identity matrix. Then the
+normalized weight satisfies `w^r ≤ coefficient d r Z · L`.
 
 #### A prime product for the selected progression
 
