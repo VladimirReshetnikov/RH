@@ -5192,6 +5192,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/GeneratedModels/ClassListCover`](Lean/IPRADerivations/Foundations/GeneratedModels/ClassListCover.lean) | For a list covering a domain under an equivalence relation, `Cover.laws` gives the first cover laws. Theorems `Cover.rep_valid` and `Cover.covers` show the retained representatives lie in the domain and cover it. |
 | [`Foundations/GeneratedModels/ClassListLookup`](Lean/IPRADerivations/Foundations/GeneratedModels/ClassListLookup.lean) | Theorem `Cover.unique` identifies the indices of two representatives matching the same domain element. By `Cover.exact_label`, an in-range index is its label exactly when the corresponding representative matches it. |
 | [`Foundations/GeneratedModels/ClassListLabels`](Lean/IPRADerivations/Foundations/GeneratedModels/ClassListLabels.lean) | Theorems `Cover.into` and `Cover.section_label` bound the label and recover each index from its representative. By `Cover.label_iff`, equality of labels characterizes the relation on the whole covered domain. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitWordList`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitWordList.lean) | The program `unitWords` enumerates unit columns. Theorem `word_unit` gives validity of each output, and `UnitColumn.word` supplies an in-range word representing any unit of height at most H. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCongruence.lean) | The structure `UnitCongruence` specifies a multiplicative equivalence containing matrix equality on units. The predicates `UnitComparison`, `UnitReduction` and `StableCongruence` describe a comparison test, representatives of bounded height and preservation by the action. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitClassList`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassList.lean) | With a comparison test and representatives of height at most H, `UnitCongruence.cover` proves that the list `unitClasses` covers every unit. Theorem `UnitCongruence.label_iff` identifies label equality with the given congruence. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitClassLabels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassLabels.lean) | Theorem `UnitCongruence.labels` turns the bounded list into multiplicative unit labels with a representative for every label. Theorem `UnitCongruence.stable_labels` transfers stability under a periodic action to these labels. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26928,6 +26932,38 @@ index as label. Two values have equal
 labels exactly when they match the
 same representative, which is equivalent
 to their being related.
+
+#### Finite labels from unit representatives
+
+[Enumerate units up to a height bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitWordList.lean).
+Use the centered word of a unit of height
+at most H. The inverse test succeeds on
+that word, so the program recovers the
+column up to matrix equality. Every
+output is itself a unit.
+
+[Separate the hypotheses on a unit relation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCongruence.lean).
+Specify a multiplicative equivalence
+on unit columns and a test for it.
+The reduction hypothesis only asserts
+existence of a representative of bounded
+height for every unit.
+
+[Cover all units by the bounded list](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassList.lean).
+For each unit, choose a related unit
+of height at most H and find its word.
+Matrix equality and transitivity show
+the word matches the original unit.
+The list therefore detects the relation
+on the entire domain.
+
+[Equip the unit classes with stable labels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassLabels.lean).
+Transfer the product law through the
+equivalence between label equality
+and the congruence. Each label has
+a retained representative. If the
+action respects the congruence, it
+also preserves equality of labels.
 
 #### A prime product for the selected progression
 
