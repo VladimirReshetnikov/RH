@@ -2208,6 +2208,33 @@ programs, their basis tests and recovery on $F$ in addition to the
 algebraic and numerical hypotheses. There are no layout witnesses
 left to choose.
 
+## Using a fixed pairing for recovery
+
+Let $\tau$ be a nonzero rational functional on the upper field,
+written as a row. Define $N_{ij}=\tau(e_i e_j)$ on the standard
+basis. Applying $N$ to a column $v$ gives the
+[transpose of the functional](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalApplication.lean)
+$x\mapsto\tau(vx)$. If $v$ is nonzero then multiplication by $v$
+is invertible, so this functional cannot vanish. Thus
+[$N$ is nonsingular](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalNonsingular.lean).
+
+Write $P=N^{-1}$ and bound its entries by the positive integer
+$C=1+\mathrm{height}(P)$. Suppose $YF+E_0=Q^2 N$ with entries of
+$Y$ bounded by $LQ$ and of $E_0$ by $QZ_0$, where $L\ge1$.
+The [factored recovery proof](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFactoredRecovery.lean)
+uses $T=PY$, $E=PE_0$, $S=Q^2$. Multiplication gives the required
+identity. To meet the size condition it suffices that
+
+$$
+ c\ge d^2 C\bigl(L\,\mathrm{factor}(d,p.D)+Z_0\bigr).
+$$
+
+The [choice of threshold](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairingRecovery.lean)
+imposes this before computing $Q$. The
+[functional criterion for the cyclic index](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderFunctionalIndex.lean)
+allows an arbitrary nonzero $\tau$. The dual matrix $Y$ and its
+error estimate remain inputs.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -2222,5 +2249,5 @@ left to choose.
 3. Supply the arithmetic witnesses for the graph and the extra
    point. For the unit bound, construct the scaled evaluation rows
    and reconstruction matrices for the required orders. Verify the
-   basis tests and the single recovery inequality for the computed
-   matrix of rows.
+   basis tests and the recovery inequality, for example by bounding
+   the error in the functional criterion above.

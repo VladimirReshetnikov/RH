@@ -747,6 +747,12 @@ Supply the basis tests, a nonsingular
 form H and the bounds on Y and E in
 Q² H = Y G + E at the chosen precision.
 
+[Apply the cyclic index bound with a functional](PrimeReciprocals/MaximalOrderFunctionalIndex.lean)
+using `CyclicInclusion.index_of_functional`.
+Choose a nonzero row τ and verify
+the approximation to its pairing
+at the computed precision.
+
 ## Bounding a family of prime valuations
 
 For a rational program `q` indexed by a row `i` and a pair `(p,x)`,

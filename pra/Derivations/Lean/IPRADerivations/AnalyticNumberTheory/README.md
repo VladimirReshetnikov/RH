@@ -789,6 +789,6 @@ in the real and imaginary parts of the sum over a full period.
 
 ## Catalogs and ledgers
 
-- [`MODULES.md`](MODULES.md) — catalog of 1,093 non-GRH modules, including the Dirichlet character modules.
+- [`MODULES.md`](MODULES.md) — catalog of 1,094 non-GRH modules, including the Dirichlet character modules.
 - [`GRH/README.md`](GRH/README.md) — overview and family-by-family map of the WIP GRH formalization.
 - [`GRH-CLAIMS.md`](../../../GRH-CLAIMS.md) & [`NUMBER-THEORY-CLAIMS.md`](../../../NUMBER-THEORY-CLAIMS.md) — claim-level audits.

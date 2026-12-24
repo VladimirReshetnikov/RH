@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,231 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,234 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1196,6 +1196,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalTailScaleVolume`](Gram/RationalTailScaleVolume.lean) | Entry bounds | For d = 2r and r positive, theorem `weight_budget` converts w ≤ L^d into (X^r)^(d−2) w ≤ (L X^(r−1))^d. For positive X, `tail_cancel` reduces X^r v ≤ U X^(r−1) to X v ≤ U. |
 | [`Analysis/LinearAlgebra/Gram/RationalTailScaleSlice`](Gram/RationalTailScaleSlice.lean) | Entry bounds | For an integral square matrix G and integral column v, `head_slice` and `tail_slice` read the absolute numerator in a scaled product as the absolute evaluation of a matching row U multiplied by 1 or s according to its block. |
 | [`Analysis/LinearAlgebra/Gram/RationalEntryEnvelope`](Gram/RationalEntryEnvelope.lean) | Entry bounds | For any rational matrix A, `RationalEntryHeight.envelope` bounds every entry by one plus the height of A. Theorem `RationalEmbeddedLength.entries_mono` allows any larger bound. |
+| [`Analysis/LinearAlgebra/Gram/RationalFunctionalPairing`](Gram/RationalFunctionalPairing.lean) | Entry bounds | The matrix `RationalFunctionalPairing.form` has row i given by the linear functional τ composed with the i-th basis action. Theorems `form_cell`, `form_at` and `form_row` identify the stored cell code, its rational value and the entire row. |
+| [`Analysis/LinearAlgebra/Gram/RationalFunctionalApplication`](Gram/RationalFunctionalApplication.lean) | Entry bounds | In a commutative rational algebra, `RationalFunctionalPairing.apply_form` identifies the pairing matrix applied to X with the transpose of τ times the regular representation of X. Theorem `apply_cell` proves this equality at each coordinate. |
+| [`Analysis/LinearAlgebra/Gram/RationalFunctionalNonsingular`](Gram/RationalFunctionalNonsingular.lean) | Entry bounds | For a rational field and a nonzero functional τ, `RationalFunctionalPairing.nonsingular` proves that the pairing matrix has nonzero determinant. A nonzero kernel vector would force τ to vanish by cancellation. |
 | [`Analysis/LinearAlgebra/Gram/RationalEulerApproximation`](Gram/RationalEulerApproximation.lean) | Entry bounds | For Q ≥ 1, `approximation_of_cells` proves the Euler approximation of T by LS from three bounds per cell. The magnitudes of both entries must be at most K and their absolute difference at most P/Q. |
 | [`Analysis/LinearAlgebra/Gram/RationalDampedComparison`](Gram/RationalDampedComparison.lean) | Entry bounds | Given a row representation `reindexed` with m ≥ 2, q ≥ 1, ∑Hᵢ ≤ U and ∑Wᵢ ≤ K, `reindexed.compare` bounds both updated entry magnitudes by K and their absolute difference by U/(2^V q). |
 | [`Analysis/LinearAlgebra/Gram/RationalEulerAction`](Gram/RationalEulerAction.lean) | Selector matrices | Given a permutation p with inverse back and an r × k matrix S, `euler_mul_at` reads entry (i,j) of the Euler factor times S as S(i,j)−t S(back(i),j). |

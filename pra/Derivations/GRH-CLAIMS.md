@@ -5463,6 +5463,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalFactoredRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFactoredRecovery.lean) | Given P H = I and Q² H = W G + E, `SquareRecovery.of_factor` uses P W and P E to certify recovery for G at R. It requires entry bounds C, J Q and Q Z on P, W and E, positivity and Q = c R with c meeting the recovery threshold. |
 | [`Analysis/LinearAlgebra/Local/RationalPairingRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairingRecovery.lean) | For nonsingular H, `pairingThreshold` uses the height of the rational inverse to fix a threshold before the plan selects Q. With Q² H = W G + E and entry bounds U Q and Q Z on W and E, `SquareRecovery.of_pairing` gives recovery for G at the chosen scale. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPairingIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPairingIndex.lean) | For a separated cyclic inclusion with S I = I, d = 2 n m, n m ≥ 2 and positive B and L, `CyclicInclusion.index_of_pairing` gives norm index at least n from basis tests and Q² H = Y G + E for the evaluation matrix G, nonsingular H and entry bounds L Q and Q Z on Y and E. |
+| [`Analysis/LinearAlgebra/Gram/RationalFunctionalPairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalPairing.lean) | The matrix `RationalFunctionalPairing.form` has row i given by the linear functional τ composed with the i-th basis action. Theorems `form_cell`, `form_at` and `form_row` identify the stored cell code, its rational value and the entire row. |
+| [`Analysis/LinearAlgebra/Gram/RationalFunctionalApplication`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalApplication.lean) | In a commutative rational algebra, `RationalFunctionalPairing.apply_form` identifies the pairing matrix applied to X with the transpose of τ times the regular representation of X. Theorem `apply_cell` proves this equality at each coordinate. |
+| [`Analysis/LinearAlgebra/Gram/RationalFunctionalNonsingular`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalNonsingular.lean) | For a rational field and a nonzero functional τ, `RationalFunctionalPairing.nonsingular` proves that the pairing matrix has nonzero determinant. A nonzero kernel vector would force τ to vanish by cancellation. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderFunctionalIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderFunctionalIndex.lean) | For a separated cyclic inclusion with S I = I, d = 2 n m, n m ≥ 2 and positive B and L, `CyclicInclusion.index_of_functional` proves the norm index is at least n using any nonzero functional τ. It requires basis tests and Q² H = Y G + E for its pairing H with Y and E bounded by L Q and Q Z. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29240,6 +29244,39 @@ verify Q² H = Y G + E with the stated
 linear bounds. The pairing gives
 recovery and the basis tests yield a
 norm index of at least n.
+
+#### Pairings from linear functionals
+
+[Build the pairing matrix from a row τ](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalPairing.lean).
+Compose τ with each basis action and
+stack the resulting rows. For every
+pair of indices, the assembled cell
+has exactly the code from the
+corresponding product row.
+
+[Evaluate the functional pairing on a column X](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalApplication.lean).
+The i-th coordinate applies τ to the
+product of the i-th basis vector
+with X. By commutativity this is
+the i-th entry of τ composed with
+multiplication by X. Transposing
+the row gives the full column.
+
+[Prove the functional pairing is nonsingular](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalNonsingular.lean).
+A nonzero column X in the kernel
+would give zero after composing τ
+with multiplication by X. In a field
+the multiplication matrix has
+nonzero determinant, so cancellation
+would give τ = 0.
+
+[Use a nonzero functional to prove the cyclic index bound](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderFunctionalIndex.lean).
+Choose τ on the enlarged source
+order and form its pairing matrix H.
+The field laws make H nonsingular.
+With the row tests and the bounded
+approximation to Q² H, the norm
+index is at least n.
 
 #### A prime product for the selected progression
 
