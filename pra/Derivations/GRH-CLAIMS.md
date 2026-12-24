@@ -4818,6 +4818,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOverorderAssociativity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderAssociativity.lean) | Theorem `over_assoc` identifies the product of the jth and kth basis actions with the regular action of their product column. Theorem `over_commute` uses symmetry of these columns to show that the two actions commute. |
 | [`Analysis/LinearAlgebra/Local/RationalOverorderAlgebra`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderAlgebra.lean) | For a full integral basis G and positive C satisfying `overClosed`, `over_algebra` combines the unit, associativity and commutativity laws into `isCommRatAlg` for the computed table and any unit column U with GU = Ce. |
 | [`Analysis/LinearAlgebra/Local/RationalOverorderField`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderField.lean) | For AR = SG with A and G nonsingular, `transfer_field_test` transfers the disjunction of zero matrix or nonzero determinant from S to R. Theorem `over_field_at` specializes it to a regular representation at a column X using A = CG. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderData`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderData.lean) | Theorem `over_data` gives order data in a full integral basis G scaled by 1/C, assuming C ≥ 1, the product condition and an integral unit U with GU = Ce. For a full ideal A containing Ce, `stabilizer_order` supplies these data at its computed stabilizer basis, preserving d and computing the new entry bound. |
+| [`Analysis/LinearAlgebra/Local/RationalLatticeActionTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeActionTransport.lean) | From A = KL, LP = SB and KS = RG, `transport_columns` obtains AP = R(GB). For full integral A of positive dimension, integral P and integral R(GB), it places every column of R(GB) in the lattice of A. |
+| [`Analysis/LinearAlgebra/Local/RationalLatticeChainScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeChainScale.lean) | Theorem `scaled_chain` gives (CG)(mB) = (Cm)(GB). Theorem `cancel_chain_scale` recovers X = mY from GX = m(GY) when G has positive absolute determinant. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderIdeal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderIdeal.lean) | For a full ideal A containing Ce with C ≥ 1, let G be its stabilizer basis. If B is a full ideal of the computed order in basis G/C, `over_old_action` shows GB is stable under multiplication by elements of the original order. Theorem `over_ideal` makes GB a full ideal there. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23664,6 +23668,33 @@ A and G. If S is zero, cancellation gives
 R = 0. Otherwise a nonzero determinant of S
 forces a nonzero determinant of R. Taking
 A = CG transfers the test to the new action.
+
+#### Passing from the order to the stabilizer
+
+[Construct the new order data](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderData.lean).
+The algebra laws, field test, integral
+structure constants and integral unit
+give an order in the scaled basis. Its
+dimension stays d. The new multiplication
+table supplies its own entry bound.
+
+[Transfer an integral matrix factorization](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeActionTransport.lean).
+The identities A = KL, LP = SB and KS = RG
+give AP = R(GB). The columns of P therefore
+supply integral coordinates for the
+transformed columns in the basis A.
+
+[Combine scale factors and cancel a basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeChainScale.lean).
+The two scale factors multiply when composing
+the matrices. If GX = m(GY) and G is
+nonsingular, cancelling G gives X = mY.
+
+[Transport a full ideal to the original order](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderIdeal.lean).
+For each element X of the original order,
+CX has integral coordinates in G. The action
+of those coordinates on B shows that X
+preserves GB. Since both bases have full
+rank, GB is a full ideal of the original order.
 
 #### A prime product for the selected progression
 
