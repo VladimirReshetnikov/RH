@@ -4154,6 +4154,22 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicFirstDivisor`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicFirstDivisor.lean) | For t < J, `removed_iff` proves that stop(l) = t+1 iff l < K, the tests before t all miss and B(t,l) < E. Theorem `quotient_at` reads B at a fixed stage. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDivisionProduct`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDivisionProduct.lean) | For t < J, `multiplication.label` derives the label product for the computed stopping stages from inverse multiplication and quotient maps on in-range pairs, occupancy, size, cutoff, equivalence of earlier hits and the specified action on labels. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DivisionEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DivisionEulerWeight.lean) | Given a division table, `divisionTable.last` proves that the unit alone survives the search. With bounded labels, compatible multiplication and fixed actions on selected prefix steps, `divisionTable.action` supplies the label action for the Euler estimate. |
+| [`Foundations/GeneratedModels/FirstPreimage`](Lean/IPRADerivations/Foundations/GeneratedModels/FirstPreimage.lean) | At a fixed stage, `inverse_lt_iff` tests whether a target has a preimage below E. If this target has at most one such preimage, `inverse_exact` identifies it by bounded search. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMultiplicationTable`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMultiplicationTable.lean) | With cancellation for in-range outputs and the occupancy, size, cutoff, earlier image and label rules, `productStep.division` recovers the quotient map by search. For positive sizes and q > 1, `productStep.no_unit` excludes any size-one row from the image. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MultiplicationEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MultiplicationEulerWeight.lean) | Given positive sizes, `productTable.division` computes a division table from a bounded multiplication table with a size-one unit, coverage of occupied nonunit rows and label permutations fixing all labels at selected prefix steps. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelPrefixComparison`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelPrefixComparison.lean) | If the reciprocal sums for each row in column j and column zero differ by at most Z on every prefix of the K occupied positions, `ordinaryPrefix.comparison` extends this bound to the full table at stage zero. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/FactoredEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/FactoredEulerWeight.lean) | Given the multiplication table, prime and multiplicity bounds, sorted positive sizes with l < C·uₗ, and the reciprocal comparisons on occupied prefixes, `productTable.weight_bound` bounds the rth power of the normalized Euler weight by `coefficient d r Z · L`. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalDeletionBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalDeletionBound.lean) | Split each original term Fᵢ into a retained term and a loss. If a list A has the same sum code as the losses and Aᵢ ≤ cFᵢ throughout, `deletion_bound` shows that the retained sum is at least (1−c) times the original sum. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/ReciprocalMaskBound`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalMaskBound.lean) | Let q,u ≥ 1. If a selects 1/u under P and b selects 1/(qu) under P ∧ Q, `mask_mul_le` proves b ≤ (1/q)a for arbitrary rational codes. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicReciprocalDeletion`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicReciprocalDeletion.lean) | Given positive sizes and q ≥ 1, `reciprocalList.step` proves S(t+1) ≥ (1−1/q)S(t) for ordinary reciprocal sums. The partial matching must multiply sizes by q, cover every removal and remove an image exactly when its source is active. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicReciprocalSum`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicReciprocalSum.lean) | Theorem `survivors_list` represents the sum of ordinary reciprocals at active positions using the constant label zero. Theorem `reciprocalList.last` gives sum one when a single position of size one survives. |
+| [`Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalEulerStrip`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalEulerStrip.lean) | For q = 1+d with d,D ≥ 1 and natural W, `strip_step` turns (1−1/q)s ≤ t into (W/D)s ≤ (Wq/(Dd))t for arbitrary rational s,t. |
+| [`Analysis/RationalArithmetic/FiniteProducts/Estimates/WeightedStrip`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/WeightedStrip.lean) | Set qᵢ = gᵢ+2. Given (1−1/qᵢ)Sᵢ ≤ Sᵢ₊₁ for i < N and S_N = 1, `weighted_strip` bounds S₀ by the product of qᵢ/(qᵢ−1) over all N positions, including the empty product. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ReciprocalSieveWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ReciprocalSieveWeight.lean) | Given a label action and positive sizes at all E positions, `labelAction.weight_lower` bounds the sum of initially active reciprocals above by the normalized weight with all J factors selected. It requires no comparison of different labels. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalLowerMesh`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalLowerMesh.lean) | If natural terms Hᵢ satisfy Hᵢ ≤ P Gᵢ for rational Gᵢ, and ∑Gᵢ ≤ W/D with D ≥ 1, `sum_mesh_le` gives D·∑Hᵢ ≤ P W. The two lists may have different parameters. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDyadicMesh`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDyadicMesh.lean) | For J ≥ 2^k let S = ∑_{i<J} ⌊2^k/(i+1)⌋. Theorem `dyadic_mesh` turns S·D ≤ C·2^k·W into (k+2)D ≤ 2CW. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicReciprocalMesh`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicReciprocalMesh.lean) | For a reciprocal list of length N ≥ 2^k with positive sizes, suppose the first 2^k positions are active and satisfy uᵢ ≤ C(i+1). If its sum is at most W/D with D ≥ 1, `reciprocalList.growth` gives (k+2)D ≤ 2CW. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DyadicSieveWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DyadicSieveWeight.lean) | Given a multiplication table with all sizes positive and at least 2^k occupied positions, assume uᵢ ≤ C(i+1) on the first 2^k. Theorem `productTable.growth` proves (k+2)D ≤ 2CW for the numerator W and denominator D of the complete Euler product. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18515,6 +18531,102 @@ multiplication at each step and permutations fixing all labels
 on selected prefix steps then give `labelAction`. The numerical
 bounds and ordinary prefix comparisons for the Euler estimate
 remain separate inputs.
+
+[Find the first preimage](Lean/IPRADerivations/Foundations/GeneratedModels/FirstPreimage.lean) of `k` at a fixed stage by
+searching positions below `E`. The result is below `E` exactly
+when a preimage exists. Uniqueness for this one target suffices
+to recover its source.
+
+A [multiplication step](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMultiplicationTable.lean) need only be cancellative
+on outputs below `E`. Overflow values may coincide. The occupancy,
+size, cutoff and label rules, together with preservation and
+reflection of membership in earlier images, give the division step.
+When all sizes are positive and `q > 1`, a row of size one cannot
+lie in the image.
+
+In the [multiplication table](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MultiplicationEulerWeight.lean), every occupied row
+except the unit must lie in a product image at some stage below `J`.
+The factors are at least two, so positive sizes rule out a hit at
+the unit. Searching for preimages supplies all the quotient rows.
+The label permutations must still fix all labels at the selected
+prefix steps.
+
+For the [ordinary prefix comparison](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelPrefixComparison.lean), fix a row and
+compare column `j` with column zero. Sum the reciprocals of the
+sizes at positions carrying that row label. It suffices to bound
+the gap by `Z` on prefixes of length at most `K`. At stage zero
+all occupied positions survive and the padded positions contribute
+zero, independently of the quotient table.
+
+The [Euler bound from multiplication](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/FactoredEulerWeight.lean) uses
+`productTable.division` and `divisionTable.action` to construct
+the label action. Theorem `ordinaryPrefix.comparison` supplies the
+initial comparisons to `labelAction.weight_bound`. Take `N ≤ J`,
+positive `d,L,r`, `d ≤ C`, `Z ≥ 3C` and `X = sieveCutoff r d L C Z`.
+The first `N` factors must be primes at most `2^L`. All `J` factors
+must be at most `X` with multiplicities at most `d`. Given the
+multiplication table, sorted positive sizes satisfying `l < C·uₗ`
+for `l < CX` and the gap bound on occupied prefixes, the normalized
+weight satisfies `w^r ≤ coefficient d r Z · L`.
+
+#### Ordinary reciprocal sums under deletion
+
+For [a lower bound after deletion](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalDeletionBound.lean), decompose the
+original terms `Fᵢ` into retained terms and losses. Replace
+the losses by any list `A` with the same sum code. If
+`Aᵢ ≤ cFᵢ`, the retained total is at least `(1−c)∑Fᵢ`.
+
+When `q,u ≥ 1`, the [reciprocal at an image](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalMaskBound.lean)
+is at most `1/q` times the source contribution if it uses
+the source test together with an extra test.
+
+For [one step on ordinary reciprocals](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicReciprocalDeletion.lean), take
+positive sizes and `q ≥ 1`. Every removed position needs a
+preimage. A matched image has size `qu` and must be removed
+precisely when its source is active. Missing images contribute
+zero loss, so `S(t+1) ≥ (1−1/q)S(t)` holds without a cutoff
+bound on those images.
+
+Use [the survivor sum](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicReciprocalSum.lean) with all labels set to zero
+to count each active reciprocal once. A unique surviving
+position of size one gives terminal sum one.
+
+[Remove one complementary factor](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalEulerStrip.lean) by updating
+the multiplier `W/D` to `Wq/(Dd)` with `q = 1+d` and `D,d ≥ 1`.
+The step uses `(1−1/q)s ≤ t` and permits either sign for `s,t`.
+
+With `qᵢ = gᵢ+2`, [iterate the factor transfer](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/WeightedStrip.lean)
+from `i = 0` through `i < N`. If `S_N = 1`, then
+`S₀ ≤ ∏ᵢ qᵢ/(qᵢ−1)`, with every position selected.
+
+Given a label action and positive sizes throughout the table,
+the [complete Euler product](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ReciprocalSieveWeight.lean) satisfies
+`∑_{l<E, stop(l)>0} 1/uₗ ≤ ∏_{t<J} qₜ/(qₜ−1)`.
+The left side counts the positions active at stage zero.
+The right side uses all `J` factors, including those outside
+the selected prefix. This estimate requires no column gap bound.
+
+#### A dyadic lower bound for the full product
+
+[Compare a natural sum with a rational sum](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalLowerMesh.lean)
+by checking `Hᵢ ≤ P Gᵢ` termwise. With `D ≥ 1` and
+`∑Gᵢ ≤ W/D`, this gives `D·∑Hᵢ ≤ P W`.
+
+At [mesh `2^k`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDyadicMesh.lean) the first term and the next `k`
+dyadic blocks imply `2S ≥ (k+2)·2^k` for the sum `S` of
+`⌊2^k/(i+1)⌋` over `i < J` when `J ≥ 2^k`.
+
+For [a list of surviving reciprocals](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicReciprocalMesh.lean), assume all
+sizes are positive and the first `2^k` positions are present,
+active and satisfy `uᵢ ≤ C(i+1)`. Their contributions scaled
+by `C·2^k` dominate the integer parts above. All later integer
+parts vanish, so the remaining positions need no size cap.
+
+Apply this comparison to [the full Euler product](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DyadicSieveWeight.lean)
+`W/D` on all `J` factors. The multiplication table must have
+positive sizes and at least `2^k` occupied positions. The bound
+`uᵢ ≤ C(i+1)` on the first `2^k` positions then gives
+`(k+2)D ≤ 2CW`.
 
 #### A prime product for the selected progression
 
