@@ -5350,6 +5350,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalRowComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowComparison.lean) | With positive scales and 2 L ≤ U, theorem `PlaceRows.comparison` derives `PlaceComparison` for Gaussian row evaluations with error coefficient 4 Δ from the basis tests and a lower evaluation bound for every unit. |
 | [`Analysis/LinearAlgebra/Local/RationalRowPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowPrecision.lean) | The term `rowPrecision` chooses the precision for a basis error at most Q B. Theorem `PlaceRows.at_precision` proves both `PlaceComparison` and `PlaceBudget` from the row tests, detection of unit size and the numerical bounds. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRowIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRowIndex.lean) | For a cyclic inclusion with separation, S I = I and a nonempty seed family, theorem `CyclicInclusion.index_of_rows` gives norm index at least n from the numerical bounds, row tests, lower evaluation estimates and seed peaks at one precision. |
+| [`Analysis/LinearAlgebra/Gram/RationalEntrySum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEntrySum.lean) | Theorem `entries_add` gives an entry bound J + H for the sum of two rectangular rational matrices whose respective entry bounds are J and H. |
+| [`Analysis/LinearAlgebra/Gram/RationalHeightRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalHeightRecovery.lean) | Given Q I = T A + E with entry bounds B on T and D on E, theorem `recovery` bounds the scaled height of X using A X. For m B positive and m B R + d D ≤ Q, `lower_of_recovery` gives R times the height of an integral X as a lower bound on the height of A X. |
+| [`Analysis/LinearAlgebra/Gram/RationalRowSliceBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRowSliceBound.lean) | When row r of A equals U as a rational row, theorem `slice_dot` identifies the entry code at r of A X with the dot product code. Theorem `slice_value` identifies the absolute numerator with the magnitude of the signed row value. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceCoverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceCoverage.lean) | The condition `PlaceRows.covers` requires each row of A to occur as a real or imaginary evaluation row. For a positive row count, theorem `PlaceRows.attained` finds a sample whose ℓ¹ norm is at least the height of A v. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceDetection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceDetection.lean) | The predicate `PlaceRows.recovers` combines row coverage, an approximate scaled left inverse and entry bounds. Theorem `PlaceRows.detection` uses this matrix certificate to obtain a lower evaluation estimate on every unit. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderMatrixIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderMatrixIndex.lean) | For a cyclic inclusion with separation, S I = I and a nonempty seed family, theorem `CyclicInclusion.index_of_matrices` gives norm index at least n under the numerical bounds, basis tests, matrix recovery and peak conditions. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28250,6 +28256,50 @@ comparison on units at the specified
 precision. With the peak conditions
 on the seed family this gives the
 lower bound n for the norm index.
+
+#### Detecting unit height with a matrix
+
+[Add entry bounds for rectangular matrices](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEntrySum.lean).
+At each row and column, the entry
+of the sum is the sum of the entries.
+The scalar bound for addition gives
+the common bound J + H.
+
+[Recover column height using an approximate left inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalHeightRecovery.lean).
+Apply Q I = T A + E to an integral
+column X. Bound the entries of T(A X)
+and E X separately. If Q is at least
+m B R + d D and m B is positive,
+the height of A X is at least R times
+the height of X.
+
+[Identify a sample with a row evaluation](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRowSliceBound.lean).
+Multiplication normalizes its output.
+A rational equality of rows therefore
+gives equal product entry codes.
+Taking absolute numerators preserves
+this equality for every input X.
+
+[Locate an evaluation covering the largest sample](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceCoverage.lean).
+Choose a row attaining the height
+of A v. By coverage that row is a
+real or imaginary coordinate at some
+place. Its absolute value is at most
+the ℓ¹ norm there.
+
+[Deduce the lower estimate on units](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceDetection.lean).
+The matrix equation and entry bounds
+give a lower bound on the height of
+the image. Row coverage locates an
+evaluation whose norm is at least
+that height, proving detection.
+
+[Obtain the norm index from finite matrix tests](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderMatrixIndex.lean).
+The reconstruction certificate supplies
+the lower evaluation bound for all
+units. Combine it with the basis tests
+and the peak conditions on the chosen
+seeds to apply the row criterion.
 
 #### A prime product for the selected progression
 

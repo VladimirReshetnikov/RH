@@ -1967,8 +1967,39 @@ give $s(z)\le 2L_0h(z)$ and $\eta=4QB_0$. The two factors of two
 come from summing the two coordinate bounds and paying for the
 reverse product inequality.
 [CyclicInclusion.index_of_rows](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRowIndex.lean)
-uses $D_0=4B_0$ and $2L_0\le U$. The lower comparison still needs
-a proof that some row pair detects the height of each unit.
+uses $D_0=4B_0$ and $2L_0\le U$. For the lower comparison, the next result
+supplies a row pair detecting the height of each unit.
+
+## A finite matrix test for the lower comparison
+
+Choose an $m$ by $d$ matrix $A$ whose rows all occur as real or
+imaginary coordinates of the evaluations. A row may occur more than
+once. Supply matrices $T,E$ and a scale $S$ such that
+
+$$
+ S I = T A + E,\qquad
+ |T_{ij}|\le B_1,\qquad |E_{ij}|\le D_1 .
+$$
+
+Let $F=d^2D$ be the factor in $h(v)=F\,\mathrm{ht}(v)$. Assume
+$m B_1\ge1$ and $m B_1 R F+d D_1\le S$. Applying the identity to
+$v$ gives the [height estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalHeightRecovery.lean)
+
+$$
+ S\,\mathrm{ht}(v)\le
+ m B_1\,\mathrm{ht}(Av)+d D_1\,\mathrm{ht}(v).
+$$
+
+Canceling the error and the positive factor $mB_1$ yields
+$R h(v)\le\mathrm{ht}(Av)$. A [row attaining this maximum](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceCoverage.lean)
+supplies a place with $R h(v)\le s_i(v)$. The maximum is taken over
+the internal range of rows. The proof uses no externally fixed dimension.
+
+[CyclicInclusion.index_of_matrices](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderMatrixIndex.lean)
+therefore replaces the comparison for every unit by tests on the
+matrices and the basis. The reconstruction scale $S$ can be chosen
+independently of the evaluation denominator $Q$. The cyclic inclusion,
+separation and seed hypotheses remain.
 
 ## Lean work remaining
 
@@ -1982,6 +2013,7 @@ a proof that some row pair detects the height of each unit.
    primes. For larger indices, justify the required norm class
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
-   point. For the unit bound, construct the seed units and the
-   scaled evaluations for the required orders, and establish the
-   comparison hypotheses and the numerical tests above.
+   point. For the unit bound, construct the scaled evaluation rows
+   and reconstruction matrices for the required orders. Verify the
+   basis and matrix tests, then construct seed units with the stated
+   peaks and bounds on their full product.
