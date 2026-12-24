@@ -5005,6 +5005,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalTransportPeriod`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransportPeriod.lean) | If GV = SG, `period_of_intertwining` transfers a period of S to V for nonsingular square G, while `fixed_of_intertwining` sends fixed columns of V to fixed columns of S for rectangular G. Theorems `UnitalTransport.period` and `UnitalTransport.fixed` specialize both results. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicActionTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicActionTest.lean) | Theorems `respects_of_action` and `action_of_respects` relate the bounded test on basis columns to preservation of multiplication on every column. Theorem `UnitalTransport.respects_matrix` transfers this test to the enlarged order. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicExtension`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicExtension.lean) | The structure `CyclicExtension` gives the generator, period, dimension and projection laws on the original orders. Theorems `CyclicExtension.descent` and `CyclicExtension.relativeNorm` transport these laws and construct the relative norm on the enlarged orders. |
+| [`Analysis/LinearAlgebra/Local/RationalKroneckerNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKroneckerNorm.lean) | Theorem `kronecker_weight` gives the absolute determinant of n identical integral diagonal blocks as the nth power of the block weight. Theorem `norm_kronecker` obtains the norm power law from a repeated regular representation. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicBlockAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicBlockAction.lean) | Theorem `CyclicExtension.of_blocks` constructs the extension from the action and projection data when every fixed integral element acts by n copies of its projected regular matrix. |
+| [`Analysis/LinearAlgebra/Local/RationalTransportRetraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransportRetraction.lean) | Theorem `transport_retraction` recovers a column by the transported return matrix if the original composite fixes its basis image. It uses the two transport equations and requires no column integrality. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicNormImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormImage.lean) | For a cyclic inclusion with a retraction on fixed integral elements, `CyclicInclusion.fixed_image` recovers fixed columns in the enlarged order. Theorem `CyclicInclusion.norm_image` sends the computed norm back to the cyclic product. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25303,6 +25307,37 @@ column gives a fixed integral column in
 the original basis, where the projection
 and norm power laws apply. This yields a
 relative norm between the enlarged orders.
+
+#### Fixed elements and the image of the cyclic norm
+
+[Compute a norm from equal diagonal blocks](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKroneckerNorm.lean).
+The determinant of the Kronecker product
+of the identity with B is the nth power
+of the determinant of B. Taking absolute
+values gives the same power law for weights.
+For regular matrices the block identity
+also supplies integrality on the larger side.
+
+[Supply repeated blocks on fixed elements](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicBlockAction.lean).
+Project a fixed integral column and apply
+the repeated block norm formula. This
+proves the power law required in the
+cyclic extension data.
+
+[Recover a column after both changes of basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransportRetraction.lean).
+Compose the forward equation for one
+column with the return matrix equation.
+If the original composite fixes its basis
+image, cancel the positive denominator
+and the nonsingular basis matrix to
+recover the starting column.
+
+[Return the projected norm to the extension](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormImage.lean).
+Transfer the retraction law on fixed
+integral columns to the enlarged order.
+The cyclic product is integral and fixed,
+so the transported inclusion sends the
+computed norm to this product.
 
 #### A prime product for the selected progression
 
