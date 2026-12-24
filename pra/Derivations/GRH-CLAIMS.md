@@ -4770,6 +4770,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPrincipalReflection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalReflection.lean) | For nonzero integral generators within the cutoff, `principal_read` recovers from the occupied index a generator of the same principal ideal. Theorem `principal_reflection` shows that equal indices imply equal principal ideals. |
 | [`Analysis/LinearAlgebra/Local/RationalPrincipalDensity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalDensity.lean) | Theorem `principal_density` derives the linear lower bound for occupied rows from `orderData`. For each positive y the program `sampleRow` injects the first y indices into the occupied rows at cutoff densityFactor(e,d,D) times y. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerLower`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerLower.lean) | With C = densityFactor, `euler_weight_lower` bounds (k+2) times the denominator by 2C(B+2)^d times the selected weight. It uses the order data, local maximality, v ≥ C·2^k and selection of all first-prefix factors at primes p ≥ B + 2. The order itself serves as reference ideal and supplies the row density. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/ScaledSublatticeCongruence`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ScaledSublatticeCongruence.lean) | Theorem `scaledSublattice.congr` replaces the target count by an equal term in the generated model while retaining the same index, dilation estimate, coset partition and error allowance. |
+| [`Analysis/LinearAlgebra/Local/RationalClassSurface`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassSurface.lean) | Given the order data and a positive threshold t, `class_surface` gives a scaled sublattice estimate for the count in each active class block. The representative index bound supplies the same coset error coefficient for all active addresses. |
+| [`Analysis/LinearAlgebra/Local/RationalClassFamily`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassFamily.lean) | At a positive threshold t, `class_family` gives a scaled family when each total partitions into h active class counts and h is at most the address limit. Theorem `class_surface_pos` proves the common coefficient `classSurfaceCost` is positive. |
+| [`Analysis/LinearAlgebra/Local/RationalClassMask`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMask.lean) | A `ClassMask` retains active class addresses at which a program has the specified value. Theorem `count_bound` caps the count by the class limit. Theorems `position_spec` and `address_spec` invert the numbering on retained addresses and positions in range. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23284,6 +23288,33 @@ the computed density factor, take v ≥ C·2^k.
 Local maximality and selection of degree-one
 factors at primes p ≥ B + 2 now give the
 lower bound on the selected weight.
+
+#### Surface estimates for classes of ideals
+
+[Change the target of a sublattice estimate](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ScaledSublatticeCongruence.lean).
+Equality of the counts at the model point
+transfers both inequalities for each coset.
+The index and the partition stay fixed.
+
+[Apply the common bound to an active class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassSurface.lean).
+The block count equals the zero coset count
+of its representative. The common bound on
+representative indices supplies one error
+coefficient for all active classes.
+
+[Compare sums with equally many active classes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassFamily.lean).
+Use a common number h of class blocks in
+each partition. Bounding h by the address
+limit fixes a positive coefficient that is
+independent of the threshold and the
+chosen classes.
+
+[Enumerate active classes with a given value](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMask.lean).
+Keep an address when it represents an active
+class and the program returns the target value.
+The retained count is at most the class limit.
+Rank and selection reverse each other on
+the retained addresses.
 
 #### A prime product for the selected progression
 

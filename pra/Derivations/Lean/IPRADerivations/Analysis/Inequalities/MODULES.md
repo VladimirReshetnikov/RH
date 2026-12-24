@@ -1,6 +1,6 @@
 # `Analysis/Inequalities` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 67 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 68 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -71,3 +71,4 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Inequalities/Contraction/FeedbackInexact`](Contraction/FeedbackInexact.lean) | [`ipra_certified_continuation_2026-11-19`](../../../../../docs/proofs/analysis/ipra_certified_continuation_2026-11-19/) (`03_feedback.tex`, `eq:feedback-inexact`, "A finite Neumann producer") | Two trajectories with defects `ε_j`, `η_j` satisfy `2ⁿ abs(u_n − v_n)_i ≤ (E₀ + ∑_{j<n} 2^{j+1}(ε_j + η_j)) w_i` in every coordinate (`inexact_budget`); the Neumann iterates `z_{n+1} = A z_n + b` satisfy `z_n + Aⁿ b = A z_n + b` (`neumann_identity`) and `2ⁿ (Aⁿ b)_i ≤ B w_i` from the half certificate (`neumann_power`). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/SurfaceDilationScaling`](NonnegativeArithmetic/SurfaceDilationScaling.lean) | Lattice discrepancy scaling | Proves `surface_mul_le`, `surface_pow_mul_le`, `subtable_scaled`, `close_dilation_of_rational_surface`, `dilationError_of_rational_surface`, and `scaledSublattice`/`scaledClassBlock`/`scaledFamily`/`scaledThresholdFamily` bounds giving index-independent `powerExcess` estimates from index-growing `B * surface (c*v) d` sublattice errors. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/BoxSurface`](NonnegativeArithmetic/BoxSurface.lean) | Lattice discrepancy scaling | For v,d ≥ 1, let r be the integer dth root of v. Theorems `box_side` and `box_surface` use 2C(r + 1) + 1 ≤ (4C + 1)r to bound the surface term by d·(4C + 1)^(d−1)·K·r^(d−1). For c ≥ 1, `scaled_cutoff` gives cv ≤ (c(r + 1))^d. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/ScaledSublatticeCongruence`](NonnegativeArithmetic/ScaledSublatticeCongruence.lean) | Lattice discrepancy scaling | Theorem `scaledSublattice.congr` replaces the target count by an equal term in the generated model while retaining the same index, dilation estimate, coset partition and error allowance. |
