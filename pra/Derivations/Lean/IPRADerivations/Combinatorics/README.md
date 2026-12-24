@@ -2,10 +2,14 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **555 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **556 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 [Factorial growth](FactorialGrowth.lean) gives `m·2^K ≤ H!`
 whenever `1 ≤ m` and `m + K ≤ H`, using monotonicity of the factorial.
+
+[Dyadic binomial Legendre transform and power-sensor activation](BinomialLegendreActivation.lean)
+formalizes `2^R · blog(binom L K) ≤ 2^R · (R · K) + 3 · L` for all `K ≤ L` and
+its single- and multi-sensor activation gain–cost and pressure-increment bounds.
 
 ## Main themes
 
