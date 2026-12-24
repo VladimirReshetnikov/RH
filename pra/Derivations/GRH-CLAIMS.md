@@ -5410,6 +5410,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Inequalities/NonnegativeArithmetic/PlaceProductUpper`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceProductUpper.lean) | For positive X and r, `PlaceProductUpper.upper` combines E ≤ c Q X^(r−1) and X^r W ≤ M(Q + r X E) to obtain W ≤ M(1 + r c) Q independently of X. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/PlacePeakLower`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePeakLower.lean) | For positive X and r, `PlacePeakLower.high` combines Q ≤ G W and X^r W ≤ M(Q + r X E) under 2 G M ≤ X to obtain Q X^(r−1) ≤ 2 G M r E. |
 | [`Analysis/LinearAlgebra/Local/RationalProductDetection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProductDetection.lean) | Theorem `SeedEnvelope.product_upper` bounds the full product evaluation independently of X. Given a unit size bound H, the place comparison, separation and error allowances, `SeedEnvelope.lower_bounds` bounds both the full product and the chosen seed evaluations from below using `productFactor`. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixError`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixError.lean) | Given a factor bound A and a prefix bound c A^k, theorem `height_succ` gives c A^(k+1) for the next product. For positive X and A, `PlacePrefixError.error` bounds each scaled error by Q² for k < r when X^r D c A^r ≤ Q. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixScale`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixScale.lean) | The coefficient (2c + 1)^k c² multiplies Q + X (k ∸ m) a in `PlacePrefix.budget`. Theorems `budget_zero` and `budget_end` give the initial value c² Q and the final bound with r in place of r ∸ m. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixAway`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixAway.lean) | For positive c and Q, `PlacePrefix.away` propagates the prefix bound from Y to Z under Q Z ≤ 2 X E Y + Q² and X E ≤ c Q. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixSame`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixSame.lean) | At k = m and E = a, `PlacePrefix.same` propagates the prefix bound through Q Z ≤ 2 X E Y + Q² for positive c and Q. The contribution X a first appears at this step. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixStep`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixStep.lean) | Under the height and precision bounds, theorem `PlacePrefix.step` advances the estimate on X^k Y to one on X^(k+1) Z when the new factor satisfies X E ≤ c Q or has the distinguished index and value. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitProductPrefix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitProductPrefix.lean) | For the table of unit exponents, `PeriodicAction.cut_one_succ` identifies the prefix of length k+1 as the cell with row ⌊k/q⌋ and column k modulo q multiplied by the prefix of length k. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28775,6 +28781,51 @@ to bound its evaluation from below.
 Insert this bound into the original
 inequality to obtain a lower bound
 for the seed at the same place.
+
+#### Prefix bounds with a distinguished factor
+
+[Control the height and error at each step](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixError.lean).
+Multiply the current prefix bound
+by the bound A for the next factor.
+For k < r the two powers at step k+1
+are at most X^r and A^r. Thus one
+precision condition suffices to
+bound every scaled error by Q².
+
+[Keep the distinguished factor in the prefix bound](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixScale.lean).
+The term k ∸ m vanishes until
+the prefix includes index m. It
+then allows the evaluation a to
+contribute. The coefficient grows
+by 2c + 1 at each step.
+
+[Pass a factor with a small evaluation](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixAway.lean).
+The estimate X E ≤ c Q bounds
+the main term by 2 c Q times
+the previous allowance. The extra
+one in the factor 2c + 1 covers
+the error Q² before cancelling Q.
+
+[Include the distinguished evaluation](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixSame.lean).
+At index m the truncated difference
+increases from zero to one. Use
+the actual value a in the product
+estimate and include X a once in
+the next allowance.
+
+[Advance the scaled prefix bound in either case](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixStep.lean).
+First multiply the product estimate
+by X^(k+1) and bound the scaled
+error by Q². Apply the small-factor
+estimate or use the given index and
+value for the distinguished factor.
+
+[Add one cell to the prefix of the orbit product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitProductPrefix.lean).
+The new factor has exponent one.
+The quotient and remainder of k
+by q give its row and column. The
+next prefix is its product with
+the preceding prefix.
 
 #### A prime product for the selected progression
 

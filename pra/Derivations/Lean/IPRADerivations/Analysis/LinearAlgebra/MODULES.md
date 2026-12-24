@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,190 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,191 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -204,6 +204,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalUnitColumnDivision`](Local/RationalUnitColumnDivision.lean) | Short solutions | For units v and w with inverse of w of size at most I, `UnitColumn.divide` constructs the unit z = w⁻¹ v, proves w z = v as columns and bounds the size of z by I times the size of v. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaceQuotient`](Local/RationalPlaceQuotient.lean) | Short solutions | At a place detecting v, `UnitColumn.place_lower` gives Q ≤ 4 c² I times the evaluation size of w. It uses the place comparison, Q = c R, bounds H and I on w and its inverse, and 2 D H I ≤ R. |
 | [`Analysis/LinearAlgebra/Local/RationalProductDetection`](Local/RationalProductDetection.lean) | Short solutions | Theorem `SeedEnvelope.product_upper` bounds the full product evaluation independently of X. Given a unit size bound H, the place comparison, separation and error allowances, `SeedEnvelope.lower_bounds` bounds both the full product and the chosen seed evaluations from below using `productFactor`. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitProductPrefix`](Local/RationalUnitProductPrefix.lean) | Short solutions | For the table of unit exponents, `PeriodicAction.cut_one_succ` identifies the prefix of length k+1 as the cell with row ⌊k/q⌋ and column k modulo q multiplied by the prefix of length k. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationKey`](Local/RationalApproximationKey.lean) | Short solutions | For each multiple iV, `key_at` reads the residues modulo Q of the correction column used in rounding modulo J. Theorem `key_range` places every key below Q^d for positive Q, independently of J and V. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationCollision`](Local/RationalApproximationCollision.lean) | Short solutions | For positive Q, `collision` computes indices i < j ≤ Q^d whose correction columns have the same residue key modulo Q. The search includes the multiple with index zero. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationIdentity`](Local/RationalApproximationIdentity.lean) | Short solutions | Given i < j, R = iV+JC, S = jV+JD and D−C = QZ, `combine` gives S−R = (j−i)V + (JQ)Z as an equality of rational columns. |
