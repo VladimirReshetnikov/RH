@@ -4944,6 +4944,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalNormImageIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageIndex.lean) | Theorems `presentation_degree` and `order_kernel_weight` express a presentation kernel index as a gcd. When the source dimension equals n times the target dimension, `RelativeNorm.image_index` proves that the kernels for Y modulo m and ν(Y) modulo m^n have the same index in their orders. |
 | [`Analysis/LinearAlgebra/Local/RationalNormImageMembers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageMembers.lean) | For a full ideal A presented at m with me in A, `RelativeNorm.presentation_image` constructs its image as a kernel on the target order. Theorems `NormImage.member` and `NormImage.columns` show that any full target ideal containing the norms of members of A contains every image member and every image basis column. |
 | [`Analysis/LinearAlgebra/Local/RationalNormImageLabel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageLabel.lean) | Theorem `class_of_inclusion` identifies the classes of nested full ideals of equal index. Given the dimension relation and a presentation of B at m with me in B, `RelativeNorm.label` identifies its computed norm address with the class of a full target ideal containing all element norms from B and having the same index as B. |
+| [`Analysis/LinearAlgebra/Local/RationalClassModulusMultiple`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassModulusMultiple.lean) | Theorem `class_modulus_mul` gives a class modulus k by multiplying the class denominator by any positive r. Given presentations at k, `ClassPresentations.ideal` supplies membership of ke and a presentation at k for every full ideal whose index divides r. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelPresentationIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPresentationIndex.lean) | For a paired kernel on the order of index w, `paired_presentation` produces membership of we in the kernel and an ideal presentation with both modulus and precision w. |
+| [`Analysis/LinearAlgebra/Local/RationalNormTags`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormTags.lean) | The program `OrderProgram.normTags` pairs the residue tag with the relative class norm reader. For a tag modulus dividing the source presentation modulus, `RelativeNorm.product_congruence` proves congruence of class multiplication for the joint labels. Theorem `RelativeNorm.unit_tags` evaluates both components on the principal class. |
+| [`Analysis/LinearAlgebra/Local/RationalNormTagsKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormTagsKernel.lean) | Under the dimension relation, `RelativeNorm.kernel_tag` computes the norm tag of a paired kernel from a full target ideal of equal index containing the norms of all kernel members. With the degree coprime to the tag modulus, `RelativeNorm.kernel_zero` gives joint label zero if the degree has the tag of one and the target ideal is principal. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24744,6 +24748,39 @@ The norm address of the class of B therefore
 equals the class index of J. The presentation
 modulus m may differ from the modulus k used
 by the class reader.
+
+#### Pairing a residue tag with a class norm
+
+[Choose a common multiple of the class denominator](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassModulusMultiple.lean).
+For positive r, take k to be r times the
+class denominator. Then ke belongs to each
+active representative. Given presentations
+at k, transfer one to any full ideal whose
+index divides r, since it too contains ke.
+
+[Present a paired kernel at its own index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPresentationIndex.lean).
+Start with a presentation of the order
+at the kernel index w. Taking the paired
+kernel preserves precision w. The kernel
+contains we, so transfer along the identity
+homothety restores the modulus to w.
+
+[Pair the residue and class norm programs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormTags.lean).
+A residue tag and a relative norm each
+preserve equality of tags under multiplication.
+Combining the two congruences gives the
+product law for joint labels. On the principal
+class, the two tags are the residue tag of
+one and the target principal class index.
+
+[Recognize a paired kernel with label zero](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormTagsKernel.lean).
+For the shift of the principal class,
+the second tag is the class of the target
+ideal determined by index and inclusion.
+The first tag is the residue tag of the
+kernel degree when that degree is coprime
+to the tag modulus. If both agree with the
+principal values, the joint label is zero.
 
 #### A prime product for the selected progression
 

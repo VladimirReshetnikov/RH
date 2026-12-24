@@ -1260,6 +1260,27 @@ the principal class to the principal class and [respects multiplication](Lean/IP
 The congruence needed for the joint image requires presentations
 only in $H$.
 
+## Reading the two tags on a paired kernel
+
+Let $P$ be the kernel on the order $H$, and suppose
+$\dim H=n\dim F$. The [equal-index test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageLabel.lean)
+identifies the norm class of $P$ with the class of a full ideal
+$J$ of $F$ whenever $w(J)=w(P)$ and every $ν(z)$ for $z∈P$
+belongs to $J$. Indeed, the computed image is contained in $J$.
+Its [index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageIndex.lean)
+equals $w(P)$ by comparing the two kernel degree formulas using
+$(k^n)^{\dim F}=k^{\dim H}$. Inclusion at equal index is equality.
+
+The kernel has a [presentation at its own index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPresentationIndex.lean).
+The reader can use a different modulus, in particular the
+[common modulus multiplied by the conductor](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassModulusMultiple.lean).
+When $w(P)$ is prime to that conductor, the
+[two readings](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormTagsKernel.lean)
+are the character value at $w(P)$ and the class of $J$.
+A trivial character value and principal $J$ give label zero.
+Passing to a quotient of the second tag will allow a larger
+set of ideals $J$.
+
 ## Lean work remaining
 
 1. Construct the relative norm map for the specific extensions,
