@@ -5117,6 +5117,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalMatchedClassWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedClassWitness.lean) | Under maximality and separation, `PeriodicAction.matched_witness` gives an adjusted witness on the computed column from a link between the units of two active fixed classes. |
 | [`Analysis/LinearAlgebra/Local/RationalMatchedClassStability`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedClassStability.lean) | For active fixed classes i and j, `PeriodicAction.matched_stable` uses the adjusted witness for their two scaled multipliers to show that S preserves the twisted kernel. |
 | [`Analysis/LinearAlgebra/Local/RationalMatchedUnitLabel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedUnitLabel.lean) | Given maximality, separation, class presentations and unit choices, `PeriodicAction.matched_class` constructs an active reference, adjusted witness and stable twisted kernel for each active fixed class and label below m. |
+| [`Analysis/LinearAlgebra/Local/RationalMatchedOutput`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedOutput.lean) | The ternary term `matchedOutput` combines the reference, choice and column readers. The equation `matchedOutput_at` identifies the value at i and a with the contracted class of the resulting twisted kernel. |
+| [`Analysis/LinearAlgebra/Local/RationalMatchedOutputActive`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedOutputActive.lean) | Under the presentation, separation and unit choice hypotheses, `CyclicInclusion.output_active` gives an active class in the lower enlarged order for each active fixed address and label below m. |
+| [`Analysis/LinearAlgebra/Local/RationalMatchedOutputClass`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedOutputClass.lean) | For two active fixed classes and choice indices below m, `CyclicInclusion.output_class` recovers equality of the input classes from equality of the fixed unit tags and matched outputs. |
+| [`Analysis/LinearAlgebra/Local/RationalMatchedOutputLabel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedOutputLabel.lean) | At one active fixed class, `CyclicInclusion.output_label` uses SI = I and separation of the unit choices to recover equality of labels below m from equal matched outputs. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26314,6 +26318,35 @@ as the input. For each label below m the
 choice law therefore supplies a link.
 The resulting witness and stability proof
 form the data needed for contraction.
+
+#### Reading and recovering the matched output
+
+[Compute the output at a fixed class and a label](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedOutput.lean).
+The program reads the reference for i
+and the unit choice at (i,a). It uses
+the resulting column to twist the kernel
+and returns the address of its contraction.
+
+[Verify that the output is active](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedOutputActive.lean).
+The reference kernel is a full ideal.
+The computed column is integral and
+nonzero, so multiplication preserves
+full rank. Contracting the result gives
+an active address in the lower order.
+
+[Recover the fixed class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedOutputClass.lean).
+Equal unit tags give equal reference addresses.
+Both twisted kernels are stable. If the
+contracted outputs agree, the common reference
+therefore determines the same source address
+even for different choice indices.
+
+[Recover the choice index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedOutputLabel.lean).
+At a common fixed address, the two
+witnesses use the same reference kernel.
+Equal contracted outputs give a unit
+relating the two factors. Separation
+then identifies their choice indices.
 
 #### A prime product for the selected progression
 
