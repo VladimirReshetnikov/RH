@@ -5013,6 +5013,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalFirstBlockInclusion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFirstBlockInclusion.lean) | Theorems `inclusion_integer` and `inclusion_action` insert a column into the first block and intertwine its action. Theorem `standard_pair` contracts matching standard rows and columns, giving the left inverse in `projection_inclusion`. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicProductIdeal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductIdeal.lean) | Theorem `orbitProduct_member` places every nonempty orbit product of an integral ideal member in the same full ideal for any integral action matrix. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicNormContraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormContraction.lean) | Theorem `CyclicInclusion.norm_in_ideal` places the included norm of each member of a full ideal B in B. Theorem `CyclicInclusion.norm_contraction` places the norm in any target lattice containing the contraction of B. |
+| [`Analysis/LinearAlgebra/Local/RationalFirstBlockRegular`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFirstBlockRegular.lean) | Theorem `first_block_unit` recovers a column by projecting its inclusion. Under the repeated block identities, `first_block_lift` and `first_block_project` intertwine the regular representations with inclusion and projection. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicFixedAxis`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicFixedAxis.lean) | The structure `CyclicFixedAxis` requires fixed integral columns to lie in the first block. Theorems `CyclicFixedAxis.repeated`, `CyclicFixedAxis.project` and `CyclicFixedAxis.embed` give the repeated action on these columns and the two unital transports. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicFirstBlock`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicFirstBlock.lean) | Theorems `CyclicFixedAxis.extension`, `CyclicFixedAxis.included` and `CyclicFixedAxis.relativeNorm` construct a cyclic extension with its inclusion and a relative norm of degree n between the enlarged orders. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicKernelTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicKernelTest.lean) | Theorem `CyclicInclusion.kernel_test` puts cyclic norms of members of a paired kernel in any lattice containing its contraction. With class presentations and a full target ideal of the same index, `CyclicInclusion.kernel_tag` identifies the norm tag with its class index. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25373,6 +25377,39 @@ The norm is integral, so any target lattice
 containing every integral column whose
 image belongs to that ideal contains
 the norm as well.
+
+#### Cyclic extensions from first block actions
+
+[Check the maps on regular representations](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFirstBlockRegular.lean).
+When inclusion sends the smaller unit
+to the larger unit, projection sends
+the larger unit back. The repeated block
+identities give the two intertwining
+laws for multiplication.
+
+[Locate fixed integral columns in the first block](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicFixedAxis.lean).
+If projection followed by inclusion
+recovers each fixed integral column,
+the formula for multiplication by an
+included column applies to every such
+fixed column. Both maps are integral
+and preserve the unit.
+
+[Construct the norm using the first block](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicFirstBlock.lean).
+The repeated action lets projection
+preserve multiplication by fixed integral
+columns. Inclusion intertwines all actions
+from the smaller order. Together these
+maps provide a cyclic inclusion and
+the relative norm on the enlarged orders.
+
+[Recognize a kernel norm from its contraction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicKernelTest.lean).
+A paired kernel on the identity lattice
+is a full ideal. Its members have cyclic
+norms in every ideal containing the
+contraction. Given class presentations
+and a target ideal of the kernel degree,
+the norm reader returns that ideal’s class.
 
 #### A prime product for the selected progression
 
