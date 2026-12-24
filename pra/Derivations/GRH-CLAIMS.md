@@ -5452,6 +5452,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalStackedLayout`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedLayout.lean) | For a nonsingular integral stack of dimension 2 n q with entry bound L, `PlaceRows.stacked.peak_layout` constructs a `PeakLayout` for any chosen place (i,j) by exchanging the first pair with pair i q + j. |
 | [`Analysis/LinearAlgebra/Local/RationalSquareRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareRecovery.lean) | The predicate `SquareRecovery` records S I = T G + E with decoder and error bounds. For positive recovery scale and order factor, `SquareRecovery.nonzero` gives positive determinant weight. Theorem `SquareRecovery.recovers` gives row recovery when the places cover G. |
 | [`Analysis/LinearAlgebra/Local/RationalStackedFamily`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedFamily.lean) | Under the dimension and positivity conditions, `PlaceRows.stacked.family` derives row recovery and all layouts for (n−1,j), j < q, from one bounded integral stack with a square recovery certificate. |
+| [`Analysis/LinearAlgebra/Local/RationalBasisEntryBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisEntryBound.lean) | Theorem `GaussianRowTest.entries` derives the common entry bound L for both the real and imaginary rows from the test on the standard basis columns. |
+| [`Analysis/LinearAlgebra/Local/RationalEvaluationMatrix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEvaluationMatrix.lean) | The program `PlaceRows.matrix` stores consecutive real and imaginary rows. In dimension 2 n q, `PlaceRows.matrix_real` and `PlaceRows.matrix_imag` recover the exact entry codes at offsets zero and one of pair i q + j. |
+| [`Analysis/LinearAlgebra/Local/RationalIntegerCells`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegerCells.lean) | At a generated model point, `integer_of_cells` proves the rectangular matrix integrality test from a denominator equal to one at each in-range entry. |
+| [`Analysis/LinearAlgebra/Local/RationalMatrixStack`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatrixStack.lean) | Theorem `slice_of_codes` turns equality of row entry codes into equality of one-row matrices. For d = 2 n q, `PlaceRows.matrix_stacked` verifies the prescribed order of the computed matrix rows. |
+| [`Analysis/LinearAlgebra/Local/RationalEvaluationMatrixBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEvaluationMatrixBound.lean) | For d = 2 n q and positive q, `PlaceRows.tests.matrix_row` identifies each matrix row with a tested integral row. Theorem `PlaceRows.tests.matrix_bounds` derives integrality and the common entry bound L for the computed square matrix. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRecoveryIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRecoveryIndex.lean) | For a separated cyclic inclusion with S I = I, d = 2 n m, n m ≥ 2 and positive B, `CyclicInclusion.index_of_recovery` proves the norm index is at least n from the basis tests and one approximate inverse for the computed evaluation matrix. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29145,6 +29151,51 @@ on that same matrix before permuting
 the row pairs for each column j.
 This gives all the layouts required
 for the computed seed family.
+
+#### Constructing the evaluation matrix
+
+[Bound the entries of each tested row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisEntryBound.lean).
+Evaluating a row on a standard column
+isolates the corresponding entry.
+The Gaussian norm bounds the absolute
+values of both coordinates, giving
+the same entry bound L on both rows.
+
+[Build a single matrix from the evaluation rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEvaluationMatrix.lean).
+Enumerate places with j varying
+fastest. For each pair, write the
+real row first and the imaginary
+row second. Quotient and remainder
+recover the original entry codes.
+
+[Obtain matrix integrality from the denominators](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegerCells.lean).
+A bounded pair of indices checks
+each cell of the rectangle. Combining
+the individual denominator tests
+gives the full integrality formula.
+
+[Recover both prescribed rows for each place](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatrixStack.lean).
+Read the matrix entries at positions
+2(i q + j) and 2(i q + j) + 1.
+The code equalities identify the two
+slices with the prescribed real and
+imaginary rows.
+
+[Transfer the row tests to the entire matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEvaluationMatrixBound.lean).
+Decode the source of each row and
+use its entry codes to recover both
+the denominator and magnitude bounds.
+Together these prove integrality and
+the same entry bound L on the square
+matrix.
+
+[Bound the cyclic index with one recovery matrix](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRecoveryIndex.lean).
+Stack the orbit rows at the chosen
+precision. The tests give integrality
+and a common entry bound. One
+approximate inverse supplies recovery
+and every required peak layout, so
+the norm index is at least n.
 
 #### A prime product for the selected progression
 

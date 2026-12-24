@@ -2179,6 +2179,35 @@ basis, reconstruction and arrangement of the rows. The
 [computed family](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlannedPeaks.lean)
 supplies all unit witnesses and peak bounds.
 
+## Computing the evaluation matrix
+
+The [matrix program](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEvaluationMatrix.lean)
+takes the rows of the orbit in order. The real and imaginary parts of
+place $(i,j)$ have row numbers $2(iq+j)$ and $2(iq+j)+1$. The
+[tests on standard columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEvaluationMatrixBound.lean)
+prove that the resulting square matrix $F$ is integral and has entries
+of magnitude at most $JQ$.
+
+A single [recovery test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareRecovery.lean)
+asks for $SI=TF+E$ with entry bounds $b$ on $T$ and $e$ on $E$, where
+
+$$
+ db\ge1,\qquad dbR\,\mathrm{factor}(d,p.D)+de\le S.
+$$
+
+In particular $de<S$. To prove [nonsingularity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRecoveryWeight.lean),
+clear denominators in the kernel of $F$. A nonzero integral kernel
+column $v$ would satisfy $Ev=Sv$, contradicting the height bound
+$S h(v)\le de\,h(v)$.
+
+For each seed, [exchange two pairs of rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedLayout.lean)
+to put the selected place first. This preserves nonsingularity and
+the entry bounds. The [resulting index theorem](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRecoveryIndex.lean)
+`CyclicInclusion.index_of_recovery` therefore needs only the row
+programs, their basis tests and recovery on $F$ in addition to the
+algebraic and numerical hypotheses. There are no layout witnesses
+left to choose.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -2193,4 +2222,5 @@ supplies all unit witnesses and peak bounds.
 3. Supply the arithmetic witnesses for the graph and the extra
    point. For the unit bound, construct the scaled evaluation rows
    and reconstruction matrices for the required orders. Verify the
-   basis, recovery and row placement tests for the seed program.
+   basis tests and the single recovery inequality for the computed
+   matrix of rows.
