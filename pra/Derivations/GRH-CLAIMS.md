@@ -5149,6 +5149,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalUnitQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitQuotient.lean) | Given a `UnitQuotient`, `UnitQuotient.tags` assigns each fixed unit the H-coset label of its projection in the kernel of G. Equal tags supply a link between the two fixed units. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitQuotientRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitQuotientRows.lean) | Theorem `UnitQuotient.representatives` lifts coset rows in the kernel of F to representatives separated modulo unit coboundaries. Given n shifts, `UnitQuotient.ratio` bounds n times the tag count by the representative count. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitQuotient`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitQuotient.lean) | Given separation and SI = I, `CyclicInclusion.index_of_unit_quotient` uses a finite unit quotient and n separated shifts to prove that the norm quotient of the computed maximal orders has at least n classes. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitColumn.lean) | A `UnitColumn` is an integral column of norm one. Theorems `UnitColumn.mul` and `UnitColumn.inverse` preserve this condition under products and computed inverses, and `UnitColumn.live` excludes the zero column. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitColumnAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitColumnAction.lean) | For a periodic action, `UnitColumn.action` preserves integral units, `UnitColumn.orbit` gives a fixed unit from the orbit product and `FixedUnit.inverse` shows that the inverse of a fixed unit is fixed. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitProjection.lean) | For a finite multiplicative projection with chosen lifts, `UnitProjection.fixed` puts projected fixed units in the kernel of the difference map G. Theorem `UnitProjection.zero` gives G(F(i)) = e for the orbit product map F. |
+| [`Analysis/LinearAlgebra/Local/RationalProjectedRelation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectedRelation.lean) | If units v and w project to i and j and satisfy w(Sz) = vz for a unit z, `UnitProjection.relation` gives a table index r with jG(r) = i. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26575,6 +26579,34 @@ Combine the fixed unit tags with the lifted
 representatives to obtain the unit choices.
 The shifts supply the comparison of their
 counts, giving a cyclic norm index at least n.
+
+#### Projecting unit relations to a finite table
+
+[Work with integral columns of norm one](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitColumn.lean).
+Every fixed unit gives such a column.
+Products and inverses preserve integrality
+and norm one. The computed inverse multiplies
+the original column to the identity.
+
+[Take the orbit product of a unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitColumnAction.lean).
+The action preserves integrality and norm.
+The product over one period is therefore
+a unit, and applying the action again
+leaves the product fixed.
+
+[Project a periodic action to a finite table](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitProjection.lean).
+At a fixed unit, cancel the projected
+unit in the equation for the difference
+map. Lift an arbitrary table entry and
+apply this observation to its orbit
+product to obtain G(F(i)) = e.
+
+[Project a change of generator](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectedRelation.lean).
+Apply the multiplicative projection to
+w(Sz) = vz. The rule for G rewrites the
+image of Sz as G(π(z))π(z). Cancelling
+π(z) gives the required translation
+between the two projected units.
 
 #### A prime product for the selected progression
 
