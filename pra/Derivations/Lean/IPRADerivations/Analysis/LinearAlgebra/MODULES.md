@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 263 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 264 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -231,6 +231,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalEntryError`](Gram/RationalEntryError.lean) | Entry bounds | For rectangular matrices at a model point, `entries_of_cells` and `error_of_cells` turn bounds on each named cell and each pairwise difference into the matrix entry and error tests. Both take the row index first. |
 | [`Analysis/LinearAlgebra/Gram/RationalEulerApproximation`](Gram/RationalEulerApproximation.lean) | Entry bounds | For Q ≥ 1, `approximation_of_cells` proves the Euler approximation of T by LS from three bounds per cell. The magnitudes of both entries must be at most K and their absolute difference at most P/Q. |
 | [`Analysis/LinearAlgebra/Gram/RationalDampedComparison`](Gram/RationalDampedComparison.lean) | Entry bounds | Given a row representation `reindexed` with m ≥ 2, q ≥ 1, ∑Hᵢ ≤ U and ∑Wᵢ ≤ K, `reindexed.compare` bounds both updated entry magnitudes by K and their absolute difference by U/(2^V q). |
+| [`Analysis/LinearAlgebra/Gram/RationalEulerAction`](Gram/RationalEulerAction.lean) | Selector matrices | Given a permutation p with inverse back and an r × k matrix S, `euler_mul_at` reads entry (i,j) of the Euler factor times S as S(i,j)−t S(back(i),j). |
 | [`Analysis/LinearAlgebra/Gram/RationalCyclotomicHeight`](Gram/RationalCyclotomicHeight.lean) | Basis entries | For stride s ≥ 1, `basis_entries` bounds every cyclotomic basis entry in absolute value by one in dimension ms. |
 | [`Analysis/LinearAlgebra/Gram/RationalNegacyclicHeight`](Gram/RationalNegacyclicHeight.lean) | Basis entries | For every dimension h, `shift_entries` and `basis_entries` give entry bound one for negacyclic shifts and basis matrices. |
 | [`Analysis/LinearAlgebra/Gram/RationalQuadraticHeight`](Gram/RationalQuadraticHeight.lean) | Basis entries | For c ≥ 1, `companion_entries` and `basis_entries` give entry bound c for multiplication in the basis 1,w with w² = w−c. |

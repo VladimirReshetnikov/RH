@@ -4122,6 +4122,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Determinants/RationalColumnGapTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalColumnGapTest.lean) | At a model point, `gaps_of_cells` obtains the rectangular column gap test from an upper bound J on the absolute difference between each named cell and column zero in its row. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DampedPrefix`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DampedPrefix.lean) | For each positive size u, `restricted.weighted` treats the ordinary and damped reciprocal as a term and its weighted value, and allows both terms to vanish at omitted rows. For nondecreasing sizes, `descending` supplies the common nonincreasing weights. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/AbelEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/AbelEulerWeight.lean) | For entries represented by restricted damped sums over a common sorted list, `harmonicColumns.gaps` supplies the initial column gap bound with the same Z that bounds the ordinary reciprocal differences on every prefix. |
+| [`Analysis/LinearAlgebra/Gram/RationalEulerAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEulerAction.lean) | Given a permutation p with inverse back and an r × k matrix S, `euler_mul_at` reads entry (i,j) of the Euler factor times S as S(i,j)−t S(back(i),j). |
+| [`Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalScaledList`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalScaledList.lean) | Theorem `sum_scaleRows_at` factors out a scalar that reads the same parameter as the list. Theorem `sum_scaleRows` specializes the resulting code equality to a single free variable. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicSieveCell`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicSieveCell.lean) | Given a permutation and nonnegative cell lists bounded by W, `sieveStep.of_cells` constructs a sieve step if each updated cell subtracts a list whose terms satisfy the damped row test against the scaled list at the inverse row. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPartialReindex`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPartialReindex.lean) | At a model point, `sum_eq` gives equality of the rational sum codes when two index maps agree on the matched pairs, matched entries have equal values and unmatched entries vanish. The list lengths may differ and either may be zero. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalListDeletion`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalListDeletion.lean) | At a model point, suppose Fᵢ = Gᵢ + Rᵢ as rational values and A has the same sum code as R. Theorem `deletion` recovers the retained total ∑Gᵢ as ∑Fᵢ − ∑Aᵢ in rational value. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPartialPullback`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPartialPullback.lean) | The pullback reads g(p(i)) when p(i) lies in range and zero otherwise. For a partial matching, `matching.sum_pull` gives the original sum code if g vanishes at all positions without a preimage. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicSieveDeletion`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicSieveDeletion.lean) | Given a label permutation, bounded cell lists before and after deletion and one partial matching on positions, `sieveStep.of_deletion` constructs a sieve step from the termwise splits, zero unmatched removed terms and the damped row comparisons for the pullbacks. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18302,6 +18309,42 @@ ordinary reciprocal sums differ by at most `Z` on every prefix,
 `harmonicColumns.gaps` supplies the column gap bound for
 `ranked_weight` with the same `Z`. The representations, order,
 ordinary prefix bounds and other sieve hypotheses remain inputs.
+
+#### Sieve steps by deleting terms from rational sums
+
+For a permutation `p` with inverse `back`, the [Euler action](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEulerAction.lean)
+at row `i` subtracts `t` times row `back(i)` from row `i`.
+This formula holds for rectangular input matrices.
+
+When the scalar and list use the same parameter, [scaling each term](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalScaledList.lean) gives exactly the code for the scalar
+times the original sum.
+
+For [a permutation sieve step](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicSieveCell.lean), represent each initial
+entry by its own list with terms between zero and `Wᵢ`. Supply a
+removed sum for each updated cell and check its terms against
+the scaled source list from the inverse row using the common
+majorants `H,W`.
+
+For [partial reindexing](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPartialReindex.lean), use two maps with `p(i) = j`
+exactly when `q(j) = i` for in-range pairs. Matched values agree
+and terms mapped out of range vanish. The resulting sum codes
+are equal even for lists of different lengths.
+
+[Recover the retained sum](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalListDeletion.lean) by splitting each original
+term into its retained and removed parts. The removed list may
+be replaced by any list of the same length with the same sum code.
+
+The [pullback list](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPartialPullback.lean) uses zero wherever the forward map
+leaves the target range. To preserve the sum under a partial
+matching, it suffices to check that original terms without a
+preimage vanish.
+
+For [a sieve step by deletion](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicSieveDeletion.lean), use a permutation on
+matrix labels and one partial matching of list positions shared
+by all cells. In each cell split the old list into retained and
+removed terms. Require removed terms without preimages to vanish
+and check the damped comparison on the pullback against the
+scaled list from the inverse row. These data supply `sieveStep`.
 
 #### A prime product for the selected progression
 
