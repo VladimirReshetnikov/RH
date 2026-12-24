@@ -3485,7 +3485,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalIndexLabels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexLabels.lean) | Under the field and entry hypotheses of `range`, `dvd_commonOrder` gives R ∣ commonOrder for any bounded surjection onto R labels respecting the product and satisfying the completion law. |
 | [`DiophantineNumberTheory/FourSquaresTwice`](Lean/IPRADerivations/DiophantineNumberTheory/FourSquaresTwice.lean) | For c ≥ 1, `odd_four_squares` computes four natural numbers whose squares sum to 2c−1. |
 | [`Analysis/LinearAlgebra/Gram/RationalQuadraticCertificate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticCertificate.lean) | From d+1 = 4c alone, `certificate_valid` constructs a valid quadratic trace order and `certificate_field` proves the field property. |
-| [`Analysis/LinearAlgebra/Gram/RationalTraceTowerField`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTowerField.lean) | For prime d the valid quadratic order starts a tower. Theorem `adjoin_of_cycles` adds a smaller odd prime-power factor under cycle tests, `adjoin` uses a checked Pascal row, and `binary_field` handles a final factor at 2 below the current limit. |
+| [`Analysis/LinearAlgebra/Gram/RationalTraceTowerField`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTowerField.lean) | For prime d the valid quadratic order starts a tower. Theorem `adjoin_odd` adds a factor of conductor p^(a+1) for any smaller odd prime p. Theorem `binary_field` handles a final factor at 2 below the current limit. |
 | [`Analysis/LinearAlgebra/Gram/RationalCyclotomicHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicHeight.lean) | For stride s ≥ 1, `basis_entries` bounds every cyclotomic basis entry in absolute value by one in dimension ms. |
 | [`Analysis/LinearAlgebra/Gram/RationalNegacyclicHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicHeight.lean) | For every dimension h, `shift_entries` and `basis_entries` give entry bound one for negacyclic shifts and basis matrices. |
 | [`Analysis/LinearAlgebra/Gram/RationalQuadraticHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticHeight.lean) | For c ≥ 1, `companion_entries` and `basis_entries` give entry bound c for multiplication in the basis 1,w with w² = w−c. |
@@ -3972,6 +3972,28 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGraphLabels`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGraphLabels.lean) | For n ≥ 1, an addition-preserving map V with V(n) = V(0) and one graph bound per unit place, `labels_of_graphs` verifies the prime labels using natural representatives of the signed coefficients modulo n. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGraphTests`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGraphTests.lean) | For prime p and n = p^(k+1), `tests_of_graphs` derives divisibility by n of the admissible Jacobi sums from the additive period law, the principal products and the place graph bounds, plus one graph bound at (r,t) with p^k dividing t and r ≠ V(0). |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSplitTests`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSplitTests.lean) | Given `SplitAt`, field reduction data and pair labels, `SplitAt.tests` proves `primeZeros` modulo p^(k+1) for any cutoff. It requires prime p, the stored unit at zero, the additive and period laws, the graph bounds for the place reader and a graph witness of a distinct value at a multiple of p^k. |
+| [`AnalyticNumberTheory/ModularArithmetic/RootPowerSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/RootPowerSum.lean) | For prime q, `dvd_gd_of_power_eq` gives q ∣ gd(x,y,l) when x,y are distinct modulo q but their l-th powers agree. Theorem `dvd_root_power_sum` applies this to the geometric sum of a nontrivial l-th root w^s. |
+| [`Analysis/LinearAlgebra/Gram/RationalTraceTowerSeed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTowerSeed.lean) | Theorem `rank_one_field` proves the field criterion for any one-dimensional commutative rational algebra. Theorem `Tower.seed` starts a tower at any upper limit using the order for X+1, with identity frame and scale one. |
+| [`Analysis/LinearAlgebra/Gram/RationalPowerEvaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerEvaluation.lean) | The integer row L = (1,w,…,w^(m−1)) sends each standard column eⱼ to w^j for j < m. Theorem `evaluation_unit` gives Le₀ = 1 for m ≥ 1 and `evaluation_cyclic` gives LU^j e₀ = w^j when U has cyclic columns. |
+| [`Analysis/LinearAlgebra/Local/RationalColumnCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnCongruence.lean) | For prime q, `of_columns` proves A ≡ B modulo q^k from the congruences Aeⱼ ≡ Beⱼ modulo q^k on all standard columns of the input space. The matrices may be rectangular. |
+| [`Analysis/LinearAlgebra/Gram/RationalEvaluationOrbit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationOrbit.lean) | For cyclic columns of U, s ≥ 1 and m = bs, `read_orbit_prefix` evaluates L applied to the first column of Σ_{i<b} U^(is) as the geometric sum of b terms with ratio w^s. |
+| [`Analysis/LinearAlgebra/Gram/RationalEvaluationLast`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationLast.lean) | For cyclic columns of U, m = bs and s ≥ 1, `evaluation_last` gives LU^m e₀ ≡ w^m modulo prime q when the first b+1 powers of U^s sum to zero and w^s is a nontrivial (b+1)-st root of unity modulo q. |
+| [`Analysis/LinearAlgebra/Gram/RationalEvaluationAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationAction.lean) | For cyclic columns of U, `evaluation_action_of_last` gives LU ≡ wL modulo prime q from LU^m e₀ ≡ w^m. Theorem `evaluation_action` supplies the last value from the vanishing orbit of U^s and a nontrivial (b+1)-st root w^s, with m = bs and s ≥ 1. |
+| [`Analysis/LinearAlgebra/Local/RationalKroneckerCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKroneckerCongruence.lean) | For prime p, `kronAt` gives A ⊗ C ≡ B ⊗ D modulo p^k from A ≡ B and C ≡ D at the same precision with B,C integral at p. Theorem `tensor_integral_right` preserves a valuation bound when tensoring on the right with a p-integral matrix. |
+| [`AnalyticNumberTheory/ModularArithmetic/CoprimePowerProjections`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/CoprimePowerProjections.lean) | For coprime D,E ≥ 1, q ≥ 2 and W^(DE) ≡ 1 modulo q, `project_period` and `project_product` split W into roots of periods D and E whose product is W modulo q. Theorem `project_detect` transfers an order test on W to either projected root. |
+| [`Analysis/LinearAlgebra/Local/RationalKroneckerAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKroneckerAction.lean) | For prime q and q-integral L,R,B, `actsLeft_kron` combines LA ≡ aL and RB ≡ bR modulo q^k into a left action of A ⊗ B on L ⊗ R with scalar ab. Theorems `kron_normalized` and `kron_normalizedAt` preserve normalization exactly and modulo q^k under the corresponding integrality hypotheses. |
+| [`AnalyticNumberTheory/ModularArithmetic/PrimitivePowerPeriod`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimitivePowerPeriod.lean) | The predicate `primitivePeriod q W M` requires W^M ≡ 1 modulo q and M ∣ s for every s with W^s ≡ 1. For q ≥ 2 and coprime positive D,E, `primitive_period_projections` transfers this condition at M = DE to the two projected roots at D and E. |
+| [`AnalyticNumberTheory/ModularArithmetic/PrimitiveSeedPeriod`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimitiveSeedPeriod.lean) | For prime q with q−1 = hM, h ≥ 1 and gcd(u,M) = 1, `primitive_step_order` proves that W = (primitiveSeed q)^(hu) has exact period M modulo q. The proof separates the stride h from the unit exponent u. |
+| [`Analysis/LinearAlgebra/Gram/RationalBasisEvaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBasisEvaluation.lean) | For a power basis of dimension h = sm > 1 with s ≥ 1 and generator U, assume the first m+1 powers of U^s sum to zero. Then `basis_period` gives U^(s(m+1)) = I and `basis_evaluation` evaluates U on the row of powers of any W of exact period s(m+1) modulo a prime q. |
+| [`Analysis/LinearAlgebra/Gram/RationalCyclotomicEvaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicEvaluation.lean) | For dimension h > 1, `cyclotomic_period` and `cyclotomic_evaluation` give U^(s(m+1)) = I and LU ≡ WL modulo prime q for the cyclotomic basis with h = sm, s ≥ 1 and W of exact period s(m+1). Theorems `binary_period` and `binary_evaluation` give the corresponding identities for the negacyclic basis at period 2h. |
+| [`Analysis/LinearAlgebra/Local/RationalNormalizedEigenrow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormalizedEigenrow.lean) | At prime q, `unitEigenrow` records a q-integral row L with LA ≡ aL and LX ≡ 1 modulo q^k. Theorem `unitEigenrow_rem` permits changing a by a congruent value. Theorem `unitEigenrow_kron` tensors these rows when the second matrix and its normalizing column are q-integral. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimitiveEvaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimitiveEvaluation.lean) | The predicate `primitiveRows` requires a program to supply a normalized eigenrow with scalar W modulo q for each W of exact period M. For prime q, `trivial_rows` uses the one-dimensional identity at period one. |
+| [`Analysis/LinearAlgebra/Local/RationalTensorEvaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTensorEvaluation.lean) | For coprime D,E ≥ 1 and prime q, `primitiveRows_kron` combines programs for periods D and E into one for DE by tensoring rows at the two projections of W. It requires the second matrix and its normalizing column to be integral at q. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKroneckerPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKroneckerPower.lean) | Theorem `power_matKron` gives (U ⊗ V)^i = U^i ⊗ V^i for square rational matrices. Theorems `period_matKron_same` and `period_matKron` preserve a common period and give period DE from U^D = I and V^E = I. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAssembleRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAssembleRows.lean) | Theorem `assembleRows_at` identifies the cell at i,j of an r × m table with the j-th cell of the row returned by the program at i. Theorem `assembleRows_row` recovers the whole row as a rational matrix for every i < r. |
+| [`Analysis/LinearAlgebra/Gram/RationalPowerBasisRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerBasisRows.lean) | For prime q and dimension d = sm > 1 with s ≥ 1, `basis_rows` supplies the program of powers for period s(m+1) under the vanishing orbit condition. Theorems `cyclotomic_rows` and `binary_rows` give it for the cyclotomic and negacyclic bases at periods s(m+1) and 2d respectively. |
+| [`Analysis/LinearAlgebra/Local/RationalRowTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowTransfer.lean) | At prime q, `unitEigenrow_congr` transfers a normalized eigenrow across rational matrix equality to any q-integral representative. Theorem `assembled_eigenrow` preserves normalization and the scalar modulo q^k when reading a row back from a table. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiSplitTable`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSplitTable.lean) | For prime q with q−1 = hM and h ≥ 1, `splitTable_spec` gives both split rows and normalization on X from a program for roots of exact period M. It uses W = (primitiveSeed q)^(hu) at each unit u modulo M and zero rows elsewhere. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -17412,6 +17434,107 @@ the principal products follow from the field reduction data,
 pair labels and `V(0) = o`. Given the additive and period laws,
 the place bounds and the extra witness, the result covers every
 unit translate and every `j < c` with `M ∤ j` and `M ∤ (j+1)`.
+
+#### Evaluation at a root of unity
+
+For a prime `q`, suppose `w^s` differs from one modulo `q`
+and `(w^s)^l ≡ 1`. Then the [sum of its first `l` powers](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/RootPowerSum.lean),
+starting at one, vanishes modulo `q`.
+
+The [rational order for `X+1`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTowerSeed.lean) starts the field tower
+with dimension and scale one. Its identity frame is integral
+and every prime is available for the first extension.
+
+For a matrix `U` with `U^j e₀ = eⱼ` when `j < m`, the
+[integer evaluation row](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerEvaluation.lean) `L = (1,w,…,w^(m−1))` reads
+`LU^j e₀ = w^j` exactly. In particular `Le₀ = 1` for `m ≥ 1`.
+
+To prove a [matrix congruence modulo a prime power](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnCongruence.lean),
+it suffices to compare the two actions on each standard column.
+
+Let `s ≥ 1` and `m = bs`. Applying `L` to the first column
+of [the sum of the first `b` powers of `U^s`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationOrbit.lean) gives the
+geometric sum with `b` terms and ratio `w^s`.
+
+If the first `b+1` powers of `U^s` sum to zero and `w^s`
+is a nontrivial `(b+1)`-st root modulo `q`, cancel the common
+prefix to get the [last value `LU^m e₀ ≡ w^m mod q`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationLast.lean).
+
+This completes the [left eigenrow congruence `LU ≡ wL`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationAction.lean).
+Only the last column needs the orbit relation.
+
+For `A ≡ B` and `C ≡ D` modulo `p^k` with `B,C` integral
+at `p`, the [Kronecker products](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKroneckerCongruence.lean) `A ⊗ C` and `B ⊗ D`
+agree at that precision.
+
+For coprime positive `D,E` and `W^(DE) ≡ 1 mod q`,
+the [Chinese remainder exponents](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/CoprimePowerProjections.lean) split `W` into
+a `D`-th root and an `E`-th root whose product is `W`
+modulo `q`. If each exponent giving one for `W` is a
+multiple of `DE`, the projected roots have orders `D,E`.
+
+#### Eigenrows for coprime factors
+
+For `LA ≡ aL` and `RB ≡ bR` modulo `q^k` with `q` prime and
+`L,R,B` integral at `q`, the [tensor row `L ⊗ R`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKroneckerAction.lean) reads
+`ab` on `A ⊗ B`. If `LX = RY = 1`, it sends `X ⊗ Y` to one.
+
+Say `W` has exact period `M` modulo `q` if `W^M ≡ 1` and
+every exponent giving one is divisible by `M`. For `M = DE`
+with coprime positive `D,E` and `q ≥ 2`, the [two projections
+of `W`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimitivePowerPeriod.lean) have exact periods `D` and `E`.
+
+For `q−1 = hM` with `q` prime and `h ≥ 1`, set
+`W = (primitiveSeed q)^(hu)`. When `u` is a unit modulo `M`,
+[the exact period of `W`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimitiveSeedPeriod.lean) is `M`. Taking the stride `h`
+reduces the period to `M` and raising to `u` preserves it.
+
+For a power basis of dimension `d = sm > 1` with `s ≥ 1`,
+let `U` denote the generator matrix. If the first `m+1`
+powers of `U^s` sum to zero, [the orbit relation](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBasisEvaluation.lean) gives
+`U^(s(m+1)) = I`. At a root `W` of exact period `s(m+1)`
+modulo a prime `q`, the row of powers satisfies `LU ≡ WL`.
+
+For the [cyclotomic and negacyclic bases](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicEvaluation.lean) of dimension
+`d > 1`, the required orbit sums are known. The cyclotomic
+basis with `d = sm` uses a root `W` of exact period `s(m+1)`
+modulo `q`. The basis for `X^d+1` uses period `2d`.
+
+#### Assembling a table of normalized split rows
+
+At prime `q` a [normalized eigenrow](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormalizedEigenrow.lean) is a `q`-integral row
+`L` with `LA ≡ aL` and `LX ≡ 1 mod q^k`. The scalar `a` can
+be replaced by any representative of the same residue.
+
+The [row program](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimitiveEvaluation.lean) takes any `W` of exact period `M`
+modulo `q` and returns such a row at precision one with
+scalar `W`. The one-dimensional identity handles `M = 1`.
+
+For coprime positive `D,E`, feed the two projections of `W`
+to programs for periods `D,E` and [tensor their rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTensorEvaluation.lean).
+With the second matrix and its normalizing column integral
+at `q` this gives a normalized eigenrow for period `DE`.
+
+The [matrix power identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKroneckerPower.lean) `(U ⊗ V)^i = U^i ⊗ V^i`
+gives `(U ⊗ V)^(DE) = I` whenever `U^D = I` and `V^E = I`.
+This identity holds even when `D,E` share a factor.
+
+An [assembled rectangular table](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAssembleRows.lean) stores the cells
+returned by a row program and recovers each row as a
+rational matrix.
+
+The [program of successive powers of `W`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerBasisRows.lean) gives
+normalized rows for the cyclotomic and negacyclic bases,
+using the first standard column in both cases.
+
+Reading an [assembled row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowTransfer.lean) preserves its integrality
+at `q`, eigenvalue congruence and normalization.
+
+For `q−1 = hM` with `h ≥ 1`, at each unit `u < M` use
+`W = (primitiveSeed q)^(hu)` and put zero rows at nonunits.
+Given the row program at period `M`, this [explicit table](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSplitTable.lean)
+satisfies both the split-row conditions and normalization on
+the common column `X`.
 
 #### A prime product for the selected progression
 

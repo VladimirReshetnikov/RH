@@ -11,6 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryTraceOrder
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le)
 open PairedDiscriminants (TraceProgram)
 open RationalMetricGraph.TraceOrder
 open private p3 p5 p7 p11 from
@@ -21,10 +22,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem odd_cycles (b : PTm n) : Γ ⊢[PRAAx] oddCycles b := by
   unfold oddCycles
   refine .andI ?_ (.andI ?_ (.andI ?_ ?_))
-  · exact cyclotomic_cycles (k := 10) (by decide) p11 (pw_zero _).eqSymm (by decide)
-  · exact cyclotomic_cycles (k := 6) (by decide) p7 (pw_zero _).eqSymm (by decide)
-  · exact cyclotomic_cycles (k := 4) (by decide) p5 (pw_zero _).eqSymm (by decide)
-  · exact cyclotomic_cycles (k := 2) (e := b) (by decide) p3 (.eqRefl _) (by decide)
+  · exact prime_cycles p11 (num_le (a := 2) (b := 10) (by decide)) (.eqRefl _) (pw_zero _).eqSymm
+  · exact prime_cycles p7 (num_le (a := 2) (b := 6) (by decide)) (.eqRefl _) (pw_zero _).eqSymm
+  · exact prime_cycles p5 (num_le (a := 2) (b := 4) (by decide)) (.eqRefl _) (pw_zero _).eqSymm
+  · exact prime_cycles (e := b) p3 (le_refl two) (.eqRefl _) (.eqRefl _)
 
 theorem tables_field (a b : PTm n) : Γ ⊢[PRAAx] (tables a b).field :=
   field_of_cycles a b (odd_cycles b)

@@ -52,13 +52,14 @@ theorem tables_valid (a b : PTm n) (v : Γ ⊢[PRAAx] A.valid) :
 theorem odd_tower (b : PTm n) (base : Tower Γ A limit)
     (big : Γ ⊢[PRAAx] lt (num 11) limit) :
     Tower Γ (oddPart A b) (num 3) := by
-  have t11 := base.adjoin 10 (by decide) p11 big (pw_zero _).eqSymm (by decide)
-  have t7 := t11.adjoin 6 (by decide) p7 (num_lt (a := 7) (b := 11) (by decide))
-    (pw_zero _).eqSymm (by decide)
-  have t5 := t7.adjoin 4 (by decide) p5 (num_lt (a := 5) (b := 7) (by decide))
-    (pw_zero _).eqSymm (by decide)
-  exact t5.adjoin 2 (by decide) p3 (num_lt (a := 3) (b := 5) (by decide))
-    (.eqRefl (pw (num 3) b)) (by decide)
+  have t11 := base.adjoin_prime p11 big
+    (num_le (a := 2) (b := 10) (by decide)) (.eqRefl _) (pw_zero _).eqSymm
+  have t7 := t11.adjoin_prime p7 (num_lt (a := 7) (b := 11) (by decide))
+    (num_le (a := 2) (b := 6) (by decide)) (.eqRefl _) (pw_zero _).eqSymm
+  have t5 := t7.adjoin_prime p5 (num_lt (a := 5) (b := 7) (by decide))
+    (num_le (a := 2) (b := 4) (by decide)) (.eqRefl _) (pw_zero _).eqSymm
+  exact t5.adjoin_prime (e := b) p3 (num_lt (a := 3) (b := 5) (by decide))
+    (le_refl two) (.eqRefl _) (.eqRefl _)
 
 theorem tables_field (a b : PTm n) (base : Tower Γ A limit)
     (big : Γ ⊢[PRAAx] lt (num 11) limit) :

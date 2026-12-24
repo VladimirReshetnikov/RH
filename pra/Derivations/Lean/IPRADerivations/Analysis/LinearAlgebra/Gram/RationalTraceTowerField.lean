@@ -63,6 +63,21 @@ theorem adjoin_of_cycles (base : Tower Γ A limit)
     refine .andI (cyclotomic_frame p m s) (.impI (good.andE₂.wk.impE ?_))
     exact dvd_congr (congrMul (.eqRefl p) stride.wk) Prf.hyp0
 
+theorem adjoin_prime (base : Tower Γ A limit)
+    (hp : Γ ⊢[PRAAx] prime p) (small : Γ ⊢[PRAAx] lt p limit)
+    (hm : Γ ⊢[PRAAx] le two m) (size : Γ ⊢[PRAAx] p ≐ succ m)
+    (stride : Γ ⊢[PRAAx] s ≐ pw p e) :
+    Tower Γ ((cyclotomic p m s).tensor A) p :=
+  base.adjoin_of_cycles hp small hm size stride (prime_cycles hp hm size stride)
+
+theorem adjoin_odd (base : Tower Γ A limit) (a : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (small : Γ ⊢[PRAAx] lt p limit)
+    (odd : Γ ⊢[PRAAx] lt two p) :
+    Tower Γ ((cyclotomic p (pred p) (pw p a)).tensor A) p := by
+  have size := Common.pos_of_two_le hp.andE₁
+  have hm := Common.le_of_lt_succ (lt_congr (.eqRefl _) size odd)
+  exact base.adjoin_prime (e := a) hp small hm size (.eqRefl _)
+
 /-- A numeral prime needs only a finite Pascal row check. -/
 theorem adjoin (base : Tower Γ A limit) (k : ℕ) (hk : 2 ≤ k)
     (hp : Γ ⊢[PRAAx] prime (num (k+1))) (small : Γ ⊢[PRAAx] lt (num (k+1)) limit)
@@ -81,6 +96,8 @@ theorem binary_field (base : Tower Γ A limit) (a : PTm n)
 
 #print axioms quadratic
 #print axioms adjoin_of_cycles
+#print axioms adjoin_prime
+#print axioms adjoin_odd
 #print axioms adjoin
 #print axioms binary_field
 
