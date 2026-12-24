@@ -5374,6 +5374,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalTailScaleVolume`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleVolume.lean) | For d = 2r and r positive, theorem `weight_budget` converts w ≤ L^d into (X^r)^(d−2) w ≤ (L X^(r−1))^d. For positive X, `tail_cancel` reduces X^r v ≤ U X^(r−1) to X v ≤ U. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakMatrix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakMatrix.lean) | In dimension d = 2r with r positive, `peak_matrix` gives integrality and the exact absolute determinant of `peakMatrix`. For nonsingular G with entry bound L and X positive, `peak_budget` bounds that determinant between 1 and (d L X^(r−1))^d. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakUnit.lean) | Given `ImageProduct` for `peakMatrix` and a nonsingular integral G with entry bound L, `ImageProduct.peak_unit` certifies the computed unit and bounds its scaled image height by `unitCost` times d L X^(r−1). |
+| [`Analysis/Inequalities/NonnegativeArithmetic/WeightedProductBudget`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/WeightedProductBudget.lean) | Theorem `WeightedProductBudget.bound` gives t Z ≤ d C H Y from a product estimate, input bounds and a recovery inequality. For defect coefficient 4 Δ d, `fit` gives C = 8(L₀ + Δ₀) under L ≤ L₀ Q, s Δ ≤ Δ₀ Q R and d positive. |
+| [`Analysis/LinearAlgebra/Local/RationalGaussianIntegralProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianIntegralProduct.lean) | For integral v and w, `GaussianRowTest.integral_product` bounds Q times the Gaussian evaluation norm of v w by twice the product of the input evaluation norms plus 4 Δ d² height(v) height(w). |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceWeights`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceWeights.lean) | The predicate `PlaceRows.weighs` bounds a weighted evaluation by twice the image height on all integral columns. The structure `WeightedPlaces` requires the unweighted bounds and a pair of weight at most s reaching the image height for each input. Theorem `PlaceRows.weighs.forget` drops a positive weight. |
+| [`Analysis/LinearAlgebra/Local/RationalWeightedRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWeightedRecovery.lean) | Given the row recovery certificate, `WeightedPlaces.recovery` bounds R times the coefficient height by twice the image height for every integral column. The decoder can use a different rectangular matrix. |
+| [`Analysis/LinearAlgebra/Local/RationalWeightedProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWeightedProduct.lean) | Given the row tests, recovery certificate and positive Q and R, `WeightedPlaces.image_product` yields `ImageProduct` with constant C whenever 8 L R + 8 s Δ d ≤ Q R d C. |
+| [`Analysis/LinearAlgebra/Local/RationalWeightedCost`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWeightedCost.lean) | Under the row tests and recovery hypotheses, `WeightedPlaces.uniform_product` gives `ImageProduct` with `rowCost` equal to 8(L₀ + Δ₀) whenever L ≤ L₀ Q and s Δ ≤ Δ₀ Q R. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28461,6 +28467,54 @@ to apply the short unit construction.
 The height of its scaled image is
 at most the unit cost times
 d L X^(r−1).
+
+#### Product estimates for weighted coordinates
+
+[Bound the weighted output of a product](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/WeightedProductBudget.lean).
+Use the input estimates to control the
+main term and the recovery inequality
+to control the error. The condition
+8 L R + 2 s D₀ ≤ Q R d C then gives
+t Z ≤ d C H Y. For D₀ = 4 Δ d the
+theorem `fit` supplies a constant
+independent of the chosen weight.
+
+[Estimate the evaluation of an integral product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianIntegralProduct.lean).
+Apply the basis error estimate to
+both integral columns. The Gaussian
+product bound contributes twice the
+product of the two input norms, plus
+an error controlled by their ordinary
+column heights.
+
+[Compare weighted evaluations with image height](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceWeights.lean).
+For each integral column choose a row
+pair and weight t ≤ s whose evaluation
+reaches its image height. That pair
+with the same weight must also give
+an upper bound by twice the image
+height on every integral column.
+
+[Recover the height of an integral input](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWeightedRecovery.lean).
+Choose a pair of rows covering a
+largest entry in the decoder image.
+The recovery estimate and the
+unweighted row bound give
+R height(v) ≤ 2 imageHeight(v).
+
+[Bound multiplication using one weighted place](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWeightedProduct.lean).
+Choose a weighted pair reaching the
+image height of v w. Use the same
+weight on v and the basis bound on w.
+Recovery controls the error term, so
+only that term needs the upper bound
+s for the weight.
+
+[Choose a uniform cost for the row tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWeightedCost.lean).
+If L ≤ L₀ Q and s Δ ≤ Δ₀ Q R,
+the common cost 8(L₀ + Δ₀) works
+for all weights and precisions
+satisfying these bounds.
 
 #### A prime product for the selected progression
 
