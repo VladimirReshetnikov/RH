@@ -4521,6 +4521,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPrincipalFactorTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalFactorTransfer.lean) | Given XY = bZ and XP = bQ, `right_factor_transfer` takes YU = P to ZU = Q for positive b. Theorem `right_factor_reflect` gives the converse for X of positive norm. |
 | [`Analysis/LinearAlgebra/Local/RationalHomothetyPrincipal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyPrincipal.lean) | For integral members related by a common homothety, `homothety_divides` preserves and reflects divisibility by a nonzero member. Applying it in both orders gives `homothety_principal` for equality of principal ideals. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealClassTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClassTransfer.lean) | Theorem `send_member` moves nonzero members between equivalent full ideals without changing relative size, and `send_principal` preserves and reflects equality of principal ideals. Theorem `send_class_member` transports members from the canonical representative. |
+| [`Analysis/LinearAlgebra/Local/RationalHomothetyPreimage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyPreimage.lean) | Given XB = bA, `preimage_member` takes a member Z of A to a member Y of B with XY = bZ. For the computed homothety, `receive_member` recovers a nonzero preimage of the same relative size for each nonzero Z. |
+| [`Analysis/LinearAlgebra/Local/RationalSubidealSize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealSize.lean) | For full ideals with A ⊆ C, `subideal_index` computes the positive relative index by the coordinate determinant. Theorem `subideal_member` shows that measuring a member of A in C multiplies its relative size by that index. |
+| [`Analysis/LinearAlgebra/Local/RationalSubidealMembership`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealMembership.lean) | For nonzero integral columns generating the same principal ideal, `ideal_mem_iff` preserves membership in any full ideal and `principal_relative_size` gives the same relative size. |
+| [`Analysis/LinearAlgebra/Local/RationalSubidealTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealTransfer.lean) | For full ideals with B homothetic to A ⊆ C, `send_receive` and `receive_send` prove the member maps inverse on nonzero members. Theorems `subideal_image` and `subideal_preimage` give the exact size factor in C. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21250,6 +21254,38 @@ member of the chosen representative into the
 input ideal, preserving nonvanishing and relative
 size. Two such members generate equal principal
 ideals exactly when their images do.
+
+#### Comparing members across a subideal
+
+[Recover a member through a homothety](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyPreimage.lean).
+Given `Z = Aw` and the forward change of
+generators `XBU = bA`, the member `Y = BUw`
+satisfies `XY = bZ`. For the computed homothety,
+the adjugate of the reverse change supplies `U`,
+and the preimage of a nonzero member is nonzero
+with the same relative size.
+
+[Change the ambient ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealSize.lean).
+For `A ⊆ C`, the absolute determinant of the
+coordinates of the generators of `A` in `C`
+is their positive relative index. Multiplying
+the index of `C` by this factor gives the index
+of `A`. The same factor converts relative sizes
+of members measured in `A` to sizes in `C`.
+
+[Replace a principal generator](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealMembership.lean).
+Closure under integral multiples shows that
+nonzero generators of the same principal ideal
+pass the same membership tests in full ideals.
+Equality of their absolute norms also keeps
+their relative sizes unchanged.
+
+[Combine a homothety and an inclusion](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealTransfer.lean).
+When `B` is homothetic to `A ⊆ C`, the two
+computed maps between nonzero members of `B` and
+`A` are mutually inverse up to column equality.
+Measured in `C`, the image has relative size equal
+to its size in `B` times the index of `A` in `C`.
 
 #### A prime product for the selected progression
 
