@@ -28,7 +28,7 @@ private theorem bounded_unit (E d V : PTm 2) :
   refine ⟨.and (integerRectB V d one) (.eq (norm E d V) one),fun _ _ => ?_⟩
   simp only [formula,formula_integerRectB]
 
-private theorem unit_of_code {v w : PTm 1} (a : UnitColumn M x p v)
+theorem UnitColumn.of_code {v w : PTm 1} (a : UnitColumn M x p v)
     (e : (w ≐ v) ∈ theory M x) : UnitColumn M x p w := by
   constructor
   · ipra_derive [e,h := a.integral]
@@ -50,14 +50,15 @@ theorem PeriodicAction.unit_product (t : PeriodicAction M x p S n)
     simp only [V,Fm.subst_and,Fm.subst_eq,subst_integerRect,subst_norm,subst_actionProduct,
       Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,InductTactics.subst_one,mem_and_iff]
     exact ⟨fun h => ⟨h.1,h.2⟩,fun h => ⟨h.integral,h.unit⟩⟩
-  · apply unit_of_code t.identity_fixed.column
+  · apply UnitColumn.of_code t.identity_fixed.column
     ipra_derive []
     exact actionProduct_zero _ _ _ _ _ _
   · intro i hi ih
-    apply unit_of_code ((rows i hi).mul (ih.action t) t.source)
+    apply UnitColumn.of_code ((rows i hi).mul (ih.action t) t.source)
     ipra_derive []
     exact actionProduct_succ _ _ _ _ _ _ _
 
+#print axioms UnitColumn.of_code
 #print axioms PeriodicAction.unit_product
 
 end LeanProofs.IPRA.Analysis.RationalIntegralRepresentation
