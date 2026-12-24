@@ -5467,6 +5467,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalFunctionalApplication`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalApplication.lean) | In a commutative rational algebra, `RationalFunctionalPairing.apply_form` identifies the pairing matrix applied to X with the transpose of τ times the regular representation of X. Theorem `apply_cell` proves this equality at each coordinate. |
 | [`Analysis/LinearAlgebra/Gram/RationalFunctionalNonsingular`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalNonsingular.lean) | For a rational field and a nonzero functional τ, `RationalFunctionalPairing.nonsingular` proves that the pairing matrix has nonzero determinant. A nonzero kernel vector would force τ to vanish by cancellation. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderFunctionalIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderFunctionalIndex.lean) | For a separated cyclic inclusion with S I = I, d = 2 n m, n m ≥ 2 and positive B and L, `CyclicInclusion.index_of_functional` proves the norm index is at least n using any nonzero functional τ. It requires basis tests and Q² H = Y G + E for its pairing H with Y and E bounded by L Q and Q Z. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalPairedSumBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalPairedSumBound.lean) | At a model point, `RationalFiniteSum.paired_bound` bounds the magnitude of c ∑f − ∑g over 2N terms by N L if the corresponding difference over each consecutive pair has magnitude at most L. The two sums may use independent parameters. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSignedTranspose`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSignedTranspose.lean) | The signed transpose `RationalSignedTranspose.dual` of a square matrix keeps the even columns of the transpose and negates its odd columns. Theorems `dual_even` and `dual_odd` identify their entries. Theorem `entries_dual` preserves the entry bound. |
+| [`Analysis/LinearAlgebra/Matrices/RationalEvenRow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEvenRow.lean) | The selector `RationalSignedTranspose.evenRow` has one in every even position and zero in every odd position. Theorems `even_at` and `odd_at` give exact cell codes at in-range indices 2b and 2b+1. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPairedProducts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedProducts.lean) | For products with inner dimension 2N, `RationalMatrixAlgebra.paired_products` bounds the magnitude of c (A B)ᵢⱼ − (C D)ᵤᵥ by N L given a bound L for each consecutive pair. The outside dimensions and the two observed positions may differ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29277,6 +29281,35 @@ The field laws make H nonsingular.
 With the row tests and the bounded
 approximation to Q² H, the norm
 index is at least n.
+
+#### Pairing consecutive terms in matrix products
+
+[Bound the difference of two sums by grouping pairs](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalPairedSumBound.lean).
+Scale the first list by c and allow
+cancellation within each pair before
+bounding its contribution by L.
+Induction over N pairs gives an
+error at most N L for the full sums.
+
+[Transpose a square matrix with alternating signs](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSignedTranspose.lean).
+Each consecutive pair of rows of G
+becomes a pair of columns, with the
+second negated. Since negation
+preserves the magnitude of an entry,
+the original bound still applies.
+
+[Select the even rows of a matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEvenRow.lean).
+Use the remainder modulo two as
+a test for each column of the
+selector. In each consecutive pair
+its entries are exactly one and zero.
+
+[Compare matrix products two inner indices at a time](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedProducts.lean).
+For two chosen cells, write the
+dot products as sums and group their
+terms in consecutive pairs. An error
+of at most L per pair gives an entry
+bound of N L for N pairs.
 
 #### A prime product for the selected progression
 

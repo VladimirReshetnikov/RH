@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,234 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,237 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -19,6 +19,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalKroneckerPower`](Matrices/RationalKroneckerPower.lean) | Matrix products | Theorem `power_matKron` gives (U ⊗ V)^i = U^i ⊗ V^i for square rational matrices. Theorems `period_matKron_same` and `period_matKron` preserve a common period and give period DE from U^D = I and V^E = I. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAssembleRows`](Matrices/RationalAssembleRows.lean) | Matrix rows | Theorem `assembleRows_at` identifies the cell at i,j of an r × m table with the j-th cell of the row returned by the program at i. Theorem `assembleRows_row` recovers the whole row as a rational matrix for every i < r. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowEvaluation`](Matrices/RationalRowEvaluation.lean) | Matrix rows | The term `dot` reads the single entry of a row times a column. Theorem `represents_dot` shows that for integral inputs the signed numerator `value` represents this entry with denominator one. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSignedTranspose`](Matrices/RationalSignedTranspose.lean) | Matrix rows | The signed transpose `RationalSignedTranspose.dual` of a square matrix keeps the even columns of the transpose and negates its odd columns. Theorems `dual_even` and `dual_odd` identify their entries. Theorem `entries_dual` preserves the entry bound. |
+| [`Analysis/LinearAlgebra/Matrices/RationalEvenRow`](Matrices/RationalEvenRow.lean) | Matrix rows | The selector `RationalSignedTranspose.evenRow` has one in every even position and zero in every odd position. Theorems `even_at` and `odd_at` give exact cell codes at in-range indices 2b and 2b+1. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPairedProducts`](Matrices/RationalPairedProducts.lean) | Matrix rows | For products with inner dimension 2N, `RationalMatrixAlgebra.paired_products` bounds the magnitude of c (A B)ᵢⱼ − (C D)ᵤᵥ by N L given a bound L for each consecutive pair. The outside dimensions and the two observed positions may differ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSumTable`](Matrices/RationalSumTable.lean) | Matrix entries | One binary term B specifies a sequence of rectangular matrices. Theorem `terms_at` unpacks the summand at a given stage and cell. For i < r and j < s, `cell_sum` identifies the cell code with the sum of its N terms. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTableMask`](Matrices/RationalTableMask.lean) | Matrix entries | If a program outputs one when P holds and zero otherwise, `tests.pick_term` proves that each masked summand selects the shared weight under P. The test may use row, column, stage and position. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTableLabel`](Matrices/RationalTableLabel.lean) | Matrix entries | Theorem `label_at` evaluates the selection program from its packed inputs. Theorem `label_test` shows that position l contributes to cell (i,j) at stage t precisely when t < stop(l) and A(l,j) = i. |
