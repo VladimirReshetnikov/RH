@@ -4071,6 +4071,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalWeightBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalWeightBound.lean) | Suppose P,H ≥ 0, PH ≥ 1/2, P(WV)^r ≤ AT^r, A ≤ a and H ≤ h. If V ≥ 1 and T ≤ bDV, `weight_bound` cancels the common scale V^r to give W^r ≤ 2a(bD)^r h. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DampedWeightBound`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DampedWeightBound.lean) | For a prime prefix with the damping hypotheses and the exact selected factors, assume 0 ≤ Fᵢ ≤ Gᵢ, Gᵢ ≥ 1, H∏Fᵢ ≥ 1/2, ∏Gᵢ ≤ a and 0 ≤ H ≤ h. Theorem `Family.weight_bound` gives W^r ≤ 2a·2^r h for the normalized selected weight W. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/FiniteEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/FiniteEulerWeight.lean) | Theorem `Family.euler_weight` bounds the normalized selected weight to power r by 2·2^(dr)·2^r h under the local Euler estimates, exact damped factors on the selected prime rows, label bounds and determinant bounds. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalUnitFractionBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalUnitFractionBound.lean) | For m ≥ 1, `bounded_unit_fraction_iff` identifies the radius bound B on the embedding of x·(1/m) with the bound mB on the embedding of x. The scalar code x may be noncanonical. |
+| [`Analysis/LinearAlgebra/Matrices/RationalColumnDifference`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnDifference.lean) | For a rectangular matrix S, `first_column` and `other_column` show that right multiplication by `difference r u` scales column zero by u and subtracts the original column zero from each remaining column. |
+| [`Analysis/LinearAlgebra/Matrices/RationalColumnDifferenceDet`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnDifferenceDet.lean) | The column transformation is upper triangular. For r ≥ 1, `determinant_difference` computes its determinant as u, including u = 0. |
+| [`Analysis/LinearAlgebra/Determinants/RationalCenteredDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalCenteredDeterminant.lean) | For r,m ≥ 1, `determinant_bound` bounds the determinant magnitude of an r × r matrix by m(rJ)^r when column zero has entries bounded by mJ and each remaining column differs from column zero by at most J in each entry. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CenteredEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CenteredEulerWeight.lean) | For d,L,r ≥ 1 and m = 12dL, `Family.centered_weight` gives w^r ≤ 2·2^(dr)·2^r·12d·(rZ)^r·L for the normalized selected weight w under the finite Euler chain assumptions and initial column and difference bounds mZ and Z. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -17998,6 +18003,34 @@ precision, exact damped multipliers on the selected rows, initial
 determinant magnitude at most `h` and final magnitude at least one,
 `Family.euler_weight` bounds the normalized selected weight raised
 to `r` by `2·2^(dr)·2^r h`. The tail may contain composite values.
+
+#### Initial determinant from differences of columns
+
+For `m ≥ 1`, [move a unit fraction](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalUnitFractionBound.lean) from an embedded
+scalar to its radius bound. A bound `B` for `x/m` is equivalent to
+a bound `mB` for `x`.
+
+Right multiplication by the [column transformation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnDifference.lean)
+sends `S₀` to `u S₀` and each other column `Sⱼ` to `Sⱼ − S₀`.
+The input matrix may be rectangular.
+
+For `r ≥ 1`, the [determinant of this transformation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnDifferenceDet.lean)
+is `u` because the remaining diagonal entries are all one.
+
+For an `r × r` matrix with `r,m ≥ 1`, suppose column zero has
+entries bounded in magnitude by `mJ` and every other column
+differs from it by at most `J` in each entry. With `u = 1/m` the
+transformed entries have a common bound `J`. This gives the
+[determinant bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalCenteredDeterminant.lean) `m(rJ)^r` for the original matrix.
+
+For [a finite Euler chain](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CenteredEulerWeight.lean) take `d,L,r ≥ 1` and
+`m = 12dL`. Bound column zero of the initial matrix by `mZ`
+and the differences from column zero by `Z` entrywise. The
+determinant bound `m(rZ)^r` gives `w^r ≤ coefficient d r Z · L`
+for the normalized selected weight `w`, where
+`coefficient d r Z = 2·2^(dr)·2^r·12d·(rZ)^r`. The theorem clears
+the denominator of `w` and uses the local Euler estimates, label
+bounds, exact selected factors and final determinant lower bound.
 
 #### A prime product for the selected progression
 
