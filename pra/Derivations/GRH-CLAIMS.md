@@ -4400,6 +4400,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/FiniteMinimum`](Lean/IPRADerivations/Foundations/FiniteMinimum.lean) | The scan retains its current index on a tie. For a total preorder on a nonempty range, `winner_spec` gives an index below N that precedes or ties every index below N. |
 | [`Foundations/SignedLexBit`](Lean/IPRADerivations/Foundations/SignedLexBit.lean) | Theorems `agreeBit_iff` and `lexBit_iff` certify zero-or-one tests for prefix agreement and signed lexicographic order. One product tests earlier equality. A second product checks the weak comparison at every position with a tied prefix. |
 | [`Foundations/SignedLexMinimum`](Lean/IPRADerivations/Foundations/SignedLexMinimum.lean) | Theorem `compare_laws` certifies signed lexicographic order as a total preorder on a list of sequences. For N ≥ 1, `leastIndex_lt` and `leastIndex_le` give an index below N whose sequence precedes or ties every listed sequence of length d. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedSelection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedSelection.lean) | The program `trial` multiplies the input column by a unit from a fixed finite list. Theorems `trial_unit` and `trial_integral` certify the inverse and integrality. Theorem `balanced_congr` transports balance across entrywise equality of integral columns. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectionTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionTest.lean) | The formula `selected` requires X to be balanced and lexicographically no larger than every balanced trial. Theorem `selected_passes` extracts a single test, and `selected_at` gives the comparison when that trial is balanced. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectionDilation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionDilation.lean) | For positive natural q, `passes_dilation_iff` and `selected_dilation_iff` give the same test results for X and any integral representation of qX. Theorems `selected_scale_iff` and `selected_congr` specialize to direct scaling and entrywise equality. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectionUnique`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionUnique.lean) | In the field case `trial_coverage` and `selected_le` compare a nonzero selected column with every balanced integral associate. Theorem `selected_unique` shows that two selected columns related by an integral unit agree entrywise. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20271,6 +20275,32 @@ The list program `F(i,z)` supplies the sequence and
 the reader `f` supplies its signed entries. For positive
 `N`, the scan returns an index below `N` whose first
 `d` entries precede or tie those of every candidate.
+
+#### Testing a balanced generator against its associates
+
+[Use the same finite list of units for every input column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedSelection.lean).
+For each index `k`, the trial multiplies `X` by the
+unit at that index. Each trial on an integral column
+is integral. Entrywise equal integral columns pass
+the same balance test.
+
+[Test whether X is balanced and lexicographically minimal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionTest.lean)
+among the balanced trials and `X` itself.
+An unbalanced trial cannot disqualify `X`.
+The formula is defined at zero as well.
+
+[Preserve and reflect selection under positive integer dilation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionDilation.lean).
+Each trial on `qX` is the same multiple of the
+corresponding trial on `X`. Thus its balance test
+and comparison with the input are unchanged.
+Any integral representation of `qX` gives this result.
+
+[Prove uniqueness among nonzero integral associates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionUnique.lean).
+The fixed list covers every balanced associate, so a
+selected column precedes or ties all of them. If a
+second associate is selected, the inverse unit gives
+the reverse comparison. Thus the two columns agree
+entry by entry.
 
 #### A prime product for the selected progression
 

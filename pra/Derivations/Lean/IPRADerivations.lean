@@ -25738,6 +25738,10 @@ import IPRADerivations.Foundations.FinitePreorder
 import IPRADerivations.Foundations.FiniteMinimum
 import IPRADerivations.Foundations.SignedLexBit
 import IPRADerivations.Foundations.SignedLexMinimum
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBalancedSelection
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSelectionTest
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSelectionDilation
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSelectionUnique
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching
