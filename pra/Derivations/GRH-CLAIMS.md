@@ -4257,6 +4257,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/FiniteOperations/FiniteDifferences/AffineSumVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineSumVariation.lean) | Theorem `absolute_value` tests whether the absolute value of a signed sum of R products of d affine factors is at most t. For any test agreeing at positions 0 through N, `absolute_variation` gives the variation bound 2d independently of R. |
 | [`Analysis/LinearAlgebra/Gram/RationalNormCutoff`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCutoff.lean) | For an integral basis of size d and integral columns P,Q, `normCutoff_at` tests whether the absolute determinant of the multiplication matrix of P+iQ is at most t. Theorem `norm_variation` gives the variation bound 2d through any endpoint N. |
 | [`Analysis/LinearAlgebra/Gram/RationalNormProgressions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormProgressions.lean) | For an integral basis of size d and integral P,Q, count the points P+(qi+r)Q with absolute determinant at most t for i < L. When r,s ≤ q, `norm_progressions_at` bounds the gap for the two offsets by 2d at a model point, and `norm_progressions` gives the closed iPRA proof. |
+| [`Analysis/FiniteOperations/FiniteDifferences/IndicatorVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/IndicatorVariation.lean) | For each p ≤ N, `controls.prefix` bounds the sum of the first p absolute changes plus g(p) by g(0). Thus `boundedIndicator.prefix` bounds the variation of every such prefix by the initial allowance K. |
+| [`Analysis/FiniteOperations/FiniteDifferences/VariationAllowance`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/VariationAllowance.lean) | Theorems `V_mono` and `V_succ` give monotonicity and the one-step increment of prefix variation. For a bit program with total variation at most K, `boundedIndicator.of_variation` supplies the decreasing term K minus the variation so far. |
+| [`Analysis/FiniteOperations/FiniteDifferences/FamilyVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/FamilyVariation.lean) | For a table of C tests over N steps, `column_variation` sums the changes of one test. If each column has variation bound K, `sum_over_tests` bounds all changes by KC using finite Fubini. The tests may supply separate witnesses. |
+| [`Analysis/FiniteOperations/FiniteDifferences/BooleanVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/BooleanVariation.lean) | Suppose an output bit stays fixed whenever all C tests stay fixed over one step. Theorem `decision_change` bounds its change by the sum of the test changes. Given variation bound K for each test, `boundedIndicator.of_tests` gives KC for the output. |
+| [`Analysis/FiniteOperations/FiniteDifferences/ConjunctionVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ConjunctionVariation.lean) | Theorem `conjunction_at` evaluates the conjunction as the product of the C test bits at a position. If each test has variation bound K on the same line, `boundedIndicator.prod` gives the bound KC for their conjunction, including the empty product. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19208,6 +19213,32 @@ theorem `norm_progressions` bounds the gap by `2d` for every
 threshold, spacing and length. This estimate concerns the norm
 test alone. A simultaneous test of other coordinate restrictions
 also needs a bound on their variation.
+
+#### Variation of a family of tests
+
+[Sum the changes through a prefix](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/IndicatorVariation.lean) ending at `p ≤ N`.
+Each change costs at most the drop in the controlling term
+`g`, so the total variation plus `g(p)` is at most `g(0)`.
+
+Conversely, if the total variation of a bit test is at most
+`K`, [subtract the prefix variation from K](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/VariationAllowance.lean) at each
+position. The result drops by exactly the next change and
+provides an arithmetic witness for the bound.
+
+For a table of `C` tests, [sum the changes over all positions](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/FamilyVariation.lean)
+by first summing each test’s column. A variation bound `K`
+for each test gives at most `KC` changes in total. Finite
+Fubini lets the witnesses for different columns vary independently.
+
+For an arbitrary output bit, require only that [unchanged inputs keep the output fixed](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/BooleanVariation.lean)
+at each step. If one or more tests change, their total change
+is at least one and covers any change of the bit. The resulting
+bound `KC` applies to a decision with a variable number of inputs.
+
+For [the conjunction of all C tests](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ConjunctionVariation.lean), multiply their
+bits at each position. The product cannot change while all
+inputs stay fixed, so the variation bound is `KC`. An empty
+conjunction is constant one and costs zero.
 
 #### A prime product for the selected progression
 

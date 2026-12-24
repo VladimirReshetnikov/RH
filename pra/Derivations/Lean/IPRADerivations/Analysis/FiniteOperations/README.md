@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **75 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
+This directory contains **80 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
 
 [Read the nonpositivity bit of a signed sum](FiniteDifferences/SignedSelectorAdd.lean)
 as one of the two input bits, including the case of a zero sum.
@@ -86,6 +86,21 @@ using the two shifted sign tests on a difference table.
 [Transfer the absolute cutoff bound to any test of a signed affine sum](FiniteDifferences/AffineSumVariation.lean)
 that agrees at all positions through the endpoint.
 
+[Bound total variation on every prefix](FiniteDifferences/IndicatorVariation.lean)
+by adding the decreases of the controlling term.
+
+[Build a decreasing term from a total variation bound](FiniteDifferences/VariationAllowance.lean)
+by subtracting the variation already used.
+
+[Sum changes over a finite family of tests](FiniteDifferences/FamilyVariation.lean)
+using a separate variation bound for each column.
+
+[Bound variation of a decision based on a family of tests](FiniteDifferences/BooleanVariation.lean)
+by proving it stays fixed whenever all inputs stay fixed.
+
+[Bound the variation of a finite conjunction](FiniteDifferences/ConjunctionVariation.lean)
+by the common bound times the number of tests.
+
 [Compare signed observations](PeriodicGrids/Observations/GaussianSignedObservationComparison.lean)
 at different denominators. The proof adds the displacement
 of the sample and both rounding errors.
@@ -101,7 +116,7 @@ Equality at the upper bound forces the block to be constant by `plateau`.
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `FiniteDifferences/` | 30 | Discrete forward/higher difference operators and identities. |
+| `FiniteDifferences/` | 35 | Discrete forward/higher difference operators and identities. |
 | `FiniteProducts/` | 9 | [Powers of products](FiniteProducts/PowerProducts.lean). Finite product identities and bounds. |
 | `FiniteSums/` | 13 | [Select a large summand](FiniteSums/FourierSelection.lean), [transfer the bound to named values](FiniteSums/FourierNamedSelection.lean), and [find a common index with two nonzero factors](FiniteSums/FourierFactors.lean). Finite sum identities and bounds. |
 | `PeriodicGrids/` | 23 | Signed observations, periodic derivative certificates, cubic Taylor identities, and discrete derivatives. |
