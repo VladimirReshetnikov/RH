@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **250 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
+This directory contains **251 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
 
 ## Subdirectories
 
@@ -391,3 +391,5 @@ inequalities from the size assumptions.
 [Prove closed-form finite-sum identities and sub-cutoff / in-window lower bounds on `dyadicShellGainSum`](PrimeReciprocals/DyadicShellGainLowerBounds.lean) (`two_mul_dyadicShellHalf_add_two`, `four_mul_succ_dyadicShellHalf_eq_cap`, `sum_dyadicShellCap_add_eq`, `two_mul_sum_dyadicShellHalf_add_eq`, `two_mul_sum_dyadicShellExp_add_eq`, `dyadicShellGain_subcutoff_lower`, `two_mul_dyadicShellGainSum_subcutoff_lower`, `four_mul_dyadicShellHalf_mul_width_lower`, `four_mul_dyadicShellGain_inwindow_lower`, `eight_mul_dyadicShellGainSum_inwindow_lower`).
 
 [Bridge schedule and dyadic-shell lower bounds to `WeightedReciprocalWindowCriteria`](PrimeReciprocals/WeightedWindowScheduleCriteria.lean) (`weightedPrimeBase_pos`, `weightedPrimeBase_sel_lower`, `schedule_dyadic_sum_le_weightedPrimeLayers`, `schedule_dyadic_sum_le_projected_prime`, `schedule_dyadic_sum_le_projected_window`, `natEuler_schedule_doubling_le_projected_prime_exact`, `natEuler_schedule_doubling_le_projected_window_exact`, `dyadicShell_of_complementary_euler_le_projected_prime_exact`, `dyadicShell_of_complementary_euler_le_projected_window_exact`, `weightedLayerBound_of_gain_le`, `weightedProductBound_of_gain_le`, `weightedClassBound_of_gain_le`, `weightedFactorialBound_of_gain_le`).
+
+[Specialize schedule and weighted-window bounds to the geometric-exponent (squaring / ratio-`R`) Euler-slot schedule `two + u(k) = 2^{E₀ · R^k}`](PrimeReciprocals/SquaringShellScheduleBounds.lean) (`geomEulerSchedule`, `geomShellExp`, `geomShellHalf`, `geomShellCap`, `geomShellGain`, `geomShellGainSum`, `two_add_geomEulerSchedule`, `geomShell_exp_ratio`, `geomShell_base_pow`, `geomEulerSchedule_mono`, `geomShellHalf_pos`, `geomShell_large_base`, `geomShell_dyadic_floor`, `geomShell_cap_fit`, `geomShell_doubling_le_remaining_exact`, `geomShell_of_complementary_euler_le_remaining_exact`, `geomShell_of_complementary_euler_le_projected_prime_exact`, `geomShell_of_complementary_euler_le_projected_window_exact`).
