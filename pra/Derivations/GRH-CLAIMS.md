@@ -5242,6 +5242,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrbitMonomialCycle`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMonomialCycle.lean) | For any positive period n, `PeriodicAction.cycle_product` identifies rotation of the n exponent rows with application of the action. Theorem `PeriodicAction.cycle_sum` preserves the exponent total under the same rotation. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedOrbitTables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitTables.lean) | Theorem `fixed_orbit_cross` eliminates a fixed unit from a ratio of orbit monomials by rotation and cross multiplication. Under `OrbitGapBound`, `OrbitGapBound.fixed_cross` equates the corresponding entries of the two cross sums. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedOrbitDifference`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitDifference.lean) | Under the orbit gap bound, `OrbitGapBound.fixed_difference` makes the signed exponent difference constant down each column whenever the orbit monomials differ by a fixed unit, even for unequal exponent totals. |
+| [`Foundations/GeneratedModels/BoxPadding`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPadding.lean) | The program `padBox` places k zero rows before copies of the original first row. Theorems `padBox_before`, `padBox_after` and `padBox_tail` read an entry before the cutoff, at or above it and at row k + i. |
+| [`Foundations/GeneratedModels/BoxPaddingSum`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPaddingSum.lean) | Theorem `box_sum_pad` evaluates the total over k zero rows followed by r copies of the first row as r times `firstWeight`, the sum of that row over the given width. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitPadding`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitPadding.lean) | Theorem `orbitMonomial_repeat` turns repeated first rows into the orbit product of their common monomial. Under a periodic action, `PeriodicAction.orbitMonomial_pad` allows any number of leading zero rows without changing this result. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitSingle`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSingle.lean) | With one copy of the first row in the final position of a full period, `PeriodicAction.single_weight` reads its weight and `PeriodicAction.single_product` recovers its monomial using `PeriodicAction.orbitProduct_one`. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27353,6 +27357,34 @@ the next row. The cross sums therefore
 compare adjacent differences along
 each column. Propagate those equalities
 to compare any row with row zero.
+
+#### Padding a repeated row
+
+[Insert a prefix of zero rows](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPadding.lean).
+Use the comparison with k to mask each
+entry of the first row. Rows below k
+vanish, while every row from k onward
+repeats the same original row.
+
+[Compute the padded total](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPaddingSum.lean).
+Split the sum after k rows. The prefix
+contributes zero and every term of the
+remaining row sum equals the weight of
+the original first row.
+
+[Remove the leading zero rows from the product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitPadding.lean).
+The zero prefix contributes the identity.
+Restart at the cut with this value and
+use the repeated first row for the
+remaining r factors. This gives exactly
+r steps of the ordinary orbit product.
+
+[Place a single monomial in the last row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSingle.lean).
+Take a zero prefix of length one less
+than the period. One copy of the original
+first row remains. The total is its row
+sum and the single step of the orbit
+product gives the monomial itself.
 
 #### A prime product for the selected progression
 
