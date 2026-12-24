@@ -5188,6 +5188,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalUnitLabelChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelChange.lean) | Theorem `UnitColumn.ratio` gives the unit quotient w/v with (w/v)v = w. Theorem `UnitLabels.change_at` puts the change in range and proves G(i)i = A(i) for the computed change and action on labels. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitLabelProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelProjection.lean) | Theorem `UnitLabels.projection` constructs a unit projection from multiplicative labels stable under the periodic action. Theorem `UnitProjection.change_trivial` places every fixed unit label in the kernel of the change map. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitLabels`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitLabels.lean) | Given separation, SI = I, stable multiplicative unit labels and a kernel norm lift, `CyclicInclusion.index_of_unit_labels` bounds the cyclic norm index below by n from one unit with fixed label and the fixed power gap. |
+| [`Foundations/GeneratedModels/ClassList`](Lean/IPRADerivations/Foundations/GeneratedModels/ClassList.lean) | A `ClassList` supplies rows and a comparison test. Theorems `pairs_at` and `rep_at` read the induced test on indices and the retained representatives. Theorems `compareRow_at` and `label_at` reduce label lookup to a first preimage. |
+| [`Foundations/GeneratedModels/ClassListCover`](Lean/IPRADerivations/Foundations/GeneratedModels/ClassListCover.lean) | For a list covering a domain under an equivalence relation, `Cover.laws` gives the first cover laws. Theorems `Cover.rep_valid` and `Cover.covers` show the retained representatives lie in the domain and cover it. |
+| [`Foundations/GeneratedModels/ClassListLookup`](Lean/IPRADerivations/Foundations/GeneratedModels/ClassListLookup.lean) | Theorem `Cover.unique` identifies the indices of two representatives matching the same domain element. By `Cover.exact_label`, an in-range index is its label exactly when the corresponding representative matches it. |
+| [`Foundations/GeneratedModels/ClassListLabels`](Lean/IPRADerivations/Foundations/GeneratedModels/ClassListLabels.lean) | Theorems `Cover.into` and `Cover.section_label` bound the label and recover each index from its representative. By `Cover.label_iff`, equality of labels characterizes the relation on the whole covered domain. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26894,6 +26898,36 @@ enlarged order. The chosen unit has
 fixed label, so its change is trivial.
 Apply the power criterion to obtain a
 cyclic norm index at least n.
+
+#### Representatives of a finite list
+
+[Construct labels from a comparison test](Lean/IPRADerivations/Foundations/GeneratedModels/ClassList.lean).
+Compare the rows and retain the first
+representative of each class. To label
+another value, search for a retained
+representative that matches it.
+
+[Retain coverage after removing repetitions](Lean/IPRADerivations/Foundations/GeneratedModels/ClassListCover.lean).
+Given a domain element, first choose
+a matching row from the original list.
+Its first cover is a retained row.
+Transitivity relates this representative
+to the original element.
+
+[Identify the unique matching representative](Lean/IPRADerivations/Foundations/GeneratedModels/ClassListLookup.lean).
+Two representatives matching the same
+value match one another in both directions.
+Their retained indices must agree.
+This gives the uniqueness needed for
+the bounded search to return that index.
+
+[Classify every covered value](Lean/IPRADerivations/Foundations/GeneratedModels/ClassListLabels.lean).
+Coverage gives an index for each label,
+and each representative has its own
+index as label. Two values have equal
+labels exactly when they match the
+same representative, which is equivalent
+to their being related.
 
 #### A prime product for the selected progression
 
