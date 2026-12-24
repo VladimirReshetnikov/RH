@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **96 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive analytic inequalities: nonnegative arithmetic, contraction, positive-radius, and weighted AM–GM / Cauchy–Schwarz comparisons.
+This directory contains **100 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive analytic inequalities: nonnegative arithmetic, contraction, positive-radius, and weighted AM–GM / Cauchy–Schwarz comparisons.
 
 [Bound a weighted sum of powers](NonnegativeArithmetic/WeightedPowerSum.lean).
 If `u ≤ pv`, `F ≤ A` and `e(p+j)F ≤ A`, then
@@ -185,6 +185,30 @@ with `PlaceEstimates.contract_same`.
 Bound the coefficients of h y and t
 separately to obtain 2 C a ≤ h + J t.
 
+[Choose natural bounds for place estimates](NonnegativeArithmetic/PlaceScale.lean)
+with `PlaceScale`. Use `minimum_pos`
+and `rate_le` at the specified threshold
+for X, and `gap` to compare the expansion
+factor with the product bounds.
+
+[Check the growth coefficients](NonnegativeArithmetic/PlaceScaleGrowth.lean)
+with `PlaceScale.floor` for the initial
+step and `PlaceScale.gain` for expansion.
+Use `PlaceScale.mixed` for pairs at
+distinct places.
+
+[Check the coefficients for contraction](NonnegativeArithmetic/PlaceScaleContraction.lean)
+using `PlaceScale.away` and
+`PlaceScale.same` for the two cases.
+Apply `PlaceScale.cost` for the inverse
+and `PlaceScale.loss` for the error term.
+
+[Choose precision for a linear error bound](NonnegativeArithmetic/PlaceScalePrecision.lean)
+with `PlaceScale.precision`. Use
+`seed_error` and `whole_error` for
+the two allowances and `raise_error`
+to compare X Z² with (X Z)².
+
 [Normed ring estimates](NormedRingEstimates.lean) combine bounds on two factors and their changes into a bound on the change of their product. They also bound the error in a comparison with a product when both samples are approximate.
 
 [Finite products](NormedProducts.lean) extend the norm bound to any finite family. An upper bound on all the other factors turns a lower bound on the product into one on the chosen factor.
@@ -202,7 +226,7 @@ uses natural powers to combine a unit bound and an inverse-square bound.
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Contraction/` | 7 | Exact and inexact contraction inequalities. |
-| `NonnegativeArithmetic/` | 75 | Nonnegative arithmetic, [tuple coverage](NonnegativeArithmetic/TupleCoverage.lean), [weighted coverage](NonnegativeArithmetic/TupleWeights.lean), [monotonicity of marked word counts](NonnegativeArithmetic/TupleMonotonicity.lean), [individual widths from a product bound](NonnegativeArithmetic/ProductWidths.lean), [rounding to whole periods](NonnegativeArithmetic/RetainedBlocks.lean), [room for power-sized periods](NonnegativeArithmetic/PowerPeriodRoom.lean), [rounding a group count](NonnegativeArithmetic/PeriodicGroups.lean), [dyadic bounds for products](NonnegativeArithmetic/DyadicBounds.lean), [dyadic polynomial bounds](NonnegativeArithmetic/DyadicPolynomialBound.lean), [power bounds for weighted squares](NonnegativeArithmetic/ProductPowerBound.lean), [cost of the complement](NonnegativeArithmetic/ComplementCost.lean), and [geometric decay log budgets](NonnegativeArithmetic/GeometricDecayLogBudget.lean). |
+| `NonnegativeArithmetic/` | 79 | Nonnegative arithmetic, [tuple coverage](NonnegativeArithmetic/TupleCoverage.lean), [weighted coverage](NonnegativeArithmetic/TupleWeights.lean), [monotonicity of marked word counts](NonnegativeArithmetic/TupleMonotonicity.lean), [individual widths from a product bound](NonnegativeArithmetic/ProductWidths.lean), [rounding to whole periods](NonnegativeArithmetic/RetainedBlocks.lean), [room for power-sized periods](NonnegativeArithmetic/PowerPeriodRoom.lean), [rounding a group count](NonnegativeArithmetic/PeriodicGroups.lean), [dyadic bounds for products](NonnegativeArithmetic/DyadicBounds.lean), [dyadic polynomial bounds](NonnegativeArithmetic/DyadicPolynomialBound.lean), [power bounds for weighted squares](NonnegativeArithmetic/ProductPowerBound.lean), [cost of the complement](NonnegativeArithmetic/ComplementCost.lean), and [geometric decay log budgets](NonnegativeArithmetic/GeometricDecayLogBudget.lean). |
 | `PositiveRadius/` | 2 | Positive-radius apartness and lower bounds. |
 | `Weighted/` | 4 | Weighted AM–GM and Cauchy–Schwarz inequalities. |
 | `WeightedComparison/` | 6 | Weighted comparison bounds. |

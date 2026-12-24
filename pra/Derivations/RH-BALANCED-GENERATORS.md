@@ -1903,6 +1903,45 @@ product inequality controls $s_i(z)$ through $h(zy)$. This proves the
 bound uniformly in $z$. All later iterations use exact height
 inequalities, so they require no increase in precision.
 
+## Explicit constants for rounded evaluations
+
+For a Gaussian integer evaluation $g_i$, take $s_i(z)=\|g_i(z)\|_1$,
+the sum of the absolute real and imaginary coordinates. The
+[reverse product inequality](Lean/IPRADerivations/Analysis/RationalArithmetic/Complex/GaussianL1Product.lean)
+follows by squaring and comparing with the multiplicative squared
+Euclidean norm. Thus [one error bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianPlaces.lean)
+suffices for both product estimates,
+
+$$
+ 2\|Q g_i(zy)-g_i(z)g_i(y)\|_1\le\eta h(z)h(y).
+$$
+
+Suppose the error coefficient satisfies $\eta\le QD_0$ with
+$D_0\ge1$. Fix $K\ge1$ covering $h(e)$ and the normalized comparison
+constants. Choose $X\ge 1+12CK^6$ with $C=4K^4$ and any $Y\ge1$.
+The intended choice for $r\ge2$ places is $Y=X^{r-2}$. Set
+
+$$
+ A=K^2XY,\quad B=3K^3Y,\quad T=2BC,\quad J=8CAK^2.
+$$
+
+After choosing the units, let $H\ge h(W)$. The
+[precision theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePrecision.lean)
+proves all the scalar inequalities for
+
+$$
+ Z=(A+2H)KD_0,\qquad R=XZ,\quad Q=KR,\quad U=K^2R.
+$$
+
+In normalized units this leaves the comparison
+$h(z)/K\le\max_i s_i(z)/Q\le K h(z)$ and the following tests.
+The peak must reach $XY/K$, every evaluation of a seed must be at
+most $KXY$, and off its peak it must be at most $K/X$. Every
+evaluation of $W$ must reach $1/K$. The
+[Lean definitions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceSchedule.lean)
+clear all denominators. Neither the exponent bound nor the descent
+threshold depends on $H$ or $D_0$.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.

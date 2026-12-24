@@ -5330,6 +5330,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/Complex/GaussianL1Product`](Lean/IPRADerivations/Analysis/RationalArithmetic/Complex/GaussianL1Product.lean) | For Gaussian integers, theorem `factors_le` bounds the product of the two ℓ¹ norms by twice the ℓ¹ norm of the product. Theorems `norm1_le_add_diff` and `norm1_le_add_diff_right` compare both norms using the same difference. |
 | [`Analysis/RationalArithmetic/Complex/GaussianL1Defect`](Lean/IPRADerivations/Analysis/RationalArithmetic/Complex/GaussianL1Defect.lean) | Under 2 ‖Q c − a b‖₁ ≤ E, theorem `scaled_product` gives Q ‖c‖₁ ≤ 2 ‖a‖₁ ‖b‖₁ + E and `scaled_factors` gives ‖a‖₁ ‖b‖₁ ≤ 2 Q ‖c‖₁ + E. |
 | [`Analysis/LinearAlgebra/Local/RationalGaussianPlaces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianPlaces.lean) | The program `gaussianSizes` reads ℓ¹ norms of Gaussian integer evaluations. Theorem `gaussian_comparison` derives `PlaceComparison` from positive scales, upper and lower size comparisons and one bound on the error in multiplication. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceScale`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceScale.lean) | The namespace `PlaceScale` defines bounds for seed units, mixed products, inverses and contraction losses. Theorem `rate_le` bounds the rate by X above the prescribed minimum. Theorem `gap` gives 2 · mixedCap · inverseCap ≤ rate · Y. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceScaleGrowth`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceScaleGrowth.lean) | Theorems `floor` and `gain` verify the initial and successive growth inequalities at the prescribed threshold for X. Theorem `mixed` gives the mixed product inequality at R = X Z when η times the seed bound is at most X Z². |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceScaleContraction`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceScaleContraction.lean) | Theorems `cost` and `loss` bound the coefficients for the inverse and the contraction error. Theorems `away` and `same` verify the two contraction inequalities using a common error bound. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceScalePrecision`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceScalePrecision.lean) | For linear error η ≤ R t, the term `precision` multiplies the sum of the seed bound and twice the full product bound by t. Theorems `seed_error` and `whole_error` verify both error allowances at that precision. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceSchedule`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceSchedule.lean) | The terms `scaledPlaces` and `scaledPeaks` set R = X Z and Q = K R. Theorem `scaled_budget` supplies `PlaceBudget` from the threshold for X, the identity size bound, positivity and two error inequalities. |
+| [`Analysis/LinearAlgebra/Local/RationalPlacePrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePrecision.lean) | Theorem `precision_budget` verifies `PlaceBudget` at the prescribed precision for η ≤ R t. Theorem `linear_budget` handles η ≤ Q D by taking t = K D for positive D. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28077,6 +28083,52 @@ at each place. Use the upper and lower
 estimates on unit sizes directly. The
 single bound on the error of a product
 gives both multiplication estimates.
+
+#### Choosing the numerical bounds for place estimates
+
+[Set the expansion factor and size bounds](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceScale.lean).
+The constant K determines the inverse
+bound, the rate and a minimum for X.
+For positive Y, the expansion factor
+is the rate times Y. It covers twice
+the product of the bounds for mixed
+products and inverses.
+
+[Verify growth and mixed product bounds](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceScaleGrowth.lean).
+The threshold for X leaves room
+for the multiplication error in the
+growth estimate. With R = X Z the
+mixed estimate uses an error bound
+of X Z² for η times the seed bound.
+
+[Verify the contraction coefficients](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceScaleContraction.lean).
+First control the error away from
+the chosen place. At the same place,
+multiply that estimate by X Z and
+use the remaining error allowance.
+The explicit bounds also cover the
+inverse and contraction loss.
+
+[Choose a common precision from a linear error bound](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceScalePrecision.lean).
+Once the full product has a size bound H,
+add twice H to the seed bound and
+multiply by t. This positive choice
+covers the errors from both the seed
+units and the full product.
+
+[Assemble the bounds for the evaluation program](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceSchedule.lean).
+Take R = X Z and a common denominator
+K R. Changing Z adjusts the evaluation
+thresholds while keeping the bounds
+for seed units, mixed products and
+the inverse fixed.
+
+[Specialize to linear rounding error](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePrecision.lean).
+For error at most D times the common
+denominator Q, take t = K D. Since
+Q = K R, the error is at most R t.
+The same precision then suffices for
+both error inequalities.
 
 #### A prime product for the selected progression
 
