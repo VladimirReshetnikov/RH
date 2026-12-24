@@ -5045,6 +5045,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalInvariantClassGrid`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInvariantClassGrid.lean) | Theorem `ClassHom.invariant_grid` bounds the product of the number of distinct invariant map values and the number of class differences by the source class number. |
 | [`Analysis/LinearAlgebra/Local/RationalInvariantImageBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInvariantImageBound.lean) | Theorem `ClassHom.invariant_bound` bounds the image size of G by the number of σ-fixed source classes. Theorem `ClassHom.fixed_index_bound` bounds the target class number by the image index times the fixed class count. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedClassIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassIndex.lean) | For an invariant class map with F fixed source classes under σ and target class number H, `ClassHom.index_of_fixed` gives image index at least n if nF ≤ H. Theorem `ClassHom.index_of_ratio` uses nh ≤ m and Fm ≤ hH with positive h. |
+| [`Foundations/GeneratedModels/RectangleEmbedding`](Lean/IPRADerivations/Foundations/GeneratedModels/RectangleEmbedding.lean) | Theorem `rectangle_embedding` gives MR ≤ NT when two coordinate programs map the M by R rectangle into the N by T rectangle and jointly distinguish its inputs. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedClassEmbedding`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassEmbedding.lean) | A `FixedClassEmbedding` assigns a tag below h and an active target class to each pair of a fixed class and an index below m. When both inputs are recoverable, `FixedClassEmbedding.bound` gives m times the fixed class count at most h times the target class number. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicIndexBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicIndexBound.lean) | Given a fixed class embedding with h positive and nh ≤ m, `ClassHom.index_of_embedding` gives index at least n for an invariant class map. Theorem `PeriodicAction.norm_index` applies this to the class map of an invariant relative norm of degree n. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicExtensionIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicExtensionIndex.lean) | Theorem `CyclicExtension.class_action` gives the computed class endomorphism on the enlarged source order. Given presentations, a fixed class embedding, h positive and nh ≤ m, `CyclicExtension.index_bound` bounds the cyclic norm quotient size below by n. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25665,6 +25669,42 @@ cancel F in the resulting comparison to
 obtain index at least n. A scaled count
 estimate supplies the same comparison
 after cancelling a positive factor.
+
+#### Rectangular comparisons for cyclic norm indices
+
+[Compare rectangles by two coordinate programs](Lean/IPRADerivations/Foundations/GeneratedModels/RectangleEmbedding.lean).
+Encode the two output coordinates as
+a single value using the target width.
+Uniqueness of quotient and remainder
+recovers both coordinates, so the
+injection bound for a single interval
+applies to the packed values.
+
+[Encode fixed classes by tags and target classes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassEmbedding.lean).
+Enumerate the fixed addresses and pair
+each one with an index below m. Use the
+tag and the target class label as the
+two coordinates of the embedding.
+Recovery of the inputs gives the scaled
+comparison of class counts.
+
+[Derive the index bound from an embedding](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicIndexBound.lean).
+The embedding compares m copies of the
+fixed classes to h copies of the target
+classes. For positive h and nh ≤ m,
+the invariant image estimate yields
+index at least n. Invariance of an
+element norm gives the same estimate
+on its induced class map.
+
+[Apply the bound to the cyclic extension](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicExtensionIndex.lean).
+Use the transported generator for the
+class action on the enlarged source
+order. The cyclic norm is invariant
+under that generator. With presentations
+of both enlarged orders and the required
+embedding and size conditions, the
+quotient has at least n classes.
 
 #### A prime product for the selected progression
 

@@ -1428,6 +1428,32 @@ of this explicit contraction. The argument uses primality of the
 index. A prime ideal of higher residue degree may lose index on
 contraction.
 
+## Counting classes fixed by the cyclic action
+
+Write $A$ and $C$ for the source and target class groups and $G$
+for the class norm. The action $\sigma$ on $A$ takes an ideal to
+its image. It is computed by taking the preimage under the inverse
+power. The [norm is invariant](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInvariantNormImage.lean)
+under this transformation. For $D(a)=\sigma(a)/a$, its image
+therefore lies in the kernel of $G$.
+
+Let $f$ count fixed classes in $A$. Each fiber of $D$ is covered
+by translates of these classes, so $|A|\leq |\mathrm{im}\,D|f$.
+On the other hand, choose one preimage of each value of $G$.
+Multiplying these representatives by distinct values of $D$ gives
+[distinct classes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInvariantClassGrid.lean)
+in $A$. Cancelling the positive image size of $D$ gives
+[$|\mathrm{im}\,G|\leq f$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInvariantImageBound.lean).
+
+The remaining count has a concrete
+[embedding criterion](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassEmbedding.lean).
+For each fixed class $a$ and each $j<m$, give a tag $F(a)<h$
+and a class $J(a,j)$ in $C$ which together determine $a$ and $j$.
+Then $fm\leq h|C|$. If $h>0$ and $nh\leq m$,
+[CyclicExtension.index_bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicExtensionIndex.lean)
+gives $n\leq |C/\mathrm{im}\,G|$ for the computed norm quotient
+on the enlarged orders, assuming the class presentations.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -1439,4 +1465,5 @@ contraction.
    primes. For larger indices, justify the required norm class
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
-   point, including the required lower bound for the norm quotient.
+   point, including the embedding above and its numerical bound
+   from the unit arithmetic.
