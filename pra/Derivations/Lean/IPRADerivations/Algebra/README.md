@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,381 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,382 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -629,6 +629,10 @@ when the nth power of g equals F(g).
 by testing the positive differences
 of exponents below n.
 
+[Build a group table from inverses](FiniteAlgebra/TranslationMonoid.lean)
+for a commutative monoid on a bounded
+interval.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 441-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 442-module catalog linking each Lean file to its source packet and proved theorems.

@@ -5177,6 +5177,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalUnitProjectionAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitProjectionAction.lean) | The projection preserves the identity by `UnitProjection.identity`. If G(π(v)) = e, then `UnitProjection.action_fixed` gives π(Sv) = π(v). |
 | [`Analysis/LinearAlgebra/Local/RationalProjectedUnitPowers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectedUnitPowers.lean) | If G(π(v)) = e, `UnitProjection.norm_cycle` proves that the projected orbit products are the successive powers of π(v), with the nth entry equal to F(π(v)). |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitPowers`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitPowers.lean) | Given separation, SI = I, a unit projection and a kernel norm lift, `CyclicInclusion.index_of_unit_powers` gives a cyclic norm index at least n from one unit v with G(π(v)) = e and the fixed power gap. |
+| [`Algebra/FiniteAlgebra/TranslationMonoid`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationMonoid.lean) | For a closed associative commutative table with a left identity and an inverse for every entry, `group_of_inverse` derives both cancellation laws and left division, giving a group table. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitLabelPrograms`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelPrograms.lean) | The programs `unitTable`, `unitAction`, `unitNorm` and `unitChange` read the labels of products, action values, orbit products and ratios S(v)v⁻¹ on chosen representatives. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitLabels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabels.lean) | The hypotheses `UnitLabels` supply a multiplicative congruence on integral units and representatives for all labels. Theorems `UnitLabels.map` and `UnitLabels.map_at` identify the label of a product with multiplication in the computed table. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitLabelGroup`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelGroup.lean) | For a finite multiplicative labelling of integral units with representatives, `UnitLabels.group` proves that the computed table is an abelian group under the order hypotheses. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26801,6 +26805,34 @@ and the fixed power gap supplies both
 norm descent and the separated shifts.
 The unit quotient bound then gives a
 cyclic norm index at least n.
+
+#### Building a group table of unit labels
+
+[Derive the table laws from inverses](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationMonoid.lean).
+If ij = e, then i(ja) = a by associativity
+and the left identity. This solves left
+division. Commutativity gives cancellation
+on both sides and the right identity.
+
+[Compute operations on the unit labels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelPrograms.lean).
+Decode the given labels, perform the
+operation on their representatives and
+read the label of the result. The table
+uses the label of the identity as its
+distinguished element.
+
+[Transfer multiplication to labels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabels.lean).
+Each input has the same label as its
+chosen representative. Multiplicative
+congruence therefore gives the same label
+for the product of either pair.
+
+[Conclude the group laws for unit labels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelGroup.lean).
+Transfer the identity, associativity and
+commutativity from the unit representatives.
+The label of the inverse representative
+supplies an inverse in the table, giving
+the remaining group laws.
 
 #### A prime product for the selected progression
 

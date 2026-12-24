@@ -136,6 +136,11 @@ Apply `NormCycle.difference` for ordered
 exponents and `NormCycle.separate` to
 handle the two possible orders.
 
+[Derive cancellation and division](TranslationMonoid.lean).
+Use `group_of_inverse` with closure,
+associativity, commutativity, a left identity
+and an inverse for each entry.
+
 ## Rational bases and determinant readings
 
 [Encode the multiplication table of a rational basis](RationalBasisReading.lean).
