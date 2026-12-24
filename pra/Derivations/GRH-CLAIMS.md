@@ -4633,6 +4633,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalTableProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProduct.lean) | The program `tableProduct` returns C·v for an unused input or a scaled size above v. Theorem `tableProduct_at` gives `indexPush` for an occupied input of scaled size at most v, and `product_input` recovers these conditions from an output below C·v. |
 | [`Analysis/LinearAlgebra/Local/RationalTableProductImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProductImage.lean) | For C at least the table factor, `product_inside` sends eligible inputs below C·v. For any output below that bound, `product_image` gives occupied source and target, the kernel test, exact scaling of padded size and the target class. Theorem `product_cancel` gives injectivity there. |
 | [`Analysis/LinearAlgebra/Local/RationalTableProductCut`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProductCut.lean) | For C at least the table factor, `product_cut` proves that overflow implies the degree times the padded input size is at least v. Theorem `product_preimage` computes an input below C·v by `indexPull` for every occupied target passing the divisibility test. |
+| [`Analysis/LinearAlgebra/Local/RationalTableProductTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProductTest.lean) | For products below the reserved endpoint, `product_earlier` proves that a separated divisibility test has equivalent results on the source and product. Theorem `product_test` proves that each such product passes the current kernel test. |
+| [`Analysis/LinearAlgebra/Local/RationalTableProgram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProgram.lean) | The structure `ClassTable` stores common order data, a reference ideal, capacity and cutoff, with programs for the multipliers and modulus of each factor. Theorem `tableProducts_at` evaluates the ternary product program at a factor and a row. |
+| [`Analysis/LinearAlgebra/Local/RationalTableLabels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableLabels.lean) | Theorem `tableLabels_at` evaluates a label program on the class of a row. Given a label law for the complementary kernel action on that class, `product_label` proves the same law at the product row whenever the output is in range. |
+| [`Analysis/LinearAlgebra/Local/RationalTableFactors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableFactors.lean) | At a point of a generated model, `ClassTable.Valid` records the order, reference ideal, capacity bound, a kernel pair for each factor and separation from earlier factors. Theorems `Valid.length` and `Valid.occupied` bound the count and show that an in-range product has occupied source and target. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22165,6 +22169,32 @@ degree is positive. Thus even for unused inputs,
 overflow implies that the scaled size is at least v.
 Each occupied target passing the divisibility test
 has a preimage inside the reserved interval.
+
+#### Multiplication and divisibility for a family of factors
+
+[Identify the tests passed by each product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProductTest.lean).
+Below the overflow value, multiplication
+preserves and reflects every earlier test
+with a separation witness. The product also
+passes the current kernel test.
+
+[Compile one multiplication program for all factors](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableProgram.lean).
+A factor address selects the two multipliers
+and the modulus. Every factor uses the same
+order, reference ideal, capacity and cutoff.
+
+[Transfer a label law from classes to rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableLabels.lean).
+A row gets its label from its class. When the
+product lies in range, the complementary kernel
+determines the new class. A label law for this
+action therefore applies to the product row.
+
+[Record the hypotheses at a point of a generated model](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableFactors.lean).
+Each factor needs a kernel pair and a separation
+witness for each earlier factor. The witnesses
+can depend on the addresses and the model point.
+The capacity bounds the number of occupied rows,
+and every in-range product connects two such rows.
 
 #### A prime product for the selected progression
 
