@@ -4686,6 +4686,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalQuotientInterchange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalQuotientInterchange.lean) | For TW = pG and ZW = pF with p positive, `quotient_interchange` cancels the common scalar to prove GZ = TF. For TS = pR and TW = pG, `patched_product` computes (ZS + W)T = p(ZR + G). |
 | [`Analysis/LinearAlgebra/Local/RationalPatchedPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchedPair.lean) | For integral data satisfying TS = pR, Z = RP, Z + W = e, ZW = pF and TW = pG with p positive, `patched_pair` gives a `kernelPair` for T and ZS + W with quotient ZR + G and four explicit integral Bézout coefficients. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimeKernelPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelPair.lean) | At a generated model point, suppose T has prime kernel modulo a positive p. Given integral S and R with TS = pR and R outside that kernel, `PrimeKernel.pair` supplies a partner for T, its quotient and four integral Bézout coefficients. |
+| [`Analysis/LinearAlgebra/Local/RationalOrderMaximalAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderMaximalAt.lean) | The hypothesis `MaximalAt` says that whenever T sends all generators of a full ideal A into pA, T belongs to pO. Under this hypothesis, `MaximalAt.witness` gives a member S of A with TS outside pA for any integral T outside pO and positive p. |
+| [`Analysis/LinearAlgebra/Local/RationalMaximalKernelPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalKernelPair.lean) | Under `MaximalAt`, `PrimeKernel.quotient_out` gives integral S in the prime kernel A of T and R outside A with TS = pR. Theorem `PrimeKernel.paired` then supplies a kernel partner and the required integral coefficients. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelRepresentative`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelRepresentative.lean) | For a kernel pair with ST = pR and Bézout coefficients H, I, J and L, `partner_residue` recovers an integral U = VI + FL with V congruent to TU modulo p from the single product test VS = pF. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelReplacement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelReplacement.lean) | At a generated model point, if the kernel of V contains the kernel of T and T has a partner, `KernelLE.multiple` supplies an integral U with V congruent to TU modulo p. Theorem `PrimeKernel.replace` obtains the partner from local maximality when T has prime kernel. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22590,6 +22594,36 @@ with R outside the kernel. Split the unit
 at R. The complement W belongs to the kernel,
 so `TW = pG` for an integral G. The preceding
 construction then gives a partner for T.
+
+#### Local maximality and kernel partners
+
+[Detect a multiplier on a full ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderMaximalAt.lean).
+Assume that sending all generators of any full
+ideal A into pA forces T into pO. For T outside
+pO this yields a member S of A with TS outside
+pA. The proof tests the generating columns of A.
+
+[Apply local maximality to the prime kernel itself](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalKernelPair.lean).
+Take A to be the kernel of T on the order.
+For S in A, write `TS = pR`. Choosing S
+with TS outside pA forces R outside A.
+This gives the quotient needed to construct
+a partner for T.
+
+[Recover a residue multiple by testing the partner](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelRepresentative.lean).
+For a kernel pair with `ST = pR`, suppose
+`VS = pF`. Cancellation gives `RV = TF`.
+Multiplying the Bézout identity by V then
+gives `V = T(VI + FL) + p(VH + FJ)`, so
+V agrees with an integral multiple of T
+modulo p.
+
+[Replace T by a multiplier with a larger kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelReplacement.lean).
+If the kernel of V contains the kernel of T,
+it contains the partner S of T. This gives
+`VS = pF` and hence `V ≡ TU` modulo p. For a
+prime kernel, local maximality suffices to
+supply the required partner.
 
 #### A prime product for the selected progression
 
