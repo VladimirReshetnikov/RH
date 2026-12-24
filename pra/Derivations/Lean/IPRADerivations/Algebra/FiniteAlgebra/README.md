@@ -110,6 +110,27 @@ Use `NormCycle.reduce` to obtain a new
 index below n and a table element whose
 image accounts for the removed power.
 
+[Choose an exponent below n](TranslationPowerComplement.lean).
+Use `NormCycle.complement` to find t
+and u with J(i)J(t) = F(u), including
+the case i = 0.
+
+[Use both membership rules](TranslationPowerMembership.lean).
+Apply `NormCycle.member` to a power
+and `NormCycle.contains` to an image
+value. Use `NormCycle.into_extension`
+for the range of every listed element.
+
+[Find the row of a product](TranslationExtensionProduct.lean).
+Apply `NormCycle.product` to the two
+row bounds to obtain an in-range row
+and its product equation.
+
+[Use the extension as a subgroup](TranslationExtensionSubgroup.lean).
+Use `NormCycle.inverse` for the inverse
+of an individual row and `NormCycle.subgroup`
+for the complete list of subgroup laws.
+
 ## Rational bases and determinant readings
 
 [Encode the multiplication table of a rational basis](RationalBasisReading.lean).

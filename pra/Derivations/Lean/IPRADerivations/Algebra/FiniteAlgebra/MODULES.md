@@ -106,6 +106,10 @@ Back to [finite algebras](README.md).
 | [`TranslationProductExchange`](TranslationProductExchange.lean) | Translation tables | In a commutative group table, `Group.left_comm` gives a(bc) = b(ac) and `Group.exchange` gives (ab)(cd) = (ac)(bd) for entries in range. |
 | [`TranslationPowers`](TranslationPowers.lean) | Translation tables | For a program J computing successive powers of g, `Powers.add` proves J(i+j) = J(i)J(j). If G(g) = e then `Powers.in_kernel` gives G(J(i)) = e for every index i. |
 | [`TranslationPowerReduction`](TranslationPowerReduction.lean) | Translation tables | For positive n with J(n) = F(g), `NormCycle.reduce` writes J(i)J(j) as J(r)F(u) for some r below n and u in the table whenever i,j are below n. |
+| [`TranslationPowerComplement`](TranslationPowerComplement.lean) | Translation tables | When J(n) = F(g) with n positive, `NormCycle.complement` finds t below n such that J(i)J(t) is in the image of F for each i below n. |
+| [`TranslationPowerMembership`](TranslationPowerMembership.lean) | Translation tables | Theorems `NormCycle.member` and `NormCycle.contains` place every power below n and every image value in the extension. Theorem `NormCycle.into_extension` puts each extension entry in the table. |
+| [`TranslationExtensionProduct`](TranslationExtensionProduct.lean) | Translation tables | For any two extension rows, `NormCycle.product` finds a row in the same list equal to their product by reducing the sum of exponents and combining the image factors. |
+| [`TranslationExtensionSubgroup`](TranslationExtensionSubgroup.lean) | Translation tables | In a commutative group table, `NormCycle.inverse` finds the inverse of each extension row on the same list. With J(n) = F(g), `NormCycle.subgroup` shows that the rows J(t)F(u) for t below n form a subgroup. |
 
 ## Cyclic rational algebras
 

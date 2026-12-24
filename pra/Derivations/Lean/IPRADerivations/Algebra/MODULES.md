@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 436 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 440 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -150,6 +150,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteAlgebra/TranslationProductExchange`](FiniteAlgebra/TranslationProductExchange.lean) | Translation tables | In a commutative group table, `Group.left_comm` gives a(bc) = b(ac) and `Group.exchange` gives (ab)(cd) = (ac)(bd) for entries in range. |
 | [`Algebra/FiniteAlgebra/TranslationPowers`](FiniteAlgebra/TranslationPowers.lean) | Translation tables | For a program J computing successive powers of g, `Powers.add` proves J(i+j) = J(i)J(j). If G(g) = e then `Powers.in_kernel` gives G(J(i)) = e for every index i. |
 | [`Algebra/FiniteAlgebra/TranslationPowerReduction`](FiniteAlgebra/TranslationPowerReduction.lean) | Translation tables | For positive n with J(n) = F(g), `NormCycle.reduce` writes J(i)J(j) as J(r)F(u) for some r below n and u in the table whenever i,j are below n. |
+| [`Algebra/FiniteAlgebra/TranslationPowerComplement`](FiniteAlgebra/TranslationPowerComplement.lean) | Translation tables | When J(n) = F(g) with n positive, `NormCycle.complement` finds t below n such that J(i)J(t) is in the image of F for each i below n. |
+| [`Algebra/FiniteAlgebra/TranslationPowerMembership`](FiniteAlgebra/TranslationPowerMembership.lean) | Translation tables | Theorems `NormCycle.member` and `NormCycle.contains` place every power below n and every image value in the extension. Theorem `NormCycle.into_extension` puts each extension entry in the table. |
+| [`Algebra/FiniteAlgebra/TranslationExtensionProduct`](FiniteAlgebra/TranslationExtensionProduct.lean) | Translation tables | For any two extension rows, `NormCycle.product` finds a row in the same list equal to their product by reducing the sum of exponents and combining the image factors. |
+| [`Algebra/FiniteAlgebra/TranslationExtensionSubgroup`](FiniteAlgebra/TranslationExtensionSubgroup.lean) | Translation tables | In a commutative group table, `NormCycle.inverse` finds the inverse of each extension row on the same list. With J(n) = F(g), `NormCycle.subgroup` shows that the rows J(t)F(u) for t below n form a subgroup. |
 | [`Algebra/FiniteAlgebra/Packed/UnitScalarReadback`](FiniteAlgebra/Packed/UnitScalarReadback.lean) | Packed finite algebras | Theorem `integral_of_unit_agreement` derives integrality at p from the bounded unit and vector agreement tests in any positive basis width. Multiplying by the first basis vector supplies the primitive coordinate. |
 | [`Algebra/FiniteAlgebra/Monic/MonicWordAgreement`](FiniteAlgebra/Monic/MonicWordAgreement.lean) | Monic quotients | Repacking coefficients at a larger radix preserves them after reduction. Theorem `reduced_product_agreement` compares reduced products at a common working width when one coefficient modulus divides the other. |
 | [`Algebra/FiniteAlgebra/Monic/MonicLiftAgreement`](FiniteAlgebra/Monic/MonicLiftAgreement.lean) | Monic quotients | For positive target base q, `residue_relation_eq_lift` identifies the packed residue relation with the repacked coefficient word. Theorem `residue_relation_eq_prescribed` specializes to the selected word at modulus p^k. |
