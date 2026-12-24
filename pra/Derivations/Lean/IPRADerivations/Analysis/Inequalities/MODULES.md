@@ -1,6 +1,6 @@
 # `Analysis/Inequalities` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 38 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 40 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -18,6 +18,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedSumBound`](NonnegativeArithmetic/BinaryDampedSumBound.lean) | Weighted powers | For q ≥ 1, `row.bounds` puts both contributions in [0,wᵢ] for each damped row. Given ∑wᵢ ≤ e, `rows.bounds` puts the truncated sum and the sum of products in [0,e]. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/BinaryRank`](NonnegativeArithmetic/BinaryRank.lean) | Weighted powers | The predicate `ranked` bounds Hᵢ and Wᵢ by 1/u and the damped weight of u for some u ≥ 1 with i < Cu. Theorem `ranked.start` bounds each initial sum of length C by C. For C,m ≥ 1 and mb ≤ t < mV, `ranked.slice` bounds each added term by 1/2^t and 1/2^(b+t), respectively. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DampedMass`](NonnegativeArithmetic/DampedMass.lean) | Weighted powers | Under `ranked` with C,m ≥ 1, `ranked.damped_mass` bounds the sum of the first C·2^(mV) damped terms by C+2mC for every V. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/BinaryDampingWeight`](NonnegativeArithmetic/BinaryDampingWeight.lean) | Weighted powers | The factor (mD/(mD+1))^β(u) is nonincreasing, lies in [0,1] and equals one at u = 1. For u ≥ 1, `factor_reciprocal` recovers the damped reciprocal by multiplying the factor by 1/u. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/DampedPrefix`](NonnegativeArithmetic/DampedPrefix.lean) | Weighted powers | For each positive size u, `restricted.weighted` treats the ordinary and damped reciprocal as a term and its weighted value, and allows both terms to vanish at omitted rows. For nondecreasing sizes, `descending` supplies the common nonincreasing weights. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/QuadraticProduct`](NonnegativeArithmetic/QuadraticProduct.lean) | Finite products | Theorem `prefix_bound` bounds the product of 1 + 1/q² for q from 2 through N+1 by 2(N+1)/(N+2). Theorem `bound` gives the uniform upper bound 2. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/QuadraticMultiplicity`](NonnegativeArithmetic/QuadraticMultiplicity.lean) | Finite products | If every q in a list from 2 through N+1 occurs at most d times, `repeated` bounds the product of (1 + 1/q²)^r along the list by 2^(dr). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DeterminantErrorSchedule`](NonnegativeArithmetic/DeterminantErrorSchedule.lean) | Dyadic bounds | Theorem `cube_le` gives V³ ≤ 2^V for V ≥ 10. Setting V = 10 + 32AKC²m² and U = 4CmV, `paid` gives 2AKU² ≤ 2^V. |

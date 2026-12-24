@@ -4114,6 +4114,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Inequalities/NonnegativeArithmetic/DampedMass`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DampedMass.lean) | Under `ranked` with C,m ≥ 1, `ranked.damped_mass` bounds the sum of the first C·2^(mV) damped terms by C+2mC for every V. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/RankedMass`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/RankedMass.lean) | For ranked rows with C,m ≥ 1, `reciprocal_mass` bounds the ordinary sum by C+mVC. With V ≥ 1 and Z ≥ 3C, `ranked_mass` gives both scheduled estimates ∑Hᵢ ≤ 4CmV and ∑Wᵢ ≤ mZ. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RankedEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RankedEulerWeight.lean) | With Z ≥ 3C, `ranked_weight` derives the normalized weight bound w^r ≤ coefficient d r Z · L from the ranked table, prime prefix, cutoff and multiplicity bounds, sieve steps with the selected fixed actions, initial column differences and terminal identity. |
+| [`Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalAbelUpdate`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalAbelUpdate.lean) | For fixed w, `update` preserves a−b+w(q+H−p) when adding wu,wv to a,b and u,v to p,q. With all four sums initially zero, `at_zero` gives wH. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/BinaryDampingWeight`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDampingWeight.lean) | The factor (mD/(mD+1))^β(u) is nonincreasing, lies in [0,1] and equals one at u = 1. For u ≥ 1, `factor_reciprocal` recovers the damped reciprocal by multiplying the factor by 1/u. |
+| [`Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalAbelOrder`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalAbelOrder.lean) | Theorem `start` bounds the initial expression by H for H ≥ 0 and w ≤ 1. Under p ≤ q+H, `decrease` preserves this bound as the weight decreases and `finish` gives a ≤ b+H for a nonnegative final weight. |
+| [`Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalAbelPrefix`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalAbelPrefix.lean) | For H ≥ 0 and w₀ ≤ 1, `prefix_zero` starts the Abel bound. Theorem `prefix_step` extends it using the ordinary prefix comparison, a nonincreasing weight and the two identities for the new weighted terms. |
+| [`Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalAbelComparison`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalAbelComparison.lean) | For common nonincreasing weights in [0,1] and H ≥ 0, `upper` carries a one-sided bound H on ordinary prefix differences to the full weighted difference. With bounds in both directions, `comparison` bounds the absolute weighted difference by H. |
+| [`Analysis/LinearAlgebra/Determinants/RationalColumnGapTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalColumnGapTest.lean) | At a model point, `gaps_of_cells` obtains the rectangular column gap test from an upper bound J on the absolute difference between each named cell and column zero in its row. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/DampedPrefix`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DampedPrefix.lean) | For each positive size u, `restricted.weighted` treats the ordinary and damped reciprocal as a term and its weighted value, and allows both terms to vanish at omitted rows. For nondecreasing sizes, `descending` supplies the common nonincreasing weights. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/AbelEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/AbelEulerWeight.lean) | For entries represented by restricted damped sums over a common sorted list, `harmonicColumns.gaps` supplies the initial column gap bound with the same Z that bounds the ordinary reciprocal differences on every prefix. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18253,6 +18261,47 @@ sum estimates. The sieve steps, fixed actions on selected prefix
 rows, initial column differences bounded by `Z` and terminal
 identity remain hypotheses. The normalized selected weight then
 satisfies `w^r ≤ coefficient d r Z · L` after clearing denominators.
+
+#### Column differences by Abel summation
+
+Let `a,b` be the weighted sums and `p,q` the ordinary sums.
+At fixed weight `w`, [adding a pair of terms](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalAbelUpdate.lean)
+preserves `a−b+w(q+H−p)`. Its initial value is `wH`.
+
+The [binary damping factor](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDampingWeight.lean)
+`(mD/(mD+1))^β(u)` lies in [0,1] and decreases weakly with
+`u`. Multiplying by `1/u` for `u ≥ 1` gives the damped weight.
+
+As long as `p ≤ q+H`, [decreasing the weight](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalAbelOrder.lean)
+preserves the upper bound `H` on the Abel expression. A
+nonnegative final weight then gives `a ≤ b+H`.
+
+For [a prefix of positive length k](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalAbelPrefix.lean), the bound
+uses the weight at `k−1`. The step to `k+1` uses the new
+weight at `k` and the ordinary comparison through length `k`.
+
+Thus [finite Abel summation](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/WeightedSums/RationalAbelComparison.lean) preserves a uniform
+bound `H ≥ 0` on ordinary prefix differences when both lists use
+the same nonincreasing weights in [0,1]. A two-sided comparison
+at every prefix gives an absolute difference bound for the full
+weighted sums. The lists may have different supports.
+
+For a [matrix of sums](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalColumnGapTest.lean), compare every cell with
+column zero in its row. A common absolute difference bound
+`J` supplies the column gap test for the entire matrix.
+
+For [a list sorted by size](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DampedPrefix.lean), use the damping factor
+at every position, including positions omitted from a sum. The
+ordinary and damped terms both vanish at an omitted position,
+so the same nonincreasing weights apply to different selections.
+
+The [initial column test](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/AbelEulerWeight.lean) uses a common list of
+nondecreasing sizes. Represent each entry and its counterpart in
+column zero by damped sums on that list. If the corresponding
+ordinary reciprocal sums differ by at most `Z` on every prefix,
+`harmonicColumns.gaps` supplies the column gap bound for
+`ranked_weight` with the same `Z`. The representations, order,
+ordinary prefix bounds and other sieve hypotheses remain inputs.
 
 #### A prime product for the selected progression
 
