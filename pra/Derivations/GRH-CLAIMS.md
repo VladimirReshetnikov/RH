@@ -4573,6 +4573,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPairedKernelDegree`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernelDegree.lean) | For a complementary pair, `paired_degrees` gives m^d as the degree of the T-kernel in A times the degree of the S-kernel inside that T-kernel. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelNormPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelNormPair.lean) | For integral solutions TX = mU and SY = mV with XY = mG and G = e + mW, `paired_norms` gives norm(X)·norm(Y) = m^d·norm(G) and gcd(m^d,norm(G)) = 1. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelDegreeGcd`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelDegreeGcd.lean) | Given `kernelPair` and `kernelNormPair`, `kernel_degree_gcd` computes the degree for T as gcd(m^d,norm(X)), and `kernel_degree_of_norm_pair` gives equality of this degree across all full ideals of the order. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAlgebraQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAlgebraQuotient.lean) | For a context proving the commutative algebra laws, `view` maps a column to its class modulo provable entrywise equality. Theorems `sound` and `derive` convert between derivations of `matEq` and equality of classes. Theorem `view_mul` interprets algebra multiplication. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAlgebraRing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAlgebraRing.lean) | The instance `instCommRing` makes the column quotient a commutative ring. Its multiplication, unit and distributive laws follow by induction on representatives from iPRA proofs of the corresponding algebra identities. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAlgebraExpressions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAlgebraExpressions.lean) | The tactic `ipra_alg_expr c` normalizes polynomial identities of coded columns using a proof c of the commutative algebra laws. Theorem `view_scale` interprets scalar multiplication as multiplication by a scaled unit. The form `ipra_alg_expr c with [h, k]` translates both equalities along with the goal for further reasoning. |
+| [`Analysis/LinearAlgebra/Local/RationalIdempotentPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentPatch.lean) | For W = e − Z, Y = Z² + BW and V = CZ + W², `patch_identity` gives ZY + WV = e + ZW(B + C − 3e). Given ZW = MR, `patch_unit` exhibits the error as M times a column. Theorems `integer_blend` and `integer_patchError` supply integrality under the corresponding input hypotheses. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21712,6 +21716,31 @@ By coprimality of the remaining factor, the first
 degree equals `gcd(m^d,norm(X))`. Given both
 certificates, the same formula applies to every
 full ideal of the order.
+
+#### Calculating with columns in a commutative algebra
+
+[Pass from column codes to equivalence classes](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAlgebraQuotient.lean).
+A proof of the algebra laws fixes the multiplication
+and unit. Two classes agree exactly when the
+context proves entrywise equality of the columns.
+
+[Use the commutative ring structure](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAlgebraRing.lean) to
+calculate with these classes. Quotient induction
+reduces the ring laws to identities already
+proved for the underlying columns.
+
+[Normalize algebra expressions](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAlgebraExpressions.lean) with
+`ipra_alg_expr c`. Products, sums, differences
+and scalar multiples become ring expressions.
+The form `ipra_alg_expr c with [h, k]` converts
+the goal and named equalities together.
+
+[Combine two choices with weights Z and W](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentPatch.lean).
+For `W = e − Z`, the two columns `Y = Z² + BW`
+and `V = CZ + W²` satisfy
+`ZY + WV = e + ZW(B + C − 3e)`.
+If `ZW = MR`, this gives an explicit multiple
+of M for the difference from the unit.
 
 #### A prime product for the selected progression
 
