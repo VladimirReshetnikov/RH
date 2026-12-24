@@ -4291,6 +4291,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/FiniteOperations/FiniteSums/EqualBlockSums`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/EqualBlockSums.lean) | For c blocks of h keys, `grouping.member` finds the original index at position j of block i and `entry_at` reads the corresponding summand. If any two original values differ by at most E, `grouping.block_distance` bounds the difference between any two block sums by h·E. |
 | [`Analysis/FiniteOperations/FiniteSums/EqualBlockPartition`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/EqualBlockPartition.lean) | Theorem `grouping.block_partition` realizes the original total as a partition into c blocks. For any chosen block, every part differs from its sum by at most h·E when all original summands lie within E of each other. |
 | [`Analysis/FiniteOperations/FiniteSums/ResidueGridBlocks`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridBlocks.lean) | When c·h = q^d, order the residue words by a bounded injective key. For L,q positive and a uniform line variation bound K, `regular.blocks` partitions the box sum into c groups of h grids. Every group count differs from a chosen one by at most h·d·L^(pred d)·K. |
+| [`Foundations/GeneratedModels/SumScale`](Lean/IPRADerivations/Foundations/GeneratedModels/SumScale.lean) | At a point of a PRA model, `sum_scale_model` pulls a common factor K out of a natural sum when each named summand below the bound equals K times its counterpart. The two programs may use different parameters. |
+| [`Analysis/FiniteOperations/FiniteSums/EqualBlockSelection`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/EqualBlockSelection.lean) | For a bounded injective key and blocks of length h, select an input when the quotient of its key by h equals a. Theorem `grouping.selected_block` evaluates the resulting sum on block i as the original block sum times the equality indicator for a and i. |
+| [`Analysis/FiniteOperations/FiniteSums/EqualBlockExtraction`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/EqualBlockExtraction.lean) | For a valid block index a, `grouping.extract` identifies the sum of the selected values in the original order with the sum of block a in key order. Summing the equality indicators over the blocks leaves exactly the chosen block. |
+| [`Analysis/FiniteOperations/FiniteSums/ResidueGridSelection`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridSelection.lean) | When G equals F times the chosen block indicator on each joined word, `selection.grids` gives the corresponding relation between their grid counts. For a fixed residue word, the key and its quotient stay constant as the coarse word varies. |
+| [`Analysis/FiniteOperations/FiniteSums/ResidueGridExtraction`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridExtraction.lean) | With positive L,q and a bounded injective key ordering the residue words into c groups of h, `selection.total` identifies the sum of G over the whole box with the count of F on the selected group a < c. This equality needs no variation bound. |
+| [`Analysis/FiniteOperations/FiniteSums/ResidueGridSublattice`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridSublattice.lean) | Given a valid grouping, selection and identities for the full count R and selected count V, `regular.selected_partition` partitions R into c parts each within J of V when h·d·L^(pred d)·K ≤ J. Only the full test needs the uniform line variation bound K. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19451,6 +19457,43 @@ on the `q^d` offsets, with `c·h = q^d`. For positive
 differs from a chosen one by at most `h·d·L^(pred d)·K`.
 A coset application still needs a key that places
 each coset in one such block.
+
+#### Extracting one block of residue grids
+
+[Pull a common factor out of a bounded sum](Lean/IPRADerivations/Foundations/GeneratedModels/SumScale.lean)
+at a model point. It suffices to check the equality
+on named indices below the bound, even when the two
+summand programs use different parameters.
+
+[Select inputs by the quotient of the key](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/EqualBlockSelection.lean).
+For a key `i·h+j` with `j < h`, the quotient by
+`h` is `i`. The indicator for block `a` is therefore
+constant across block `i`. The sum of selected values
+on this block equals its original sum times `[a = i]`.
+
+[Recover one block from the total of the selected values](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/EqualBlockExtraction.lean).
+For `a < c`, summing over the `c` blocks leaves only
+the contribution of block `a`. The original order of
+the selected summands is immaterial.
+
+[Transfer selection on fine words to the grid counts](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridSelection.lean).
+At a fixed residue word the quotient of its key
+does not depend on the coarse word. The same
+indicator therefore multiplies the whole grid count.
+
+[Identify the selected sum over the full box](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridExtraction.lean)
+with the original count on the chosen group of `h`
+residue grids. This is an exact identity for positive
+`L,q` and a valid grouping, independent of any
+variation estimate.
+
+[Compare every part with a selected count](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridSublattice.lean).
+Supply the key, the selection rule and the identities
+for the full count `R` and selected count `V`. If the
+full test has line variation at most `K`, each of the
+`c` parts of `R` lies within `J` of `V` whenever
+`h·d·L^(pred d)·K ≤ J`. The selected test may vary
+more rapidly along a line.
 
 #### A prime product for the selected progression
 
