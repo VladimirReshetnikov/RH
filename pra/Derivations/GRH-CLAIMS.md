@@ -4964,6 +4964,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedProjection`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedProjection.lean) | A `SelectedProjection` retains the required lower factors, checks the shifted principal label only at selected upper factors and bounds the multiplicity of the degree projection. Given the original order data, class presentations and product congruence, `SelectedProjection.euler` supplies the Euler projection with the two computed product tags. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedBound`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedBound.lean) | Given the order data, presentations and product congruence, `SelectedProjection.card_le` bounds the number of distinct tag pairs by the projection multiplicity n. Theorem `SelectedProjection.quotient_le` bounds the number of cosets of the image of a class homomorphism by n. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedGraph`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedGraph.lean) | Under the selected projection bound, `SelectedProjection.graph` proves graph coverage from occurrences of (V(i),i) for i < n and an extra pair (y,r). Theorem `SelectedProjection.graph_swap` obtains the same conclusion from occurrences of (i,V(i)) and (r,y). |
+| [`Foundations/GeneratedModels/BoundedSurjections`](Lean/IPRADerivations/Foundations/GeneratedModels/BoundedSurjections.lean) | At a generated model point, `firstInFiber_spec` finds a preimage below M for each attained value. Theorem `surjection_le` gives N ≤ M when every value below N has such a preimage, even if other outputs lie outside the target interval. |
+| [`Foundations/GeneratedModels/RectangleCounting`](Lean/IPRADerivations/Foundations/GeneratedModels/RectangleCounting.lean) | For a program on an M by R rectangle, `rectangle_injection` gives MR ≤ N when the values lie below N and distinguish all pairs. Theorem `rectangle_surjection` gives N ≤ MR when each value below N occurs at some pair. |
+| [`Analysis/LinearAlgebra/Local/RationalClassNumber`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNumber.lean) | Theorem `OrderProgram.values_eq` equates label equality on active classes with equality of the chosen program values. For the identity program, `OrderProgram.class_eq_iff` gives distinct labels to distinct active classes. The labels below `classNumber` decode to active representatives. |
+| [`Analysis/LinearAlgebra/Local/RationalClassCancellation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassCancellation.lean) | Given presentations on the active classes, `ClassPresentations.divide` finds an active u with a·u = b for active a and b. Theorem `ClassPresentations.cancel_left` cancels a common active multiplier on the left of two class products. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24934,6 +24938,38 @@ witnesses for all n rows and the extra pair.
 The row index may occur in either coordinate.
 When it comes first, swap both the rows and
 the extra pair to obtain the same graph cover.
+
+#### Counting bounded images and classes
+
+[Count target values by their first preimages](Lean/IPRADerivations/Foundations/GeneratedModels/BoundedSurjections.lean).
+Bounded search selects a source row below
+M for every attained value. Distinct values
+have distinct selected rows. If every value
+below N is attained, this injection gives
+N ≤ M without any condition on other outputs.
+
+[Compare a rectangle with an interval](Lean/IPRADerivations/Foundations/GeneratedModels/RectangleCounting.lean).
+Encode the pair (i,j) as iR + j.
+Quotient and remainder recover its
+coordinates. The interval counting laws
+now give both size inequalities directly
+from tests on the two coordinates.
+
+[Number the active classes without repetitions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNumber.lean).
+Pair a single program with a constant tag.
+On active addresses equality of labels is
+then equality of the program values. With
+the identity program each active address
+receives its own label, and every index
+below the class number has an active
+representative.
+
+[Solve and cancel a translation on active classes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassCancellation.lean).
+Multiplying b by an active inverse of a
+gives an active solution to a·u = b.
+Multiplying equal products by the same
+inverse cancels the fixed factor, so this
+solution is unique.
 
 #### A prime product for the selected progression
 
