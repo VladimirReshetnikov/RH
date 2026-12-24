@@ -4988,6 +4988,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalIntertwinerProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerProduct.lean) | Suppose WX = mA, WY = mB and WZ = mC with positive m. Theorem `divide_product` transfers XY = aZ to AB = aC for a rational scalar a using the intertwining equation at X alone. |
 | [`Analysis/LinearAlgebra/Local/RationalBasisTransportProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportProduct.lean) | The `UnitalTransport` structure records order data and an integral map preserving the original unit. Given action tests at the relevant inputs, `UnitalTransport.value` computes integral images, `UnitalTransport.value_unit` preserves the enlarged unit and `UnitalTransport.value_product` transfers XY = aZ. |
 | [`Analysis/LinearAlgebra/Local/RationalBasisTransportMatrix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportMatrix.lean) | For an integral unital map preserving the old action at every input, `UnitalTransport.matrix` gives an integral transported matrix whose multiple by the positive denominator is the computed numerator. It maps the enlarged unit to the target unit and preserves the action on every input. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicProductAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductAction.lean) | In a commutative rational algebra, the bounded test `respects` checks the action of S on standard basis vectors. Theorem `respects_matrix` extends the regular matrix identity to every column X and `respects_at` gives S(XY) = (SX)(SY). |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProduct.lean) | The program `orbitProduct` iterates L(X)S on the unit. Theorems `orbitProduct_zero` and `orbitProduct_succ` identify its initial value and recurrence. Theorem `orbitProduct_integer` proves integrality at every length for integral data. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicProductStep`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductStep.lean) | For a unital multiplicative action on a commutative rational algebra, `orbitProduct_step` appends the factor S^j X at length j. When S^k is the identity, `orbitProduct_fixed` proves that S fixes the product of length k for every input X. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicProductLaw`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductLaw.lean) | Theorem `orbitProduct_congr` preserves equality of input columns at any length. In a rational algebra where S fixes the unit, `orbitProduct_unit` gives the unit at every length when the input is the unit. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicProductScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductScale.lean) | For a multiplicative action on a commutative rational algebra, `orbitProduct_link` carries XY = aT to the corresponding product identity at length j with scale a^j. Theorem `orbitProduct_mul` gives multiplicativity, and `orbitProduct_scale` gives scaling when the action also fixes the unit. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25150,6 +25155,45 @@ by its denominator. The resulting integral
 matrix sends the enlarged unit to the new
 target unit and satisfies the action
 identity at every input.
+
+#### Products along a linear action
+
+[Test multiplication on the basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductAction.lean).
+Write L(X) for multiplication by X.
+Check L(SX)S = SL(X) on the standard
+basis vectors. By commutativity, each
+basis test gives the corresponding column
+of this matrix equation for any X.
+Applying it to Y gives multiplicativity.
+
+[Iterate the action on the unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProduct.lean).
+Starting from the unit, apply S to each
+preceding value and multiply by X. This
+recurrence is the power of the matrix
+L(X)S applied to the unit. Integral
+multiplication tables, S, X and the unit
+give an integral output at every length.
+
+[Append the last factor and rotate a full period](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductStep.lean).
+At length j the next factor is S^j X.
+Applying S advances every factor by one
+step. When S^k is the identity, the last
+factor returns to X, so the length k product
+is fixed. The calculation also covers X = 0.
+
+[Replace equal inputs and evaluate at the unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductLaw.lean).
+Equal input columns give equal products for
+every length. If S fixes the unit, the
+recurrence starting with X equal to the
+unit stays at the unit throughout.
+
+[Propagate a scaled product equation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductScale.lean).
+If XY = aT, the products at length j
+for X and Y multiply to a^j times the
+product for T. Setting a to one gives
+multiplicativity. If S fixes the unit,
+scaling a single input by a scales its
+product by a^j.
 
 #### A prime product for the selected progression
 
