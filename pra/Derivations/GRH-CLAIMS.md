@@ -4530,6 +4530,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalSubidealRowImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealRowImage.lean) | For B homothetic to A ⊆ C, `push_row` sends an occupied row of B to an occupied row of C with value in A when the source size times the relative index is within the cutoff. |
 | [`Analysis/LinearAlgebra/Local/RationalSubidealRowPreimage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealRowPreimage.lean) | Theorem `pull_row` maps an occupied ambient row whose value belongs to the subideal back to an occupied source row under the same cutoff, with exact relative index scaling. |
 | [`Analysis/LinearAlgebra/Local/RationalSubidealRowInverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealRowInverse.lean) | Theorems `pull_push` and `push_pull` prove a bijection between occupied source rows satisfying the scaled size bound and occupied ambient rows whose values belong to the subideal. |
+| [`Analysis/LinearAlgebra/Local/RationalLevelWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelWitness.lean) | For integral square W and positive m, `level_full` certifies the kernel lattice. Theorems `level_witness` and `level_member` convert membership of an integral X to and from an integral solution of WX = mY. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealClosure`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClosure.lean) | Theorem `ideal_left` gives closure of a full ideal under left multiplication by an integral element of the order. Theorems `ideal_add` and `ideal_scale` give addition and natural scaling in any full integral lattice. |
+| [`Analysis/LinearAlgebra/Local/RationalLatticeChain`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeChain.lean) | For full integral matrices A and K, `chain_member` recovers membership in A and membership of the coordinates in K from membership in AK. Theorem `member_of_chain` proves the converse for any integral coordinate witness. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealKernel.lean) | For a full ideal A, integral multiplier T and positive m, `action_coords` expresses multiplication by T in A coordinates. Theorem `kernel_data` proves that `idealKernel` gives a full integral sublattice of A. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealKernelTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealKernelTest.lean) | For positive m, `kernel_image` computes Y in the ideal A satisfying TX = mY for each kernel member X. Theorem `kernel_member` proves membership from such an equation with X and Y in A. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21333,6 +21338,45 @@ domain consists of occupied rows in `C` with
 values in `A`. Each round trip preserves the
 principal ideal, so uniqueness of an occupied
 row recovers the original numerical index.
+
+#### Ideals defined by congruences
+
+[Produce a witness for a linear congruence](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelWitness.lean).
+The computed basis `K` for the kernel of `W`
+modulo positive `m` has positive index. Given
+`X = Kw` and `WK = mQ`, the column `Y = Qw`
+witnesses `WX = mY`. Conversely, an integral
+solution gives coordinates in the kernel lattice.
+
+[Keep arithmetic inside the lattice](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClosure.lean).
+Adding or scaling integral coordinate witnesses
+shows that sums and natural multiples remain
+in any full integral lattice. For a full ideal
+of the order, stability and commutativity also
+allow left multiplication by an integral element.
+
+[Pass through two lattice bases](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeChain.lean).
+The product `AK` of two full integral bases
+has positive index. Membership in its lattice
+requires membership in `A` with coordinates in
+`K`. Full rank makes those coordinates unique,
+and any such factorization suffices to prove
+membership in `AK`.
+
+[Build the kernel in ideal coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealKernel.lean).
+For an integral element `T`, let `W` be its
+action matrix on a full ideal `A`. Then
+`X = AY` implies `TX = A(WY)`. Multiplying the
+basis of `A` by the kernel basis of `W` modulo
+positive `m` gives a full sublattice of `A`.
+
+[Test membership in the resulting sublattice](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealKernelTest.lean).
+For an integral column `X`, kernel membership
+gives `X ∈ A` and a computed `Y ∈ A` satisfying
+`TX = mY`. Conversely, if both columns belong
+to `A` and satisfy the equation, cancellation
+of the full ideal basis gives the congruence
+in coordinates and thus kernel membership.
 
 #### A prime product for the selected progression
 
