@@ -420,3 +420,19 @@ scaled output integrality, free lower-degree factor witness, residue recovery,
 and stage log-width growth (`low_digit_multiplier_exponent`,
 `low_digit_lower_degree_factor_witness`, `low_digit_residue_recovers_A`,
 `stage_log_width_growth`).
+
+[`FilteredPowerProbeDepthAndTangentLocalization`](FilteredPowerProbeDepthAndTangentLocalization.lean)
+formalizes OpenAI ERH §16 (`A lower bound for the increment from the filtered power`,
+eqs. `t:jointprobe`, `t:jointcone`, `t:chordgap`, `t:star`, `t:rem`, Claim `t:loc`,
+and `t:retained-local`) in 18 embedded-iPRA theorems with zero `GRH/` imports:
+convex secant bounds and joint cone saturation (`convex_secant_lower_bound`,
+`read_truncation_monus_eq_meet`, `joint_cone_coordinate_lower`,
+`cone_truncation_arc_removal`), quadratic chord gap and tilted affine graded ideal
+closure (`quadratic_chord_gap_lower`, `affine_lower_part_additive`,
+`tilt_loss_additive`, `tilt_loss_region_cap`, `graded_ideal_convolution_D`,
+`graded_ideal_convolution_N`, `shallow_product_forces_shallow_factors`,
+`two_expression_join_in_ideal`), and starred/remainder local representatives with
+filtered multiplication weight tolerance (`star_rem_split_meet_eq`,
+`rem_profile_inner_window_lower`, `shallow_star_confines_to_window`,
+`first_weight_cross_diff_identity`, `four_pred_le_sq`,
+`filtered_mul_weight_within_tolerance`).
