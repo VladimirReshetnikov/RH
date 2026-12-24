@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,008 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,011 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -631,6 +631,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalCorrectedPairReader`](Local/RationalCorrectedPairReader.lean) | Lattice index bounds | The rule `correctedPair_at` evaluates the binary reader on a packed pair of units. It applies the correction to the lift of the translation preimage computed from their projected values. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitNormDescent`](Local/RationalUnitNormDescent.lean) | Lattice index bounds | Assuming `NormDescent` and a kernel norm lift, `UnitProjection.correct_pair` computes a link between fixed units whose projections differ by an H-translation. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitQuotientLift`](Local/RationalUnitQuotientLift.lean) | Lattice index bounds | Theorem `UnitProjection.quotient` constructs a `UnitQuotient` from a periodic action, a finite unit projection, a kernel norm lift, a subgroup list and norm descent. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedUnitImage`](Local/RationalFixedUnitImage.lean) | Lattice index bounds | Theorem `UnitProjection.norm_image` puts the finite norm image inside the projection of fixed units. Theorems `FixedImage.mul` and `FixedImage.factor` give closure of that projection under products and division. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedPowerGap`](Local/RationalFixedPowerGap.lean) | Lattice index bounds | Given J(n) = F(g), G(g) = e and `FixedPowerGap`, `UnitProjection.shifts` supplies n shifts separated modulo the norm image, in the extension of that image by the powers of g. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerNormDescent`](Local/RationalPowerNormDescent.lean) | Lattice index bounds | Under `FixedPowerGap`, `UnitProjection.norm_descent` reduces a translation between projected fixed units by J(r)F(u), for r below n, to translation by F(u) alone. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockIndicator`](Local/RationalBlockIndicator.lean) | Ideal class rows | The term `blockBit` checks the word bound, membership in the zero coset and the orbit cutoff with any number of parameters. Theorem `blockBit_cases` proves it is binary, and `blockBit_iff` identifies acceptance with `occupied` at arity one. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRow`](Local/RationalClassRow.lean) | Ideal class rows | The bit `classRow` tests a class address and a word. Theorem `classRow_iff` characterizes acceptance by `classBit` and occupancy. Under the order hypotheses, `classRow_bounds` places accepted addresses and words below `classLimit` and `wordLimit`, with relative size from one through v. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRowMaps`](Local/RationalClassRowMaps.lean) | Ideal class rows | Theorems `classPush_at` and `classPull_at` identify forward and reverse word maps with the corresponding subideal row programs at specified class addresses. The predicate `rowTest` checks membership in the kernel of T on the target lattice. |

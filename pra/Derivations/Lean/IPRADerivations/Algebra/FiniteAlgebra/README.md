@@ -131,6 +131,11 @@ Use `NormCycle.inverse` for the inverse
 of an individual row and `NormCycle.subgroup`
 for the complete list of subgroup laws.
 
+[Reduce an equality to the exponent difference](TranslationPowerDifference.lean).
+Apply `NormCycle.difference` for ordered
+exponents and `NormCycle.separate` to
+handle the two possible orders.
+
 ## Rational bases and determinant readings
 
 [Encode the multiplication table of a rational basis](RationalBasisReading.lean).

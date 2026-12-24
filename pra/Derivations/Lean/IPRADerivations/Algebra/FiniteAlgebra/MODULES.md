@@ -110,6 +110,7 @@ Back to [finite algebras](README.md).
 | [`TranslationPowerMembership`](TranslationPowerMembership.lean) | Translation tables | Theorems `NormCycle.member` and `NormCycle.contains` place every power below n and every image value in the extension. Theorem `NormCycle.into_extension` puts each extension entry in the table. |
 | [`TranslationExtensionProduct`](TranslationExtensionProduct.lean) | Translation tables | For any two extension rows, `NormCycle.product` finds a row in the same list equal to their product by reducing the sum of exponents and combining the image factors. |
 | [`TranslationExtensionSubgroup`](TranslationExtensionSubgroup.lean) | Translation tables | In a commutative group table, `NormCycle.inverse` finds the inverse of each extension row on the same list. With J(n) = F(g), `NormCycle.subgroup` shows that the rows J(t)F(u) for t below n form a subgroup. |
+| [`TranslationPowerDifference`](TranslationPowerDifference.lean) | Translation tables | For i ≤ j below n, `NormCycle.difference` reduces J(i)F(u) = J(j)F(v) to J(j−i)F(v) = F(u). If such a difference must vanish, `NormCycle.separate` recovers equality of the exponents. |
 
 ## Cyclic rational algebras
 

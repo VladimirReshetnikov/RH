@@ -5169,6 +5169,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteAlgebra/TranslationPowerMembership`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationPowerMembership.lean) | Theorems `NormCycle.member` and `NormCycle.contains` place every power below n and every image value in the extension. Theorem `NormCycle.into_extension` puts each extension entry in the table. |
 | [`Algebra/FiniteAlgebra/TranslationExtensionProduct`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationExtensionProduct.lean) | For any two extension rows, `NormCycle.product` finds a row in the same list equal to their product by reducing the sum of exponents and combining the image factors. |
 | [`Algebra/FiniteAlgebra/TranslationExtensionSubgroup`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationExtensionSubgroup.lean) | In a commutative group table, `NormCycle.inverse` finds the inverse of each extension row on the same list. With J(n) = F(g), `NormCycle.subgroup` shows that the rows J(t)F(u) for t below n form a subgroup. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedUnitImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedUnitImage.lean) | Theorem `UnitProjection.norm_image` puts the finite norm image inside the projection of fixed units. Theorems `FixedImage.mul` and `FixedImage.factor` give closure of that projection under products and division. |
+| [`Algebra/FiniteAlgebra/TranslationPowerDifference`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationPowerDifference.lean) | For i ≤ j below n, `NormCycle.difference` reduces J(i)F(u) = J(j)F(v) to J(j−i)F(v) = F(u). If such a difference must vanish, `NormCycle.separate` recovers equality of the exponents. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedPowerGap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedPowerGap.lean) | Given J(n) = F(g), G(g) = e and `FixedPowerGap`, `UnitProjection.shifts` supplies n shifts separated modulo the norm image, in the extension of that image by the powers of g. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerNormDescent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerNormDescent.lean) | Under `FixedPowerGap`, `UnitProjection.norm_descent` reduces a translation between projected fixed units by J(r)F(u), for r below n, to translation by F(u) alone. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26734,6 +26738,34 @@ the product of the two powers lies in
 the image. Invert that image value and
 solve for the remaining factor by division
 in the table. The resulting row is an inverse.
+
+#### Separating powers by the image of fixed units
+
+[Locate the norm image among projected fixed units](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedUnitImage.lean).
+Each norm value is the projection of an
+orbit product, which is fixed. If i and j
+are projections of fixed units and ki = j,
+a ratio of the two units projects to k.
+
+[Compare two powers by cancelling the smaller one](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationPowerDifference.lean).
+The remaining exponent is still below n.
+If no positive exponent below n carries
+one image value to another, the two
+original exponents must agree.
+
+[Exclude nonzero differences by fixed lifts](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedPowerGap.lean).
+If J(k) sends one norm value to another,
+it is a quotient of two projected fixed
+units. The fixed power gap requires k = 0
+for such an exponent below n. This gives
+the separation needed for the shifts.
+
+[Remove the power from a translation between fixed units](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerNormDescent.lean).
+The two endpoints and the norm factor
+are projections of fixed units. Hence the
+power factor has a fixed lift as well.
+Its exponent must be zero, leaving a
+translation by the norm factor alone.
 
 #### A prime product for the selected progression
 

@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,380 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,381 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -625,6 +625,10 @@ for the list of powers times image values.
 [Build a subgroup from an endomorphism image and powers](FiniteAlgebra/TranslationExtensionSubgroup.lean)
 when the nth power of g equals F(g).
 
+[Separate powers modulo an image](FiniteAlgebra/TranslationPowerDifference.lean)
+by testing the positive differences
+of exponents below n.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 440-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 441-module catalog linking each Lean file to its source packet and proved theorems.
