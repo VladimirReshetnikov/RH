@@ -5336,6 +5336,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Inequalities/NonnegativeArithmetic/PlaceScalePrecision`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceScalePrecision.lean) | For linear error η ≤ R t, the term `precision` multiplies the sum of the seed bound and twice the full product bound by t. Theorems `seed_error` and `whole_error` verify both error allowances at that precision. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaceSchedule`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceSchedule.lean) | The terms `scaledPlaces` and `scaledPeaks` set R = X Z and Q = K R. Theorem `scaled_budget` supplies `PlaceBudget` from the threshold for X, the identity size bound, positivity and two error inequalities. |
 | [`Analysis/LinearAlgebra/Local/RationalPlacePrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePrecision.lean) | Theorem `precision_budget` verifies `PlaceBudget` at the prescribed precision for η ≤ R t. Theorem `linear_budget` handles η ≤ Q D by taking t = K D for positive D. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowEvaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowEvaluation.lean) | The term `dot` reads the single entry of a row times a column. Theorem `represents_dot` shows that for integral inputs the signed numerator `value` represents this entry with denominator one. |
+| [`Analysis/LinearAlgebra/Gram/RationalRowBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRowBound.lean) | For a signed function represented by one rational row on integral columns, theorem `row_bound` converts a bound H on the standard columns into a bound d H times the height of any integral input. |
+| [`Analysis/LinearAlgebra/Gram/RationalSymmetricRowBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSymmetricRowBound.lean) | For a symmetric signed form represented by a row in its second argument, theorem `symmetric_row_bound` extends a bound H on standard pairs to d² H times the product of the two input heights. |
+| [`Analysis/LinearAlgebra/Local/RationalGaussianDefectRow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianDefectRow.lean) | For fixed X the row `defectRow` represents Q A(XY) + a U(Y) + b V(Y) on integral columns Y. Theorem `represents_defectRow` gives the signed numerator with denominator one for integral rows and basis. |
+| [`Analysis/LinearAlgebra/Local/RationalGaussianEvaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianEvaluation.lean) | The term `evaluate` pairs two signed row values as a Gaussian integer. Theorems `re_defect` and `im_defect` expand the coordinates of Q times the evaluation of X Y minus the product of the two evaluations. |
+| [`Analysis/LinearAlgebra/Local/RationalGaussianDefectCoordinates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianDefectCoordinates.lean) | Theorems `represents_re_defect` and `represents_im_defect` give exact rows representing the two signed error coordinates as functions of Y for fixed X. |
+| [`Analysis/LinearAlgebra/Local/RationalGaussianDefectSymmetry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianDefectSymmetry.lean) | Theorem `value_congr` identifies signed row values on equal integral columns. In a commutative algebra with integral basis, `re_symmetric` and `im_symmetric` show that each error coordinate is unchanged by exchanging X and Y. |
+| [`Analysis/LinearAlgebra/Local/RationalGaussianBasisError`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianBasisError.lean) | For integral rows and a commutative algebra with integral basis, theorem `basis_error` extends an ℓ¹ multiplication error bound H on standard pairs to a bound of 4 d² H times the product of the input heights on twice the ℓ¹ error. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28129,6 +28137,67 @@ denominator Q, take t = K D. Since
 Q = K R, the error is at most R t.
 The same precision then suffices for
 both error inequalities.
+
+#### Gaussian multiplication error on basis pairs
+
+[Evaluate an integral row on a column](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowEvaluation.lean).
+Read the unique entry of the product
+and take its signed numerator. For
+integral inputs the denominator is
+one, so the numerator gives the exact
+value of the row.
+
+[Estimate a row using standard columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRowBound.lean).
+Testing each standard column bounds
+every entry of the row. The matrix
+product estimate then bounds its
+value on Y by d times H times the
+height of Y.
+
+[Extend a bound on pairs of standard columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSymmetricRowBound.lean).
+Apply the row estimate with one
+standard column fixed, then use
+symmetry to exchange the arguments.
+A second application treats the
+remaining arbitrary column.
+
+[Represent the three terms of a coordinate by one row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianDefectRow.lean).
+Fix X and compose row A with the
+matrix of multiplication by X.
+Scale that row by Q and add the
+two rows U and V with signed
+coefficients a and b.
+
+[Compute the Gaussian multiplication error](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianEvaluation.lean).
+Use rows U and V for the real and
+imaginary parts. Multiply the evaluation
+of X Y by the common scale Q before
+subtracting the product of the two
+individual evaluations.
+
+[Choose the coefficients for each error coordinate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianDefectCoordinates.lean).
+For the real part use the coefficients
+−U(X) and V(X) on rows U and V.
+For the imaginary part use −V(X)
+and −U(X). Each resulting row
+represents the full signed error
+in its coordinate.
+
+[Exchange the two inputs of the error](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianDefectSymmetry.lean).
+Commutativity identifies the product
+columns X Y and Y X. The two rows
+therefore give equal signed values
+on these columns. The remaining terms
+agree by integer arithmetic.
+
+[Extend the Gaussian error test to all integral columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianBasisError.lean).
+Apply the symmetric row estimate to
+each signed error coordinate before
+adding their magnitudes. If H bounds
+the ℓ¹ error on standard pairs, twice
+the error on X and Y is at most
+4 d² H times their two heights
+multiplied together.
 
 #### A prime product for the selected progression
 
