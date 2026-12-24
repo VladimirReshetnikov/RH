@@ -4478,6 +4478,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPrincipalTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalTransfer.lean) | Theorem `samePrincipal_transport` transfers mutual membership under entrywise equality of integral columns. In the field case, `selected_principal_unique` proves entrywise equality of accepted columns generating the same principal ideal. |
 | [`Analysis/LinearAlgebra/Local/RationalMemberIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMemberIndex.lean) | Given an integral factorization of multiplication by X through the lattice and sufficient radius, `member_index_spec` gives an accepted word for its principal ideal under the relative cutoff in the field case. Theorem `member_index_unique` equates accepted indices for the same ideal. |
 | [`Analysis/LinearAlgebra/Local/RationalRescaledRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRescaledRows.lean) | Theorem `rescaled_rows` writes the zero coset count at cv as a sum of membership bits. In the field case with the required integral factorizations, `row_size` bounds relative sizes between 1 and v, `row_index` locates a generator and `row_unique` excludes repeated principal ideals. |
+| [`Analysis/LinearAlgebra/Local/RationalShortMember`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortMember.lean) | For a nonsingular integral matrix A in positive dimension d, `short_member` gives a nonzero integral member X of its lattice with height(X)^d bounded by the lattice index. |
+| [`Analysis/LinearAlgebra/Local/RationalShortIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortIndex.lean) | Theorem `short_norm` bounds the norm of a short member by the ambient index times (d²D)^d. In the field case, if multiplication by that member factors integrally as AR, `short_index` gives 1 ≤ weight(R) ≤ (d²D)^d. |
+| [`Analysis/LinearAlgebra/Local/RationalAdjugateTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjugateTransfer.lean) | For AR = G with nonsingular integral R, `transfer_adjugate` gives G·adj(R) = weight(R)·A using the signed adjugate. In positive dimension, `adjugate_bound` turns weight(R) ≤ B into 1 ≤ weight(adj(R)) ≤ B^(d−1). |
+| [`Analysis/LinearAlgebra/Local/RationalClassReduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassReduction.lean) | In the field case, assume multiplication by the short nonzero member X factors integrally as AR. Theorem `class_reduction` gives an integral B with 1 ≤ weight(B) ≤ ((d²D)^d)^(d−1) and regRep(X)·B = weight(R)·A, certifying a homothetic lattice of bounded index. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20881,6 +20885,36 @@ at most `cv`. In the field case with the required
 integral factorization, its relative size lies between
 one and `v`. The index and uniqueness rules apply to
 these same rows.
+
+#### A short lattice member and the index of its principal ideal
+
+[Find a nonzero column in the lattice](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortMember.lean).
+For a nonsingular integral matrix `A` of positive
+dimension `d`, use the full index in the short
+multiple construction. Its remaining multiplier
+is one, so the resulting column `X` lies in the
+lattice and satisfies `height(X)^d ≤ weight(A)`.
+
+[Bound the relative index of the principal ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortIndex.lean).
+For an integral field presentation with basis entries
+bounded by `D`, suppose multiplication by the short
+member factors as `AR` with integral `R`. The norm
+bound and exact quotient cancel the ambient index,
+giving `1 ≤ weight(R) ≤ (d²D)^d`.
+
+[Transfer the factorization through the signed adjugate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjugateTransfer.lean).
+From `AR = G` with nonsingular integral `R`, obtain
+`G·adj(R) = weight(R)·A`. If `weight(R) ≤ B`,
+the signed adjugate is integral and its index in
+positive dimension is between one and `B^(d−1)`.
+
+[Obtain a homothetic lattice of bounded index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassReduction.lean).
+With the same factorization for the short member
+`X`, set `b = weight(R)` and `B = adj(R)`.
+The matrix identity `regRep(X)·B = b·A` certifies
+that multiplication by `X` sends the new lattice
+to `b` times the old one. The new index is at
+most `((d²D)^d)^(d−1)`.
 
 #### A prime product for the selected progression
 
