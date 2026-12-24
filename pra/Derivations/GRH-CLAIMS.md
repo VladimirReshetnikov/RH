@@ -4786,6 +4786,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelShifts`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelShifts.lean) | For each input j, suppose a paired kernel shifts every active class a so that the shifted class sends j to the same label as a sends zero. Theorem `balanced_of_shifts` uses the partner as inverse and obtains equal class counts for every output. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBalancedUpper`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBalancedUpper.lean) | For positive L and r, `balanced_upper` uses order data, local maximality and a balanced label action to bound the rth power of the weight by upperCoefficient(e,d,D,r) times L times the rth power of the denominator. The coefficient is independent of L. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableSingleLabel`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableSingleLabel.lean) | For one label, `single_balanced` establishes balance with the identity on classes. Under the order data, positive L and local maximality, `single_upper` bounds the weight of any selection by upperCoefficient(e,d,D,1) times L times the denominator. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerColumns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerColumns.lean) | For an integral multiplier T, full ideal A and positive m, `stabilizer_columns` identifies the condition TA ⊆ mA on the generators with membership of all columns of A in the multiplication kernel. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerDegree`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerDegree.lean) | For a full ideal A, integral T and positive m, `stabilizer_degree` proves TA ⊆ mA exactly when the kernel has index one in A. Under this condition `stabilizer_image` computes an integral Y in A with TX = mY for each integral X in A. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerClass`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerClass.lean) | For integral T and positive m, `stabilizer_transfer` preserves and reflects TA ⊆ mA under homothety of full ideals. Theorem `stabilizer_class` reduces the test to the chosen class representative without a local maximality hypothesis. |
+| [`Analysis/LinearAlgebra/Local/RationalClassDenominator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassDenominator.lean) | For a full integral lattice of positive dimension, `lattice_of_index_dvd` puts C times any integral column in that lattice if the index divides C. Theorem `class_denominator` uses the factorial of the class bound to obtain one positive multiple of the unit in every active representative. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23414,6 +23418,34 @@ matches both class masks, and every selected
 factor fixes that label. This gives a weight
 bound for any selection under the order and
 local maximality hypotheses.
+
+#### Testing which multipliers carry an ideal into its dilation
+
+[Check the generators of a full ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerColumns.lean).
+Multiplication by T carries each generator
+of A into mA exactly when each generator
+belongs to the multiplication kernel on A.
+The column test uses positive m.
+
+[Test for index one and compute the quotient](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerDegree.lean).
+The kernel lies in A. It contains all the
+generators precisely when its index in A
+equals one. Then for every X in A the
+kernel program returns Y in A with TX = mY.
+
+[Transfer the test to a class representative](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerClass.lean).
+Homothety preserves the relative kernel
+index. Thus the index-one condition holds
+for A exactly when it holds for the chosen
+representative of its class.
+
+[Choose a common multiple of the unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassDenominator.lean).
+The adjugate identity puts each integral
+column multiplied by the lattice index in
+the lattice. Every active representative
+has index dividing the factorial of the
+class bound. This gives a common positive
+multiple of the unit.
 
 #### A prime product for the selected progression
 
