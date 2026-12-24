@@ -1,10 +1,11 @@
 # `Analysis/Optimization` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 26 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 27 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
 | [`Analysis/Optimization/RationalArgmin`](RationalArgmin.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) (signed rational minimization for optimization) | Actual PR2 inclusive index scan over independently denominated signed rational values. Proves normalized rational order, positive-middle-denominator transitivity, range, minimality and the least index at equal rational value, including unreduced and noncanonical signed codes. Updates only at a strict decrease; no common scale or bound on signs is supplied. |
+| [`Analysis/Optimization/RationalSquareMaximum`](RationalSquareMaximum.lean) | Rational maxima | On a nonempty interval `in_range` and `upper` locate a greatest squared value. For well-formed entries, `positive_or_zero` gives either a positive maximizing square or zero codes throughout the interval. |
 | [`Analysis/Optimization/Convexity/Secants/RationalConvexSecantWeights`](Convexity/Secants/RationalConvexSecantWeights.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Constructs the original endpoint queries and exact secant weights on a common rational scale and verifies the source dyadic modulus clock with finite sample error. |
 | [`Analysis/Optimization/Convexity/Secants/RationalConvexSecants`](Convexity/Secants/RationalConvexSecants.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Proves both finite secant comparisons on the original rational samples, with independent denominators and an explicitly preserved tolerance. |
 | [`Analysis/Optimization/Convexity/Moduli/RationalConvexEndpointBudget`](Convexity/Moduli/RationalConvexEndpointBudget.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Computes the exact source ceiling from the two original precision-zero rational samples and bounds the later endpoint samples from their regularity inequalities. |

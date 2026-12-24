@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,295 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,340 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -413,6 +413,143 @@ and [evaluate the matrix and degree sums](FiniteFields/Words/FieldResponseRows.l
 [Move fixed actions through a finite sum](FiniteAlgebra/ResidueActionFold.lean)
 to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean).
 
+[Compare two linear coefficients](IntegerLinearTerm.lean) from equal values
+`ma + m²r = mb + m²s` at a single `m > |a−b|`.
+
+[Expand a power about −x](IntegerPowerTaylor.lean).
+For `x+z=u` the terms after `(−x)^(k+1)+(k+1)u(−x)^k` in
+`z^(k+1)` are an integer multiple of `u²`.
+
+[Associate cyclic products and rotate a factor](FiniteAlgebra/CyclicAssociativity.lean) with
+arbitrary rational input codes.
+
+[Read a vector binomial transform](FiniteAlgebra/RationalBinomialVector.lean) one coordinate
+at a time, including after multiplication by a fixed element.
+
+[The binomial product of two cyclic vector families](FiniteAlgebra/CyclicBinomialProduct.lean)
+is symmetric in the families at every coordinate below the dimension.
+
+[Move a binomial transform between two factors](FiniteAlgebra/CyclicBinomialExchange.lean)
+by exchanging the indices in a triangular sum.
+
+[Apply Pascal’s rule to a vector transform](FiniteAlgebra/RationalBinomialVectorShift.lean) by
+reading its coordinates and recovering equality of the packed codes.
+
+[Isolate the initial term of a rotated recurrence](FiniteAlgebra/CyclicBinomialSeed.lean)
+inside a binomial product, including in degree zero.
+
+[Multiply a family of adjacent sums](FiniteAlgebra/CyclicBinomialAdjacent.lean) using Pascal’s
+rule and the rotated transform law in the next degree.
+
+[Derive a quadratic recurrence](FiniteAlgebra/CyclicBinomialRecurrence.lean) from a finite shift
+law by cancelling the common term in two binomial products.
+
+[Move fixed left multiplication through a binomial transform](FiniteAlgebra/CyclicBinomialProjection.lean)
+for any multiplication table.
+
+[Add and negate packed rational vectors](FiniteAlgebra/RationalVectorAddition.lean). Adding zero
+normalizes every input coordinate.
+
+[Distribute a fixed left factor](FiniteAlgebra/RationalVectorDistributivity.lean) over vector addition,
+scaling and zero for any multiplication table.
+
+[Normalize the coordinates of a cyclic vector](FiniteAlgebra/CyclicReduction.lean) by
+multiplying by the basis vector at zero.
+
+[Identify vector terms by derivable equality](FiniteAlgebra/CyclicQuotient.lean) of their
+reduced codes in a fixed iPRA context.
+
+[Calculate in the commutative ring of cyclic vectors](FiniteAlgebra/CyclicRing.lean)
+and recover iPRA proofs of equalities between products.
+
+[Read a natural scalar in the cyclic ring](FiniteAlgebra/CyclicNaturalScale.lean). A fixed
+numeral acts by multiplication by its cast.
+
+[Read the degree-zero transform](FiniteAlgebra/CyclicBinomialZero.lean) and its rotation in
+the quotient ring.
+
+[Expand finite vector sums and transforms](FiniteAlgebra/CyclicBinomialNumeral.lean) in the
+cyclic ring at any fixed natural length or degree.
+
+[Expand a binomial product](FiniteAlgebra/CyclicBinomialExpansion.lean) of two arbitrary cyclic
+vector families at a fixed degree.
+
+[Permute cyclic coordinates by a unit](FiniteAlgebra/CyclicDilation.lean) without changing
+the multiplication law.
+
+[Compute the first five terms after the initial value](FiniteSeries/BinomialSquareTerms.lean)
+of a binomial square recurrence in any commutative ring.
+
+[Rational scaling](FiniteAlgebra/CyclicScaleReduction.lean) produces reduced cyclic vectors.
+
+[Conjugate a cyclic vector](FiniteAlgebra/CyclicConjugation.lean) by negating the index
+and reducing its coefficients.
+
+[Read a unit dilation as a ring endomorphism](FiniteAlgebra/CyclicRingDilation.lean)
+for periods at least two.
+
+[Pass conjugation to the cyclic ring](FiniteAlgebra/CyclicRingConjugation.lean) as an involution
+commuting with the unit action.
+
+[Add two projected reciprocals](ProjectedReciprocals.lean) for a unit and its inverse
+in an arbitrary commutative ring, allowing zero divisors.
+
+[Read a dot product as a constant coefficient](FiniteAlgebra/CyclicCorrelation.lean) by
+conjugating the first factor.
+
+[Raise cyclic vectors to variable exponents](FiniteAlgebra/CyclicRingPowers.lean) by
+primitive recursion on canonical representatives.
+
+[Apply Cauchy–Schwarz to cyclic products](FiniteAlgebra/CyclicCauchy.lean) at
+coefficient zero for any positive period.
+
+[Take powers of products and adjoints](FiniteAlgebra/CyclicPowerAdjoint.lean) using
+any representatives of the cyclic classes.
+
+[Bound the codes of successive cyclic products](FiniteAlgebra/CyclicProductCap.lean)
+by taking finite maxima over possible inputs.
+
+[Transfer a unit dilation between factors](FiniteAlgebra/CyclicDualDilation.lean) by using
+the inverse multiplier at coefficient zero.
+
+[Read a ring equality at a chosen coordinate](FiniteAlgebra/CyclicRingCoordinates.lean) of
+two cyclic products.
+
+[Form moments of powers of a skew element](FiniteAlgebra/CyclicSkewMoments.lean).
+Their constant coefficients are nonnegative and log-convex.
+
+[Cancel powers of an involution](FiniteAlgebra/CyclicPowerUnit.lean) at internal exponents
+in the cyclic ring.
+
+[Sum weighted inverse dilations](FiniteAlgebra/CyclicWeightedDilation.lean) and read the constant
+coefficient of the product as a sum of scalar pairings.
+
+[Carry signed fraction representatives through vector operations](FiniteAlgebra/CyclicRepresentatives.lean)
+at any valid coordinate. A positive common denominator suffices
+for addition.
+
+[Sum unit dilations](FiniteAlgebra/CyclicUnitOrbit.lean) of a cyclic vector and
+read the product with an arbitrary second vector entrywise.
+
+[Obtain nonnegative constant coefficients](FiniteAlgebra/CyclicPositiveSquares.lean) from
+adjoint squares in the cyclic ring at period `d ≥ 2`.
+
+[Bound a cyclic constant coefficient on both sides](FiniteAlgebra/CyclicSquareBounds.lean)
+by recognizing two adjoint squares.
+
+[Evaluate cyclic products at dilations by 1 and −1](FiniteAlgebra/CyclicDilationEndpoints.lean),
+including the sign of the constant coefficient on skew inputs.
+
+[Preserve a vanishing product coordinate](FiniteAlgebra/CyclicSignedCoordinate.lean) under
+scaling and under internal powers of scalar multiples of the unit.
+
+[Obtain a positive cyclic pairing](FiniteAlgebra/CyclicWeightedTest.lean) by summing
+two-point lower bounds and using a strict bound on the total majorant.
+
+[Expand a power at the larger endpoint](PowerBackwardDifference.lean).
+For `x = z + u`, the remainder after the linear correction is
+a natural multiple of `u²`, including at `u = 0`.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 355-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 400-module catalog linking each Lean file to its source packet and proved theorems.

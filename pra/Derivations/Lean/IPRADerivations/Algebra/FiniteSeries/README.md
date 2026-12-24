@@ -938,6 +938,10 @@ to the triangle, [count two disjoint choices](../../Combinatorics/BinomialDisjoi
 and [interchange the first two factors](BinomialAssociativity.lean).
 [BinomialProduct](BinomialProduct.lean) gives full associativity.
 
+If the degree `m` binomial square of `q` is `qₘ₊₁ + qₘ`,
+[compute the first five terms after `q₀`](BinomialSquareTerms.lean) by subtraction.
+The formulas work in positive characteristic as well.
+
 To recover `X` from `Y` on `X + X³ = Y² + aXY`, use
 [CubicIteration](CubicIteration.lean) and [CubicEvaluation](CubicEvaluation.lean).
 [Every iterate starts at zero](CubicInitial.lean), and

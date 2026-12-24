@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **530 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **553 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 [Factorial growth](FactorialGrowth.lean) gives `m·2^K ≤ H!`
 whenever `1 ≤ m` and `m + K ≤ H`, using monotonicity of the factorial.
@@ -189,6 +189,77 @@ for the powers `(a+iN)^k`. When `a < N ≤ w`, `k+1 ≤ w` and
 `w ≥ 4`, the [signed difference](NewtonBernoulliBound.lean)
 satisfies `|β|+2 ≤ 2^(4w²)`.
 
+[Extract the linear term](BinomialLinear.lean) of `(−1)^j (k+1)! C(m,j+1)`
+for `j ≤ k`, using the binomial that vanishes above m.
+
+The [two parity sums](NewtonBernoulliDifference.lean) for `(a+iN)^k` agree above degree k
+by a recurrence using only rows j and j+1.
+
+[Compare adjacent degrees](NewtonBernoulliExpansion.lean) using
+the boundary terms of each Newton summand.
+
+[Evaluate the Newton sum](NewtonBernoulliPoint.lean) at any
+natural index i. The terms through degree k give exactly `(a+iN)^k`.
+
+[Sum the first m values](NewtonBernoulliPrefix.lean) by replacing each binomial
+weight `C(i,j)` by `C(m,j+1)`.
+
+[Separate the remainder in each row](NewtonBernoulliRemainder.lean) after multiplying
+by `(k+1)!`.
+
+For all natural `N,k,a,m` the [exact identity](NewtonBernoulliCoefficient.lean) is
+`(k+1)! ∑_{i<m} (a+iN)^k = m β(N,k,a) + m² R(N,k,a,m)`
+with integer `R`.
+
+[Split a sum of length hm](NewtonBernoulliDistributionSum.lean) into h sums of length m
+with starting values `a+jN` and step `hN`, taking out `h^k`.
+
+[Add the integer coefficients and remainders](NewtonBernoulliLifts.lean) for
+the h starting values `a+jN` with common step `hN`.
+
+For `h ≥ 1` the [distribution law](NewtonBernoulliDistribution.lean) is
+`β(hN,k+1,ha) = h^k ∑_{j<h} β(hN,k+1,a+jN)`
+with arbitrary starting value a and step N.
+
+[Pair opposite indices](NewtonBernoulliReflectionTerms.lean)
+in the progressions starting at a and N−a.
+
+[Reverse the progression](NewtonBernoulliReflectionSum.lean) and sum the reflected powers,
+retaining the lower degree correction and the integer remainder.
+
+For `a ≤ N`, [reflection](NewtonBernoulliReflection.lean) gives
+`β(N,k,N−a) = (−1)^k β(N,k,a)`.
+
+[Shift the progression by one step](NewtonBernoulliEndpoint.lean) to identify the
+coefficients at `0` and `N` in degrees at least two. Reflection then
+gives zero at both endpoints in odd degrees at least three.
+
+[Read off the linear term](NewtonBernoulliPrimitive.lean) of a
+discrete primitive to [evaluate `β(N,k,0)`](NewtonBernoulliValues.lean)
+in degrees two, four and six, even for `N = 0`.
+
+[Translate the power sum](NewtonBernoulliPowerShift.lean) by one before extracting its
+linear term. The [resulting shift of the Newton coefficients](NewtonBernoulliShift.lean)
+has integral weights `C(k,i)(k+1)!/(i+1)!` for `0 ≤ i ≤ k`.
+
+[Guarded binomial coefficients](GuardedBinomial.lean) make the disjoint
+selection identity valid on a full square of indices, with both sides
+zero outside the triangle.
+
+[Rescale the Newton shift](NewtonShiftScale.lean) by `S(k) = (k+1)(k+2)!`
+to obtain ordinary binomial coefficients after separating the
+constant term.
+
+[Split a degree into pairs and singletons](SplitDegrees.lean) after
+reserving one place. Two smaller degrees combine in two ways
+at the next degree above their sum.
+
+[Determine the number of singletons](SplitDegreeParity.lean) after reserving
+one element and forming pairs. The degree decides its parity.
+
+[Evaluate the Newton shift at fixed degrees](NewtonShiftNumerals.lean)
+in the quotient, avoiding large unary terms.
+
 ## Gaussian coefficients and ordered frames
 
 For `q ≥ 2`, [`frames_qBinom`](FrameMoments/GaussianFrames.lean)
@@ -266,7 +337,7 @@ by bounded search.
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — module-by-module catalog (143 entries) linking each file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — module-by-module catalog (166 entries) linking each file to its source packet and proved theorems.
 - **Gaussian `Q`-binomials** ([`GaussianBinomial.lean`](GaussianBinomial.lean)) prove exact integrality and Pascal recurrence of `[m choose k]_Q = ∏_{i=1}^m (Q^i - 1) / (∏_{i=1}^k (Q^i - 1) ∏_{i=1}^{m-k} (Q^i - 1))` for `Q ≥ 2` together with exact divisibility `qFactorial Q d * qFactorial Q e * qBinom Q (d + e) d ≐ qFactorial Q (d + e)` for `Q ≥ 1`.
 - **Parabolic flag stabilizers and `Q`-multinomials** ([`ParabolicFlags.lean`](ParabolicFlags.lean)) prove multi-step parabolic orbit-stabilizer factorizations `|GL_{∑ n_i}(𝔽_Q)| ≐ |Stab(ℱ)| · qMultinomial`, the cleared Green flag-character identity `flag_cuspidal_identity_degree` at the origin, and the contingency-row diagonal/off-diagonal square decomposition `(∑ A_j)² ≐ ∑ A_j² + 2 ∑_{j₁ < j₂} A_{j₁} A_{j₂}` with unique nonempty cell extraction for unsplit rows.
 - **Two-flag contingency bijections and squarefree matching uniqueness** ([`TwoFlagMatching.lean`](TwoFlagMatching.lean)) prove double-sum Fubini conservation `totalByRows A r c x ≐ totalByCols A r c x`, mutually left-inverse row/column bijections `rowMatch`/`colMatch` with equal step counts `r ≐ c` and matched dimensions for unsplit contingency arrays (`unsplit_two_flag_bijection`), and uniqueness of label-compatible matchings and contingency arrays for squarefree factor lists (`squarefree_matching_unique`, `squarefree_self_matching_id`, `unsplit_contingency_unique_of_squarefree`).

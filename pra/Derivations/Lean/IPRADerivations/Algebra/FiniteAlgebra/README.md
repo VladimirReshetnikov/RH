@@ -184,6 +184,23 @@ clearing loss suffices. [UnitScalarReadback](Packed/UnitScalarReadback.lean)
 obtains that coordinate by applying the certified table unit to the
 first basis vector.
 
+[Read a binomial transform of rational vectors](RationalBinomialVector.lean)
+in any coordinate below the dimension. Applying a fixed left
+factor first gives a scalar transform of the product coordinates.
+
+[The vector form of Pascal’s rule](RationalBinomialVectorShift.lean) transforms adjacent
+sums at degree `m` to compute the original transform at degree `m+1`.
+
+[Transform the products by a fixed left factor](CyclicBinomialProjection.lean).
+The packed result equals the product of that factor with the
+transformed vector.
+
+[Vector addition](RationalVectorAddition.lean) is associative and commutative.
+Scaling a vector by `−1` and adding it back gives the zero vector.
+
+[Left multiplication preserves linear operations](RationalVectorDistributivity.lean) as
+equalities of the packed vectors for every multiplication tensor.
+
 [CyclicTensor](CyclicTensor.lean)
 encodes multiplication modulo Xᵐ − 1 independently of the precision.
  [RationalBasisProduct](RationalBasisProduct.lean) reads one input
@@ -196,6 +213,134 @@ encodes multiplication modulo Xᵐ − 1 independently of the precision.
  as a single cyclic convolution sum, proves commutativity, clears arbitrary
  rational vectors via cofactor products without division, and defines the
  cyclic conjugation involution `cyclicConjugate`.
+
+[Cyclic associativity](CyclicAssociativity.lean) follows by interchanging two
+weighted sums. For `k,j < m` the coordinate `(k+j) mod m` after
+rotating the right factor by `k` equals the original coordinate `j`.
+
+[Form a binomial product](CyclicBinomialProduct.lean) from the entries `Fᵢ Gₘ₋ᵢ`.
+Reversing the input and commuting each product exchanges `F` and `G`.
+
+[Exchange the two families in a binomial product](CyclicBinomialExchange.lean)
+while keeping the transform on the second factor. At each
+coordinate `Pₘ(F,TG) = Pₘ(G,TF)`.
+
+[An initial correction E](CyclicBinomialSeed.lean) contributes `GₘE` to the
+degree `m` binomial product of `G` with the corrected family.
+
+[Transform adjacent sums](CyclicBinomialAdjacent.lean) by increasing the degree
+by one. This splits their binomial product into the original
+product and a rotated term.
+
+[The quadratic recurrence](CyclicBinomialRecurrence.lean) uses the shift law through
+degree `m+1`. At the chosen coordinate the initial correction must
+act as the identity only on `Fₘ` and `Fₘ₊₁`.
+
+[Reduce a cyclic vector](CyclicReduction.lean) to its canonical packed code.
+This operation agrees with adding zero and fixes all packed sums
+and products.
+
+[Take the quotient by provable equality after reduction](CyclicQuotient.lean).
+The dimension may have free variables. On canonical representatives
+`of_exact` recovers an iPRA derivation of code equality.
+
+[The commutative ring structure](CyclicRing.lean) supports polynomial
+calculations on quotient classes. Use `product_eq` for a derivation
+about the packed products in the original context.
+
+[Split a sum of natural scalars](CyclicNaturalScale.lean) even when both are
+terms with free variables. Scaling by a numeral becomes ordinary
+multiplication in the quotient.
+
+[A degree-zero transform](CyclicBinomialZero.lean) returns the reduction of the
+initial vector. The two represent the same element of the ring.
+
+[Read a transform at numeral degree](CyclicBinomialNumeral.lean) using an ordinary
+finite sum and the natural casts of its binomial coefficients.
+
+[Read the binomial convolution](CyclicBinomialExpansion.lean) either one coordinate
+at a time or as a sum of products in the ring at fixed degree.
+
+[Dilate indices](CyclicDilation.lean) by reading coordinate `ui mod d` at
+`i`. For `d ≥ 2` and a unit `u` modulo `d` this commutes with cyclic
+multiplication.
+
+[Scale any vector](CyclicScaleReduction.lean) and the resulting code is fixed
+by reduction. No normalization hypothesis on either input is needed.
+
+[Conjugating a basis vector](CyclicConjugation.lean) gives its multiplicative
+inverse. For arbitrary codes, double conjugation gives the reduction.
+
+[Dilations](CyclicRingDilation.lean) preserve addition and reduction for
+all multipliers. At period `d ≥ 2` a unit also preserves the
+multiplication and identity of the ring.
+
+[The adjoint](CyclicRingConjugation.lean) is dilation by minus one on the quotient.
+For periods at least two it preserves products and commutes with
+unit dilations.
+
+[Read the dot product of W and Y](CyclicCorrelation.lean) at coefficient
+zero of `W* Y`. Taking `Y = PᵤV` gives a residue correlation.
+
+[Multiply two powers of the same vector](CyclicRingPowers.lean) by adding
+their exponents. Both sides have identical packed codes, including
+at exponent zero.
+
+[Compare constant coefficients](CyclicCauchy.lean) of adjoint products
+by Cauchy–Schwarz, allowing arbitrary rational codes in both vectors.
+
+[Move a unit dilation or the adjoint across a power](CyclicPowerAdjoint.lean)
+at period `d ≥ 2`. The adjoint of a power of a skew element carries
+the factor `(−1)ᵏ` at exponent `k`.
+
+[Bound one more multiplication](CyclicProductCap.lean) by maximizing the
+product code over the current interval of left inputs and a fixed
+interval of right inputs. The bound grows monotonically.
+
+[Move a unit dilation across the constant coefficient](CyclicDualDilation.lean)
+using its inverse on the other factor. At period `d ≥ 2` the
+identity works for arbitrary packed inputs.
+
+[Reassociate three factors at a chosen coordinate](CyclicRingCoordinates.lean).
+The scalar codes agree exactly even if the packed factors have
+unnormalized entries.
+
+[Apply Cauchy–Schwarz at indices two apart](CyclicSkewMoments.lean) to
+the sequence `Xₖ = R Jᵏ` at period `d ≥ 2`. For skew `J`,
+the constant coefficients of `Xₖ* Xₖ` are log-convex.
+
+[Use the identity `X² = 1`](CyclicPowerUnit.lean) to replace a sum of
+exponents by their difference when the first is at least the second.
+
+[Pair a weighted sum of inverse dilations](CyclicWeightedDilation.lean) with a cyclic
+vector. A term of weight zero vanishes for any residue, including
+a nonunit.
+
+[Keep a common denominator](CyclicRepresentatives.lean) through entrywise additions,
+negations and natural multiples. Scaling by a rational with its own
+denominator multiplies the two denominators.
+
+[Reindex a sum of unit dilations](CyclicUnitOrbit.lean) by multiplying
+the index by a unit. At coordinate zero the count gives `φ(N)`.
+
+[Multiply or dilate adjoint squares](CyclicPositiveSquares.lean) in the cyclic
+ring. The nonnegativity of their constant coefficients holds
+for any packed representative.
+
+[Apply the adjoint square test](CyclicSquareBounds.lean) to `M+L` and `M−L`
+to obtain `−M[0] ≤ L[0] ≤ M[0]` on the original codes.
+
+[Identify the two endpoint dilations](CyclicDilationEndpoints.lean) in the quotient.
+After multiplication, the identity and signed adjoint formulas give
+equalities of packed codes.
+
+[Scale a cyclic product with a zero coordinate](CyclicSignedCoordinate.lean).
+The same coordinate vanishes after multiplying the first vector by
+any internal power of a scalar multiple of the unit.
+
+[Sum the weighted terms of a cyclic probe](CyclicWeightedTest.lean). When
+the total majorant is less than four times the distinguished value,
+the two contributions force positivity at a positive squared weight.
 
 [ResidueProjectionScale](ResidueProjectionScale.lean) compares a row
 modulo p with its multiple by t modulo tp. Scaling and cancellation work

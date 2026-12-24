@@ -3526,6 +3526,211 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTwistScale`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTwistScale.lean) | Given N ≥ 6, x ≥ 4, N,t ≤ x^a and b ≥ 27(a+1)+1, `charge_at_scale` bounds the positive twist product raised to (N+t+3)^20 between 1 and 2^(x^b). |
 | [`GRH/Completion/OrdinaryQueryTwistProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwistProduct.lean) | For q.N ≥ 100 under the supply guard, `twist_integer_bounds` gives 1 ≤ twistInteger(q) ≤ 2^(x^2000) at cutoff x, using the conductor times the twist and five times the auxiliary rank. |
 | [`GRH/Completion/OrdinaryQueryRepresentedInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRepresentedInputs.lean) | Theorem `classes_of_represented` uses the computed twist integer and its proved size bound. Theorem `rh_of_represented_inputs_at_cutoff` gives RHDerivable conditional on primewise represented quotients, divisibilities and sampled tests, plus common rank, clearing and real witnesses. |
+| [`Combinatorics/BinomialLinear`](Lean/IPRADerivations/Combinatorics/BinomialLinear.lean) | For j ≤ k, `signed_gb_linear` writes (−1)^j (k+1)! C(m,j+1) as m·((k+1)!/(j+1)) plus m² times an integer. The guarded binomial is zero above m. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitiveMomentGaps`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitiveMomentGaps.lean) | For A ≥ 6, B ≥ A² and C ≥ AB, `even_strict` and `odd_monus` compare the three moment numerators over 60480. The expanded inequality `odd_strict` needs only A ≥ 6 and C ≥ AB. |
+| [`Combinatorics/NewtonBernoulliDifference`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliDifference.lean) | For (a+iN)^k, `row_step` gives an affine recurrence for each parity sum. By `row_cancel` the sums agree when k < j, so all Newton differences above degree k vanish. |
+| [`Algebra/IntegerLinearTerm`](Lean/IPRADerivations/Algebra/IntegerLinearTerm.lean) | Theorem `unique` recovers a = b from ma + m²r = mb + m²s and abs(a−b) < m. Theorem `compare` applies this to two equal evaluations. |
+| [`Combinatorics/NewtonBernoulliExpansion`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliExpansion.lean) | For the Newton summands, `S_start` and `S_step` express the effect of raising k as differences of adjacent boundary terms. Both summand and boundary term vanish when j > k. |
+| [`Analysis/Inequalities/WeightedComparison/MomentRatios`](Lean/IPRADerivations/Analysis/Inequalities/WeightedComparison/MomentRatios.lean) | Given the initial strict inequalities, `even_strict` propagates the even bound using two ratio comparisons and positive a₁ and x. With y positive, `odd_strict` uses only the second comparison and `odd_average` uses both. |
+| [`Foundations/SignedParameterSum`](Lean/IPRADerivations/Foundations/SignedParameterSum.lean) | Sum a signed body with one index and four fixed parameters. The empty sum is zero and `step` appends the value at the previous length. |
+| [`Combinatorics/NewtonBernoulliPoint`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliPoint.lean) | Theorem `telescope` leaves a single boundary term. With that term zero, `raise_degree` multiplies the sum by a+iN and `point` identifies the sum over 0 ≤ j ≤ k with (a+iN)^k. |
+| [`Combinatorics/NewtonBernoulliPrefix`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliPrefix.lean) | For f(i) = (a+iN)^k, `prefix_eq_powerSum` sums f over i < m by weighting Δ^j f(0) with the guarded binomial C(m,j+1) for j ≤ k. |
+| [`Combinatorics/NewtonBernoulliRemainder`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliRemainder.lean) | For j ≤ k, `cleared_row` splits the jth prefix summand times (k+1)! into m times the signed row scaled by (k+1)!/(j+1) and m² times an explicit integer. |
+| [`Combinatorics/NewtonBernoulliCoefficient`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliCoefficient.lean) | For all natural N,k,a,m, `powerSum_expansion` gives (k+1)! ∑_{i<m} (a+iN)^k = m β(N,k,a) + m² R(N,k,a,m) with an explicit integer R. |
+| [`Combinatorics/NewtonBernoulliDistributionSum`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliDistributionSum.lean) | For F(N,k,a,m) = ∑_{i<m} (a+iN)^k, `powerSum_distribution` proves F(hN,k,ha,hm) = h^k ∑_{j<h} F(hN,k,a+jN,m), including h = 0 and k = 0. |
+| [`Combinatorics/NewtonBernoulliLifts`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliLifts.lean) | Theorem `progression_expansion` adds the expansions at a+jN for j < h with common step hN. After scaling by (k+1)!, the coefficient of m is the sum of the corresponding β values and the remainder is m² times the sum of the integer tails. |
+| [`Combinatorics/NewtonBernoulliDistribution`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliDistribution.lean) | For h ≥ 1 and arbitrary natural N, k and a, `distribution` gives β(hN,k+1,ha) = h^k ∑_{j<h} β(hN,k+1,a+jN). |
+| [`Algebra/IntegerPowerTaylor`](Lean/IPRADerivations/Algebra/IntegerPowerTaylor.lean) | For x+z=u, `reflected_of_sum` expands z^(k+1) as (−x)^(k+1) + (k+1)u(−x)^k plus an explicit integer multiple of u². |
+| [`Combinatorics/NewtonBernoulliReflectionTerms`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliReflectionTerms.lean) | For a ≤ N and i < m, `reflection_term` pairs a+iN with (N−a)+(m−1−i)N and expands the reflected power using their sum mN. |
+| [`Combinatorics/NewtonBernoulliReflectionSum`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliReflectionSum.lean) | For a ≤ N, `powerSum_reflect` expresses the reversed degree k+1 sum using the original sums of degrees k+1 and k and an integer multiple of (mN)². |
+| [`Combinatorics/NewtonBernoulliReflection`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliReflection.lean) | For a ≤ N and every k, `reflection_degree` gives β(N,k,N−a) = (−1)^k β(N,k,a). The value at degree zero is one. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Totient/JordanTotient`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/JordanTotient.lean) | For each fixed dimension k, count primitive k-tuples by successive gcds. Theorem `jordan_one` identifies J₁ with φ. For N ≥ 1, `moment_bounds` gives N ≤ J₂, J₂² ≤ J₄ and J₂ J₄ ≤ J₆. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitiveMomentComparison`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitiveMomentComparison.lean) | For N ≥ 6 and E positive, `Initial.compare` derives both strict moment comparisons from three initial identities, x and y positive, vx ≤ uy and wy ≤ vz. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Totient/JordanDivisorSum`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/JordanDivisorSum.lean) | In a weighted divisor sum, `weighted_step` adds one gcd coordinate. Each divisor term gains a factor counting the multiples of d below N, including zero. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Totient/JordanMobius`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/JordanMobius.lean) | For fixed k and 1 ≤ g ≤ N, `mobius_count` counts tuples coprime together with g by a signed sum over divisors of g. Theorem `mobius_signed` takes g=N to give the Jordan totient. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonCorrectionParity`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonCorrectionParity.lean) | For N ≥ 1 and a ≤ N, `g_sub_reflect` isolates twice the Newton coefficient and `g_add_reflect` twice the correction by comparing a and N−a with sign (−1)^e. |
+| [`Combinatorics/NewtonBernoulliEndpoint`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliEndpoint.lean) | Shifting a positive power sum by one progression step gives `endpoints` for β in degree at least two. For odd degrees at least three, `zero_odd` gives β(N,d,0) = 0. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Totient/JordanQuotient`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/JordanQuotient.lean) | For N ≥ 1, `jordan_quotient` writes Jₖ(N) as a signed sum of powers of N/d. The identity `frequency_term` identifies one factor of N/d with the corresponding Ramanujan weight after the divisibility test. |
+| [`AnalyticNumberTheory/ModularArithmetic/LiftedResidue`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/LiftedResidue.lean) | For p,M ≥ 1, `lifted` separates the residue of (t+jM)v modulo pM into its remainder modulo M and an affine residue modulo p. The identity `scaled` handles the multiple ptv. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalAffinePermutation`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalAffinePermutation.lean) | For N ≥ 2 and gcd(v,N) = 1, `sum_eq_of_affine` gives equality of two normalized rational sums when their terms agree after j ↦ (c+vj) mod N. |
+| [`AnalyticNumberTheory/ModularArithmetic/LiftedGcd`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/LiftedGcd.lean) | When p divides q, `of_dvd` gives gcd(u+jq,pq) = 1 for every u coprime to q. For prime p coprime to q, `off_zero` gives gcd(pv+jq,pq) = 1 for gcd(v,q) = 1 and 1 ≤ j < p. |
+| [`Combinatorics/NewtonBernoulliPrimitive`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliPrimitive.lean) | If the first difference of cm + m²r(m) is (k+1)! m^k, `beta_of_primitive` gives β(N,k,0) = cN^k for every N. |
+| [`Combinatorics/NewtonBernoulliValues`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliValues.lean) | At zero, `beta_two`, `beta_four` and `beta_six` give N², −4N⁴ and 120N⁶ respectively. |
+| [`AnalyticNumberTheory/ModularArithmetic/ResiduePeriod`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResiduePeriod.lean) | For q ≥ 1 and gcd(p,q) = 1, `scaled_return` returns du modulo dq after ord(p,q) multiplications by p. For p ≥ 2 and e ≥ 1, `period_growth` bounds the accumulated factor below by two. |
+| [`Analysis/RationalArithmetic/Embeddings/RationalFixedPoint`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalFixedPoint.lean) | A nonzero fixed point of multiplication forces the multiplier to represent one. For a natural multiplier C ≥ 2, `zero_of_nat_fixed` gives the exact zero code without an input normalization hypothesis. |
+| [`AnalyticNumberTheory/ModularArithmetic/ExpandingResidueOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ExpandingResidueOrbit.lean) | For q ≥ 1 and gcd(p,q) = 1, `vanishes_on_units` applies to a rational row on residues modulo dq. If F(pdu) = C F(du) for every unit u modulo q and C ≥ 2, then F(du) = 0 for each such u. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSignedParameterSum`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSignedParameterSum.lean) | With four parameters and one running index, `sum_body` identifies the rational sum of encoded integer terms with the encoding of their signed sum. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitDistribution`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitDistribution.lean) | For p ≥ 2, M ≥ 1 and gcd(v,p) = 1, `distribution_at` expresses the Newton value at pt after multiplication by v as p^e times the sum over t+jM after the same multiplication, in degree e+1 modulo pM. |
+| [`AnalyticNumberTheory/ModularArithmetic/ResidueSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueSum.lean) | If p ≥ 1 and all terms indexed by 1 ≤ j < p vanish, `sum_first` returns the original well-formed code at t for the progression t+jM modulo N. |
+| [`AnalyticNumberTheory/ModularArithmetic/ResidueLayer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueLayer.lean) | For N = rpq ≥ 1 and r < d, assume a row vanishes wherever gcd(t,N) < d. Theorems `all_lifts` and `other_lifts` use the two unit tests to eliminate terms with 1 ≤ j < p. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceColumns`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceColumns.lean) | Each row sums to the input times a Ramanujan sum. For a positive divisor d of N, `cell_value` selects multiples of N/d with weight μ(d)N/d. Columns at zero and nondivisors vanish. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTraceColumns`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTraceColumns.lean) | For F = ⌊N/d⌋ ≥ 1, `column_prefix` counts ⌈K/F⌉ terms below K. If N = dF, `column_lifts` gives the full signed weight times the d Newton values at multiples of F, summed from zero. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalWeightedFubini`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalWeightedFubini.lean) | The identity `exchange` interchanges rational row and column sums with independent table and weight parameters and a common scalar on the row sums. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonWeightedKernel`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonWeightedKernel.lean) | For N = pM with p ≥ 2 and M ≥ 1, `orbit_distribution` applies the Newton distribution identity to a rational sum weighted on units modulo N. The factor p may be composite. |
+| [`AnalyticNumberTheory/ModularArithmetic/ResidueDistribution`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueDistribution.lean) | The distribution rule at N = pM for prime p has multiplier p^e. More generally, `first_term` reduces a rule with multiplier C and p ≥ 1 to F(pt) = C F(t) for well-formed values when all later lifts vanish. |
+| [`AnalyticNumberTheory/ModularArithmetic/ResidueDescent`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueDescent.lean) | For N = dq ≥ 1 and d = pr with prime p, `prime_step` propagates vanishing from smaller gcds to d for a well-formed rational distribution of exponent e ≥ 1. |
+| [`AnalyticNumberTheory/ModularArithmetic/ResidueGcdInduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueGcdInduction.lean) | For N,e ≥ 1, `all_layers` proves vanishing below any gcd cutoff from vanishing on units, well-formedness and distribution at prime factors. The theorem `vanish` covers every t < N. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelDistribution`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelDistribution.lean) | For N,e ≥ 1, `vanish` gives K(t) = 0 for every t if the weights vanish off the units modulo N and K vanishes on the units. The Newton program supplies regularity and distribution. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTrace.lean) | For N ≥ 1, `trace_scaled` relates the Ramanujan trace of the degree-(e+1) Newton coefficients to the Jordan totient. If β(N,e+1,0) = c N^(e+1), then `trace_of_value` gives Nc Jₑ₊₁(N). |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitReflection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitReflection.lean) | For N ≥ 2, reflection sends a unit s below N to the unit N−s. In the inverse row of a unit v, `inverse_tests` turns the tests for 1 and N−1 into tests for v and N−v. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitReflection`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitReflection.lean) | For unit indices, `reflected_difference` isolates twice the Newton coefficient. The identity `inverse_correction` identifies the two correction terms in an inverse row. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitSplits`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitSplits.lean) | The identities `reflected_sum` and `inverse_split` write the reflected and inverse rows as sums with sign (−1)^(e+1), ready for rational weights. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ProjectedIntegerTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ProjectedIntegerTrace.lean) | For N ≥ 1, if an integer vector has Ramanujan trace NH, `projected_constant` identifies coordinate zero of its cyclic product with the normalized projector as the integer code of H. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProjectedTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProjectedTrace.lean) | For N ≥ 1, `constant_two`, `constant_four` and `constant_six` evaluate the constant coefficient of the projected integral Newton vector as J₂(N), −4J₄(N) and 120J₆(N), respectively. |
+| [`Combinatorics/NewtonBernoulliPowerShift`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliPowerShift.lean) | The theorem `powerSum_shift` expresses the power sum starting at a+1 as a binomial sum of power sums starting at a. |
+| [`Combinatorics/NewtonBernoulliShift`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliShift.lean) | The integral Newton coefficients translate by the weights C(k,i)(k+1)!/(i+1)! for i ≤ k. The theorem `shiftWeight_exact` justifies each division, and the leading weight is one. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumLinearIdentities`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumLinearIdentities.lean) | Pointwise identities A+cB = F, A+cB = kE and A+cB = D+kE pass to rational sums over the same range. Each term family has its own parameter. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelColumn.lean) | Given AX = 0, `entry_zero` identifies each in-range product entry with the zero code. If row i of square A is an identity row, `identity_row` gives zero at i in every recoded column of X. |
+| [`Analysis/RationalArithmetic/Embeddings/RationalSignedWeights`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalSignedWeights.lean) | Theorems `weighted_eq_mul` and `weighted_eq_add` encode signed integer identities a+cb = kf or a+cb = d+e and apply a common rational weight. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitWeightedEntries`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitWeightedEntries.lean) | For N ≥ 2, `weighted_reflected_sum` and `weighted_inverse_split` preserve the Newton reflection and inverse-row identities after a common rational weight is applied to each entry. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalIndicatorWeight`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalIndicatorWeight.lean) | For v < N, `sum_indicator` returns the value at v by summing rational terms multiplied by the equality indicator at v. Only the selected term must be well formed. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelSupport.lean) | For any matrix X annihilated on the left by the padded Newton matrix, `column_supported` proves that each normalized column vanishes at nonunits. This supplies the weight support hypothesis of the kernel theorem. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelRows`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelRows.lean) | For a column annihilated by the padded Newton matrix, `row_zero` gives the corrected row equation at each unit s < N. The column vanishes at nonunits, so the sum can use g at every index. |
+| [`Analysis/RationalArithmetic/Embeddings/RationalLinearCancellation`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalLinearCancellation.lean) | For G+cH = kY with G = H = 0 and k nonzero, `zero_of_sum_eq_mul` gives the exact zero code for well-formed Y. For G+cX = Y+Z with G = Y = 0, `eq_mul_of_sum_eq_sum` recovers well-formed Z as cX. |
+| [`Combinatorics/GuardedBinomial`](Lean/IPRADerivations/Combinatorics/GuardedBinomial.lean) | For guarded coefficients, `gb_disjoint` exchanges two disjoint choices over the entire square, including i+j > m. The degree shift `gb_weight_succ` holds for all m and i. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelVanishing`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelVanishing.lean) | For N ≥ 2, `unit_vanish` removes the correction by combining reflected rows of an annihilated column. With e ≥ 1, `all_vanish` gives zero for the uncorrected weighted Newton sum at every argument. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelParity`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelParity.lean) | For N ≥ 2 and a unit v < N, `column_parity` gives w(N−v) = (−1)^(e+1) w(v) for every normalized column w annihilated by the padded Newton matrix. No positivity assumption on e is needed. |
+| [`Analysis/LinearAlgebra/Gram/RationalKernelCriterion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalKernelCriterion.lean) | If the recoded entries of every column of the kernel matrix from an inner inverse vanish, `nonzero_of_kernel_columns` proves that the original square rational matrix has nonzero determinant. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalWeightedExchange`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalWeightedExchange.lean) | For two rectangular arrays with transposed dimensions, `exchange` equates the sums of their weighted rows if aᵢAᵢⱼ = bⱼBⱼᵢ at each pair of indices. The arrays and weights may use independent parameters. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelCriterion`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelCriterion.lean) | For N ≥ 2 and e ≥ 1, `column_tests` gives support, parity and vanishing of the Newton sums. Assuming these tests force zero weights for normalized columns, `nonzero_of_separates` proves the determinant nonzero and `detFactor_of_separates` identifies the factor with the actual weight. |
+| [`Combinatorics/NewtonShiftScale`](Lean/IPRADerivations/Combinatorics/NewtonShiftScale.lean) | For S(k) = (k+1)(k+2)! and i ≤ k, `shiftScale_weight` gives S(i) shiftWeight(k+1,i+1) = S(k) C(k,i). The constant term `shiftWeight_zero` equals (k+1)! at degree k. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialWeights`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialWeights.lean) | The rational weights agree with C(m,i) for i ≤ m and vanish for i > m. They satisfy reflection, Pascal’s rule and the disjoint selection identity `coeff_disjoint` over all pairs of indices. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialTransform`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialTransform.lean) | For the degree m binomial transform, `extend` allows any upper index k ≥ m. Theorem `transform_reflect` preserves the transform when reversing the m+1 input terms. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialSquare`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialSquare.lean) | For transposed tables on the square through m, `exchange` swaps the two indices in the nested transform with weights C(m,i) C(m−i,j). |
+| [`Algebra/FiniteAlgebra/CyclicAssociativity`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicAssociativity.lean) | Theorem `cyclic_product_assoc` gives equality of both packed products even for unreduced inputs. For k,j < m, `cyclic_product_rotation` reads coordinate j after shifting the right factor and the output by k. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialPascal`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialPascal.lean) | By `transform_pascal`, the degree m+1 transform is the degree m transform of the adjacent sums. Theorem `transform_succ` separates the two degree m transforms. |
+| [`Algebra/FiniteAlgebra/RationalBinomialVector`](Lean/IPRADerivations/Algebra/FiniteAlgebra/RationalBinomialVector.lean) | For any multiplication table of width d, `binomial_vector_at` reads a coordinate c < d of a binomial sum. Theorem `binomial_product_at` gives the scalar transform after fixed left multiplication for any output index c. |
+| [`Algebra/FiniteAlgebra/CyclicBinomialProduct`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialProduct.lean) | For c < d, `product_comm` proves symmetry of the degree m binomial sum of the c-th coordinates of Fᵢ Gₘ₋ᵢ in the cyclic algebra of dimension d. |
+| [`Algebra/FiniteAlgebra/CyclicBinomialExchange`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialExchange.lean) | For a coordinate c < d, `product_translate` gives Pₘ(F,TG) = Pₘ(G,TF), where P is the cyclic binomial product and T the vector binomial transform. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialLinearity`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialLinearity.lean) | The transform preserves sums and scalar multiples. When the prefix vanishes, `transform_last` returns the normalized last input, and `transform_last_of_guard` returns the input itself if well formed. |
+| [`Algebra/FiniteAlgebra/RationalBinomialVectorShift`](Lean/IPRADerivations/Algebra/FiniteAlgebra/RationalBinomialVectorShift.lean) | Theorem `binomial_vector_pascal` equates the packed degree m+1 transform with the packed degree m transform of the adjacent sums. Theorem `binomial_vector_eq_of_entries` allows comparison across degrees. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialEndpoint`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialEndpoint.lean) | When the inputs agree below m and the last terms satisfy fₘ = a + gₘ, `transform_endpoint` gives Tₘ(f) = a + Tₘ(g) for arbitrary rational codes. |
+| [`Analysis/RationalArithmetic/RationalAddCancellation`](Lean/IPRADerivations/Analysis/RationalArithmetic/RationalAddCancellation.lean) | From a + c = b + c, `recode_of_add_eq` gives equality of the normalized codes. If a and b are well formed, `cancel_add_right` gives equality of the original codes. |
+| [`Algebra/FiniteAlgebra/CyclicBinomialSeed`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialSeed.lean) | If Fᵢ is the rotated binomial transform for 1 ≤ i ≤ m with an additive correction E at zero, `product_seed` isolates GₘE in the binomial product of G and F. This includes m = 0. |
+| [`Algebra/FiniteAlgebra/CyclicBinomialAdjacent`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialAdjacent.lean) | For Yᵢ = Fᵢ₊₁ + Fᵢ, `adjacent_transform` identifies Tᵢ(Y) with Tᵢ₊₁(F). Given the rotated transform law through m+1, `product_adjacent` decomposes Pₘ(G,Y) into Pₘ(G,F) and the rotated Pₘ(G,TY). |
+| [`Algebra/FiniteAlgebra/CyclicBinomialRecurrence`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialRecurrence.lean) | Theorem `quadratic` gives Pₘ(F,F) = Fₘ₊₁ + Fₘ at coordinate c < d under the rotated shift law through m+1 with initial correction E, provided multiplication by E fixes that coordinate of Fₘ and Fₘ₊₁. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonNormalized`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonNormalized.lean) | For N ≥ 1, `value_guard` verifies the normalized negative Newton coefficient of degree m+1 with denominator N(m+1)(m+2)!. For i ≤ m, `clear_term` converts each binomial summand back to its signed integer shift term. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonNormalizedEndpoints`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonNormalizedEndpoints.lean) | For N ≥ 1, `endpoint_succ` proves qₘ(N) = qₘ(0) for each m ≥ 1. The exceptional value satisfies q₀(0) = q₀(N) + 1 by `endpoint_zero`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ProjectorConstantVector`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ProjectorConstantVector.lean) | For N ≥ 2, `rationalProjector_annihilate_constant` gives zero at every coordinate below N for any constant input vector, including unreduced rational codes. |
+| [`Analysis/RationalArithmetic/Embeddings/RationalNaturalCancellation`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalNaturalCancellation.lean) | For a positive natural D, `clear_normalize` recovers the integer numerator of a normalized fraction with denominator D. Theorem `cancel_natCode` cancels this multiplier between well-formed rational codes. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonNormalizedShift`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonNormalizedShift.lean) | For N ≥ 1, `clear_partial` recovers the negative integer shift sum from the corrected partial transform. Theorem `value_succ` computes qₘ(a+1) as the degree m binomial transform at a plus a constant independent of a. |
+| [`Algebra/FiniteAlgebra/CyclicBinomialProjection`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialProjection.lean) | For any multiplication tensor, `rational_binomial_projection` commutes fixed left multiplication with a binomial transform as an equality of packed codes. Theorem `binomial_projection` specializes to cyclic multiplication. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ProjectorCyclicAction`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ProjectorCyclicAction.lean) | The projector fixes its image by `rationalProjector_fixed`, sends the basis vector at zero to the projector by `rationalProjector_basis_zero` and commutes with cyclic rotations by `rationalProjector_phase`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ProjectorTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ProjectorTranslation.lean) | For N ≥ 2, `rationalProjector_translate_at` removes an arbitrary common additive offset at any output coordinate below N. Theorem `rationalProjector_translate` gives equality of the packed projections. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonNormalizedRotation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonNormalizedRotation.lean) | For N ≥ 2, `vector_succ` gives the rotated binomial transform plus the constant bias at positive indices. Theorem `vector_zero` adds the basis vector at zero for the initial index. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProjectedRecurrence`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProjectedRecurrence.lean) | For N ≥ 2 the projected Newton family F has the rotated shift law `series_forward` with initial correction E. Theorem `quadratic` proves Pₘ(F,F) = Fₘ₊₁ + Fₘ at every coordinate c < N. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProjectedConstants`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProjectedConstants.lean) | For N ≥ 1 and each fixed natural m, `projected_constant` identifies −Dₘ times coordinate zero of Fₘ with the Newton trace of degree m+1. At m = 1, 3, 5 this gives J₂(N), −4J₄(N), 120J₆(N). |
+| [`Algebra/FiniteAlgebra/RationalVectorAddition`](Lean/IPRADerivations/Algebra/FiniteAlgebra/RationalVectorAddition.lean) | Packed addition is commutative and associative. Theorem `rational_neg_add` gives the zero vector after adding the negative, while `rational_add_zero_at` shows that adding zero normalizes each input coordinate. |
+| [`Algebra/FiniteAlgebra/RationalVectorDistributivity`](Lean/IPRADerivations/Algebra/FiniteAlgebra/RationalVectorDistributivity.lean) | For any multiplication tensor, `rational_product_add_right`, `rational_product_scale_right` and `rational_product_zero_right` prove that left multiplication preserves sums, scalar multiples and zero as packed codes. |
+| [`Algebra/FiniteAlgebra/CyclicReduction`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicReduction.lean) | Cyclic multiplication by the basis vector at zero normalizes the entries. Theorem `reduce_twice` proves idempotence, and `reduce_add` and `reduce_product` fix packed sums and products. |
+| [`Algebra/FiniteAlgebra/CyclicQuotient`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicQuotient.lean) | For an iPRA context Γ and dimension term d, `of_eq` identifies quotient equality with derivability in Γ of equality after reduction. Theorem `of_exact` removes the reductions on fixed representatives. |
+| [`Algebra/FiniteAlgebra/CyclicRing`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicRing.lean) | The quotient carries a Lean CommRing instance at any dimension term. Theorem `product_eq` turns equality of two quotient products into an iPRA derivation of equality of the packed cyclic products. |
+| [`Algebra/FiniteAlgebra/CyclicNaturalScale`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicNaturalScale.lean) | For natural terms a and b, `scale_nat_add` splits scaling by a+b. For fixed numerals, `of_nat_scale` identifies scaling with multiplication by the natural cast in the quotient ring. |
+| [`Algebra/FiniteAlgebra/CyclicBinomialZero`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialZero.lean) | At degree zero, `binomial_zero` gives the reduced initial vector. In the quotient, `of_phase_binomial_zero` reads its rotation by k as multiplication by the basis vector at k. |
+| [`Algebra/FiniteAlgebra/CyclicBinomialNumeral`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialNumeral.lean) | For fixed natural lengths and degrees, `of_vector_sum` reads the encoded sum as a finite ring sum, and `of_binomial` reads the transform with the usual binomial weights. |
+| [`Algebra/FiniteAlgebra/CyclicBinomialExpansion`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialExpansion.lean) | Theorem `convolution_at` recovers the binomial product at each coordinate. At any fixed degree, `of_convolution` expands it in the ring with independent parameters for the two input families. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonRingSequence`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonRingSequence.lean) | For N ≥ 2, `q_zero` gives q₀ = E + zq₀ and `row` gives Pₘ(q,q) = qₘ₊₁ + qₘ at each fixed natural degree in the quotient ring. The projector fixes every term by `q_fixed`. |
+| [`Algebra/FiniteAlgebra/CyclicDilation`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicDilation.lean) | For d ≥ 2 and gcd(u,d) = 1, `dilate_product` preserves the cyclic product under the permutation that reads coordinate ui mod d at i. Theorem `dilate_comp` composes dilations for d ≥ 1. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalWeightedDominance`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalWeightedDominance.lean) | For arbitrary rational codes with y² ≤ x², `cross_bounds` proves −x² ≤ xy ≤ x². Under the further bounds −M ≤ L ≤ M, `weighted_nonneg` gives 0 ≤ x²M + xyL. |
+| [`Algebra/FiniteSeries/BinomialSquareTerms`](Lean/IPRADerivations/Algebra/FiniteSeries/BinomialSquareTerms.lean) | In any commutative ring, the binomial square recurrence determines the first five terms after q₀ by subtraction. Theorems `q_one` through `q_five` give their polynomials in D = q₀ − q₀² and J = 2q₀ − 1. |
+| [`Algebra/FiniteAlgebra/CyclicScaleReduction`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicScaleReduction.lean) | Theorem `reduce_scale` shows that scaling any packed vector by any rational code already gives a reduced vector. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonRingMoments`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonRingMoments.lean) | For N ≥ 2, `moment_one`, `moment_three` and `moment_five` give packed identities for the three odd Newton rows in terms of D = q₀ − q₀². |
+| [`Algebra/FiniteAlgebra/CyclicConjugation`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicConjugation.lean) | Theorem `cyclic_conjugate_dilate` identifies conjugation with negating the index and reducing. Applying it twice reduces the input. Theorem `cyclic_mul_conjugate_basis` inverts each in-range basis vector. |
+| [`Algebra/FiniteAlgebra/CyclicRingDilation`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicRingDilation.lean) | Theorems `dilate_add` and `dilate_reduce` hold for any multiplier. For d ≥ 2, each unit modulo d induces a ring endomorphism by `of_dilate`. |
+| [`AnalyticNumberTheory/ModularArithmetic/RationalResidueCorrelation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/RationalResidueCorrelation.lean) | For C(W,V,u) = ∑ₐ W[a] V[ua mod N], `exchange` swaps the two weights in the full sum. If every row applied to f vanishes, `vanishing` gives ∑ᵤ f(u) C(W,V,u) = 0 for any W. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RamanujanDilation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RamanujanDilation.lean) | For a unit u modulo N, `dilate_rationalProjector` fixes the packed projector. Theorems `dilation_rationalProjector` and `of_rationalProjector_idempotent` give invariance and idempotence in the ring. |
+| [`Algebra/FiniteAlgebra/CyclicRingConjugation`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicRingConjugation.lean) | For d ≥ 2, `adjoint_involutive` and `adjoint_dilation` give an involution commuting with all unit dilations. Theorem `basis_mul_adjoint` identifies the adjoint of a basis element with its inverse. |
+| [`Algebra/ProjectedReciprocals`](Lean/IPRADerivations/Algebra/ProjectedReciprocals.lean) | In a commutative ring suppose e² = e, er = r, es = s, zw = 1, r = e + zr and s = e + ws. Then `sum` yields r + s = e, and `square` gives (r − s)² = e − 4rs. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProjectedAdjoint`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProjectedAdjoint.lean) | At N ≥ 2, `seed_adjoint_sum` gives R + R* = E for R = q₀. Then `moment_norm` gives D = RR*, while J = R − R* satisfies J* = −J and J² = E − 4D by `skew_adjoint` and `skew_square`. |
+| [`AnalyticNumberTheory/ModularArithmetic/RationalResidueTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/RationalResidueTranslation.lean) | At N ≥ 2 and for a unit t, `correlation_translate` absorbs a dilation of the first argument. Theorem `translated_vanishing` replaces the outer weight xᵤ by x at tu mod N under the original zero row tests. |
+| [`Algebra/FiniteAlgebra/CyclicCorrelation`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicCorrelation.lean) | For N ≥ 1, `cyclic_product_zero_of_entries` reads a dot product as the constant coefficient of W*Y. For N ≥ 2, `correlation_eq_product` takes Y to be any dilation of V. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonNormalizedTests`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonNormalizedTests.lean) | For N ≥ 1, `clear_row` multiplies a normalized row by its positive denominator to obtain the negative integer kernel. Theorem `test_rows` transfers all bounded unit matrix tests to vanishing normalized rows. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalTwoPointBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalTwoPointBound.lean) | For distinct i,j, `pointwise` bounds two indicators of weight 2x²A by x²M + x(yL). It assumes M = A and yL = xA at the two indices, and y² ≤ x² and −M ≤ L ≤ M elsewhere. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalTwoPointSum`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalTwoPointSum.lean) | Theorem `sum_charge` sums two indicators supported at in-range indices, allowing coincidence. With common weight 2rA, `sum_four` yields 4rA ≤ r∑m + x∑g from the pointwise bound. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonCorrelation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonCorrelation.lean) | At N ≥ 2, `pairing_zero` derives a vanishing translated sum from the bounded tests for every unit t. For projected T, `pairing_at` reads its unit terms at coefficient zero of T Pᵤqₘ. Theorem `translated_off_unit` gives zero weights elsewhere. |
+| [`Analysis/Optimization/RationalSquareMaximum`](Lean/IPRADerivations/Analysis/Optimization/RationalSquareMaximum.lean) | On a nonempty interval `in_range` and `upper` locate a greatest squared value. For well-formed entries, `positive_or_zero` gives either a positive maximizing square or zero codes throughout the interval. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalSquareCancellation`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalSquareCancellation.lean) | For a well-formed rational x, `zero_of_square_comparison` infers x = 0 from x²C ≤ x²M and M < C. Theorem `zero_of_four` takes C = 4A. |
+| [`Algebra/FiniteAlgebra/CyclicRingPowers`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicRingPowers.lean) | Starting at the reduced identity, `reduce_power` gives canonical powers and `power_add` splits a sum of arbitrary iPRA exponents into an exact product of packed powers. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalPositiveRemainder`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalPositiveRemainder.lean) | Theorem `positive_remainder` gives Z > 0 from rC ≤ rM + Z, C > M and r > 0. It compares rational values for arbitrary input codes. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelMaximum`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelMaximum.lean) | For N ≥ 1, `maximum_unit` gives trivial weights or a maximizing unit t with positive squared weight. At N ≥ 2, `translated_reflection` computes the translated weight at −1 using the sign of degree e+1. |
+| [`Algebra/FiniteAlgebra/CyclicCauchy`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicCauchy.lean) | For N ≥ 1, `cyclic_cauchy` gives nonnegative diagonal coefficients and C² ≤ AB, where A, B and C are the constant coefficients of `X* X`, `Y* Y` and `X* Y` respectively. |
+| [`Algebra/FiniteAlgebra/CyclicPowerAdjoint`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicPowerAdjoint.lean) | Theorem `power_congr` allows any representative of a cyclic class as base. Powers distribute over products and commute with unit dilations. For skew X, `adjoint_power_of_skew` gives `(Xᵏ)* = (−1)ᵏ Xᵏ` at period d ≥ 2. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonLeafProducts`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonLeafProducts.lean) | With L(i,r) = −D (−1)ⁱ Jʳ, `leaf_initial` gives q₁ = L(0,0) for N ≥ 2. Theorem `leaf_shift` increments r by multiplication by J. For N ≥ 2, `leaf_product` writes four times a product as the sum of two such monomials. |
+| [`Algebra/FiniteAlgebra/CyclicProductCap`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicProductCap.lean) | Starting with code bound A, `cap_le_succ` preserves each earlier bound and `times_le_succ` covers one more cyclic product with a right factor of code at most F. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialEndpoints`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialEndpoints.lean) | At degree m ≥ 1 with nonnegative interior terms, `endpoints_le` bounds a binomial transform below by the sum of its two endpoints. With positive interior terms, `transform_positive` transfers strict positivity after cancellation of a common summand. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonFactorCap`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonFactorCap.lean) | Theorems `skew_le_bound`, `projected_le_bound` and `leaf_le_bound` bound the codes of J, qₘ and L(i,r) for m,i,r ≤ e. Each factor therefore takes one step of the cyclic product bound. |
+| [`Algebra/FiniteAlgebra/CyclicDualDilation`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicDualDilation.lean) | For a unit u modulo d ≥ 2, `cyclic_dual_dilation` moves a dilation of the second factor to the first factor with inverse multiplier at coefficient zero. Neither factor needs normalization. |
+| [`Algebra/FiniteAlgebra/CyclicRingCoordinates`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicRingCoordinates.lean) | Theorem `coord_eq` turns equality of products in the quotient ring into equality of their rational codes at each in-range coordinate. Theorems `coord_move` and `coord_swap` rearrange three factors. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonScalarTransform`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonScalarTransform.lean) | At N ≥ 2, `projected_row` gives the quadratic recurrence in the cyclic ring at an arbitrary iPRA degree m. Theorem `probe_total` multiplies by any vector A and reads coefficient zero as a scalar binomial transform. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonPositiveStep`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonPositiveStep.lean) | For N ≥ 2 and m ≥ 1, `probe_boundary` separates the skew contribution at the endpoints. Theorem `positive_step` proves positivity at degree m+1 from positivity at degree m against AJ and at each interior index i against A qₘ₋ᵢ. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalFourPositive`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalFourPositive.lean) | Given cX = Y + Z with c, Y and Z positive, `positive_of_mul_eq_add` gives X > 0. Theorem `positive_of_four_eq_add` takes c = 4. |
+| [`Combinatorics/SplitDegrees`](Lean/IPRADerivations/Combinatorics/SplitDegrees.lean) | Given j = 1 + 2i + r and m−j = 1 + 2b + s with j < m, `split` decomposes m+1 using either i+b+1 pairs and r+s singletons or i+b pairs and r+s+2 singletons. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalLogConvexStep`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalLogConvexStep.lean) | If x, y and b are positive and y² ≤ xz, `positive_next` gives z > 0 and `ratio_next` carries ax ≤ by to ay ≤ bz for any rational a. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonPositiveLeaves`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonPositiveLeaves.lean) | For N ≥ 2, `leaves_initial` treats degree one and `leaves_shift` moves the skew factor into the probe. Given the degree m+1 tests, `leaves_pair` tests a product of monomials of degrees j and m−j. |
+| [`Algebra/FiniteAlgebra/CyclicSkewMoments`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicSkewMoments.lean) | At period d ≥ 2 set `Xₖ = R Jᵏ` and `Hₖ = Xₖ* Xₖ`. If `J* = −J` then `skewMoment_cross` gives `Xₖ* Xₖ₊₂ = −Hₖ₊₁`. Theorem `skewMoment_log_convex` yields log-convexity at coordinate zero. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonLeafBounds`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonLeafBounds.lean) | The bounded formula `through` tests degrees 1 through k against all probes of code at most C. Under the induction bounds, `complement` moves one monomial to the probe and tests the complementary projected row. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonPositiveInterior`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonPositiveInterior.lean) | Theorem `interior` uses two smaller-degree tests, each with one extra factor on the original probe. Theorem `next_test` combines the interior terms and the skew term to obtain positivity on the next projected row. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonLeafExtension`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonLeafExtension.lean) | For N ≥ 2 and k < e, `through_succ` extends the bounded implication through degree k+1 while decreasing the iteration count of the probe bound from r+1 to r. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonLeafInduction`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonLeafInduction.lean) | At N ≥ 2 and any positive internal degree m, `positive_of_leaves` deduces positivity on the projected row from positivity on all signed monomials of that degree, for the same probe. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalLogConvexSequence`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalLogConvexSequence.lean) | Given positive first two terms and log-convexity through the required triples, `propagate` carries ax₀ ≤ bx₁ to axₖ ≤ bxₖ₊₁ for b > 0. Theorem `first_ratio` compares each adjacent ratio to the initial one. |
+| [`Combinatorics/SplitDegreeParity`](Lean/IPRADerivations/Combinatorics/SplitDegreeParity.lean) | For a positive degree e, `degree_cases` gives e = 2h+1 or 2h+2. In a split e = 1+2i+r, `odd_degree` and `even_degree` give i ≤ h and determine r. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMomentSequence`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMomentSequence.lean) | At N ≥ 2 let aⱼ be the constant coefficient of the jth adjoint product. Theorem `mass_log_convex` gives aⱼ₊₁² ≤ aⱼaⱼ₊₂. For positive a₀,a₁, `mass_ratio` and `mass_shift_ratio` give lower bounds for consecutive ratios. |
+| [`Algebra/FiniteAlgebra/CyclicPowerUnit`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicPowerUnit.lean) | Every internal power of an element X with X² = 1 squares to the identity. For i ≤ h, `power_difference` gives Xʰ Xⁱ = Xʰ⁻ⁱ in the cyclic ring. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonSignedLeaves`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonSignedLeaves.lean) | At N ≥ 2, `signed_odd` and `signed_even` multiply every monomial of a given degree by the same sign to obtain Hₕ₋ᵢ in degree 2h+1 or JHₕ₋ᵢ in degree 2h+2. |
+| [`Algebra/FiniteAlgebra/CyclicWeightedDilation`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicWeightedDilation.lean) | Theorem `probe_coord` pairs a weighted sum of inverse dilations with X. For d ≥ 2, `body_unit` moves each unit dilation to X. For a zero weight, `body_zero` needs only d ≥ 1. |
+| [`Analysis/RationalArithmetic/Representations/RationalCommonScale`](Lean/IPRADerivations/Analysis/RationalArithmetic/Representations/RationalCommonScale.lean) | For a nonnegative rational X and any multiple D of its decoded denominator, `natPart_represents` gives a natural numerator over D. At a common positive D, `product_le` clears a comparison of two products. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProfileRows`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProfileRows.lean) | The projector fixes Hⱼ and `profile_next` gives Hⱼ₊₁ = 4H₀Hⱼ − Hⱼ. Theorems `row_profile_one`, `row_profile_three` and `row_profile_five` express the first three odd rows through H₀,H₁,H₂ at N ≥ 2. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProfileTests`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProfileTests.lean) | At N ≥ 2, `positive_odd` and `positive_even` deduce positivity on the signed projected rows from tests of Hⱼ for 0 ≤ j ≤ h, using probes A and AJ respectively. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProbeZero`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProbeZero.lean) | For N ≥ 2 and T fixed by the projector, `probe_pairing` uses the Newton unit tests to identify the pairing with a translated sum. With t a unit, `probe_zero` gives zero. |
+| [`Analysis/RationalArithmetic/Representations/RationalListScale`](Lean/IPRADerivations/Analysis/RationalArithmetic/Representations/RationalListScale.lean) | For a fixed list of rational terms, `common_positive` and `dvd_common` justify the product denominator. Theorem `common_represents` supplies natural numerators for its nonnegative entries. |
+| [`Algebra/FiniteAlgebra/CyclicRepresentatives`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicRepresentatives.lean) | At an index below the dimension, `entry_add` preserves a positive common denominator. Theorems `entry_neg` and `entry_nat_scale` preserve any denominator. General rational scaling multiplies the two denominators. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonConstantClearing`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonConstantClearing.lean) | If S q = K for the signed Newton scale S and integer K, `clear_constant_unscaled` clears a representative of q. Given a representative U/D of t q for integral t, `clear_constant` proves S U = D t K. |
+| [`Combinatorics/NewtonShiftNumerals`](Lean/IPRADerivations/Combinatorics/NewtonShiftNumerals.lean) | Theorem `mk_shiftScale` evaluates (k+1)(k+2)! in the quotient by provable equality at any fixed natural degree. The multipliers at 1, 3 and 5 are 12, 480 and 30240. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMassInitial`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMassInitial.lean) | For N ≥ 6 and E ≥ 1, `mass_initial` derives the three Jordan totient identities for the initial masses from their natural numerators u,v,w at denominator NE. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitiveMomentScale`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitiveMomentScale.lean) | Given the initial identities, positive x,y and vx ≤ uy, wy ≤ vz, `compare_scaled` gives (u+v)x < E(x+2y+z) and vx+uy < 2E(y+z). |
+| [`Analysis/RationalArithmetic/Representations/RationalScaledNumerators`](Lean/IPRADerivations/Analysis/RationalArithmetic/Representations/RationalScaledNumerators.lean) | A positive signed numerator implies positivity of the represented value. For positive denominator the converse holds. Theorem `mul_common_represents` allows any extra natural factor in the denominator for nonnegative list entries. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMassComparison`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMassComparison.lean) | For N ≥ 6 and E positive, `mass_compare` gives both strict comparisons for the initial and current triples at denominator NE. Log-convexity supplies the required ratios for any internal j. |
+| [`Analysis/RationalArithmetic/Representations/RationalScaledGap`](Lean/IPRADerivations/Analysis/RationalArithmetic/Representations/RationalScaledGap.lean) | For N,E positive and X,Y represented by a over (NE)² and b over NE, `scaled_gap` turns a < Eb into the negation of Y ≤ NX. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMassGaps`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMassGaps.lean) | For N ≥ 6 and arbitrary j, `mass_gaps` proves both strict rational bounds on consecutive moments by constructing a common denominator for all six inputs. |
+| [`Algebra/FiniteAlgebra/CyclicUnitOrbit`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicUnitOrbit.lean) | Theorem `product_sum` reads each entry of A times the sum of unit dilations of Y. For N ≥ 2 the sum is invariant under units and `orbit_zero` gives φ(N)Y[0] at zero. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ProjectedUnitOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ProjectedUnitOrbit.lean) | For N ≥ 2, if PY = Y for the Ramanujan projector P, `unit_orbit` gives ∑ᵤ DᵤY = NY[0]P. If also PA = A then `sum_pairing` yields NY[0]A[i] at each i < N. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProfileWeights`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProfileWeights.lean) | For N ≥ 2 the projected weights H₀+H₁ and −2JH₀ give fourfold products Hⱼ+2Hⱼ₊₁+Hⱼ₊₂ and 2(Hⱼ₊₁+Hⱼ₊₂) against Hⱼ and JHⱼ respectively. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonOrbitTotals`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonOrbitTotals.lean) | For N ≥ 6, `orbit_gaps` bounds the odd sum of unit pairings and the even sum of shifted pairings strictly below four times their respective tests at the identity. |
+| [`Algebra/FiniteAlgebra/CyclicPositiveSquares`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicPositiveSquares.lean) | Products and unit dilations preserve adjoint squares X*X in the cyclic ring. Their constant coefficients are nonnegative for every representative. Two skew elements give squares from their sum and difference. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalTwoSidedBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalTwoSidedBound.lean) | For rational codes M and L, `bounds_of_sums` deduces −M ≤ L ≤ M from nonnegativity of M+L and M−L. Theorem `bounds_of_extreme` includes both endpoints when M ≥ 0. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonWeightHits`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonWeightHits.lean) | For unit t < N and N ≥ 2 the translated Newton weights at 1 and −1 give equal products after negating the second factor in even degree. The two residues are distinct for N ≥ 6. |
+| [`Algebra/FiniteAlgebra/CyclicSquareBounds`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicSquareBounds.lean) | For cyclic vectors M,L at period d ≥ 2, `bounds_of_squares` proves −M[0] ≤ L[0] ≤ M[0] whenever M+L and M−L are adjoint squares. |
+| [`Algebra/FiniteAlgebra/CyclicDilationEndpoints`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicDilationEndpoints.lean) | For N ≥ 2 dilation by 1 gives the identity and dilation by −1 gives the adjoint in the cyclic ring. After multiplication the corresponding equalities hold for packed vectors, with a sign change for skew inputs. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProfileMajorants`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProfileMajorants.lean) | For every unit u modulo N ≥ 2, `odd_bounds` bounds the odd pairing by itself on both sides with opposite signs. Theorem `even_bounds` bounds the even pairing by the two shifted products and their negative. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalSignedCharge`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalSignedCharge.lean) | For y² ≤ x² and −M ≤ L ≤ M, `pointwise_unit` bounds x²M+xyL below by 2x²A at either endpoint where M = A and yL = xA, and by zero elsewhere. Theorem `pointwise_zero` covers vanishing terms off the endpoints. |
+| [`Algebra/FiniteAlgebra/CyclicSignedCoordinate`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicSignedCoordinate.lean) | A zero product coordinate stays zero under scalar multiplication of the first factor and under multiplication by any internal power of a scalar multiple of the unit. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProbeContradiction`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProbeContradiction.lean) | For N ≥ 2 and a unit translate, `reject_odd` and `reject_even` derive a contradiction from the Newton unit tests, a projected probe factor and positive profile tests through the required index. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProfileEndpoints`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProfileEndpoints.lean) | At N ≥ 2 the odd pairing and the even majorant each take their identity value at both 1 and −1. The mixed even pairing changes sign at −1. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitBounds`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitBounds.lean) | For N ≥ 6, unit indices t and u, and t < N, `odd_unit_bound` and `even_unit_bound` use the Newton unit tests and the squared weight comparison f(tu mod N)² ≤ f(t)² to bound the contribution at u. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonOutsideUnits`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonOutsideUnits.lean) | For nonunit u and N ≥ 2, `odd_off` and `even_off` prove the lower bounds using the unit mask and the support condition of the Newton tests. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonPointwise`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonPointwise.lean) | For N ≥ 6 and a unit index maximizing the squared weight, `odd_pointwise` and `even_pointwise` give the lower bounds at every u under the corresponding Newton tests. |
+| [`Algebra/FiniteAlgebra/CyclicWeightedTest`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicWeightedTest.lean) | With two designated indices in range, a² positive and total majorant below 4A, `positive_probe` sums the pointwise lower bounds to obtain a positive constant coefficient of the scaled pairing. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonPositiveProbes`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonPositiveProbes.lean) | For N ≥ 6, the Newton tests and a maximizing unit with positive squared weight give a positive test on every profile. The even case includes one skew factor. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonSeparation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonSeparation.lean) | At N ≥ 6 and every internal degree e ≥ 1, `trivial_of_tests` forces all Newton test weights below N to vanish. Theorem `separation` supplies the determinant criterion for any weight program. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonDeterminantNonzero`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonDeterminantNonzero.lean) | For N ≥ 6 and e ≥ 1, `determinant_nonzero` proves nonvanishing of the padded Newton determinant, `detFactor_eq_weight` identifies its positive factor with the actual magnitude, and `determinant_dvd_twist` proves that magnitude divides twistFactor(N,e). |
+| [`Algebra/PowerBackwardDifference`](Lean/IPRADerivations/Algebra/PowerBackwardDifference.lean) | For x = z + u and k = e + 1, `expansion` gives x^k + u²Tₑ = z^k + ku x^e with a natural remainder coefficient defined by `tail_zero` and `tail_succ`. |
+| [`AnalyticNumberTheory/ModularArithmetic/NaturalAffinePermutation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/NaturalAffinePermutation.lean) | For m ≥ 1 and gcd(v,m) = 1, `undo` inverts i ↦ (b + vi) mod m on i < m. Theorem `sum_eq_of_affine` reindexes natural sums by this map. |
+| [`AnalyticNumberTheory/ModularArithmetic/ResidueCarry`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueCarry.lean) | When a < N, m ≥ 1 and c ≡ 1 mod N, `position_eq` locates the residue of c(a+iN) modulo Nm. Theorem `carry_eq` restores the quotient term. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMultiplier`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMultiplier.lean) | For N ≥ 1 and p prime, `multiplier_spec` chooses c ≥ 2 congruent to 1 modulo N, coprime to p, with A(c,e) dividing the twist factor. Theorem `multiplier_power` extends coprimality to all powers of p. |
+| [`Foundations/NaturalParameterSum`](Lean/IPRADerivations/Foundations/NaturalParameterSum.lean) | Theorem `read` evaluates a packed natural summand at its index and five parameters. Theorems `initial` and `step` compute its empty sum and successor sum. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiRow`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiRow.lean) | At a < N, m ≥ 1 and c ≡ 1 mod N, `row` expands the (e+1)st power of c(a+iN) using the residue, a linear correction in the carry and an explicit multiple of (Nm)². |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSums`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSums.lean) | Theorem `sum_rows` sums the residue powers, linear corrections and quadratic remainders to any prefix length j under a < N, m ≥ 1 and c ≡ 1 mod N. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiResidue`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiResidue.lean) | For a < N, m,c ≥ 1, c ≡ 1 mod N and gcd(c,m) = 1, `permute` reindexes the residue powers and `congruence` gives a signed witness for the Voronoi congruence modulo m. |
+| [`Analysis/LinearAlgebra/Local/RationalIntegralRow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralRow.lean) | For a nonsingular integral matrix, `signed_entry` reads the scaled inverse as signed integers. Theorem `signed_row_of_products` sums any signed representatives of row and column products to the absolute determinant on the diagonal and zero elsewhere. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTwistValuation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTwistValuation.lean) | For N ≥ 6, p ≥ 2 and y = N+t+3, `charge_valuation` gives a single exponent vₚ(U) dominating y²⁰ vₚ(term N e) for 1 ≤ e < t. Theorem `factor_val_le` bounds the twist factor valuation by y⁶ for 1 ≤ e ≤ t. |
+| [`Foundations/SignedTupleSum`](Lean/IPRADerivations/Foundations/SignedTupleSum.lean) | Theorem `bundle_at` reads a signed body with any positive number of fixed parameters. Theorem `sum_linear` transfers a three-term linear identity with signed coefficients to the bounded sums. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonAdjugateAction`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonAdjugateAction.lean) | For N ≥ 6, e ≥ 1 and a unit v below N, `action_corrected` evaluates row 1 of the scaled inverse on the corrected Newton column at v. Nonunit entries carry weight zero. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonActionLinear`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonActionLinear.lean) | Theorem `action_linear` carries an identity on unit indices through the masked Newton row. Each of the three summands may use a different multiplier and parameter. |
+| [`Foundations/DetectionCount`](Lean/IPRADerivations/Foundations/DetectionCount.lean) | If a product of c factors ≥ 2 divides a positive integer ≤ 2^B, `count_of_prod_dvd` gives c ≤ B. Theorems `small_count` and `large_count` bound a sum and a product of counts by y²⁰ under explicit size assumptions. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonDetectionBound`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonDetectionBound.lean) | For N ≥ 6, p ≥ 2 and 1 ≤ e < t, `detection_val_le_charge` gives k vₚ(term N e) ≤ vₚ(charge N t) when k satisfies the prescribed count bound in the applicable range of p. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonAdjugateParity`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonAdjugateParity.lean) | For N ≥ 6, e ≥ 1 and a unit v below N, `action_beta` expresses twice the adjugate action on the degree e+1 Newton coefficient by signed point masses at 1 and −1 times the absolute determinant. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiAdjugate`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiAdjugate.lean) | For positive N,m,c with c ≡ 1 mod N and gcd(c,m) = 1, `action_congruence` applies the same integral row to the floor sums, the Newton coefficients and the signed errors at every v. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCoefficients`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCoefficients.lean) | For N ≥ 6, e ≥ 1 and prime p, `prime_powers` chooses one multiplier and the same integral coefficients for every modulus p^j and unit v below N. Theorem `coefficients` also allows any admissible coprime modulus. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -14991,9 +15196,9 @@ the identity matrix. Each entry has magnitude at most `2^(4w²)`.
 
 The [determinant estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalBinaryWeight.lean) gives `|det| ≤ 2^(5w³)`.
 The [twist factor](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitFactor.lean) uses `D = max(1,|det|)` to keep
-the product positive even if the matrix is singular. A zero
-determinant cannot divide a positive integer. Divisibility by
-the actual weight `|det|` therefore requires `|det| ≥ 1`.
+the product positive even if the matrix is singular. For `N ≥ 6`
+and `e ≥ 1`, [nonvanishing](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonDeterminantNonzero.lean) gives `D = |det|`
+and proves that the actual magnitude divides the twist factor.
 
 #### Compute the positive twist integer
 
@@ -15018,11 +15223,834 @@ Under the supply guard and `q.N ≥ 100`, the resulting integer
 
 The [sufficient criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRepresentedInputs.lean)
 `representedInputs cutoff → RHDerivable` uses this computed `U`.
-The required prime powers dividing `U` and nonvanishing of the
-Newton determinants remain unproved. In each dominating generated
+The [Newton determinants](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonDeterminantNonzero.lean) are nonzero for `N ≥ 6`
+and `e ≥ 1`. The required prime powers dividing `U` remain to be
+proved. In each dominating generated
 model the criterion still needs represented quotients and sampled
 tests at every prime, with common rank and clearing data and real
 estimates for the same clearing pair.
+
+#### Linear coefficients and primitive moments
+
+For `j ≤ k` the [signed binomial](Lean/IPRADerivations/Combinatorics/BinomialLinear.lean)
+`(−1)^j (k+1)! C(m,j+1)` has linear term `m·((k+1)!/(j+1))`.
+An explicit multiple of `m²` accounts for the remainder even when
+`m < j+1`.
+
+The [strict moment inequalities](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitiveMomentGaps.lean) use the common denominator
+`60480`. They are numerical implications from `A ≥ 6`, `B ≥ A²`
+and `C ≥ AB`. The [initial identities](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMassInitial.lean) identify these numerators
+for the projected Newton moments at `N ≥ 6`.
+
+For powers `(a+iN)^k`, the [Newton row recurrence](Lean/IPRADerivations/Combinatorics/NewtonBernoulliDifference.lean)
+gives equality of the two parity sums for `j > k`. This proves
+degree cancellation for arbitrary natural `a` and `N`.
+
+One [integer evaluation](Lean/IPRADerivations/Algebra/IntegerLinearTerm.lean) suffices to compare linear terms.
+If `ma + m²r = mb + m²s` and `|a−b| < m`, then `a = b`.
+
+In the [Newton expansion](Lean/IPRADerivations/Combinatorics/NewtonBernoulliExpansion.lean), raising the degree changes each
+summand by multiplication by `a+iN` and a difference of adjacent
+boundary terms. The upper boundary is zero past degree `k`.
+
+For the moment bounds, [two adjacent ratio comparisons](Lean/IPRADerivations/Analysis/Inequalities/WeightedComparison/MomentRatios.lean)
+carry strict inequalities from an initial triple to another triple.
+The initial inequalities, ratio comparisons and positivity are inputs.
+
+A [signed sum with four fixed parameters](Lean/IPRADerivations/Foundations/SignedParameterSum.lean) lets the Newton
+calculation vary the summation index while keeping `N,k,a,i` fixed.
+
+[Summing the boundary differences](Lean/IPRADerivations/Combinatorics/NewtonBernoulliPoint.lean) gives
+`(a+iN)^k = ∑_{j≤k} C(i,j) Δ^j f(0)` for `f(r) = (a+rN)^k`.
+The guarded binomial makes this identity valid also for `i < k`.
+
+#### The integer linear term of a progression sum
+
+Write `F(N,k,a,m) = ∑_{i<m} (a+iN)^k`. Summing the point
+formula by [Pascal’s rule](Lean/IPRADerivations/Combinatorics/NewtonBernoulliPrefix.lean) replaces `C(i,j)` by `C(m,j+1)`.
+
+After multiplication by `(k+1)!` each [row](Lean/IPRADerivations/Combinatorics/NewtonBernoulliRemainder.lean) contributes
+its Newton coefficient times `m` and an integer multiple of `m²`.
+
+For every natural `N,k,a,m`, [`powerSum_expansion`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliCoefficient.lean) proves
+`(k+1)! F(N,k,a,m) = m β(N,k,a) + m² R(N,k,a,m)` with an
+explicit integer remainder `R`.
+
+[Splitting the indices](Lean/IPRADerivations/Combinatorics/NewtonBernoulliDistributionSum.lean) gives
+`F(hN,k,ha,hm) = h^k ∑_{j<h} F(hN,k,a+jN,m)`, including `h = 0`.
+
+[Adding the expansions](Lean/IPRADerivations/Combinatorics/NewtonBernoulliLifts.lean) at `a+jN` for `j < h` gives the sum
+of their linear coefficients and a remainder divisible by `m²`.
+
+For `h ≥ 1`, [comparing the coefficients](Lean/IPRADerivations/Combinatorics/NewtonBernoulliDistribution.lean) proves
+`β(hN,k+1,ha) = h^k ∑_{j<h} β(hN,k+1,a+jN)`
+for every natural `N`, `k` and `a`.
+
+#### Reflection on an arithmetic progression
+
+For `a ≤ N` and `i < m`, [pair the terms](Lean/IPRADerivations/Combinatorics/NewtonBernoulliReflectionTerms.lean)
+`a+iN` and `(N−a)+(m−1−i)N`. Their sum `mN` permits an
+[integer expansion](Lean/IPRADerivations/Algebra/IntegerPowerTaylor.lean) with remainder divisible by `(mN)²`.
+
+[Reversing the sum](Lean/IPRADerivations/Combinatorics/NewtonBernoulliReflectionSum.lean) gives the signed power sum and a
+correction involving the power sum one degree lower.
+
+[Comparison of the linear terms](Lean/IPRADerivations/Combinatorics/NewtonBernoulliReflection.lean) gives
+`β(N,k,N−a) = (−1)^k β(N,k,a)` for `a ≤ N` at every degree,
+including `k = 0`.
+
+#### Primitive tuples and trace moments
+
+For each fixed dimension k, [count the tuples](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/JordanTotient.lean) in `[0,N)^k`
+whose coordinates together with N have gcd one. For `N ≥ 1` these
+counts satisfy `N ≤ J₂`, `J₂² ≤ J₄` and `J₂ J₄ ≤ J₆`.
+
+The [two strict comparisons](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitiveMomentComparison.lean) follow for `N ≥ 6` from
+the three initial moment identities at a common positive denominator,
+`x,y > 0`, `vx ≤ uy` and `wy ≤ vz`. For the projected Newton moments, the [resulting bounds](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMassGaps.lean) hold at every index.
+
+[Adding one coordinate](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/JordanDivisorSum.lean) multiplies each
+divisor term by the number of multiples of d in `[0,N)`, including
+zero. The [Möbius expansion](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/JordanMobius.lean) gives `J_k(N)`
+as the signed divisor sum of the kth powers of these counts for `N ≥ 1`.
+
+#### Reflected coefficients and residue lifts
+
+For `N ≥ 1` and `a ≤ N`, [reflection of the corrected row](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonCorrectionParity.lean)
+gives `g(a) − (−1)^e g(N−a) = 2β(N,e+1,a)`. Replacing the minus
+by a plus gives twice the correction `(−1)^e [a=1] + [a=N−1]`.
+
+The [endpoint identity](Lean/IPRADerivations/Combinatorics/NewtonBernoulliEndpoint.lean) gives `β(N,d,N) = β(N,d,0)`
+for every `N` and `d ≥ 2`. Both vanish for odd `d ≥ 3`.
+
+For `N ≥ 1` and fixed `k`, [complementary divisors](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/JordanQuotient.lean) give
+`J_k(N) = ∑_{d∣N} μ(d)(N/d)^k`. In degree `k+1` the test `N/d ∣ a`
+leaves the Ramanujan contribution at `a` times `(N/d)^k`, separately
+for each sign.
+
+For `p,M ≥ 1`, write `tv = Mc+b` with `b < M`.
+The [lifted residue](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/LiftedResidue.lean) of `(t+jM)v` modulo `pM` is
+`b + M((c+vj) mod p)`. For `p ≥ 2` and `gcd(v,p) = 1`,
+[affine reindexing](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalAffinePermutation.lean) preserves rational sums over `j < p`.
+The [kernel distribution law](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelDistribution.lean) extends vanishing
+on units to every row when `N,e ≥ 1` and the weights vanish off the units.
+
+#### Units on lifted residue classes
+
+If `p ∣ q`, [all lifts](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/LiftedGcd.lean) of a unit modulo `q` are units modulo `pq`.
+For a prime `p` coprime to `q` and a unit `v` modulo `q`,
+`pv+jq` is a unit modulo `pq` for `1 ≤ j < p`.
+
+For fixed `k`, a [discrete primitive](Lean/IPRADerivations/Combinatorics/NewtonBernoulliPrimitive.lean) of `(k+1)! m^k`
+of the form `cm + m²r(m)` gives `β(N,k,0) = cN^k`.
+[Direct checks](Lean/IPRADerivations/Combinatorics/NewtonBernoulliValues.lean) give `N²`, `−4N⁴` and `120N⁶`
+in degrees two, four and six respectively.
+
+For `q ≥ 1` and `gcd(p,q) = 1`, multiplication by `p`
+[returns each `du` modulo `dq`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResiduePeriod.lean) after `ord(p,q)` steps.
+This includes `q = 1`.
+
+A rational code fixed by multiplication by a natural `C ≥ 2`
+[equals the zero code](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalFixedPoint.lean). Exact equality with the product
+already normalizes the code.
+
+Thus a rational row on residues modulo `dq` satisfying `F(pdu) = C F(du)`
+for every unit `u` modulo `q` [vanishes at all such `du`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ExpandingResidueOrbit.lean) when
+`q ≥ 1`, `gcd(p,q) = 1` and `C ≥ 2`. Iterating once around the orbit
+gives the multiplier `C^ord(p,q)`.
+
+[Encoding the signed sum](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSignedParameterSum.lean) gives the
+[distribution law](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitDistribution.lean) for `F(t) = β(pM,e+1,tv mod pM)`.
+For `p ≥ 2`, `M ≥ 1` and `gcd(v,p) = 1`,
+`F(pt) = p^e ∑_{j<p} F(t+jM)`.
+
+For any modulus and stride, a [nonempty progression sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueSum.lean)
+equals its first term if that code is in normal form and every later
+term vanishes.
+
+Suppose `N = rpq ≥ 1`, `r < d`, and a row vanishes whenever
+`gcd(t,N) < d`. [The gcd test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueLayer.lean) eliminates the terms with
+`1 ≤ j < p` in `r(u+jq)` if `p ∣ q`, or `r(pu+jq)` if `p` is prime
+and coprime to `q`, for every unit `u` modulo `q`.
+This reduces the next step to relating the first term to the sum.
+
+#### Newton traces and vanishing on all residue classes
+
+In the [Ramanujan trace](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceColumns.lean), each row sums to the input
+times a Ramanujan sum. For `N = dF` with `d,F ≥ 1`, the
+[Newton column](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTraceColumns.lean) at `d` sums to
+`μ(d)F ∑_{j<d} β(N,k,jF)`.
+
+Let `K(t) = ∑_{v<N} β(N,e+1,tv mod N) w(v)`, with rational
+weights zero off the units modulo `N`. [Interchanging weighted sums](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalWeightedFubini.lean)
+gives [distribution for the kernel](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonWeightedKernel.lean) at `N=pM`,
+`K(pt) = p^e ∑_{j<p} K(t+jM)`, for `p ≥ 2` and `M ≥ 1`.
+
+For any well-formed rational row `R` satisfying this identity at prime
+factors of `N`, [vanishing of the later terms](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueDistribution.lean) gives `R(pt) = p^e R(t)`.
+
+Suppose `N,e ≥ 1` and the row vanishes at smaller gcds. For
+`N=dq` and `d=pr` with `p` prime, [the prime step](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueDescent.lean) gives zero
+at `du` for `gcd(u,q)=1`. When `p ∣ q`, all lifts vanish. Otherwise
+the scaling law on the orbit forces zero since `p^e ≥ 2`.
+
+[Bounded induction on the gcd cutoff](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueGcdInduction.lean) now propagates vanishing
+from the units to every residue below `N` for `N,e ≥ 1`.
+
+In particular, [`NewtonWeightedKernel.vanish`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelDistribution.lean) gives `K(t) = 0`
+for arbitrary `t`, including multiples of `N`, if `N,e ≥ 1`,
+the weights vanish off the units and `K` vanishes on the units.
+
+#### Projected Newton coefficients and the padded matrix
+
+For `N ≥ 1` and fixed `e`, let `T` be the sum of `β(N,e+1,a)`
+times the Ramanujan sum at `a`, over `a < N`.
+[Summing the divisor columns](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTrace.lean) gives
+`N^e T = β(N,e+1,0) Jₑ₊₁(N)`.
+
+For `N ≥ 2`, [reflection and inversion](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitReflection.lean) identify the two
+tests in the inverse row at `v` with `i=v` and `i=N−v`.
+[Reflecting the corrected row](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitReflection.lean) and [moving its sign](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitSplits.lean)
+give `g(sv) + (−1)^(e+1) g(−sv) = 2β(N,e+1,sv)` for units,
+with arguments reduced modulo `N`.
+
+For `N ≥ 1`, if the trace of an integer vector is `NH`, the
+[constant coefficient after projection](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ProjectedIntegerTrace.lean) is `H`.
+
+For the integral Newton coefficients,
+[degrees two, four and six](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProjectedTrace.lean) therefore give `J₂(N)`,
+`−4J₄(N)` and `120J₆(N)` at coordinate zero, respectively.
+
+[Translating the progression](Lean/IPRADerivations/Combinatorics/NewtonBernoulliPowerShift.lean) by one also gives the
+[integral shift](Lean/IPRADerivations/Combinatorics/NewtonBernoulliShift.lean)
+`β(N,k,a+1) = ∑_{i≤k} C(k,i) (k+1)!/(i+1)! · β(N,i,a)`
+for arbitrary `N,k,a`.
+
+[Linear identities of rational terms](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumLinearIdentities.lean) pass to their
+sums over a common range, with separate parameters for each family.
+
+For `AX = 0`, each identity row of `A` forces the corresponding
+entry in every [normalized column of `X`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelColumn.lean) to be zero.
+
+[Applying a common rational weight](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalSignedWeights.lean) preserves the
+[reflected and inverse-row identities](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitWeightedEntries.lean) entry by entry.
+
+In a rational sum an [equality indicator](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalIndicatorWeight.lean) returns
+the selected code when its index is in range and the code
+is well formed.
+
+The padded Newton matrix has identity rows at nonunits. Therefore
+[every column it annihilates](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelSupport.lean) is supported on units after
+recoding. This supplies the support hypothesis. The kernel equations
+on units are a separate step.
+
+#### Equations for columns of the Newton kernel
+
+Let `w` be a normalized column of `X`, with `X` annihilated by
+the padded Newton matrix. Since `w` vanishes at nonunits, every
+[corrected unit row](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelRows.lean) gives
+`G(s) = ∑_{i<N} g(si mod N) w(i) = 0`.
+
+[Rational cancellation](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalLinearCancellation.lean) recovers exact codes from these
+linear equations when the value being recovered is well formed.
+
+For binomial sums, the [guarded coefficient](Lean/IPRADerivations/Combinatorics/GuardedBinomial.lean) makes both
+orders of disjoint selection zero outside `i+j ≤ m`. It also gives
+`(i+1) C(m+1,i+1) = (m+1) C(m,i)` at all indices.
+
+For `N ≥ 2`, [combining the rows at `s` and `N−s`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelVanishing.lean)
+gives `2K(s) = G(s) + (−1)^(e+1) G(N−s)`, where `K` uses
+the uncorrected Newton coefficients. Thus `K` vanishes on units.
+For `e ≥ 1` the gcd induction gives `K(t) = 0` for every `t`.
+
+The [inverse row](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelParity.lean) also gives `w(N−v) = (−1)^(e+1) w(v)`
+at each unit `v < N`, including `N = 2` and `e = 0`. For `N ≥ 6` and `e ≥ 1`, [separation](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonSeparation.lean)
+forces every such kernel column to vanish.
+
+#### A scalar test for the Newton determinant
+
+For a square rational matrix, it suffices to check [the columns
+of the kernel matrix from an inner inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalKernelCriterion.lean). If every
+recoded entry is zero, the original determinant is nonzero.
+
+For comparing scalar sums, [weighted exchange](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalWeightedExchange.lean) gives
+`∑ᵢ aᵢ ∑ⱼ Aᵢⱼ = ∑ⱼ bⱼ ∑ᵢ Bⱼᵢ` whenever `aᵢ Aᵢⱼ = bⱼ Bⱼᵢ`.
+
+For `N ≥ 2` and `e ≥ 1` the [Newton determinant criterion](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelCriterion.lean)
+reduces nonvanishing to separation of well-formed columns `w`
+supported on units, with `w(N−v) = (−1)^(e+1) w(v)` on units and
+`K(t) = 0` for `t < N`. [Separation](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonSeparation.lean) holds for `N ≥ 6`.
+
+The [Newton shift scale](Lean/IPRADerivations/Combinatorics/NewtonShiftScale.lean) is `S(k) = (k+1)(k+2)!`.
+For `i ≤ k`, `S(i) shiftWeight(k+1,i+1) = S(k) C(k,i)`.
+
+The [rational binomial weights](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialWeights.lean) vanish beyond the
+end of each row. This makes the disjoint selection identity valid
+on a full rectangle for weighted exchange.
+
+#### Binomial transforms and cyclic products
+
+Write `Tₘ(f) = ∑_{i≤m} C(m,i) fᵢ`. [Reversing the terms](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialTransform.lean)
+of the input preserves this value. The sum can also run to any
+upper index `k ≥ m` because the extra weights vanish.
+
+Extending every inner row to index `m` gives a [square of sums](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialSquare.lean).
+Transposing the table exchanges the selections in
+`∑ᵢ ∑ⱼ C(m,i) C(m−i,j) Aᵢⱼ`.
+
+For rational cyclic products, [exchanging two convolution sums](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicAssociativity.lean)
+proves associativity. Rotating the right factor by `k` shifts the
+output by `k` modulo the dimension.
+
+[Pascal’s rule](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialPascal.lean) gives `Tₘ₊₁(f) = Tₘ(g)` when
+`gᵢ = fᵢ₊₁ + fᵢ` for `i ≤ m`.
+
+[Vector transforms](Lean/IPRADerivations/Algebra/FiniteAlgebra/RationalBinomialVector.lean) reduce to scalar transforms
+coordinate by coordinate. The same calculation works after left
+multiplication by a fixed element of any finite algebra.
+
+In a cyclic algebra of dimension `d`, the [binomial product](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialProduct.lean)
+has coordinate `∑_{i≤m} C(m,i) (Fᵢ Gₘ₋ᵢ)₍c₎` at `c < d`. Reflection
+and commutativity make it symmetric in `F` and `G`.
+
+#### Exchanging a transform between factors
+
+Let `Pₘ` be the binomial product in a cyclic algebra of dimension
+`d` and `T` the vector binomial transform. [Exchanging the two
+selections](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialExchange.lean) gives `Pₘ(F,TG) = Pₘ(G,TF)` at every
+coordinate `c < d`.
+
+The [scalar transform](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialLinearity.lean) is linear. If the inputs before
+index `m` vanish, `Tₘ` returns the normalized last input.
+
+[Pascal’s rule for vectors](Lean/IPRADerivations/Algebra/FiniteAlgebra/RationalBinomialVectorShift.lean) gives equality of the packed
+codes `Tₘ₊₁(F) = Tₘ(G)` when `Gᵢ = Fᵢ₊₁ + Fᵢ` for `i ≤ m`.
+
+An [additive correction](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialEndpoint.lean) at index `m` passes through
+`Tₘ` unchanged because `C(m,m) = 1`.
+
+[Cancelling a common addend](Lean/IPRADerivations/Analysis/RationalArithmetic/RationalAddCancellation.lean) recovers equality of the
+normal forms. For two well-formed terms this gives code equality.
+
+#### A quadratic recurrence from a finite shift law
+
+Let `R` rotate a cyclic vector of dimension `d` by `k < d`.
+Suppose `Fᵢ = R(Tᵢ(F))` for `1 ≤ i ≤ m` and `F₀ = E + R(T₀(F))`.
+The [initial correction](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialSeed.lean) enters the binomial product
+with weight one, giving `Pₘ(G,F) = GₘE + R(Pₘ(G,TF))` at
+each coordinate below `d`.
+
+If the shift law holds through degree `m+1`, [adjacent sums](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialAdjacent.lean)
+`Yᵢ = Fᵢ₊₁ + Fᵢ` satisfy `Tᵢ(Y) = Tᵢ₊₁(F)` by Pascal’s rule.
+Hence `Pₘ(G,Y) = Pₘ(G,F) + R(Pₘ(G,TY))`.
+
+[Compare the expansions](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialRecurrence.lean) of `Pₘ(F,Y)` and `Pₘ(Y,F)`.
+The exchange identity makes their rotated terms equal. Cancelling
+gives `Pₘ(F,F) = Fₘ₊₁ + Fₘ` at any coordinate where multiplication
+by `E` fixes both `Fₘ` and `Fₘ₊₁`.
+
+#### Normalizing the Newton shift
+
+For `N ≥ 1` put `Dₘ = N(m+1)(m+2)!` and
+[normalize the coefficient](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonNormalized.lean) as `qₘ(a) = −β(N,m+1,a)/Dₘ`.
+Clearing `Dₘ` in each term `C(m,i) qᵢ(a)` gives
+`−shiftWeight(m+1,i+1) β(N,i+1,a)` for `i ≤ m`.
+
+At the [endpoints](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonNormalizedEndpoints.lean), `qₘ(N) = qₘ(0)` for `m ≥ 1`,
+while `q₀(0) = q₀(N) + 1`.
+
+For `N ≥ 2` the Ramanujan projector `E` [annihilates constant
+vectors](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ProjectorConstantVector.lean) by the full subgroup average.
+
+[Clear and cancel positive natural denominators](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalNaturalCancellation.lean)
+to compare well-formed rational codes.
+
+The resulting [scalar shift](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonNormalizedShift.lean) is
+`qₘ(a+1) = bₘ + Tₘ(q(a))`, with `bₘ = −(m+2)!/Dₘ`
+independent of `a`.
+
+For any multiplication tensor, [fixed left multiplication](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialProjection.lean)
+commutes with the vector binomial transform.
+
+[Multiplication by `E`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ProjectorCyclicAction.lean) fixes its image, takes the basis
+vector at zero to `E` and commutes with cyclic rotations.
+
+For `N ≥ 2`, [dropping a common additive offset](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ProjectorTranslation.lean)
+leaves the packed projection unchanged.
+
+Pack `qₘ(a)` for `a < N` into a vector `Vₘ`. [Rotating the transform
+by one](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonNormalizedRotation.lean) gives `Vₘ` after adding `bₘ` at every coordinate
+and, only for `m = 0`, adding the basis vector at zero.
+
+Thus `Fₘ = E Vₘ` satisfies the shift law with initial correction `E`.
+For every `N ≥ 2` the [projected Newton recurrence](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProjectedRecurrence.lean)
+gives `∑_{i≤m} C(m,i) Fᵢ Fₘ₋ᵢ = Fₘ₊₁ + Fₘ` at each coordinate
+below `N`, with cyclic multiplication.
+
+For `N ≥ 1`, [multiply coordinate zero of `Fₘ` by `−Dₘ`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProjectedConstants.lean)
+to recover the degree `m+1` trace at each fixed natural `m`.
+At `m = 1, 3, 5` the results are `J₂(N)`, `−4J₄(N)` and `120J₆(N)`,
+respectively, where `J` denotes the Jordan totient.
+
+#### Ring calculations with cyclic vectors
+
+[Addition of packed rational vectors](Lean/IPRADerivations/Algebra/FiniteAlgebra/RationalVectorAddition.lean) is associative and
+commutative. Adding zero normalizes each coordinate, so the packed
+code can change.
+
+For any multiplication table, [fixed left multiplication](Lean/IPRADerivations/Algebra/FiniteAlgebra/RationalVectorDistributivity.lean)
+preserves sums, scalar multiples and zero as packed codes.
+
+[Cyclic multiplication by the basis vector at zero](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicReduction.lean)
+defines an idempotent reduction. It fixes every packed sum and product.
+
+Fix an iPRA context `Γ` and a dimension term `d`. In the
+[quotient of vector terms](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicQuotient.lean), two representatives are equal
+exactly when `Γ` proves their reduced codes equal. For representatives
+fixed by reduction, `of_exact` recovers a proof of the original equality.
+
+This quotient is a [commutative ring in Lean](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicRing.lean). In
+particular, `product_eq` turns equality of quotient products into
+an iPRA derivation for the packed cyclic products.
+
+#### Reading the projected recurrence in the cyclic ring
+
+[Scaling by a numeral](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicNaturalScale.lean) becomes multiplication by its
+natural cast in the ring. The packed addition law for scalars
+holds for arbitrary natural terms.
+
+At [degree zero](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialZero.lean) the transform represents the initial
+vector. Its rotation by `k` is multiplication by the basis
+vector at `k`.
+
+[Vector sums and binomial transforms](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialNumeral.lean) at numeral
+lengths and degrees become ordinary finite sums in the ring.
+
+The [binomial product](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicBinomialExpansion.lean) therefore expands as
+`Pₘ(F,G) = ∑_{j≤m} C(m,j) Fⱼ Gₘ₋ⱼ`.
+
+For the [projected Newton sequence](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonRingSequence.lean) in that ring,
+`E · qₘ = qₘ`, with `E` the Ramanujan projector. For `N ≥ 2`,
+`q₀ = E + zq₀` with `z` the basis vector at one, and
+`Pₘ(q,q) = qₘ₊₁ + qₘ` for each natural `m`. The modulus
+remains an iPRA term.
+
+For `d ≥ 2` and `gcd(u,d) = 1`, [reading coordinate `ui mod d`
+at `i`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicDilation.lean) preserves cyclic products.
+
+A [rational estimate](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalWeightedDominance.lean) gives `x²M + xyL ≥ 0` whenever
+`y² ≤ x²` and `−M ≤ L ≤ M`.
+
+For any sequence with `Pₘ(q,q) = qₘ₊₁ + qₘ` in a commutative ring, put
+`D = q₀ − q₀²` and `J = 2q₀ − 1`. The [first five terms](Lean/IPRADerivations/Algebra/FiniteSeries/BinomialSquareTerms.lean)
+after `q₀` are `−D`, `−JD`, `6D² − D`, `J(12D² − D)` and
+`−120D³ + 30D² − D`. The calculation uses no division.
+
+#### Adjoints and translated Newton tests
+
+[Scaling a packed vector](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicScaleReduction.lean) already gives a reduced
+vector, so a quotient identity between scaled vectors recovers
+an equality of their codes.
+
+For `N ≥ 2`, the [odd Newton rows](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonRingMoments.lean) satisfy
+`q₁ = −D`, `q₃ + D = 6D²` and `q₅ + D + 120D³ = 30D²`
+as packed equalities, with `D = q₀ − q₀²`.
+
+[Conjugation](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicConjugation.lean) negates the index and normalizes
+the coefficient. Applied twice it gives the reduced input.
+
+At modulus `N ≥ 2` the [dilation](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicRingDilation.lean)
+`PᵤX[i] = X[ui mod N]` acts on the quotient ring by an
+endomorphism whenever `u` is a unit.
+
+Write `C(W,V,u) = ∑ₐ W[a] V[ua mod N]`. By
+[exchanging the weights](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/RationalResidueCorrelation.lean) in the symmetric residue
+matrix, vanishing of every row on `x` gives
+`∑ᵤ xᵤ C(W,V,u) = 0` for any `W`.
+
+The [Ramanujan projector](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RamanujanDilation.lean) is an idempotent `E`
+fixed by every unit dilation.
+
+The [adjoint](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicRingConjugation.lean) is the involution `P₋₁`. It
+commutes with all unit dilations and inverts each basis element.
+
+For an idempotent `E` fixing `r,s` with `r = E + zr`,
+`s = E + ws` and `zw = 1`, the [reciprocal identities](Lean/IPRADerivations/Algebra/ProjectedReciprocals.lean)
+give `r+s = E` and `(r−s)² = E−4rs` in any commutative ring.
+
+For the [Newton seed](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProjectedAdjoint.lean) `R = q₀` this gives `R + R* = E`
+and `D = RR*`. Its skew part `J = R − R*` satisfies
+`J* = −J` and `J² = E − 4D`.
+
+For a unit `t`, [translating the weights](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/RationalResidueTranslation.lean) gives
+`∑ᵤ x[tu mod N] C(W,V,u) = 0` under the same row tests.
+
+The [coefficient at zero](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicCorrelation.lean) of `W* PᵤV` is
+`C(W,V,u)`, including when `u` is a nonunit.
+
+[Clearing the denominator](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonNormalizedTests.lean) of a normalized Newton
+row gives the negative integer kernel. Hence the unit matrix
+tests imply that all normalized rows vanish against `x`.
+
+A [two-point estimate](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalTwoPointBound.lean) bounds the sum of two
+indicators of weight `2x²A` by `x²M + x(yL)` when `M = A`
+and `yL = xA` at the distinct selected indices, with `y² ≤ x²`
+and `−M ≤ L ≤ M` elsewhere.
+
+[Summing](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalTwoPointSum.lean) two in-range indicators of weight `2rA`
+bounded by `rmᵤ + xgᵤ` gives `4rA ≤ r∑m + x∑g`, allowing
+any value of the second sum.
+
+For `N ≥ 2` and a unit `t`, the [translated Newton tests](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonCorrelation.lean)
+give a zero sum. When `ET = T` its unit terms are
+`x[tu mod N] · (T Pᵤqₘ)[0]`, and the remaining weights vanish.
+In the [separation proof](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonSeparation.lean) this identity contradicts
+strict positivity at a maximizing unit when `N ≥ 6` and `e ≥ 1`.
+
+#### Maximum coefficients and products of Newton monomials
+
+[Maximize the square](Lean/IPRADerivations/Analysis/Optimization/RationalSquareMaximum.lean) of a rational term over
+`[0,N)`. For well-formed entries, either the chosen square
+is positive or all entries equal the zero code.
+
+If `x²C ≤ x²M` with `M < C`, [cancelling a positive square](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalSquareCancellation.lean)
+rules out a nonzero `x`.
+
+[Cyclic powers](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicRingPowers.lean) start at the reduced identity.
+The law `X^(m+k) = X^m X^k` holds for packed vectors
+even when the exponents are free iPRA terms.
+
+The [strict remainder estimate](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalPositiveRemainder.lean) keeps the mixed term.
+If `rC ≤ rM + Z` with `C > M` and `r > 0`, then `Z > 0`.
+
+For the [Newton tests](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonKernelMaximum.lean) with nontrivial weights and
+`N ≥ 2`, the maximizing index `t` is a unit. Translating by
+`t` gives `xₜ` at one and `(−1)^(e+1) xₜ` at minus one.
+
+The [cyclic Cauchy–Schwarz inequality](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicCauchy.lean) gives
+`(X* Y)[0]² ≤ (X* X)[0] (Y* Y)[0]`. Both diagonal
+coefficients are nonnegative.
+
+At period `N ≥ 2` the [adjoint of a power](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicPowerAdjoint.lean)
+of a skew element `J` is `(−1)ⁱ Jⁱ` for any internal exponent `i`.
+
+Define [signed monomials](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonLeafProducts.lean) `L(i,r) = −D (−1)ⁱ Jʳ`
+of degree `1+2i+r`. For `N ≥ 2`, `q₁ = L(0,0)`, multiplication by `J`
+increments `r`, and
+`4 L(i,r) L(j,s) = L(i+j+1,r+s) + L(i+j,r+s+2)`.
+The two monomials on the right have the same degree.
+
+An [iterated bound on packed codes](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicProductCap.lean) allows one
+more product at each step with any right factor of code at most
+`F`. It also retains every shorter product.
+
+#### Positive scalar tests of the Newton recurrence
+
+The [two endpoints](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalBinomialEndpoints.lean) of a binomial transform of
+degree `m ≥ 1` each have weight one. Their sum bounds the
+transform from below when the interior values are nonnegative.
+
+For a degree bound `e`, [one common code bound](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonFactorCap.lean)
+covers `J`, all `qₘ` with `m ≤ e` and all `L(i,r)` with
+`i,r ≤ e`. Each costs one step of the product bound.
+
+For a unit `u` modulo `N ≥ 2`, [move a dilation](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicDualDilation.lean)
+between factors at coefficient zero using
+`(T PᵤX)[0] = ((Pᵤ⁻¹T) X)[0]`.
+
+[Reading products at any in-range coordinate](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicRingCoordinates.lean)
+turns ring identities into exact equalities of rational codes.
+In particular `(A (X Y))[c] = ((A Y) X)[c]`.
+
+For `N ≥ 2` let `F(A,X) = (A X)[0]`. The [scalar transform](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonScalarTransform.lean)
+of `i ↦ F(A,qᵢ qₘ₋ᵢ)` is `F(A,qₘ₊₁) + F(A,qₘ)`
+at an arbitrary internal degree `m`.
+
+For `m ≥ 1` the [boundary terms](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonPositiveStep.lean) add to
+`F(AJ,qₘ) + F(A,qₘ)`. Cancelling `F(A,qₘ)` proves
+`F(A,qₘ₊₁) > 0` if `F(AJ,qₘ) > 0` and
+`F(A qₘ₋ᵢ,qᵢ) > 0` for every `0 < i < m`.
+
+#### From signed monomials to projected rows
+
+[Cancel a positive scale](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalFourPositive.lean) in `4X = Y + Z`.
+Positivity of both summands implies positivity of `X`.
+
+When degrees `j` and `m−j` each have the form `1+2i+r`,
+[combine their decompositions](Lean/IPRADerivations/Combinatorics/SplitDegrees.lean) to get degree
+`m+1` by adding one pair or two singletons.
+
+For a [log-convex triple](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalLogConvexStep.lean) with `x,y > 0` and
+`y² ≤ xz`, one gets `z > 0`. If `b > 0`, the inequality
+`ax ≤ by` then gives `ay ≤ bz`.
+
+At `N ≥ 2` write `F(A,X) = (A X)[0]`. The [monomial tests](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonPositiveLeaves.lean)
+at degree `m` assert `F(A,L(i,r)) > 0` whenever `1+2i+r = m`.
+Those at degree `m+1` give the degree `m` tests against `AJ`
+and positivity on products of degrees `j` and `m−j`.
+
+For `J* = −J`, put `Xₖ = R Jᵏ` and `Hₖ = Xₖ* Xₖ`.
+The [identity `Xₖ* Xₖ₊₂ = −Hₖ₊₁`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicSkewMoments.lean) gives
+`Hₖ₊₁[0]² ≤ Hₖ[0] Hₖ₊₂[0]` by Cauchy–Schwarz.
+
+[Bound the degree and probe code separately](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonLeafBounds.lean).
+For a split of the degree, attach a monomial from one part
+to the probe and test the projected row of the other part.
+
+[Exchange the two factors](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonPositiveInterior.lean) before the second
+smaller-degree test. Each test then adds just one factor to
+the original probe, which suffices for all interior terms.
+
+[Increasing the degree cutoff by one](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonLeafExtension.lean) thus
+uses one iteration of the product bound.
+
+[Bounded induction](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonLeafInduction.lean) with `e−k` iterations
+remaining at degree `k` proves `F(A,qₑ) > 0` for `e ≥ 1`
+whenever the probe `A` passes the degree `e` monomial tests.
+The proof needs no list of polynomial coefficients.
+
+For a [log-convex sequence](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalLogConvexSequence.lean) starting with
+`x₀,x₁ > 0`, induction gives `xₖ,xₖ₊₁ > 0` and
+`x₁xₖ ≤ x₀xₖ₊₁` from the triples starting at indices below `k`.
+
+#### Testing projected Newton rows by parity
+
+Write the degree as `2h+1` or `2h+2`. In a split `1+2i+r`,
+the [remaining exponent](Lean/IPRADerivations/Combinatorics/SplitDegreeParity.lean) is `2(h−i)` or `2(h−i)+1` respectively.
+
+Let `R` be the initial projected vector and `J` the skew element at
+`N ≥ 2`. Set `Hⱼ = (RJʲ)* (RJʲ)` and `aⱼ = Hⱼ[0]`. The [sequence](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMomentSequence.lean)
+is log-convex. If `a₀,a₁ > 0`, all its terms are positive,
+`a₁aⱼ ≤ a₀aⱼ₊₁` and `a₂aⱼ₊₁ ≤ a₁aⱼ₊₂`.
+
+For any [involution](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicPowerUnit.lean), `Xʰ Xⁱ = Xʰ⁻ⁱ` if `i ≤ h`.
+
+Taking `X = −1` gives a [single sign](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonSignedLeaves.lean), `(−1)ʰ⁺¹`,
+which turns every monomial in the two degrees into `Hₕ₋ᵢ` or `JHₕ₋ᵢ`.
+
+A [weighted probe](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicWeightedDilation.lean) sums the inverse dilations of `T`
+with weights `f(tu mod N,x)`. At a unit `u` its pairing moves
+the dilation by `u` to the other vector.
+
+At a [common positive denominator](Lean/IPRADerivations/Analysis/RationalArithmetic/Representations/RationalCommonScale.lean), product comparisons
+of nonnegative rationals pass to their natural numerators.
+
+The [first three odd projected rows](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProfileRows.lean) satisfy
+`Q₁ = −H₀`, `2Q₃ = H₀+3H₁` and `2Q₅ = −2H₀−15(H₁+H₂)`.
+
+[Test `Hⱼ` through index h](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProfileTests.lean) against `A` in degree `2h+1`
+or `AJ` in degree `2h+2`. Positive tests give a positive pairing
+of `(−1)ʰ⁺¹ A` with the projected row.
+
+For the weighted probe, the Newton unit tests and `PT = T`
+identify the pairing with a [translated correlation](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProbeZero.lean),
+which vanishes when `t` is a unit. Here `P` is the Ramanujan projector.
+
+For a [fixed list](Lean/IPRADerivations/Analysis/RationalArithmetic/Representations/RationalListScale.lean) the product of the decoded denominators
+supplies the required positive scale.
+
+[Read the row identities coordinate by coordinate](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicRepresentatives.lean)
+using a common denominator for addition, negation and natural scaling.
+
+If `S q = K` with `S = −N(m+1)(m+2)!` and `t q` has numerator
+`U` over `D`, [clearing the scale](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonConstantClearing.lean) gives `S U = D t K`.
+Use `t = 2` for the two doubled rows.
+
+#### Two strict inequalities for projected Newton moments
+
+At degrees `1,3,5` the [Newton shift multipliers](Lean/IPRADerivations/Combinatorics/NewtonShiftNumerals.lean)
+are `12,480,30240`. The factorials are evaluated in the
+quotient by provable equality.
+
+For `N ≥ 6` write `aⱼ = mass N j`. Suppose `E` is positive
+and `u,v,w` represent `a₀,a₁,a₂` over `NE`. The
+[initial identities](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMassInitial.lean) express `u/E`, `(u+v)/E` and
+`(u+2v+w)/E` in terms of the Jordan totients of orders 2, 4 and 6.
+
+[Express both strict comparisons at scale E](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitiveMomentScale.lean)
+by replacing the fixed multiplier with the sum `u+v`.
+
+[Multiplying the common denominator](Lean/IPRADerivations/Analysis/RationalArithmetic/Representations/RationalScaledNumerators.lean) of a fixed list
+by a positive factor preserves the correspondence between
+positive entries and positive numerators.
+
+Let `x,y,z` represent `aⱼ,aⱼ₊₁,aⱼ₊₂` over the same `NE`.
+The [ratio bounds and initial identities](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMassComparison.lean) give
+`(u+v)x < E(x+2y+z)` and `vx+uy < 2E(y+z)` for every `j`.
+
+For `X = a/(NE)²` and `Y = b/(NE)`, a
+[gap `a < Eb`](Lean/IPRADerivations/Analysis/RationalArithmetic/Representations/RationalScaledGap.lean) rules out `Y ≤ NX`.
+
+[Choosing the denominator for both triples](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMassGaps.lean) proves the
+two strict bounds in iPRA for `N ≥ 6`, including overlapping triples.
+
+- `N(a₀+a₁)aⱼ < aⱼ+2aⱼ₊₁+aⱼ₊₂`
+- `N(a₁aⱼ+a₀aⱼ₊₁) < 2(aⱼ₊₁+aⱼ₊₂)`
+
+Each bound is stated as the negation of the reverse weak inequality.
+
+#### Bounds on sums over unit dilations
+
+For `N ≥ 2` let `Dᵤ` denote dilation by a unit modulo `N`.
+The [sum of all `DᵤY`](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicUnitOrbit.lean) is invariant under unit dilations
+and its constant coefficient is `φ(N)Y[0]`.
+
+For `P` the Ramanujan projector and `PY = Y` the
+[orbit sum](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ProjectedUnitOrbit.lean) equals `NY[0]P`. If `PA = A` as well,
+the constant coefficient after multiplication by `A` is `NY[0]A[0]`.
+
+The [odd and even weights](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProfileWeights.lean) are `H₀+H₁` and `−2JH₀`.
+They pair with `Hⱼ` and `JHⱼ` respectively.
+
+For `N ≥ 6` the [strict moment inequalities bound two sums](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonOrbitTotals.lean).
+Each sum is less than four times its corresponding test at `u = 1`.
+The even sum uses the two pairings obtained by shifting either profile
+index by one.
+
+[Adjoint squares](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicPositiveSquares.lean) `X*X` have nonnegative constant
+coefficients and remain adjoint squares under products and
+unit dilations.
+
+For [rational codes](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalTwoSidedBound.lean), nonnegative `M+L` and `M−L`
+give `−M ≤ L ≤ M`.
+
+In a [translated Newton test](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonWeightHits.lean) the weights at
+`1` and `−1` agree in odd degree. In even degree the second
+weight cancels a sign change of the other factor.
+
+Thus if `M+L` and `M−L` are adjoint squares,
+[their constant coefficients](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicSquareBounds.lean) give `−M[0] ≤ L[0] ≤ M[0]`.
+
+[Dilation by −1](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicDilationEndpoints.lean) acts as the adjoint. It fixes
+self-adjoint inputs and negates skew inputs.
+
+[For each unit](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProfileMajorants.lean) the odd pairing is nonnegative.
+The even pairing lies between `−M[0]` and `M[0]` for
+`M = H₁ DᵤHⱼ + H₀ DᵤHⱼ₊₁`, by the adjoint squares
+formed using `J + DᵤJ` and `J − DᵤJ`.
+
+#### Lower bounds at the two reflected residues
+
+Suppose `y² ≤ x²` and `−M ≤ L ≤ M`. The [two-point bound](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalSignedCharge.lean)
+gives `x²M + xyL ≥ 0` and contributes `2x²A` at each of two distinct
+indices where `M = A` and `yL = xA`.
+
+A [zero product coordinate](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicSignedCoordinate.lean) stays zero after scalar
+multiplication and a power of the sign. Thus, under the Newton
+unit tests with a projected factor, [positive profile tests](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProbeContradiction.lean)
+on the scaled probe at a unit translate would give a contradiction.
+The even case includes the extra skew factor.
+
+At [the residues `1` and `−1`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonProfileEndpoints.lean), the odd pairing
+and the even majorant keep their respective values at `1`.
+The mixed even pairing changes sign at `−1`.
+
+For `N ≥ 6` and units `t,u` put `x = f(t)`, `y = f(tu mod N)`
+with `t < N`. If `y² ≤ x²`, the Newton tests give the
+[lower bound at u](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitBounds.lean) in each parity. Reflection cancels
+the two sign changes in the even case.
+
+At a [nonunit](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonOutsideUnits.lean), the mask and the support condition
+make both terms vanish.
+
+When the chosen maximizer of `f(t)²` is a unit, it works for
+[every summation index](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonPointwise.lean). Both lower bounds now use the
+summands of the full residue sums.
+
+#### Nonvanishing of the Newton determinant
+
+[Sum the pointwise inequalities](Lean/IPRADerivations/Algebra/FiniteAlgebra/CyclicWeightedTest.lean). The two indices
+contribute `4a²A` together. If the majorant sums to less than
+`4A` and `a² > 0`, the scaled probe has positive pairing.
+
+For `N ≥ 6`, a maximizing unit with positive squared
+weight therefore [passes every profile test](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonPositiveProbes.lean), with the
+extra skew factor in even degree.
+
+This contradicts the vanishing pairing. Hence for `N ≥ 6`
+and `e ≥ 1`, [every column satisfying the Newton tests](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonSeparation.lean)
+vanishes below `N`.
+
+Consequently, for `N ≥ 6` and `e ≥ 1` the [padded Newton
+determinant](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonDeterminantNonzero.lean) is nonzero in iPRA. Its magnitude equals
+`detFactor N e` and divides `twistFactor N e`. The required
+prime powers dividing the ordinary query integer `U` remain open.
+
+#### Voronoi congruence in one residue class
+
+For `k = e + 1` and `x = z + u`, the [backward power identity](Lean/IPRADerivations/Algebra/PowerBackwardDifference.lean)
+is `x^k + u²Tₑ = z^k + ku x^e` with `Tₑ` a natural number.
+
+An [affine permutation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/NaturalAffinePermutation.lean) of the indices below `m ≥ 1`
+preserves natural sums whenever its slope is coprime to `m`.
+
+Suppose `m ≥ 1`, `a < N` and `c ≡ 1 mod N`. Dividing `c(a+iN)` by `Nm` gives
+[quotient and remainder](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueCarry.lean) `qᵢ` and `a + N((⌊ac/N⌋ + ci) mod m)`.
+
+For each prime `p`, [choose a multiplier](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMultiplier.lean) `c = 1+N` unless
+`p` divides `1+N`, in which case take `c = 1+2N`. Then `c` is coprime
+to every `m = p^j` and `(c^e−1)(c^k−1) ∣ twistFactor N e`.
+
+[Keep five parameters fixed](Lean/IPRADerivations/Foundations/NaturalParameterSum.lean) while summing over `i`.
+
+For general `c ≡ 1 mod N`, [apply the power identity](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiRow.lean)
+with `x = c(a+iN)` and `u = Nm qᵢ`.
+
+[Sum the resulting identities](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSums.lean) to any prefix length.
+At length `m` write `S = Σ_(i<m) qᵢ(a+iN)^e`.
+
+If `c ≥ 1` and `gcd(c,m) = 1`, the [residue congruence](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiResidue.lean)
+for the Newton coefficient `β` gives an explicit integer `W` with
+
+`(k+1)! k N c^e S = (c^k−1) β(N,k,a) + mW`.
+
+Combining the residue classes with character weights and proving the
+required local divisibility remain open.
+
+#### Integral coefficients for all powers of a prime
+
+For a nonsingular integral matrix `T`, write `D = abs(det T)`.
+Pairing a [signed row of the scaled inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralRow.lean) `D T⁻¹`
+with column `j` of `T` gives `D` at the row index and zero elsewhere.
+
+For `N ≥ 6` set `y = N+t+3`, `U = charge N t` and
+`X = twistFactor N e`. The [valuation bounds](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTwistValuation.lean) for
+`p ≥ 2` and `1 ≤ e < t` give `vₚ(X) ≤ y⁶` and
+`y²⁰ vₚ(term N e) ≤ vₚ(U)`.
+
+[Bundle the parameters of signed summands](Lean/IPRADerivations/Foundations/SignedTupleSum.lean) and
+pass linear identities to their sums.
+
+Take `T` to be the Newton matrix at `N ≥ 6` and `e ≥ 1`.
+Use [row 1](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonAdjugateAction.lean) with entries at nonunit indices set to zero. At any
+unit `v < N` it pairs with the corrected column to give `D [v=1]`.
+
+Only the identities on units are needed for
+[linearity of the row action](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonActionLinear.lean).
+
+If a product of `c` factors, each at least two, divides a positive
+integer at most `2^B`, then [the count satisfies `c ≤ B`](Lean/IPRADerivations/Foundations/DetectionCount.lean).
+
+Let `M = Np²`, `p ≥ 2` and `1 ≤ e < t`. Suppose `r ≤ φ(M)+M³+5M²+M`
+when `p ≤ y²` and `r ≤ φ(N)²(1+vₚ(X))` otherwise. [In either case](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonDetectionBound.lean)
+`r ≤ y²⁰` and `r vₚ(term N e) ≤ vₚ(U)`. Constructing an injective
+family of evaluations of this size remains open.
+
+[Compare the columns at `v` and `−v`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonAdjugateParity.lean) to eliminate
+the correction. Twice the row action on `β` gives `D Δ(v)` for
+`Δ(v) = [v=1] − (−1)^e [v=N−1]`.
+
+For positive `m,c` with `c ≡ 1 mod N` and `gcd(c,m) = 1`,
+[apply this row](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiAdjugate.lean) to the floor sums `S`, coefficients `β`
+and errors `W` in the residue congruence.
+
+Write `Rᵥ` for the row action on translates `s ↦ sv mod N`,
+scaled by `X/D`. For `k = e+1` the [integral identity](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCoefficients.lean) is
+
+`2 (k+1)! k N c^e Rᵥ(S) = (c^k−1) X Δ(v) + 2m Rᵥ(W)`.
+
+For each prime `p` the same `c` works for every `m = p^j`,
+including `j = 0`. The coefficients of the row depend only on `N,e`.
 
 #### A prime product for the selected progression
 

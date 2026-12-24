@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **617 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **621 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -107,6 +107,19 @@ only at the retained indices. The summand can carry its own parameter.
 [Extend row sums by zero](SignedWeightedFubini.lean).
 For any cutoff at least the row count, weighting the extended
 sums and adding gives the original total in column order.
+
+[Signed sums with four parameters](SignedParameterSum.lean) take a body in five
+variables. The first variable is the index and the other four
+stay fixed when the length increases.
+
+[Sum a natural term with five parameters](NaturalParameterSum.lean).
+Only the first variable changes as the sum advances.
+
+[Pack a signed summand with any positive number of parameters](SignedTupleSum.lean)
+and sum a linear relation with distinct bodies and arguments.
+
+[Bound a factor count](DetectionCount.lean) by a binary exponent and
+estimate a sum or product of index counts by a twentieth power.
 
 ## Neighbor counts for a family of permutations
 
@@ -406,7 +419,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (411 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (415 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

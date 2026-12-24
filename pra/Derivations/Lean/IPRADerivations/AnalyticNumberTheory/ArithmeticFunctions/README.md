@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **158 Lean modules** across 7 subdirectories. Classical arithmetic functions in iPRA: Dirichlet convolution algebra, divisor sums, prime-power factorization and valuations, von Mangoldt's function, Möbius/Mertens/Liouville identities, Ramanujan sums and cyclic projector, and Euler's totient.
+This directory contains **240 Lean modules** across 7 subdirectories. Classical arithmetic functions in iPRA: Dirichlet convolution algebra, divisor sums, prime-power factorization and valuations, von Mangoldt's function, Möbius/Mertens/Liouville identities, Ramanujan sums and cyclic projector, and Euler's totient.
 
 ## Subdirectories
 
@@ -13,8 +13,8 @@ This directory contains **158 Lean modules** across 7 subdirectories. Classical 
 | `Factorization/` | 46 | [Cancel a common factor](Factorization/ResidueCancellation.lean) modulo prime powers. [Split a factor trace](Factorization/FactorTraceSplit.lean) into processed and remaining parts. [Track shifted residues](Factorization/ShiftedResidue.lean). [Bound the sum of p-parts](Factorization/PrimePartSum.lean). [Remove LCM factors from a factorial](Factorization/FactorialLcm.lean). [Factorial prime support](Factorization/FactorialSupport.lean), [prime support of a ratio](Factorization/FactorialPrimeRange.lean), [maxima over prime powers](Factorization/PrimePowerMaximum.lean), [extract a divisor with prescribed power](Factorization/PrimePowerRoot.lean), [finite products of prime powers](Factorization/PrimePowerProduct.lean), prime-power valuations, [cancellation modulo a prime power](Factorization/PrimePowerCancellation.lean), gcd/lcm valuation laws, radical, binomial lcm, factor traces, [scaling a gcd](Factorization/ScaledGcd.lean), [counting simultaneous multiples](Factorization/ComplementaryDivisors.lean) and [shifted simultaneous multiples](Factorization/ShiftedDivisors.lean). |
 | `Mangoldt/` | 10 | Von Mangoldt Λ identities, factorial/harmonic Λ sums, and Möbius–Mangoldt relations. |
 | `Mobius/` | 18 | [Expand coprimality masks](Mobius/CoprimePrefix.lean) in finite signed sums. Möbius cancellation and inversion, multiplicativity, Mertens recursions/bounds, Liouville λ and the [coprimality mask](Mobius/CoprimeMask.lean) on [all residues](Mobius/ResidueMask.lean). |
-| `Ramanujan/` | 33 | [Cancel the Ramanujan weights in each norm fiber](Ramanujan/NormFibers.lean). [Cancel on each residue class of a proper divisor](Ramanujan/ResidueSum.lean). [Divisor coefficients](Ramanujan/Trace.lean), [column pairings](Ramanujan/DivisorGram.lean), [signed transform](Ramanujan/Transform.lean) and [the exact square sum](Ramanujan/Norm.lean). [Unit invariance](Ramanujan/Invariance.lean) and [rational samples](Ramanujan/Rational.lean) give the same budget in rational arithmetic, and [the cyclic Ramanujan projector](Ramanujan/CyclicProjector.lean) proves subgroup annihilation, Hölder's formula, scaled idempotence and unit-invariant scalar readout, and [the normalized rational projector](Ramanujan/RationalProjector.lean) lifts `E_P` and its unit-invariant readout to `rationalProduct (cyclicTensor P) P`. |
-| `Totient/` | 26 | Euler's totient φ: Euler product, divisor sum ∑ φ(d) = n, totatives, and gcd-fiber sums. |
+| `Ramanujan/` | 111 | [Cancel the Ramanujan weights in each norm fiber](Ramanujan/NormFibers.lean). [Cancel on each residue class of a proper divisor](Ramanujan/ResidueSum.lean). [Divisor coefficients](Ramanujan/Trace.lean), [column pairings](Ramanujan/DivisorGram.lean), [signed transform](Ramanujan/Transform.lean) and [the exact square sum](Ramanujan/Norm.lean). [Unit invariance](Ramanujan/Invariance.lean) and [rational samples](Ramanujan/Rational.lean) give the same budget in rational arithmetic, and [the cyclic Ramanujan projector](Ramanujan/CyclicProjector.lean) proves subgroup annihilation, Hölder's formula, scaled idempotence and unit-invariant scalar readout, and [the normalized rational projector](Ramanujan/RationalProjector.lean) lifts `E_P` and its unit-invariant readout to `rationalProduct (cyclicTensor P) P`. |
+| `Totient/` | 30 | Euler's totient φ: Euler product, divisor sum ∑ φ(d) = n, totatives, and gcd-fiber sums. |
 
 ## A bounded product for the Voronoi estimate
 
@@ -27,8 +27,8 @@ from the corrected sums on pairs of units and identity entries
 elsewhere. Each entry has magnitude at most `2^(4w²)`.
 
 The [positive factor](Ramanujan/NewtonUnitFactor.lean) uses one
-when the determinant vanishes. To deduce divisibility by the
-determinant magnitude, prove it is positive.
+when the determinant vanishes. For `N ≥ 6` and `e ≥ 1`,
+[the magnitude is positive](Ramanujan/NewtonDeterminantNonzero.lean) and divides the twist factor.
 
 ## Positive twist products
 
@@ -65,6 +65,272 @@ every term except the one at `a = 1`. For `j < D`, the
 shift `j − i` gives `D W^j` on the positive side and zero on the
 negative side.
 
+[Strict moment inequalities](Ramanujan/PrimitiveMomentGaps.lean) compare the three numerators
+over `60480` from `A ≥ 6`, `B ≥ A²` and `C ≥ AB`.
+
+[Propagate the strict comparisons](Ramanujan/PrimitiveMomentComparison.lean) for `N ≥ 6` using
+the first three moment identities, positivity and two ratio bounds.
+
+[Reflecting the corrected coefficients](Ramanujan/NewtonCorrectionParity.lean)
+separates twice the degree-`e+1` coefficient from twice the correction
+using a signed difference and sum.
+
+[Newton distribution after multiplication by a unit](Ramanujan/NewtonUnitDistribution.lean)
+uses the affine permutation of the upper digits in the lifts `t+jM`.
+
+[Read the trace by divisor columns](Ramanujan/TraceColumns.lean).
+In a [Newton column](Ramanujan/NewtonTraceColumns.lean) with
+`F = N/d ≥ 1`, the frequencies below `K` select `⌈K/F⌉` multiples of `F`.
+
+[Sum the Newton values with rational weights](Ramanujan/NewtonWeightedKernel.lean)
+supported on units modulo `N`. The resulting kernel satisfies
+the distribution identity at every factorization `N = pM` with `p ≥ 2` and `M ≥ 1`.
+
+For `N,e ≥ 1` and weights zero off the units, [vanishing of the Newton kernel on units](Ramanujan/NewtonKernelDistribution.lean)
+implies vanishing at every argument, including multiples of `N`.
+
+[Summing the Newton columns](Ramanujan/NewtonTrace.lean) relates the Ramanujan trace
+to the Jordan totient and the value of the Newton coefficient at zero.
+
+[Reflect a row](Ramanujan/NewtonUnitReflection.lean) of the corrected Newton matrix and
+[separate the correction](Ramanujan/NewtonUnitSplits.lean) into the two indicator terms at
+`v` and `N−v` in the inverse row.
+
+[Read the projected constant coefficient](Ramanujan/ProjectedIntegerTrace.lean) of any integer
+vector with Ramanujan trace `NH` directly as the code of `H`.
+
+[The projected Newton vectors](Ramanujan/NewtonProjectedTrace.lean) have constant coefficients
+`J₂(N)`, `−4J₄(N)` and `120J₆(N)` in degrees two, four and six.
+
+[Apply a rational weight to the Newton identities](Ramanujan/NewtonUnitWeightedEntries.lean) for
+reflected rows and the two corrections in an inverse row.
+
+[Columns annihilated by the padded Newton matrix](Ramanujan/NewtonKernelSupport.lean) vanish
+at nonunits after recoding. This gives the support condition for
+the weighted kernel.
+
+[The corrected row sum](Ramanujan/NewtonKernelRows.lean) vanishes for each unit row
+of the padded Newton matrix acting on a kernel column.
+
+For `N ≥ 2`, [combining reflected rows](Ramanujan/NewtonKernelVanishing.lean) gives zero
+for the uncorrected kernel on units. For `e ≥ 1` it vanishes everywhere.
+
+[The row at the inverse of v](Ramanujan/NewtonKernelParity.lean) gives
+`w(N−v) = (−1)^(e+1) w(v)` for unit indices. The two indicators
+may select the same entry when `N = 2`.
+
+[The Newton determinant criterion](Ramanujan/NewtonKernelCriterion.lean) reduces nonvanishing
+to separation of columns supported on units with the required parity.
+Only kernel values at indices below `N` are needed.
+
+[Normalize the negative Newton coefficients](Ramanujan/NewtonNormalized.lean) by
+`N(m+1)(m+2)!`. Clearing this common denominator in degree `m`
+restores the integer shift weights term by term.
+
+[Compare the coefficients at zero and N](Ramanujan/NewtonNormalizedEndpoints.lean). The value
+at zero exceeds the value at N by one for index zero and agrees
+with it for every positive index.
+
+[Project a constant vector](Ramanujan/ProjectorConstantVector.lean) at period `N ≥ 2`.
+Every coordinate is zero, even for an unreduced constant.
+
+[Shift the starting point by one](Ramanujan/NewtonNormalizedShift.lean) using the binomial
+transform and a constant independent of the starting point.
+
+[Rotate a vector before or after projection](Ramanujan/ProjectorCyclicAction.lean).
+The results agree, and projecting the basis vector at zero
+gives the projector itself.
+
+[Discard a constant offset](Ramanujan/ProjectorTranslation.lean) from every input coordinate
+without changing the packed projection at period `N ≥ 2`.
+
+[Rotate the binomial transform by one residue](Ramanujan/NewtonNormalizedRotation.lean).
+The wrap from the last residue to zero contributes a basis
+vector only at index zero.
+
+[The projected Newton sequence](Ramanujan/NewtonProjectedRecurrence.lean) satisfies
+`Pₘ(F,F) = Fₘ₊₁ + Fₘ` coordinate by coordinate for `N ≥ 2`.
+Projection eliminates the bias and supplies the initial correction.
+
+[Clear the signed scale on the projected Newton vector](Ramanujan/NewtonProjectedConstants.lean)
+to read its trace at coordinate zero. The cases `m = 1, 3, 5` give
+multiples of the Jordan totients of orders `2, 4, 6`.
+
+[Read the projected sequence in the cyclic ring](Ramanujan/NewtonRingSequence.lean).
+At variable modulus `N ≥ 2`, the initial equation and every
+fixed degree of the quadratic recurrence hold in that ring.
+
+[Recover the packed identities at degrees one, three and five](Ramanujan/NewtonRingMoments.lean)
+for the projected sequence at any modulus `N ≥ 2`.
+
+[Permute the coefficients of the Ramanujan projector](Ramanujan/RamanujanDilation.lean)
+by any unit. The packed code is unchanged, and its ring element
+is idempotent.
+
+[Express the initial moment as an adjoint product](Ramanujan/NewtonProjectedAdjoint.lean).
+At `N ≥ 2`, set `R = q₀`. Then `R + R* = E`, `D = RR*` and
+`(R − R*)² = E − 4D`.
+
+[Apply the bounded unit matrix tests to normalized Newton rows](Ramanujan/NewtonNormalizedTests.lean)
+by clearing their positive common denominator for `N ≥ 1`.
+
+[Pair a projected probe with translated Newton tests](Ramanujan/NewtonCorrelation.lean).
+At `N ≥ 2` every unit translation gives a zero sum, with the
+pairings at in-range units read from coefficient zero.
+
+[Choose a maximizing unit](Ramanujan/NewtonKernelMaximum.lean) for a nontrivial Newton
+test and read its translated weights at one and minus one.
+
+[Multiply two signed Newton monomials](Ramanujan/NewtonLeafProducts.lean) at `N ≥ 2`.
+After multiplication by four the result is a sum of two monomials
+whose common degree is one more than the sum of the input degrees.
+
+[Bound the codes of Newton factors](Ramanujan/NewtonFactorCap.lean) uniformly through
+a chosen degree. The same bound also covers the full square of
+indices for the signed monomials.
+
+[Test the quadratic recurrence with one cyclic vector](Ramanujan/NewtonScalarTransform.lean)
+at an internal degree by taking the constant coefficient of
+the resulting product.
+
+[Pass strict positivity to the next projected row](Ramanujan/NewtonPositiveStep.lean)
+at `N ≥ 2` and `m ≥ 1`. The hypotheses test the preceding row
+with the skew factor and the interior products at every split
+of the degree.
+
+[Test the signed monomials](Ramanujan/NewtonPositiveLeaves.lean) using two indices
+bounded by the degree. The shift and product identities transfer
+positivity to smaller degrees with one extra factor in the probe.
+
+[Track two independent cutoffs](Ramanujan/NewtonLeafBounds.lean) for the degree
+and the probe code. Moving a monomial into the probe allows
+a test of the complementary row.
+
+[Control every interior split of the degree](Ramanujan/NewtonPositiveInterior.lean) by
+applying the smaller-degree implication twice. Each application
+uses only one extra product.
+
+[Advance the bounded tests by one degree](Ramanujan/NewtonLeafExtension.lean) while
+decreasing the number of allowed extra products by one.
+
+[Reduce positivity of a projected row to the signed monomials](Ramanujan/NewtonLeafInduction.lean)
+at any positive internal degree and modulus `N ≥ 2`. The
+conclusion uses the original probe.
+
+[Compare the consecutive ratios of the projected moments](Ramanujan/NewtonMomentSequence.lean)
+to the first two ratios, assuming both initial terms are positive.
+Here each mass is the constant coefficient before multiplying by N.
+
+[Remove the sign from the Newton monomials](Ramanujan/NewtonSignedLeaves.lean) with one
+factor per degree. Even degrees retain one extra skew factor.
+
+[Express the projected rows in degrees 1, 3 and 5](Ramanujan/NewtonProfileRows.lean)
+using `Hⱼ₊₁ = 4H₀Hⱼ−Hⱼ`. Doubling the last two rows keeps
+all coefficients integral.
+
+[Reduce positivity on a projected row](Ramanujan/NewtonProfileTests.lean) to testing
+the adjoint products through half the preceding degree, using
+one extra skew factor in the even case.
+
+[Read a translated correlation as the weighted pairing](Ramanujan/NewtonProbeZero.lean)
+when the projector fixes the test factor. The Newton unit tests
+force it to vanish at unit translates.
+
+[Clear the signed scale of a projected constant](Ramanujan/NewtonConstantClearing.lean) directly
+or after multiplication by an integer. This handles the doubled
+rows without dividing their numerators.
+
+[Read the three initial moment identities](Ramanujan/NewtonMassInitial.lean) from
+the first three odd projected rows. Denominator `NE` for the
+constant coefficient gives denominator `E` for its trace.
+
+[Use the supplied scale in both moment comparisons](Ramanujan/PrimitiveMomentScale.lean).
+The initial identities allow extra factors in the common denominator.
+
+[Propagate the strict moment comparisons](Ramanujan/NewtonMassComparison.lean) to
+any internal index using log-convexity and the initial values.
+
+[Obtain both strict rational bounds](Ramanujan/NewtonMassGaps.lean) on the projected
+moments for `N ≥ 6` and arbitrary index. The proof constructs its
+own common denominator.
+
+[Compute the sum of unit dilations of a projected vector](Ramanujan/ProjectedUnitOrbit.lean)
+from its constant coefficient and the Ramanujan projector.
+
+[Choose two projected weights](Ramanujan/NewtonProfileWeights.lean) so four times
+each product is an integral combination of consecutive profiles.
+
+[Compare the two sums over units to the tests at the identity](Ramanujan/NewtonOrbitTotals.lean)
+using the strict moment inequalities for `N ≥ 6`.
+
+[Compare the terms at 1 and −1](Ramanujan/NewtonWeightHits.lean) after translating
+the Newton test by a unit. In even degree the signs cancel in the product.
+
+[Bound the two Newton pairings pointwise](Ramanujan/NewtonProfileMajorants.lean) at
+unit dilations. The odd pairing is nonnegative and the even one
+is bounded in both directions by a sum of two shifted terms.
+
+[Derive a contradiction from positive profile tests](Ramanujan/NewtonProbeContradiction.lean)
+for a unit translate and a projected probe factor, assuming the Newton
+unit tests. The signed pairing is then both zero and positive.
+
+[Evaluate the two profile pairings and the even majorant](Ramanujan/NewtonProfileEndpoints.lean)
+at the identity and its reflection.
+
+[Apply the two-point lower bound on units](Ramanujan/NewtonUnitBounds.lean) when the
+translated weight has square at most the square at the chosen index.
+
+[Handle the nonunit indices](Ramanujan/NewtonOutsideUnits.lean) in both parities.
+The mask kills the orbit term and the support condition kills
+the weighted pairing.
+
+[Use a single maximizing unit for the full residue interval](Ramanujan/NewtonPointwise.lean)
+in both pointwise inequalities for `N ≥ 6`.
+
+[Test all profiles at a maximizing unit](Ramanujan/NewtonPositiveProbes.lean) with
+positive squared weight. Both parities use the residues 1 and −1.
+
+[Prove separation](Ramanujan/NewtonSeparation.lean) for every modulus `N ≥ 6`
+and internal degree `e ≥ 1`. A nonzero column would have a
+positive pairing that the Newton tests force to vanish.
+
+For `N ≥ 6` and `e ≥ 1` the [Newton determinant is nonzero](Ramanujan/NewtonDeterminantNonzero.lean).
+Its actual magnitude divides the twist factor at that degree.
+
+[Choose one multiplier](Ramanujan/VoronoiMultiplier.lean) for all powers of a prime.
+Its two power differences have product dividing the twist factor.
+
+[Expand each power](Ramanujan/VoronoiRow.lean) using its carry and
+a remainder divisible by `(Nm)²`.
+
+[Sum the expansion](Ramanujan/VoronoiSums.lean) to any length, keeping separate
+sums for the residue powers and both correction terms.
+
+[Obtain the Voronoi congruence](Ramanujan/VoronoiResidue.lean) in a single class
+`a < N` for positive `m,c` with `c ≡ 1 mod N` and `gcd(c,m) = 1`.
+The proof supplies the integer quotient of the difference by `m`.
+
+[Bound all positive twist degrees below t](Ramanujan/NewtonTwistValuation.lean) using
+the single exponent `vₚ(charge N t)`.
+
+[Act by row 1 of the integral adjugate](Ramanujan/NewtonAdjugateAction.lean) on the
+translated values `f(sv mod N)`, ignoring nonunits `s`.
+
+[Transport a linear identity through the row](Ramanujan/NewtonActionLinear.lean)
+with an independent translation for each summand.
+
+[Compare the two proposed evaluation counts](Ramanujan/NewtonDetectionBound.lean)
+with the common valuation allowance. The estimates are numerical.
+
+[Remove the correction by reflection](Ramanujan/NewtonAdjugateParity.lean) while retaining
+the factor two in the integral identity.
+
+[Act on all three terms of the Voronoi congruence](Ramanujan/VoronoiAdjugate.lean)
+using a fixed row as the modulus `m` varies.
+
+[Use one integral row for every power of a prime](Ramanujan/VoronoiCoefficients.lean)
+when `N ≥ 6` and `e ≥ 1`. The same multiplier works even at level zero.
+
 ## Ramanujan columns modulo a prime power
 
 For a separated root of period `D`, the
@@ -98,6 +364,18 @@ The inequality `D ≤ 2φ(D)²` implies `φ(D) ≥ 2` for every `D ≥ 3`.
 
 [Bound the modulus from its totient](Totient/PhiPowerCeiling.lean).
 If `x ≥ 2` and `φ(N) ≤ x^a`, then `N ≤ x^(2a+1)`.
+
+## Jordan totients
+
+[Count primitive tuples](Totient/JordanTotient.lean) by taking successive gcds with N.
+For `N ≥ 1` this gives `N ≤ J₂`, `J₂² ≤ J₄` and `J₂ J₄ ≤ J₆`.
+
+[Count the multiples of each divisor](Totient/JordanDivisorSum.lean)
+in `[0,N)`, including zero. [Möbius inversion](Totient/JordanMobius.lean)
+expresses `J_k(N)` as the signed divisor sum of their kth powers.
+
+[Replace each count by `N/d`](Totient/JordanQuotient.lean) for positive divisors of `N`.
+The resulting Jordan sum uses the same divisor order as the Ramanujan sum.
 
 ## Exponential width
 
