@@ -4738,6 +4738,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/GeneratedModels/HistogramFiberInclusion`](Lean/IPRADerivations/Foundations/GeneratedModels/HistogramFiberInclusion.lean) | Theorem `count_le_of_inclusion` compares two histogram counts over one prefix when every address counted by the first test is also counted by the second. The two keys, programs and parameters may differ. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeBases`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeBases.lean) | Given a prime list valid with its computed partners, `PrimeList.modulus_count` bounds every modulus count by d on each prefix. Theorem `PrimeList.base_copies` gives the same multiplicity bound and a range below v for the encoded bases p − 2. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeMultiplicity`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeMultiplicity.lean) | Given a prime list valid with its computed partners, `PrimeList.modulus_of_degree` recovers the modulus as the least prime factor of u + 2 whenever the encoded degree is u. Theorem `PrimeList.degree_count` bounds every such count by d in any prefix. Theorem `PrimeList.degree_copies` adds the range bound when all prefix degrees fit the cutoff. |
+| [`Foundations/GeneratedModels/FirstCoverPrefix`](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverPrefix.lean) | Theorem `length_mono` shows that extending the original prefix cannot decrease the number of retained entries. For a valid position i, `entry_lt_iff` identifies an address below J with a position below the number retained through the first J addresses. |
+| [`Foundations/GeneratedModels/AssignedBlocks`](Lean/IPRADerivations/Foundations/GeneratedModels/AssignedBlocks.lean) | A position j encodes its original row by the remainder modulo N and its block by the quotient. Theorem `assigned_iff` checks the original flag and block assignment. For positive N, `place` locates each active row assigned a block below J at a position below NJ. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelBlocks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelBlocks.lean) | For a candidate list of positive length N, `blockRows_at` reads the modulus and multiplier at j from row j modulo N. Theorem `Candidates.blocks` verifies the candidate conditions with the assigned flags at any length. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelBlockCover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelBlockCover.lean) | For a covering list of positive length N, `CandidateCover.blocks` preserves kernel coverage through length NL if each active row is assigned a block below L. The new address gives the same modulus and multiplier as the original witness. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23017,6 +23021,34 @@ modulus, hence that modulus is the least
 prime factor of `u + 2`. The count for u is
 therefore at most the count at a single prime,
 which is at most d.
+
+#### Grouping candidates before filtering
+
+[Relate a cutoff to the retained prefix](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverPrefix.lean).
+The retained length is monotone in the number
+of original addresses. An entry comes from
+the first J addresses exactly when its index
+is below the number retained from those J.
+
+[Assign active rows to numbered blocks](Lean/IPRADerivations/Foundations/GeneratedModels/AssignedBlocks.lean).
+For a list of positive length N, place row i
+in block t at position `tN + i`. The remainder
+recovers i and the quotient recovers t. A
+position is active if its original flag equals
+one and its assigned block matches t.
+
+[Read kernel candidates from their original rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelBlocks.lean).
+The table at position j reads both the modulus
+and the multiplier from the remainder of j
+modulo N. Each active position comes from
+an active original row and therefore retains
+its prime kernel and modulus bound.
+
+[Preserve coverage after grouping the rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelBlockCover.lean).
+If each active row has a block number below L,
+a covering row has a position below NL. Reading
+its original modulus and multiplier there
+preserves the required kernel inclusion.
 
 #### A prime product for the selected progression
 
