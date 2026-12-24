@@ -5057,6 +5057,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalLiveEigenColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLiveEigenColumn.lean) | Theorem `eigen_at` restricts PW = rW to one column. For nonzero integral W, `eigenColumn_spec` gives a nonzero integral column γ satisfying Pγ = rγ. |
 | [`Analysis/LinearAlgebra/Local/RationalTwistedEigenvector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedEigenvector.lean) | For integral data with S^n = I and orbit product r^n times the unit, `twisted_solution` constructs a nonzero integral solution of U(Sγ) = rγ provided the scaled orbit sum is nonzero. |
 | [`Analysis/LinearAlgebra/Local/RationalIntegralHilbert90`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralHilbert90.lean) | Theorem `CyclicInclusion.scalar_product` turns the scalar norm condition into the orbit product equation. Given an integral input and a nonzero scaled orbit sum, `CyclicInclusion.solution_of_nonzero` constructs a nonzero integral solution of U(Vγ) = rγ for the transported generator V. |
+| [`Analysis/LinearAlgebra/Local/RationalSeparabilityFilter`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSeparabilityFilter.lean) | Theorems `filtered_zero` and `filtered_succ` sum the products L(Aᵢ) P L(Bᵢ) for paired coefficient columns. Theorem `filtered_congr` preserves matrix equality of the input P at every prefix. |
+| [`Analysis/LinearAlgebra/Local/RationalFilterLinearity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterLinearity.lean) | Theorems `filtered_zero_input`, `filtered_add` and `filtered_scale` give linearity in the input matrix for every prefix of the filter with arbitrary coefficient matrices. |
+| [`Analysis/LinearAlgebra/Local/RationalFilterRegular`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterRegular.lean) | In a commutative rational algebra, `filtered_regular` moves left multiplication by any regular matrix through the filter for arbitrary coefficient matrices and input. |
+| [`Analysis/LinearAlgebra/Local/RationalFilterIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterIntegral.lean) | For an integral basis, integral coefficients and integral input, `sandwich_integer`, `filtered_prefix_integer` and `filtered_integer` give integrality of each term in range, each prefix within the width and the full sum. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25781,6 +25785,36 @@ to the source unit. If the scaled orbit
 sum is nonzero, its chosen column solves
 the twisted equation in the enlarged
 source order.
+
+#### Finite filters on algebra actions
+
+[Build the filter one term at a time](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSeparabilityFilter.lean).
+For each pair of coefficient columns,
+multiply P on the left and right by
+their regular matrices. Sum these
+contributions starting at zero.
+Replacing P by an equal matrix preserves
+every partial sum.
+
+[Distribute the filter over linear combinations](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterLinearity.lean).
+Each term preserves zero, distributes
+over sums and commutes with rational
+scaling of the input. Induction transfers
+all three laws to every prefix.
+
+[Move a regular multiplier outside the filter](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterRegular.lean).
+Commutativity of the algebra lets the
+regular multiplier pass each left
+coefficient. Distribute over the sum to
+move it outside the whole filter while
+leaving the right coefficients in place.
+
+[Preserve integrality of the filtered matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterIntegral.lean).
+Each pair of integral columns gives
+integral regular matrices. Their product
+with the integral input is integral.
+Add these terms up to any prefix within
+the common coefficient width.
 
 #### A prime product for the selected progression
 
