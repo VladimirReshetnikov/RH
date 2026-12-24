@@ -4426,6 +4426,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalLineNormTable`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLineNormTable.lean) | Theorem `normTable_differences` supplies an order d signed difference table from a determinant expansion. With an integral basis, `IntegralLine.norm_value` reads the norm at each position as the absolute value of its zeroth row. |
 | [`Analysis/LinearAlgebra/Local/RationalBalanceComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalanceComparison.lean) | Theorem `IntegralLine.comparison` bounds the variation of each coordinate test for balance by 4d on an integral line with an integral basis. |
 | [`Analysis/LinearAlgebra/Local/RationalBalanceVariation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalanceVariation.lean) | For positive dimension d and an integral basis, `IntegralLine.balance` bounds the variation of the balance bit by 4d², independently of the length of the line and the balance constant. |
+| [`Analysis/FiniteOperations/FiniteDifferences/ImplicationVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ImplicationVariation.lean) | Theorem `boundedIndicator.bimp` bounds variation of an implication by the sum of the two bounds. For a guard of variation at most K and C coordinates with difference tables of order d, `boundedIndicator.guarded_lex` gives K + 2d·C. |
+| [`Analysis/LinearAlgebra/Local/RationalIntegralLineAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralLineAction.lean) | Theorem `product_line` gives (P + iQ)V = PV + i(QV) entrywise. With an integral basis and fixed integral column V, `IntegralLine.product` supplies the resulting integral line. |
+| [`Analysis/LinearAlgebra/Local/RationalTrialVariation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTrialVariation.lean) | Theorem `trial_integer` proves each trial multiplier integral when its fallback column e is integral. With integral basis matrices and d ≥ 1, `IntegralLine.trial_test` bounds variation of one trial by 4d² + 2d without assuming the algebra laws. |
+| [`Analysis/LinearAlgebra/Local/RationalTrialProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTrialProduct.lean) | Theorem `trialProduct_at` identifies each row product with the product of trial bits in the selection program. Theorem `IntegralLine.trial_product` bounds its variation by the number of trials times 4d² + 2d. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectionVariation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionVariation.lean) | Theorem `selection_variation` gives a closed iPRA derivation of the variation bound 4d² + (4d² + 2d)·trials(d,D,C) for selection along P + iQ, assuming d ≥ 1, integral basis matrices and integral columns e, P and Q. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20458,6 +20463,39 @@ In positive dimension, the balance bit equals one
 exactly when all `d` coordinate tests succeed. Its
 variation is at most `4d²`, uniformly in the balance
 constant and the length of the line.
+
+#### Variation of the selection test on an integral line
+
+[Bound a conditional lexicographic comparison](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ImplicationVariation.lean).
+An implication can change only when the guard or the
+comparison changes. A guard of variation at most `K`
+and `C` coordinates with difference tables of order
+`d` therefore give the bound `K + 2d·C`.
+
+[Multiply a line by a fixed integral column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralLineAction.lean).
+With an integral basis, right multiplication by `V`
+sends `P + iQ` to the integral line `PV + i(QV)`.
+This gives signed affine coordinates for the trial
+column as well as the original column.
+
+[Estimate one trial](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTrialVariation.lean).
+The trial multiplier is either a decoded integral
+column or the integral fallback `e`. The balance test
+for the resulting product contributes at most `4d²`
+changes and lexicographic comparison at most `2d` more.
+
+[Combine the trials at each position](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTrialProduct.lean).
+Each column of the table follows one trial along
+the line. Each row gives all the trial bits at one
+position. Their product has variation at most
+`(4d² + 2d) · trials(d,D,C)`.
+
+[Derive the bound for selection in iPRA](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionVariation.lean).
+On the line `P + iQ`, selection requires balance and
+success in every trial. For `d ≥ 1`, integral basis
+matrices and integral columns `e, P, Q`, the variation
+is at most `4d² + (4d² + 2d) · trials(d,D,C)`,
+uniformly in the line and its length.
 
 #### A prime product for the selected progression
 

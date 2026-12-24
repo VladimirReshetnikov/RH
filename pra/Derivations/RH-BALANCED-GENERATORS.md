@@ -10,9 +10,11 @@ of unit actions.
 The [selection theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedGenerator.lean)
 constructs a distinguished generator in each such orbit, and
 [uniqueness](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionUnique.lean)
-holds up to entrywise equality. To use this result for the
-[ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone), we still need
-to bound variation of the test and relate the resulting sums to ideal counts.
+holds up to entrywise equality. The
+[variation theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionVariation.lean)
+bounds changes of the selection bit along every integral affine line.
+For the [ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone), the next
+step is to relate counts of selected nonzero columns to counts of ideals.
 
 The [coset estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCosetCounts.lean)
 and [dilation estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormDilationCounts.lean)
@@ -266,13 +268,47 @@ The list of units stays fixed, so
 The test is defined at zero. Counting nonzero orbits requires a separate
 nonzero condition.
 
+## Variation along an integral line
+
+Write $s_i$ for the [selection bit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedBit.lean)
+at $P+iQ$, and $T=(2U+1)^d$ for the number of trials. The theorem
+[selection_variation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionVariation.lean)
+is an iPRA derivation of
+
+$$
+  \sum_{i<N}|s_{i+1}-s_i| \le 4d^2 + (4d^2+2d)T .
+$$
+
+This bound is uniform in $P,Q,N$. It needs a positive dimension,
+integral multiplication data and integral columns $e,P,Q$. The field
+hypotheses used to prove that the test selects one generator per orbit
+are unnecessary for the variation bound.
+
+To see the role of [finite Fubini](Lean/IPRADerivations/Core/Fubini.lean),
+put a one in row $i$, column $j$ if test $j$ changes from position $i$
+to $i+1$, and a zero otherwise. Each change in the combined decision
+requires at least one change in its row. The
+[sum over tests](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/FamilyVariation.lean)
+counts the same entries by columns, where the individual bounds apply.
+
+* For [balance](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalanceVariation.lean),
+  each of $d$ coordinate tests compares the magnitudes of two signed
+  expressions of degree at most $d$. Their difference tables keep
+  the signs until the final comparison. Each test changes at most
+  $4d$ times, giving $4d^2$.
+* For [lexicographic comparison](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedLexVariation.lean),
+  both weak comparisons at each coordinate determine all prefix ties.
+  Each comparison between affine coordinates changes at most once.
+  Reusing ties costs no extra changes, giving $2d$.
+* [Multiplication by a fixed column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralLineAction.lean)
+  takes a line to a line. Each trial therefore costs at most
+  $4d^2+2d$ changes. Combine the $T$ trials with the balance test
+  of the original input to get the displayed bound.
+
 ## Lean work remaining
 
-1. Bound changes on each line via the [absolute comparison](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonVariation.lean),
-   the [signed comparisons](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedComparisonVariation.lean)
-   and [bounded conjunction](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ConjunctionVariation.lean).
-   In particular the power of each affine coefficient needs a signed
-   difference table with degree bound $d$.
-2. Prove the box support and the identities relating the selected sums
-   to the ordinary ideal counts. The norm estimates alone do not
-   establish these identities or the prime estimates needed for RH.
+1. Combine selection with the nonzero condition and norm cutoff.
+   Prove box support and lift the line estimate to the corresponding
+   grid, coset and dilation counts.
+2. Identify the resulting sums with the required ideal counts and
+   derive the prime estimates needed for RH.

@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **117 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
+This directory contains **118 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
 
 [Read the nonpositivity bit of a signed sum](FiniteDifferences/SignedSelectorAdd.lean)
 as one of the two input bits, including the case of a zero sum.
@@ -148,6 +148,11 @@ If each of `C` tests has variation at most `K`, a bit
 that equals one exactly when they all return one has
 variation at most `K·C`, regardless of how it is computed.
 
+[Bound the variation of an implication](FiniteDifferences/ImplicationVariation.lean) by adding the
+bounds for its two inputs. For a signed lexicographic
+comparison on `C` coordinates of order `d`, this adds
+at most `2d·C` to the variation of the guard.
+
 [Compare signed observations](PeriodicGrids/Observations/GaussianSignedObservationComparison.lean)
 at different denominators. The proof adds the displacement
 of the sample and both rounding errors.
@@ -269,7 +274,7 @@ Equality at the upper bound forces the block to be constant by `plateau`.
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `FiniteDifferences/` | 46 | Discrete forward/higher difference operators and identities. |
+| `FiniteDifferences/` | 47 | Discrete forward/higher difference operators and identities. |
 | `FiniteProducts/` | 9 | [Powers of products](FiniteProducts/PowerProducts.lean). Finite product identities and bounds. |
 | `FiniteSums/` | 39 | [Select a large summand](FiniteSums/FourierSelection.lean), [transfer the bound to named values](FiniteSums/FourierNamedSelection.lean), and [find a common index with two nonzero factors](FiniteSums/FourierFactors.lean). Finite sum identities and bounds. |
 | `PeriodicGrids/` | 23 | Signed observations, periodic derivative certificates, cubic Taylor identities, and discrete derivatives. |

@@ -1,6 +1,6 @@
 # `Analysis/FiniteOperations` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 86 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 87 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -88,5 +88,6 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/FiniteOperations/FiniteDifferences/AffinePowerTable`](FiniteDifferences/AffinePowerTable.lean) | Finite differences | Repeating one affine factor k times gives a difference table of order d when k ≤ d by `power_differences`. Theorem `power_value` reads the absolute value of its zeroth row, and `linear_value` reads the signed value when k = 1. |
 | [`Analysis/FiniteOperations/FiniteDifferences/AffinePowerComparison`](FiniteDifferences/AffinePowerComparison.lean) | Finite differences | Theorem `power_comparison` bounds the variation of the test abs(a + i·b)^d ≤ L·abs(T(i)) by 4d for the zeroth row of an order d difference table T and any natural L. |
 | [`Analysis/FiniteOperations/FiniteDifferences/AllTestVariation`](FiniteDifferences/AllTestVariation.lean) | Finite differences | Theorem `boundedIndicator.of_all` gives variation at most K·C for a bit that equals one exactly when all C tests return one, given variation at most K for each test. |
+| [`Analysis/FiniteOperations/FiniteDifferences/ImplicationVariation`](FiniteDifferences/ImplicationVariation.lean) | Finite differences | Theorem `boundedIndicator.bimp` bounds variation of an implication by the sum of the two bounds. For a guard of variation at most K and C coordinates with difference tables of order d, `boundedIndicator.guarded_lex` gives K + 2d·C. |
 | [`Analysis/FiniteOperations/PeriodicGrids/Observations/GaussianSignedObservationComparison`](PeriodicGrids/Observations/GaussianSignedObservationComparison.lean) | Signed observations | `projection_readback` identifies the real projection and `signed` compares observations rounded at two different denominators. A displacement and two rounding errors cost at most 3/D. |
 | [`Analysis/FiniteOperations/FiniteDifferences/FiberProgressionCosetBounds`](FiniteDifferences/FiberProgressionCosetBounds.lean) | Finite differences / coset bounds | Converts between `absd a b ≤ e` and `CloseExtrema.close e a b` (`close_of_absd_le`, `absd_le_of_close`), sums `M` pointwise `e`-close pairs (`sum_close_uniform`), gives the `close d` form of `AffineDifference.sum_progressions` (`sum_progressions_close`), and sums `M ≤ K * surface v d` transverse fibers to `close ((K * d) * surface v d)` (`fiber_coset_surface_close`). |
