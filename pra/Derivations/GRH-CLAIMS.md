@@ -5001,6 +5001,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCyclicDescent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicDescent.lean) | The `CyclicDescent` hypotheses require the projection action and norm identities only on integral fixed columns. Theorem `CyclicDescent.product` proves that a full period product is integral and fixed. Theorem `CyclicDescent.value` gives an integral projected value and its scaled coordinate identity. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicNormAbsolute`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormAbsolute.lean) | Theorem `CyclicDescent.fixed_norm` transfers the n-th power relation between absolute norms of fixed elements to the enlarged orders. Theorem `CyclicDescent.absolute` proves that the projected orbit product and its original input have the same absolute norm. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicRelativeNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicRelativeNorm.lean) | Theorems `CyclicDescent.unit_value` and `CyclicDescent.link` preserve the unit and send XY = aZ to the corresponding identity with scale a^n. Theorem `CyclicDescent.relativeNorm` makes the computed reader a relative norm of degree n between the enlarged orders. |
+| [`Analysis/LinearAlgebra/Local/RationalTransportPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransportPower.lean) | Theorem `transport_commute` cancels the common scale to intertwine an endomorphism with its transported matrix. Theorems `UnitalTransport.commute` and `UnitalTransport.power` give this identity for the computed transport and all its powers. |
+| [`Analysis/LinearAlgebra/Local/RationalTransportPeriod`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransportPeriod.lean) | If GV = SG, `period_of_intertwining` transfers a period of S to V for nonsingular square G, while `fixed_of_intertwining` sends fixed columns of V to fixed columns of S for rectangular G. Theorems `UnitalTransport.period` and `UnitalTransport.fixed` specialize both results. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicActionTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicActionTest.lean) | Theorems `respects_of_action` and `action_of_respects` relate the bounded test on basis columns to preservation of multiplication on every column. Theorem `UnitalTransport.respects_matrix` transfers this test to the enlarged order. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicExtension`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicExtension.lean) | The structure `CyclicExtension` gives the generator, period, dimension and projection laws on the original orders. Theorems `CyclicExtension.descent` and `CyclicExtension.relativeNorm` transport these laws and construct the relative norm on the enlarged orders. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25270,6 +25274,35 @@ products to obtain the scale a^n.
 Together with integrality and equality of
 absolute norms this supplies every law of
 a relative norm for the binary reader.
+
+#### Cyclic actions on an enlarged order
+
+[Compare powers in the two bases](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransportPower.lean).
+For an endomorphism the two denominator
+factors agree after commuting their terms.
+Cancel them to obtain GV = SG for basis
+matrix G and transported action V. This
+identity gives GV^j = S^jG at every j.
+
+[Transfer periods and fixed columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransportPeriod.lean).
+A period N of S yields GV^N = G.
+Cancel the nonsingular G to recover the
+period on V. If VX = X, then SGX = GX
+directly, even for a rectangular G.
+
+[Transport the basis test for multiplication](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicActionTest.lean).
+Extend the test on the original basis
+to all columns. Apply the transport law
+for multiplication, then specialize it
+to the basis columns of the enlarged order.
+
+[Start with the original cyclic extension](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicExtension.lean).
+Carry the generator and its period to
+the enlarged order. Each fixed integral
+column gives a fixed integral column in
+the original basis, where the projection
+and norm power laws apply. This yields a
+relative norm between the enlarged orders.
 
 #### A prime product for the selected progression
 
