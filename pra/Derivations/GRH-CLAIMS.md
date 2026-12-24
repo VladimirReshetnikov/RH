@@ -4694,6 +4694,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPrimeKernelSeparation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelSeparation.lean) | At one positive modulus, an integral X in the second prime kernel and outside the first lets `PrimeKernel.separate` decompose the unit into a member of each kernel with integral quotients. Theorem `separates_symm` reverses the order of the tests. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimeKernelCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelCongruence.lean) | When two terms give equal moduli at a generated model point, `kernel_at_modulus` transfers membership between the corresponding kernels. Theorems `KernelLE.change_modulus` and `PrimeKernel.change_modulus` transfer kernel inclusion and the prime kernel property. |
 | [`Analysis/LinearAlgebra/Local/RationalDistinctPrimeKernels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDistinctPrimeKernels.lean) | For two prime kernels at prime moduli p and q, `PrimeKernel.distinct` supplies separators provided that when p = q, the first kernel is not contained in the second. This condition suffices to separate a new list entry from each earlier entry. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelColumnsTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelColumnsTest.lean) | The program `kernelLeBit` tests the generating columns of the kernel of T for membership in that of V. For integral T and V and a positive common modulus, `kernelLeBit_iff` identifies a result of one with kernel inclusion at a generated model point. |
+| [`Analysis/LinearAlgebra/Local/RationalMissingColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMissingColumn.lean) | If some column of G fails the membership test for A, `missingColumn_spec` returns an index below the column count whose column fails. Theorem `missingColumn_before` proves that every earlier column passes. |
+| [`Analysis/LinearAlgebra/Local/RationalMaximalSeed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalSeed.lean) | Under `MaximalAt`, if T is nonzero modulo p then `MaximalAt.outside` certifies that the computed `outsideMember` is an integral member of the full ideal A outside the multiplication kernel of T on A. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelSeed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSeed.lean) | For a prime kernel A on the order under `MaximalAt`, `PrimeKernel.seed` verifies the computed integral columns S = `kernelSeed` and R = `seedValue` with TS = pR and R outside A. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22657,6 +22661,35 @@ For equal primes, require that the new kernel
 have a member outside the earlier kernel.
 This yields the two columns and their integral
 quotients in either case.
+
+#### Finite tests for kernels and their generators
+
+[Decide kernel inclusion by testing the columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelColumnsTest.lean).
+For integral multipliers at a common positive
+modulus, test the generators of the first
+kernel for membership in the second. Since
+each member is an integral combination of
+the generators, this decides inclusion.
+
+[Find the first column that fails a membership test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMissingColumn.lean).
+A bounded search compares each column of G
+with zero using the lattice code for A.
+When inclusion fails the search returns an
+in-range column outside A, and every earlier
+column belongs to A.
+
+[Compute a member outside the kernel on A](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalSeed.lean).
+For T nonzero modulo p, local maximality
+ensures that some column of A fails the test
+for membership in the kernel on A. The term
+`outsideMember` reads the first such column.
+
+[Compute the quotient for the prime kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSeed.lean).
+Take A to be the prime kernel of T on the
+order. The chosen S belongs to A, so TS has
+an integral quotient R by p. Failure of the
+kernel test on A means that R lies outside A.
+This supplies explicit terms for both S and R.
 
 #### A prime product for the selected progression
 
