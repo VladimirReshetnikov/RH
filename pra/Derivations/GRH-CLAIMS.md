@@ -5315,6 +5315,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrbitMixedTable`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMixedTable.lean) | Theorem `SeedUnits.mixed_table` deduces the mixed bound for the full orbit monomial from `MixedCells`, using the total table weight as the exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakGapBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakGapBound.lean) | The hypotheses `PeakBounds` control cell expansion, products at distinct cells and the inverse of the full product. Theorem `PeakBounds.exponents` uses `sizeReader` to bound both exponent differences in an equal-weight orbit relation. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPeakIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPeakIndex.lean) | For a cyclic inclusion with separation and S I = I, theorem `CyclicInclusion.index_of_peaks` gives norm index at least n from a nonempty family of seed units satisfying `PeakBounds` and a bounded contracting cell for every unit. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceExpansion`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceExpansion.lean) | Under the respective coefficient bounds, theorem `expand` obtains T h ≤ a from a lower estimate with an error term, and `contract_other` gives 2 C a ≤ h from an upper estimate away from the chosen place. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceInverse`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceInverse.lean) | Theorem `inverse_bound` deduces x ≤ C from W R x ≤ 2 Q U e + η M x when W R is positive, 2 η M ≤ W R and 4 Q U e ≤ W R C. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceContraction`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceContraction.lean) | Theorem `contract_same` combines upper and lower product bounds at a common place to derive 2 C a ≤ h + J t under the two coefficient bounds and positivity of Q, R and y. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceSizes`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceSizes.lean) | The structure `PlaceSizes` supplies a program for evaluations at indexed places and constants for scale, comparison and multiplication error. The hypothesis `PlaceComparison` relates these evaluations to unit size and bounds products in both directions. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceProducts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceProducts.lean) | Theorem `PlaceComparison.product_height` bounds the size of a product using evaluations at some place. Theorem `PlaceComparison.factor_height` gives the reverse estimate at every place. Theorem `PlaceComparison.size_le` turns uniform evaluation bounds into a size bound. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27948,6 +27953,43 @@ A contracting cell for each unit
 gives the shortening step. Together
 they supply the two estimates for
 the balanced unit criterion.
+
+#### Size estimates from evaluations at places
+
+[Control the multiplication error](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceExpansion.lean).
+A lower bound on one evaluation gives
+growth by a factor T once the error
+is covered. An upper bound at a
+different place can instead give the
+contraction 2 C a ≤ h.
+
+[Bound the inverse from a lower estimate](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceInverse.lean).
+Double the product inequality. The
+error term uses at most one copy of
+W R x, leaving the remaining copy
+bounded by W R C. Cancel W R.
+
+[Combine the estimates at one place](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceContraction.lean).
+Multiply the upper bound by R y and
+the lower bound by 2 F to eliminate
+the common sample. The coefficient
+bounds and y ≥ 1 then allow cancellation
+of the positive scale Q R² y.
+
+[Compare a unit with its evaluations](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceSizes.lean).
+Use a common scale for the whole
+rectangle of places. Require an upper
+bound at every cell and a lower bound
+at some cell for each unit. Both product
+estimates allow an error proportional
+to the two unit sizes multiplied together.
+
+[Pass between product sizes and place evaluations](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceProducts.lean).
+Choose a place detecting the product
+to bound its size from above. In the
+reverse direction use the upper bound
+at any place. Both estimates retain
+the multiplication error.
 
 #### A prime product for the selected progression
 

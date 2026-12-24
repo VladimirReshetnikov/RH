@@ -1,6 +1,6 @@
 # `Analysis/Inequalities` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 68 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 71 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -58,6 +58,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Inequalities/NonnegativeArithmetic/GaussianRationalNonnegativeFractions`](NonnegativeArithmetic/GaussianRationalNonnegativeFractions.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Reconstructs canonical nonnegative Gaussian rationals from exact numerator and denominator fields. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/RationalNonnegativeFloor`](NonnegativeArithmetic/RationalNonnegativeFloor.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Compute monotone original floor indices for nonnegative rational observations and retain the exact inverse-mesh quantization error. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/ProductBounds`](NonnegativeArithmetic/ProductBounds.lean) | Product bounds | From `L² ≤ ux` and `ua² ≤ x`, `mul_le_of_scaled_squares` gives `aL ≤ x`. For `x ≥ 2`, `2L ≤ x`, `B,J ≤ s ≤ b` and `NLs ≤ b`, `repeated_pair_le` gives `L(b+B) ≤ xb` and `NL(B+J) ≤ xb`. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceExpansion`](NonnegativeArithmetic/PlaceExpansion.lean) | Product bounds | Under the respective coefficient bounds, theorem `expand` obtains T h ≤ a from a lower estimate with an error term, and `contract_other` gives 2 C a ≤ h from an upper estimate away from the chosen place. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceInverse`](NonnegativeArithmetic/PlaceInverse.lean) | Product bounds | Theorem `inverse_bound` deduces x ≤ C from W R x ≤ 2 Q U e + η M x when W R is positive, 2 η M ≤ W R and 4 Q U e ≤ W R C. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceContraction`](NonnegativeArithmetic/PlaceContraction.lean) | Product bounds | Theorem `contract_same` combines upper and lower product bounds at a common place to derive 2 C a ≤ h + J t under the two coefficient bounds and positivity of Q, R and y. |
 | [`Analysis/Inequalities/PositiveRadius/GaussianCompactPositiveRadiusDominance`](PositiveRadius/GaussianCompactPositiveRadiusDominance.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Sum the original weighted row dominance bounds on a true compact quadrature. |
 | [`Analysis/Inequalities/PositiveRadius/GaussianCompactPositiveRadiusObservations`](PositiveRadius/GaussianCompactPositiveRadiusObservations.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Obtain independent observation bounds for a compact quadrature dominated by its actual real companion. |
 | [`Analysis/Inequalities/WeightedComparison/GaussianWeightedHalfDecayEndpoint`](WeightedComparison/GaussianWeightedHalfDecayEndpoint.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Bounds the original half-decay quadrature using its lower endpoint and an explicit mesh error. |
