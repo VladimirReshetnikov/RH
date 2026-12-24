@@ -5471,6 +5471,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalSignedTranspose`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSignedTranspose.lean) | The signed transpose `RationalSignedTranspose.dual` of a square matrix keeps the even columns of the transpose and negates its odd columns. Theorems `dual_even` and `dual_odd` identify their entries. Theorem `entries_dual` preserves the entry bound. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEvenRow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEvenRow.lean) | The selector `RationalSignedTranspose.evenRow` has one in every even position and zero in every odd position. Theorems `even_at` and `odd_at` give exact cell codes at in-range indices 2b and 2b+1. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPairedProducts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedProducts.lean) | For products with inner dimension 2N, `RationalMatrixAlgebra.paired_products` bounds the magnitude of c (A B)ᵢⱼ − (C D)ᵤᵥ by N L given a bound L for each consecutive pair. The outside dimensions and the two observed positions may differ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSignedPairs`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSignedPairs.lean) | On one consecutive row pair, `selector_pair` reads the even entry of a column. In the product of the signed transpose of G with G, `dual_pair` gives the even row product minus the odd row product for the chosen columns. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSliceProducts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSliceProducts.lean) | For a row U matching row a of G, `slice_standard` reads the entry at a,j as U applied to the j-th basis vector. Theorem `slice_product` reads the same position after right multiplication by the i-th basis action as U applied to the product of the two basis vectors. |
+| [`Analysis/LinearAlgebra/Local/RationalRealDefectBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRealDefectBound.lean) | For an integral basis, integral rows U, V and integral columns X, Y, `real_defect_bound` turns an ℓ¹ multiplication error bound Δ into a rational bound of Δ on the magnitude of Q U(XY) − (U(X) U(Y) − V(X) V(Y)). |
+| [`Analysis/LinearAlgebra/Local/RationalPairDefect`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairDefect.lean) | For d = 2N, `RationalRowEvaluation.pair_defect` uses an integral basis and two integral rows matching rows 2b and 2b+1 of G. An ℓ¹ error at most Δ on one basis pair bounds the difference between the scaled even selector term and the signed transpose term by Δ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29310,6 +29314,41 @@ dot products as sums and group their
 terms in consecutive pairs. An error
 of at most L per pair gives an entry
 bound of N L for N pairs.
+
+#### Real errors in products of paired rows
+
+[Read the two contributions of a row pair](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSignedPairs.lean).
+The even selector keeps the first
+entry in the pair. The signed
+transpose gives the difference of
+the products from the two rows,
+as in the real part of a complex
+product.
+
+[Evaluate a matrix row on basis products](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSliceProducts.lean).
+Identify row a of G with U, then
+read the j-th column directly or
+after right multiplication by the
+i-th basis action. These readings
+give U on a basis vector and on a
+product of basis vectors.
+
+[Bound the real part of the multiplication error](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRealDefectBound.lean).
+Write each integral dot product with
+denominator one. The signed numerator
+of the resulting difference is the
+real part of the Gaussian error, so
+its absolute value is at most the
+given ℓ¹ bound.
+
+[Control one pair of matrix terms from a basis test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairDefect.lean).
+Use the two rows representing the
+real and imaginary parts. Their
+signed product subtracts the
+imaginary contribution. Subtract
+this product from Q times the real
+evaluation on a basis product to
+obtain the real error, bounded by Δ.
 
 #### A prime product for the selected progression
 
