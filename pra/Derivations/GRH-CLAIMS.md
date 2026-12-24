@@ -5185,6 +5185,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalStableOrbit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableOrbit.lean) | Under `StableLabels` for a periodic action, `UnitLabels.stable_orbit` propagates equality of two unit labels to their orbit products of every given length. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitLabelMap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelMap.lean) | For a multiplicative map preserving units and equality of labels, `UnitLabels.induced` proves that evaluation on chosen representatives is an endomorphism of the label table and agrees with the map on all units. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitLabelEndomorphisms`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelEndomorphisms.lean) | For a periodic action preserving unit labels, `UnitLabels.action` and `UnitLabels.norm` give endomorphisms induced by the action and the full orbit product, with evaluation laws on all units. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitLabelChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelChange.lean) | Theorem `UnitColumn.ratio` gives the unit quotient w/v with (w/v)v = w. Theorem `UnitLabels.change_at` puts the change in range and proves G(i)i = A(i) for the computed change and action on labels. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitLabelProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelProjection.lean) | Theorem `UnitLabels.projection` constructs a unit projection from multiplicative labels stable under the periodic action. Theorem `UnitProjection.change_trivial` places every fixed unit label in the kernel of the change map. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitLabels`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitLabels.lean) | Given separation, SI = I, stable multiplicative unit labels and a kernel norm lift, `CyclicInclusion.index_of_unit_labels` bounds the cyclic norm index below by n from one unit with fixed label and the fixed power gap. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26867,6 +26870,30 @@ supplies stability for the full period.
 The action and the orbit product are
 multiplicative, so both descend to the
 label table.
+
+#### Unit labels and the norm index
+
+[Read the change of a representative](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelChange.lean).
+For a unit v representing i, divide
+its image under the action by v.
+The quotient is a unit. Its label G(i)
+multiplied by i gives the label A(i)
+of the image.
+
+[Construct the projection on labels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelProjection.lean).
+The change equation and the action
+endomorphism give multiplicativity of
+the change map. Combine it with the
+group table and the orbit norm. If the
+action fixes a label, cancel that label
+to show its change is the identity.
+
+[Bound the norm index using stable labels](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitLabels.lean).
+Construct the unit projection on the
+enlarged order. The chosen unit has
+fixed label, so its change is trivial.
+Apply the power criterion to obtain a
+cyclic norm index at least n.
 
 #### A prime product for the selected progression
 

@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,020 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,022 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -643,6 +643,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalStableOrbit`](Local/RationalStableOrbit.lean) | Lattice index bounds | Under `StableLabels` for a periodic action, `UnitLabels.stable_orbit` propagates equality of two unit labels to their orbit products of every given length. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitLabelMap`](Local/RationalUnitLabelMap.lean) | Lattice index bounds | For a multiplicative map preserving units and equality of labels, `UnitLabels.induced` proves that evaluation on chosen representatives is an endomorphism of the label table and agrees with the map on all units. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitLabelEndomorphisms`](Local/RationalUnitLabelEndomorphisms.lean) | Lattice index bounds | For a periodic action preserving unit labels, `UnitLabels.action` and `UnitLabels.norm` give endomorphisms induced by the action and the full orbit product, with evaluation laws on all units. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitLabelChange`](Local/RationalUnitLabelChange.lean) | Lattice index bounds | Theorem `UnitColumn.ratio` gives the unit quotient w/v with (w/v)v = w. Theorem `UnitLabels.change_at` puts the change in range and proves G(i)i = A(i) for the computed change and action on labels. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitLabelProjection`](Local/RationalUnitLabelProjection.lean) | Lattice index bounds | Theorem `UnitLabels.projection` constructs a unit projection from multiplicative labels stable under the periodic action. Theorem `UnitProjection.change_trivial` places every fixed unit label in the kernel of the change map. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockIndicator`](Local/RationalBlockIndicator.lean) | Ideal class rows | The term `blockBit` checks the word bound, membership in the zero coset and the orbit cutoff with any number of parameters. Theorem `blockBit_cases` proves it is binary, and `blockBit_iff` identifies acceptance with `occupied` at arity one. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRow`](Local/RationalClassRow.lean) | Ideal class rows | The bit `classRow` tests a class address and a word. Theorem `classRow_iff` characterizes acceptance by `classBit` and occupancy. Under the order hypotheses, `classRow_bounds` places accepted addresses and words below `classLimit` and `wordLimit`, with relative size from one through v. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRowMaps`](Local/RationalClassRowMaps.lean) | Ideal class rows | Theorems `classPush_at` and `classPull_at` identify forward and reverse word maps with the corresponding subideal row programs at specified class addresses. The predicate `rowTest` checks membership in the kernel of T on the target lattice. |
