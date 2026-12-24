@@ -436,3 +436,19 @@ filtered multiplication weight tolerance (`star_rem_split_meet_eq`,
 `rem_profile_inner_window_lower`, `shallow_star_confines_to_window`,
 `first_weight_cross_diff_identity`, `four_pred_le_sq`,
 `filtered_mul_weight_within_tolerance`).
+
+[`ControlledPermutationReflectionAndTwist`](ControlledPermutationReflectionAndTwist.lean)
+formalizes OpenAI ERH §14 (`Reflection by a controlled permutation`, Lemmas `t:capacity`,
+`t:twist`, `t:wire`, `t:unfold`, Corollary `t:reflected`, Theorem `t:mirrorbound`,
+and eq. `t:cross`) in 17 embedded-iPRA theorems with zero `GRH/` imports: controlled
+vectors and CAT(0) squared-distance bounds (`controlled_vector_normalized_lower`,
+`cat0_squared_distance_lower`, `capacity_free_extension_sandwiched`), permutation
+twist superadditivity and tensor subadditivity (`reveal_sum_lower_bound`,
+`twist_single_page_exact`, `twist_list_concat_le_full`, `twist_superadditive`,
+`twist_tensor_subadditive`), wire-block dimension growth and exact value
+(`wire_block_dimension_ge_succ`, `wire_block_dimension_growth`,
+`wire_type_count_step`, `wire_normalized_value_exact`), and two-page unfolding,
+reflected half-perimeter splitting, and mirror cross-submodularity
+(`unfold_distance_gap_vanishes`, `reflected_diagonal_half_perimeter_identity`,
+`example_triangle_mirror_increment`, `mirror_cross_submodularity_lower`,
+`mirror_integrand_strip_identity`).
