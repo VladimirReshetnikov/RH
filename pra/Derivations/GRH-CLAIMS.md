@@ -4924,6 +4924,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalRelativeSizeProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeSizeProduct.lean) | Given full ideals A, B and C where the index of C equals the product of the indices of A and B, `product_size` multiplies the relative sizes of integral members X of A and Y of B when XY belongs to C. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRelativeSize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRelativeSize.lean) | For presentations at a common modulus k, `ClassPresentations.norm_pair` shows that the product of the computed cofactor and relative size at each active class is the norm of an integral column and is coprime to k. Theorem `ClassPresentations.coprime` gives separate coprimality with every divisor of k. |
 | [`Analysis/LinearAlgebra/Local/RationalClassProductNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassProductNorm.lean) | For a full ideal, `ClassPresentations.norm_member` realizes its class cofactor times any member size as an element norm. Theorem `ClassPresentations.norm_product_size` applies the output cofactor to the two input sizes. Theorem `ClassPresentations.norm_index` realizes the ideal index times its chosen class size as a norm. |
+| [`Analysis/LinearAlgebra/Local/RationalClassNormComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNormComparison.lean) | Theorem `ElementNorm.mul` multiplies integral norm witnesses. For two active classes, `ClassPresentations.norm_factors` shows that the product of their cofactors becomes an element norm after multiplication by the same relative sizes used for the output class. |
+| [`Analysis/LinearAlgebra/Local/RationalNormTag`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormTag.lean) | On arguments coprime to r, `NormTag` assigns the tag of one to integral norms and requires multiplication to preserve and reflect tag equality. Theorem `NormTag.compare` cancels a common factor in two norms. Theorem `NormTag.product` equates the tag of the output cofactor with the tag of the product of the input cofactors when r divides the presentation modulus. |
+| [`Analysis/LinearAlgebra/Local/RationalClassResidueTag`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassResidueTag.lean) | The binary program `classResidueTag` evaluates a tag at the computed class cofactor by `classResidueTag_at`. Given class presentations and a norm tag with r dividing the presentation modulus, `NormTag.congruence` proves that multiplication by an active class preserves equality of these tags. |
+| [`Analysis/LinearAlgebra/Local/RationalClassResidueIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassResidueIndex.lean) | For presentations at a modulus divisible by r, `NormTag.index` reads the residue tag of a class from the index of any full ideal in that class whose index is coprime to r. Theorem `NormTag.kernel` evaluates the tag after a kernel shift from the principal class using its degree on the order. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24556,6 +24560,40 @@ times the cofactor of the output class as a norm.
 Transport in the reverse direction realizes
 the index of any full ideal times its class size
 as another norm.
+
+#### Class tags from element norms
+
+[Compare cofactors with a common multiplier](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNormComparison.lean).
+Multiply the two input cofactors by the
+product of the corresponding relative sizes.
+This gives an integral norm. The same multiplier
+turns the output cofactor into another norm,
+so both can be tested using the same factor.
+
+[Cancel the multiplier in tag comparisons](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormTag.lean).
+Assume a tag that is constant on integral norms
+coprime to r and whose equality is preserved
+and reflected by multiplication on the same
+coprime domain. When r divides the presentation
+modulus, both norm witnesses have the tag of one.
+Cancelling the two relative sizes identifies
+the tags of the cofactor products.
+
+[Evaluate a residue tag on each class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassResidueTag.lean).
+The binary program applies the supplied tag
+to the computed cofactor. Equal tags of
+two active classes remain equal when both
+classes are multiplied by the same active
+class. This gives the required congruence
+for one component of a joint image.
+
+[Evaluate class tags from ideal indices](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassResidueIndex.lean).
+Multiplying the ideal index and the class
+cofactor separately by the chosen class size
+gives two integral norms. If the index is
+coprime to r, cancellation identifies the two
+tags. For the kernel of a multiplier on the
+order this reads the tag from its degree.
 
 #### A prime product for the selected progression
 

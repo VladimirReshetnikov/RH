@@ -1201,11 +1201,45 @@ the second class gives $K(a)u=K(au)$ for any kernel action $K$.
 Taking $K$ to be multiplication by another class gives
 [associativity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMultiplicationLaws.lean).
 
+## Computing the residue tag
+
+Use the common modulus $k$ and let $r\mid k$ be the modulus
+of the character. For a canonical ideal $A$ write $w(A)$ for
+its index and $N$ for absolute norm. With the presentation
+$X,Y$ above define
+
+$$
+s_A=N(X)/w(A),\quad q_A=[O:K(X,k;O)],\quad C_A=N(Y)/q_A.
+$$
+
+These are [exact integer quotients](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationCofactor.lean).
+Indeed $w(A)q_A=k^d$, and $q_A$ divides $N(Y)$. For every
+$Z\in A$, write $YZ=kU$. Taking norms gives
+$C_A N(Z)/w(A)=N(U)$. In particular $C_As_A=N(e+kW)$
+is coprime to $k$.
+
+For the canonical representative $D$ of $AB$, both $C_Ds_As_B$
+and $C_AC_Bs_As_B$ are [element norms](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassProductNorm.lean).
+For the first, transport $X_AX_B$ from $AB$ to $D$ preserving
+its relative size. The second is a product of two element norms.
+Suppose a reader on integers prime to $r$ takes its unit value
+on integral element norms and preserves and reflects equality
+of values after multiplication by a unit modulo $r$.
+[Cancel the common factor](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormTag.lean)
+$s_As_B$ to conclude that $C_D$ and $C_AC_B$ have the same tag.
+
+This proves [multiplication congruence](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassResidueTag.lean)
+for the reader evaluated at $C_A$. On an ideal of index prime
+to $r$ the same tag is the [value at the index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassResidueIndex.lean).
+For two tags, [independent congruences suffice](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagCongruence.lean).
+Every kernel acts by multiplication by the shifted principal
+class, giving the [translation law](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassProductTranslation.lean).
+
 ## Lean work remaining
 
-1. Construct arithmetic tags on these classes. Prove that
-   multiplication respects equality of the tags and that selected
-   factors send the principal class to label zero.
+1. Supply the concrete residue character and its principal norm
+   law, construct the second tag via relative norms, and prove
+   that selected factors send the principal class to label zero.
 2. Construct the projection for the extensions used in the proof,
    verify the splitting and multiplicity assertions, and account
    for the exceptional primes.
