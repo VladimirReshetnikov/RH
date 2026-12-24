@@ -25730,6 +25730,10 @@ import IPRADerivations.Foundations.SignedLexEntries
 import IPRADerivations.Foundations.SignedLexPrefix
 import IPRADerivations.Foundations.SignedLexOrder
 import IPRADerivations.Foundations.SignedLexTransitivity
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnComparison
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnLex
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnLexScale
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBalancedScaling
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching

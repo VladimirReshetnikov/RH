@@ -4392,6 +4392,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/SignedLexPrefix`](Lean/IPRADerivations/Foundations/SignedLexPrefix.lean) | Theorems `agree_cut` and `lex_cut` restrict agreement and order to a shorter prefix. Theorems `agree_succ` and `lex_succ` extend by one entry. For order the new comparison is required only when the old prefixes agree. |
 | [`Foundations/SignedLexOrder`](Lean/IPRADerivations/Foundations/SignedLexOrder.lean) | Theorems `lex_refl` and `lex_total` establish reflexivity and totality. Theorem `lex_antisymm` turns comparison in both directions into equality of all signed entries on the prefix, and `lex_of_agree` gives the converse. |
 | [`Foundations/SignedLexTransitivity`](Lean/IPRADerivations/Foundations/SignedLexTransitivity.lean) | Theorems `agree_trans` and `lex_trans` compose agreements and lexicographic comparisons. Theorem `lex_congr` allows either sequence to be replaced by one agreeing at every position below the given length. |
+| [`Analysis/LinearAlgebra/Matrices/RationalColumnComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnComparison.lean) | Theorems `coord_eq` and `matEq_of_coord_eq` relate entrywise equality of integral columns to agreement of signed numerators. Theorems `scale_le_iff` and `scale_eq_iff` show that a common positive natural factor preserves and reflects order and equality of each coordinate. |
+| [`Analysis/LinearAlgebra/Matrices/RationalColumnLex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnLex.lean) | Theorem `column_antisymm` converts lexicographic comparison in both directions into matrix equality of integral columns. Theorem `column_congr` transports comparison along matrix equalities of the inputs. |
+| [`Analysis/LinearAlgebra/Matrices/RationalColumnLexScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnLexScale.lean) | For a common positive natural dilation of two integral columns, `agree_scale_iff` preserves and reflects agreement of any prefix. Theorem `lex_scale_iff` gives the corresponding equivalence for lexicographic order. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedScaling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedScaling.lean) | For integral columns and a positive natural q, `balanced_dilation_iff` compares X with any integral representative of qX. Theorem `balanced_product_scale_iff` gives the same equivalence for XV and (qX)V with integral V. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20214,6 +20218,30 @@ antisymmetry forces the prefix of `Y` to agree too.
 Both comparisons then apply at the next coordinate.
 Replacing either input by an agreeing sequence
 preserves the order.
+
+#### Comparing integral columns under dilation
+
+[Read the signed numerator of each entry](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnComparison.lean).
+On integral columns these coordinates respect
+entrywise equality. Multiplying both columns by
+the same positive integer preserves and reflects
+the order and equality of corresponding coordinates.
+
+[Compare integral columns lexicographically](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnLex.lean).
+A tie gives entrywise matrix equality. Replacing
+either column by an equal integral column
+preserves the comparison.
+
+[Scale both columns by the same positive natural number](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnLexScale.lean).
+Every prefix agrees after scaling exactly when it
+agreed before. The same coordinate comparisons thus
+determine the lexicographic order in both cases.
+
+[Preserve and reflect the balance test under positive dilation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedScaling.lean).
+Scaling `X` by `q` multiplies both `‖X‖^d` and
+`C^d·N(X)` by `q^d`. This works for any integral
+representative of `qX` and for the products
+`XV` and `(qX)V` with fixed integral `V`.
 
 #### A prime product for the selected progression
 
