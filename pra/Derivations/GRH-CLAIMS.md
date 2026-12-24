@@ -5368,6 +5368,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalBalancedImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedImage.lean) | Given a balanced nonzero integral associate v u and inverse unit w, theorem `CoordinateAction.balanced_image` bounds the image height of w by `imageCost` times that of v, independently of the norm. |
 | [`Analysis/LinearAlgebra/Local/RationalImageUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageUnit.lean) | For a nonzero integral input, theorem `CoordinateAction.image_unit` proves that the computed `balancingUnit` is integral of norm one and bounds its transformed height by a fixed multiple of the input image height. |
 | [`Analysis/LinearAlgebra/Local/RationalShortUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortUnit.lean) | For a square integral coordinate matrix F with absolute determinant in [1,H^d], theorem `CoordinateAction.short_unit` proves that `shortUnit` is a unit with image height at most `unitCost` times H. |
+| [`Analysis/LinearAlgebra/Gram/RationalTailScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScale.lean) | Left multiplication by the block diagonal scale leaves the first a rows unchanged and multiplies the last b rows by s. Theorems `integer_matrix` and `weight_matrix` give integrality and the exact factor s^b in the absolute determinant. |
+| [`Analysis/LinearAlgebra/Gram/RationalTailScaleCells`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleCells.lean) | Theorem `scale_mul` splits the scaled rectangular matrix into two blocks. Theorems `head_at` and `tail_at` read individual entries, with `scale_head` and `scale_tail` for a single column. |
+| [`Analysis/LinearAlgebra/Gram/RationalTailScaleHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleHeight.lean) | For integral G and v, `head_le` bounds the absolute value of each leading entry of G v by the scaled image height. Theorem `tail_le` gives that same bound for s times the absolute value of each remaining entry. |
+| [`Analysis/LinearAlgebra/Gram/RationalTailScaleVolume`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleVolume.lean) | For d = 2r and r positive, theorem `weight_budget` converts w ≤ L^d into (X^r)^(d−2) w ≤ (L X^(r−1))^d. For positive X, `tail_cancel` reduces X^r v ≤ U X^(r−1) to X v ≤ U. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakMatrix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakMatrix.lean) | In dimension d = 2r with r positive, `peak_matrix` gives integrality and the exact absolute determinant of `peakMatrix`. For nonsingular G with entry bound L and X positive, `peak_budget` bounds that determinant between 1 and (d L X^(r−1))^d. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakUnit.lean) | Given the coordinate action bound for `peakMatrix` and a nonsingular integral G with entry bound L, `CoordinateAction.peak_unit` certifies the computed unit and bounds its scaled image height by `unitCost` times d L X^(r−1). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28405,6 +28411,54 @@ the square coordinate matrix. Its
 image height is at most H, so the
 balancing estimate gives the unit
 bound with the same dependence on H.
+
+#### Scaling all but the leading rows
+
+[Compute the determinant factor of a row scaling](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScale.lean).
+The two diagonal blocks are the
+identity on the first a rows and s
+times the identity on the last b.
+The scaled matrix remains integral
+and its absolute determinant gains
+the factor s^b.
+
+[Read entries after the scaling](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleCells.lean).
+Split the rows of any rectangular
+matrix into the two blocks. Each
+entry in the first block keeps its
+value and each in the second takes
+the common factor s.
+
+[Compare coordinates with the scaled image height](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleHeight.lean).
+For integral inputs the absolute
+numerator measures each entry.
+Associativity and the two row
+formulas give bounds with factor
+one on the leading rows and s
+on the remaining rows.
+
+[Keep two leading coordinates unscaled](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleVolume.lean).
+In dimension d = 2r, the remaining
+2(r−1) rows acquire the factor X^r.
+The resulting determinant bound
+has a dth root at most L X^(r−1).
+Cancelling X^(r−1) from a tail
+bound leaves one factor of X.
+
+[Prepare the matrix for a distinguished pair of rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakMatrix.lean).
+Keep the first two rows of G and
+scale the rest by X^r. Combine the
+absolute determinant formula with
+the entry bound for G to get a
+positive determinant magnitude
+at most (d L X^(r−1))^d.
+
+[Choose a unit for the scaled coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakUnit.lean).
+Use the determinant estimate to
+apply the short unit construction.
+The height of its scaled image is
+at most the unit cost times
+d L X^(r−1).
 
 #### A prime product for the selected progression
 
