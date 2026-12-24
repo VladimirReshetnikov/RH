@@ -34,7 +34,9 @@ theorem PrimeKernel.separate {M : PRAModel} {x : M.V} {E e d D p T V X : PTm 1}
     (hit : latticeMem (idealKernel E (identityMat d) d V p) d X ∈ theory M x)
     (out : latticeMem (idealKernel E (identityMat d) d T p) d X ∉ theory M x) :
     ∃ U W F G, separates E e d T p V p U W F G ∈ theory M x := by
-  obtain ⟨Z,W,P,_,iz,iw,ip,_,xp,split,_,_,mw⟩ := kT.split ord hp ix out
+  let Z := splitPower E e d X p
+  let W := RationalMatrixTraceAndProjectors.matSub e Z d one
+  obtain ⟨P,_,iz,iw,ip,_,xp,split,_,_,mw⟩ := kT.split ord hp ix out
   refine ⟨W,Z,kernelValue E (identityMat d) d T p W,kernelValue E (identityMat d) d V p Z,?_⟩
   ipra_derive [ord,hp,it := kT.integral,iv := kV.integral,ix,hit,iz,iw,ip,xp,split,mw]
   have a := order_ideal ord

@@ -22,9 +22,14 @@ open RationalMatrixAlgebra (identityMat)
 open RationalBlockTriangular (matAdd matAdd_comm)
 open RationalMatrixAlgebra (matEq matEq_trans matEq_symm)
 open RationalMatrixScaling (scaleMat)
-open RationalMatrixTraceAndProjectors (matAdd_sub_cancel)
+open RationalMatrixTraceAndProjectors (matAdd_sub_cancel matSub)
 open RationalSignedInteger (natCode)
 open RationalStarAlgebraTraceForm (algMul)
+
+def splitPower {n : ℕ} (E e d R p : PTm n) :=
+  powerValue E e d R (splitExponent E e d R p)
+
+ipra_subst splitPower [subst_powerValue,subst_splitExponent]
 
 variable {M : PRAModel} {x : M.V} {E e d D p T R : PTm 1}
 
@@ -32,7 +37,9 @@ theorem PrimeKernel.split (k : PrimeKernel M x E d p T)
     (ord : orderData E e d D ∈ theory M x) (hp : le one p ∈ theory M x)
     (ir : integerRect R d one ∈ theory M x)
     (out : latticeMem (idealKernel E (identityMat d) d T p) d R ∉ theory M x) :
-    ∃ Z W P F, integerRect Z d one ∈ theory M x ∧ integerRect W d one ∈ theory M x ∧
+    let Z := splitPower E e d R p
+    let W := matSub e Z d one
+    ∃ P F, integerRect Z d one ∈ theory M x ∧ integerRect W d one ∈ theory M x ∧
       integerRect P d one ∈ theory M x ∧ integerRect F d one ∈ theory M x ∧
       matEq Z (algMul E d R P) d one ∈ theory M x ∧
       matEq (matAdd Z W d one) e d one ∈ theory M x ∧
@@ -44,7 +51,7 @@ theorem PrimeKernel.split (k : PrimeKernel M x E d p T)
   simp only [mem_and_iff] at s
   obtain ⟨_,_,iz,iw,ip,_,iF,rp,_,zw⟩ := s
   have nz := k.power_out ord hp ir out (splitExponent E e d R p)
-  refine ⟨_,_,_,_,iz,iw,ip,iF,?_,?_,zw,nz,k.cancel _ _ iz iw nz ?_⟩
+  refine ⟨_,_,iz,iw,ip,iF,?_,?_,zw,nz,k.cancel _ _ iz iw nz ?_⟩
   · ipra_derive [rp]
     exact matEq_symm rp
   · ipra_derive []
@@ -52,6 +59,7 @@ theorem PrimeKernel.split (k : PrimeKernel M x E d p T)
   · ipra_derive [ord,hp,it := k.integral,iz,iw,iF,zw]
     exact kernel_complement ord hp it iz iw iF zw
 
+#print axioms subst_splitPower
 #print axioms PrimeKernel.split
 
 end LeanProofs.IPRA.Analysis.RationalIntegralRepresentation

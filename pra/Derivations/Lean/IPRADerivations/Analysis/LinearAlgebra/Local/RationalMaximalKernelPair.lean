@@ -50,7 +50,8 @@ theorem PrimeKernel.paired (k : PrimeKernel M x E d p T)
     (h : MaximalAt M x E d p) :
     ∃ B C H I J L, kernelPair E e d T B C p H I J L ∈ theory M x := by
   obtain ⟨_,_,is',ir,_,ts,out⟩ := k.quotient_out ord hp h
-  exact k.pair ord hp is' ir ts out
+  obtain ⟨_,_,_,_,_,pair⟩ := k.pair ord hp is' ir ts out
+  exact ⟨_,_,_,_,_,_,pair⟩
 
 #print axioms PrimeKernel.quotient_out
 #print axioms PrimeKernel.paired
