@@ -4553,6 +4553,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalIdealDilation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealDilation.lean) | By `dilation_full` and `dilation_class`, positive natural dilation preserves full ideals and their class addresses. Theorem `class_of_columns` identifies class addresses from mutual lattice inclusions. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedKernelTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernelTest.lean) | Under ST = mR, positive m and the four-term Bézout identity, `paired_test` identifies membership in the successive kernels for S then T with membership in mA. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedKernelClass`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernelClass.lean) | For a full ideal A and positive m, `paired_class` recovers the class address of A after taking the kernels for S then T, assuming ST = mR and the four-term Bézout identity. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelPairSymmetry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPairSymmetry.lean) | The formula `kernelPair` collects the integral product and Bézout conditions at a positive modulus. In a commutative algebra, `kernelPair_swap` exchanges the multipliers and their two coefficients. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelAddress`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelAddress.lean) | For a retained class address, `kernel_address` supplies a retained address for the kernel and its homothety test. Theorem `kernel_address_eq` computes two address steps by taking successive kernels. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelPermutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPermutation.lean) | Given `kernelPair`, the maps on retained class addresses are inverse permutations by `kernel_undo` and `kernel_permutation`. Theorem `kernel_injective` recovers equal inputs from equal outputs. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelSource`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSource.lean) | Theorems `kernel_source` and `kernel_target` start from either retained address and recover the other, certifying that the source representative is homothetic to the T-kernel in the target. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21536,6 +21540,38 @@ generator on either side. The successive kernels
 and `mA` contain each other, so their class
 addresses agree. By dilation invariance this
 is the original class address of `A`.
+
+#### Permuting ideal class addresses
+
+[Exchange the two multipliers](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPairSymmetry.lean).
+The formula `kernelPair` records integral data
+for `ST = mR` and `mH + TI + SJ + RL = e`
+with positive `m`. In a commutative algebra,
+swapping `S` and `T` keeps `R` fixed and
+exchanges `I` and `J` in the Bézout identity.
+
+[Find the source class for a target block](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelAddress.lean).
+For a retained target address `j`, take the
+multiplication kernel in its representative
+ideal. The canonical address of this kernel
+is again retained and its representative is
+homothetic to the kernel. Two address steps
+give the class of the two successive kernels.
+
+[Invert the permutation on retained addresses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPermutation.lean).
+The paired kernels recover the original class.
+The address of a retained representative is
+fixed by the class search, so the two maps
+recover the original numerical address in
+either order.
+
+[Choose either endpoint of the row map](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSource.lean).
+Given the target address, the kernel for `T`
+determines the source. Given the source, the
+kernel for `S` determines the target. Both
+constructions certify the same homothety
+between the source representative and the
+kernel for `T` in the target.
 
 #### A prime product for the selected progression
 

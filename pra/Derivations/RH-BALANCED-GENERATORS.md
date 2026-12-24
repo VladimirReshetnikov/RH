@@ -473,11 +473,42 @@ Consequently each round trip preserves the principal ideal.
 Uniqueness of the occupied row gives equality of the numerical
 indices, even if the computation changed the generator.
 
+## Multiplication kernels on the class list
+
+For an integral multiplier $T$ and $m\ge 1$, use the full subideal
+
+$$
+ K_{T,m}(A)=\{x\in A : Tx\in mA\}.
+$$
+
+The [membership test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealKernelTest.lean)
+computes the quotient $Tx/m$ as an integral member of $A$ when
+the test succeeds. Two features let us use this operation on rows.
+
+* **Preserving earlier tests.** Suppose $U+V=e$, $TU=mR$ and
+  $SV=nW$ with integral witnesses and identity $e$. For
+  $x\in K_{T,m}(A)$ with $Sx=ny$ in $A$, split $y=Uy+Vy$.
+  The first term lies in the kernel by $TU=mR$, and the second
+  equals $Wx$ by cancellation. Thus the $S$ test has the same
+  answer inside the kernel as in $A$, even when $m=n$.
+  [push_earlier](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealEarlier.lean)
+  carries the result through both changes of generator in the row map.
+* **Inverting the class action.** Suppose $ST=mR$ and
+  $mH+TI+SJ+RL=e$ with integral witnesses. The
+  [paired kernel calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernelTest.lean)
+  gives $K_{T,m}(K_{S,m}(A))=mA$ in either order. Dilation by
+  $m$ preserves the class. The [class and index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelDegree.lean)
+  of a kernel are independent of the representative chosen for
+  $A$. Thus [kernel_undo](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPermutation.lean)
+  recovers the initial address even though the search can change
+  the intermediate lattice. Starting at [either endpoint](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSource.lean)
+  gives the homothety certificate needed by the row map.
+
 ## Lean work remaining
 
-1. Construct the subideals for the prime actions. Prove their
-   indices, the action on classes and the compatibility of
-   divisibility tests for distinct primes.
+1. Prove that the index of a paired kernel is the same across
+   different classes. Construct the prime multipliers, the pairing
+   and separation witnesses, and identify their indices.
 2. Combine the rows across classes. Verify prime coverage and the
    label counts for the ordinary RH argument, then supply the
    [scaled lattice estimates](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SurfaceScaledLabelEstimate.lean)
