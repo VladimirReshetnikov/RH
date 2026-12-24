@@ -25597,3 +25597,4 @@ import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.ShortWindowH
 import IPRADerivations.AnalyticNumberTheory.Riemann.ShortWindowPureFactorialLcmRH
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.ExcessTailDoubling
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.LcmDoubling
+import IPRADerivations.Combinatorics.FactorialQuadrupling
