@@ -5327,6 +5327,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPlacePeaks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePeaks.lean) | The structure `PeakSchedule` supplies the constants for `PlaceBudget` and `PlacePeaks`. Theorem `PlacePeaks.separate` gives a small evaluation of at least one of two distinct cells at each place. |
 | [`Analysis/LinearAlgebra/Local/RationalPlacePeakBounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePeakBounds.lean) | For a periodic action on seed units, theorem `PlacePeaks.bounds` derives `PeakBounds` under the comparison and coefficient hypotheses. Theorem `PlacePeaks.choose` gives one bounded contracting cell for each test unit. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPlaceIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPlaceIndex.lean) | For a cyclic inclusion with separation, S I = I and a nonempty family of seed units, theorem `CyclicInclusion.index_of_places` gives norm index at least n from `PlaceComparison`, `PlaceBudget` and `PlacePeaks` at one common precision. |
+| [`Analysis/RationalArithmetic/Complex/GaussianL1Product`](Lean/IPRADerivations/Analysis/RationalArithmetic/Complex/GaussianL1Product.lean) | For Gaussian integers, theorem `factors_le` bounds the product of the two ℓ¹ norms by twice the ℓ¹ norm of the product. Theorems `norm1_le_add_diff` and `norm1_le_add_diff_right` compare both norms using the same difference. |
+| [`Analysis/RationalArithmetic/Complex/GaussianL1Defect`](Lean/IPRADerivations/Analysis/RationalArithmetic/Complex/GaussianL1Defect.lean) | Under 2 ‖Q c − a b‖₁ ≤ E, theorem `scaled_product` gives Q ‖c‖₁ ≤ 2 ‖a‖₁ ‖b‖₁ + E and `scaled_factors` gives ‖a‖₁ ‖b‖₁ ≤ 2 Q ‖c‖₁ + E. |
+| [`Analysis/LinearAlgebra/Local/RationalGaussianPlaces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianPlaces.lean) | The program `gaussianSizes` reads ℓ¹ norms of Gaussian integer evaluations. Theorem `gaussian_comparison` derives `PlaceComparison` from positive scales, upper and lower size comparisons and one bound on the error in multiplication. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28052,6 +28055,28 @@ same family of evaluations on the
 enlarged order. The cyclic index
 criterion then gives a lower bound
 equal to the period.
+
+#### Gaussian integer evaluations at places
+
+[Compare the ℓ¹ norms of factors and their product](Lean/IPRADerivations/Analysis/RationalArithmetic/Complex/GaussianL1Product.lean).
+The sum of absolute coordinates and
+the Euclidean norm agree up to fixed
+factors. Multiplicativity of the squared
+Euclidean norm gives the reverse product
+bound with factor two.
+
+[Use one product error bound in both directions](Lean/IPRADerivations/Analysis/RationalArithmetic/Complex/GaussianL1Defect.lean).
+Compare Q c with a b using the same
+difference. An allowance E for twice
+its ℓ¹ norm covers the error in both
+product inequalities.
+
+[Construct the place comparison from Gaussian samples](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianPlaces.lean).
+Take the sum of absolute coordinates
+at each place. Use the upper and lower
+estimates on unit sizes directly. The
+single bound on the error of a product
+gives both multiplication estimates.
 
 #### A prime product for the selected progression
 

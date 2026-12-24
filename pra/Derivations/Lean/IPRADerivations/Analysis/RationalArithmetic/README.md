@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **721 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+This directory contains **723 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
 
 [Distributivity](Complex/GaussianRationalDistributivity.lean) holds for
 Gaussian rationals with independent denominators. The resulting codes
@@ -385,6 +385,18 @@ absolute error. A [two-sided estimate](FiniteSums/WeightedSums/WindowLogSlack.le
 can be [summed with nonnegative weights](FiniteSums/WeightedSums/KernelNodesWeighted.lean)
 or [adjusted when a factor changes](FiniteSums/WeightedSums/NodeArgumentsSlack.lean).
 
+[Bound the product of two Gaussian ℓ¹ norms](Complex/GaussianL1Product.lean)
+with `GaussianL1.factors_le`. Use
+`norm1_le_add_diff` and
+`norm1_le_add_diff_right` to compare
+both norms with one difference term.
+
+[Compare a scaled sample with a product](Complex/GaussianL1Defect.lean)
+using `GaussianL1.scaled_product` and
+`GaussianL1.scaled_factors`. Both
+accept a bound on twice the ℓ¹ norm
+of Q c − a b.
+
 Use [`ipra_gauss_ring`](Complex/GaussianRingTactic.lean) for polynomial
 identities between Gaussian integers, individual coordinates and squared
 norms. For example, `ipra_gauss_ring [imaginaryCode]` unfolds the code
@@ -402,7 +414,7 @@ supplies this inverse identity for `d` and `1/d`.
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Complex/` | 31 | [Cancel nonzero factors in Gaussian rational products](Complex/GaussianProductCancellation.lean). [Compare Gaussian rationals by real differences](Complex/GaussianPositiveDifferences.lean), [read off numerator inequalities](Complex/GaussianRealComparison.lean), and [cancel positive factors](Complex/GaussianPositiveCancellation.lean). Right-half-plane arguments, circle parametrizations and [Gaussian integer operations](Complex/GaussianIntegerOperations.lean). [Recover Cartesian coordinates](Complex/GaussianRationalCartesian.lean) and [bound the conjugation error](Complex/GaussianQuadraticResidual.lean) via the quadratic residual. |
+| `Complex/` | 33 | [Cancel nonzero factors in Gaussian rational products](Complex/GaussianProductCancellation.lean). [Compare Gaussian rationals by real differences](Complex/GaussianPositiveDifferences.lean), [read off numerator inequalities](Complex/GaussianRealComparison.lean), and [cancel positive factors](Complex/GaussianPositiveCancellation.lean). Right-half-plane arguments, circle parametrizations and [Gaussian integer operations](Complex/GaussianIntegerOperations.lean). [Recover Cartesian coordinates](Complex/GaussianRationalCartesian.lean) and [bound the conjugation error](Complex/GaussianQuadraticResidual.lean) via the quadratic residual. |
 | `Covers/` | 11 | φ-covers, finite span covers, and subspace searches. |
 | `Directions/` | 7 | Unit/rational direction selections. |
 | `Distances/` | 20 | Scalar and Gaussian rational metrics, sup distances, [fraction bounds by cross multiplication](Distances/GaussianFractionDistance.lean), and [inverse estimates from a lower slope](Distances/GaussianRationalLowerSlopeDistance.lean). |

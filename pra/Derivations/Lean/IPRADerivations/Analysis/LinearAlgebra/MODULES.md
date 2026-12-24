@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,120 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,121 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -743,6 +743,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalPlaceMixedProduct`](Local/RationalPlaceMixedProduct.lean) | Lattice index bounds | Theorem `PlaceComparison.mixed_product` bounds the size of a product by B when both units have size at most A, both evaluations are at most F and at least one is at most L at each place, with 2 F L + η A² ≤ Q R B. |
 | [`Analysis/LinearAlgebra/Local/RationalPlacePeaks`](Local/RationalPlacePeaks.lean) | Lattice index bounds | The structure `PeakSchedule` supplies the constants for `PlaceBudget` and `PlacePeaks`. Theorem `PlacePeaks.separate` gives a small evaluation of at least one of two distinct cells at each place. |
 | [`Analysis/LinearAlgebra/Local/RationalPlacePeakBounds`](Local/RationalPlacePeakBounds.lean) | Lattice index bounds | For a periodic action on seed units, theorem `PlacePeaks.bounds` derives `PeakBounds` under the comparison and coefficient hypotheses. Theorem `PlacePeaks.choose` gives one bounded contracting cell for each test unit. |
+| [`Analysis/LinearAlgebra/Local/RationalGaussianPlaces`](Local/RationalGaussianPlaces.lean) | Lattice index bounds | The program `gaussianSizes` reads ℓ¹ norms of Gaussian integer evaluations. Theorem `gaussian_comparison` derives `PlaceComparison` from positive scales, upper and lower size comparisons and one bound on the error in multiplication. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockIndicator`](Local/RationalBlockIndicator.lean) | Ideal class rows | The term `blockBit` checks the word bound, membership in the zero coset and the orbit cutoff with any number of parameters. Theorem `blockBit_cases` proves it is binary, and `blockBit_iff` identifies acceptance with `occupied` at arity one. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRow`](Local/RationalClassRow.lean) | Ideal class rows | The bit `classRow` tests a class address and a word. Theorem `classRow_iff` characterizes acceptance by `classBit` and occupancy. Under the order hypotheses, `classRow_bounds` places accepted addresses and words below `classLimit` and `wordLimit`, with relative size from one through v. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRowMaps`](Local/RationalClassRowMaps.lean) | Ideal class rows | Theorems `classPush_at` and `classPull_at` identify forward and reverse word maps with the corresponding subideal row programs at specified class addresses. The predicate `rowTest` checks membership in the kernel of T on the target lattice. |
