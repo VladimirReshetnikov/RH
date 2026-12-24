@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **250 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **251 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
 
 For `c ≥ 1`, [write `2c−1` as four squares](FourSquaresTwice.lean) using
 the witnesses for the predecessor of `2c`.
@@ -33,6 +33,11 @@ The result is `b = tv` with `v ≥ 1` and `gcd(t,v) = 1`.
 
 [Keep a valid coprime factor](CoprimeFactorChoice.lean) or
 return one. For `r ≥ 1` the result lies in `[1,r]`.
+
+[Recover a factor by taking a gcd](Divisibility/PairedDivisors.lean).
+If `qr = P > 0`, `q ∣ a`, `r ∣ b` and
+`ab = Pc` with `c` coprime to `P`,
+`paired_divisors` gives `q = gcd(P,a)`.
 
 ## Signed division
 
@@ -84,6 +89,6 @@ The necessary divisibility tests also hold when the modulus, the scalar or the r
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — module catalog (229 entries).
+- [`MODULES.md`](MODULES.md) — module catalog (230 entries).
 - [`MINKOWSKI-CLAIMS.md`](../../../MINKOWSKI-CLAIMS.md) — source-claim audit for the Minkowski packet.
 - [`NUMBER-THEORY-CLAIMS.md`](../../../NUMBER-THEORY-CLAIMS.md) — source-claim audit for the 106-environment number theory survey.

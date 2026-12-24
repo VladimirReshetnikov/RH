@@ -4565,6 +4565,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalGeometricComplement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGeometricComplement.lean) | Theorem `geometric_complement` gives e−U^k = (e−U)Q at every natural exponent, with `integer_geometricFactor` proving integrality of the geometric sum Q for integral data. |
 | [`Analysis/LinearAlgebra/Local/RationalPowerResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerResidue.lean) | For integral data and positive M, `power_residue` turns equal column keys at k and 2k into an integral witness R of Z(e−Z) = MR for Z = U^k. |
 | [`Analysis/LinearAlgebra/Local/RationalIdempotentSplit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentSplit.lean) | For integral algebra data and positive M, `idempotent_split` computes 1 ≤ k ≤ (M^d)² and integral columns satisfying Z = U^k = UP, e−Z = (e−U)Q and Z(e−Z) = MR. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelCoordinateDegree`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelCoordinateDegree.lean) | On any full ideal, `action_weight` recovers the norm of an integral multiplier and `kernel_weight` gives the relative kernel index as a determinant in ideal coordinates. By `kernel_divides_power`, that index divides m^d for positive m. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelNormDivisor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelNormDivisor.lean) | For integral T, α and Y with Tα = mY and positive m, `kernel_divides_norm` proves that the kernel degree on every full ideal divides the norm of α, including when this norm is zero. |
+| [`DiophantineNumberTheory/Divisibility/PairedDivisors`](Lean/IPRADerivations/DiophantineNumberTheory/Divisibility/PairedDivisors.lean) | For qr = P > 0 with q ∣ a and r ∣ b, `paired_divisors` proves q = gcd(P,a) when ab = Pc and gcd(P,c) = 1. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitResidueNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitResidueNorm.lean) | For positive m and integral G = e + mX in an algebra with integral unit and basis matrices, `norm_coprime_power` proves gcd(m^k, norm(G)) = 1 for every natural k. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21642,6 +21646,36 @@ For `1 ≤ k ≤ (M^d)²`, the resulting `Z = U^k`
 and `e−Z` come with integral witnesses
 `Z = UP`, `e−Z = (e−U)Q` and `Z(e−Z) = MR`.
 This works for composite moduli as well.
+
+#### Divisibility of the kernel degree
+
+[Compute the degree in ideal coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelCoordinateDegree.lean).
+The positive index of a full ideal cancels from
+the determinant identities for the multiplication
+matrix and its kernel. The action has absolute
+determinant equal to the norm. The relative
+kernel index is the absolute determinant of the
+congruence basis and divides `m^d`.
+
+[Prove that the degree divides a norm](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelNormDivisor.lean).
+Transport `Tα = mY` to the action matrices of
+a full ideal. The matrix of `α` factors through
+the congruence basis over the integers. Thus
+the kernel degree divides the norm of `α`,
+even when that norm vanishes.
+
+[Recover a divisor from complementary factors](Lean/IPRADerivations/DiophantineNumberTheory/Divisibility/PairedDivisors.lean).
+Suppose `qr = P > 0`, `q ∣ a` and `r ∣ b`.
+If `ab = Pc` with `gcd(P,c) = 1`, then
+`a/q` divides `c` and is coprime to `r`.
+It follows that `q = gcd(P,a)`.
+
+[Compute coprimality from a residue at the unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitResidueNorm.lean).
+The regular matrix of `G = e + mX` differs from
+the identity by an integral multiple of `m`.
+The determinant criterion gives coprimality of
+`norm(G)` with `m`, and hence with every power
+of the positive modulus.
 
 #### A prime product for the selected progression
 

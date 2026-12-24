@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 528 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 531 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -359,6 +359,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalGeometricComplement`](Local/RationalGeometricComplement.lean) | Lattice index bounds | Theorem `geometric_complement` gives e−U^k = (e−U)Q at every natural exponent, with `integer_geometricFactor` proving integrality of the geometric sum Q for integral data. |
 | [`Analysis/LinearAlgebra/Local/RationalPowerResidue`](Local/RationalPowerResidue.lean) | Lattice index bounds | For integral data and positive M, `power_residue` turns equal column keys at k and 2k into an integral witness R of Z(e−Z) = MR for Z = U^k. |
 | [`Analysis/LinearAlgebra/Local/RationalIdempotentSplit`](Local/RationalIdempotentSplit.lean) | Lattice index bounds | For integral algebra data and positive M, `idempotent_split` computes 1 ≤ k ≤ (M^d)² and integral columns satisfying Z = U^k = UP, e−Z = (e−U)Q and Z(e−Z) = MR. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelCoordinateDegree`](Local/RationalKernelCoordinateDegree.lean) | Lattice index bounds | On any full ideal, `action_weight` recovers the norm of an integral multiplier and `kernel_weight` gives the relative kernel index as a determinant in ideal coordinates. By `kernel_divides_power`, that index divides m^d for positive m. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelNormDivisor`](Local/RationalKernelNormDivisor.lean) | Lattice index bounds | For integral T, α and Y with Tα = mY and positive m, `kernel_divides_norm` proves that the kernel degree on every full ideal divides the norm of α, including when this norm is zero. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitResidueNorm`](Local/RationalUnitResidueNorm.lean) | Lattice index bounds | For positive m and integral G = e + mX in an algebra with integral unit and basis matrices, `norm_coprime_power` proves gcd(m^k, norm(G)) = 1 for every natural k. |
 | [`Analysis/LinearAlgebra/Local/RationalDeterminantTransfer`](Local/RationalDeterminantTransfer.lean) | Absolute determinants | For integral m×m matrices L,X,Y with LY = uX, `weight_product` gives abs(det L) abs(det Y) = u^m abs(det X). Theorems `absolute_weight` and `scaled_weight` identify the rational absolute determinants before and after scaling. |
 | [`Analysis/LinearAlgebra/Local/RationalIntegralRow`](Local/RationalIntegralRow.lean) | Integral adjugate | For a nonsingular integral matrix, `signed_entry` reads the scaled inverse as signed integers. Theorem `signed_row_of_products` sums any signed representatives of row and column products to the absolute determinant on the diagonal and zero elsewhere. |
 | [`Analysis/LinearAlgebra/Local/RationalIndexReduction`](Local/RationalIndexReduction.lean) | Index reduction | For integral m×m matrices with LB = uA, abs(det L) = tu, t,u,m ≥ 1, gcd(t,u) = gcd(u,C!) = 1 and 1 ≤ abs(det A) ≤ C ⌊t^(1/m)⌋^m, `reduce_index` gives 1 ≤ s ≤ C with abs(det A) = ts, abs(det B) = s u^(m−1) and gcd(s,u^(m−1)) = 1. |
