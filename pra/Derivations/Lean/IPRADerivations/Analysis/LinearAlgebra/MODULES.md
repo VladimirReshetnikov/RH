@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 569 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 571 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -400,6 +400,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalClassRowCutoff`](Local/RationalClassRowCutoff.lean) | Ideal class rows | Theorem `class_resize` transports an accepted row to any cutoff admitting its size, keeps the class address and relative size fixed, and recovers the starting word by reversing the change. |
 | [`Analysis/LinearAlgebra/Local/RationalIndexResize`](Local/RationalIndexResize.lean) | Ideal class rows | For a valid index whose size fits a new cutoff, `resize_index` computes a valid index in the new table with unchanged size and class. Reversing the change recovers the original index. |
 | [`Analysis/LinearAlgebra/Local/RationalPrefixResize`](Local/RationalPrefixResize.lean) | Ideal class rows | Theorem `rowTotal_mono` gives monotonicity in the size threshold at a fixed cutoff. For t ≤ v, `resize_down` and `resize_up` give inverse maps between the prefix through size t at cutoff v and the whole table built at cutoff t. |
+| [`Analysis/LinearAlgebra/Local/RationalPrefixCount`](Local/RationalPrefixCount.lean) | Ideal class rows | For t ≤ v, `prefix_count` proves that the number of rows through size t at cutoff v equals the full count at cutoff t by applying the bounded cardinality theorem to the two changes of grid. This includes empty tables. |
+| [`Analysis/LinearAlgebra/Local/RationalIndexLinear`](Local/RationalIndexLinear.lean) | Ideal class rows | Assume that for every positive u ≤ v the full count at u is at most C·u. For each valid index r at cutoff v, `index_bound_of_count` gives r < C·s where s is the row size, and `table_bound_of_count` gives r < C·v. Theorem `count_bound_of_pos` extends the full count bound to v = 0. |
 | [`Analysis/LinearAlgebra/Local/RationalDeterminantTransfer`](Local/RationalDeterminantTransfer.lean) | Absolute determinants | For integral m×m matrices L,X,Y with LY = uX, `weight_product` gives abs(det L) abs(det Y) = u^m abs(det X). Theorems `absolute_weight` and `scaled_weight` identify the rational absolute determinants before and after scaling. |
 | [`Analysis/LinearAlgebra/Local/RationalIntegralRow`](Local/RationalIntegralRow.lean) | Integral adjugate | For a nonsingular integral matrix, `signed_entry` reads the scaled inverse as signed integers. Theorem `signed_row_of_products` sums any signed representatives of row and column products to the absolute determinant on the diagonal and zero elsewhere. |
 | [`Analysis/LinearAlgebra/Local/RationalIndexReduction`](Local/RationalIndexReduction.lean) | Index reduction | For integral m×m matrices with LB = uA, abs(det L) = tu, t,u,m ≥ 1, gcd(t,u) = gcd(u,C!) = 1 and 1 ≤ abs(det A) ≤ C ⌊t^(1/m)⌋^m, `reduce_index` gives 1 ≤ s ≤ C with abs(det A) = ts, abs(det B) = s u^(m−1) and gcd(s,u^(m−1)) = 1. |

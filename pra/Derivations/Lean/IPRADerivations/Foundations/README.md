@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **687 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **689 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -590,7 +590,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (481 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (483 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.
@@ -599,6 +599,13 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 - [Ceiling division](CeilingDivision.lean) proves that `ceilDiv G D ≤ t` is equivalent to `G ≤ D * t` for positive `D`. The least multiple of `D` covering `G` is strictly below `G + D`. Rounding up a power of two therefore stays below the next power when `D` is at most the original power.
 - [Read a prefix of a mapped row](SequenceImageRows.lean) or compose two array maps through a given intermediate array.
 - [Compare two bounded intervals](BoundedSections.lean) using `sectionInto`. Prove the range bound and the return identity together for each direction, then apply `size_of_sections`.
+- [Compare interval sizes using term instances](BoundedInverseTerms.lean).
+  Derive the range and return properties at each term in the
+  original context. Use `card_le_of_terms` for one direction
+  and `card_eq_of_terms` for both.
+- [Check inverse maps on retained inputs](FilteredRetractionTerms.lean).
+  Use `retractsVia_of_terms` to assemble the range, retention
+  and inverse implications into a single bounded formula.
 - [Classify indices by a bounded family of keys](BoundedClassKeys.lean).
   Two indices belong to the same class exactly when every key agrees.
 - [Bounded inverse and cardinality](BoundedInverse.lean) proves via `Core/Pigeonhole` that every bounded injection on `[0, N)` has a primitive-recursive preimage (`bounded_preimage_spec`), every left inverse on `[0, N)` to a self-map of `[0, N)` maps `[0, N)` into `[0, N)` and is a right inverse (`bounded_right_of_left_inv`), and mutually left-inverse maps between `[0, M)` and `[0, N)` force `M = N` (`bounded_injection_le`, `bounded_bijection_card_eq`).

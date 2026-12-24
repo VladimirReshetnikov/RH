@@ -4609,6 +4609,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassRowCutoff`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowCutoff.lean) | Theorem `class_resize` transports an accepted row to any cutoff admitting its size, keeps the class address and relative size fixed, and recovers the starting word by reversing the change. |
 | [`Analysis/LinearAlgebra/Local/RationalIndexResize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexResize.lean) | For a valid index whose size fits a new cutoff, `resize_index` computes a valid index in the new table with unchanged size and class. Reversing the change recovers the original index. |
 | [`Analysis/LinearAlgebra/Local/RationalPrefixResize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrefixResize.lean) | Theorem `rowTotal_mono` gives monotonicity in the size threshold at a fixed cutoff. For t ≤ v, `resize_down` and `resize_up` give inverse maps between the prefix through size t at cutoff v and the whole table built at cutoff t. |
+| [`Foundations/BoundedInverseTerms`](Lean/IPRADerivations/Foundations/BoundedInverseTerms.lean) | Theorem `all_of_term_implications` uses bounded search to derive a bounded universal formula from implications at every term in the original context. Theorems `card_le_of_terms` and `card_eq_of_terms` compare interval sizes by checking range and inverse identities this way. |
+| [`Foundations/FilteredRetractionTerms`](Lean/IPRADerivations/Foundations/FilteredRetractionTerms.lean) | Theorem `retractsVia_of_terms` derives a retraction between filtered intervals from termwise proofs that retained inputs have a retained image in range and are recovered by the reverse program. The two tests and two maps may use independent parameters. |
+| [`Analysis/LinearAlgebra/Local/RationalPrefixCount`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrefixCount.lean) | For t ≤ v, `prefix_count` proves that the number of rows through size t at cutoff v equals the full count at cutoff t by applying the bounded cardinality theorem to the two changes of grid. This includes empty tables. |
+| [`Analysis/LinearAlgebra/Local/RationalIndexLinear`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexLinear.lean) | Assume that for every positive u ≤ v the full count at u is at most C·u. For each valid index r at cutoff v, `index_bound_of_count` gives r < C·s where s is the row size, and `table_bound_of_count` gives r < C·v. Theorem `count_bound_of_pos` extends the full count bound to v = 0. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21984,6 +21988,34 @@ For `t ≤ v`, shrinking the grid sends the prefix
 through t to the full table built at t. Enlarging
 the grid maps it back into the prefix. Both
 compositions recover their input indices.
+
+#### Counting by checking inverse maps at terms
+
+[Derive a bounded universal from term instances](Lean/IPRADerivations/Foundations/BoundedInverseTerms.lean).
+Bounded search provides a term for any possible
+counterexample. Range and inverse proofs for each
+term in the original context therefore suffice to
+compare interval sizes, even at variable bounds.
+
+[Restrict the checks to retained inputs](Lean/IPRADerivations/Foundations/FilteredRetractionTerms.lean).
+For each such input the forward map must land
+in range, its image must pass the second test
+and the reverse map must return the input.
+The tests and maps can use separate parameters.
+
+[Count a size prefix at its own cutoff](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrefixCount.lean).
+The two changes of grid are inverse maps of
+bounded intervals. For `t ≤ v` the prefix count
+through t at cutoff v therefore equals the full
+count at cutoff t, including when either is zero.
+
+[Bound each index using smaller table counts](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexLinear.lean).
+Assume the full count at every positive cutoff
+u through v is at most C times u. For a row
+of size s, the bound at s gives `r < C·s`
+and hence `r < C·v`. The full count bound
+also holds at zero since any valid index
+would witness a positive cutoff.
 
 #### A prime product for the selected progression
 
