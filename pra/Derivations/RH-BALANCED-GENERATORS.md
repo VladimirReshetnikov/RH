@@ -637,15 +637,52 @@ $v\le q s(r)$ in the overflow case. Thus the single overflow value
 can be shared by many inputs without creating a repeated product
 inside the sieve.
 
+## From class arithmetic to the reciprocal sieve
+
+For $v\ge1$ the [unit row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitRow.lean)
+has index zero. Transport the algebra unit from the identity lattice to
+the representative of the principal class. Its size is one, so the
+first row in size order also has size one. Conversely a member of
+relative size one [generates the entire ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitSpan.lean).
+This forces its class to be principal and its word to be unique.
+Thus [exactly one occupied row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitPrefix.lean)
+has size one. At $v=1$ the spare positions also have padded size one.
+
+The theorem [ClassTable.Valid.productTable](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableSieve.lean)
+assembles the reciprocal sieve in a model of the arithmetic. Besides a
+positive cutoff and sufficient capacity, it uses the following data.
+
+* Each [factor address](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableFactors.lean)
+  supplies two paired multipliers and a modulus. The degree at the
+  reference ideal must agree with the prescribed factor size. Each
+  pair of distinct addresses needs a separation witness.
+* [Coverage](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableCoverage.lean)
+  asks for an address $t$ with $T_t X\in m_t A$ for each nonzero
+  member $X\in A$ of relative size between $2$ and $v$. The
+  [image criterion](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableMultiples.lean)
+  then gives the required product and preserves earlier tests.
+* A [label action](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelAction.lean)
+  assigns permutations to the factors, compatible with their action
+  on active classes. The principal class and the selected factors
+  must fix all labels.
+
+### Why coverage needs an additional hypothesis
+
+The following example is a mathematical check on the hypotheses.
+Take the order $\mathcal O=\mathbb Z[2i]$, its ideal $A=2\mathbb Z[i]$
+and $X=2$. The indices of $X\mathcal O$ and $A$ in $\mathcal O$ are
+four and two, so $X$ has relative size two. For any positive $m$,
+$TX\in mA$ implies $T\in m\mathbb Z[i]$. Hence $TA\subseteq mA$.
+Every such kernel is all of $A$ and has degree one. The general
+order hypotheses alone therefore cannot give coverage by paired
+kernels of degree at least two.
+
 ## Lean work remaining
 
-1. Construct the prime multipliers, the pairing and separation
-   witnesses, and identify the index for each prime. It suffices
-   to compute each index on a single full ideal.
-2. Supply the factor list and label action for the
-   [multiplication table](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMultiplicationTable.lean).
-   Verify the unit row and prove that every other occupied row is
-   covered by a listed factor.
-3. Prove the needed label counts for ordinary RH and apply the
+1. Obtain an order with the local properties needed for coverage.
+   Construct the prime multipliers, pairing and separation witnesses,
+   prove coverage and control the degrees and their multiplicities.
+2. Construct the label action for ordinary RH and prove the
+   corresponding counts. Apply the
    [scaled lattice estimates](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SurfaceScaledLabelEstimate.lean)
    to the resulting table.

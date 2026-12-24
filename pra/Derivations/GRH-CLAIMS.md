@@ -4649,6 +4649,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalUnitRow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitRow.lean) | At positive cutoff, `unit_row` proves that index zero is occupied, has size one and carries the principal class. Theorem `unit_only` forces any occupied index of size one to be zero. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitPrefix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitPrefix.lean) | Theorem `nonunit_size` gives size at least two at every nonzero occupied index. At positive cutoff, `unit_prefix` proves that the count through size one is exactly one. |
 | [`Analysis/LinearAlgebra/Local/RationalTableUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableUnit.lean) | For a valid table at positive cutoff, `Valid.unit` gives occupancy, size one and the principal class at index zero. Theorem `Valid.unit_action` transfers a fixed label of the principal class to row zero. Theorem `Valid.nonunit` bounds the size of every other occupied row below by two. |
+| [`Analysis/LinearAlgebra/Local/RationalTableEntry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableEntry.lean) | For an occupied index of a valid class table in a generated model, `Valid.entry` recovers a full ideal and a nonzero integral member. Its relative size equals the indexed size and is at most the cutoff. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableCoverage.lean) | The condition `Covers` asks that for any full ideal, each nonzero integral member of relative size from two through the cutoff belong to a listed factor kernel. Under this hypothesis, `Valid.coverage` places each occupied row other than zero in the image of some factor. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelAction`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelAction.lean) | The structure `LabelAction` requires labels in range on every address, a trivial principal action, compatible permutations on active classes and trivial permutations for selected factors below N. Theorems `LabelAction.row_range` and `LabelAction.fixes` transfer the range and unit laws to rows. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableSieve`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableSieve.lean) | Given a valid class table, a positive cutoff, `Covers`, `LabelAction` and the prescribed degrees g(t) + 2, `Valid.productTable` constructs the reciprocal sieve’s `productTable` on the indexed ideal rows with unit at index zero. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22287,6 +22291,37 @@ size one and the principal class address. If
 the principal class fixes a label, the first
 row fixes it too. Other occupied rows have
 size at least two.
+
+#### Supplying the arithmetic data for the class sieve
+
+[Recover the ideal and member at an occupied row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableEntry.lean).
+The decoded column is integral, nonzero and
+belongs to the recovered full ideal. Its relative
+size equals the numerical size at the index,
+which is at most the cutoff.
+
+[Reduce coverage to an ideal membership question](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableCoverage.lean).
+Assume each nonzero integral member of relative
+size from two through the cutoff lies in one
+of the listed kernels for its ideal. Then every
+occupied index other than zero is a multiple
+of some listed factor.
+
+[Specify the label action on class addresses](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelAction.lean).
+The range condition includes unused addresses,
+while compatibility with each factor uses only
+active classes. The principal class fixes every
+label, as do the selected factors below N.
+At positive cutoff the first row of a valid
+table thus fixes every label.
+
+[Assemble the multiplication table for the reciprocal sieve](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableSieve.lean).
+For a valid class table at a positive cutoff,
+supply kernel coverage of ideal members, the
+label action and the degree identities. The
+programs for sizes, labels and multiplication
+then satisfy the sieve conditions with unit
+at index zero.
 
 #### A prime product for the selected progression
 

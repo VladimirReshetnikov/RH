@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 602 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 603 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -433,6 +433,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalUnitRow`](Local/RationalUnitRow.lean) | Ideal class rows | At positive cutoff, `unit_row` proves that index zero is occupied, has size one and carries the principal class. Theorem `unit_only` forces any occupied index of size one to be zero. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitPrefix`](Local/RationalUnitPrefix.lean) | Ideal class rows | Theorem `nonunit_size` gives size at least two at every nonzero occupied index. At positive cutoff, `unit_prefix` proves that the count through size one is exactly one. |
 | [`Analysis/LinearAlgebra/Local/RationalTableUnit`](Local/RationalTableUnit.lean) | Ideal class rows | For a valid table at positive cutoff, `Valid.unit` gives occupancy, size one and the principal class at index zero. Theorem `Valid.unit_action` transfers a fixed label of the principal class to row zero. Theorem `Valid.nonunit` bounds the size of every other occupied row below by two. |
+| [`Analysis/LinearAlgebra/Local/RationalTableEntry`](Local/RationalTableEntry.lean) | Ideal class rows | For an occupied index of a valid class table in a generated model, `Valid.entry` recovers a full ideal and a nonzero integral member. Its relative size equals the indexed size and is at most the cutoff. |
 | [`Analysis/LinearAlgebra/Local/RationalDeterminantTransfer`](Local/RationalDeterminantTransfer.lean) | Absolute determinants | For integral m×m matrices L,X,Y with LY = uX, `weight_product` gives abs(det L) abs(det Y) = u^m abs(det X). Theorems `absolute_weight` and `scaled_weight` identify the rational absolute determinants before and after scaling. |
 | [`Analysis/LinearAlgebra/Local/RationalIntegralRow`](Local/RationalIntegralRow.lean) | Integral adjugate | For a nonsingular integral matrix, `signed_entry` reads the scaled inverse as signed integers. Theorem `signed_row_of_products` sums any signed representatives of row and column products to the absolute determinant on the diagonal and zero elsewhere. |
 | [`Analysis/LinearAlgebra/Local/RationalIndexReduction`](Local/RationalIndexReduction.lean) | Index reduction | For integral m×m matrices with LB = uA, abs(det L) = tu, t,u,m ≥ 1, gcd(t,u) = gcd(u,C!) = 1 and 1 ≤ abs(det A) ≤ C ⌊t^(1/m)⌋^m, `reduce_index` gives 1 ≤ s ≤ C with abs(det A) = ts, abs(det B) = s u^(m−1) and gcd(s,u^(m−1)) = 1. |
