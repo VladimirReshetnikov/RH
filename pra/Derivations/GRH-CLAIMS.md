@@ -3994,6 +3994,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalPowerBasisRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerBasisRows.lean) | For prime q and dimension d = sm > 1 with s ≥ 1, `basis_rows` supplies the program of powers for period s(m+1) under the vanishing orbit condition. Theorems `cyclotomic_rows` and `binary_rows` give it for the cyclotomic and negacyclic bases at periods s(m+1) and 2d respectively. |
 | [`Analysis/LinearAlgebra/Local/RationalRowTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowTransfer.lean) | At prime q, `unitEigenrow_congr` transfers a normalized eigenrow across rational matrix equality to any q-integral representative. Theorem `assembled_eigenrow` preserves normalization and the scalar modulo q^k when reading a row back from a table. |
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiSplitTable`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSplitTable.lean) | For prime q with q−1 = hM and h ≥ 1, `splitTable_spec` gives both split rows and normalization on X from a program for roots of exact period M. It uses W = (primitiveSeed q)^(hu) at each unit u modulo M and zero rows elsewhere. |
+| [`Analysis/LinearAlgebra/Gram/RationalTensorGenerator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTensorGenerator.lean) | Theorem `tensorBasis_pair` reads the Kronecker product of basis entries i,j at index ik+j for second dimension k. For a tensor algebra of positive dimension, `tensor_generator_regular` represents the Kronecker product of two regular multiplication matrices in its regular algebra. |
+| [`Analysis/LinearAlgebra/Gram/RationalTraceSplitGenerator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSplitGenerator.lean) | For prime q, `SplitGenerator` supplies an integer multiplication matrix T with T^M = I, a q-integral normalizing column and rows for roots of exact period M. Theorems `seed_generator`, `cyclotomic_generator` and `binary_generator` cover periods 1, s(m+1) for s ≥ 1 and m ≥ 2, and 2^(e+2). |
+| [`Analysis/LinearAlgebra/Gram/RationalTraceTensorGenerator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorGenerator.lean) | For prime q and coprime positive D,E, `SplitGenerator.tensor` combines two split generators into one at period DE on the tensor trace order, using Kronecker products of the actions and columns and the projected roots for the rows. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiGeneratorSolution`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiGeneratorSolution.lean) | For q prime, q−1 = hM, h ≥ 1 and M ≥ 2, take v a unit and j,j+1 nonzero modulo M. Given a split generator on a trace order representing a field of dimension ≤ φ(M), `generator_solution` proves JX = B for X = CB/q and integer B. Integrality of X is equivalent to the image test on the computed split table. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGenerator`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGenerator.lean) | At a model point satisfying the context of a split generator, `SplitAt.of_generator` supplies the computed split table and normalization for the Voronoi graph tests when q is prime, q−1 = hM, h ≥ 1, q > C, M ≥ 2 and the dimension is at most φ(M). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -17535,6 +17540,37 @@ For `q−1 = hM` with `h ≥ 1`, at each unit `u < M` use
 Given the row program at period `M`, this [explicit table](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSplitTable.lean)
 satisfies both the split-row conditions and normalization on
 the common column `X`.
+
+#### Split generators of trace orders
+
+For a second factor of dimension `k`, the [tensor basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTensorGenerator.lean)
+stores the product of entries `i,j` at `ik+j`. In positive
+dimension the Kronecker product of two multiplication matrices
+also represents multiplication in the tensor algebra.
+
+A [split generator](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSplitGenerator.lean) on a valid trace order gives an
+integer multiplication matrix `T` with `T^M = I`, a column
+integral at `q` and a normalized eigenrow for each `W` of
+exact period `M` modulo `q`. The rational, cyclotomic and
+binary orders have explicit generators.
+
+For coprime positive periods `D,E`, [tensor the two generators](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorGenerator.lean)
+at the same prime `q`. This gives a generator at period `DE`
+with its row program evaluated at the projected roots.
+
+Assume the order represents a field of dimension at most
+`φ(M)`, where `q−1 = hM`, `h ≥ 1` and `M ≥ 2`. Take `v`
+a unit modulo `M` with `M ∤ j` and `M ∤ (j+1)`. For the Jacobi
+matrix `J` and companion `C` the [solution `X = CB/q`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiGeneratorSolution.lean)
+satisfies `JX = B` for every integer matrix `B` of matching
+height. Its entries are integers exactly when `B` passes the
+image test on the split table computed from the generator.
+
+At a model point satisfying the generator’s context, the
+same [split table and normalizing column](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGenerator.lean) supply `SplitAt`
+for the Voronoi tests when `q` exceeds the bound on the representatives.
+The divisibility argument still needs the field reduction data, pair labels,
+value at zero, additive and period laws, graph bounds and witness.
 
 #### A prime product for the selected progression
 
