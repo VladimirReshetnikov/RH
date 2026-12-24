@@ -25779,6 +25779,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSelectedBitDilation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitDilation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitGrid
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitCoarse
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitCosetCounts
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitDilationCounts
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCenteredInjection
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitWords
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitIndex
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching

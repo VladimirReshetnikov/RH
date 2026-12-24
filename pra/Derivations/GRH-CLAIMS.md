@@ -4441,6 +4441,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrbitDilation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitDilation.lean) | Theorem `orbitBit_congr` transports the cutoff bit across entrywise equality of integral columns. Theorem `orbitBit_dilation` preserves the bit when X is multiplied by a positive integer q and t by q^d. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitGrid`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitGrid.lean) | Theorem `orbitGrid_at` reads the combined bit on a translated digit column. For positive dimension and radix, `orbit_regular` supplies a variation bound of orbitCost(d,D,C) along every coordinate line. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitCoarse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCoarse.lean) | For L,q ≥ 1, `orbit_at_zero` identifies each bit on the grid of radix L with its counterpart in the zero residue class of the grid of radix Lq when the center scales by q and the cutoff by q^d. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitCosetCounts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCosetCounts.lean) | For nonsingular integral A with absolute determinant c, `orbit_coset` compares the count of accepted columns in a translated box of side Lc with c times the count in a prescribed coset modulo A. The error is at most c^d·d·L^(d−1)·orbitCost(d,D,C). |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitDilationCounts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitDilationCounts.lean) | Theorem `orbit_dilation` compares the count at side qL, center qZ and cutoff q^d·t with q^d times the original count. The closed iPRA derivation bounds their difference by q^d·d·L^(d−1)·orbitCost(d,D,C). |
+| [`Analysis/LinearAlgebra/Local/RationalCenteredInjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenteredInjection.lean) | Theorem `index_read` recovers each centered word in range and `index_congr` identifies the indices of entrywise equal integral columns. Theorem `read_injective` gives uniqueness of the word from the represented column. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitWords`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitWords.lean) | Theorem `wordCount_eq` identifies the count of accepted words with the centered box count. For t ≤ R^d and H ≥ C·R, `accepted_index` recovers an accepted integral column from an accepted word. Theorem `unique_index` determines that word uniquely. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitIndex.lean) | For an integral field presentation with basis entries bounded by D, `orbit_index_spec` computes an accepted word and a unit carrying a nonzero integral input of norm at most t to its decoding in a sufficiently large box. Theorem `orbit_index_unique` identifies any accepted word decoding to an associate with that same index. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20572,6 +20577,41 @@ For `L,q ≥ 1`, appending zero residues to a word
 in radix `L` multiplies its column by `q` in radix
 `Lq`. Scaling the center from `Z` to `qZ` and the
 cutoff from `t` to `q^d·t` preserves every bit.
+
+#### Counting selected columns in translated and centered boxes
+
+[Compare a box with one lattice coset in iPRA](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCosetCounts.lean).
+Let `c` be the absolute determinant of a nonsingular
+integral matrix `A`. In a box of side `Lc` translated
+by `−cZ`, the accepted count differs from `c` times
+the count in `Y` modulo `A` by at most
+`c^d · d · L^(d−1) · orbitCost(d,D,C)`.
+
+[Bound the effect of dilation on a box count](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitDilationCounts.lean).
+Multiply the side and center by `q ≥ 1` and the norm
+cutoff by `q^d`. The new count differs from `q^d`
+times the old one by at most
+`q^d · d · L^(d−1) · orbitCost(d,D,C)`.
+
+[Recover a centered word from its column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenteredInjection.lean).
+Computing the index after decoding a word in range
+returns that word. Entrywise equal integral columns
+have the same index, so distinct words in the box
+give distinct columns.
+
+[Count accepted words in the centered box](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitWords.lean).
+Use side `2H + 1` and subtract the column with every
+entry equal to `H`. Under `t ≤ R^d` and `H ≥ C·R`,
+each accepted integral column determines a unique
+word in range, and that word passes the same test.
+
+[Assign one index to each unit orbit under the cutoff](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitIndex.lean).
+For an integral field presentation bounded by `D`, put
+`C = balanceBound(d,D,e)`. If `t ≤ R^d` and `H ≥ C·R`,
+each nonzero integral column of norm at most `t` gives
+an accepted word and explicit inverse units. Multiplying
+the column by the chosen unit gives the decoded word.
+Any accepted word decoding to an associate has that index.
 
 #### A prime product for the selected progression
 
