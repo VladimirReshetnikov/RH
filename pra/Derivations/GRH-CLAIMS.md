@@ -5021,6 +5021,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPreimageIdeal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPreimageIdeal.lean) | Theorem `preimage_action` transfers lattice stability through an intertwining matrix. Applying this to each basis element, `preimage_ideal` shows that an integral map respecting multiplication pulls a full ideal back to a full ideal. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimeContraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeContraction.lean) | For an integral matrix taking an integral column to the unit, `index_dvd_preimage_power` shows that the ideal index divides the dth power of the preimage index. Theorem `prime_contraction` gives equality of indices when the ideal index is prime. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicContractionIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicContractionIndex.lean) | For a cyclic inclusion, `CyclicInclusion.contracted`, `CyclicInclusion.contract_member` and `CyclicInclusion.contract_index` show that the computed contraction is a full ideal with the required membership law and preserves a prime index. Given class presentations, `CyclicInclusion.prime_kernel_tag` identifies the norm tag of a paired kernel of prime degree with the class of its contraction. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicProductRotate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductRotate.lean) | Theorem `orbitProduct_rotate` moves a unital action preserving multiplication from the input to the whole orbit product at any length. Theorem `orbitProduct_invariant` gives equality of the products for SX and X at a period of S. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicNormInvariant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormInvariant.lean) | Theorem `CyclicDescent.invariant` shows that the computed cyclic norm takes equal values on each integral column X and its image SX under the generator. |
+| [`Analysis/LinearAlgebra/Local/RationalActionReader`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionReader.lean) | Theorem `actionReader_at` evaluates the binary action program at X as SX. Theorem `action_product` shows that a matrix preserving multiplication sends XY = aZ to (SX)(SY) = a(SZ) for any rational scalar a. |
+| [`Analysis/LinearAlgebra/Local/RationalActionNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionNorm.lean) | Theorem `CyclicDescent.periodic` extracts an integral unital action of positive period on the enlarged source order. Theorem `PeriodicAction.relativeNorm` gives the action program the laws of a relative norm of degree one. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25448,6 +25452,37 @@ a full ideal of the same prime index.
 The membership and index laws now
 identify the norm tag with the class
 of that explicit contraction.
+
+#### Cyclic norms and the generator action
+
+[Apply the generator to an orbit product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductRotate.lean).
+The action intertwines the iteration
+matrices for X and SX. Apply their
+powers to the unit to move the action
+through every factor. At a full period
+the product is fixed.
+
+[Pass invariance to the projected norm](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormInvariant.lean).
+The orbit products for X and SX agree.
+Project both products using the same
+transport numerator and cancel the
+positive denominator to obtain equality
+of the two cyclic norm values.
+
+[Encode the action as a binary program](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionReader.lean).
+Use matrix multiplication to apply S
+to each input column. If S preserves
+products, linearity carries a scaled
+product identity to one with the same
+scalar on the transformed columns.
+
+[Use a periodic action as a norm of degree one](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionNorm.lean).
+A unital integral action of positive
+period preserves absolute norms and
+sends scaled products to products with
+the same scale. Its binary program thus
+defines a relative norm from the order
+to itself.
 
 #### A prime product for the selected progression
 
