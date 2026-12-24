@@ -105,6 +105,10 @@ can be read from `(XY)!` and two correction sums of length `X`.
 For any natural weights on the primes through `Y`, [multiply these
 identities](Elementary/ReciprocalWindowProjection.lean) to factor the
 weighted product of the corresponding prime parts of `(XY)!`.
+The [weighted product criteria](Elementary/WeightedReciprocalWindowCriteria.lean)
+split these products into prime-only versus higher-power and layers versus
+excess factors, relate the prime-only product to initial-segment layers, and
+derive the product, layer, class, and factorial comparison equivalences.
 
 ## A rational multiplier on a fixed mesh
 
