@@ -4690,6 +4690,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalMaximalKernelPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalKernelPair.lean) | Under `MaximalAt`, `PrimeKernel.quotient_out` gives integral S in the prime kernel A of T and R outside A with TS = pR. Theorem `PrimeKernel.paired` then supplies a kernel partner and the required integral coefficients. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelRepresentative`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelRepresentative.lean) | For a kernel pair with ST = pR and Bézout coefficients H, I, J and L, `partner_residue` recovers an integral U = VI + FL with V congruent to TU modulo p from the single product test VS = pF. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelReplacement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelReplacement.lean) | At a generated model point, if the kernel of V contains the kernel of T and T has a partner, `KernelLE.multiple` supplies an integral U with V congruent to TU modulo p. Theorem `PrimeKernel.replace` obtains the partner from local maximality when T has prime kernel. |
+| [`Analysis/LinearAlgebra/Local/RationalCoprimeSeparation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeSeparation.lean) | For coprime p and q with q ≥ 2, `coprime_separation` writes pa = qb + 1 and uses pae and −qbe to separate the two kernel tests for arbitrary integral multipliers. Theorem `prime_separation` specializes to distinct primes. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeKernelSeparation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelSeparation.lean) | At one positive modulus, an integral X in the second prime kernel and outside the first lets `PrimeKernel.separate` decompose the unit into a member of each kernel with integral quotients. Theorem `separates_symm` reverses the order of the tests. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeKernelCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelCongruence.lean) | When two terms give equal moduli at a generated model point, `kernel_at_modulus` transfers membership between the corresponding kernels. Theorems `KernelLE.change_modulus` and `PrimeKernel.change_modulus` transfer kernel inclusion and the prime kernel property. |
+| [`Analysis/LinearAlgebra/Local/RationalDistinctPrimeKernels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDistinctPrimeKernels.lean) | For two prime kernels at prime moduli p and q, `PrimeKernel.distinct` supplies separators provided that when p = q, the first kernel is not contained in the second. This condition suffices to separate a new list entry from each earlier entry. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22624,6 +22628,35 @@ it contains the partner S of T. This gives
 `VS = pF` and hence `V ≡ TU` modulo p. For a
 prime kernel, local maximality suffices to
 supply the required partner.
+
+#### Separating prime kernels
+
+[Separate the tests at coprime moduli](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeSeparation.lean).
+Take a to be the inverse of p modulo q
+with q at least two. From `pa = qb + 1`,
+the columns `pae` and `−qbe` sum to e and
+vanish modulo p and q respectively. This
+works for any two integral multipliers.
+
+[Separate two prime kernels at the same modulus](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelSeparation.lean).
+Take X in the second kernel and outside the
+first. Split the unit at X for the first
+kernel. The multiple of X belongs to the
+second kernel and its complement belongs
+to the first.
+
+[Transfer the kernel tests to an equal modulus](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelCongruence.lean).
+Two addresses may compute the same modulus
+by different terms. Equality at the model
+point suffices to transport membership,
+inclusion and the prime kernel property.
+
+[Separate a new prime kernel from an earlier one](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDistinctPrimeKernels.lean).
+For distinct primes, use the scalar separators.
+For equal primes, require that the new kernel
+have a member outside the earlier kernel.
+This yields the two columns and their integral
+quotients in either case.
 
 #### A prime product for the selected progression
 
