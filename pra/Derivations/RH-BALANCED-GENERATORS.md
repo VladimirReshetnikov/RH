@@ -7,9 +7,12 @@ field with an integral basis. It supplies both a unit and its inverse.
 The [coverage theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCoverage.lean)
 then places every other balanced associate within a fixed finite list
 of unit actions.
-The remaining counting problem for the [ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone)
-is to select exactly one associate from each orbit and control the
-variation of the selection test.
+The [selection theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedGenerator.lean)
+constructs a distinguished generator in each such orbit, and
+[uniqueness](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionUnique.lean)
+holds up to entrywise equality. To use this result for the
+[ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone), we still need
+to bound variation of the test and relate the resulting sums to ideal counts.
 
 The [coset estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCosetCounts.lean)
 and [dilation estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormDilationCounts.lean)
@@ -234,19 +237,42 @@ and an integral unit $V$ with $xV=y$, the [coverage proof](Lean/IPRADerivations/
 supplies a specific index whose entry takes $x$ to $y$. The length
 of the list depends only on the order and basis.
 
+## Selecting one column per orbit
+
+The [test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionTest.lean)
+requires balance and $x\le_{\mathrm{lex}}xV$ for each listed unit $V$
+for which $xV$ is balanced. The order reads signed coefficients in
+basis order. Coverage extends the comparison to every balanced associate
+of a nonzero input. If two associates pass, comparing in both directions
+gives equality of their coefficients. Different words can still name
+the same column.
+
+For existence, start with a balanced seed $b$. For every unit in the list,
+[take the candidate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCandidate.lean)
+$bV$ when it is balanced and $b$ otherwise. The list is nonempty. Its
+[lexicographic minimum](Lean/IPRADerivations/Foundations/SignedLexMinimum.lean)
+$y=bU$ precedes or ties every balanced associate of $b$. In particular,
+if $yV$ is balanced, it is a balanced associate of $b$ via the product
+$UV$. Coverage supplies an index giving that column even if the index
+used for $V$ changes. Hence
+[$y$ passes its own test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChosenAssociate.lean).
+Composing $U$ with the unit used to balance the original input gives
+the witness in `selected_generator`. The witness preserves absolute norm.
+
+For a positive integer $q$, multiplication by $q$ scales both sides of
+the balance inequality by $q^d$ and preserves signed lexicographic order.
+The list of units stays fixed, so
+[selection is invariant under dilation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionDilation.lean).
+The test is defined at zero. Counting nonzero orbits requires a separate
+nonzero condition.
+
 ## Lean work remaining
 
-1. For a nonzero balanced $x$, require $x$ to precede or equal each
-   balanced $xV$ from this list in lexicographic order on signed
-   coefficients. Prove that exactly one column in each orbit passes
-   the test. Show that positive integer dilation preserves the test
-   by scaling the norm by the $d$th power and all coefficients by
-   the same positive integer.
-2. Bound changes on each line via the [absolute comparison](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonVariation.lean),
+1. Bound changes on each line via the [absolute comparison](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonVariation.lean),
    the [signed comparisons](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedComparisonVariation.lean)
    and [bounded conjunction](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ConjunctionVariation.lean).
    In particular the power of each affine coefficient needs a signed
    difference table with degree bound $d$.
-3. Prove the box support and the identities relating the selected sums
+2. Prove the box support and the identities relating the selected sums
    to the ordinary ideal counts. The norm estimates alone do not
    establish these identities or the prime estimates needed for RH.

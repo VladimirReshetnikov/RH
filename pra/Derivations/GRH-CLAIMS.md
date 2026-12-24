@@ -4404,6 +4404,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalSelectionTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionTest.lean) | The formula `selected` requires X to be balanced and lexicographically no larger than every balanced trial. Theorem `selected_passes` extracts a single test, and `selected_at` gives the comparison when that trial is balanced. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectionDilation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionDilation.lean) | For positive natural q, `passes_dilation_iff` and `selected_dilation_iff` give the same test results for X and any integral representation of qX. Theorems `selected_scale_iff` and `selected_congr` specialize to direct scaling and entrywise equality. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectionUnique`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionUnique.lean) | In the field case `trial_coverage` and `selected_le` compare a nonzero selected column with every balanced integral associate. Theorem `selected_unique` shows that two selected columns related by an integral unit agree entrywise. |
+| [`Analysis/LinearAlgebra/Local/RationalBalanceBit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalanceBit.lean) | Theorems `balancedBit_cases` and `balancedBit_iff` certify a zero-or-one test that returns one exactly when ‖X‖^d ≤ C^d·N(X). |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedCandidate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCandidate.lean) | The program `choiceUnit` keeps the trial unit if its product with X is balanced and returns the identity otherwise. Theorems `choice_unit`, `candidate_eq_trial` and `candidate_balanced` certify the inverse, retention of balanced trials and balance of all candidates for balanced integral X. |
+| [`Analysis/LinearAlgebra/Local/RationalCandidateFamily`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCandidateFamily.lean) | The term `candidateBody` provides the indexed list to the signed lexicographic minimum program. Theorem `candidateIndex_lt` puts the chosen index in range, and `candidate_le` compares its column with every candidate. |
+| [`Analysis/LinearAlgebra/Local/RationalLeastAssociate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLeastAssociate.lean) | Theorems `minimum_unit` and `minimum_integral` certify the chosen multiplier and product. In the field case, `minimum_le` compares the finite minimum for a nonzero balanced input X with every balanced integral associate of X. |
+| [`Analysis/LinearAlgebra/Local/RationalChosenAssociate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChosenAssociate.lean) | Theorem `minimum_trial` compares the minimum with any balanced trial from that minimum by composing the two units. Theorem `minimum_selected` proves the least associate of a nonzero balanced integral input passes the selection test. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectedGenerator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedGenerator.lean) | For each nonzero integral X in the field case, `selected_generator` computes an integral unit U with an explicit inverse. The column Y = XU is nonzero and integral, has N(Y) = N(X) and passes selection at the uniform balance bound. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20301,6 +20307,45 @@ selected column precedes or ties all of them. If a
 second associate is selected, the inverse unit gives
 the reverse comparison. Thus the two columns agree
 entry by entry.
+
+#### Finding the selected associate
+
+[Compute a bit for the balance test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalanceBit.lean).
+It returns one exactly when `‖X‖^d ≤ C^d·N(X)`,
+including equality at the cutoff.
+
+[Turn every trial into a balanced candidate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCandidate.lean)
+starting from a balanced integral column `X`.
+Keep the trial unit when the product is balanced.
+Otherwise use the identity, which gives back `X`
+entrywise. Both choices have explicit integral inverses.
+
+[Find the lexicographically least candidate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCandidateFamily.lean).
+The list is nonempty even when many indices give
+the same column. The chosen index lies in range
+and its column precedes or ties every candidate.
+
+[Extend this minimum to all balanced associates of X](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLeastAssociate.lean)
+for a nonzero balanced integral column in the field case.
+Every balanced associate occurs at a trial that passes
+the balance test. The corresponding candidate therefore
+represents that associate, so the minimum precedes or
+ties it.
+
+[Check the selection test at the minimum itself](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChosenAssociate.lean).
+Write the minimum as `XU`. Every balanced trial from
+it has the form `X(UV)` with `UV` an integral unit.
+The comparison with all balanced associates of `X`
+therefore applies to every such trial.
+
+[Construct a selected representative of every nonzero integral unit orbit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedGenerator.lean)
+in the field case. First balance `X` by a unit `u`,
+then minimize the candidates of `Xu` using the uniform
+balance bound. The combined multiplier `U` has an explicit
+integral inverse. The column `Y = XU` is integral and
+nonzero, has `N(Y) = N(X)` and passes selection.
+Together with `selected_unique` this gives one selected
+column per orbit up to entrywise equality.
 
 #### A prime product for the selected progression
 
