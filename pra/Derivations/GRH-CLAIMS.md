@@ -4617,6 +4617,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalFlatProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatProjection.lean) | Theorems `erase_size` and `restore_size` give inverse maps on retained positions between the table ordered by size and the rectangle of class addresses and words. Both maps respect the destination bound and test. |
 | [`Analysis/LinearAlgebra/Local/RationalFlatCount`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatCount.lean) | The term `flatTotal` counts the retained pairs by the rank at the end of the rectangle. Theorem `flatProgram_at` evaluates the packed test and `flat_kept` identifies its nonzero outputs with accepted pairs. |
 | [`Analysis/LinearAlgebra/Local/RationalFlatComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatComparison.lean) | Theorem `rowTotal_flat` proves equality of the graded and rectangular counts at the same cutoff by the two inverse maps on retained positions. For t ≤ v, `prefix_flat` identifies the count through t at cutoff v with the rectangular count at cutoff t. |
+| [`Analysis/LinearAlgebra/Local/RationalFlatBlock`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatBlock.lean) | Theorem `flatTotal_blocks` splits the rectangular count by class address. Theorem `flatBlock_at` sums a block over the common word range, and `flatCell_at` identifies each summand there with the class row bit. |
+| [`Foundations/BoundedSumTerms`](Lean/IPRADerivations/Foundations/BoundedSumTerms.lean) | Theorem `sum_congr_of_terms` replaces a summand using equality at each term below the bound. Theorem `sum_cut_of_terms` removes a final interval whose terms vanish. Both use implications in the original variable context. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRowMember`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowMember.lean) | For an accepted address, `rowLimit_le_wordLimit` bounds the class word range by the common width, and `classRow_member` reads the lattice summand in that range. Theorems `classRow_tail` and `classRow_inactive` give zero outside the class range or at an inactive address. |
+| [`Analysis/LinearAlgebra/Local/RationalFlatLattice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatLattice.lean) | Theorem `flatBlock_active` identifies each active class block with `rescaledCount` on the zero coset of its class lattice at the balance bound. Theorem `flatBlock_inactive` gives zero for every rejected address. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22046,6 +22050,31 @@ The inverse maps between retained positions give
 equal counts at a common cutoff. After changing
 the cutoff, the prefix through t at any cutoff
 v at least t has count `flatTotal` at t.
+
+#### Expressing counts in terms of class lattices
+
+[Split the rectangle into blocks of equal width](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatBlock.lean).
+Each class address contributes one block.
+Within a block, the summand at each word
+is exactly the class row bit.
+
+[Compare sums by checking individual terms](Lean/IPRADerivations/Foundations/BoundedSumTerms.lean).
+Termwise equality below the bound allows
+replacement of a summand. A termwise proof of
+zero throughout a final interval allows that
+interval to be dropped.
+
+[Read the contribution of one word](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowMember.lean).
+At an active address each word within the
+class bound contributes its lattice summand.
+The remaining words up to the common width
+contribute zero. Every word at an inactive
+address also contributes zero.
+
+[Evaluate each block by its lattice count](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatLattice.lean).
+Trimming the zero suffix leaves exactly the
+rescaled count on the zero coset of the class
+lattice. Rejected addresses contribute zero.
 
 #### A prime product for the selected progression
 
