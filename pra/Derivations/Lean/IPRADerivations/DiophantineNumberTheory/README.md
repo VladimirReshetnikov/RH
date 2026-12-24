@@ -2,7 +2,10 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **241 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **246 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+
+For `c ≥ 1`, [write `2c−1` as four squares](FourSquaresTwice.lean) using
+the witnesses for the predecessor of `2c`.
 
 ## Powers and square products
 
@@ -11,6 +14,25 @@ even when a base or the exponent vanishes. If `ab = t²`, applying it to
 `a` and `t` gives `gcd(a,t)² = a gcd(a,b)`. For positive `a,b`,
 [`square_pair_factors`](SquareSplit.lean) writes `a = gu²` and `b = gv²`
 with `g = gcd(a,b)`. All three factors fit any common bound on `a,b`.
+
+## Transferring a factor across a norm identity
+
+For `t,u,m ≥ 1` with `gcd(t,u) = 1`, the [factorization](NormTransfer.lean)
+of `t u b = u^m a` gives `a = ts` and `b = s u^(m−1)`. The bounds
+`1 ≤ a ≤ C D^m` and `D^m ≤ t` give `1 ≤ s ≤ C`.
+
+## Testing coprime factors
+
+The [indicator](CoprimeFactor.lean) tests whether `a = sv` with `s,v ≥ 1` and
+`gcd(s,v) = 1`. Such splittings multiply when the chosen factors
+are at most `C` and both complementary factors are coprime to `C!`.
+
+For `t ≥ 2`, `u,m ≥ 1` and `gcd(t,u) = gcd(t,h) = 1`,
+[recover a coprime factor](CoprimePerturbation.lean) from `t u h = u^m b`.
+The result is `b = tv` with `v ≥ 1` and `gcd(t,v) = 1`.
+
+[Keep a valid coprime factor](CoprimeFactorChoice.lean) or
+return one. For `r ≥ 1` the result lies in `[1,r]`.
 
 ## Signed division
 
@@ -50,6 +72,6 @@ The necessary divisibility tests also hold when the modulus, the scalar or the r
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — original 211-module catalog.
+- [`MODULES.md`](MODULES.md) — module catalog (225 entries).
 - [`MINKOWSKI-CLAIMS.md`](../../../MINKOWSKI-CLAIMS.md) — source-claim audit for the Minkowski packet.
 - [`NUMBER-THEORY-CLAIMS.md`](../../../NUMBER-THEORY-CLAIMS.md) — source-claim audit for the 106-environment number theory survey.

@@ -3437,6 +3437,95 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQuerySampledPrime`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampledPrime.lean) | Under the supply guard, with M ≥ 1, `value_of_sampled` transfers the local inequality from the sampled lower logarithm to the precision determined by the norms. This can raise the allowance and lower the threshold. |
 | [`GRH/Completion/OrdinaryQueryFixedProjector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFixedProjector.lean) | Under the supply guard, `fixed_projector_fits` proves the size test for a projection integer computed from the request, degree and two bounded class inputs independently of the norms. |
 | [`GRH/Completion/OrdinaryQueryClassInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClassInputs.lean) | Theorem `source_of_classes` restricts the sampled tests at every prime to the required finite range. Theorem `rh_of_class_inputs_at_cutoff` gives RHDerivable conditional on the common class, arithmetic and real witnesses. |
+| [`Combinatorics/FiniteQuotients/UniformFiberCardinality`](Lean/IPRADerivations/Combinatorics/FiniteQuotients/UniformFiberCardinality.lean) | For a map from M entries to R labels, `count_eq` gives equal fiber sizes from injections for every ordered pair of fibers. Theorem `dvd_of_injections` then gives R ∣ M. |
+| [`Foundations/BoundedClassKeys`](Lean/IPRADerivations/Foundations/BoundedClassKeys.lean) | Theorems `key_eq` and `keys_of_all` identify zero mismatches with agreement on every key. Theorem `keys_laws` gives the equivalence relation for any bounded family of keys. |
+| [`Combinatorics/FiniteQuotients/TranslationLabelTest`](Lean/IPRADerivations/Combinatorics/FiniteQuotients/TranslationLabelTest.lean) | For N ≥ 1, `errors_of_valid` and `valid_of_errors` show that the sum of N³ violation bits vanishes exactly when every row map preserves and reflects label equality. |
+| [`Combinatorics/FiniteQuotients/TranslationLabelClasses`](Lean/IPRADerivations/Combinatorics/FiniteQuotients/TranslationLabelClasses.lean) | For N ≥ 1, `order_bounds` puts the common class count between 1 and N. Theorem `digits_of_keys` recovers agreement for each valid code below N^N. Theorem `reflects` pulls equality of classes back along a row. |
+| [`Combinatorics/FiniteQuotients/TranslationLabelInjection`](Lean/IPRADerivations/Combinatorics/FiniteQuotients/TranslationLabelInjection.lean) | At N ≥ 1, `classMove_injective` proves injectivity on common classes for a row mapping the interval into itself. If a coarser labeling sends fiber i to fiber j under that row, `row_injects` gives an injection between the corresponding fibers of classes. |
+| [`Combinatorics/FiniteQuotients/TranslationLabelCoding`](Lean/IPRADerivations/Combinatorics/FiniteQuotients/TranslationLabelCoding.lean) | For N ≥ 1 and R ≤ N, `valid_code` encodes any compatible labeling with values below R. Theorem `refines_of_compatible` shows that equal common classes give equal labels. |
+| [`Combinatorics/FiniteQuotients/TranslationLabelOrder`](Lean/IPRADerivations/Combinatorics/FiniteQuotients/TranslationLabelOrder.lean) | For N ≥ 1 and a compatible transitive labeling with R ≤ N, `injections_of_transitive` supplies injections between all pairs of label fibers on the common classes and `dvd_order_of_le` gives R ∣ order. |
+| [`Combinatorics/FiniteQuotients/TranslationLabelSurjection`](Lean/IPRADerivations/Combinatorics/FiniteQuotients/TranslationLabelSurjection.lean) | For N ≥ 1, every bounded compatible transitive labeling reaches all R labels. Theorem `le_of_transitive` derives R ≤ N and `dvd_order` gives R ∣ order without a separate bound on R. |
+| [`Foundations/IntegerRoot`](Lean/IPRADerivations/Foundations/IntegerRoot.lean) | For k ≥ 1, `bounds` gives s^k ≤ t < (s+1)^k for the integer root s. Theorem `le_of_power` gives x ≤ s from x^k ≤ t. The root is positive if t ≥ 1. |
+| [`Analysis/LinearAlgebra/Local/RationalCoprimeKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeKernel.lean) | Under `levelRestriction`, `weight_dvd_power` shows that the kernel index divides t^q. At positive level t, `weight_dvd_solution` makes the index divide the absolute determinant of any nonsingular integral solution matrix. For integral L with abs(det L) = tu and positive coprime t,u, `weight_dvd` and `weight_le` show the index of the adjugate kernel modulo t divides t and is at most t. |
+| [`Analysis/LinearAlgebra/Determinants/RationalSpectralBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalSpectralBound.lean) | For an integral m×m matrix A, `weight_power` gives abs(det(A^k)) = abs(det A)^k. Given k ≥ 1, (mB)^m ≤ 2^k and an absolute entry bound B r^k for A^k, `bound_of_power` gives abs(det A) ≤ 2 r^m. Theorem `spectral_bound` chooses k = (mB)^m when m,B ≥ 1. |
+| [`Analysis/LinearAlgebra/Local/RationalDigitColumns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitColumns.lean) | Theorem `cell_read` reads a base-b digit from its rational column. Each base-(r+1) digit is at most r by `digit_le`. For b ≥ 1, `word_eq` recovers equality of words below b^m from equality of the first m digits. |
+| [`Analysis/LinearAlgebra/Matrices/RationalDigitGap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDigitGap.lean) | For in-range cells representing natural numbers x,y ≤ R, `cell_bound` bounds their absolute difference by R. Theorem `eq_of_zero` recovers x = y from zero difference for arbitrary natural x,y, including noncanonical input codes. |
+| [`Analysis/LinearAlgebra/Local/RationalDigitBox`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitBox.lean) | Theorem `difference_integer` gives integrality of the column difference, and `difference_bound` bounds its entries in absolute value by r in base r+1. For b ≥ 1 and z < w < b^m, `difference_nonzero` gives a nonzero column. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetCollision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetCollision.lean) | For an integral q×m matrix W and M ≥ 1, assume the kernel modulo M has index at most H. Theorem `collision` finds i < j ≤ H and integral coordinates for the difference of their digit columns in the kernel basis. To ensure a nonzero difference in base b, it suffices that b ≥ 1 and H < b^m. |
+| [`Analysis/LinearAlgebra/Local/RationalShortCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortCongruence.lean) | Let W be an integral q×m matrix with m ≥ 1 and M ≥ 1. Given a kernel index at most H modulo M, `solution` computes integral columns X ≠ 0 and Y with WX = MY and every entry of X bounded in absolute value by ⌊H^(1/m)⌋. |
+| [`Analysis/LinearAlgebra/Local/RationalShortMultiple`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortMultiple.lean) | For an integral m×m matrix L with m ≥ 1, abs(det L) = tu and positive coprime t,u, `solution` computes integral columns X ≠ 0 and Y with LY = uX and every entry of X bounded in absolute value by ⌊t^(1/m)⌋. The adjugate cancellation in `cancel` works for any number of columns. |
+| [`DiophantineNumberTheory/NormTransfer`](Lean/IPRADerivations/DiophantineNumberTheory/NormTransfer.lean) | For t,u,m ≥ 1 and coprime t,u, `factors` turns t u b = u^m a into a = ts and b = s u^(m−1), where s = ⌊a/t⌋. If 1 ≤ a ≤ C D^m and D^m ≤ t, `transfer` gives 1 ≤ s ≤ C. With gcd(u,C!) = 1, `coprime_power` then gives gcd(s,u^e) = 1 for any e. |
+| [`AnalyticNumberTheory/ModularArithmetic/FactorialPowerSelector`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/FactorialPowerSelector.lean) | For C ≥ 2, `square_dvd` gives r² ∣ r^(C!). For 1 ≤ s ≤ C coprime to r, `coprime_mod` gives the same remainder as 1 modulo s, including s = 1. By `prime_mod` the remainder is 1 at every prime p ≤ C that does not divide r. |
+| [`Analysis/LinearAlgebra/Local/RationalDeterminantTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDeterminantTransfer.lean) | For integral m×m matrices L,X,Y with LY = uX, `weight_product` gives abs(det L) abs(det Y) = u^m abs(det X). Theorems `absolute_weight` and `scaled_weight` identify the rational absolute determinants before and after scaling. |
+| [`Analysis/LinearAlgebra/Local/RationalIndexReduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexReduction.lean) | For integral m×m matrices with LB = uA, abs(det L) = tu, t,u,m ≥ 1, gcd(t,u) = gcd(u,C!) = 1 and 1 ≤ abs(det A) ≤ C ⌊t^(1/m)⌋^m, `reduce_index` gives 1 ≤ s ≤ C with abs(det A) = ts, abs(det B) = s u^(m−1) and gcd(s,u^(m−1)) = 1. |
+| [`DiophantineNumberTheory/CoprimeFactor`](Lean/IPRADerivations/DiophantineNumberTheory/CoprimeFactor.lean) | Theorems `indicator_iff` and `indicator_zero_iff` test whether s splits a as a product of positive coprime factors s and a/s. For two such splittings with chosen factors ≤ C and both quotients coprime to C!, `mul` proves that the product splits and its quotient remains coprime to C!. |
+| [`Analysis/LinearAlgebra/Local/RationalRepresentationTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRepresentationTransfer.lean) | For a rational algebra with regular representation ρ, `lift_relation` lifts ρ(β)Y = uX to ρ(β)ρ(Y) = uρ(X). In a field, `norm_nonzero` gives a nonzero norm for each nonzero column. |
+| [`Analysis/LinearAlgebra/Local/RationalFieldIndexReduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFieldIndexReduction.lean) | For a field of degree m ≥ 1 with integral multiplication table, write N(X) = abs(det ρ(X)). Assume integral β, N(β) = tu, t,u ≥ 1 and gcd(t,u) = gcd(u,C!) = 1. At r = ⌊t^(1/m)⌋, assume N(X) ≤ C r^m for every integral column of radius ≤ r. Then `reduce` computes integral A,B with ρ(β)B = uA, N(A) = ts, N(B) = s u^(m−1), 1 ≤ s ≤ C and gcd(s,u^(m−1)) = 1. |
+| [`DiophantineNumberTheory/CoprimePerturbation`](Lean/IPRADerivations/DiophantineNumberTheory/CoprimePerturbation.lean) | Given t,u,m,h ≥ 1, gcd(t,u) = gcd(t,h) = 1 and t u h = u^m b, `good_of_pos` gives b = tv with v ≥ 1 coprime to t. For t ≥ 2, `positive_of_coprime` supplies h ≥ 1 and `good_of_two` gives the same splitting. |
+| [`Analysis/LinearAlgebra/Local/RationalCoprimeResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeResidue.lean) | For t ≥ 1 and integral square matrices A = B + tZ, `coprime_add` shows that coprimality of abs(det B) to t passes to abs(det A). The special case `coprime_scalar` takes B = uI and gcd(t,u) = 1. |
+| [`Analysis/LinearAlgebra/Local/RationalSquarePerturbation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquarePerturbation.lean) | For integral square L,Z with abs(det L) = tu, t,u ≥ 1 and B = L + t²Z, put W = abs(det L) L⁻¹. The integral matrix H = uI + tWZ satisfies WB = tH by `image` and LH = uB by `relation`. |
+| [`Analysis/LinearAlgebra/Local/RationalCoprimePerturbation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimePerturbation.lean) | Let L,B,Z be integral m×m matrices with m ≥ 1, abs(det L) = tu, t ≥ 2, u ≥ 1 and gcd(t,u) = 1. If B = L + t²Z, `retain` gives abs(det B) = tv with v ≥ 1 and gcd(t,v) = 1. |
+| [`AnalyticNumberTheory/Primes/Elementary/FactorialAvoidance`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/FactorialAvoidance.lean) | If b = tv with t,v positive and coprime and every prime p ≤ C that does not divide t is coprime to b, `quotient_not_dvd` excludes all primes p ≤ C from v. Hence `clean` gives gcd(v,C!) = 1. |
+| [`Analysis/LinearAlgebra/Local/RationalScalarInterpolation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScalarInterpolation.lean) | For integral L and natural a, B = L + a(I−L) is integral. Theorem `multiple` gives B ≡ L modulo every divisor of a, and `residue` gives B ≡ I at primes p where a has remainder 1. |
+| [`Analysis/LinearAlgebra/Local/RationalFactorialAdjustment`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFactorialAdjustment.lean) | Suppose m ≥ 1, C ≥ 2 and t is a positive coprime factor of abs(det L) for integral m×m matrix L. For B = L + t^(C!)(I−L), `selected` retains t as a coprime factor of abs(det B) with quotient coprime to C!. The case t = 1 gives B = I. |
+| [`Analysis/LinearAlgebra/Local/RationalResidueColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueColumn.lean) | For an integral column X of length m and 1 ≤ d ≤ B, `round` encodes the least residues modulo d by c < B^m and computes an integral Z with column(c) = X + dZ. |
+| [`Analysis/LinearAlgebra/Local/RationalRegularInterpolation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRegularInterpolation.lean) | Theorem `reg_shift` sends Y = X + sZ to ρ(Y) = ρ(X) + sρ(Z). For a rational algebra with unit e, `reg_interpolate` gives ρ(X + a(e−X)) = ρ(X) + a(I−ρ(X)). Integral e,X give an integral interpolated column. |
+| [`Analysis/LinearAlgebra/Local/RationalColumnAdjustment`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnAdjustment.lean) | In a rational algebra with integral multiplication table and unit, m ≥ 1 and C ≥ 2, `adjusted` retains a positive coprime norm factor t of an integral X and makes the quotient coprime to C!. For 2 ≤ t ≤ C, `rounded` retains t when packing X modulo t² into a word below (C²)^m. |
+| [`Analysis/LinearAlgebra/Local/RationalCoprimeProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeProduct.lean) | In a rational algebra with integral multiplication table, `norm_product` multiplies norms of integral columns. If the chosen positive coprime factors r,s are at most C and both quotients are coprime to C!, `clean_product` gives the coprime factor rs of the product norm with quotient coprime to C!. |
+| [`Foundations/PositiveRadixPair`](Lean/IPRADerivations/Foundations/PositiveRadixPair.lean) | For 1 ≤ r ≤ C and z < N, `pack_lt` gives x = zC + (r−1) < CN. Theorems `index_pack` and `word_pack` recover r and z. For C ≥ 1, `pack_index_word` recovers any address from its index and word. |
+| [`DiophantineNumberTheory/CoprimeFactorChoice`](Lean/IPRADerivations/DiophantineNumberTheory/CoprimeFactorChoice.lean) | Theorem `choose_good` keeps a valid coprime factor. By `choose_cases` an invalid proposal returns 1. For r ≥ 1, `choose_bounds` places the output in [1,r]. |
+| [`Analysis/LinearAlgebra/Local/RationalIndexChoice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexChoice.lean) | For an integral column in a rational algebra with integral basis and unit, m ≥ 1 and C ≥ 2, `adjust_choice` adjusts the column using the proposed coprime norm factor or one. The quotient is coprime to C!, including for singular inputs via `adjust_unit`. |
+| [`Analysis/LinearAlgebra/Local/RationalBoundedInputs`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBoundedInputs.lean) | For m ≥ 1 and C ≥ 2 with integral basis and unit, `prepare` decodes an arbitrary address and adjusts the column. Each accepted factor lies in [1,C]. Theorem `combine` gives an integral product with their product as a coprime norm factor and quotient coprime to C!. |
+| [`Analysis/LinearAlgebra/Local/RationalStoredIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStoredIndex.lean) | For 1 ≤ s ≤ C, `store_lt` packs s and the residues of a length-m column modulo s² below C(C²)^m. With integral basis, m ≥ 1 and integral column, `accept_store` recovers s whenever it is a coprime factor of the absolute norm. |
+| [`Analysis/LinearAlgebra/Local/RationalBoundedProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBoundedProduct.lean) | Assume a field of degree m ≥ 1, integral basis and unit, C ≥ 2 and a norm bound C r^m on all integral columns of radius ≤ r, with r the integer mth root of the joint factor t. For any two inputs, `combineAt_spec` gives an address z < C(C²)^m whose accepted factor equals the reduced index s ∈ [1,C]. |
+| [`Analysis/LinearAlgebra/Gram/RationalColumnEntries`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalColumnEntries.lean) | For j < N, `entries_colVec` restricts an entry bound on V to column j. Theorems `entries_mul_colVec` and `column_of_mul_colVec` relate bounds on AV to its individual column images. |
+| [`Combinatorics/FiniteQuotients/TranslationLabelCompletion`](Lean/IPRADerivations/Combinatorics/FiniteQuotients/TranslationLabelCompletion.lean) | For N ≥ 1, a bounded surjection to R labels that respects the table operation gives R ∣ order by `dvd_order_of_completion` when the label operation is closed and satisfies g(g(i,j),i) = j. |
+| [`Analysis/LinearAlgebra/Local/RationalBasisBox`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisBox.lean) | In a commutative algebra with basis entries bounded by d, `regular_entries` bounds entries of ρ(X) by mdr for ‖X‖∞ ≤ r. For an integral basis and C ≥ (m²d)^m, `box_of_entries` gives abs(det ρ(X)) ≤ C r^m on every integral box. |
+| [`Analysis/LinearAlgebra/Local/RationalIndexOrder`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexOrder.lean) | For C ≥ 1 alone, `common_bounds` gives 1 ≤ commonOrder ≤ C(C²)^m. For a field with integral basis and unit, m ≥ 1, C ≥ 2, and basis entries bounded by d with (m²d)^m ≤ C, `range` proves closure of the encoded product. |
+| [`Analysis/LinearAlgebra/Local/RationalIndexLabels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexLabels.lean) | Under the field and entry hypotheses of `range`, `dvd_commonOrder` gives R ∣ commonOrder for any bounded surjection onto R labels respecting the product and satisfying the completion law. |
+| [`DiophantineNumberTheory/FourSquaresTwice`](Lean/IPRADerivations/DiophantineNumberTheory/FourSquaresTwice.lean) | For c ≥ 1, `odd_four_squares` computes four natural numbers whose squares sum to 2c−1. |
+| [`Analysis/LinearAlgebra/Gram/RationalQuadraticCertificate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticCertificate.lean) | From d+1 = 4c alone, `certificate_valid` constructs a valid quadratic trace order and `certificate_field` proves the field property. |
+| [`Analysis/LinearAlgebra/Gram/RationalTraceTowerField`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTowerField.lean) | For prime d the valid quadratic order starts a tower. Theorem `adjoin_of_cycles` adds a smaller odd prime-power factor under cycle tests, `adjoin` uses a checked Pascal row, and `binary_field` handles a final factor at 2 below the current limit. |
+| [`Analysis/LinearAlgebra/Gram/RationalCyclotomicHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicHeight.lean) | For stride s ≥ 1, `basis_entries` bounds every cyclotomic basis entry in absolute value by one in dimension ms. |
+| [`Analysis/LinearAlgebra/Gram/RationalNegacyclicHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicHeight.lean) | For every dimension h, `shift_entries` and `basis_entries` give entry bound one for negacyclic shifts and basis matrices. |
+| [`Analysis/LinearAlgebra/Gram/RationalQuadraticHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticHeight.lean) | For c ≥ 1, `companion_entries` and `basis_entries` give entry bound c for multiplication in the basis 1,w with w² = w−c. |
+| [`Analysis/LinearAlgebra/Gram/RationalTensorHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTensorHeight.lean) | Theorems `entries_kron` and `tensor_height` multiply entry bounds. By `tensor_height_one`, a left factor with bound one preserves the right bound. |
+| [`Analysis/LinearAlgebra/Gram/RationalTensorUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTensorUnit.lean) | Theorem `standard_unit` gives integrality for the first standard column in positive dimension. For valid trace orders with integral units, `tensor_unit` gives integrality of the tensor unit. |
+| [`AnalyticNumberTheory/ModularArithmetic/QuadraticParameter`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticParameter.lean) | If d mod M = r, M = 4u and r+1 = 4v, `progression` gives d+1 = 4c with c = u⌊d/M⌋+v, 1 ≤ c ≤ d and r ≤ d. |
+| [`GRH/Completion/OrdinaryTwistParameter`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTwistParameter.lean) | For d mod 18480 = 9239, `coefficient_spec` gives d+1 = 4c, 1 ≤ c ≤ d and d > 11, where c = 4620⌊d/18480⌋+2310. |
+| [`GRH/Completion/OrdinaryTraceExtension`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceExtension.lean) | The ordinary tensor extension preserves validity and integrality of the unit. For a tower with limit above 11, `tables_field` proves the field property. In base dimension two, `dimension` gives twice the totient of the conductor. |
+| [`GRH/Completion/OrdinaryTraceExtensionHeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceExtensionHeight.lean) | Theorem `basis_entries` preserves the original entry bound under all five tensor factors. For a quadratic base with c ≥ 1, `quadratic_entries` gives bound c. |
+| [`Analysis/LinearAlgebra/Local/RationalIndexSize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexSize.lean) | For capacity C = (m²d)^m, `size_power` gives size C^(1+2m). If a ≥ 1, 2a+1 ≤ x, m ≤ x^a and d ≤ x, `binary_size` bounds this size by 2^(x^(2a+3)). |
+| [`Analysis/LinearAlgebra/Gram/RationalTraceIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceIndex.lean) | For a valid trace order defining a field with integral unit, dimension ≥ 2 and positive entry bound, `bounds` and `bits` bound the positive index order. Theorem `dvd` gives divisibility by the size of any compatible surjective labeling satisfying the completion law. |
+| [`GRH/Completion/OrdinaryMovingTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingTrace.lean) | The trace order at level x has dimension 2 fullCount(18480,x). For prime d ≡ 9239 mod 18480, `index_data` supplies validity, the field property, an integral unit and a positive entry bound (d+1)/4. |
+| [`GRH/Completion/OrdinaryQueryClassOrder`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClassOrder.lean) | For q.N ≥ 100 under the supply guard at cutoff x, `trace_index_bits` gives 1 ≤ traceIndex ≤ 2^(x^29). Theorem `trace_index_fits` supplies the class size bound. |
+| [`Foundations/DyadicSize`](Lean/IPRADerivations/Foundations/DyadicSize.lean) | Given u ≤ 2^(x^a), `mul_bound` gives uv ≤ 2^(x^(b+1)) for x ≥ 2, a ≤ b and v ≤ 2^(x^b). Theorem `pow_bound` gives u^v ≤ 2^(x^(a+b)) for v ≤ x^b. |
+| [`GRH/Completion/OrdinaryQueryLevelGroup`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLevelGroup.lean) | Under the supply guard, `level_group_bits` gives 1 ≤ levelGroup ≤ 2^(x^34). For q.N ≥ 100, `trace_product_fits` gives the class bound for traceIndex times any U with 1 ≤ U ≤ 2^(x^b) and 29 ≤ b ≤ 2000. Theorem `trace_level_fits` takes U = levelGroup. |
+| [`GRH/Completion/TerminalRateHeckeClassCharge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeClassCharge.lean) | For prime p and positive H,U,G with p^a ∣ H, p^b ∣ U and p^c ∣ HG, `class_charge_le` gives 5r(a+b) + groupExponent(r,f) vₚ(G) + c as a lower bound on the valuation of classInput(HU,G,HG,r,f). |
+| [`GRH/Completion/OrdinaryQueryProjectorCharge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectorCharge.lean) | Under the supply guard, `level_defect_pos` gives a positive defect factor. For positive H,U and certified prime powers in H,U,H·levelGroup, `projector_charge_le` bounds the combined defect and class contribution by the valuation of the fixed projector. |
+| [`GRH/Completion/OrdinaryQuerySampledCharge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampledCharge.lean) | Theorem `localAt_of_val_le` transports the local test to a denominator with greater or equal valuation. Under the projector charge hypotheses, `sampled_of_charge` transfers a sampled test at p^projectorCharge to the fixed projector. |
+| [`Combinatorics/FiniteQuotients/CompletedLabels`](Lean/IPRADerivations/Combinatorics/FiniteQuotients/CompletedLabels.lean) | If T realizes the closed label operation g with g(g(j,i),j) = i, `hasLabel_of_completed` recovers label i from in-range z,o labeled g(j,i),j using T(z,o). |
+| [`Combinatorics/FiniteQuotients/CompletedLabelModels`](Lean/IPRADerivations/Combinatorics/FiniteQuotients/CompletedLabelModels.lean) | At any point of a PRA model, `onto_of_named` proves surjectivity if every unary term naming an in-range label has a preimage there. |
+| [`Analysis/LinearAlgebra/Local/RationalStoredShift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStoredShift.lean) | For C ≥ 2, `adjust_shift` adjusts an integral column by t² times an integral column when the unit is integral. Given integer basis, integral unit and column, m ≥ 1 and coprime norm factor t ≤ C, `store_shift` recovers t and gives the same type of correction. For C ≥ 1, `store_unit` stores the unit exactly at factor one. |
+| [`Analysis/LinearAlgebra/Local/RationalReductionRelation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReductionRelation.lean) | Use an integral field basis of dimension m ≥ 1 and entry bound d with C ≥ (m²d)^m. For integral β of absolute norm tu, t,u positive coprime and gcd(u,C!) = 1, `output_relation` gives integral Z,W with βZ = uW, N(W) = th and gcd(u,th) = 1. The coprime factor h of N(Z) is at most C. |
+| [`Analysis/LinearAlgebra/Local/RationalPairLabels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairLabels.lean) | At a model point, `ReductionAt` records field and size assumptions. `PairLabels` asks for labels on prepared addresses, transport along integral square shifts and the principal relation law. Theorem `PairLabels.stored` reads the label of a pair whose factor fits the cutoff. |
+| [`Analysis/LinearAlgebra/Local/RationalLabelProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLabelProduct.lean) | Given the reduction and label hypotheses, `PairLabels.product` computes the output label g(i,j) for a product with the required coprime norm factors. Theorem `PairLabels.respects_table` gives compatibility on the finite table. |
+| [`Analysis/LinearAlgebra/Local/RationalLabelCompanion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLabelCompanion.lean) | For any labeled integral pair with a positive coprime norm factor, `PairLabels.companion` uses the stored unit o to find a bounded address z with label g(f(o),i). The input factor need not fit the cutoff. |
+| [`Analysis/LinearAlgebra/Local/RationalLabelQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLabelQuotient.lean) | For bounded labels satisfying the completion law, `has_of_represented` gives a table entry for each label represented by an integral pair. If every in-range label is represented, `dvd_of_represented` gives R ∣ commonOrder. |
+| [`Analysis/LinearAlgebra/Gram/RationalTraceRepresented`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRepresented.lean) | For trace order index data in a context true at a model point, `IndexData.represented_dvd` proves that every represented quotient size divides the computed index order there. |
+| [`GRH/Completion/OrdinaryQueryRepresentedClasses`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRepresentedClasses.lean) | For q.N ≥ 100, `class_quotient_dvd` shows that each represented quotient size divides the selected trace index. Under the supply guard with U positive, `NormPair.sampled_of_classes` transfers the prime-power test to the fixed projector using two possibly different quotients at that prime. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFactors`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFactors.lean) | Let w = N+e+3 and A(c) = (c^e−1)(c^(e+1)−1). For N ≥ 6, e ≥ 1 and 1 ≤ D ≤ 2^(5w³), `X_bounds` places X = A(1+N) A(1+2N) D between 1 and 2^(w^6). Theorem `dvd_X` gives all three divisibilities. |
+| [`Combinatorics/NewtonBernoulli`](Lean/IPRADerivations/Combinatorics/NewtonBernoulli.lean) | Define the signed Newton sum β(N,k,a) for (a+iN)^k by splitting the terms according to the parity of i. For j ≤ k, `multiplier_exact` proves exact division of (k+1)! by j+1. |
+| [`Combinatorics/NewtonBernoulliBound`](Lean/IPRADerivations/Combinatorics/NewtonBernoulliBound.lean) | For a < N ≤ w and k+1 ≤ w, `beta_bound` bounds abs(β) by 2^(3w²+2w). If w ≥ 4, `beta_room` gives abs(β)+2 ≤ 2^(4w²). |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitMatrix`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitMatrix.lean) | Theorem `unit_entry` reads the corrected Newton sum at ij mod N for two units. Otherwise `padding_entry` reads the identity matrix. Theorems `matrix_integral` and `matrix_entries` give integral entries of magnitude at most 2^(4(N+e+3)²). |
+| [`Analysis/LinearAlgebra/Determinants/RationalBinaryWeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalBinaryWeight.lean) | For an integral m×m matrix with m ≤ w and absolute entries at most 2^(kw²), `binary_weight` bounds the absolute determinant by 2^((k+1)w³), including singular matrices. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitFactor`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitFactor.lean) | Theorem `det_bounds` bounds max(1,abs(det)) by 2^(5w³) for w = N+e+3. For N ≥ 6 and e ≥ 1, `factor_bounds` gives a positive twist factor at most 2^(w^6). Theorem `weight_dvd_factor` requires positive determinant magnitude. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTwistBound`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTwistBound.lean) | For N ≥ 6 and 1 ≤ e ≤ t, `term_bounds` bounds 16 φ(N) twistFactor(N,e)² between 1 and 2^(4(N+t+3)^6). |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTwistProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTwistProduct.lean) | Write w = N+t+3. For N ≥ 6, `charge_bounds` bounds the product over 1 ≤ e < t raised to w^20 between 1 and 2^(4w^27). Each included term to the same power divides it by `factor_dvd_charge`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiPowerCeiling`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiPowerCeiling.lean) | For x ≥ 2, `modulus_le_power` deduces N ≤ x^(2a+1) from φ(N) ≤ x^a. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTwistScale`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTwistScale.lean) | Given N ≥ 6, x ≥ 4, N,t ≤ x^a and b ≥ 27(a+1)+1, `charge_at_scale` bounds the positive twist product raised to (N+t+3)^20 between 1 and 2^(x^b). |
+| [`GRH/Completion/OrdinaryQueryTwistProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwistProduct.lean) | For q.N ≥ 100 under the supply guard, `twist_integer_bounds` gives 1 ≤ twistInteger(q) ≤ 2^(x^2000) at cutoff x, using the conductor times the twist and five times the auxiliary rank. |
+| [`GRH/Completion/OrdinaryQueryRepresentedInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRepresentedInputs.lean) | Theorem `classes_of_represented` uses the computed twist integer and its proved size bound. Theorem `rh_of_represented_inputs_at_cutoff` gives RHDerivable conditional on primewise represented quotients, divisibilities and sampled tests, plus common rank, clearing and real witnesses. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -14501,6 +14590,439 @@ dimension, degree and norms must satisfy the rank conditions
 and the [real estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourceInputs.lean). The implication
 `classInputs cutoff → RHDerivable` leaves the construction
 of these common witnesses open.
+
+#### Count fibers of finite labelings
+
+Suppose `M` entries have labels below `R`. Given an injection
+for each ordered pair of fibers, [the fiber counts agree](Lean/IPRADerivations/Combinatorics/FiniteQuotients/UniformFiberCardinality.lean)
+and `R ∣ M`. The injection may depend on the two labels.
+
+[Bounded families of keys](Lean/IPRADerivations/Foundations/BoundedClassKeys.lean) define classes by
+agreement at every index. An empty family identifies every pair.
+
+For `N ≥ 1` the [translation test](Lean/IPRADerivations/Combinatorics/FiniteQuotients/TranslationLabelTest.lean) checks all
+`N³` triples of a row and two inputs. Zero errors mean every
+row map preserves and reflects label equality. These facts
+use no group laws.
+
+For each of the `N^N` codes, use its digits as keys if it
+passes the test and zero otherwise. The [common refinement](Lean/IPRADerivations/Combinatorics/FiniteQuotients/TranslationLabelClasses.lean)
+has between `1` and `N` classes for `N ≥ 1`. If two translated
+entries agree on all keys, the original entries agree as well.
+
+A row mapping the interval into itself [acts on classes](Lean/IPRADerivations/Combinatorics/FiniteQuotients/TranslationLabelInjection.lean)
+by translating each least representative and reading its class index.
+This map is injective. If a coarser labeling sends fiber `i` to
+fiber `j` under the row, the map restricts to an injection
+between those fibers of classes.
+
+Assume `N ≥ 1` and the labeling takes values below `R ≤ N`.
+Compatibility requires each row to map the interval into itself
+and to preserve and reflect label equality. The [base N code](Lean/IPRADerivations/Combinatorics/FiniteQuotients/TranslationLabelCoding.lean)
+then passes the translation test, so the common classes refine
+this labeling.
+
+For each ordered pair of labels, suppose some row sends the
+whole first fiber into the second. This [transitivity condition](Lean/IPRADerivations/Combinatorics/FiniteQuotients/TranslationLabelOrder.lean)
+gives injections on the common classes. Thus `R` divides the
+same class count for every such labeling. An application to
+reductions of ideals remains open.
+
+Starting at entry zero and reaching each label gives a positive
+count in every fiber. Summing gives `R ≤ N`. Thus for any
+bounded compatible transitive labeling on a nonempty table,
+[`dvd_order`](Lean/IPRADerivations/Combinatorics/FiniteQuotients/TranslationLabelSurjection.lean) gives `R ∣ order(T,N,x)`.
+This common multiple lies between `1` and `N`.
+
+#### Integer roots and bounds for integral matrices
+
+For `k ≥ 1` the [integer root](Lean/IPRADerivations/Foundations/IntegerRoot.lean) of `t` is the largest
+`s` with `s^k ≤ t`. Every `x ≤ t` then satisfies `x < (s+1)^k`.
+
+Let `L` be integral and square with `abs(det L) = tu` for positive
+coprime `t,u`. The [kernel of the adjugate modulo t](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeKernel.lean)
+has index dividing `t`. In dimension `m` the index divides both
+`t^m` and `tu`, since the columns of `L` solve the congruence.
+
+For an integral `m×m` matrix `A`, choose `k ≥ 1` with `(mB)^m ≤ 2^k`.
+If every entry of `A^k` has absolute value at most `B r^k`, the
+[determinant bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalSpectralBound.lean) gives `abs(det A) ≤ 2 r^m`.
+For `m,B ≥ 1` one may take `k = (mB)^m`. Constructing an arithmetic
+multiplication table and relating its quotients to reductions of
+ideals remain open.
+
+#### Find two digit columns in the same coset
+
+The [digit column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitColumns.lean) of a word records its first `m` digits
+as rational integers. For `b ≥ 1` these digits determine every
+word below `b^m`.
+
+If two corresponding cells represent natural numbers at most `R`,
+their [absolute difference](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDigitGap.lean) is at most `R`. Zero difference
+implies equality of the numbers even for noncanonical codes.
+
+In base `r+1` the [column difference](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitBox.lean) is integral with
+entries in `[−r,r]`. It is nonzero for `z < w < (r+1)^m`.
+
+For an integral `q×m` matrix `W` and `M ≥ 1`, suppose the kernel
+modulo `M` has index at most `H`. The [coset search](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetCollision.lean)
+returns `i < j ≤ H` and integral coordinates for the column
+difference in the kernel basis. In base `r+1` the additional
+bound `H < (r+1)^m` ensures the difference is nonzero.
+
+#### Short integral solutions from an index bound
+
+Let `W` be an integral `q×m` matrix, `m,M ≥ 1`, and suppose
+the kernel of `W` modulo `M` has index at most `H`. The
+[congruence search](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortCongruence.lean) computes integral columns `X,Y` with
+
+    WX = MY,    0 < ‖X‖∞ ≤ ⌊H^(1/m)⌋.
+
+The exponent uses the number `m` of unknowns, independently of
+the number `q` of congruences.
+
+For an integral `m×m` matrix `L` with `m ≥ 1`, write `|det L| = tu`
+with `t,u ≥ 1` and `gcd(t,u) = 1`. Applying the search to the
+adjugate congruence modulo `t` gives [integral columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortMultiple.lean) with
+
+    LY = uX,    0 < ‖X‖∞ ≤ ⌊t^(1/m)⌋.
+
+Only the factor `t` enters the bound on `X`.
+
+#### Reduce an index using a determinant identity
+
+Let `t,u,m ≥ 1` with `gcd(t,u) = 1`. From `t u b = u^m a`, the
+[norm identity](Lean/IPRADerivations/DiophantineNumberTheory/NormTransfer.lean) gives `a = ts` and `b = s u^(m−1)`
+for `s = ⌊a/t⌋`. If `1 ≤ a ≤ C D^m` and `D^m ≤ t`, then
+`1 ≤ s ≤ C`. If also `gcd(u,C!) = 1`, then `s` is coprime
+to every power of `u`.
+
+For any `r` coprime to `s` with `1 ≤ s ≤ C`, the
+[factorial power](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/FactorialPowerSelector.lean) `r^(C!)` is congruent to `1` modulo `s`.
+If `C ≥ 2`, this power is also a multiple of `r²`.
+
+For integral `m×m` matrices `L,A,B` with `LB = uA`, the
+[absolute determinant identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDeterminantTransfer.lean) is
+
+    |det L| |det B| = u^m |det A|.
+
+Assume also `|det L| = tu`, `gcd(u,C!) = 1` and
+`1 ≤ |det A| ≤ C ⌊t^(1/m)⌋^m`. Then the [reduced index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexReduction.lean)
+`s = ⌊|det A|/t⌋` satisfies
+
+    1 ≤ s ≤ C,    |det A| = ts,    |det B| = s u^(m−1),
+    gcd(s,u^(m−1)) = 1.
+
+The application still needs integral multiplication matrices
+satisfying the matrix equation and the bound on `|det A|`.
+
+#### Reduce a field norm to a small coprime factor
+
+The [factor test](Lean/IPRADerivations/DiophantineNumberTheory/CoprimeFactor.lean) accepts `s` exactly when `a = sv`
+with `s,v ≥ 1` and `gcd(s,v) = 1`. Two such splittings multiply
+when the chosen factors are at most `C` and their quotients are
+both coprime to `C!`. The product quotient is still coprime to `C!`.
+
+Write `ρ` for the [regular representation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRepresentationTransfer.lean) of a rational
+algebra. The column equation `ρ(β)B = uA` implies the matrix
+equation `ρ(β)ρ(B) = uρ(A)`. In a field the norm of a nonzero
+column is nonzero.
+
+In a field of degree `m ≥ 1` with integral multiplication table,
+let `N(X) = |det ρ(X)|`. Suppose `β` has integral coordinates,
+`N(β) = tu`, `t,u ≥ 1` and `gcd(t,u) = gcd(u,C!) = 1`. The
+[field reduction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFieldIndexReduction.lean) assumes a bound on the regular representation
+at radius `r = ⌊t^(1/m)⌋`. Every integral column `X` with
+`‖X‖∞ ≤ r` must satisfy `N(X) ≤ C r^m`.
+
+Under these hypotheses it computes integral columns `A,B` with
+
+    ρ(β)B = uA,    N(A) = ts,    N(B) = s u^(m−1),
+    1 ≤ s ≤ C,     gcd(s,u^(m−1)) = 1.
+
+The arithmetic application still needs the field data and the
+norm bound on this box.
+
+#### Preserve a coprime determinant factor under a square perturbation
+
+Suppose `t ≥ 2`, `m,u ≥ 1` and `gcd(t,u) = gcd(t,h) = 1`.
+The [identity](Lean/IPRADerivations/DiophantineNumberTheory/CoprimePerturbation.lean) `t u h = u^m b` gives `b = tv`
+with `v ≥ 1` and `gcd(t,v) = 1`. Coprimality with `t ≥ 2`
+already forces `h ≥ 1`.
+
+For integral square matrices, [adding a multiple of t](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeResidue.lean)
+preserves coprimality of the determinant to `t`. In particular,
+`uI + tV` has determinant coprime to `t` whenever `gcd(t,u) = 1`.
+
+For integral square `L,Z` with `|det L| = tu`, set `B = L + t²Z`
+and `W = |det L| L⁻¹`. The [integral multiplier](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquarePerturbation.lean) satisfies
+
+    H = uI + tWZ,    WB = tH,    LH = uB.
+
+Thus for `m×m` matrices, `t u |det H| = u^m |det B|` with
+`gcd(t,|det H|) = 1`. The [preservation theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimePerturbation.lean) gives
+
+    |det(L + t²Z)| = tv,    v ≥ 1,    gcd(t,v) = 1.
+
+#### Remove small primes from a complementary factor
+
+Let `b = tv` for positive coprime `t,v`. If every prime `p ≤ C`
+that does not divide `t` is coprime to `b`, then the
+[quotient test](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/FactorialAvoidance.lean) gives `gcd(v,C!) = 1`.
+
+For an integral `m×m` matrix `L`, the [matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScalarInterpolation.lean) `B = L + a(I−L)`
+agrees with `L` modulo divisors of `a` and with `I` at primes
+where `a` has remainder one.
+
+For `m ≥ 1`, `C ≥ 2` and `|det L| = tu` for positive
+coprime `t,u`, [choose](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFactorialAdjustment.lean) `a = t^(C!)`. Then
+`|det B| = tv` with `v ≥ 1` and `gcd(v,t) = gcd(v,C!) = 1`.
+When `t = 1` this gives `B = I`.
+
+For `1 ≤ d ≤ R`, [encode the residues](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueColumn.lean) of an integral
+column `X` modulo `d` in base `R`. Decoding gives `X + dZ`
+with integral `Z`.
+
+The [regular representation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRegularInterpolation.lean) respects these shifts.
+For a rational algebra with unit `e` it sends `X + a(e−X)`
+to `ρ(X) + a(I−ρ(X))`.
+
+#### Encode and multiply coprime norm factors
+
+Take a rational algebra of dimension `m ≥ 1` with integral
+multiplication table and unit `e`. Let `t` be a positive coprime
+factor of the absolute norm of an integral column `X`. For `C ≥ 2`
+the [adjustment](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnAdjustment.lean) `X + t^(C!)(e−X)` retains `t` and makes the
+quotient coprime to `C!`. For `2 ≤ t ≤ C`, reducing `X` modulo
+`t²` also retains `t` and needs a word below `(C²)^m`.
+
+For coprime norm factors `r,s ≤ C` with quotients coprime to `C!`,
+the [product column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeProduct.lean) has coprime norm factor `rs` and
+quotient still coprime to `C!`.
+
+[Pack](Lean/IPRADerivations/Foundations/PositiveRadixPair.lean) `1 ≤ r ≤ C` and `z < N` as `zC + (r−1) < CN`.
+The remainder plus one recovers `r` and the quotient recovers `z`.
+
+The [factor choice](Lean/IPRADerivations/DiophantineNumberTheory/CoprimeFactorChoice.lean) keeps a valid proposal and returns
+one otherwise. A positive proposal bounds the output.
+
+#### Bound a product of encoded columns
+
+Take a rational algebra of dimension `m ≥ 1` with integral basis
+and integral unit. Fix `C ≥ 2`. For any integral column the
+[adjustment](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexChoice.lean) accepts a valid coprime norm factor or uses
+one, and makes the new quotient coprime to `C!`.
+
+Each [input](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBoundedInputs.lean) gives a factor in `[1,C]`. For two inputs
+let `t` be the product of their factors. The product column
+has absolute norm `tu` with `gcd(t,u) = gcd(u,C!) = 1`.
+
+[Store](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStoredIndex.lean) a coprime norm factor `s ≤ C` and its column
+modulo `s²` below `C(C²)^m`. Decoding recovers `s`.
+
+For the [bounded output](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBoundedProduct.lean) assume a field with the integral
+basis and unit above. At `r = ⌊t^(1/m)⌋` assume `|det ρ(X)| ≤ C r^m`
+for every integral `X` with `‖X‖∞ ≤ r`. Then the product address
+`z` and reduced index `s` satisfy
+
+    z < C(C²)^m,    1 ≤ s ≤ C,    accepted(z) = s.
+
+#### Bound a common multiple of quotient sizes
+
+[Column bounds](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalColumnEntries.lean) pass from `AV` to the image under `A` of
+any column of `V`.
+
+For a nonempty table, take a surjection onto `R` labels that
+respects the operation. If the label operation `g` is closed
+and satisfies the [completion law](Lean/IPRADerivations/Combinatorics/FiniteQuotients/TranslationLabelCompletion.lean) `g(g(i,j),i) = j`,
+then `R` divides the computed order.
+
+In a commutative algebra with integral basis, let `d` bound the
+entries of all basis multiplication matrices. For `C ≥ (m²d)^m`
+the [bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisBox.lean) `|det ρ(X)| ≤ C r^m` holds for every integral
+column `X` with `‖X‖∞ ≤ r`.
+
+For `C ≥ 1` alone the [computed order](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexOrder.lean) lies between
+`1` and `C(C²)^m`. For a field with the basis bound above,
+integral unit, `m ≥ 1` and `C ≥ 2`, the product stays in range.
+
+Each [compatible surjection](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexLabels.lean) satisfying the completion
+law therefore gives `R ∣ commonOrder`. The arithmetic application
+still needs such labels.
+
+#### Quadratic and cyclotomic multiplication tables
+
+For `c ≥ 1`, [four computed squares](Lean/IPRADerivations/DiophantineNumberTheory/FourSquaresTwice.lean) sum to `2c−1`.
+
+When `d+1 = 4c` they give a [valid quadratic order](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticCertificate.lean)
+and a field proof.
+
+If `d` is prime, [adjoin cyclotomic factors](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTowerField.lean) at decreasing
+odd primes using the cycle tests. A final binary factor is
+allowed when `2` is below the remaining prime limit.
+
+The [cyclotomic basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicHeight.lean) has entries bounded by one for
+any positive stride.
+
+The [negacyclic basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicHeight.lean) has the same bound in every dimension.
+
+For the [quadratic basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticHeight.lean) `1,w` with `w² = w−c`, the
+bound is `c`.
+
+[Tensor products](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTensorHeight.lean) multiply entry bounds, so adjoining
+these cyclotomic factors preserves the bound `c`.
+
+The [unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTensorUnit.lean) is integral for the first standard column
+in positive dimension and stays integral under tensor products
+of valid orders with integral units.
+
+#### A trace order for the ordinary twist
+
+The [progression identity](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticParameter.lean) at `d ≡ 9239 mod 18480`
+gives `d > 11` and `d+1 = 4c` for the [coefficient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTwistParameter.lean)
+`c = 4620⌊d/18480⌋ + 2310`.
+
+The [ordinary extension](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceExtension.lean) adjoins the factors at
+`11,7,5,3,2`. For a tower with limit above `11` this gives a field.
+The [entry bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceExtensionHeight.lean) stays `c` for the quadratic base.
+
+In dimension `m` and with entry bound `c`, put `C = (m²c)^m`.
+The [address count](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexSize.lean) `C^(1+2m)` is at most `2^(x^(2a+3))`
+if `a ≥ 1`, `2a+1 ≤ x`, `m ≤ x^a` and `c ≤ x`.
+
+For a valid trace order defining a field with integral unit,
+`m ≥ 2` and `c ≥ 1`, the [index order](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceIndex.lean) is positive and
+at most the address count. Each compatible surjection satisfying
+the completion law gives a divisor.
+
+For prime `d ≡ 9239 mod 18480`, the [trace order at level x](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingTrace.lean)
+supplies these data with `m = 2 fullCount(18480,x)` and
+`c = (d+1)/4`. The quotient labels remain to be constructed.
+
+#### Size of the trace and level factors
+
+For `q.N ≥ 100` under the supply guard, write `x` for the cutoff.
+The [trace index](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClassOrder.lean) lies between `1` and `2^(x^29)`.
+
+For `x ≥ 2` and `a ≤ b`, the [product](Lean/IPRADerivations/Foundations/DyadicSize.lean) of quantities bounded
+by `2^(x^a)` and `2^(x^b)` is at most `2^(x^(b+1))`.
+
+The [level factor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLevelGroup.lean) lies between `1` and `2^(x^34)`
+under the same guard. For `q.N ≥ 100` the product with the trace
+index satisfies `classBound`, with upper limit `2^(x^2001)`.
+Divisibility by the required class sizes remains open.
+
+#### Test the projection integer one prime at a time
+
+Let `H,U,G` be positive. At each prime `p` choose `a,b,c` with
+`p^a ∣ H`, `p^b ∣ U` and `p^c ∣ HG`. The [class contribution](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeClassCharge.lean)
+to the valuation is at least `5r(a+b) + groupExponent(r,f) vₚ(G) + c`.
+
+Under the supply guard take `G` to be the level factor.
+[Adding the defect contribution](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectorCharge.lean) gives a lower bound
+`projectorCharge` for the valuation of the fixed projector.
+
+The [local comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampledCharge.lean) transfers a sampled test with
+denominator `p^projectorCharge` to the fixed projector. The
+divisibility inputs and the sampled test still need proofs.
+
+#### Recover labels from stored columns
+
+Suppose the table realizes `g` on labels with `g(g(j,i),j) = i`.
+If `z,o` have labels `g(j,i),j`, then [the entry `T(z,o)`](Lean/IPRADerivations/Combinatorics/FiniteQuotients/CompletedLabels.lean)
+has label `i`. At any point of a PRA model, [surjectivity](Lean/IPRADerivations/Combinatorics/FiniteQuotients/CompletedLabelModels.lean)
+follows from preimages for every label named by a unary term
+in range.
+
+For `C ≥ 2`, an integral basis and unit, and `m ≥ 1`,
+[storing](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStoredShift.lean) an integral column `X` with coprime norm factor
+`t ≤ C` recovers `t` and returns `X + t²D` for integral `D`.
+Storing the unit at factor one returns the unit itself.
+
+#### Represent quotient labels by integral pairs
+
+In a field of dimension `m ≥ 1` with integral basis and unit,
+let `d` bound the basis entries and `C ≥ max(2,(m²d)^m)`.
+Write `N` for absolute norm. Given an integral `β` with `N(β) = tu`,
+`t,u ≥ 1` and `gcd(t,u) = gcd(u,C!) = 1`, [reduction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReductionRelation.lean) gives
+integral `Z,W` and a coprime factor `h ≤ C` of `N(Z)` with
+
+    βZ = uW,    N(W) = th,    gcd(u,th) = 1.
+
+At a model point, [label pairs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairLabels.lean) `(t,X)` with `t` a
+coprime factor of `N(X)`. Require labels on prepared inputs,
+invariance under `X ↦ X + t²D` for integral `D` between valid
+pairs, and the label law for principal relations.
+
+For two labeled inputs the principal law assigns `g(i,j)`
+to the output pair. Hence [the product table](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLabelProduct.lean) respects `g`.
+
+For a pair labeled `i`, even with `t > C`, the [companion](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLabelCompanion.lean)
+gives a bounded address labeled `g(f(o),i)` for the stored unit `o`.
+
+With labels below `R` and `g(g(j,i),j) = i` on that range,
+[representing every label](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLabelQuotient.lean) gives `R ∣ commonOrder`.
+
+For [trace orders](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRepresented.lean) this gives `R ∣ indexOrder` wherever
+the context for the index data holds.
+
+#### Use represented quotients in the sampled tests
+
+For `q.N ≥ 100` each [represented quotient size](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRepresentedClasses.lean) divides
+the selected trace index. For each prime `p` the sizes `S,R` can
+differ. The required powers satisfy `p^a ∣ S`, `p^b ∣ U` and
+`p^c ∣ RG` with `G` the level factor.
+
+#### A size bound for the Newton determinant factor
+
+Set `w = N+e+3` and `A(c) = (c^e−1)(c^(e+1)−1)`. For `N ≥ 6`,
+`e ≥ 1` and `1 ≤ D ≤ 2^(5w³)`, the [product](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFactors.lean) satisfies
+
+    1 ≤ A(1+N) A(1+2N) D ≤ 2^(w^6).
+
+The [integer Newton sum](Lean/IPRADerivations/Combinatorics/NewtonBernoulli.lean) `β(N,k,a)` uses the exact
+row multipliers `(k+1)!/(j+1)`. For `a < N ≤ w`, `k+1 ≤ w`
+and `w ≥ 4`, the [bound](Lean/IPRADerivations/Combinatorics/NewtonBernoulliBound.lean) leaves room for a correction
+of magnitude two.
+
+The [integral matrix](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitMatrix.lean) uses the corrected sum with
+`k = e+1` at `ij mod N` for unit pairs. Other entries come from
+the identity matrix. Each entry has magnitude at most `2^(4w²)`.
+
+The [determinant estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalBinaryWeight.lean) gives `|det| ≤ 2^(5w³)`.
+The [twist factor](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonUnitFactor.lean) uses `D = max(1,|det|)` to keep
+the product positive even if the matrix is singular. A zero
+determinant cannot divide a positive integer. Divisibility by
+the actual weight `|det|` therefore requires `|det| ≥ 1`.
+
+#### Compute the positive twist integer
+
+For `N ≥ 6` set `w = N+t+3`. Each [term](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTwistBound.lean)
+`T(e) = 16 φ(N) twistFactor(N,e)²` for `1 ≤ e ≤ t` lies
+between `1` and `2^(4w^6)`.
+
+Raise the [product](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTwistProduct.lean) over `1 ≤ e < t` to `w^20`.
+Each included `T(e)^(w^20)` divides this positive integer
+and the integer is at most `2^(4w^27)`.
+
+To control the modulus, [use the totient](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiPowerCeiling.lean).
+For `x ≥ 2`, `φ(N) ≤ x^a` implies `N ≤ x^(2a+1)`.
+
+For `x ≥ 4` and `N,t ≤ x^a`, the [scaled upper bound](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTwistScale.lean)
+is `2^(x^b)` whenever `b ≥ 27(a+1)+1`.
+
+For the [ordinary query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwistProduct.lean) use the conductor times the
+selected twist for `N` and five times the auxiliary rank for `t`.
+Under the supply guard and `q.N ≥ 100`, the resulting integer
+`U = twistInteger(q)` satisfies `1 ≤ U ≤ 2^(x^2000)` at cutoff `x`.
+
+The [sufficient criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRepresentedInputs.lean)
+`representedInputs cutoff → RHDerivable` uses this computed `U`.
+The required prime powers dividing `U` and nonvanishing of the
+Newton determinants remain unproved. In each dominating generated
+model the criterion still needs represented quotients and sampled
+tests at every prime, with common rank and clearing data and real
+estimates for the same clearing pair.
 
 #### A prime product for the selected progression
 

@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **518 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **530 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 [Factorial growth](FactorialGrowth.lean) gives `m·2^K ≤ H!`
 whenever `1 ≤ m` and `m + K ≤ H`, using monotonicity of the factorial.
@@ -182,6 +182,13 @@ are bounded by the complement of the list when every entry fails that block.
 - **Prime-power and modular congruences:** Legendre's factorial valuation and its [strict bound](FactorialValuationBound.lean), the [valuation](FactorialPrimeSquare.lean) and [unit part](FactorialSquareUnit.lean) of (p²)! (`LegendreFact`, `LegendreDigits`), Lucas's theorem (`LucasStep`, `LucasDigits`), Kummer's carry theorem (`KummerCarries`, `KummerDigits`), and Touchard congruences.
 - **Finite Ramsey and graph theory:** explicit finite Ramsey bounds and witnesses (`RamseySixteen`, `RamseySeventeen`, $R(3,3)=6$, $R(3,3,3)=17$), handshaking, trees/forests, cut spaces, and finite colouring/matching certificates.
 
+## Newton sums on an arithmetic progression
+
+[Sum the even and odd terms separately](NewtonBernoulli.lean)
+for the powers `(a+iN)^k`. When `a < N ≤ w`, `k+1 ≤ w` and
+`w ≥ 4`, the [signed difference](NewtonBernoulliBound.lean)
+satisfies `|β|+2 ≤ 2^(4w²)`.
+
 ## Gaussian coefficients and ordered frames
 
 For `q ≥ 2`, [`frames_qBinom`](FrameMoments/GaussianFrames.lean)
@@ -222,9 +229,44 @@ give such a congruence modulo the order of `g`. The
 when that order is large enough. [Squaring signed ratios](Behrend/BehrendSignedPlaceRatio.lean)
 reduces either choice of sign to a congruence between squared powers.
 
+## Finite quotients
+
+[Compare fibers by injections](FiniteQuotients/UniformFiberCardinality.lean).
+For a labeling by `R` labels, injections between every ordered
+pair of fibers imply that `R` divides the number of entries.
+
+[Test translations of labels](FiniteQuotients/TranslationLabelTest.lean)
+by summing violation bits for all triples. The test checks both
+preservation and reflection of label equality.
+
+[Refine all valid labelings](FiniteQuotients/TranslationLabelClasses.lean)
+by taking their digits as keys. The number of classes is at most `N`.
+
+[Translate representatives](FiniteQuotients/TranslationLabelInjection.lean)
+to inject one fiber of classes into another when a bounded row
+takes the corresponding coarse labels from `i` to `j`.
+
+[Encode compatible labelings](FiniteQuotients/TranslationLabelCoding.lean)
+with at most `N` labels among the tested keys.
+
+[Use a row for each pair of labels](FiniteQuotients/TranslationLabelOrder.lean)
+to prove divisibility of the table order by the label count.
+
+[Derive the label count bound](FiniteQuotients/TranslationLabelSurjection.lean)
+from transitivity. For a nonempty table, `dvd_order` gives a common
+multiple between `1` and `N` for all compatible transitive label counts.
+
+If a nonempty table surjects onto `R` labels compatibly with a
+closed operation `g` satisfying [`g(g(i,j),i) = j`](FiniteQuotients/TranslationLabelCompletion.lean), the
+label count divides the computed order.
+
+[Recover a label by completing a row](FiniteQuotients/CompletedLabels.lean).
+At any model point, [test surjectivity on named labels](FiniteQuotients/CompletedLabelModels.lean)
+by bounded search.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — module-by-module catalog (131 entries) linking each file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — module-by-module catalog (143 entries) linking each file to its source packet and proved theorems.
 - **Gaussian `Q`-binomials** ([`GaussianBinomial.lean`](GaussianBinomial.lean)) prove exact integrality and Pascal recurrence of `[m choose k]_Q = ∏_{i=1}^m (Q^i - 1) / (∏_{i=1}^k (Q^i - 1) ∏_{i=1}^{m-k} (Q^i - 1))` for `Q ≥ 2` together with exact divisibility `qFactorial Q d * qFactorial Q e * qBinom Q (d + e) d ≐ qFactorial Q (d + e)` for `Q ≥ 1`.
 - **Parabolic flag stabilizers and `Q`-multinomials** ([`ParabolicFlags.lean`](ParabolicFlags.lean)) prove multi-step parabolic orbit-stabilizer factorizations `|GL_{∑ n_i}(𝔽_Q)| ≐ |Stab(ℱ)| · qMultinomial`, the cleared Green flag-character identity `flag_cuspidal_identity_degree` at the origin, and the contingency-row diagonal/off-diagonal square decomposition `(∑ A_j)² ≐ ∑ A_j² + 2 ∑_{j₁ < j₂} A_{j₁} A_{j₂}` with unique nonempty cell extraction for unsplit rows.
 - **Two-flag contingency bijections and squarefree matching uniqueness** ([`TwoFlagMatching.lean`](TwoFlagMatching.lean)) prove double-sum Fubini conservation `totalByRows A r c x ≐ totalByCols A r c x`, mutually left-inverse row/column bijections `rowMatch`/`colMatch` with equal step counts `r ≐ c` and matched dimensions for unsplit contingency arrays (`unsplit_two_flag_bijection`), and uniqueness of label-compatible matchings and contingency arrays for squarefree factor lists (`squarefree_matching_unique`, `squarefree_self_matching_id`, `unsplit_contingency_unique_of_squarefree`).

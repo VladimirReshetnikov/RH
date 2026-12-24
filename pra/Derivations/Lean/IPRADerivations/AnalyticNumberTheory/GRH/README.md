@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains the **work-in-progress formalization of Dirichlet's Generalized Riemann Hypothesis inside intuitionistic primitive recursive arithmetic (iPRA)** (**11,372 Lean modules** on 22 December 2026, namespace `LeanProofs.IPRA.AnalyticNumberTheory.GRH`).
+This directory contains the **work-in-progress formalization of Dirichlet's Generalized Riemann Hypothesis inside intuitionistic primitive recursive arithmetic (iPRA)** (**11,384 Lean modules** on 22 December 2026, namespace `LeanProofs.IPRA.AnalyticNumberTheory.GRH`).
 
 The target is a Lean proof of the proposition:
 
@@ -55,7 +55,7 @@ No closed, hypothesis-free declaration of type `Prf PRAAx [] RiemannIPRA.GRH` ex
 | [`Certificates/`](Certificates/README.md) | 22 | Arithmetic target receivers, accepted-report and zero-free-box interfaces, and explicit standard-model margin theorems. |
 | [`ChangedLevel/`](ChangedLevel/README.md) | 70 | Generated character transport between dividing moduli, literal Euler corrections, common meshes/resolutions, and report-margin transfer. |
 | [`Characters/`](Characters/README.md) | 53 | Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values. |
-| [`Completion/`](Completion/README.md) | 8,938 | Completion-frontier modules: semantic equivalence, unconditional prime supply, uniform source basis, monic-divisor discriminant rows, report mesh-floor reductions, terminal scalar reduction, spread selection, and block-covered / wide-cap finite continuation. |
+| [`Completion/`](Completion/README.md) | 8,950 | Completion-frontier modules: semantic equivalence, unconditional prime supply, uniform source basis, monic-divisor discriminant rows, report mesh-floor reductions, terminal scalar reduction, spread selection, and block-covered / wide-cap finite continuation. |
 | [`Contours/`](Contours/README.md) | 341 | Finite rational grids, side and rectangle decompositions, logarithmic-derivative integrals, pole/winding contributions, report schedules, and error bounds. |
 | [`Disk/`](Disk/README.md) | 120 | Finite root-count and margin arithmetic, Poisson and Mercator components, counted-disk certificates, and principal-character real-region reports. |
 | [`Euler/`](Euler/README.md) | 129 | Finite prime-power tables, reciprocal and Euler-factor estimates, sample comparisons, and scheduled right-line bounds. |

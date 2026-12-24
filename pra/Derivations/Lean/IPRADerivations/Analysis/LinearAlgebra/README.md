@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **3,108 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
+This directory contains **3,154 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
 
 [Composition of rational matrices](Matrices/RationalSquareComposition.lean)
 preserves [equality of columns](Matrices/RationalColumnComposition.lean).
@@ -149,6 +149,198 @@ by reusing the computed right inverse. When two integral tables
 are joined and the second spans, the
 [chosen integer pivot frame](Gram/SpreadBasisIntegerFrame.lean)
 has full rank over the rationals.
+
+For integral square `L` with `abs(det L) = tu` and positive coprime
+`t,u`, the [adjugate kernel modulo t](Local/RationalCoprimeKernel.lean)
+has index dividing `t`.
+
+For an integral `m×m` matrix `A` with `m,B ≥ 1`, set `k = (mB)^m`.
+If every entry of `A^k` has absolute value at most `B r^k`, the
+[determinant bound](Determinants/RationalSpectralBound.lean) gives
+`abs(det A) ≤ 2 r^m`.
+
+## Digit columns and congruence kernels
+
+For `b ≥ 1`, [read the first m digits](Local/RationalDigitColumns.lean)
+of a word in base `b`. They determine the word if it is below `b^m`.
+
+[Subtract entries representing naturals](Matrices/RationalDigitGap.lean).
+If both numbers lie in `[0,R]`, the difference lies in `[−R,R]`.
+
+For `z < w < (r+1)^m`, the [difference of the two columns](Local/RationalDigitBox.lean)
+in base `r+1` is nonzero and integral with entries in `[−r,r]`.
+
+For an integral matrix and positive modulus, [find two words](Local/RationalCosetCollision.lean)
+among `0,…,H` whose columns lie in the same coset, given a kernel
+index at most `H`. The search also returns the coordinates of the
+difference in the kernel basis.
+
+## Short integral solutions
+
+For an integral `q×m` matrix `W`, `m,M ≥ 1` and kernel index at
+most `H` modulo `M`, [compute integral columns](Local/RationalShortCongruence.lean) satisfying
+`WX = MY` and `0 < ‖X‖∞ ≤ ⌊H^(1/m)⌋`.
+
+For an integral `m×m` matrix `L` with `m ≥ 1` and `|det L| = tu`
+for positive coprime `t,u`, [find integral columns](Local/RationalShortMultiple.lean) satisfying
+`LY = uX` and `0 < ‖X‖∞ ≤ ⌊t^(1/m)⌋`.
+
+## Determinants under scaling
+
+For integral `m×m` matrices, [take absolute determinants](Local/RationalDeterminantTransfer.lean)
+in `LB = uA` to obtain `|det L| |det B| = u^m |det A|`.
+
+For `m,t,u ≥ 1`, `|det L| = tu`, `gcd(t,u) = gcd(u,C!) = 1`
+and `1 ≤ |det A| ≤ C ⌊t^(1/m)⌋^m`, the [index reduction](Local/RationalIndexReduction.lean)
+then gives `|det A| = ts` and `|det B| = s u^(m−1)` with
+`1 ≤ s ≤ C` and `gcd(s,u^(m−1)) = 1`.
+
+## Regular representations and norm factors
+
+In a rational algebra, [lift the column relation](Local/RationalRepresentationTransfer.lean)
+`ρ(β)B = uA` to `ρ(β)ρ(B) = uρ(A)` for the regular representation
+`ρ`. In a field, every nonzero column has nonzero norm.
+
+With an integral multiplication table, the [field reduction](Local/RationalFieldIndexReduction.lean)
+uses `N(X) = |det ρ(X)|`. For integral `β` with `N(β) = tu`,
+`m,t,u ≥ 1` and `gcd(t,u) = gcd(u,C!) = 1`, set `r = ⌊t^(1/m)⌋`.
+Assuming `N(X) ≤ C r^m` for every integral `X` with `‖X‖∞ ≤ r`,
+the reduction produces `A,B` with `N(A) = ts`, `N(B) = s u^(m−1)`,
+`1 ≤ s ≤ C` and `gcd(s,u^(m−1)) = 1`.
+
+## Preserving a coprime determinant factor
+
+If `t ≥ 1`, adding `tZ` to an integral square matrix
+[preserves coprimality](Local/RationalCoprimeResidue.lean) of the determinant to `t`
+for every integral matrix `Z` of the same size.
+
+Let `|det L| = tu` for `t,u ≥ 1`, `W = |det L| L⁻¹` and
+`B = L + t²Z`. For integral square `L,Z` the
+[multiplier](Local/RationalSquarePerturbation.lean) `H = uI + tWZ` is integral and satisfies `LH = uB`.
+
+For `m×m` matrices with `m ≥ 1`, `t ≥ 2` and `gcd(t,u) = 1`,
+[retain the factor](Local/RationalCoprimePerturbation.lean) in `|det B| = tv` with `v ≥ 1` and
+`gcd(t,v) = 1`.
+
+## Interpolation and small prime factors
+
+For integral `L` and natural `a`, the [matrix](Local/RationalScalarInterpolation.lean) `B = L + a(I−L)`
+is integral and agrees with `L` modulo each divisor of `a`.
+
+If `m ≥ 1`, `C ≥ 2` and `|det L| = tu` for positive coprime `t,u`,
+[set a to the factorial power](Local/RationalFactorialAdjustment.lean)
+`t^(C!)`. Then `|det B| = tv` with `v ≥ 1` coprime to both `t` and `C!`.
+
+[Pack the least residues](Local/RationalResidueColumn.lean) of an
+integral column modulo `d` in any base `B ≥ d ≥ 1`.
+
+In a rational algebra the [regular representation](Local/RationalRegularInterpolation.lean) takes
+`X + a(e−X)` to `ρ(X) + a(I−ρ(X))` and respects column shifts.
+
+## Coprime norm factors
+
+With integral multiplication table and unit, [adjust a column](Local/RationalColumnAdjustment.lean)
+to make its complementary norm factor coprime to `C!` for `C ≥ 2`.
+For `2 ≤ t ≤ C`, reduction modulo `t²` preserves the chosen
+coprime factor `t` in a word below `(C²)^m`.
+
+For chosen factors `r,s ≤ C` with quotients coprime to `C!`,
+[multiply the columns](Local/RationalCoprimeProduct.lean) to obtain the factor `rs` and a
+quotient coprime to `C!`.
+
+## A bounded product of encoded columns
+
+In a rational algebra of dimension `m ≥ 1` with integral basis
+and integral unit, fix `C ≥ 2`. [Adjust an integral column](Local/RationalIndexChoice.lean)
+using a valid coprime norm factor or one.
+
+[Decode two inputs and multiply](Local/RationalBoundedInputs.lean). The product of their accepted
+factors divides the product norm with quotient coprime to `C!`.
+
+[Store a coprime norm factor](Local/RationalStoredIndex.lean) `s ≤ C` with the column
+modulo `s²` and recover `s` on decoding.
+
+The [output bound](Local/RationalBoundedProduct.lean) requires a field with the integral basis
+and unit above. For joint factor `t` and `r = ⌊t^(1/m)⌋`, assume
+`|det ρ(X)| ≤ C r^m` on the integral box `‖X‖∞ ≤ r`. Then the
+output lies below `C(C²)^m` and decodes to the reduced index in `[1,C]`.
+
+## A common multiple from bounded multiplication matrices
+
+[Restrict an entry bound to a column](Gram/RationalColumnEntries.lean)
+or to its image under matrix multiplication.
+
+In a commutative algebra with integral basis, let `d` bound the
+entries of the basis multiplication matrices. For `C ≥ (m²d)^m`,
+the [box bound](Local/RationalBasisBox.lean) holds at every radius.
+
+For `C ≥ 1` the [order](Local/RationalIndexOrder.lean) lies between `1` and `C(C²)^m`.
+The field and basis hypotheses, integral unit, `m ≥ 1` and
+`C ≥ 2` give closure of the encoded product.
+
+[Transfer divisibility](Local/RationalIndexLabels.lean) to this order from each bounded
+surjection onto `R` labels respecting a closed label operation
+with `g(g(i,j),i) = j`.
+
+## Quadratic and cyclotomic tables
+
+[Construct the quadratic trace order](Gram/RationalQuadraticCertificate.lean)
+and prove the field property from `d+1 = 4c`.
+
+For prime `d`, [extend the tower](Gram/RationalTraceTowerField.lean) at smaller primes
+using the cycle tests or a checked Pascal row.
+
+The [cyclotomic tables](Gram/RationalCyclotomicHeight.lean) have entry bound one at positive stride.
+
+The [negacyclic tables](Gram/RationalNegacyclicHeight.lean) have entry bound one in every dimension.
+
+The [quadratic tables](Gram/RationalQuadraticHeight.lean) have entry bound `c` for `c ≥ 1`.
+
+[Multiply the bounds under tensor products](Gram/RationalTensorHeight.lean).
+Each left factor of bound one preserves the previous bound.
+
+[Prove integrality of the tensor unit](Gram/RationalTensorUnit.lean) for valid trace orders
+with integral units.
+
+## Index bounds for trace orders
+
+With `C = (m²d)^m` the [address count](Local/RationalIndexSize.lean) is `C^(1+2m)`.
+It is at most `2^(x^(2a+3))` for `a ≥ 1`, `2a+1 ≤ x`, `m ≤ x^a`
+and `d ≤ x`.
+
+For a valid trace order defining a field with integral unit,
+`m ≥ 2` and `d ≥ 1`, the [index order](Gram/RationalTraceIndex.lean) lies between one
+and the address count. Sizes of compatible surjective labelings
+with the completion law divide it.
+
+For `C ≥ 2`, [store the column and compute its correction](Local/RationalStoredShift.lean).
+With an integral basis and unit, `m ≥ 1` and a coprime norm
+factor `t ≤ C`, the result differs from the original by `t²D`
+with `D` integral. Factor one stores the unit exactly.
+
+## Quotients represented by integral pairs
+
+For an integral field basis of dimension `m ≥ 1` with entry bound `d`
+and `C ≥ max(2,(m²d)^m)`, [read the principal relation](Local/RationalReductionRelation.lean)
+for the output column before rounding.
+
+[Specify labels](Local/RationalPairLabels.lean) on prepared inputs,
+their transport by integral square shifts and the principal relation law.
+
+[Read the product label](Local/RationalLabelProduct.lean) and obtain compatibility on the table.
+
+[Find a bounded companion](Local/RationalLabelCompanion.lean) even when the original factor
+exceeds the storage limit.
+
+If every label has a representing pair, [apply the completion law](Local/RationalLabelQuotient.lean)
+to obtain divisibility by the label count.
+
+[Apply the criterion to a trace order](Gram/RationalTraceRepresented.lean) at any model point
+satisfying the hypotheses of its index data.
+
+[Bound an integral determinant](Determinants/RationalBinaryWeight.lean).
+For dimension at most `w` and entries of magnitude at most
+`2^(kw²)`, the determinant has magnitude at most `2^((k+1)w³)`.
 
 ## How matrices are represented
 
@@ -1186,12 +1378,12 @@ the ring `Groth (Q Γ)` into an iPRA derivation of that conjunction.
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Cofactors/` | 14 | Minor determinants, clearing, bounds, and cofactor annihilator vectors. |
-| `Determinants/` | 118 | [Bound a diagonal determinant from bounds on its entries](Determinants/SpecialMatrices/RationalDiagonalBounds.lean). [Compute a diagonal determinant and its prime valuations](Determinants/SpecialMatrices/RationalDiagonalDeterminant.lean). [Add signed logarithm bounds for diagonal entries](Determinants/SpecialMatrices/RationalDiagonalLogBound.lean). [Prove local integrality of a Gaussian determinant from its entries](Determinants/GaussianDeterminantPrimeIntegral.lean). Laplace/last-row expansions, special matrices, and determinant sign transport. |
+| `Determinants/` | 120 | [Bound a diagonal determinant from bounds on its entries](Determinants/SpecialMatrices/RationalDiagonalBounds.lean). [Compute a diagonal determinant and its prime valuations](Determinants/SpecialMatrices/RationalDiagonalDeterminant.lean). [Add signed logarithm bounds for diagonal entries](Determinants/SpecialMatrices/RationalDiagonalLogBound.lean). [Prove local integrality of a Gaussian determinant from its entries](Determinants/GaussianDeterminantPrimeIntegral.lean). Laplace/last-row expansions, special matrices, and determinant sign transport. |
 | `DifferenceTensor/` | 44 | Signed tensor differences on finite grids, line sums, entry bounds, Gaussian denominator clearing and full column rank. |
 | `Fillings/` | 43 | [Check column selections below their respective heights](Fillings/BoundedValidity.lean). [A repeated row label in one column](Fillings/SelectedFillingRepetition.lean) makes the whole filling product zero at every scalar substitution. Selected minors, their polynomial expansions and the Cauchy–Binet formula for products with varying column heights. |
-| `Gram/` | 1,584 | [Read squared magnitudes at a given denominator](Gram/Frobenius/GaussianSquareReading.lean). [Bound the Frobenius norm from entrywise estimates](Gram/Frobenius/GaussianFrobeniusBound.lean). Gram determinants, Hadamard bounds, pivot schedules, weighted covolumes, universal rational inverse `H⁻¹ = L⁻¹ D⁻¹ (L⁻¹)ᵀ`, root-free weighted & metric Cauchy–Schwarz, dual-coordinate short-vector box bounds (`RationalPositiveDefiniteInverse`), and general logarithmic Gram determinant bounds (`RationalGramLogBound`), and exact Gram-factor column & witness transformation with literal determinant-code preservation and `stackFee` invariance (`RationalGramTransformFee`). |
-| `Local/` | 310 | [Derive integrality from weighted columns](Local/RationalKernelIntegral.lean). [Test prime divisibility and integrality on a bounded matrix](Local/RationalPrimeMatrixTests.lean). [Transfer the valuation through paired Euler factors](Local/RationalEulerEstimate.lean). [Compute the valuation of an ordered product](Local/RationalLatticeGaugeList.lean). [Compare the gauges of an integral matrix and its powers after subtracting the identity](Local/RationalLatticePowerDistance.lean). `p`-local valuation order, rectangular matrix algebra, Smith normal form, clearing, lattices, optimal carry, block-triangular determinants, local defect / quotient stacks, exceptional-prime exact inclusion, layer counting, sandwich integrality, focused lifting defect, lattice intersections, multilevel colength drops, Cholesky metric-transform invariance, row-menu/Cholesky/multilevel Gram determinant bridges (`RationalLocalGramBridge`), finite-precision ℤ_(p)/p^e module-lattice calculus, kernel/image lattices, exact length additivity, tilting target lattices (`RationalLocalModuleLength`), `p`-local characteristic-matrix bad-residue / eigenvalue counting (`RationalLocalEigenvalueCount`), constructive local tilting descent (`RationalLocalTiltingDescent`), constructive `p`-local congruence, intersections, orthogonal duality, and torsion-relation length bounds (`RationalLocalDuality`), sharp maximal minors, relation-matrix extraction, and block Fitting bounds (`RationalLocalSharpMinors`), block Jacobi complementary minors, hyperbolic border stabilization, constructive primitive saturation, unimodular extension, and orthogonal unimodular bases (`RationalLocalJacobi`), complementary-lattice Jacobi discriminants & isotropic retraction stabilization (`RationalLocalJacobiRetraction`), and multi-prime filtered row-menu enlargement, unsupported denominator-prime tariff accounting, and weighted schedule recomputation (`RationalTwoPrimeRowTrial`), and prime-independent signed adjugates, `G`-metric / `∗`-Hermitian / rank-one projector denominator-clearing tests, exhibited-precision nonvanishing, auxiliary `3 v U` threshold budget, and decidable bounded-menu regular-twist selection (`RationalProjectorDenominatorTest`). |
-| `Matrices/` | 991 | [Build a rational diagonal matrix from a sequence](Matrices/RationalDiagonalMatrix.lean). [Invert cyclic matrices](Matrices/RationalCyclicInverse.lean). [Choose whole columns by a list of indices](Matrices/ColumnDictionary.lean). [Use a rectangular identity to witness full column rank](Matrices/GaussianRectangularIdentity.lean). [Transport null vectors and detect a nonzero column](Matrices/GaussianKernelTransport.lean). [Sum a fixed block for each matrix term](Matrices/RationalMatrixSumBlocks.lean) and [expand matrix powers in a common window](Matrices/RationalBinomialWindow.lean). [Reduce cyclic matrix powers](Matrices/RationalCyclicPowerReduction.lean). Gaussian rational matrix finite sums, dot products, matrix norms, [entrywise prime-power divisibility](Matrices/GaussianPrimeDivisibility.lean), matrix subtraction, rational trace & rectangular cyclicity, `G`-metric orthogonal projectors, [rectangular metric adjoints, Pythagoras for Gram matrices, Hilbert–Schmidt nonnegativity, and trace positivity for self-adjoint squares](Matrices/RationalMatrixTraceAndProjectors.lean), [Hilbert–Schmidt contraction and trace Cauchy–Schwarz](Matrices/RationalMetricTraceInequalities.lean), compression/quadratic projector majorant, matrix orbit step gain, and root-free `199/200` greedy rank step (`RationalMetricTraceInequalities`), Kronecker products, stride/commutation permutation, determinant power-product law, inverse/trace/projector/Hilbert–Schmidt multiplicativity, and `p`-local unimodularity (`RationalKroneckerProduct`), finite matrix/scalar products & `p`-adic valuation sums, `LiftTriangle` exchange law, determinant & valuation balance for lift chains, good-subspace restriction & weighted chain monotonicity, and Kronecker-product triangle tensor closure (`RationalLiftChainExchange`), elementary/swap/sign-flip determinant laws, block Schur complement determinant factorization, and `h × h` block-matrix algebra & multiplication (`RationalBlockSchur`), finite-dimensional rational/commutative/`∗`-algebra regular representation `L(x)`, basis trace Gram `T`, block trace form `H₀(G) = (I_v ⊗ T) G`, block `∗`-adjoints, pullbacks, and weighted trace-metric determinants/inverses (`RationalStarAlgebraTraceForm`), rational field dichotomy `isRatField`, bounded pivot scan `firstBlockPivot`, block-algebra matrices `isBlockAlgMat`, block `∗`-Hermitian pullbacks & `K`-linear projectors, iterated block Schur determinant `blockAlgDet`, master norm-determinant identity `det_Q(A) = N_{K/Q}(det_K A)` (`determinant_eq_algNorm_blockAlgDet`, `val_determinant_eq_val_algNorm`), and trace-form / Kronecker / `∗`-adjoint corollaries (`RationalBlockAlgebraDeterminant`), block `∗`-Hermitian adjoints & `K`-linear trace-form orthogonal projectors (`blockHermAdjoint`, `orthProjector_traceForm_blockAlgMat`), `2D - D²` quadratic envelopes & rank lower bounds (`quadEnvelope_trace_le_projector`, `traceForm_quadEnvelope_rank_lower_bound`), norm-level lift-chain & good-subspace exchange laws (`determinant_blockAlg_lift_chain_exchange`, `determinant_blockAlg_good_subspace_lift_chain_exchange`), and `K`-norm Gram & lattice valuation floors (`val_algNorm_two_sided_floor`, `val_algNorm_traceForm_ge_two_rowLatticeVal`, `RationalBlockAlgebraLiftExchange`), strict SPD quadratic forms (`quadForm_zero_iff_vecZero`), universal `2 × 2` bordered block-Schur positive-pivot equivalence (`positivePivots_bordered`), `G`-orthogonal projector uniqueness & subspace algebra (`orthProjector_eq_of_mutual_absorb`, `orthProjector_sum_orthogonal`), primitive-recursive column-block absorption `absorbCols` & exact kernel-complement projector `kernelCompProj` with greedy energy contraction (`absorbCols_kernel_complement`, `absorbCols_residual_energy_le`), full-rank auxiliary basis completion `completeBasis` with two-cohort Gram-log determinant bound (`completeBasis_gram_log_under`, `RationalOrthogonalBasis`), finite matrix sums/averages (`matSum`, `matAvg`), primitive-recursive greedy block absorption `greedyBlocks` with invariant, rank-sequence, and short-column bounds, orbit greedy rank selection (`orbit_greedy_selection_of_dom`, `orbit_greedy_selection_quad_envelope`), root-free `199/200` near-isometric translate greedy selection (`greedy_199_200_step_gain`, `greedy_199_200_subspace_selection`) with `completeBasis_gram_log_under` Gram-log determinant bridges (`RationalGreedySubspaceSelection`), rational positive-definite equivalence `posDef H m ↔ positivePivots H m`, quadratic/bilinear Schur splitting (`quadForm_schur_split`), and `positivePivots` closure (`scaleMat`, `matAdd_psd`, `matAdd`, `add_metricGram`, `blockDiagMat`, `principal_subMat`, `ratInv`, `metricGram_of_inj`, `matKron`, `blockMetric`, `weightedTraceMetric`, `RationalPositiveDefiniteEquivalence`), Sylvester's leading-principal-minor criterion (`sylvester_iff`, `sylvester_posDef_iff`), rational Loewner partial order calculus (`loewnerLe_blockSchur`, `loewnerLe_determinant_le`, `determinant_le_of_add_psd`, `loewnerLe_ratInv`), Fischer's inequality (`fischer_inequality`), uniform `h × h` block Hadamard (`block_hadamard_inequality`), and sharp trace-form / Hermitian block Hadamard (`traceForm_block_hadamard`, `hermitian_block_hadamard`, `RationalLoewnerAndFischer`), rational spectral/trace bounds: PSD product trace positivity (`trace_mul_posSemiDef_nonneg`), Loewner trace domination (`posSemiDef_le_trace_id`), swap-conjugation & exact last inverse diagonal `(A⁻¹)_{m,m} = det(A_{1..m})/det(A)` (`ratInv_last_diag_eq_det_div`), scalar Hadamard (`hadamard_det_le_diag_prod`, `det_le_trace_pow`), Rayleigh trace/determinant sandwich (`rayleigh_sandwich_det_trace`), change-of-basis Frobenius bounds (`changeOfBasis_frobenius_le_det_trace`), and the trace–determinant bounds from [rational AM–GM](../Inequalities/Weighted/RationalAMGM.lean) (`det_le_trace_amgm`, `ratInv_diag_le_trace_amgm_div_det`, `RationalSpectralAndTraceBounds`), and Hadamard product algebra (`matHadamard`), Schur Product Theorem (`posSemiDef_matHadamard`, `positivePivots_matHadamard`, `loewnerLe_matHadamard`), Oppenheim's determinant inequalities (`oppenheim_det_ge_det_diagProd`, `oppenheim_det_ge_diagProd_det`, `oppenheim_det_ge_det_mul_det`), Kronecker PSD & Loewner monotonicity (`posSemiDef_matKron`, `loewnerLe_matKron`), and trace-form spectral corollaries (`traceForm_det_le_trace_amgm`, `traceForm_rayleigh_lower_det_trace`, `traceForm_ratInv_trace_le_det_trace`, `traceForm_changeOfBasis_entry_sq_le_det_trace`, `weightedTraceMetric_rayleigh_lower_det_trace`, `RationalSchurProductAndOppenheim`). |
+| `Gram/` | 1,594 | [Read squared magnitudes at a given denominator](Gram/Frobenius/GaussianSquareReading.lean). [Bound the Frobenius norm from entrywise estimates](Gram/Frobenius/GaussianFrobeniusBound.lean). Gram determinants, Hadamard bounds, pivot schedules, weighted covolumes, universal rational inverse `H⁻¹ = L⁻¹ D⁻¹ (L⁻¹)ᵀ`, root-free weighted & metric Cauchy–Schwarz, dual-coordinate short-vector box bounds (`RationalPositiveDefiniteInverse`), and general logarithmic Gram determinant bounds (`RationalGramLogBound`), and exact Gram-factor column & witness transformation with literal determinant-code preservation and `stackFee` invariance (`RationalGramTransformFee`). |
+| `Local/` | 343 | [Derive integrality from weighted columns](Local/RationalKernelIntegral.lean). [Test prime divisibility and integrality on a bounded matrix](Local/RationalPrimeMatrixTests.lean). [Transfer the valuation through paired Euler factors](Local/RationalEulerEstimate.lean). [Compute the valuation of an ordered product](Local/RationalLatticeGaugeList.lean). [Compare the gauges of an integral matrix and its powers after subtracting the identity](Local/RationalLatticePowerDistance.lean). `p`-local valuation order, rectangular matrix algebra, Smith normal form, clearing, lattices, optimal carry, block-triangular determinants, local defect / quotient stacks, exceptional-prime exact inclusion, layer counting, sandwich integrality, focused lifting defect, lattice intersections, multilevel colength drops, Cholesky metric-transform invariance, row-menu/Cholesky/multilevel Gram determinant bridges (`RationalLocalGramBridge`), finite-precision ℤ_(p)/p^e module-lattice calculus, kernel/image lattices, exact length additivity, tilting target lattices (`RationalLocalModuleLength`), `p`-local characteristic-matrix bad-residue / eigenvalue counting (`RationalLocalEigenvalueCount`), constructive local tilting descent (`RationalLocalTiltingDescent`), constructive `p`-local congruence, intersections, orthogonal duality, and torsion-relation length bounds (`RationalLocalDuality`), sharp maximal minors, relation-matrix extraction, and block Fitting bounds (`RationalLocalSharpMinors`), block Jacobi complementary minors, hyperbolic border stabilization, constructive primitive saturation, unimodular extension, and orthogonal unimodular bases (`RationalLocalJacobi`), complementary-lattice Jacobi discriminants & isotropic retraction stabilization (`RationalLocalJacobiRetraction`), and multi-prime filtered row-menu enlargement, unsupported denominator-prime tariff accounting, and weighted schedule recomputation (`RationalTwoPrimeRowTrial`), and prime-independent signed adjugates, `G`-metric / `∗`-Hermitian / rank-one projector denominator-clearing tests, exhibited-precision nonvanishing, auxiliary `3 v U` threshold budget, and decidable bounded-menu regular-twist selection (`RationalProjectorDenominatorTest`). |
+| `Matrices/` | 992 | [Build a rational diagonal matrix from a sequence](Matrices/RationalDiagonalMatrix.lean). [Invert cyclic matrices](Matrices/RationalCyclicInverse.lean). [Choose whole columns by a list of indices](Matrices/ColumnDictionary.lean). [Use a rectangular identity to witness full column rank](Matrices/GaussianRectangularIdentity.lean). [Transport null vectors and detect a nonzero column](Matrices/GaussianKernelTransport.lean). [Sum a fixed block for each matrix term](Matrices/RationalMatrixSumBlocks.lean) and [expand matrix powers in a common window](Matrices/RationalBinomialWindow.lean). [Reduce cyclic matrix powers](Matrices/RationalCyclicPowerReduction.lean). Gaussian rational matrix finite sums, dot products, matrix norms, [entrywise prime-power divisibility](Matrices/GaussianPrimeDivisibility.lean), matrix subtraction, rational trace & rectangular cyclicity, `G`-metric orthogonal projectors, [rectangular metric adjoints, Pythagoras for Gram matrices, Hilbert–Schmidt nonnegativity, and trace positivity for self-adjoint squares](Matrices/RationalMatrixTraceAndProjectors.lean), [Hilbert–Schmidt contraction and trace Cauchy–Schwarz](Matrices/RationalMetricTraceInequalities.lean), compression/quadratic projector majorant, matrix orbit step gain, and root-free `199/200` greedy rank step (`RationalMetricTraceInequalities`), Kronecker products, stride/commutation permutation, determinant power-product law, inverse/trace/projector/Hilbert–Schmidt multiplicativity, and `p`-local unimodularity (`RationalKroneckerProduct`), finite matrix/scalar products & `p`-adic valuation sums, `LiftTriangle` exchange law, determinant & valuation balance for lift chains, good-subspace restriction & weighted chain monotonicity, and Kronecker-product triangle tensor closure (`RationalLiftChainExchange`), elementary/swap/sign-flip determinant laws, block Schur complement determinant factorization, and `h × h` block-matrix algebra & multiplication (`RationalBlockSchur`), finite-dimensional rational/commutative/`∗`-algebra regular representation `L(x)`, basis trace Gram `T`, block trace form `H₀(G) = (I_v ⊗ T) G`, block `∗`-adjoints, pullbacks, and weighted trace-metric determinants/inverses (`RationalStarAlgebraTraceForm`), rational field dichotomy `isRatField`, bounded pivot scan `firstBlockPivot`, block-algebra matrices `isBlockAlgMat`, block `∗`-Hermitian pullbacks & `K`-linear projectors, iterated block Schur determinant `blockAlgDet`, master norm-determinant identity `det_Q(A) = N_{K/Q}(det_K A)` (`determinant_eq_algNorm_blockAlgDet`, `val_determinant_eq_val_algNorm`), and trace-form / Kronecker / `∗`-adjoint corollaries (`RationalBlockAlgebraDeterminant`), block `∗`-Hermitian adjoints & `K`-linear trace-form orthogonal projectors (`blockHermAdjoint`, `orthProjector_traceForm_blockAlgMat`), `2D - D²` quadratic envelopes & rank lower bounds (`quadEnvelope_trace_le_projector`, `traceForm_quadEnvelope_rank_lower_bound`), norm-level lift-chain & good-subspace exchange laws (`determinant_blockAlg_lift_chain_exchange`, `determinant_blockAlg_good_subspace_lift_chain_exchange`), and `K`-norm Gram & lattice valuation floors (`val_algNorm_two_sided_floor`, `val_algNorm_traceForm_ge_two_rowLatticeVal`, `RationalBlockAlgebraLiftExchange`), strict SPD quadratic forms (`quadForm_zero_iff_vecZero`), universal `2 × 2` bordered block-Schur positive-pivot equivalence (`positivePivots_bordered`), `G`-orthogonal projector uniqueness & subspace algebra (`orthProjector_eq_of_mutual_absorb`, `orthProjector_sum_orthogonal`), primitive-recursive column-block absorption `absorbCols` & exact kernel-complement projector `kernelCompProj` with greedy energy contraction (`absorbCols_kernel_complement`, `absorbCols_residual_energy_le`), full-rank auxiliary basis completion `completeBasis` with two-cohort Gram-log determinant bound (`completeBasis_gram_log_under`, `RationalOrthogonalBasis`), finite matrix sums/averages (`matSum`, `matAvg`), primitive-recursive greedy block absorption `greedyBlocks` with invariant, rank-sequence, and short-column bounds, orbit greedy rank selection (`orbit_greedy_selection_of_dom`, `orbit_greedy_selection_quad_envelope`), root-free `199/200` near-isometric translate greedy selection (`greedy_199_200_step_gain`, `greedy_199_200_subspace_selection`) with `completeBasis_gram_log_under` Gram-log determinant bridges (`RationalGreedySubspaceSelection`), rational positive-definite equivalence `posDef H m ↔ positivePivots H m`, quadratic/bilinear Schur splitting (`quadForm_schur_split`), and `positivePivots` closure (`scaleMat`, `matAdd_psd`, `matAdd`, `add_metricGram`, `blockDiagMat`, `principal_subMat`, `ratInv`, `metricGram_of_inj`, `matKron`, `blockMetric`, `weightedTraceMetric`, `RationalPositiveDefiniteEquivalence`), Sylvester's leading-principal-minor criterion (`sylvester_iff`, `sylvester_posDef_iff`), rational Loewner partial order calculus (`loewnerLe_blockSchur`, `loewnerLe_determinant_le`, `determinant_le_of_add_psd`, `loewnerLe_ratInv`), Fischer's inequality (`fischer_inequality`), uniform `h × h` block Hadamard (`block_hadamard_inequality`), and sharp trace-form / Hermitian block Hadamard (`traceForm_block_hadamard`, `hermitian_block_hadamard`, `RationalLoewnerAndFischer`), rational spectral/trace bounds: PSD product trace positivity (`trace_mul_posSemiDef_nonneg`), Loewner trace domination (`posSemiDef_le_trace_id`), swap-conjugation & exact last inverse diagonal `(A⁻¹)_{m,m} = det(A_{1..m})/det(A)` (`ratInv_last_diag_eq_det_div`), scalar Hadamard (`hadamard_det_le_diag_prod`, `det_le_trace_pow`), Rayleigh trace/determinant sandwich (`rayleigh_sandwich_det_trace`), change-of-basis Frobenius bounds (`changeOfBasis_frobenius_le_det_trace`), and the trace–determinant bounds from [rational AM–GM](../Inequalities/Weighted/RationalAMGM.lean) (`det_le_trace_amgm`, `ratInv_diag_le_trace_amgm_div_det`, `RationalSpectralAndTraceBounds`), and Hadamard product algebra (`matHadamard`), Schur Product Theorem (`posSemiDef_matHadamard`, `positivePivots_matHadamard`, `loewnerLe_matHadamard`), Oppenheim's determinant inequalities (`oppenheim_det_ge_det_diagProd`, `oppenheim_det_ge_diagProd_det`, `oppenheim_det_ge_det_mul_det`), Kronecker PSD & Loewner monotonicity (`posSemiDef_matKron`, `loewnerLe_matKron`), and trace-form spectral corollaries (`traceForm_det_le_trace_amgm`, `traceForm_rayleigh_lower_det_trace`, `traceForm_ratInv_trace_le_det_trace`, `traceForm_changeOfBasis_entry_sq_le_det_trace`, `weightedTraceMetric_rayleigh_lower_det_trace`, `RationalSchurProductAndOppenheim`). |
 | `StandardModel/` | 4 | Standard-model matrix/determinant helper evaluations. |
 
 The [Hermitian Newton step](Matrices/GaussianHermitianNewton.lean) and

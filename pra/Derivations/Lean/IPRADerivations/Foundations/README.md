@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **613 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **617 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -54,6 +54,11 @@ finds an input of nonzero weight mapping to that row. The bound
 For a bounded list of distinct indices,
 [`support_sum`](HistogramSupport.lean) sums the indicators of positive
 counts to recover the length of the list.
+
+## Pairing a positive index with a word
+
+[Pack](PositiveRadixPair.lean) `1 ≤ r ≤ C` and `z < N` as `x = zC + (r−1) < CN`.
+Decode `r = 1 + (x mod C)` and `z = ⌊x/C⌋`.
 
 ## Reading a coded sequence
 
@@ -133,6 +138,17 @@ Given pairwise distinct entries in the first `m` positions of a coded
 list, [`distinct_no_rep`](RuntimePermutationNoRep.lean) gives
 `Pigeonhole.noRep`. For each `i < m` the count of positions `j < i`
 with the same entry is zero. The conversion needs no bound on the entries.
+
+## Integer roots
+
+For `k ≥ 1`, the [integer root](IntegerRoot.lean) `s` of `t` satisfies
+`s^k ≤ t < (s+1)^k`. Use `le_of_power` to deduce `x ≤ s` from `x^k ≤ t`.
+
+## Products and powers of dyadic bounds
+
+[Combine dyadic bounds](DyadicSize.lean). For `u ≤ 2^(x^a)` and `v ≤ x^b`,
+one has `u^v ≤ 2^(x^(a+b))`. For `v ≤ 2^(x^b)`, `x ≥ 2` and
+`a ≤ b`, one has `uv ≤ 2^(x^(b+1))`.
 
 ## A cutoff for a progression of powers
 
@@ -390,7 +406,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (407 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (411 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.
@@ -399,6 +415,8 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 - [Ceiling division](CeilingDivision.lean) proves that `ceilDiv G D ≤ t` is equivalent to `G ≤ D * t` for positive `D`. The least multiple of `D` covering `G` is strictly below `G + D`. Rounding up a power of two therefore stays below the next power when `D` is at most the original power.
 - [Read a prefix of a mapped row](SequenceImageRows.lean) or compose two array maps through a given intermediate array.
 - [Compare two bounded intervals](BoundedSections.lean) using `sectionInto`. Prove the range bound and the return identity together for each direction, then apply `size_of_sections`.
+- [Classify indices by a bounded family of keys](BoundedClassKeys.lean).
+  Two indices belong to the same class exactly when every key agrees.
 - [Bounded inverse and cardinality](BoundedInverse.lean) proves via `Core/Pigeonhole` that every bounded injection on `[0, N)` has a primitive-recursive preimage (`bounded_preimage_spec`), every left inverse on `[0, N)` to a self-map of `[0, N)` maps `[0, N)` into `[0, N)` and is a right inverse (`bounded_right_of_left_inv`), and mutually left-inverse maps between `[0, M)` and `[0, N)` force `M = N` (`bounded_injection_le`, `bounded_bijection_card_eq`).
 - [Signed price accounting and tariff selection](SignedPriceAccounting.lean) embeds strict signed order trichotomy and positive multiplier cancellation (`zlt`, `zle_or_zlt`, `zle_cancel_pos_left`, `zle_cancel_pos_right`), determinant basis-change fee invariance (`fee_invariance`, `change_of_basis`, `stack_fee_invariance`, `principal_accounting_fee_invariance`), stack-fee and mesh accounting (`principal_of_stack`, `bound_of_minor`, `fee_mono`, `optimal_stack`, `scalar_eleven`, `net_of_split`), and filtered tariff selection (`filtered_mono`, `filtered_quotient`, `defect_nonneg`, `tariff_le`) in `Prf PRAAx`.
 - [Unsplit net budget, interval enclosures, and defect budget](SignedNetBudget.lean) embeds arbitrary-arity unsplit net budget and enclosure slack tests (`original_netT_iff_maximum`, `original_net_iff_maximum`, `archMaximumT_enclosure_bounds`, `original_net_of_enclosure_maximum`, `enclosure_slack_refinement_terminates`), normalized signed-coefficient interval-sum bounds (`znorm`, `normZB`, `signed_interval_sum_bounds`), the half-unit unsplit-vs-split acceptance separation (`split_witnesses_upper_bound`, `half_unit_unsplit_accepts_split_rejects`), and the cleared schedule defect budget and falsification test (`optimal_row_eq_valuation_plus_defect`, `stack_fee_eq_valuation_plus_defect`, `weighted_defect_sum_decomposition`, `defect_budget_iff_originalNet`, `defect_lower_bound_falsifies_schedule`) in `Prf PRAAx`.

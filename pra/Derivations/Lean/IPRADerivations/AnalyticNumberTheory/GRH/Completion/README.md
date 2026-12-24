@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,938 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,950 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -495,6 +495,51 @@ from the degree and two bounded class inputs.
 [Use a sufficient test at every prime](OrdinaryQueryClassInputs.lean).
 This stronger condition supplies the previous finite tests.
 The rank conditions and real estimates remain required.
+
+## Trace orders for ordinary twists
+
+[Compute the quadratic coefficient](OrdinaryTwistParameter.lean)
+from `d mod 18480 = 9239`. This gives `d+1 = 4c` and `d > 11`.
+
+[Adjoin the five conductor factors](OrdinaryTraceExtension.lean)
+over a tower with limit above `11`. They
+[preserve the entry bound](OrdinaryTraceExtensionHeight.lean).
+
+For prime `d ≡ 9239 mod 18480`, [construct the trace order](OrdinaryMovingTrace.lean)
+at level `x` with dimension `2 fullCount(18480,x)` and
+entry bound `(d+1)/4`.
+
+For `q.N ≥ 100` under the supply guard, [bound the trace index](OrdinaryQueryClassOrder.lean)
+between `1` and `2^(x^29)` at cutoff `x`.
+
+[Include the level factor](OrdinaryQueryLevelGroup.lean), bounded
+by `2^(x^34)`. The product satisfies `classBound` under the same
+hypotheses.
+
+## Prime valuations of the projection integer
+
+[Bound the class contribution](TerminalRateHeckeClassCharge.lean) at each prime `p` using
+`p^a ∣ H`, `p^b ∣ U` and `p^c ∣ HG` for positive `H,U,G`.
+
+For `G` equal to the level factor, [include the defect](OrdinaryQueryProjectorCharge.lean)
+under the supply guard to bound the projector valuation from below.
+
+[Transfer the sampled test](OrdinaryQuerySampledCharge.lean) from the prime power
+`p^projectorCharge` to the fixed projector.
+
+## Primewise quotient certificates
+
+[Choose represented quotients](OrdinaryQueryRepresentedClasses.lean)
+for the ordinary and level contributions at each prime. Both
+sizes divide the same trace index for `q.N ≥ 100`.
+
+[Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
+For `q.N ≥ 100` under the supply guard its value lies between
+`1` and `2^(x^2000)` at cutoff `x`.
+
+The [conditional RH criterion](OrdinaryQueryRepresentedInputs.lean) uses that computed integer.
+Its required prime divisibilities remain open, as do the represented
+quotients, sampled inequalities and common arithmetic and real witnesses.
 
 ## Conventions
 
