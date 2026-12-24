@@ -4868,6 +4868,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassMoveForward`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMoveForward.lean) | Given a kernel pair, `move_forward` proves that its two induced maps permute the class labels when the forward kernel respects equality of labels. The complementary kernel supplies a bounded right inverse. |
 | [`Analysis/LinearAlgebra/Local/RationalClassTagLaws`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagLaws.lean) | The structure `TagLaws` specifies the unit, symmetry and substitution laws on active witnesses. Theorem `principal_live` proves activity of the principal class, and `Produces.unique` proves that two active witnesses to the same pair have equal labels. |
 | [`Analysis/LinearAlgebra/Local/RationalClassTagTranslation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagTranslation.lean) | For a kernel pair, `shifted_live` proves activity after a shift. Under the tag laws, `Translates.respects` derives preservation of label equality when shifting the first input and the witness preserves both tag equations. |
+| [`Analysis/LinearAlgebra/Local/RationalClassOperationUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOperationUnit.lean) | Theorem `read_label` gives an active class representing each input label. Under the tag laws, `TagLaws.operation_unit` fixes each input at the principal class and `TagLaws.operation_zero` reads the label of any active class at input zero. |
+| [`Analysis/LinearAlgebra/Local/RationalClassOperationClosure`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOperationClosure.lean) | The predicate `Closed` requires the decoded result to have the requested tags for every active class and valid input label. Theorem `TagLaws.start` gives the principal case. Theorems `Translates.witness` and `Translates.advance` carry realization through one kernel shift. |
+| [`Analysis/LinearAlgebra/Local/RationalClassOperationSymmetry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOperationSymmetry.lean) | On a closed image satisfying the tag laws, `Closed.symmetric` allows two active classes to exchange roles. For a paired kernel translating the tag equations, `Closed.action` identifies the result after shifting the first address with the induced map applied to the old output. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagClosure`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagClosure.lean) | On a valid table with predecessors and a positive cutoff covering every active class, `Valid.tag_closure` derives closure of the image from the tag laws and translation by each right kernel. Address induction tests the two computed tag equalities at a fixed input label. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24065,6 +24069,37 @@ and the witness in each of two unit identities.
 For equally labelled inputs, substitution and
 uniqueness then identify the labels of the
 two shifted witnesses.
+
+#### Closing the finite tag image under the label operation
+
+[Evaluate the operation at the principal class and at zero](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOperationUnit.lean).
+The principal class fixes every input label.
+At input zero, the decoded address has the
+same label as the principal class. Substitution
+therefore recovers the label of the first
+argument whenever that class is active.
+
+[Carry realization of both tags through one kernel step](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOperationClosure.lean).
+The unit law gives the first witness. Shifting
+the current class and its decoded result gives
+a witness at the next class. The paired kernel
+ensures that this witness remains active, so
+the next lookup realizes the required tags.
+
+[Derive symmetry and the action on output labels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOperationSymmetry.lean).
+Closure supplies an active witness for
+each operation. Swapping the two classes
+preserves its label. Translating the first
+address moves the output label by the
+computed kernel map.
+
+[Prove closure for every active class](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagClosure.lean).
+Fix the input label. The lookup computes
+a witness, so checking its two tag values
+is a quantifier-free test. The principal
+class supplies the base case and each right
+kernel preserves the test. Address induction
+gives closure on the full image.
 
 #### A prime product for the selected progression
 
