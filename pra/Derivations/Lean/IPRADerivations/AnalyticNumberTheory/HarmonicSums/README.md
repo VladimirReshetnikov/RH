@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **248 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
+This directory contains **249 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
 
 ## Subdirectories
 
@@ -387,3 +387,5 @@ inequalities from the size assumptions.
 [Lift disjoint-window accumulation to arbitrary-length schedules `S : PTm 1`](PrimeReciprocals/ScheduleWindowReciprocalBounds.lean) via `term_induction_upto` (`schedule_zero_le`, `schedule_le_top`, `windowRemaining_empty`, `windowRemaining_sub_le_remaining`, `windowRemaining_of_schedule_prod_le`, `remaining_of_schedule_prod_le`, `layers_of_schedule_prod_le`, `windowRemaining_of_schedule_dyadic_sum_le`, `remaining_of_schedule_dyadic_sum_le`, `layers_of_schedule_dyadic_sum_le`, `natEuler_schedule_doubling_le_remaining_exact`, `natEuler_schedule_doubling_le_layers_exact`).
 
 [Specialize arbitrary-length schedule accumulation to the concrete dyadic Euler-slot schedule `two + u(k) = 2^{E₀ + k}`](PrimeReciprocals/DyadicShellScheduleBounds.lean) (`dyadicEulerSchedule`, `dyadicShellExp`, `dyadicShellHalf`, `dyadicShellCap`, `dyadicShellGain`, `dyadicShellGainSum`, `two_add_dyadicEulerSchedule`, `dyadicEulerSchedule_mono`, `dyadicShellHalf_pos`, `dyadicShell_large_base`, `dyadicShell_dyadic_floor`, `dyadicShell_cap_fit`, `dyadicShell_width_lower`, `dyadicShell_doubling_le_remaining_exact`, `dyadicShell_doubling_le_layers_exact`, `dyadicShell_of_complementary_euler_le_remaining_exact`, `dyadicShell_of_complementary_euler_le_layers_exact`).
+
+[Prove closed-form finite-sum identities and sub-cutoff / in-window lower bounds on `dyadicShellGainSum`](PrimeReciprocals/DyadicShellGainLowerBounds.lean) (`two_mul_dyadicShellHalf_add_two`, `four_mul_succ_dyadicShellHalf_eq_cap`, `sum_dyadicShellCap_add_eq`, `two_mul_sum_dyadicShellHalf_add_eq`, `two_mul_sum_dyadicShellExp_add_eq`, `dyadicShellGain_subcutoff_lower`, `two_mul_dyadicShellGainSum_subcutoff_lower`, `four_mul_dyadicShellHalf_mul_width_lower`, `four_mul_dyadicShellGain_inwindow_lower`, `eight_mul_dyadicShellGainSum_inwindow_lower`).
