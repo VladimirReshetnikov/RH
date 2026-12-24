@@ -4235,6 +4235,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceRecurrence`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceRecurrence.lean) | For any number k of factors, `step` gives Dⱼ(i+1) = Dⱼ(i) + Dⱼ₊₁(i) through order d. If k ≤ d then `constant_top` shows D at order d is constant across adjacent positions. |
 | [`Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceTable`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceTable.lean) | Theorem `table_entry` reads the stored entry at order j using a paired position and parameter. At a model point with k ≤ d, `table_differences` supplies a signed difference table through order d for any length N. Both k and d may depend on the parameter. |
 | [`Analysis/FiniteOperations/FiniteDifferences/AffineProgressionCounts`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineProgressionCounts.lean) | For any product of k signed affine factors, `sign_product` identifies the nonpositivity test at a position. For r,s ≤ q, `progressions_at` and `progressions` bound the gap between the counts on qi+r and qi+s for i < L by k, first at a model point and then in iPRA. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceSum`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceSum.lean) | The program `total` sums R signed multiples of order-j entries for products of d affine factors. Theorem `term_at` identifies each term at its own coefficient and factor parameters. Constant factors of one allow shorter products. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AffineSumRecurrence`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineSumRecurrence.lean) | For a signed sum of R products with d factors apiece, `total_step` gives the forward recurrence at each order j ≤ d and `total_constant` gives equality at adjacent positions for order d. The degree bound is independent of R. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AffineSumTable`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineSumTable.lean) | Theorem `sum_entry` identifies each entry of the signed table with the weighted sum at that order and position. Theorem `sum_differences` verifies the recurrence and constant top order d at every model point for any length N. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AffineSumProgressions`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineSumProgressions.lean) | Theorem `sample_sign` tests the entire signed sum at qi+r. For r,s ≤ q, `sum_progressions` gives a closed iPRA proof that the counts of nonpositive values on qi+r and qi+s for i < L differ by at most d. The bound holds for any number R of products of d affine factors. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19070,6 +19074,28 @@ at `qi+r` and `qi+s` over `i < L`, where `r,s ≤ q`.
 Taking `d = k` bounds their difference by `k`, including
 when some factors vanish. Model completeness gives the
 iPRA derivation for arbitrary coefficients, spacing and length.
+
+#### Signed sums of affine products
+
+For each order `j`, [sum the weighted differences](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceSum.lean)
+of `R` products of `d` affine factors. Each product has
+its own signed coefficient and factors. Products with fewer
+factors can use ones in the remaining positions.
+
+The [forward recurrence passes through the signed sum](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineSumRecurrence.lean).
+Each product has constant difference of order `d`, so the
+same order is constant for their sum, regardless of `R`.
+
+These sums form [one signed difference table](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineSumTable.lean) through
+order `d` on any finite line. The nonpositivity test at
+order zero applies to the whole sum, allowing cancellation
+between summands.
+
+For offsets `r,s ≤ q`, [compare nonpositive counts for the signed sum](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineSumProgressions.lean)
+on `qi+r` and `qi+s` over `i < L`. The closed iPRA theorem
+`sum_progressions` bounds their gap by `d`, independently
+of the number of products, the spacing and the length. The
+degree and these parameters may all vary with the quantified input.
 
 #### A prime product for the selected progression
 

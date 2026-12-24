@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **65 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
+This directory contains **69 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
 
 [Read the nonpositivity bit of a signed sum](FiniteDifferences/SignedSelectorAdd.lean)
 as one of the two input bits, including the case of a zero sum.
@@ -55,6 +55,18 @@ over an arbitrary finite range of positions.
 [Bound the gap between nonpositive counts of an affine product](FiniteDifferences/AffineProgressionCounts.lean)
 on two arithmetic progressions by the number of factors.
 
+[Form signed sums of affine products and their differences](FiniteDifferences/AffineDifferenceSum.lean)
+with a separate coefficient and factor list for every summand.
+
+[Transfer the recurrence and the constant top entry to a signed sum](FiniteDifferences/AffineSumRecurrence.lean)
+with the same degree bound for every number of summands.
+
+[Construct one signed difference table for the entire sum](FiniteDifferences/AffineSumTable.lean)
+with its rows indexed by sample positions.
+
+[Bound the difference in nonpositive counts for a signed sum](FiniteDifferences/AffineSumProgressions.lean)
+on two arithmetic progressions by the common degree bound alone.
+
 [Compare signed observations](PeriodicGrids/Observations/GaussianSignedObservationComparison.lean)
 at different denominators. The proof adds the displacement
 of the sample and both rounding errors.
@@ -70,7 +82,7 @@ Equality at the upper bound forces the block to be constant by `plateau`.
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `FiniteDifferences/` | 20 | Discrete forward/higher difference operators and identities. |
+| `FiniteDifferences/` | 24 | Discrete forward/higher difference operators and identities. |
 | `FiniteProducts/` | 9 | [Powers of products](FiniteProducts/PowerProducts.lean). Finite product identities and bounds. |
 | `FiniteSums/` | 13 | [Select a large summand](FiniteSums/FourierSelection.lean), [transfer the bound to named values](FiniteSums/FourierNamedSelection.lean), and [find a common index with two nonzero factors](FiniteSums/FourierFactors.lean). Finite sum identities and bounds. |
 | `PeriodicGrids/` | 23 | Signed observations, periodic derivative certificates, cubic Taylor identities, and discrete derivatives. |
