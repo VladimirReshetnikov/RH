@@ -4487,6 +4487,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalLatticeSpan`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeSpan.lean) | The predicate `sameLattice` records integral U,V with AU = B and BV = A. Theorem `sameLattice_image` preserves these witnesses under common left multiplication. Theorem `sameLattice_mem` transfers membership for nonsingular integral bases. |
 | [`Analysis/LinearAlgebra/Local/RationalDecodedLattice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDecodedLattice.lean) | For integral R with 1 ≤ b = weight(R) ≤ C in positive dimension, `decoded_lattice` gives the exact index b^(d−1) of the basis at its address and the two integral changes of generators relating it to adj(R). |
 | [`Analysis/LinearAlgebra/Local/RationalClassSearch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassSearch.lean) | In the field case, assume the short member X has integral factorization regRep(X) = AR. With C = (d²D)^d, `class_address` finds an address below C·(C^d)^d for a lattice of index at most C^(d−1) whose image under multiplication by X is the lattice of weight(R)·A. |
+| [`Analysis/LinearAlgebra/Local/RationalLatticeFactor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeFactor.lean) | For a nonsingular integral matrix A and an integral rectangular matrix G, `factor_of_columns` proves that A⁻¹G is integral and A(A⁻¹G) = G whenever each column of G belongs to the lattice of A. |
+| [`Analysis/LinearAlgebra/Local/RationalLatticeImageTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeImageTest.lean) | At a model point, `columnsIn_iff` reduces the column test to named indices. Theorem `factor_of_images` obtains the integral factorization by applying the image hypothesis to standard basis vectors. |
+| [`Analysis/LinearAlgebra/Local/RationalStableLattice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableLattice.lean) | The predicate `stableLattice` tests the d standard basis actions on all d lattice generators. Theorem `stable_factor` computes integral action matrices in lattice coordinates and `stable_basis` extends these tests to every lattice member. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealProducts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealProducts.lean) | In a commutative algebra with integral basis matrices, `ideal_factor` constructs an integral factorization of multiplication by any member of a full stable lattice through its basis matrix. Theorem `ideal_product` gives closure under multiplication by any integral column. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealAddress`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealAddress.lean) | In the field case, `short_factor` supplies the integral factorization from stability. For C = (d²D)^d, `ideal_address` computes an address below C·(C^d)^d for a lattice homothetic to the full stable input lattice, with index at most C^(d−1). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20958,6 +20963,43 @@ For `C = (d²D)^d` the computed address is below
 and multiplication by `X` carries it onto the lattice
 of `weight(R)·A`. The list can contain repeated
 lattices and lattices that fail the ideal condition.
+
+#### Obtaining integral factorizations from lattice tests
+
+[Test the columns of an integral matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeFactor.lean).
+Suppose `A` is nonsingular and integral and every
+column of an integral matrix `G` belongs to its
+lattice. The preimages supplied by membership give
+integral columns of `A⁻¹G`. Together they certify
+an integral factorization of `G` through `A`.
+
+[Check the image of a linear map at a model point](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeImageTest.lean).
+If every named integral vector maps into the lattice,
+apply that hypothesis to the standard basis vectors.
+Bounded quantification gives the column test even
+for a nonstandard number of columns.
+
+[Test stability on basis products](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableLattice.lean).
+Check each of the `d` standard basis actions on
+the `d` lattice generators. Factoring the resulting
+matrices through `A` proves that each basis action
+preserves the whole lattice.
+
+[Extend stability to arbitrary integral multipliers](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealProducts.lean).
+By commutativity, the columns of multiplication by
+a lattice member `X` are the basis actions on `X`.
+The column test produces an integral matrix `R`
+with `AR = regRep(X)`. Hence every product of `X`
+with an integral column lies in the lattice.
+
+[Compute a bounded address from the stability tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealAddress.lean).
+Apply the factorization to the short nonzero member.
+In the field case with integral basis matrices bounded
+by `D`, set `C = (d²D)^d`. Every full stable integral
+lattice now gives an address below `C·(C^d)^d` for a
+homothetic lattice of index at most `C^(d−1)`.
+The input data determine the factorization, decoded
+basis and both changes of generators.
 
 #### A prime product for the selected progression
 
