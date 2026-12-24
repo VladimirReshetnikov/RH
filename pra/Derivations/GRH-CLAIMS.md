@@ -5479,6 +5479,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalFunctionalBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalBound.lean) | Given entry bounds A on the row τ and D on the basis multiplication matrices, `form_bound` bounds every entry of the pairing by d A D. For a natural multiplier Q, `scaled_form_bound` bounds the entries after scaling by Q d A D. |
 | [`Analysis/LinearAlgebra/Gram/RationalFunctionalError`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalError.lean) | Let H be the pairing of the row b G. Theorem `error_of_products` obtains an entry bound on c H − Y G by comparing entry j of c b (G Eᵢ) to entry i,j of Y G for each basis action Eᵢ. |
 | [`Analysis/LinearAlgebra/Gram/RationalFunctionalResidual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalResidual.lean) | Write F for the pairing and D for the basis entry bound. If Q τ − σ and Q F(σ) − W have entry bounds A and H, then `residual_bound` bounds each entry of Q² F(τ) − W by Q d A D + H. |
+| [`Analysis/LinearAlgebra/Local/RationalStackedDefect`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedDefect.lean) | Let G stack n q pairs of rows for an integral basis of dimension 2 n q, with q positive. Write σ for the sum of the even rows, F for the pairing and Y for the signed transpose of G. From Gaussian row tests at error Δ, `PlaceRows.stacked.product_error` bounds the entries of Q F(σ) − Y G by n q Δ. |
+| [`Analysis/LinearAlgebra/Local/RationalStackedResidual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedResidual.lean) | Suppose the real row sum of G approximates Q τ within A per entry, the basis bound is D and the Gaussian row error is at most Q B. With d = 2 n q and q positive, `PlaceRows.stacked.residual` bounds the entries of Q² F(τ) − Y G by Q (d A D + n q B) for the signed transpose Y. |
+| [`Analysis/LinearAlgebra/Local/RationalRealReconstruction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRealReconstruction.lean) | For the computed evaluation matrix G, `PlaceRows.tests.reconstruct` constructs Y and E with Q² F(τ) = Y G + E. Gaussian tests with bounds L and Q B and a real row sum error A give entry bounds L on Y and Q (d A D + n q B) on E. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRealIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRealIndex.lean) | For a separated cyclic inclusion with S I = I, d = 2 n m, n m ≥ 2 and positive B and J, `CyclicInclusion.index_of_real_sum` proves the norm index is at least n from Gaussian basis tests at the chosen precision and a bound F on the difference between the real row sum and Q τ for nonzero τ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29384,6 +29388,42 @@ Q F(σ) − W. The basis bound D and
 row error A give Q d A D for the
 first term. Adding the second
 bound H gives Q d A D + H.
+
+#### Recovery from the sum of the real rows
+
+[Sum the multiplication errors of all stacked pairs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedDefect.lean).
+Decode each pair index into its two
+coordinates and read the matching
+real and imaginary rows of G.
+For the sum σ of the real rows and
+signed transpose Y, each pair adds
+at most Δ to the error in comparing
+Q F(σ) with Y G.
+
+[Add the error in approximating the functional](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedResidual.lean).
+If Q τ differs from the real row sum
+by at most A in each entry, this
+adds Q d A D to the pairing error.
+The n q row tests contribute n q Q B
+more, giving Q (d A D + n q B)
+for each entry of Q² F(τ) − Y G.
+
+[Construct the two matrices in the pairing identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRealReconstruction.lean).
+Use the signed transpose of the
+evaluation matrix G for Y and take
+E to be Q² F(τ) − Y G. The row tests
+bound Y, and the estimate on the
+real row sum supplies the remaining
+input to bound E.
+
+[Prove the cyclic index bound from one real row sum](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRealIndex.lean).
+For a nonzero functional τ, let F
+bound the error in the real row sum.
+Choose the precision with coefficient
+d F D + n m B. The Gaussian tests
+and the sum estimate reconstruct the
+pairing, giving a norm index of at
+least n.
 
 #### A prime product for the selected progression
 

@@ -2235,6 +2235,42 @@ imposes this before computing $Q$. The
 allows an arbitrary nonzero $\tau$. The dual matrix $Y$ and its
 error estimate remain inputs.
 
+## Recovering the pairing from a sum of real rows
+
+Write $d=2r$. Stack the real and imaginary parts $u_a,v_a$ of the
+$r$ evaluations as consecutive rows of $G$. Let $b$ select the even
+rows and $Y=G^\mathsf{T}\operatorname{diag}(1,-1,\dots,1,-1)$.
+Then $Y$ inherits the entry bound $JQ$ from $G$. Put
+$\sigma=bG=\sum_a u_a$. It suffices to control one row,
+
+$$
+  |Q\tau-\sigma|\le F
+$$
+
+entrywise. To see this, write $N(\rho)_{ij}=\rho(e_i e_j)$.
+By [linearity](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalLinearity.lean),
+
+$$
+ Q^2 N(\tau)-YG
+ = Q N(Q\tau-\sigma) + \bigl(Q N(\sigma)-YG\bigr).
+$$
+
+The first term costs at most $QdFD$ per entry when multiplication
+by each $e_i$ has entries bounded by $D$. For the second term the
+[contribution of a pair](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairDefect.lean) is
+
+$$
+ Q u_a(e_i e_j)-u_a(e_i)u_a(e_j)+v_a(e_i)v_a(e_j).
+$$
+
+This is the real part of the Gaussian multiplication error already
+bounded by $QB$ in the basis tests. [Summing over pairs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedDefect.lean)
+costs $rQB$, giving $Z_0=dFD+rB$. The
+[real row criterion](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRealIndex.lean)
+`CyclicInclusion.index_of_real_sum` uses these constants to choose
+the precision before testing the rows. The proof constructs both the
+dual and the error matrix.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -2248,6 +2284,6 @@ error estimate remain inputs.
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
    point. For the unit bound, construct the scaled evaluation rows
-   and reconstruction matrices for the required orders. Verify the
-   basis tests and the recovery inequality, for example by bounding
-   the error in the functional criterion above.
+   for the required orders. Verify the basis tests and bound the
+   difference between the real row sum and a scaled nonzero
+   functional at the chosen precision.
