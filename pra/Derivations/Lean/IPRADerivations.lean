@@ -25619,6 +25619,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDigitLine
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNormOnLine
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNormGrid
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNormGridCounts
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.ResidueWordSum
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.ResidueGridPartition
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.ResidueGridTotal
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.ResidueGridDilation
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching

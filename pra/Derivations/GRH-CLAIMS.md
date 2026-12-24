@@ -4281,6 +4281,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalNormOnLine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormOnLine.lean) | With an integral basis and integral columns X,P,Q, `norm_on_line` derives equality of the weights of the multiplication matrices for X and P+iQ from entrywise rational equality of the columns. |
 | [`Analysis/LinearAlgebra/Gram/RationalNormGrid`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormGrid.lean) | For an integral basis, integral center C and positive radix A, `gridTest_at` reads the inclusive norm cutoff on a digit column translated by subtracting C. Theorem `grid_regular` gives a variation bound of 2d on each coordinate line, including its continuation to A. |
 | [`Analysis/LinearAlgebra/Gram/RationalNormGridCounts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormGridCounts.lean) | For an integral basis and center, L,q positive and r,s below q^d, `grid_compare_at` compares counts at the same norm cutoff on two residue grids in the box of side Lq. The closed iPRA theorem `grid_compare` gives a bound of d·L^(pred d)·(d+d), including dimension zero. |
+| [`Analysis/FiniteOperations/FiniteSums/ResidueWordSum`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueWordSum.lean) | With L and q positive, `word_sum` uses `WordZip.embedding` to reindex a natural sum over (Lq)^d words by pairs consisting of a coarse word below L^d and a residue word below q^d. |
+| [`Analysis/FiniteOperations/FiniteSums/ResidueGridPartition`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridPartition.lean) | Group the pairs by coarse word and exchange the two sums. For L,q positive, `partition_sum` gives the full sum as a sum over q^d offsets. At each offset, `grid_at` identifies the corresponding term as the grid count. The summand may take arbitrary natural values. |
+| [`Analysis/FiniteOperations/FiniteSums/ResidueGridTotal`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridTotal.lean) | Given a uniform line variation bound K and L,q positive, `regular.partition` puts each part within E = d·L^(pred d)·K of any chosen grid count V. Theorem `regular.total` compares the full box sum with q^d·V up to q^d·E. |
+| [`Analysis/FiniteOperations/FiniteSums/ResidueGridDilation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridDilation.lean) | For each positive q, represent S(q^d·v) as a full box sum and S(v) as the count on its zero residue grid. With fixed positive L and a common line variation bound K, `dilation` gives `LatticeCount.dilationError` with parameter d·L^(pred d)·K. The test may depend on q. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19376,6 +19380,35 @@ offsets `r,s < q^d`, the closed iPRA theorem
 at every common norm cutoff. In positive dimension
 this is `2d²·L^(d−1)`. In dimension zero both grids
 have the same count.
+
+#### From residue counts to dilation estimates
+
+[Reindex a natural sum over a box of side Lq](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueWordSum.lean)
+by pairs of words. Write each base-`Lq` digit as
+`qj+r` with `j < L` and `r < q`. The quotient digits
+form the coarse word and the remainders form the
+residue word.
+
+[Partition the full sum by residue grid](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridPartition.lean).
+First group pairs with the same coarse word, then
+exchange the two sums. For each of the `q^d` offsets
+the inner sum over the `L^d` coarse words is exactly
+the grid count.
+
+Choose any residue word below `q^d` and call its grid count
+`V`. With a uniform line variation bound `K`, each grid
+count differs from `V` by at most `E = d·L^(pred d)·K`.
+[Add the q^d comparisons](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridTotal.lean)
+to bound the difference between the full box sum and
+`q^d·V` by `q^d·E`.
+
+[Obtain a dilation estimate from the zero residue grid](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridDilation.lean).
+For every positive `q`, supply a test on the box of side
+`Lq` whose full sum is `S(q^d·v)` and whose zero residue
+count is `S(v)`. The tests may vary with `q`, while the
+positive coarse side `L` and line bound `K` stay fixed.
+Then `S(q^d·v)` differs from `q^d·S(v)` by at most
+`q^d·d·L^(pred d)·K`.
 
 #### A prime product for the selected progression
 

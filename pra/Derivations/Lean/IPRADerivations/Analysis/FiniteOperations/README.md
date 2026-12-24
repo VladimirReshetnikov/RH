@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **93 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
+This directory contains **97 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
 
 [Read the nonpositivity bit of a signed sum](FiniteDifferences/SignedSelectorAdd.lean)
 as one of the two input bits, including the case of a zero sum.
@@ -157,6 +157,23 @@ in a box of side `Lq`. With `r,s < q^d` and a uniform
 line variation bound `K`, the difference is at most
 `d·L^(pred d)·K` for positive `L` and `q`.
 
+[Reindex the full box sum by pairs of words](FiniteSums/ResidueWordSum.lean)
+using the quotient and residue of each digit for
+positive `L` and `q`.
+
+[Sum the grid counts to recover the full sum](FiniteSums/ResidueGridPartition.lean)
+by exchanging the order of summation. This identity
+holds for arbitrary natural summands.
+
+[Compare the full box with copies of a chosen grid](FiniteSums/ResidueGridTotal.lean).
+A common bound `E` on discrepancies between grids
+gives a total bound of `q^d·E`.
+
+[Derive a dilation estimate](FiniteSums/ResidueGridDilation.lean)
+when the zero residue grid recovers the original count
+at each scale. The test may vary with the scale, provided
+the coarse side and line variation bound stay fixed.
+
 [Paired signed sums](FiniteSums/SignedUniform.lean) admit a uniform bound on their linear combination, with the order of a double sum exchangeable.
 For a weakly decreasing list of signed terms, [`block_bounds`](FiniteSums/SignedBlocks.lean)
 bounds the sum over `[j,k)` above by `(k-j) V[j]` and below by `(k-j) V[m-1]`,
@@ -170,7 +187,7 @@ Equality at the upper bound forces the block to be constant by `plateau`.
 |---|---:|---|
 | `FiniteDifferences/` | 35 | Discrete forward/higher difference operators and identities. |
 | `FiniteProducts/` | 9 | [Powers of products](FiniteProducts/PowerProducts.lean). Finite product identities and bounds. |
-| `FiniteSums/` | 26 | [Select a large summand](FiniteSums/FourierSelection.lean), [transfer the bound to named values](FiniteSums/FourierNamedSelection.lean), and [find a common index with two nonzero factors](FiniteSums/FourierFactors.lean). Finite sum identities and bounds. |
+| `FiniteSums/` | 30 | [Select a large summand](FiniteSums/FourierSelection.lean), [transfer the bound to named values](FiniteSums/FourierNamedSelection.lean), and [find a common index with two nonzero factors](FiniteSums/FourierFactors.lean). Finite sum identities and bounds. |
 | `PeriodicGrids/` | 23 | Signed observations, periodic derivative certificates, cubic Taylor identities, and discrete derivatives. |
 
 ## Catalog and related ledgers
