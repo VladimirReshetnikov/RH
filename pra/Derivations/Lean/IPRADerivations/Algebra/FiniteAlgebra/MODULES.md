@@ -100,6 +100,7 @@ Back to [finite algebras](README.md).
 | [`TranslationShifts`](TranslationShifts.lean) | Translation tables | The rule `shifted_at` reads a row at the remainder and a shift at the quotient. When the subgroup lists both the shifts and the image of F, `Shifts.translate_related` puts (rJ(t))F(u) in the coset of r. |
 | [`TranslationShiftRecovery`](TranslationShiftRecovery.lean) | Translation tables | For coset rows R and shifts J, `Shifts.recover` proves that the translated product (R(i)J(r))F(u) determines both the coset index i and the shift index r. |
 | [`TranslationIndex`](TranslationIndex.lean) | Translation tables | For h cosets of H meeting the kernel of G and n separated shifts, `Shifts.packing` gives nh rows. If G(F(i)) = e, `Shifts.index_bound` bounds nh by the number of cosets of the image of G meeting the kernel of F. |
+| [`TranslationLabelEquality`](TranslationLabelEquality.lean) | Translation tables | For inputs in the identity fiber of F, `Subgroup.related_of_label` and `Subgroup.label_of_related` identify equality of the computed labels with membership in the same subgroup coset. |
 
 ## Cyclic rational algebras
 

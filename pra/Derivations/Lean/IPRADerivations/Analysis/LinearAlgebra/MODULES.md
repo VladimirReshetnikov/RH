@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 995 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 997 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -618,6 +618,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalUnitRelationCancel`](Local/RationalUnitRelationCancel.lean) | Lattice index bounds | For nonzero v, `UnitRelated.cancel` takes the relation between vw and vw′ back to the relation between w and w′ with the same unit witness. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitChoiceProduct`](Local/RationalUnitChoiceProduct.lean) | Lattice index bounds | The ternary term `unitShift` combines two binary readers. By `unitChoice_shift`, the choice at η, θ and a is the product of U at the pair (η,θ) and V at a. |
 | [`Analysis/LinearAlgebra/Local/RationalSeparatedUnitChoices`](Local/RationalSeparatedUnitChoices.lean) | Lattice index bounds | Theorem `UnitTags.choices` obtains `UnitChoices` from one link per pair of fixed units with equal tags and a single list of m representatives with orbit product one, separated modulo unit coboundaries. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitQuotient`](Local/RationalUnitQuotient.lean) | Lattice index bounds | Given a `UnitQuotient`, `UnitQuotient.tags` assigns each fixed unit the H-coset label of its projection in the kernel of G. Equal tags supply a link between the two fixed units. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitQuotientRows`](Local/RationalUnitQuotientRows.lean) | Lattice index bounds | Theorem `UnitQuotient.representatives` lifts coset rows in the kernel of F to representatives separated modulo unit coboundaries. Given n shifts, `UnitQuotient.ratio` bounds n times the tag count by the representative count. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockIndicator`](Local/RationalBlockIndicator.lean) | Ideal class rows | The term `blockBit` checks the word bound, membership in the zero coset and the orbit cutoff with any number of parameters. Theorem `blockBit_cases` proves it is binary, and `blockBit_iff` identifies acceptance with `occupied` at arity one. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRow`](Local/RationalClassRow.lean) | Ideal class rows | The bit `classRow` tests a class address and a word. Theorem `classRow_iff` characterizes acceptance by `classBit` and occupancy. Under the order hypotheses, `classRow_bounds` places accepted addresses and words below `classLimit` and `wordLimit`, with relative size from one through v. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRowMaps`](Local/RationalClassRowMaps.lean) | Ideal class rows | Theorems `classPush_at` and `classPull_at` identify forward and reverse word maps with the corresponding subideal row programs at specified class addresses. The predicate `rowTest` checks membership in the kernel of T on the target lattice. |

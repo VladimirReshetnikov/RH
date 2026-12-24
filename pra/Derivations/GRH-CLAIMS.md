@@ -5145,6 +5145,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteAlgebra/TranslationShifts`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationShifts.lean) | The rule `shifted_at` reads a row at the remainder and a shift at the quotient. When the subgroup lists both the shifts and the image of F, `Shifts.translate_related` puts (rJ(t))F(u) in the coset of r. |
 | [`Algebra/FiniteAlgebra/TranslationShiftRecovery`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationShiftRecovery.lean) | For coset rows R and shifts J, `Shifts.recover` proves that the translated product (R(i)J(r))F(u) determines both the coset index i and the shift index r. |
 | [`Algebra/FiniteAlgebra/TranslationIndex`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationIndex.lean) | For h cosets of H meeting the kernel of G and n separated shifts, `Shifts.packing` gives nh rows. If G(F(i)) = e, `Shifts.index_bound` bounds nh by the number of cosets of the image of G meeting the kernel of F. |
+| [`Algebra/FiniteAlgebra/TranslationLabelEquality`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationLabelEquality.lean) | For inputs in the identity fiber of F, `Subgroup.related_of_label` and `Subgroup.label_of_related` identify equality of the computed labels with membership in the same subgroup coset. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitQuotient.lean) | Given a `UnitQuotient`, `UnitQuotient.tags` assigns each fixed unit the H-coset label of its projection in the kernel of G. Equal tags supply a link between the two fixed units. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitQuotientRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitQuotientRows.lean) | Theorem `UnitQuotient.representatives` lifts coset rows in the kernel of F to representatives separated modulo unit coboundaries. Given n shifts, `UnitQuotient.ratio` bounds n times the tag count by the representative count. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitQuotient`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitQuotient.lean) | Given separation and SI = I, `CyclicInclusion.index_of_unit_quotient` uses a finite unit quotient and n separated shifts to prove that the norm quotient of the computed maximal orders has at least n classes. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26544,6 +26548,33 @@ indices makes these rows a packing.
 When G sends every value of F to the
 identity, compare the packing with the
 cover of the kernel of F.
+
+#### Obtaining unit choices from a quotient
+
+[Characterize equality of coset labels](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationLabelEquality.lean).
+Two elements of the identity fiber
+have the same label exactly when one
+is a translate of the other by an element
+of the listed subgroup.
+
+[Pull the finite coset labels back to fixed units](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitQuotient.lean).
+The quotient hypotheses put each projected
+fixed unit in the kernel of G. Equal tags
+place the projections in the same H-coset,
+so the given lifting rule supplies a link.
+
+[Lift representatives and compare the counts](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitQuotientRows.lean).
+A unit relation between two lifted rows
+projects to a translation by a value of G.
+Uniqueness of the coset rows then identifies
+the indices. The shift inequality gives
+the required comparison with the tag count.
+
+[Apply the unit quotient to the maximal orders](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitQuotient.lean).
+Combine the fixed unit tags with the lifted
+representatives to obtain the unit choices.
+The shifts supply the comparison of their
+counts, giving a cyclic norm index at least n.
 
 #### A prime product for the selected progression
 

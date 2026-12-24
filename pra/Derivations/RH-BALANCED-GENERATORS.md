@@ -1569,6 +1569,46 @@ denominators in both orders. Its hypotheses are a cyclic inclusion
 fixed by the generator, the separating coefficients, the unit
 choices and the numerical inequality.
 
+## Counting the unit choices on a finite quotient
+
+[UnitTags.choices](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSeparatedUnitChoices.lean)
+splits the unit problem into two parts. Find a single nonzero
+integral $w_0$ with $\eta Z_n(w_0)=\theta$ for each matched pair.
+Independently find $m$ columns $v_j$ with $Z_n(v_j)=1$, separated
+modulo changes of generator. Use $w_0v_j$ at every pair. The orbit
+product is multiplicative, and the separation test cancels $w_0$.
+
+For the finite count write $R$ for a finite abelian quotient of
+the units, $F$ for the orbit product on $R$ and $G$ for the map
+induced by $v\mapsto S(v)/v$. Thus $G(F(x))=1$.
+Let $H$ contain the image of $F$. Take $h$ to count the $H$-cosets
+meeting $\ker G$ and $m$ to count the $\mathrm{im}\,G$-cosets
+meeting $\ker F$. The two lists and their labels come from
+[bounded search](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationRepresentatives.lean).
+Suppose $H\cap\ker G$ contains $n$ elements $J_t$ distinct modulo
+$\mathrm{im}\,F$. The [shifted list](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationIndex.lean)
+of products of the $h$ representatives with the $J_t$ then gives
+$nh$ disjoint translates of $\mathrm{im}\,F$ inside $\ker G$.
+
+Here is the [finite comparison](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationCover.lean).
+Choose $u_i$ and $v_j$ once per distinct value of $F$ and $G$,
+respectively. Write $A_k$ for a shifted representative and $B_b$
+for a representative from the second list.
+
+* The map $(i,j,k)\mapsto A_k F(u_i)v_j$ is injective.
+  Applying $G$ identifies $j$. Cancellation recovers $k$ and $i$.
+* The map $(i,j,b)\mapsto u_i B_b G(v_j)$ covers $R$.
+  For $y\in R$ choose $i$ with $F(u_i)=F(y)$. The second list
+  covers $y/u_i$ up to translation by $\mathrm{im}\,G$.
+
+Cancel the two positive image sizes to obtain $nh\le m$.
+[CyclicInclusion.index_of_unit_quotient](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitQuotient.lean)
+uses this inequality and the two lists. The
+[unit quotient hypotheses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitQuotient.lean)
+include lifting equal tags to links and lifting kernel rows to
+orbit-product-one columns. The finite count alone does not
+establish those arithmetic properties.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -1581,4 +1621,5 @@ choices and the numerical inequality.
    primes. For larger indices, justify the required norm class
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
-   point, including the unit choices and the bound $nh\le m$.
+   point, including a finite unit quotient with the indicated lifts
+   and $n$ separated shifts, or another proof of the unit bound.

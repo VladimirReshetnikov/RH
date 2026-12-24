@@ -80,6 +80,12 @@ Apply `Shifts.packing` to construct the
 rows, then `Shifts.index_bound` with
 the additional condition G(F(i)) = e.
 
+[Use either direction of the label criterion](TranslationLabelEquality.lean).
+Apply `Subgroup.related_of_label` to
+produce a translation and
+`Subgroup.label_of_related` to deduce
+equality of labels.
+
 ## Rational bases and determinant readings
 
 [Encode the multiplication table of a rational basis](RationalBasisReading.lean).

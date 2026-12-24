@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,370 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,371 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -593,6 +593,9 @@ even after translation by a value of F.
 by the number of cosets of the image
 of G meeting the kernel of F.
 
+[Test coset equality on the identity fiber](FiniteAlgebra/TranslationLabelEquality.lean)
+by comparing computed labels.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 430-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 431-module catalog linking each Lean file to its source packet and proved theorems.
