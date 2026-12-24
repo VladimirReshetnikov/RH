@@ -5033,6 +5033,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalActionNormImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionNormImage.lean) | Theorem `PeriodicAction.norm_image` realizes the transported ideal as the norm image for the action reader. Theorem `CyclicDescent.action_invariant` verifies invariance of the cyclic norm reader under its generator on integral inputs. |
 | [`Analysis/LinearAlgebra/Local/RationalInvariantNormImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInvariantNormImage.lean) | Theorem `PeriodicAction.transport_image` shows that an invariant relative norm gives the same target ideal J for an ideal A and its transport under the action. |
 | [`Analysis/LinearAlgebra/Local/RationalNormActionAddress`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormActionAddress.lean) | With class presentations, `PeriodicAction.norm_address` transfers invariance on integral columns to the norm reader on active class addresses. Theorem `CyclicDescent.norm_address` gives this identity for the cyclic norm on the enlarged orders. |
+| [`Analysis/LinearAlgebra/Local/RationalClassDivisionReader`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassDivisionReader.lean) | Theorem `ClassPresentations.divide_spec` shows that `classDivide` computes an active solution u of au = b for any two active class addresses a and b. |
+| [`Analysis/LinearAlgebra/Local/RationalClassDifference`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassDifference.lean) | Theorem `OrderProgram.difference_at` evaluates the binary class difference program at a. For a class endomorphism σ, `ClassHom.difference_spec` gives an active quotient u with au = σ(a) at each active a. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedClasses`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClasses.lean) | Theorems `OrderProgram.fixedReader_at` and `OrderProgram.fixedReader_of_eq` describe the reader that keeps fixed addresses and returns the principal class elsewhere. Theorem `ClassHom.fixedReader_spec` gives an active fixed output on every active input. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedClassReader`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassReader.lean) | Theorem `ClassHom.fixedAt_spec` reads an active fixed address at each index below the fixed class count. Theorem `ClassHom.fixed_surj` gives such an index for every active fixed address. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25555,6 +25559,37 @@ gives the class of the transported ideal.
 The original and transported ideals
 have the same norm ideal, so the class
 norm reader G satisfies G(σ(i)) = G(i).
+
+#### Class quotients and fixed addresses
+
+[Divide by an active ideal class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassDivisionReader.lean).
+Multiplication by a uses one kernel
+in its presentation pair. Apply the
+complementary kernel to b. The inverse
+permutation law gives an active class
+u with au = b.
+
+[Read the class difference of an endomorphism](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassDifference.lean).
+Evaluate σ on the input class a and
+divide the result by a. The computed
+class stays active and multiplication
+by a recovers σ(a).
+
+[Keep fixed classes of an endomorphism](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClasses.lean).
+Test whether an address equals its
+image. Keep it on success and return
+the principal class otherwise. The
+principal class is fixed, so these
+outputs are exactly the active fixed
+classes when inputs range over active
+addresses.
+
+[Enumerate the active fixed addresses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassReader.lean).
+Apply the distinct value enumeration
+to the fixed class reader. Each output
+is active and fixed. For any active
+fixed address its image label gives an
+index reading the original address.
 
 #### A prime product for the selected progression
 
