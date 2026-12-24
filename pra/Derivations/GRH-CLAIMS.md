@@ -4492,6 +4492,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalStableLattice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableLattice.lean) | The predicate `stableLattice` tests the d standard basis actions on all d lattice generators. Theorem `stable_factor` computes integral action matrices in lattice coordinates and `stable_basis` extends these tests to every lattice member. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealProducts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealProducts.lean) | In a commutative algebra with integral basis matrices, `ideal_factor` constructs an integral factorization of multiplication by any member of a full stable lattice through its basis matrix. Theorem `ideal_product` gives closure under multiplication by any integral column. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealAddress`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealAddress.lean) | In the field case, `short_factor` supplies the integral factorization from stability. For C = (d²D)^d, `ideal_address` computes an address below C·(C^d)^d for a lattice homothetic to the full stable input lattice, with index at most C^(d−1). |
+| [`Analysis/LinearAlgebra/Local/RationalLatticeActionTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeActionTransfer.lean) | Suppose AT = GA with integral T and the columns of LB and bA span the same lattice via integral U,V. If L is nonsingular and commutes with G, `action_transfer` gives B(UTV) = GB with UTV integral. |
+| [`Analysis/LinearAlgebra/Local/RationalLatticeFactorTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeFactorTest.lean) | Theorem `columns_of_factor` turns an integral factorization AT = G through a full lattice basis A in positive dimension into the column membership test for G, including rectangular T. |
+| [`Analysis/LinearAlgebra/Local/RationalLatticeFactorBit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeFactorBit.lean) | Theorems `columnsBit_cases` and `columnsBit_iff` certify the primitive recursive bit for the bounded column test, including the empty family. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealBit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealBit.lean) | The primitive recursive filter `idealBit` accepts a decoded candidate exactly when it is stable and its index is at most classBound(d,D), as proved by `idealBit_iff`. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealTransfer.lean) | In a commutative algebra with integral basis matrices, `transfer_stable` transfers stability between full integral lattices A and B when regRep(X)·B and bA span the same lattice and X has positive norm. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealList`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealList.lean) | For a positive-dimensional field with integral basis matrices bounded by D, `ideal_list` gives a passing address for every full stable lattice up to homothety. Theorem `ideal_entry` bounds the index of every accepted lattice. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21000,6 +21006,45 @@ lattice now gives an address below `C·(C^d)^d` for a
 homothetic lattice of index at most `C^(d−1)`.
 The input data determine the factorization, decoded
 basis and both changes of generators.
+
+#### Filtering the list by lattice stability
+
+[Transfer an integral action to a new basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeActionTransfer.lean).
+Suppose `AT = GA` for integral `T`, and `LB` and
+`bA` span the same lattice via integral `U,V`.
+When `L` is nonsingular and commutes with `G`,
+the integral matrix `UTV` satisfies `B(UTV) = GB`.
+
+[Recover column membership from a factorization](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeFactorTest.lean).
+If `AT = G` with integral `T`, each column of `T`
+supplies integral coordinates for the corresponding
+column of `G`. The factor may be rectangular.
+
+[Compute the column test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeFactorBit.lean).
+Bounded reflection gives a primitive recursive bit
+that is one exactly when every column passes the
+zero coset test. This includes the empty family.
+
+[Filter the candidate addresses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealBit.lean).
+The bit checks both stability under the basis actions
+and the sharper index bound `classBound(d,D)`.
+Bounded reflection identifies a successful test with
+the conjunction of these two conditions.
+
+[Transfer stability under homothety](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealTransfer.lean).
+When multiplication by a positive-norm element `X`
+carries the lattice of `B` onto that of `bA`,
+commutativity lets each basis action pass through
+multiplication by `X`. If the lattice of `A` is
+stable, the lattice of `B` is stable as well.
+
+[Cover all ideal classes by a bounded list](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealList.lean).
+For a field of positive dimension `d` with integral
+basis matrices bounded by `D`, put `C = (d²D)^d`.
+Every full stable lattice has a homothetic candidate
+at a passing address below `C·(C^d)^d`. Each passing
+address gives a full stable lattice of index at most
+`C^(d−1)`. Different addresses may give the same class.
 
 #### A prime product for the selected progression
 
