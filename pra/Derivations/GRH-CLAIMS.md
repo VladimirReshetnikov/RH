@@ -4860,6 +4860,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/BoundedLabelNumber`](Lean/IPRADerivations/Foundations/BoundedLabelNumber.lean) | On a nonempty interval, `pairNumber_lt` assigns every requested pair an index below the size of the joint image. For an output pair realized by a row, `pairNumber_eq` identifies this index with the class index of that row. |
 | [`Analysis/LinearAlgebra/Local/RationalClassLookup`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLookup.lean) | Theorem `lookup_lt` bounds the label returned for any pair of tags by the class image size. If an active class has those tags, `lookup_eq` recovers its label. |
 | [`Analysis/LinearAlgebra/Local/RationalClassLabelOperation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabelOperation.lean) | Theorem `operation_at` reads the label obtained by applying two tag programs to a class address and the decoded input. Theorem `operation_lt` bounds the output for every input, and `operation_eq` identifies it with the label of any active class bearing those tags. |
+| [`Analysis/LinearAlgebra/Local/RationalTableAddressStep`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableAddressStep.lean) | For a valid table and factor t, `Valid.address_step` reads the class address of an occupied product as the result of shifting the source address by the complementary kernel of t. |
+| [`Analysis/LinearAlgebra/Local/RationalClassMoveFixed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMoveFixed.lean) | If a kernel shift preserves the label of each active address, `move_fixed` proves the bounded formula `fixesAll` for its induced map on the entire label image. |
+| [`Analysis/LinearAlgebra/Local/RationalClassTagRealization`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagRealization.lean) | Theorem `result_spec` shows that decoding the operation output gives an active class with that label. Given an active witness to both tag values, `Produces.label` recovers its label and `Produces.result` proves the decoded class realizes both values. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableAddressInduction`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableAddressInduction.lean) | For a valid table with predecessors and a positive cutoff at least classBound(d,D)^d, `Valid.address_induction` proves a quantifier-free test on all active classes from the principal class case and closure under each kernel step. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23999,6 +24003,35 @@ Compute both tags at the two addresses and
 look up the result in the finite image.
 The operation stays in range for all inputs
 and is exact on every represented pair.
+
+#### Induction on class addresses by kernel steps
+
+[Read the class address of an occupied product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableAddressStep.lean).
+When the product of a factor and a source
+row equals an occupied row, its address is
+the image of the source address under the
+complementary kernel of that factor.
+
+[Prove a kernel acts trivially on the label image](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMoveFixed.lean).
+Each in-range label decodes to an active
+class. If shifting that class leaves its
+label unchanged, the induced map returns
+the original input.
+
+[Realize both requested tags at the decoded class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagRealization.lean).
+The program returns an active class for
+every input. If any active class realizes
+the prescribed pair, it has the same label
+as the result. The decoded class therefore
+realizes the requested tags.
+
+[Induct on all active addresses by kernel shifts](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableAddressInduction.lean).
+Read a quantifier-free address test on the
+occupied rows. The unit row gives the base
+case at the principal class. A factor from
+an earlier row gives the kernel step, and
+the cutoff ensures every active class has
+a row to which the result applies.
 
 #### A prime product for the selected progression
 
