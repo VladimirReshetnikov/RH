@@ -4952,6 +4952,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassOrbitMinimum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOrbitMinimum.lean) | The binary program `orbitReader` minimizes a·G(i) over active source class addresses i. Theorems `orbit_attained` and `orbit_le` give an active address attaining the result and a comparison with every active candidate, assuming only the source order data. |
 | [`Analysis/LinearAlgebra/Local/RationalClassHomomorphism`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassHomomorphism.lean) | At a generated model point, `ClassHom` requires a binary program to preserve active addresses, the principal class and multiplication. Theorem `RelativeNorm.classHom` supplies this structure for the norm reader with both sets of presentations. Theorem `ClassHom.translate` writes two successive translations as one. |
 | [`Analysis/LinearAlgebra/Local/RationalClassOrbitCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOrbitCongruence.lean) | For a class homomorphism G, `ClassHom.orbit_step` proves that multiplying an active target class by G(i) for active i leaves the least coset address unchanged. Theorem `ClassHom.orbit_congruence` shows that multiplication by any active target class preserves equality of these addresses. |
+| [`Analysis/LinearAlgebra/Local/RationalClassOrbitEquality`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOrbitEquality.lean) | For active target classes a and b, `ClassHom.orbit_eq_iff` identifies equal orbit minima with the existence of an active source class i satisfying a = b·G(i). Theorem `ClassHom.orbit_unit_iff` detects the image of G by comparison with the minimum of the principal class. |
+| [`Analysis/LinearAlgebra/Local/RationalClassOrbitQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOrbitQuotient.lean) | The `orbitQuotient` program numbers image cosets consecutively. Theorem `ClassHom.quotient_eq_iff` detects equal cosets by equality of labels and `ClassHom.quotient_zero_iff` characterizes label zero by image membership. Multiplication respects label equality and each label has an active representative. |
+| [`Analysis/LinearAlgebra/Local/RationalClassTagPullback`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagPullback.lean) | The binary program `pullTag` composes a tag with a class map. Theorem `ClassHom.pullback` brings a tag congruence to the source of a class homomorphism. Theorem `ClassImage.ProductCongruence.encoder` gives a tag congruence on the encoder of a joint image. |
+| [`Analysis/LinearAlgebra/Local/RationalClassJointQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassJointQuotient.lean) | For class homomorphisms G and U with common target, `jointQuotient` pairs any tag F with the coset label of G(i) modulo the image of U. Theorem `ClassHom.joint_zero_iff` identifies label zero by F(i) agreeing with its principal value and G(i) belonging to the image of U. Tag congruence of F gives `ClassHom.joint_congruence`. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24818,6 +24822,42 @@ the reverse inequality. Thus replacing an
 active class by its least translate before
 multiplying by a fixed class leaves the
 resulting coset tag unchanged.
+
+#### Quotient labels for image cosets
+
+[Detect a common coset by its least address](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOrbitEquality.lean).
+Suppose a and b reach the same minimum
+by multiplication by G(i) and G(j).
+Translate by the image of the inverse
+of i to obtain a = b·G(ji⁻¹). Conversely,
+a translation by an image class preserves
+the minimum. Taking b principal detects
+membership in the image.
+
+[Assign consecutive labels to the image cosets](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOrbitQuotient.lean).
+Pair each orbit minimum with a constant
+second tag and use the joint encoder.
+The label of a class is zero exactly when
+it lies in the image. Every label below
+the quotient size is realized by an active
+target class, and multiplication respects
+equality of these labels.
+
+[Pull a tag back along a class homomorphism](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagPullback.lean).
+Composing a target tag with a class
+homomorphism preserves the tag congruence
+on the source. A joint label encoder can
+itself serve as the target tag whenever
+the joint labels satisfy product congruence.
+
+[Pair a first tag with a quotient label](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassJointQuotient.lean).
+For maps G and U into the same class group,
+read F(i) together with the coset label of
+G(i) modulo the image of U. The joint label
+is zero exactly when F takes its principal
+value at i and some active j satisfies
+G(i) = U(j). This test works for any F,
+including a residue tag.
 
 #### A prime product for the selected progression
 

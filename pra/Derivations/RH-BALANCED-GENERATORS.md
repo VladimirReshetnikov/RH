@@ -1281,11 +1281,36 @@ A trivial character value and principal $J$ give label zero.
 Passing to a quotient of the second tag will allow a larger
 set of ideals $J$.
 
+## Numbering the quotient by a class image
+
+For a [class homomorphism](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassHomomorphism.lean)
+$U$ into the classes of $F$, take the
+[least address](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOrbitMinimum.lean)
+among $aU(i)$ as $i$ ranges over the active source classes.
+The principal class starts the bounded search. Translating by
+any image element permutes the candidates. The
+[complementary kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassInverse.lean)
+computes an inverse for every active class.
+
+Two classes have [equal minima](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOrbitEquality.lean)
+exactly when one is a translate of the other by an image element.
+Indeed, from $aU(i)=bU(j)$ we recover $a=bU(ji^{-1})$.
+[Consecutive labels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOrbitQuotient.lean)
+therefore number the quotient. Each label below its size occurs
+and zero detects the image of $U$.
+
+For another class homomorphism $G$ into the same target, use the
+[quotient label of $G(a)$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassJointQuotient.lean)
+as the second tag of $a$. The first tag can be any reader whose
+equality is preserved by multiplication. Their joint label
+vanishes exactly when the first tag agrees with its value on
+the unit and $G(a)$ lies in the image of $U$.
+
 ## Lean work remaining
 
 1. Construct the relative norm map for the specific extensions,
    supply the residue character and prove its principal norm law.
-   Identify both tags on selected factors.
+   Verify the character and norm tests on selected factors.
 2. Construct the projection for the extensions used in the proof,
    verify the splitting and multiplicity assertions, and account
    for the exceptional primes.
