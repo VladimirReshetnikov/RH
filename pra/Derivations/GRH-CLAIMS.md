@@ -5416,6 +5416,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixSame`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixSame.lean) | At k = m and E = a, `PlacePrefix.same` propagates the prefix bound through Q Z ≤ 2 X E Y + Q² for positive c and Q. The contribution X a first appears at this step. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixStep`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixStep.lean) | Under the height and precision bounds, theorem `PlacePrefix.step` advances the estimate on X^k Y to one on X^(k+1) Z when the new factor satisfies X E ≤ c Q or has the distinguished index and value. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitProductPrefix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitProductPrefix.lean) | For the table of unit exponents, `PeriodicAction.cut_one_succ` identifies the prefix of length k+1 as the cell with row ⌊k/q⌋ and column k modulo q multiplied by the prefix of length k. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakCellIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakCellIndex.lean) | For a place (i,j) in range, `SeedEnvelope.at_flat` gives either k = i q + j and equality with the selected evaluation size, or the bound X times the evaluation size ≤ L for the kth cell. |
+| [`Analysis/LinearAlgebra/Local/RationalPackedUnitPrefix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPackedUnitPrefix.lean) | For unit seeds and a periodic action, `SeedUnits.packed_prefix` gives a unit column equal to the orbit value of the first k entries of any exponent table, with q and k packed into the input. |
+| [`Analysis/LinearAlgebra/Local/RationalPlacePrefix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePrefix.lean) | The formula `prefixBound` combines a unit size bound c A^k with the prefix budget for X^k times a fixed evaluation. Theorem `prefixBound_iff` transports both bounds between rationally equal unit columns. |
+| [`Analysis/LinearAlgebra/Local/RationalPlacePrefixStart`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePrefixStart.lean) | The structure `OrbitEstimate` combines a periodic action, unit seeds, place comparison, cell envelopes and numerical hypotheses. Theorems `OrbitEstimate.cell_size` and `OrbitEstimate.start` bound each cell by A and establish both estimates at length zero. |
+| [`Analysis/LinearAlgebra/Local/RationalPlacePrefixStep`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePrefixStep.lean) | At each k < n q, `OrbitEstimate.step` propagates the two prefix bounds to k+1 by multiplying by the next cell and applying either the chosen evaluation identity or the small factor bound. |
+| [`Analysis/LinearAlgebra/Local/RationalPlacePrefixTable`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePrefixTable.lean) | Theorem `OrbitEstimate.table` applies bounded induction to one quantifier-free formula for height and a chosen evaluation, obtaining the two prefix bounds for the full orbit product at k = n q. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceProductBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceProductBound.lean) | For r = n q, `OrbitEstimate.product` gives X^r W ≤ (2c + 1)^r c² (Q + r X E) for the full product evaluation W and chosen cell evaluation E. For positive r and Q = c R, `OrbitEstimate.full_height` bounds the unit size independently of X and Q. With the numerical margins, `OrbitEstimate.lower_bounds` gives lower bounds on W and E. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28826,6 +28833,64 @@ The quotient and remainder of k
 by q give its row and column. The
 next prefix is its product with
 the preceding prefix.
+
+#### Evaluation of prefixes in the orbit table
+
+[Locate the distinguished factor by its index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakCellIndex.lean).
+Decode k by quotient and remainder
+modulo q. If they equal i and j,
+recover k = i q + j and the exact
+size of that cell. Otherwise use
+the bound away from the chosen place.
+
+[Encode the prefix length as part of the input](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPackedUnitPrefix.lean).
+Use the same seed and exponent
+programs for every cutoff. The
+packed input supplies q and k.
+The resulting orbit monomial is a
+unit equal to the desired prefix.
+
+[Record both bounds in one formula](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePrefix.lean).
+Keep the unit size and the evaluation
+at a fixed place as separate inputs.
+Substitution varies the length k.
+Equality of unit columns preserves
+both measurements and therefore
+the entire formula.
+
+[Start the orbit estimate at the identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePrefixStart.lean).
+The comparison and the cell envelopes
+bound each unit size by A. The empty
+prefix equals the identity column.
+Its size is at most c and the selected
+evaluation is at most c² Q.
+
+[Advance both estimates by one cell](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePrefixStep.lean).
+Combine the unit product bound with
+the bound A on the incoming cell.
+For the evaluation, use its exact
+value at the distinguished index
+or the estimate X E ≤ c Q supplied
+by its envelope.
+
+[Prove both bounds by a single induction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePrefixTable.lean).
+Vary the cutoff in the packed input.
+The two measurements of the prefix
+form a single quantifier-free test
+at each k. At k = n q the prefix
+equals the full orbit product.
+
+[Bound the full product while retaining the chosen evaluation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceProductBound.lean).
+Use the full length r in the final
+budget and keep the chosen cell
+evaluation E. The seed caps give
+a unit size bound depending only
+on c and r. With the separation,
+error and scale conditions, apply
+`SeedEnvelope.lower_bounds` to obtain
+Q ≤ G W and Q X^(r−1) ≤ 2 G M r E,
+where M = (2c + 1)^r c² and G is
+the product factor at that size bound.
 
 #### A prime product for the selected progression
 

@@ -2087,9 +2087,8 @@ Supply a term $A(j)$ for the matrix with place $(n-1,j)$ selected.
 The [family theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakFamily.lean)
 constructs a single term for all $q$ seed units and proves these two
 bounds for each column. The last row is selected because each later
-row in the orbit product applies the action once. These estimates
-give upper bounds only. A lower bound at the exceptional place and
-control of the full product are still needed.
+row in the orbit product applies the action once. The argument below uses these upper bounds
+to recover a lower bound at the selected place.
 
 ## Translating the seeds and recovering lower bounds
 
@@ -2103,18 +2102,40 @@ takes the first index back to the last row. Thus the
 hold for the entire array with the original constants.
 
 Write $r=nq$, let $W$ be the product of the array, and fix one place
-$m$ with its corresponding cell $E_m$. The next target is a constant
-$A$ independent of $X$ and $Q$ such that
+$m$ with its corresponding cell $E_m$. Use the flat index $m=iq+j$
+for place $(i,j)$. Choose a comparison with $Q=cR$, $U=cQ$,
+$\eta=QD$ and $c\ge\max(1,C_0,h(e))$. Choose a cell height bound
+$A_0\ge1$ with $C_0 Q X^{r-1}\le R A_0$. For this calculation
+require $X^r D c A_0^r\le Q$.
+
+The [bounded induction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePrefixTable.lean)
+tracks the product $W_k$ of the first $k$ cells, starting at the
+identity. With $b=2c+1$ it proves
+
+$$
+ h(W_k)\le c A_0^k,\qquad
+ X^k s_m(W_k)\le b^k c^2
+ \bigl(Q+X\max(k-m,0)s_m(E_m)\bigr).
+$$
+
+An [ordinary step](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixAway.lean)
+uses $X s_m(E_k)\le cQ$. At the
+[exceptional step](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrefixSame.lean)
+$k=m$ the truncated difference changes from zero to one, so the
+evaluation of $E_m$ enters just once. At both kinds of step the
+scaled error is at most $Q^2$ by the precision inequality.
+
+At $k=r$, set $A=b^r c^2$. The
+[full product bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceProductBound.lean)
+keeps the evaluation at the distinguished place,
 
 $$
  X^r s_m(W)\le A\bigl(Q+rX s_m(E_m)\bigr).
 $$
 
-The [following deductions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProductDetection.lean)
-are conditional on this estimate. Choose a comparison with $Q=cR$,
-$U=cQ$, $\eta=QD$ and $c\ge C_0$. First the upper bound on
-$s_m(E_m)$ gives $s_m(W)\le A(1+rc)Q$. If the estimate holds at
-every place this yields $h(W)\le H=cA(1+rc)$. The
+The [upper estimate on the seed](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProductDetection.lean)
+gives $s_m(W)\le A(1+rc)Q$ at every place and hence
+$h(W)\le H=cA(1+rc)$. The
 [inverse height estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInverseHeight.lean)
 gives $h(W^{-1})\le I=\mathrm{inverseCost}(p,H)$.
 
@@ -2140,5 +2161,6 @@ and deduce $Q X^{r-1}\le 2GAr\,s_m(E_m)$.
    point. For the unit bound, construct the scaled evaluation rows
    and reconstruction matrices for the required orders. Verify the
    basis, recovery and row placement tests for the seed program.
-   Prove the product estimate above for the orbit of these seeds and
-   choose one precision meeting all the required inequalities.
+   Connect the orbit estimates to the numerical schedule in
+   `index_of_matrices` and choose a single precision meeting the
+   comparison, error and separation inequalities.
