@@ -1602,3 +1602,21 @@ series along a coefficient homomorphism of the same modulus
 equal to the image of the parameter (`jet_map_curve_series_at`). In the
 ramified test the point of the twist is a scalar, which the homomorphism fixes
 (`ramified_twist_map`).
+
+[DworkSplittingValuation](DworkSplittingValuation.lean) formalizes in embedded
+iPRA (zero `GRH/` imports) the arithmetic valuation slopes behind Dwork's
+splitting function and multi-prime tag-saving arguments: Legendre factorial
+bounds and the Artin–Hasse slope `1/(p - 1)` (`pred_mul_val_fact_add_ds`,
+`pred_mul_val_fact_le`, `ds_pos_of_pos`, `pred_mul_val_fact_lt_of_pos`,
+`geomSum`, `pred_mul_geomSum_add_one`, `self_le_geomSum`,
+`artin_hasse_exp_lower`, `artin_hasse_factor_nonneg`); the Dwork splitting
+valuation slope `d_p = (p - 1)/p^2` for `j ≥ 2` and congruence-error factor
+valuation (`dwork_geom_base_two`, `dwork_geom_step_exact`, `dwork_geom_lower`,
+`dwork_factor_cleared_valuation`, `dwork_congruence_factor_valuation`,
+`dwork_slope_add`); truncated tag addition (`tagCombine` laws); constructive
+binomial/Euler/Stepanov exponential degree-suppression bounds (`binom_symm`,
+`fact_mul_binom_le_pow`, `two_pow_le_two_mul_fact`, `succ_pow_le_three_mul_pow`,
+`self_pow_le_three_pow_mul_fact`, `pow_mul_binom_le_three_mul_pow`,
+`stepanov_binomial_degree_fraction`); and the multi-prime Dwork determinant
+contradiction (`dworkPrimeExpBody`, `dwork_det_zero_of_prime_excess`,
+`dwork_contradiction_of_nonzero_det`).
