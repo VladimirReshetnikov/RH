@@ -754,12 +754,45 @@ Here is how the list supplies the certificates.
   [two cases](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDistinctPrimeKernels.lean)
   supply the separation witnesses for all retained pairs.
 
+## Computing the prime list
+
+The theorem [ClassTable.enumerated_sieve](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeEnumeration.lean)
+uses the full computed list. The caller supplies the order, a
+reference ideal, a sufficient capacity bound, local maximality at
+the relevant primes, a positive cutoff and the label action. No
+list, coverage proof or choice of partners is required as input.
+
+1. **Decide primality of a kernel.** Write $q(T)$ for the index of
+   $P(T)$ in the order. For $T$ nonzero modulo $p$, check
+   $q(T)\le q(TU)$ for each residue column $U$ with $TU$ nonzero
+   modulo $p$. Since $P(T)\subseteq P(TU)$, success forces equality
+   of the kernels. This gives cancellation by $U$ modulo $P(T)$.
+   Conversely cancellation gives the reverse inclusion and hence
+   equality of the indices. The [degree criterion](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelDegreeTest.lean)
+   and the [decision theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDecidePrimeKernel.lean)
+   justify the finite test even for nonstandard bounds.
+2. **Enumerate candidates.** For each prime $p\le v$ and multiplier
+   $T$, the pair of $p$ and its residue key is at most
+   $\operatorname{pair}(v,v^d)$. [Decoding](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeAddresses.lean)
+   this address preserves the residue, hence the kernel. The
+   [coverage proof](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeAddressCover.lean)
+   uses that address as a witness for every prime kernel.
+3. **Remove redundancy.** An active entry covers another when
+   their moduli agree and the first kernel contains the second.
+   The [column test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelColumnsTest.lean)
+   decides containment. The [first cover](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverEnumeration.lean)
+   of a target survives because any earlier cover of that entry
+   would also cover the target. This argument only uses transitivity
+   and the fact that covering entries cover themselves.
+   The [retained list](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRetainedKernels.lean)
+   has no earlier entry covering a later one.
+
 ## Lean work remaining
 
 1. Obtain an order satisfying the local maximality condition.
-   Enumerate the covering list using the
-   [column containment test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelColumnsTest.lean).
-   Prove the degree multiplicity bounds and implement the desired cutoff.
+   Prove the degree multiplicity bounds. The full list suffices
+   for the sieve. A shorter prefix needs a proof that it retains
+   every factor of degree at most $v$.
 2. Construct the label action for ordinary RH and prove the
    corresponding counts. Apply the
    [scaled lattice estimates](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SurfaceScaledLabelEstimate.lean)

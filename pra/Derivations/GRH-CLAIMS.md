@@ -4714,6 +4714,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalStableKernelBit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableKernelBit.lean) | The bounded formula `kernelStable` combines the nonzero residue test with the index comparison for every trial. Theorems `kernelPrimeBit_cases` and `kernelPrimeBit_spec` prove that `kernelPrimeBit` takes values zero or one and returns one exactly when the formula holds. |
 | [`Analysis/LinearAlgebra/Local/RationalDecidePrimeKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDecidePrimeKernel.lean) | With order data, a positive modulus p and an integral multiplier T, `kernelPrimeBit_iff` identifies a result of one with the prime kernel property at a generated model point, even when the search bound is nonstandard. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimeKernelResidues`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelResidues.lean) | For integral multipliers with equal residue keys modulo a positive p, `kernelLE_of_residue` gives kernel inclusion on the order. Applying it in both directions, `PrimeKernel.of_residue` transfers the prime kernel property to the new representative. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeAddressBit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeAddressBit.lean) | With order data and integral T, `primeAddressBit_iff` says that the address bit equals one exactly when p is prime, p ≤ v and T has prime kernel modulo p. The primality test supplies the positivity required for the kernel test. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeAddresses`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeAddresses.lean) | The table `rawRows` reads the modulus and an integral residue column from each paired address. Theorem `raw_active` identifies the accepted addresses, and `raw_candidates` verifies the candidate conditions up to `rawCount` from order data alone. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeAddressCover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeAddressCover.lean) | Theorem `raw_cover` covers every prime kernel up to the cutoff by pairing its modulus with the residue key of its multiplier. Theorem `primeRows_list` certifies the retained table `primeRows` of length `primeCount` as a prime list. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeEnumeration`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeEnumeration.lean) | Theorem `primeRows_cover` proves coverage by the computed prime list. With order data, a full reference ideal, sufficient capacity, `MaximalBelow`, a positive cutoff and a label action on that list, `enumerated_sieve` constructs the reciprocal sieve table using every retained entry. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22820,6 +22824,38 @@ are multiples of each other by the unit
 modulo p. The resulting mutual inclusions
 transfer cancellation, and the zero residue
 test preserves nonvanishing.
+
+#### Enumerating all prime kernels up to a cutoff
+
+[Test a modulus and an integral column together](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeAddressBit.lean).
+The address bit checks that p is prime, that
+p is at most the cutoff and that the kernel
+for T modulo p is prime. The first check
+supplies positivity for the last one.
+
+[Decode addresses into candidate kernels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeAddresses.lean).
+Read the modulus from the first component
+and decode the second into a column at that
+modulus. Every decoded column is integral.
+The address bit therefore identifies active
+candidates throughout the search range.
+
+[Locate a candidate for each prime kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeAddressCover.lean).
+Pair the prime p with the residue key of T.
+The address lies within the search bound
+because p is at most the cutoff. Decoding
+preserves the key, so the candidate covers
+the given kernel. Filtering the candidates
+produces the list `primeRows`.
+
+[Apply the sieve to the entire computed list](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeEnumeration.lean).
+The retained entries cover all prime kernels
+up to the cutoff. The construction computes
+the length, multipliers, moduli and partners.
+Given the order, ideal, capacity bound, local
+maximality and a positive cutoff, supply the
+label action on the computed list to obtain
+the sieve table.
 
 #### A prime product for the selected progression
 
