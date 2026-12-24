@@ -4450,6 +4450,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalDigitInjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitInjection.lean) | For b ≥ 1, `column_injective` recovers the word below b^d from its digit column. Theorem `translate_injective` gives the same uniqueness after subtracting any fixed rational column. |
 | [`Analysis/LinearAlgebra/Local/RationalWidenedBox`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWidenedBox.lean) | For A ≥ 2H + 1, `widen_lt` bounds the recoded word by A^d and `widen_value` shows that it decodes to the same column whenever the translated grid uses the original center up to entrywise equality. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitWidening`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitWidening.lean) | Theorem `widen_accepted` preserves acceptance and recovers the initial word after narrowing. For d ≥ 1, t ≤ R^d and H ≥ C·R, `narrow_accepted` proves the converse for each accepted word of the wider grid. |
+| [`Foundations/GeneratedModels/SupportBijection`](Lean/IPRADerivations/Foundations/GeneratedModels/SupportBijection.lean) | At a point of a PRA model, `sum_eq_of_bijection` equates the sums of two bit programs when a pair of maps carries their supports into each other and the maps are inverse there. The bounds can differ. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitMaps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMaps.lean) | Theorems `widenOn_at` and `narrowOn_at` evaluate the binary programs that carry words between a centered box and a wider translated box. |
+| [`Analysis/LinearAlgebra/Local/RationalWidenedCount`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWidenedCount.lean) | For positive dimension, t ≤ R^d and H ≥ C·R, `widened_count` derives in iPRA that widening the side from 2H + 1 to any A ≥ 2H + 1 preserves the count of accepted words when the center is unchanged. |
+| [`Analysis/LinearAlgebra/Local/RationalCenterDilation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenterDilation.lean) | For q ≥ 1, `radix_dilation` gives 2qH + 1 ≤ (2H + 1)q. Theorem `center_dilation` identifies the scaled center with that of the box of radius qH, entry by entry. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitRecenter`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRecenter.lean) | In positive dimension, `recenter_accepted` maps any accepted word of radius H into the centered box of radius J when t ≤ R^d and J ≥ C·R. The new word is accepted and recentering it back recovers the input. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20643,6 +20648,39 @@ narrowing then recovers the word. When `d ≥ 1`,
 `t ≤ R^d` and `H ≥ C·R`, every accepted word of the
 wider grid also returns to itself after narrowing
 and widening. The maps are inverse on accepted indices.
+
+#### Counting a bijection of supports
+
+[Compare two sums of bits](Lean/IPRADerivations/Foundations/GeneratedModels/SupportBijection.lean) at a model point.
+Check the forward and reverse maps on named indices
+where the respective bit is one. If the maps land in
+the opposite support and undo each other there,
+the sums agree even for different bounds.
+
+#### Changing the box in a count of accepted words
+
+[Encode both changes of radix as binary programs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMaps.lean).
+The first argument is the word index and the second
+supplies the parameters of the boxes. Evaluation
+gives exactly the widening and narrowing maps.
+
+[Keep the count unchanged on widening the box](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWidenedCount.lean).
+Apply the bijection on accepted words in positive
+dimension with `t ≤ R^d` and `H ≥ C·R`. The closed
+iPRA derivation identifies the centered word count
+with the count in every grid of side `A ≥ 2H + 1`
+using the same center.
+
+[Identify the center of the dilated box](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenterDilation.lean).
+The center at radius `qH` is `q` times the original
+center. For `q ≥ 1`, its radix `2qH + 1` fits inside
+the enlarged radix `(2H + 1)q`.
+
+[Move an accepted word to a different radius](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRecenter.lean).
+For `d ≥ 1`, `t ≤ R^d` and `J ≥ C·R`, decode an
+accepted word of radius `H` and index the same column
+at radius `J`. That word is accepted, and encoding
+back at radius `H` gives the original word.
 
 #### A prime product for the selected progression
 
