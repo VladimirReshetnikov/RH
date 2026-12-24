@@ -4507,6 +4507,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalHomothetyAssociate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyAssociate.lean) | When B is full and stable, `multiplied_associate` identifies the images of B under X and Xu for a unit u, and `homothety_associate` transfers the equality with the normalized target. |
 | [`Analysis/LinearAlgebra/Local/RationalHomothetyWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyWitness.lean) | Given XB = bA for nonzero X and positive b in a field with bounded integral basis matrices and integral unit, `homothety_witness` produces a passing column in the box of radius `multiplierRadius` for full integral lattices A and B with B stable. |
 | [`Analysis/LinearAlgebra/Local/RationalHomothetySearch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetySearch.lean) | The primitive recursive bit `homothetyBit` checks a bounded search result. Theorem `homothetyBit_spec` certifies acceptance by a nonzero integral multiplier, and `homothetyBit_of_span` proves completeness for stable sources under the field and integral basis hypotheses. |
+| [`Analysis/LinearAlgebra/Local/RationalHomothetyIdentity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyIdentity.lean) | The algebra unit gives `homothety_refl`. Theorems `unit_live` and `product_live` prove the unit is nonzero in positive dimension and a product of two nonzero multipliers is nonzero in a field. |
+| [`Analysis/LinearAlgebra/Local/RationalHomothetyReverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyReverse.lean) | For XB = bA with integral X of positive absolute norm and positive b, `homothety_reverse` uses the adjugate and the integral algebra unit to give a nonzero integral Z with ZA = norm(X) B. |
+| [`Analysis/LinearAlgebra/Local/RationalHomothetyComposition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyComposition.lean) | Given XB = bA and YC = cB, `homothety_trans` exhibits (XY)C = (bc)A with explicit integral changes of generators in any rational algebra. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealData`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealData.lean) | The formulas `orderData` and `fullIdeal` collect the field, integrality, index and stability conditions. Theorems `fullIdeal_of_entry`, `fullIdeal_factor` and `equivalent_of_span` connect them to the bounded list, ideal coordinates and the homothety test. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealEquivalence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealEquivalence.lean) | For full ideals of the given order, `equivalent_refl`, `equivalent_symm` and `equivalent_trans` prove that acceptance by the homothety bit is an equivalence relation. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21126,6 +21131,45 @@ of the required norm and both changes of generators.
 With an integral unit, bounded integral basis matrices
 and a stable source in a field, any homothety gives
 a positive answer.
+
+#### Homothety as an equivalence relation
+
+[Use the identity multiplier](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyIdentity.lean).
+The algebra unit gives the identity homothety
+with both changes of generators equal to the
+identity matrix. In positive dimension the unit
+is nonzero. In a field, the product of nonzero
+multipliers remains nonzero.
+
+[Reverse a homothety](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyReverse.lean).
+For an integral multiplier `X` of positive norm,
+apply the signed adjugate of its regular matrix
+to `XB = bA`. Evaluating this adjugate at the
+unit and scaling by `b` gives a reverse multiplier
+`Z` with `ZA = norm(X) B`. The changes of
+generators exchange roles.
+
+[Compose two homotheties](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyComposition.lean).
+If `XB = bA` and `YC = cB`, act on the second
+relation by `X` and dilate the first by `c`.
+This gives `(XY)C = (bc)A` with the multipliers
+in the indicated order, even in a noncommutative
+algebra.
+
+[Specify orders and full ideals](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealData.lean).
+The order data require a field of positive
+dimension with bounded integral basis matrices
+and integral unit. A full ideal has an integral
+basis of positive index stable under the basis
+actions. Each accepted address gives such an
+ideal, and a witnessed homothety of full ideals
+makes the decision bit return one.
+
+[Prove the equivalence laws for the decision bit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealEquivalence.lean).
+On full ideals of the order, the identity multiplier
+gives reflexivity. Reverse or compose witnesses
+returned by the search, then apply completeness
+of the search to obtain symmetry and transitivity.
 
 #### A prime product for the selected progression
 
