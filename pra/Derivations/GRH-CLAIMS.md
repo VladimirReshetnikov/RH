@@ -4852,6 +4852,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/BoundedLabelImage`](Lean/IPRADerivations/Foundations/BoundedLabelImage.lean) | Theorem `joint_index_iff` identifies two class indices exactly when both output labels agree. Theorem `joint_row` bounds each index and recovers both outputs from its representative. A nonempty input gives a positive image size by `joint_size_pos`. |
 | [`Analysis/LinearAlgebra/Local/RationalClassImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassImage.lean) | The fixed table of `ClassImage` numbers distinct pairs of tag values on active classes. Theorems `rows_pos` and `card_pos` give positive row and label counts, `seed_spec` gives a row for every active address and `active` proves that each row has an active address. |
 | [`Analysis/LinearAlgebra/Local/RationalClassLabels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabels.lean) | Theorems `label_row` and `label_lt` identify the label of any occupied row and bound every active label by the image size. Theorem `decode_spec` recovers an active class with the requested label, and `label_zero` identifies the first label as zero. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPermutationMaps`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPermutationMaps.lean) | At a point of a generated model, `permutes_of_maps` proves the bounded permutation formula when both programs stay in the interval and each undoes the other on every term there. |
+| [`Analysis/LinearAlgebra/Local/RationalClassLabelPairs`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabelPairs.lean) | On active classes, `label_iff` equates equality of labels with equality of both tag values. Theorem `decode_pair` recovers the tags from the decoded class, and `label_principal` gives the principal class label zero. |
+| [`Analysis/LinearAlgebra/Local/RationalClassLabelPrograms`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabelPrograms.lean) | Theorems `encoder_at` and `decoder_at` evaluate the binary programs for the label of an address and its chosen representative. Theorem `move_at` computes the new label after applying a kernel to that representative. |
+| [`Analysis/LinearAlgebra/Local/RationalClassLabelPermutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabelPermutation.lean) | If a kernel preserves equality of labels, `Respects.move_label` computes its effect on the label of any active class. If both kernels of a pair preserve label equality, `move_permutation` proves that their induced maps are inverse permutations on the finite image. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23935,6 +23939,35 @@ the same class agree on both tags. Each label
 therefore decodes to an active class whose
 label is the original one. The first row
 has label zero.
+
+#### Permutations on a finite image of class labels
+
+[Certify a permutation from pointwise equations](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPermutationMaps.lean).
+Check that each map preserves the interval
+and that both compositions fix every input
+in range. These tests give the permutation
+formula at the model point, even on an
+empty interval.
+
+[Compare classes by their two tag values](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabelPairs.lean).
+Two active addresses have equal labels
+exactly when both tags agree. Decoding the
+label preserves those two values even when
+several classes share them. The principal
+class has label zero.
+
+[Compute a kernel map on the label image](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabelPrograms.lean).
+Decode an input label to a class address,
+apply the kernel map to that address and
+encode the resulting class. These three
+operations define a binary program on labels.
+
+[Descend the kernel permutation to the label image](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabelPermutation.lean).
+When both kernels preserve equality of
+labels, the chosen representatives give
+the same outputs as the original classes.
+The two inverse equations on active classes
+then give inverse equations on all labels.
 
 #### A prime product for the selected progression
 
