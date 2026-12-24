@@ -5264,6 +5264,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrbitCompression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCompression.lean) | For unit seeds and a periodic action, `SeedUnits.compress_product` preserves an orbit product ratio when each exponent table is replaced by the positive part of its difference from the other. |
 | [`Analysis/LinearAlgebra/Local/RationalBalancedCompression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCompression.lean) | The structure `OrbitWitness` records equal exponent totals and the orbit product equation. For unit seeds under the orbit gap bound, `BalancedOrbit.compressed` gives witnesses for a balanced unit v with all entries below H(v) + 1. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitWitness.lean) | Theorem `OrbitWitness.transport` transfers both witness equations to new programs and a new parameter when the seed codes and the two exponent tables agree at every position used. |
+| [`Foundations/GeneratedModels/BoxDigitReader`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxDigitReader.lean) | The term `boxData` packs a pair of words with the width, radix and original parameter. Theorems `leftDigits_at` and `rightDigits_at` read the two digits at position iq + j. Theorem `boxSeed_at` evaluates the original seed program. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitRatioCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitRatioCongruence.lean) | Theorem `UnitColumn.ratio_congr` preserves the ratio of two units under matrix equality of both the numerator and the denominator. |
+| [`Foundations/GeneratedModels/BoxPairRead`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPairRead.lean) | At a model point, `boxSeed_read`, `leftDigits_read` and `rightDigits_read` identify the packed programs with the original seed and the two digit tables. Theorem `boxPair_read` recovers both arrays when their entries fit the positive radix. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitRead`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRead.lean) | The predicate `OrbitRead` checks the two witness equations using fixed programs on a paired word. Theorem `orbitRead_iff` identifies it with the witness condition on the two digit tables of the projected words. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedWord`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedWord.lean) | For unit seeds and a periodic action under the orbit gap bound, `BalancedOrbit.word` supplies a word below `boxPairLimit` passing `OrbitRead` for a balanced unit v with radix H(v) + 1. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitRowRead`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRowRead.lean) | For unit seeds, `SeedUnits.word_ratio` shows that `wordRatio` computes a unit equal to the ratio of the first row monomials in the two decoded tables. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedWordLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedWordLift.lean) | For unit seeds under the orbit gap bound, `OrbitRead.fixed_lift` turns a word passing the witness test for a fixed unit into a unit in the balanced subgroup whose orbit norm is the original unit. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27532,6 +27539,54 @@ codes and the exponent tables also
 preserves both orbit monomials. The
 same unit therefore satisfies the new
 product equation.
+
+#### Decoding a witness and its first row
+
+[Read a pair of arrays with one parameter](Lean/IPRADerivations/Foundations/GeneratedModels/BoxDigitReader.lean).
+Pack the row width and radix alongside
+the pair of words. Each reader projects
+one word and reads the digit for row i
+and column j. The seed program retains
+its original parameter.
+
+[Replace both columns in a unit ratio](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitRatioCongruence.lean).
+Multiply the two ratios by a common
+denominator. Equality of the numerator
+columns makes these products equal.
+Cancel the denominator, which is a unit.
+
+[Recover corresponding entries of both arrays](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPairRead.lean).
+Project the pair code onto its two words
+and apply the digit reading rule to each
+one. At every position in the rectangle,
+both readings agree with the original
+entries when they fit the radix.
+
+[Recognize a balanced pair from one word](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRead.lean).
+The packed and projected programs agree
+on the seeds and all exponent entries.
+Transport the two witness equations in
+both directions to identify their tests.
+
+[Encode a balanced unit by a bounded word](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedWord.lean).
+Compress the witness tables, encode both
+in the radix H(v) + 1 and pair their codes.
+Decoding recovers every entry, so the
+resulting word passes the witness test.
+
+[Read the first row ratio from the word](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRowRead.lean).
+Evaluate both monomials with the fixed
+digit programs. The seed and exponent
+readings agree with those of the two
+projected tables, so equality of the
+two unit ratios follows.
+
+[Decode a norm preimage of a fixed unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedWordLift.lean).
+The accepted word supplies two balanced
+tables. Their first row ratio belongs to
+the subgroup and has the required norm.
+Transfer both facts to the unit computed
+directly from the word.
 
 #### A prime product for the selected progression
 
