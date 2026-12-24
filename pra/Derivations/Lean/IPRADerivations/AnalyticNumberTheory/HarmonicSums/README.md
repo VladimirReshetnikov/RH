@@ -373,3 +373,5 @@ inequalities from the size assumptions.
 ## Complementary and inert Euler subproduct lower bounds
 
 [Lower-bound complementary and inert Euler subproducts](PrimeReciprocals/ComplementarySplitEstimates.lean) on prefixes `[0, N)` and arbitrary windows `[N₀, N₁)` when a family `H` is covered by `S ∪ G` (`factor_cover_le`, `weight_cover_le`, `windowWeight_cover_le`, `window_lower_of_prefix_bounds`, `window_upper_of_prefix_bounds`, `window_upper_of_top_bound`, `complementary_prefix_lower`, `complementary_window_lower`).
+
+[Convert complementary Euler window bounds into prime count and product lower bounds](PrimeReciprocals/ComplementaryWindowPrimeCount.lean) via finite product/power identities (`prod_pw_eq_pw_sum`, `prod_pw_pair_eq_pw_sum`, `prod_pw_const`), the quantifier-free telescoping inequality `(b + 1)^X ≤ 2 · b^X` (`telescoping_pow_succ_le`, `pow_succ_le_two_mul_pow`), and window bounds (`windowWeight_le_two_pow_count`, `windowWeight_pow_le_two_pow_count`, `pow_count_le_windowSelectedProduct`, `complementary_window_count_lower`, `complementary_window_sharp_count_lower`).
