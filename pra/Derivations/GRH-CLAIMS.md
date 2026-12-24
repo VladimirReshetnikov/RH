@@ -4062,6 +4062,15 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Inequalities/NonnegativeArithmetic/ReciprocalErrorBound`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalErrorBound.lean) | For qᵢ = gᵢ+2 and D ≥ 1, `sum_bound` takes ∑1/qᵢ ≤ U to ∑P/(Dqᵢ) ≤ PU/D. Given 0 ≤ a ≤ A and b ≤ B/Q with Q ≥ 1 and 2AB ≤ Q, `half` yields ab ≤ 1/2. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicErrorBudget`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicErrorBudget.lean) | For m ≥ 1 and labels gᵢ < 2^(mV) occurring at most d ≤ C times, `error_budget` bounds the product of (1+1/qᵢ²)^r times the sum of KU/(2^V qᵢ) by 1/2, where qᵢ = gᵢ+2, V = 10 + 32·2^(dr)KC²m² and U = 4CmV. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicEulerChain`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicEulerChain.lean) | At a model point `localFactor.step` supplies an Euler step with determinant error KU/(2^V qᵢ). Under the cutoff, multiplicity and local approximation hypotheses, `harmonic_euler_chain` gives (∏Fᵢ) abs(det S₀) ≥ 1/2 when abs(det Sⱼ) ≥ 1 at the final index. The qᵢ may be composite. |
+| [`Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalProductCrossBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalProductCrossBound.lean) | Given fᵢ ≥ 0 and fᵢ Tᵢ^r ≤ gᵢ Rᵢ^r for each row, `product_cross` gives (∏fᵢ)(∏Tᵢ)^r ≤ (∏gᵢ)(∏Rᵢ)^r and ∏fᵢ ≥ 0. Natural factors may vanish. |
+| [`Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalProductCrossTail`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalProductCrossTail.lean) | Theorem `cross_same` permits a common natural weight on both sides of 0 ≤ f ≤ g. Theorem `cross_tail` extends a weighted comparison on N terms through M more rows with 0 ≤ fᵢ ≤ gᵢ, preserving the original weights. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalProductLowerTransfer`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalProductLowerTransfer.lean) | For nonnegative rational P,H with PH ≥ 1/2, PT ≤ AR, A ≤ a and H ≤ h, `product_lower_transfer` gives the natural inequality T ≤ 2aRh. |
+| [`Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalCrossPrefix`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalCrossPrefix.lean) | At a model point with N ≤ J, `cross_prefix` combines the weighted comparisons at named indices below N and unweighted comparisons from N to J−1. The rational products use all J terms and the natural weights use only the first N. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalComplementCross`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalComplementCross.lean) | Given T ≥ 1 and a code f representing R/T, `clear_fraction` gives equality of the product code for fT with the natural code for R. If f represents R^r/T^r and g ≥ 1, `cross_of_fraction` gives f ≥ 0 and f T^r ≤ g R^r. |
+| [`Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalWeightedPrefix`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalWeightedPrefix.lean) | Suppose N ≤ J, 0 ≤ Fᵢ ≤ Gᵢ and Gᵢ ≥ 1, with positive vᵢ below N. Theorem `weighted_prefix` compares the full products with natural weights on the prefix when each selected Fᵢ there represents ((dᵢvᵢ+eᵢ)/((dᵢ+1)vᵢ))^r. |
+| [`Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalWeightBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalWeightBound.lean) | Suppose P,H ≥ 0, PH ≥ 1/2, P(WV)^r ≤ AT^r, A ≤ a and H ≤ h. If V ≥ 1 and T ≤ bDV, `weight_bound` cancels the common scale V^r to give W^r ≤ 2a(bD)^r h. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DampedWeightBound`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DampedWeightBound.lean) | For a prime prefix with the damping hypotheses and the exact selected factors, assume 0 ≤ Fᵢ ≤ Gᵢ, Gᵢ ≥ 1, H∏Fᵢ ≥ 1/2, ∏Gᵢ ≤ a and 0 ≤ H ≤ h. Theorem `Family.weight_bound` gives W^r ≤ 2a·2^r h for the normalized selected weight W. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/FiniteEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/FiniteEulerWeight.lean) | Theorem `Family.euler_weight` bounds the normalized selected weight to power r by 2·2^(dr)·2^r h under the local Euler estimates, exact damped factors on the selected prime rows, label bounds and determinant bounds. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -17942,6 +17951,53 @@ Each local approximation must have entrywise error at most
 exact multiplier when all indices are fixed. Under the
 label bounds above, `|det Sⱼ| ≥ 1` at the final index gives
 `(∏Fᵢ)|det S₀| ≥ 1/2`. The `qᵢ` may be composite.
+
+#### Recovering a bound for a weighted prefix
+
+[Multiply comparisons](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalProductCrossBound.lean) of the form
+`fᵢ Tᵢ^r ≤ gᵢ Rᵢ^r` with `fᵢ ≥ 0` and natural `Rᵢ,Tᵢ`.
+This allows zero factors on either side.
+
+The [unweighted tail](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalProductCrossTail.lean) requires only
+`0 ≤ fᵢ ≤ gᵢ` and leaves the natural powers unchanged.
+
+A [lower bound on a rational product](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalProductLowerTransfer.lean) recovers
+a natural inequality. From `P,H ≥ 0`, `PH ≥ 1/2`, `PT ≤ AR`,
+`A ≤ a` and `H ≤ h`, one obtains `T ≤ 2aRh`.
+
+At a model point, [check the two ranges](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalCrossPrefix.lean) on
+named indices. For `N ≤ J` the rational products have length
+`J` and the natural products have length `N`.
+
+A [fractional factor](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalComplementCross.lean) representing `R^r/T^r`
+with `T ≥ 1` satisfies the weighted comparison against
+any `g ≥ 1`, even for a noncanonical input code.
+
+For [selected rows in the prefix](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalWeightedPrefix.lean), use the exact
+factor `((dv+e)/((d+1)v))^r` with `v ≥ 1`. Unselected prefix
+rows use the common weight `dv` on both sides, and the tail
+carries no weight.
+
+The [weight estimate](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalWeightBound.lean) removes a positive scale `V`.
+For `P,H ≥ 0` with `PH ≥ 1/2`, `P(WV)^r ≤ AT^r`, `T ≤ bDV`,
+`A ≤ a` and `H ≤ h`, it gives `W^r ≤ 2a(bD)^r h`.
+
+For a [prime prefix](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DampedWeightBound.lean), assume the primes are at most
+`X ≤ 2^L` with multiplicity at most `d`. Use damping parameters
+`D ≥ 1`, `Xm ≥ 1` and `m ≥ 12dL` and the exact damped factors
+on the selected rows. Given the full product comparisons,
+`H∏Fᵢ ≥ 1/2`, `∏Gᵢ ≤ a` and `0 ≤ H ≤ h`, the normalized
+weight `W` satisfies `W^r ≤ 2a·2^r h`. The natural inequality
+clears the denominator of `W`.
+
+For a [finite Euler chain](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/FiniteEulerWeight.lean), select rows from a prime prefix
+of length `N ≤ J` with primes at most `2^L`. Assume `m ≥ 1`,
+`m ≥ 12dL`, and labels `gᵢ < 2^(mV)` of multiplicity at most `d ≤ C`
+on the full chain. With the local Euler estimates at the scheduled
+precision, exact damped multipliers on the selected rows, initial
+determinant magnitude at most `h` and final magnitude at least one,
+`Family.euler_weight` bounds the normalized selected weight raised
+to `r` by `2·2^(dr)·2^r h`. The tail may contain composite values.
 
 #### A prime product for the selected progression
 
