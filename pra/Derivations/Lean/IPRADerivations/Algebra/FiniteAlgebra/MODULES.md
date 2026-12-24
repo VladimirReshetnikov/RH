@@ -85,6 +85,15 @@ Back to [finite algebras](README.md).
 | [`RationalVectorAddition`](RationalVectorAddition.lean) | Rational vectors | Packed addition is commutative and associative. Theorem `rational_neg_add` gives the zero vector after adding the negative, while `rational_add_zero_at` shows that adding zero normalizes each input coordinate. |
 | [`RationalVectorDistributivity`](RationalVectorDistributivity.lean) | Rational vectors | For any multiplication tensor, `rational_product_add_right`, `rational_product_scale_right` and `rational_product_zero_right` prove that left multiplication preserves sums, scalar multiples and zero as packed codes. |
 
+## Translation tables
+
+| Module | Packet | Theorems |
+|---|---|---|
+| [`TranslationTable`](TranslationTable.lean) | Translation tables | In a translation table, `Laws.positive` gives a positive size. For a multiplication-preserving map F with F(a) = F(b), `Laws.kernel_factor` gives i with F(i) = e and ai = b. |
+| [`TranslationBoxPrograms`](TranslationBoxPrograms.lean) | Translation tables | Theorems `pack_at` and `cover_at` evaluate the box programs at i, j, k as (U(k)F(i))j and i(V(k)G(j)) respectively. |
+| [`TranslationPacking`](TranslationPacking.lean) | Translation tables | Suppose G sends every value of F to the identity. Given A disjoint translates of the image of F inside the kernel of G, `Packing.bound` bounds A times the two image sizes by the table size. |
+| [`TranslationCover`](TranslationCover.lean) | Translation tables | If B translates of the image of G cover the kernel of F, `Covering.bound` bounds the table size by B times the two image sizes. With G(F(i)) = e, `Packing.le_cover` bounds the packing size by B. |
+
 ## Cyclic rational algebras
 
 | Module | Packet | Theorems |

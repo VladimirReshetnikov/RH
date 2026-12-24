@@ -5133,6 +5133,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/GeneratedModels/BoxCounting`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxCounting.lean) | For a program on three indices below A, B and C, `box_injection` gives (AB)C ≤ N from injectivity into N positions, while `box_surjection` gives N ≤ (AB)C from coverage. |
 | [`Foundations/BoundedImageSamples`](Lean/IPRADerivations/Foundations/BoundedImageSamples.lean) | The term `sample` chooses one input for each distinct output of a bounded program. Theorems `sample_lt`, `sample_injective` and `sample_cover` give the input range, distinct output values and coverage. |
 | [`Foundations/GeneratedModels/ImageBoxCounting`](Lean/IPRADerivations/Foundations/GeneratedModels/ImageBoxCounting.lean) | For the product P of two image sizes, `image_box_injection` gives PA ≤ L and `image_box_surjection` gives L ≤ PB under their respective decoding and coverage hypotheses. For positive L, `image_box_compare` gives A ≤ B. |
+| [`Algebra/FiniteAlgebra/TranslationTable`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationTable.lean) | In a translation table, `Laws.positive` gives a positive size. For a multiplication-preserving map F with F(a) = F(b), `Laws.kernel_factor` gives i with F(i) = e and ai = b. |
+| [`Algebra/FiniteAlgebra/TranslationBoxPrograms`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationBoxPrograms.lean) | Theorems `pack_at` and `cover_at` evaluate the box programs at i, j, k as (U(k)F(i))j and i(V(k)G(j)) respectively. |
+| [`Algebra/FiniteAlgebra/TranslationPacking`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationPacking.lean) | Suppose G sends every value of F to the identity. Given A disjoint translates of the image of F inside the kernel of G, `Packing.bound` bounds A times the two image sizes by the table size. |
+| [`Algebra/FiniteAlgebra/TranslationCover`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationCover.lean) | If B translates of the image of G cover the kernel of F, `Covering.bound` bounds the table size by B times the two image sizes. With G(F(i)) = e, `Packing.le_cover` bounds the packing size by B. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26445,6 +26449,34 @@ before the first and last coordinates.
 For coverage, choose the second output
 after sampling the first. When L is positive,
 cancel both image sizes to compare A and B.
+
+#### Counting with two maps on a translation table
+
+[Factor two elements with the same image](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationTable.lean).
+Solve ai = b by left division in the table.
+Applying F gives F(a)F(i) = F(b).
+When F(a) = F(b), left cancellation
+forces F(i) to be the identity.
+
+[Compute the two maps from triples](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationBoxPrograms.lean).
+The packing program multiplies U(k)
+by F(i) and then by j. The covering
+program first multiplies V(k) by G(j)
+and then multiplies on the left by i.
+
+[Pack separated translates inside the kernel](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationPacking.lean).
+Applying G to a packed value recovers G(j).
+After fixing the representative j, cancel
+it on the right. Separation identifies k
+and left cancellation recovers F(i).
+The injection bounds the size of the box.
+
+[Compare the packing and cover](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationCover.lean).
+Factor each target through an input
+with the same F value and an element
+of the kernel of F. The cover supplies
+that element. Cancel the two common
+image sizes to compare the row counts.
 
 #### A prime product for the selected progression
 

@@ -24,6 +24,28 @@ zero vectors by their entries at indices named by terms.
 nonzero summand whenever a coordinate of the weighted sum is nonzero
 at a point of a PRA model.
 
+[Factor elements in the same fiber](TranslationTable.lean).
+The table laws give an identity, closure,
+cancellation on both sides and left division.
+Use `Laws.kernel_factor` for any map
+preserving multiplication and range.
+
+[Evaluate a triple](TranslationBoxPrograms.lean).
+The rules `pack_at` and `cover_at`
+give the products with parentheses
+fixed by the respective programs.
+
+[Count a packing](TranslationPacking.lean).
+Provide rows U(k) in the kernel of G
+such that U(k)F(i) determines k.
+If G sends every F(i) to the identity,
+`Packing.bound` gives the box bound.
+
+[Bound the table size from above](TranslationCover.lean).
+Use `Covering.bound` when V(k)G(j)
+covers the kernel of F, then apply
+`Packing.le_cover` with G(F(i)) = e.
+
 ## Rational bases and determinant readings
 
 [Encode the multiplication table of a rational basis](RationalBasisReading.lean).

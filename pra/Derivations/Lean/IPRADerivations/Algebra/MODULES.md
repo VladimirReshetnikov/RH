@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 400 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 423 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -133,6 +133,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteAlgebra/CyclicDilationEndpoints`](FiniteAlgebra/CyclicDilationEndpoints.lean) | Cyclic rational algebras | For N ≥ 2 dilation by 1 gives the identity and dilation by −1 gives the adjoint in the cyclic ring. After multiplication the corresponding equalities hold for packed vectors, with a sign change for skew inputs. |
 | [`Algebra/FiniteAlgebra/CyclicSignedCoordinate`](FiniteAlgebra/CyclicSignedCoordinate.lean) | Cyclic rational algebras | A zero product coordinate stays zero under scalar multiplication of the first factor and under multiplication by any internal power of a scalar multiple of the unit. |
 | [`Algebra/FiniteAlgebra/CyclicWeightedTest`](FiniteAlgebra/CyclicWeightedTest.lean) | Cyclic rational algebras | With two designated indices in range, a² positive and total majorant below 4A, `positive_probe` sums the pointwise lower bounds to obtain a positive constant coefficient of the scaled pairing. |
+| [`Algebra/FiniteAlgebra/TranslationTable`](FiniteAlgebra/TranslationTable.lean) | Translation tables | In a translation table, `Laws.positive` gives a positive size. For a multiplication-preserving map F with F(a) = F(b), `Laws.kernel_factor` gives i with F(i) = e and ai = b. |
+| [`Algebra/FiniteAlgebra/TranslationBoxPrograms`](FiniteAlgebra/TranslationBoxPrograms.lean) | Translation tables | Theorems `pack_at` and `cover_at` evaluate the box programs at i, j, k as (U(k)F(i))j and i(V(k)G(j)) respectively. |
+| [`Algebra/FiniteAlgebra/TranslationPacking`](FiniteAlgebra/TranslationPacking.lean) | Translation tables | Suppose G sends every value of F to the identity. Given A disjoint translates of the image of F inside the kernel of G, `Packing.bound` bounds A times the two image sizes by the table size. |
+| [`Algebra/FiniteAlgebra/TranslationCover`](FiniteAlgebra/TranslationCover.lean) | Translation tables | If B translates of the image of G cover the kernel of F, `Covering.bound` bounds the table size by B times the two image sizes. With G(F(i)) = e, `Packing.le_cover` bounds the packing size by B. |
 | [`Algebra/FiniteAlgebra/Packed/UnitScalarReadback`](FiniteAlgebra/Packed/UnitScalarReadback.lean) | Packed finite algebras | Theorem `integral_of_unit_agreement` derives integrality at p from the bounded unit and vector agreement tests in any positive basis width. Multiplying by the first basis vector supplies the primitive coordinate. |
 | [`Algebra/FiniteAlgebra/Monic/MonicWordAgreement`](FiniteAlgebra/Monic/MonicWordAgreement.lean) | Monic quotients | Repacking coefficients at a larger radix preserves them after reduction. Theorem `reduced_product_agreement` compares reduced products at a common working width when one coefficient modulus divides the other. |
 | [`Algebra/FiniteAlgebra/Monic/MonicLiftAgreement`](FiniteAlgebra/Monic/MonicLiftAgreement.lean) | Monic quotients | For positive target base q, `residue_relation_eq_lift` identifies the packed residue relation with the repacked coefficient word. Theorem `residue_relation_eq_prescribed` specializes to the selected word at modulus p^k. |

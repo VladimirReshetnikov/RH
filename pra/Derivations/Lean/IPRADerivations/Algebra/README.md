@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,359 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,363 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -550,6 +550,22 @@ two-point lower bounds and using a strict bound on the total majorant.
 For `x = z + u`, the remainder after the linear correction is
 a natural multiple of `u²`, including at `u = 0`.
 
+[Compare inputs with the same image](FiniteAlgebra/TranslationTable.lean)
+by factoring one through an element of
+the kernel of a multiplication map.
+
+[Compute packing and covering maps](FiniteAlgebra/TranslationBoxPrograms.lean)
+with the chosen multiplication table
+and four binary readers.
+
+[Bound a packing of translates](FiniteAlgebra/TranslationPacking.lean)
+using the product of the image sizes
+of two table endomorphisms.
+
+[Compare a packing with a cover](FiniteAlgebra/TranslationCover.lean)
+when G maps every value of F to the
+identity of the translation table.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 400-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 423-module catalog linking each Lean file to its source packet and proved theorems.
