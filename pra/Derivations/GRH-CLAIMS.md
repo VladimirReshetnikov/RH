@@ -4422,6 +4422,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalColumnAffineCoordinates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnAffineCoordinates.lean) | Theorem `coord_add` adds signed coordinates of integral columns. Theorems `coord_affine` and `coord_affine_of_matEq` read the jth coordinate of any integral column representing P + iQ as Pⱼ + iQⱼ. |
 | [`Analysis/LinearAlgebra/Local/RationalBalancedCoordinates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCoordinates.lean) | In positive dimension, `balanced_iff_coordinates` and `balancedBit_iff_coordinates` characterize balance and its decision bit by the same bound on the dth power of each absolute coordinate. |
 | [`Analysis/LinearAlgebra/Local/RationalIntegralLine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralLine.lean) | Theorem `IntegralLine.coordinates` supplies a difference table of order one for each signed coordinate of an integral column program representing P + iQ through position N. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AllTestVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AllTestVariation.lean) | Theorem `boundedIndicator.of_all` gives variation at most K·C for a bit that equals one exactly when all C tests return one, given variation at most K for each test. |
+| [`Analysis/LinearAlgebra/Local/RationalLineNormTable`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLineNormTable.lean) | Theorem `normTable_differences` supplies an order d signed difference table from a determinant expansion. With an integral basis, `IntegralLine.norm_value` reads the norm at each position as the absolute value of its zeroth row. |
+| [`Analysis/LinearAlgebra/Local/RationalBalanceComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalanceComparison.lean) | Theorem `IntegralLine.comparison` bounds the variation of each coordinate test for balance by 4d on an integral line with an integral basis. |
+| [`Analysis/LinearAlgebra/Local/RationalBalanceVariation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalanceVariation.lean) | For positive dimension d and an integral basis, `IntegralLine.balance` bounds the variation of the balance bit by 4d², independently of the length of the line and the balance constant. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20430,6 +20434,30 @@ exactly that every `abs(Xⱼ)^d` is at most
 An integral column program may vary its rational encoding
 with the position. Entrywise equality to `P + iQ` at each
 position through `N` suffices.
+
+#### Variation of the balance test on an integral line
+
+[Combine simultaneous tests](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AllTestVariation.lean).
+A bit that recognizes when all `C` tests return one
+can change only when some test changes. A bound of
+`K` on each test therefore gives `K·C` for the bit.
+
+[Tabulate the signed determinant on the line](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLineNormTable.lean).
+The table has order `d` in dimension `d`. With an
+integral multiplication table, the absolute value of
+its zeroth row gives the norm of the column at each
+position.
+
+[Bound the changes of a single coordinate test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalanceComparison.lean).
+For each coordinate, compare `abs(Pⱼ + iQⱼ)^d` with
+`C^d · norm(P + iQ)`. The two signed tables have order
+`d`, so the comparison changes at most `4d` times.
+
+[Sum over all coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalanceVariation.lean).
+In positive dimension, the balance bit equals one
+exactly when all `d` coordinate tests succeed. Its
+variation is at most `4d²`, uniformly in the balance
+constant and the length of the line.
 
 #### A prime product for the selected progression
 
