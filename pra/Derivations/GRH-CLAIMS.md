@@ -5423,6 +5423,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPlacePrefixStep`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePrefixStep.lean) | At each k < n q, `OrbitEstimate.step` propagates the two prefix bounds to k+1 by multiplying by the next cell and applying either the chosen evaluation identity or the small factor bound. |
 | [`Analysis/LinearAlgebra/Local/RationalPlacePrefixTable`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePrefixTable.lean) | Theorem `OrbitEstimate.table` applies bounded induction to one quantifier-free formula for height and a chosen evaluation, obtaining the two prefix bounds for the full orbit product at k = n q. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaceProductBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceProductBound.lean) | For r = n q, `OrbitEstimate.product` gives X^r W ≤ (2c + 1)^r c² (Q + r X E) for the full product evaluation W and chosen cell evaluation E. For positive r and Q = c R, `OrbitEstimate.full_height` bounds the unit size independently of X and Q. With the numerical margins, `OrbitEstimate.lower_bounds` gives lower bounds on W and E. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceError`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceError.lean) | Theorem `PlaceComparison.weaken_error` allows a larger error coefficient. For row tests with basis bound J Q and error Q B, detection and 2 J ≤ c, `PlaceRows.linear_comparison` gives upper coefficient c Q and product error coefficient Q (4 B). |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceRecoveryScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceRecoveryScale.lean) | Theorem `PlaceRows.weaken_recovery` reuses a row recovery certificate at any smaller or equal scale, keeping the same matrices and error bounds. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakOrbitEstimate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakOrbitEstimate.lean) | For r = n q and Q = c R, `PeakTests.estimate` constructs an `OrbitEstimate` from the periodic action, one layout per seed and the size and precision conditions. It uses cell size bound c² X^(r−1) and error parameter 4 B. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakOrbitScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakOrbitScale.lean) | Theorems `OrbitScale.high` and `OrbitScale.all` cancel a positive common K to give lower bounds X² Y Z and X Z. Theorems `OrbitScale.cap` and `OrbitScale.other` convert L ≤ K² X Z into the two upper estimates. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitPeaks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitPeaks.lean) | Theorem `PlaceRows.sizes_at` reads the evaluation at the output scale. For K X Z = c R and the stated numerical margins, `OrbitEstimate.peaks` derives all five `PlacePeaks` conditions on the cells and full product. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28891,6 +28896,46 @@ error and scale conditions, apply
 Q ≤ G W and Q X^(r−1) ≤ 2 G M r E,
 where M = (2c + 1)^r c² and G is
 the product factor at that size bound.
+
+#### From row tests to bounds on the orbit
+
+[Express the comparison error as a multiple of Q](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceError.lean).
+Increasing the error allowance
+preserves both product inequalities.
+Apply the row tests and detection
+to get a common upper coefficient
+c Q with error coefficient Q (4 B).
+
+[Reuse the decoder at a smaller scale](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceRecoveryScale.lean).
+Lowering the requested recovery
+scale reduces the left side of the
+final inequality. Keep the original
+matrices and the row assignment.
+
+[Assemble a common orbit estimate from the row tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakOrbitEstimate.lean).
+Use the layouts to obtain unit
+seeds and an envelope at each cell.
+The same rows and denominator Q
+give the comparison. With Q = c R,
+the common cell size bound is
+c² X^(r−1) for r = n q.
+
+[Convert the four evaluation inequalities to the target scale](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakOrbitScale.lean).
+Bound each lower estimate coefficient
+by K and cancel K. For the upper
+bounds use L ≤ K² X Z, cancelling
+X away from the selected place to
+obtain the bound K² Z.
+
+[Verify the five peak conditions at the output scale](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitPeaks.lean).
+Keep the original comparison at c R
+through the product estimate. With
+c R = K X Z, rescale the cell bounds
+at and away from the chosen place,
+the uniform cap and the lower bound
+on the full product evaluation. The
+orbit height estimate supplies the
+remaining bound on the product size.
 
 #### A prime product for the selected progression
 
