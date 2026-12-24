@@ -4417,6 +4417,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/FiniteOperations/FiniteDifferences/PairedDecisionVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/PairedDecisionVariation.lean) | Theorem `boundedIndicator.of_paired_tests` bounds the variation of a decision by (K + J)·C when it depends on two tests per coordinate with variation bounds K and J. |
 | [`Analysis/FiniteOperations/FiniteDifferences/SignedLexStability`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedLexStability.lean) | Theorem `weak_product` recovers equality from the two weak comparisons at one coordinate. Theorem `lexBit_stable` shows that preserving these comparisons at every coordinate preserves the lexicographic decision. |
 | [`Analysis/FiniteOperations/FiniteDifferences/SignedLexVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedLexVariation.lean) | Given difference tables of order d for both signed entries at every coordinate, `coordinateDifferences.comparison` bounds each weak comparison by d. Theorem `boundedIndicator.lexBit` bounds the variation of the lexicographic decision by (d + d)·C. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AffinePowerTable`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffinePowerTable.lean) | Repeating one affine factor k times gives a difference table of order d when k ≤ d by `power_differences`. Theorem `power_value` reads the absolute value of its zeroth row, and `linear_value` reads the signed value when k = 1. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AffinePowerComparison`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffinePowerComparison.lean) | Theorem `power_comparison` bounds the variation of the test abs(a + i·b)^d ≤ L·abs(T(i)) by 4d for the zeroth row of an order d difference table T and any natural L. |
+| [`Analysis/LinearAlgebra/Matrices/RationalColumnAffineCoordinates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnAffineCoordinates.lean) | Theorem `coord_add` adds signed coordinates of integral columns. Theorems `coord_affine` and `coord_affine_of_matEq` read the jth coordinate of any integral column representing P + iQ as Pⱼ + iQⱼ. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedCoordinates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCoordinates.lean) | In positive dimension, `balanced_iff_coordinates` and `balancedBit_iff_coordinates` characterize balance and its decision bit by the same bound on the dth power of each absolute coordinate. |
+| [`Analysis/LinearAlgebra/Local/RationalIntegralLine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralLine.lean) | Theorem `IntegralLine.coordinates` supplies a difference table of order one for each signed coordinate of an integral column program representing P + iQ through position N. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20398,6 +20403,33 @@ If each of the two entries at every coordinate has a
 difference table of order `d`, each weak comparison changes
 at most `d` times. Counting each comparison once across
 `C` coordinates gives `(d + d)·C`.
+
+#### Coordinate tests on integral affine lines
+
+[Repeat one signed affine factor](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffinePowerTable.lean) to obtain a
+difference table of order `d` for `k ≤ d` factors.
+Its zeroth row has absolute value `abs(a + i·b)^k`.
+For one factor the signed value is `a + i·b`.
+
+[Compare an affine power with a scaled absolute value](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffinePowerComparison.lean).
+For a difference table of order `d` with zeroth row
+`T(i)`, the decision `abs(a + i·b)^d ≤ L·abs(T(i))`
+changes at most `4d` times, including when `L = 0`.
+
+[Read signed coordinates along a line](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnAffineCoordinates.lean).
+For integral columns `P,Q`, the coordinate at `j`
+of any integral column equal entrywise to `P + iQ`
+is `Pⱼ + iQⱼ`.
+
+[Test balance one coordinate at a time](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCoordinates.lean).
+For `d ≥ 1`, balance and its decision bit both require
+exactly that every `abs(Xⱼ)^d` is at most
+`C^d · norm(X)`.
+
+[Give each signed coordinate a difference table of order one](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralLine.lean).
+An integral column program may vary its rational encoding
+with the position. Entrywise equality to `P + iQ` at each
+position through `N` suffices.
 
 #### A prime product for the selected progression
 

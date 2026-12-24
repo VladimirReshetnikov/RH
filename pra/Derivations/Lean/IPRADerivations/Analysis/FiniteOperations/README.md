@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **114 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
+This directory contains **116 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
 
 [Read the nonpositivity bit of a signed sum](FiniteDifferences/SignedSelectorAdd.lean)
 as one of the two input bits, including the case of a zero sum.
@@ -133,6 +133,16 @@ order `d`. The two weak comparisons contribute at most
 `d` changes each, so the total variation is at most
 `(d + d)·C` across `C` coordinates.
 
+[Build a difference table for an affine power](FiniteDifferences/AffinePowerTable.lean).
+Repeat the same factor `a + i·b` a total of `k` times
+in a table of order `d ≥ k`. The table keeps signs,
+so the case `k = 1` also gives the affine value itself.
+
+[Compare the affine power with a scaled table entry](FiniteDifferences/AffinePowerComparison.lean).
+Multiplying the other table by a fixed natural `L`
+preserves its order. For two tables of order `d` the
+absolute comparison therefore has variation at most `4d`.
+
 [Compare signed observations](PeriodicGrids/Observations/GaussianSignedObservationComparison.lean)
 at different denominators. The proof adds the displacement
 of the sample and both rounding errors.
@@ -254,7 +264,7 @@ Equality at the upper bound forces the block to be constant by `plateau`.
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `FiniteDifferences/` | 43 | Discrete forward/higher difference operators and identities. |
+| `FiniteDifferences/` | 45 | Discrete forward/higher difference operators and identities. |
 | `FiniteProducts/` | 9 | [Powers of products](FiniteProducts/PowerProducts.lean). Finite product identities and bounds. |
 | `FiniteSums/` | 39 | [Select a large summand](FiniteSums/FourierSelection.lean), [transfer the bound to named values](FiniteSums/FourierNamedSelection.lean), and [find a common index with two nonzero factors](FiniteSums/FourierFactors.lean). Finite sum identities and bounds. |
 | `PeriodicGrids/` | 23 | Signed observations, periodic derivative certificates, cubic Taylor identities, and discrete derivatives. |
