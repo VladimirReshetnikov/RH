@@ -5157,6 +5157,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteAlgebra/TranslationPreimage`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationPreimage.lean) | If aF(i) = b for some table index i, `preimage_spec` shows that the computed index j is in range and satisfies aF(j) = b, even when several indices work. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitCorrection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCorrection.lean) | Given a `KernelNormLift` for fixed units in the projection kernel, `UnitProjection.correct` converts a projected orbit equation into a link between the fixed units while preserving the projection of the original column. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitCorrectionReaders`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCorrectionReaders.lean) | The equation `correctionReader_at` computes the correction from three readers at a common input. The specialization `correctedRow_at` uses the identity for both endpoint units. |
+| [`Analysis/LinearAlgebra/Local/RationalCorrectedKernelRow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCorrectedKernelRow.lean) | Given a kernel norm lift and a table entry i with F(i) = e, `UnitProjection.correct_row` computes an integral unit projecting to i whose orbit product is the identity. |
+| [`Analysis/LinearAlgebra/Local/RationalCorrectedPairReader`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCorrectedPairReader.lean) | The rule `correctedPair_at` evaluates the binary reader on a packed pair of units. It applies the correction to the lift of the translation preimage computed from their projected values. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitNormDescent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitNormDescent.lean) | Assuming `NormDescent` and a kernel norm lift, `UnitProjection.correct_pair` computes a link between fixed units whose projections differ by an H-translation. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitQuotientLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitQuotientLift.lean) | Theorem `UnitProjection.quotient` constructs a `UnitQuotient` from a periodic action, a finite unit projection, a kernel norm lift, a subgroup list and norm descent. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26637,6 +26641,34 @@ Read both endpoints and a tentative solution
 at the same index, then apply the correction
 program. For a representative use the
 identity as both endpoints.
+
+#### Lifting a finite projection to a unit quotient
+
+[Correct each row in the kernel of F](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCorrectedKernelRow.lean).
+Lift a table entry i with F(i) = e.
+Use the identity as both endpoints of
+the correction. The corrected column
+still projects to i and now has orbit
+product one.
+
+[Compute the candidate for a pair of units](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCorrectedPairReader.lean).
+Read and project the two components, then
+search for a translation between the two
+images. Apply the correction to the chosen
+lift at the resulting table index.
+
+[Solve the orbit equation for two fixed units](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitNormDescent.lean).
+On projections of fixed units, norm descent
+replaces an H-translation by a translation
+through F. Lift the computed preimage and
+correct its orbit equation within the kernel.
+
+[Assemble the finite unit quotient](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitQuotientLift.lean).
+Use the corrected pair for links and the
+corrected row for representatives. A unit
+relation between two such rows projects
+to the required finite translation because
+correction preserves their projections.
 
 #### A prime product for the selected progression
 

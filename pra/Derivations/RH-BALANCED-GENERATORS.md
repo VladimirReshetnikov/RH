@@ -1609,6 +1609,37 @@ include lifting equal tags to links and lifting kernel rows to
 orbit-product-one columns. The finite count alone does not
 establish those arithmetic properties.
 
+## Lifting a finite norm computation
+
+Suppose the [unit projection](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitProjection.lean)
+$\pi$ has a section and respects multiplication, the orbit product
+and changes of generator. A change of generator upstairs then
+[projects to a translation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectedRelation.lean)
+by an element of $\mathrm{im}\,G$.
+
+For fixed units $\eta,\theta$, let $z$ be a tentative unit with
+$\pi(\eta Z_n(z))=\pi(\theta)$. Then
+$\delta=\theta/(\eta Z_n(z))$ is fixed and belongs to $\ker\pi$.
+Suppose a program $K$ gives $K(\delta)\in\ker\pi$ with
+$Z_n(K(\delta))=\delta$ for such units. The
+[correction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCorrection.lean)
+$w=zK(\delta)$ now satisfies both $\pi(w)=\pi(z)$ and
+$\eta Z_n(w)=\theta$.
+
+* For a row in $\ker F$, use its chosen lift as $z$ and take
+  $\eta=\theta=1$. This gives a representative of orbit product one.
+* For fixed units with the same label, assume that $H$ identifies
+  their projections only if they differ by a value of $F$.
+  A [bounded search](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationPreimage.lean)
+  supplies a row $i$ with $\pi(\eta)F(i)=\pi(\theta)$.
+  Apply the correction to the lift of $i$.
+
+[UnitProjection.quotient](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitQuotientLift.lean)
+combines both programs. This reduces the lifting obligations to
+the norm lift on the kernel and the stated condition on $H$
+for projections of fixed units. Constructing the actual projection
+and verifying those two properties remain arithmetic work.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -1621,5 +1652,5 @@ establish those arithmetic properties.
    primes. For larger indices, justify the required norm class
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
-   point, including a finite unit quotient with the indicated lifts
-   and $n$ separated shifts, or another proof of the unit bound.
+   point, including a finite unit projection with the indicated
+   kernel lift, norm descent and $n$ separated shifts, or another proof of the unit bound.
