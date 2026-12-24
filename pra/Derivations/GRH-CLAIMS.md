@@ -4474,6 +4474,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalRelativeOrbit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeOrbit.lean) | In the field case, `relative_index_spec` selects a representative in the lattice of A with the same principal ideal and relative size when the regular matrix factors integrally through A and the centered box contains the scaled cutoff. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitMember`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMember.lean) | Theorem `orbitCosetCount_zero` writes the count in the zero coset as a sum of bits. Theorem `memberGrid_iff` identifies each success with the conjunction of the orbit cutoff test and lattice membership. |
 | [`Analysis/LinearAlgebra/Local/RationalPrincipalInclusion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalInclusion.lean) | For positive-norm generators, `principal_trans` composes the integral quotients proving membership. Theorem `principal_mem_iff` extends agreement to every integral column, and `samePrincipal_of_tests` recovers equality by testing only the two generators. |
+| [`Analysis/LinearAlgebra/Local/RationalMemberPoint`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMemberPoint.lean) | Theorem `memberPoint_integer` proves that decoding on the translated lattice grid gives integral columns. For c ≥ 1, `memberPoint_widen` preserves columns from the box of radius cH, and `memberPoint_injective` gives uniqueness within the full grid. |
+| [`Analysis/LinearAlgebra/Local/RationalPrincipalTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalTransfer.lean) | Theorem `samePrincipal_transport` transfers mutual membership under entrywise equality of integral columns. In the field case, `selected_principal_unique` proves entrywise equality of accepted columns generating the same principal ideal. |
+| [`Analysis/LinearAlgebra/Local/RationalMemberIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMemberIndex.lean) | Given an integral factorization of multiplication by X through the lattice and sufficient radius, `member_index_spec` gives an accepted word for its principal ideal under the relative cutoff in the field case. Theorem `member_index_unique` equates accepted indices for the same ideal. |
+| [`Analysis/LinearAlgebra/Local/RationalRescaledRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRescaledRows.lean) | Theorem `rescaled_rows` writes the zero coset count at cv as a sum of membership bits. In the field case with the required integral factorizations, `row_size` bounds relative sizes between 1 and v, `row_index` locates a generator and `row_unique` excludes repeated principal ideals. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20843,6 +20847,40 @@ into that of `X`. For generators of positive norm,
 mutual membership therefore gives equivalent tests
 on every integral column. Agreement on the two
 generators already suffices.
+
+#### Indexing principal ideals on the translated lattice grid
+
+[Decode a word of the membership grid](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMemberPoint.lean).
+For lattice index `c ≥ 1`, the grid has side
+`c(2H + 1)` and center entries `cH`.
+Widening a word from the centered box of radius
+`cH` preserves its column. All words in range
+decode to distinct integral columns.
+
+[Transfer the ideal test across column encodings](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalTransfer.lean).
+Replacing one generator by an entrywise equal
+integral column preserves mutual membership. In the
+field case, two accepted columns generating the
+same ideal agree entrywise by uniqueness of the
+selected associate.
+
+[Put the representative in the restricted count](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMemberIndex.lean).
+In the field case, let multiplication by a nonzero
+integral `X` factor integrally through the lattice
+of index `c`. For relative size at most `v`, choose
+`cv ≤ S^d` and `balanceBound(d,D,e)·S ≤ cH`.
+The accepted word in the membership grid preserves
+the ideal and relative size. Two accepted words for
+that ideal have equal indices.
+
+[Use the rows of the discrepancy estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRescaledRows.lean).
+Set `H = C·(root(v,d) + 1)`. This supplies the radius
+bound in the index construction. Each accepted row
+decodes to a nonzero selected lattice member of norm
+at most `cv`. In the field case with the required
+integral factorization, its relative size lies between
+one and `v`. The index and uniqueness rules apply to
+these same rows.
 
 #### A prime product for the selected progression
 

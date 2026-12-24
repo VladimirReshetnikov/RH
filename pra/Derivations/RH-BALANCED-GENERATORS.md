@@ -13,8 +13,9 @@ constructs a distinguished generator in each such orbit, and
 holds up to entrywise equality. The
 [variation theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionVariation.lean)
 bounds changes of the selection bit along every integral affine line.
-For the [ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone), the next
-step is to relate counts of selected nonzero columns to counts of ideals.
+The [principal ideal count](#principal-ideals-and-the-zero-coset) uses
+these representatives. Extending the count to all ideal classes remains
+part of the [ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone).
 
 The [coset estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCosetCounts.lean)
 and [dilation estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormDilationCounts.lean)
@@ -265,7 +266,7 @@ For a positive integer $q$, multiplication by $q$ scales both sides of
 the balance inequality by $q^d$ and preserves signed lexicographic order.
 The list of units stays fixed, so
 [selection is invariant under dilation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionDilation.lean).
-The test is defined at zero. Counting nonzero orbits requires a separate
+The test is defined at zero. The orbit count below includes a separate
 nonzero condition.
 
 ## Variation along an integral line
@@ -344,10 +345,63 @@ the centered box of radius $qCR$. The
 shows that they add no accepted words. The scaling estimate itself
 needs only the algebra and integrality hypotheses and $d\ge1$.
 
+## Principal ideals and the zero coset
+
+For a nonzero $x$, the image of its regular matrix $L(x)$ on integral
+columns is the principal ideal $(x)$. The
+[membership test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalMembership.lean)
+compares the coset codes of $y$ and zero and produces an integral
+quotient if they agree. Testing $y\in(x)$ and $x\in(y)$ suffices for
+[equality of the two membership predicates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalInclusion.lean)
+on every integral column. Mutual membership gives divisibility of
+norms in both directions. The quotient then has norm one and the
+[unit construction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalEquality.lean)
+recovers its inverse. Thus the [accepted words](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalIndex.lean)
+count nonzero principal ideals once each.
+
+Now let $A$ be a full integral lattice basis of index
+$c=|\det A|\le B$. For a coset $Y$ modulo $A$ let $S_{A,Y}(v)$ be
+the [restricted count](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCosetScale.lean)
+at cutoff $cv$ with $H=C(r+1)$, where $r=\lfloor v^{1/d}\rfloor$.
+The grid has side $c(2H+1)$ and is translated by $-cH$ in each coordinate.
+For $v\ge1$, put $K=d(4C+1)^{d-1} V$. The closed iPRA theorem
+[rescaled_discrepancy_closed](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSublattice.lean)
+gives
+
+$$
+  |S_{A,Y}(v)-S(v)|\le (1+2^{d-1}+B^{d-1})K r^{d-1}.
+$$
+
+The [partition](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitPartition.lean)
+retains a program for each coset count. Together with
+[monotonicity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitIncreasing.lean)
+and the [dilation bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSurface.lean)
+this lets us use the existing comparison at arbitrary indices,
+including those that are not perfect $d$-th powers.
+
+For the zero coset, suppose $L(x)=AR$ with $R$ integral. This is
+the certificate that all integral multiples of $x$ lie in the lattice.
+It makes the [relative size](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeSize.lean)
+$h(x)/c=|\det R|$ an exact integer. The
+[rows in the restricted sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRescaledRows.lean)
+satisfy the following properties.
+
+* `row_spec` recovers an integral, nonzero, selected lattice member
+  of norm at most $cv$ from each accepted row.
+* `row_size` uses the factorization for that member to bound its
+  relative size between $1$ and $v$.
+* `row_index` sends a nonzero generator with the factorization and
+  relative size at most $v$ to a row for the same principal ideal,
+  preserving its relative size.
+* `row_unique` rules out two distinct accepted rows for one principal
+  ideal. It needs no factorization.
+
 ## Lean work remaining
 
-1. Relate unit orbits to principal ideals and account for the other
-   ideal classes, including the norm normalization of each count.
-2. Combine the class counts and the
-   [coset estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCosetCounts.lean)
-   with the prime estimates required for ordinary RH.
+1. Supply the factorization uniformly for the lattices representing
+   ideal classes. Prove the correspondence with integral ideals in
+   each class and construct a bounded enumeration of the classes.
+2. Construct the multiplication and prime data for those rows, verify
+   coverage and the required label counts, and connect them to the
+   [scaled lattice estimates](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SurfaceScaledLabelEstimate.lean)
+   for the ordinary RH argument.
