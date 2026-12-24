@@ -4976,6 +4976,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalIntertwinerMembership`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerMembership.lean) | For integral Z and a rectangular integral matrix W, `intertwiner_membership` identifies membership of Z in the final lattice with divisibility of every column of L(Z)W by the positive modulus m, where L(Z) represents multiplication by Z. |
 | [`Analysis/LinearAlgebra/Local/RationalIntertwinerAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerAction.lean) | When Wu = me and L(Y)W = mWB for positive m, `intertwiner_value` recovers Y = W(Bu). Given L(z)W = mR, `intertwiner_action` gives Yz = mv and L(v)W = mRB for v = R(Bu). |
 | [`Analysis/LinearAlgebra/Local/RationalIntertwinerFactor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerFactor.lean) | For an integral member Z of the multiplier lattice, `intertwiner_factor` computes a rectangular integral R satisfying L(Z)W = mR. Conversely, `intertwiner_member` proves membership from any such integral factor. |
+| [`Analysis/LinearAlgebra/Local/RationalIntertwinerIdeal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerIdeal.lean) | For a rectangular integral W and positive m, `intertwiner_left` preserves membership in the multiplier lattice under multiplication by an integral element. Theorem `intertwiner_ideal` shows this lattice is a full ideal. |
+| [`Analysis/LinearAlgebra/Local/RationalIntertwinerIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerIntegral.lean) | At a generated model point with `MaximalAt` for a positive modulus m, `integral_of_intertwining` proves divisibility of Y by m for integral data satisfying Wu = me and L(Y)W = mWB. |
+| [`Analysis/LinearAlgebra/Local/RationalIntegralDivision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralDivision.lean) | For positive m, `divideVector_spec` gives an integral quotient for a column in the scalar lattice mI. At a generated model point, `divideMatrix_spec` gives one integral quotient matrix for integral W if every integral input V has WV in mI and the target dimension is positive. |
+| [`Analysis/LinearAlgebra/Local/RationalIntertwinerMatrix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerMatrix.lean) | Under maximality at positive m and the scaled unit equation Wu = me, `integral_image` shows that WX lies in mI when the regular actions intertwine at one integral X. If the identity holds at every integral X, `integral_matrix` computes an integral R satisfying W = mR. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25042,6 +25046,38 @@ matrix R with L(Z)W = mR, using the factor
 matrix for mI. Conversely, any integral R
 satisfying the equation certifies membership
 of Z in the multiplier lattice.
+
+#### Integrality from an intertwining equation
+
+[Show the multiplier lattice is an ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerIdeal.lean).
+If L(Z)W = mR and U is integral, then
+L(UZ)W = mL(U)R. The new quotient is
+integral, so UZ remains in the lattice.
+Applying this to standard basis vectors
+proves stability and hence the full ideal
+condition.
+
+[Remove a denominator by maximality](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerIntegral.lean).
+Write A for the multiplier ideal. Under
+Wu = me and L(Y)W = mWB, the quotient
+of YZ by m belongs to A for every Z in A.
+Thus YA lies in mA. Maximality at m
+forces Y to lie in the lattice mI.
+
+[Compute integral quotients by a positive scalar](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralDivision.lean).
+Use the scalar lattice witness to divide a
+column by m. If W sends every integral
+column into mI, the matrix factorization
+test supplies a single integral matrix R
+such that W = mR.
+
+[Apply the divisibility test to one column or a matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerMatrix.lean).
+For an integral source column X take Y = WX
+and B to be the source action of X. The
+intertwining identity at X gives divisibility
+of WX by m. When the same identity holds for
+every integral X, the quotient matrix works
+on the entire source order.
 
 #### A prime product for the selected progression
 
