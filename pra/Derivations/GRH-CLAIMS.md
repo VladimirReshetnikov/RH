@@ -4136,6 +4136,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMaskedCells`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMaskedCells.lean) | For entries given by sums of selected damped reciprocals, `maskedCells.lists` derives list bounds from positive sizes. For two selections on the same table, `maskedCells.removal` identifies the difference at a position where the second test implies the first. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMatchedStep`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMatchedStep.lean) | Given positive sizes, a label permutation and two nested cell selections, `matched.step` supplies a sieve step from a partial matching that multiplies sizes by q, respects the cutoff and identifies removals with selections in the inverse row. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaskedEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaskedEulerWeight.lean) | For positive sizes, `ordinaryColumns.harmonic` pairs ordinary prefix tests with cells using the same selections. Under the ranked sieve bounds, `masked_weight` gives w^r ≤ coefficient d r Z · L from sorted sizes, matched cells, initial prefix gaps, fixed actions on selected steps and a terminal identity. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSingleValue`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSingleValue.lean) | At a model point, let k < N and suppose every other in-range entry of a list has rational value zero. Then `single_value` identifies its sum with the value at k, allowing arbitrary codes for zero. |
+| [`Analysis/LinearAlgebra/Matrices/RationalUnitTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalUnitTest.lean) | At a model point, `matEq_of_cells` turns rational equality on each in-range cell into equality of rectangular matrices. For a square matrix, `identity_of_cells` recognizes the identity when cells select one exactly on the diagonal. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicLastCell`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicLastCell.lean) | Given selected sums over a common table, `maskedCells.identity` proves matrix equality with the identity if some k < N has size one and the selection at (i,j,l) holds exactly when i = j and l = k. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSumTable`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSumTable.lean) | One binary term B specifies a sequence of rectangular matrices. Theorem `terms_at` unpacks the summand at a given stage and cell. For i < r and j < s, `cell_sum` identifies the cell code with the sum of its N terms. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTableMask`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTableMask.lean) | If a program outputs one when P holds and zero otherwise, `tests.pick_term` proves that each masked summand selects the shared weight under P. The test may use row, column, stage and position. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicTableProgram`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicTableProgram.lean) | If one test computes the prescribed selections for every in-range cell and position through stage J, `tableTest.cells` constructs the selected damped sums at each stage. The final diagonal selection of one common position of size one gives the identity by `tableTest.terminal`. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ProgrammedEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ProgrammedEulerWeight.lean) | For a sieve program at the prescribed cutoff with N ≤ J, positive d,L,r, d ≤ C and Z ≥ 3C, `sieveProgram.weight_bound` derives w^r ≤ coefficient d r Z · L for the normalized selected weight. Theorem `sieveProgram.columns` reads the initial ordinary sums from the test. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18394,6 +18401,45 @@ bound every prefix difference from column zero by `Z`. Require
 matched selections between stages, permutations fixing all labels
 at selected prefix steps and a final identity matrix. Then the
 normalized weight satisfies `w^r ≤ coefficient d r Z · L`.
+
+#### Matrix entries from selected terms
+
+[A rational sum supported at one position](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSingleValue.lean) takes
+the value at that position. The index must be in range. Each
+other term may use any representation of zero.
+
+[Entrywise tests for matrix equality](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalUnitTest.lean) use rational values
+on the specified rectangle. For the identity on a square, select
+one on the diagonal and zero everywhere else.
+
+For [the terminal matrix](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicLastCell.lean), choose any in-range
+position `k` of size one. If every diagonal cell selects just
+`k` and the other cells select nothing, the matrix agrees with
+the identity.
+
+A [single summand program](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSumTable.lean) builds a sequence of
+rectangular matrices. The program reads a summation index and
+a tuple of row, column, stage and parameter. Each in-range cell
+stores the sum of the corresponding list.
+
+The [selection program](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTableMask.lean) may vary with the position,
+cell and stage. Given a test that returns one or zero according
+to the stated predicate, the summand uses the shared weight at
+that position or rational zero.
+
+Use [one test for the whole sieve](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicTableProgram.lean) to construct all
+stage matrices and their lists of summands from the damped
+weights. The test must implement the selections through stage
+`J`. The terminal identity follows from `lastMask` at `J`.
+
+A [sieve program](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ProgrammedEulerWeight.lean) constructs the matrices and their
+summands from a sorted size table and one selection test. At
+`X = sieveCutoff r d L C Z` it still requires the prime prefix,
+cutoff, multiplicity and position bounds, matched steps, fixed
+actions on selected prefix steps and the final diagonal selection.
+The ordinary prefix comparisons with column zero apply only at
+stage zero. Given `N ≤ J`, positive `d,L,r`, `d ≤ C` and `Z ≥ 3C`,
+the normalized weight satisfies `w^r ≤ coefficient d r Z · L`.
 
 #### A prime product for the selected progression
 
