@@ -5216,6 +5216,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalActionProductBlock`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductBlock.lean) | Theorem `actionProduct_block` recovers the product at h + k by starting from a column equal to the value at h and applying k factors matching the rows from h onward. |
 | [`Analysis/LinearAlgebra/Local/RationalActionProductStart`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductStart.lean) | For a multiplicative linear action S on a commutative algebra, `actionProduct_start` factors the product starting at u into the product starting at the identity times S^k u. |
 | [`Analysis/LinearAlgebra/Local/RationalActionProductRotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionProductRotation.lean) | For a periodic multiplicative action fixing the identity in a commutative algebra, `actionProduct_rotate` shows that moving the first row of a full period to the end applies the action once to the product. |
+| [`Foundations/GeneratedModels/SumLinearity`](Lean/IPRADerivations/Foundations/GeneratedModels/SumLinearity.lean) | At a model point, `sum_add_model` proves additivity of natural sums from pointwise addition below the bound. The three summand programs may use independent parameters. |
+| [`Foundations/GeneratedModels/SumRotation`](Lean/IPRADerivations/Foundations/GeneratedModels/SumRotation.lean) | At a model point, `sum_suffix_model` splits off a suffix identified by its summands. Theorem `sum_rotate_model` preserves the sum when the first term moves to the end. |
+| [`Foundations/GeneratedModels/BoxSumRows`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxSumRows.lean) | Theorems `box_row_eq` and `box_sum_eq` pass equality of entries to row sums and rectangular totals. Theorem `box_sum_rotate` preserves a rectangular total when the first row moves to the end. |
+| [`Foundations/GeneratedModels/BoxSumLinearity`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxSumLinearity.lean) | Theorems `box_sum_add` and `box_sum_scale` lift pointwise addition and multiplication by a fixed natural number to rectangular sums at a model point, allowing independent parameters. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27137,6 +27141,33 @@ this factor has traversed a full period
 and returns to its original value.
 Place it last to obtain the rotated
 product.
+
+#### Comparing sums on finite boxes
+
+[Add natural sums at a model point](Lean/IPRADerivations/Foundations/GeneratedModels/SumLinearity.lean).
+Pair the parameters of two programs
+to read their sum at each index. Pointwise
+agreement with a third program gives
+equality of the corresponding sums.
+
+[Rotate a finite sum](Lean/IPRADerivations/Foundations/GeneratedModels/SumRotation.lean).
+Split off the first summand. The
+remaining terms agree with the initial
+segment of the rotated list. Add the
+first term at the end to identify the
+two sums.
+
+[Compare the rows of a rectangular sum](Lean/IPRADerivations/Foundations/GeneratedModels/BoxSumRows.lean).
+Compare entries across each row and then
+sum the row equalities. If the second
+rectangle moves the first row to the end,
+apply rotation to the row sums.
+
+[Add and scale rectangular totals](Lean/IPRADerivations/Foundations/GeneratedModels/BoxSumLinearity.lean).
+Apply the single sum laws across each
+row, then apply them again to the row
+sums. Separate parameters are allowed
+through both steps.
 
 #### A prime product for the selected progression
 
