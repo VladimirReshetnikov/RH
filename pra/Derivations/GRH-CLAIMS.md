@@ -4993,6 +4993,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCyclicProductStep`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductStep.lean) | For a unital multiplicative action on a commutative rational algebra, `orbitProduct_step` appends the factor S^j X at length j. When S^k is the identity, `orbitProduct_fixed` proves that S fixes the product of length k for every input X. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicProductLaw`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductLaw.lean) | Theorem `orbitProduct_congr` preserves equality of input columns at any length. In a rational algebra where S fixes the unit, `orbitProduct_unit` gives the unit at every length when the input is the unit. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicProductScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductScale.lean) | For a multiplicative action on a commutative rational algebra, `orbitProduct_link` carries XY = aT to the corresponding product identity at length j with scale a^j. Theorem `orbitProduct_mul` gives multiplicativity, and `orbitProduct_scale` gives scaling when the action also fixes the unit. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicProductConjugate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductConjugate.lean) | For an integral matrix S with positive period, `period_weight` gives absolute determinant one. If S preserves multiplication in the order, `conjugate_norm` shows that SX and X have equal absolute norms for each integral column X. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicProductNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductNorm.lean) | For an integral multiplicative action of positive period, `orbitProduct_norm_step` multiplies the preceding absolute norm by the norm of X. Theorem `orbitProduct_norm` gives the j-th power of the norm of X at any product length j. |
+| [`Analysis/LinearAlgebra/Local/RationalBasisNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisNorm.lean) | For an enlarged basis H/a of rank d, `OrderProgram.basis_norm` computes the original absolute norm of HX as a^d times the enlarged norm of the integral column X. |
+| [`Analysis/LinearAlgebra/Local/RationalBasisTransportNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportNorm.lean) | For a transported image Y of X, `transport_coordinates` clears both basis denominators and `transport_image_norm` computes the original target norm. When the source rank is n times the target rank, `transport_norm` carries an n-th power relation between the original norms to the enlarged orders. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25194,6 +25198,39 @@ product for T. Setting a to one gives
 multiplicativity. If S fixes the unit,
 scaling a single input by a scales its
 product by a^j.
+
+#### Absolute norms of products and transported elements
+
+[Show that a periodic action preserves the norm](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductConjugate.lean).
+An integral matrix S of positive period N
+has integral inverse S^(N−1), so its
+absolute determinant is one. Taking
+absolute determinants in L(SX)S = SL(X)
+now gives equality of the norms of SX and X.
+
+[Evaluate the norm at any product length](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductNorm.lean).
+The initial unit has norm one. Each
+iteration applies a norm preserving action
+and then multiplies by X. Induction gives
+the absolute norm of X raised to j, with j
+independent of the period of the action.
+
+[Compare the norms in two bases](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisNorm.lean).
+Take absolute determinants of the regular
+action identity for the enlarged basis H/a.
+Cancelling the positive weight of H leaves
+a factor a^d between the old norm of HX
+and the new norm of X.
+
+[Transfer the norm equation across both changes of basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportNorm.lean).
+Write H/a and G/c for the two enlarged
+bases. The transport equation gives
+a GY = c P H X. In the original target
+order, the norm of PHX is the enlarged
+norm of Y times a raised to the target
+rank. The rank relation makes the powers
+of a agree in the n-th power equation,
+so they cancel.
 
 #### A prime product for the selected progression
 
