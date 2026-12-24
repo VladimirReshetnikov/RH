@@ -4856,6 +4856,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassLabelPairs`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabelPairs.lean) | On active classes, `label_iff` equates equality of labels with equality of both tag values. Theorem `decode_pair` recovers the tags from the decoded class, and `label_principal` gives the principal class label zero. |
 | [`Analysis/LinearAlgebra/Local/RationalClassLabelPrograms`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabelPrograms.lean) | Theorems `encoder_at` and `decoder_at` evaluate the binary programs for the label of an address and its chosen representative. Theorem `move_at` computes the new label after applying a kernel to that representative. |
 | [`Analysis/LinearAlgebra/Local/RationalClassLabelPermutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabelPermutation.lean) | If a kernel preserves equality of labels, `Respects.move_label` computes its effect on the label of any active class. If both kernels of a pair preserve label equality, `move_permutation` proves that their induced maps are inverse permutations on the finite image. |
+| [`Foundations/BoundedLabelLookup`](Lean/IPRADerivations/Foundations/BoundedLabelLookup.lean) | When a row below V has both requested outputs, `findPair_hit` proves that `findPair` returns an index below V at which both outputs have the requested values. |
+| [`Foundations/BoundedLabelNumber`](Lean/IPRADerivations/Foundations/BoundedLabelNumber.lean) | On a nonempty interval, `pairNumber_lt` assigns every requested pair an index below the size of the joint image. For an output pair realized by a row, `pairNumber_eq` identifies this index with the class index of that row. |
+| [`Analysis/LinearAlgebra/Local/RationalClassLookup`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLookup.lean) | Theorem `lookup_lt` bounds the label returned for any pair of tags by the class image size. If an active class has those tags, `lookup_eq` recovers its label. |
+| [`Analysis/LinearAlgebra/Local/RationalClassLabelOperation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabelOperation.lean) | Theorem `operation_at` reads the label obtained by applying two tag programs to a class address and the decoded input. Theorem `operation_lt` bounds the output for every input, and `operation_eq` identifies it with the label of any active class bearing those tags. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23968,6 +23972,33 @@ labels, the chosen representatives give
 the same outputs as the original classes.
 The two inverse equations on active classes
 then give inverse equations on all labels.
+
+#### Looking up labels by pairs of values
+
+[Search for both output values at the same row](Lean/IPRADerivations/Foundations/BoundedLabelLookup.lean).
+Pack the two values into one search key.
+An occurrence anywhere in the interval
+ensures that the returned index is in range
+and realizes both values.
+
+[Return a valid label even for an absent pair](Lean/IPRADerivations/Foundations/BoundedLabelNumber.lean).
+Reduce the class index of the search result
+modulo the number of distinct output pairs.
+This keeps the result in range on every
+nonempty table. On a represented pair the
+reduction leaves the class index unchanged.
+
+[Recover the label of a class from its tags](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLookup.lean).
+For an active class, its chosen row witnesses
+both tag values at once. The lookup therefore
+returns the label of that class.
+
+[Apply a pair of tag programs to a class and an input label](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabelOperation.lean).
+Decode the label to supply a second address.
+Compute both tags at the two addresses and
+look up the result in the finite image.
+The operation stays in range for all inputs
+and is exact on every represented pair.
 
 #### A prime product for the selected progression
 

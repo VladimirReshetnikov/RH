@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **705 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **707 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -229,6 +229,16 @@ Use `size_pos` for a positive class count.
 Use `joint_index_iff` to test equality of
 the two outputs and `joint_row` to read
 them back at a representative.
+
+[Find a row with two prescribed outputs](BoundedLabelLookup.lean).
+Provide one matching row to `findPair_hit`
+to get a range bound and both output
+equalities at the computed index.
+
+[Look up a label for any pair of values](BoundedLabelNumber.lean).
+Use `pairNumber_lt` for the range bound on
+a nonempty table and `pairNumber_eq` for
+the exact value given a matching row.
 
 [Exhaust a bounded quotient by labelled examples](BoundedClassLabels.lean) when the
 labels agree with those of the chosen representatives.
@@ -628,7 +638,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (499 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (501 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

@@ -1070,11 +1070,34 @@ every label $j$. [OrderProgram.euler_symmetric](Lean/IPRADerivations/AnalyticNum
 uses this to prove the upper estimate directly from symmetry,
 surjectivity and the action on the same list of factors.
 
+## Numbering pairs of tags
+
+Two primitive recursive tags $F,G$ on active class addresses
+determine a [finite image](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassImage.lean).
+Use a fixed table of width $1+\mathrm{classBound}(d,D)^d$.
+Index distinct pairs by their first occurrence among occupied
+rows. The image size $r$ is positive and independent of $L$.
+The [principal class has label zero](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabelPairs.lean).
+Decoding a label gives an active address. Encoding that address
+recovers the label. Encoding and then decoding an active address
+preserves its two tags, even if the address changes.
+
+If both kernel shifts respect equality of labels, decoding,
+shifting and encoding gives [inverse permutations](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabelPermutation.lean)
+on the image. A separate [lookup](Lean/IPRADerivations/Foundations/BoundedLabelNumber.lean)
+computes the label of a represented pair. For an absent pair it
+still returns a number below $r$, with no claim about its tags.
+[ClassImage.operation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabelOperation.lean)
+uses this lookup to combine an address and the decoded input
+label. To apply it to addition of arithmetic tags one must still
+show that the resulting pair occurs.
+
 ## Lean work remaining
 
-1. Construct the symmetric action on the image of the arithmetic
-   labels, including the factor laws and the selected factors'
-   action as the identity.
+1. Prove closure of the image under the proposed operation and
+   derive a symmetric, surjective label action. Verify that the
+   arithmetic tags transform as required under each kernel and
+   that selected factors fix the labels.
 2. Relate the selected factors in the upper and lower estimates
    to the required arithmetic products, accounting for the change
    of order at exceptional primes.
