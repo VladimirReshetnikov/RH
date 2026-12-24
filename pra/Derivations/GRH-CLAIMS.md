@@ -4149,6 +4149,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicLabelSelection`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicLabelSelection.lean) | Theorem `label_selection` implements the sieve test from stopping stages and column labels. If the unique position surviving stage J has size one and fixes every column label, `unitRow.last` supplies the final diagonal selection. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicLabelProduct`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicLabelProduct.lean) | For in-range labels and a permutation p, `labelProduct.matching_step` gives the matched sieve tests from a partial bijection multiplying sizes by q, the cutoff and stopping conditions, and the action of p on the image labels. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabeledEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabeledEulerWeight.lean) | Given the ranked size and prime bounds, initial ordinary prefix comparisons and a bounded label action with a unique surviving unit, compatible products and fixed actions on selected prefix steps, `labelAction.weight_bound` gives w^r ≤ coefficient d r Z · L for the normalized weight. |
+| [`Foundations/GeneratedModels/FirstZeroTest`](Lean/IPRADerivations/Foundations/GeneratedModels/FirstZeroTest.lean) | Theorem `first_spec` locates the first zero of a test before J, returning J when none occurs. At a model point and for t ≤ J, `first_iff` proves that t is at most the search result exactly when the first t tests are all nonzero. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDivisionSearch`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDivisionSearch.lean) | For t ≤ J, `search_iff` characterizes the absence of any quotient index B(i,l) < E with i < t. Theorem `live_iff` says that l is active at t exactly when l < K and all those tests miss. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicFirstDivisor`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicFirstDivisor.lean) | For t < J, `removed_iff` proves that stop(l) = t+1 iff l < K, the tests before t all miss and B(t,l) < E. Theorem `quotient_at` reads B at a fixed stage. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDivisionProduct`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDivisionProduct.lean) | For t < J, `multiplication.label` derives the label product for the computed stopping stages from inverse multiplication and quotient maps on in-range pairs, occupancy, size, cutoff, equivalence of earlier hits and the specified action on labels. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DivisionEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DivisionEulerWeight.lean) | Given a division table, `divisionTable.last` proves that the unit alone survives the search. With bounded labels, compatible multiplication and fixed actions on selected prefix steps, `divisionTable.action` supplies the label action for the Euler estimate. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18482,6 +18487,37 @@ At the prescribed cutoff `X` the prime prefix, size and multiplicity
 bounds, sorted table of `CX` positive sizes with `i < Cuᵢ` and
 initial ordinary prefix comparisons remain inputs. The normalized
 weight satisfies `w^r ≤ coefficient d r Z · L`.
+
+#### Stopping at the first divisor
+
+[Search for the first zero](Lean/IPRADerivations/Foundations/GeneratedModels/FirstZeroTest.lean) of `T(i,l,y)` for `i < J`,
+returning `J` if no zero occurs. For `t ≤ J` the result is at
+least `t` exactly when all tests at indices below `t` are nonzero.
+
+For [bounded division search](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDivisionSearch.lean), a hit means
+`B(i,l) < E`. Positions `l ≥ K` stop at zero. Other positions
+stop one stage after the first hit among `i < J`, or at `J+1`
+if no hit occurs. Activity at `t ≤ J` thus requires `l < K`
+and no hits before `t`.
+
+At [step `t < J`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicFirstDivisor.lean), a position stops at `t+1`
+exactly when it is active at `t` and its quotient index at
+`t` lies in the table.
+
+For [multiplication at stage `t`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDivisionProduct.lean), assume that
+`f(l) = k` iff `B(t,k) = l` on in-range pairs. Such pairs must
+be occupied, agree on every earlier hit test and obey the size
+and label rules. Missing images must meet the cutoff. An in-range
+image stops at `t+1` precisely when its source is active at `t`.
+
+In the [division table](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DivisionEulerWeight.lean) assume `k < K ≤ E`.
+Position `k` has size one, fixes every label and has no hit
+before `J`. Every other occupied position has a hit before `J`.
+These tests give the unique survivor. Bounded labels, compatible
+multiplication at each step and permutations fixing all labels
+on selected prefix steps then give `labelAction`. The numerical
+bounds and ordinary prefix comparisons for the Euler estimate
+remain separate inputs.
 
 #### A prime product for the selected progression
 
