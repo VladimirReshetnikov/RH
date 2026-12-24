@@ -5220,6 +5220,24 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/GeneratedModels/SumRotation`](Lean/IPRADerivations/Foundations/GeneratedModels/SumRotation.lean) | At a model point, `sum_suffix_model` splits off a suffix identified by its summands. Theorem `sum_rotate_model` preserves the sum when the first term moves to the end. |
 | [`Foundations/GeneratedModels/BoxSumRows`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxSumRows.lean) | Theorems `box_row_eq` and `box_sum_eq` pass equality of entries to row sums and rectangular totals. Theorem `box_sum_rotate` preserves a rectangular total when the first row moves to the end. |
 | [`Foundations/GeneratedModels/BoxSumLinearity`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxSumLinearity.lean) | Theorems `box_sum_add` and `box_sum_scale` lift pointwise addition and multiplication by a fixed natural number to rectangular sums at a model point, allowing independent parameters. |
+| [`Analysis/LinearAlgebra/Local/RationalIdentityAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdentityAction.lean) | Theorem `respects_identity` proves in iPRA that the identity matrix respects multiplication. Theorem `identity_action` makes it a periodic action of period one on an order at a model point. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitPowerValue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitPowerValue.lean) | At a model point, `UnitColumn.power` proves that each natural power of an integral unit is an integral unit under the order hypotheses. |
+| [`Analysis/LinearAlgebra/Local/RationalMonomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMonomial.lean) | The term `monomial` multiplies the powers specified by one row of a natural exponent table via the identity action. Theorem `seedFactor_at` identifies factor j with the j-th column raised to the corresponding exponent. |
+| [`Analysis/LinearAlgebra/Local/RationalMonomialProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMonomialProduct.lean) | Theorem `monomial_unit` gives a unit for unit inputs. Theorems `monomial_congr` and `monomial_congr₂` compare equal exponents with fixed seeds or pointwise equal seed codes. Theorem `monomial_mul` turns sums of exponents into products of monomials. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitMonomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMonomial.lean) | The term `orbitMonomial` forms a product under the action S from n monomials of width q. Theorem `orbitRow_at` reads the monomial for the indicated row of the exponent table. |
+| [`Analysis/LinearAlgebra/Local/RationalMonomialZero`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMonomialZero.lean) | Theorem `monomial_zero` gives the identity for a row of zero exponents. Theorem `PeriodicAction.orbitMonomial_zero` gives the identity for an entire rectangular array of zero exponents. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitMonomialProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMonomialProduct.lean) | Theorems `orbitMonomial_congr` and `orbitMonomial_congr₂` compare equal exponent tables with fixed seeds or pointwise equal seed codes. Under a periodic action, `PeriodicAction.orbitMonomial_mul` turns pointwise addition of tables into multiplication and `PeriodicAction.orbitMonomial_unit` preserves units. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitMonomialRotate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMonomialRotate.lean) | For a full period, `PeriodicAction.orbitMonomial_rotate` identifies the action on the monomial product with the product after moving the first exponent row to the end. |
+| [`Foundations/GeneratedModels/BoxRotation`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxRotation.lean) | The program `rotateBox` moves the first row of a rectangular array to the end. Theorems `rotateBox_at` and `rotateBox_last` read the shifted rows and the last row, and `box_sum_rotateBox` preserves the total. |
+| [`Analysis/LinearAlgebra/Local/RationalActionPeriod`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionPeriod.lean) | Theorem `PeriodicAction.change_period` transfers a periodic action to an equal term for its period. Theorem `PeriodicAction.succ_pred` expresses the positive period as the successor of its predecessor. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedOrbit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedOrbit.lean) | The predicate `BalancedOrbit` expresses a ratio of orbit monomials by a product equation and equality of the total exponents. Theorem `BalancedOrbit.change_length` transports the two witnesses to an equal term for the number of rows. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedSubgroup`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedSubgroup.lean) | Theorem `PeriodicAction.orbitMonomial_add` factors the monomial of a sum of exponent tables. Theorem `PeriodicAction.balanced_subgroup` proves the subgroup laws for units with balanced witnesses for any family of input columns. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedRotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedRotation.lean) | Theorem `PeriodicAction.rotate_product` implements the action by rotating an exponent table. Theorems `BalancedOrbit.action` and `PeriodicAction.balanced_stable` prove that the action preserves balanced witnesses and the associated unit coset relation. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitScaleTerms`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitScaleTerms.lean) | The programs `scaledSeed` and `scaledTable` take a common multiplier c alongside the old parameter. Theorems `scaledSeed_at` and `scaledTable_at` recover the original seed and c times the original exponent. |
+| [`Foundations/GeneratedModels/BoxScale`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxScale.lean) | Theorems `scaleBox_at` and `box_sum_scaleBox` scale each entry and the total by c. Theorem `le_of_scaled_gap` gives a ≤ b when the truncated difference between (H + 1)a and (H + 1)b is at most H. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitScale.lean) | Theorem `orbitMonomial_scaleBox` identifies scaling through the parameter with scaling the exponent table directly. Theorem `PeriodicAction.scale_succ` multiplies the result at c by the original orbit monomial to obtain the result at c + 1. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitScaleInduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitScaleInduction.lean) | Theorem `PeriodicAction.scale_eq` preserves equality of two orbit monomials when both exponent tables are multiplied by the same natural number. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedRigidity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedRigidity.lean) | Under `OrbitGapBound` for every balanced representation of each unit, `OrbitGapBound.rigid` proves entrywise equality of any two exponent tables with equal totals and equal orbit monomials. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27168,6 +27186,139 @@ Apply the single sum laws across each
 row, then apply them again to the row
 sums. Separate parameters are allowed
 through both steps.
+
+#### Monomials in integral units
+
+[Use the identity as a periodic action](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdentityAction.lean).
+The identity matrix preserves multiplication,
+fixes the unit and is integral. Its first
+power is the identity, so the product
+laws apply with period one.
+
+[Raise a unit to a natural power](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitPowerValue.lean).
+Powers of integral columns are integral.
+The zeroth power has norm one, and
+multiplicativity preserves this norm
+at the next power. Bounded induction
+gives the result for any exponent.
+
+[Compute a monomial from an exponent row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMonomial.lean).
+For row i and position j, raise the
+column at j to the exponent at (i,j).
+Feed this program into the product
+with identity action to multiply the
+first q powers.
+
+[Multiply monomials by adding exponents](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMonomialProduct.lean).
+At each position, the power with the
+sum of the exponents factors into the
+two powers. The product law with identity
+action separates these into the two
+monomials. Powers and products preserve
+units when the input columns are units.
+
+[Form an orbit product of monomials](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMonomial.lean).
+Each row of exponents determines a
+monomial on the same q columns.
+Use the row program as the varying
+factor for n steps of the action.
+
+[Evaluate the zero exponent table](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMonomialZero.lean).
+Each zeroth power is the identity.
+Multiplying across one row gives the
+identity, and the action fixes this
+column at each step through the rows.
+
+[Add exponent tables entry by entry](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMonomialProduct.lean).
+The monomial of each sum row factors
+into the monomials of the two rows.
+Multiplicativity of the action product
+then gives the product of the two
+orbit monomials.
+
+[Rotate the exponent table](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMonomialRotate.lean).
+Matching rows give equal monomials.
+Moving the first exponent row to the
+end therefore rotates the factors by
+one position. Over a full period this
+applies S to their product.
+
+#### Equal totals under cyclic rotation
+
+[Rotate the rows of a rectangular array](Lean/IPRADerivations/Foundations/GeneratedModels/BoxRotation.lean).
+On k + 1 rows, read row i + 1 when i
+is below k and row zero at k. These
+two rules give equality of the original
+and rotated rectangular sums.
+
+[Write a positive period as a successor](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionPeriod.lean).
+Changing the term for a period preserves
+positivity and the matrix power identity.
+Use the successor of its predecessor to
+single out the last row in a full period.
+
+[Specify a ratio with equal exponent totals](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedOrbit.lean).
+Choose two rectangular exponent tables
+with the same total. Require the first
+orbit monomial to equal the given column
+times the second. This uses multiplication
+alone to state the relation.
+
+[Prove the subgroup laws on units](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedSubgroup.lean).
+Add the two numerator tables and the two
+denominator tables for multiplication.
+Additivity of rectangular sums preserves
+the equality of totals. For inversion,
+exchange the two witness tables.
+
+[Rotate both witnesses for a unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedRotation.lean).
+The two rotated tables still have equal
+totals. Their orbit products are the
+images of the original products, so the
+new equation holds for the image of the
+unit. This also proves stability of the
+coset relation.
+
+#### Scaling exponent tables
+
+[Carry the multiplier in the parameter](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitScaleTerms.lean).
+Pack c with the original parameter.
+The seed program uses only the original
+parameter. The exponent program reads
+both components and multiplies each
+entry by c.
+
+[Scale a rectangular sum and detect a strict gap](Lean/IPRADerivations/Foundations/GeneratedModels/BoxScale.lean).
+Multiplying every entry by c multiplies
+the total by c. At scale H + 1, any
+positive difference of totals would be
+at least H + 1, so a gap of at most H
+forces the original comparison.
+
+[Read the orbit monomial at successive scales](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitScale.lean).
+The fixed programs and the explicitly
+scaled table agree on every seed and
+exponent. At c + 1, each exponent gains
+its original value, so the original
+orbit monomial supplies one more factor.
+
+[Preserve equality at every common scale](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitScaleInduction.lean).
+At zero both products are the identity.
+At each successor multiply the two
+current values by their respective
+original products. The original equality
+and the induction hypothesis give the
+next equality.
+
+[Force equality of corresponding exponents](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedRigidity.lean).
+Assume all balanced representations of
+each unit have their entry differences
+bounded in both directions by H of that
+unit. Scale the two equal products by
+H(e) + 1. They still represent the
+identity as a ratio and have equal total
+exponents. A nonzero entry difference
+would now exceed H(e).
 
 #### A prime product for the selected progression
 
