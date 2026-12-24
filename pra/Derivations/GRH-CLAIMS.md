@@ -4625,6 +4625,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalWordLimitBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWordLimitBound.lean) | For positive dimension d and cutoff v, `wordLimit_bound` proves that the common word range has length at most `wordFactor` times v. The factor depends on the order parameters alone. |
 | [`Analysis/LinearAlgebra/Local/RationalTableBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableBound.lean) | Under `orderData`, `table_count_bound` and `prefix_count_bound` bound the full count at v and the prefix count through t ≤ v by `tableFactor` times v and t respectively. Theorem `table_index_bound` puts every valid index strictly below the same factor times the size of its row. |
 | [`Analysis/LinearAlgebra/Local/RationalPrefixBlocks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrefixBlocks.lean) | For t ≤ v, `prefix_blocks` expresses the prefix count through size t as a sum over the class address range. Theorem `class_contribution` identifies each summand with the class bit times the rescaled zero coset count at t. |
+| [`Foundations/IntervalBranch`](Lean/IPRADerivations/Foundations/IntervalBranch.lean) | The term `below i N a b` branches on the sign of the truncated difference N ∸ i. Theorem `of_lt` selects a for i < N, and `of_le` selects b for N ≤ i. |
+| [`Analysis/LinearAlgebra/Local/RationalPaddedSize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPaddedSize.lean) | Theorems `padded_active` and `padded_tail` identify `paddedSize` with the original size at valid indices and the cutoff v elsewhere. Theorems `padded_le` and `padded_mono` give the global upper bound v and monotonicity. |
+| [`Analysis/LinearAlgebra/Local/RationalPaddedBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPaddedBound.lean) | For C at least `tableFactor`, `padded_length` bounds the full count by C·v. For every index r below C·v, `padded_bounds` gives a positive padded size s with r < C·s, including unused positions. |
+| [`Analysis/LinearAlgebra/Local/RationalTableSizes`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableSizes.lean) | Theorem `tableSizes_at` evaluates the binary size program. Theorem `tableSizes_sorted` verifies `BinaryDamping.sorted` on every prefix. With order data and C at least the table factor, `tableSizes_bounds` gives positivity and the strict index bound below C·v in each generated model. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22104,6 +22108,31 @@ Each active class contributes its rescaled count
 on the zero coset at the prefix threshold. A
 factor of `classBit` sets the contribution of
 every unused address to zero.
+
+#### Extending the size table to a prescribed interval
+
+[Choose a value by comparing an index with a bound](Lean/IPRADerivations/Foundations/IntervalBranch.lean).
+The sign of the truncated difference selects the
+first value below the bound and the second value
+at or beyond it.
+
+[Assign the cutoff to unused positions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPaddedSize.lean).
+The occupied rows retain their original sizes.
+Those sizes are at most v, so extending the table
+with v keeps the entire sequence nondecreasing.
+
+[Bound the sizes throughout the reserved interval](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPaddedBound.lean).
+For C at least the table factor, all occupied rows
+fit in C times v positions. Each position r in
+this interval has positive size s and satisfies
+`r < C·s`. The interval is empty at cutoff zero.
+
+[Supply the size program to the damping estimates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableSizes.lean).
+The binary program is sorted on every prefix
+in every generated model. With the order data
+and the bound on C, the positive size and
+strict index estimates hold throughout the
+reserved interval.
 
 #### A prime product for the selected progression
 
