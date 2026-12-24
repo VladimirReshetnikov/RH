@@ -501,3 +501,18 @@ baseline and independent diagonal reads (`read_baseline_identity`,
 (`marginal_increment_free_bound`, `knowledge_sum_rule_meet`,
 `knowledge_alt_rule_join`, `knowledge_monotone_decrease`,
 `knowledge_order_swap_free`).
+
+[`PlacedTensorAdelicComparisonAndExcess`](PlacedTensorAdelicComparisonAndExcess.lean)
+formalizes OpenAI ERH §§4–5 (`Tensor functionals and the product formula` and
+`Two bounds for the excess per output`, eqs. `r:legmove`, `r:fold`, `r:pupper`,
+`r:PF`, `r:exteriorlevel`, `r:normalized`, Lemma `r:jointplacement`, and Theorems
+`r:bound` / `r:construction`) in 16 embedded-iPRA theorems with zero `GRH/` imports:
+movement and folding bounds (`fold_sum_bound`, `leg_movement_two_step_triangle`,
+`leg_movement_symmetry`, `direct_sum_diagonal_value_add`), adelic comparison and
+product-formula saving (`adelic_gap_nonneg`, `adelic_product_formula_saving_bound`,
+`adelic_single_prime_scalar_exact`, `adelic_finite_place_reduction_bound`),
+exterior-algebra midpoint convexity (`exterior_binom_ratio_plus`,
+`exterior_binom_ratio_minus`, `exterior_midpoint_sum_bound`,
+`exterior_wire_cancellation`), and excess per output and main contradiction
+(`excess_le_final_minus_low`, `main_theorem_scale_budget`,
+`main_theorem_excess_contradiction`, `main_theorem_rh_from_excess_bounds`).
