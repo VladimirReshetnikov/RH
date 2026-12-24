@@ -4830,6 +4830,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalMaximalOrderTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalOrderTest.lean) | In the computed order, `OrderProgram.maximal_test` proves that an integral T with TB ⊆ mB for a full ideal B is divisible by m. This iPRA derivation works for every positive m. |
 | [`Analysis/LinearAlgebra/Local/RationalMaximalOrder`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalOrder.lean) | At a generated model point, `OrderProgram.enlarged_maximal` gives the enlarged order data and `MaximalAt` for every named positive modulus. Theorem `ClassTable.maximal_of_all` derives `MaximalBelow` uniformly in the cutoff. |
 | [`Analysis/LinearAlgebra/Local/RationalMaximalOrderEmbedding`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalOrderEmbedding.lean) | For the chosen basis G/C, `OrderProgram.basis_data` proves integral full rank of G and the unit identity Ge′ = Ce. Theorem `OrderProgram.basis_contains` places CX in G for original integral X. Theorem `OrderProgram.basis_change` gives (CG)ρ′(X) = ρ(GX)G. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/EulerDensityCutoff`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/EulerDensityCutoff.lean) | For C ≤ L, `density_fit` gives C·2^(L−C) ≤ 2^L. If X ≤ Y and (2+L−C)X ≤ AY, `density_absorb` restores the full exponent in LX ≤ (C+A)Y. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDyadicLower`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDyadicLower.lean) | At cutoff 2^L for every L, `dyadic_lower` bounds L times the denominator by (C + 2C(B+2)^d) times the selected weight, where C is the density factor. It assumes the order data, local maximality and selection of each first-prefix factor at a prime p ≥ B + 2. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEulerLower`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEulerLower.lean) | From the original order data, `OrderProgram.euler_lower` obtains the dyadic lower estimate on the computed enlarged order for any L and B when the selection includes every first-prefix factor at p ≥ B + 2. The order is independent of both parameters. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEulerUpper`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEulerUpper.lean) | For positive L and r, `OrderProgram.euler_upper` derives the rth power weight bound from the original order data, balance and the label action on the computed order. At r = 1, `OrderProgram.euler_single` works for any selection given just the original order data and positive L. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23758,6 +23762,36 @@ new unit to Ce. For each original integral X,
 the column CX belongs to the lattice of G.
 The two regular actions agree through the
 basis change after clearing the denominator.
+
+#### Euler estimates on the enlarged order
+
+[Allow for the density factor at a dyadic cutoff](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/EulerDensityCutoff.lean).
+When C ≤ L, use C ≤ 2^C to fit the density
+estimate at exponent L−C within cutoff 2^L.
+Then X ≤ Y bounds the omitted term CX by CY,
+adding C to the coefficient.
+
+[Use one coefficient for all exponents](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDyadicLower.lean).
+For L below the density factor C, the
+denominator is at most the selected weight.
+For L ≥ C, apply the estimate at L−C and
+restore L. Both cases use the coefficient
+`C + 2C(B+2)^d`.
+
+[Obtain the lower estimate on the computed order](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEulerLower.lean).
+Enlargement supplies local maximality for
+every dyadic cutoff. The original order data
+and the selection condition now give the
+lower estimate with the same enlarged order
+for every L and B.
+
+[Obtain both upper estimates on the computed order](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEulerUpper.lean).
+For positive L and r, balance and the
+label action on the enlarged order give the
+upper bound on the rth power of the weight.
+With one label the estimate holds for every
+selection. The computed order supplies local
+maximality in both cases.
 
 #### A prime product for the selected progression
 

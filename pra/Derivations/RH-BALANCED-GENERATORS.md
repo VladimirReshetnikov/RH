@@ -1016,6 +1016,28 @@ original order data alone. This applies to the new table. Using
 arithmetic information about the original table still requires
 a comparison where the orders agree.
 
+## Dyadic estimates with the computed order
+
+Both [the lower estimate](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEulerLower.lean)
+and [the upper estimates](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEulerUpper.lean)
+now start from the original order data. They use the degree-one
+factors of the enlarged order through $2^L$. Their sieve cutoffs
+can differ. Each expression uses its own computed prefix.
+
+* If $P$ retains every such entry with $p\ge b+2$, then
+  $L\le K_b P$ for every $L$. To see why the size condition on
+  the earlier lower estimate disappears, let $C$ be the density
+  factor. When $L\ge C$, use $k=L-C$ and $C\,2^k\le 2^L$.
+  The inequality $P\ge 1$ pays for the omitted $C$ and covers
+  smaller $L$ as well.
+* For positive $L$, a balanced action on $r\ge 1$ labels in which
+  the selected factors fix every label gives $P^r\le K_r L$. With one label this
+  holds for any selection.
+
+Neither coefficient depends on $L$. The estimates at this stage
+refer to the prime kernels of the computed table, so a comparison
+with a specified family of arithmetic primes still matters.
+
 ## Lean work remaining
 
 1. Construct the balanced label action for ordinary RH.
