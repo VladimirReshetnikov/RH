@@ -4026,6 +4026,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/GeneratedModels/WeightedCutoff`](Lean/IPRADerivations/Foundations/GeneratedModels/WeightedCutoff.lean) | Given a seed S, positive lengths, the mass recurrence and the row charge bounds, `weight_cutoff` gives S · weight ≤ 2 · denominator · H(N,T) when KT ≥ 1 and twice the total charge is at most KT. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeDigitCharge`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeDigitCharge.lean) | For a prime p ≤ X, set c(p) = 3 binaryLength(p) vₚ(X!). Theorem `point_charge` gives X binaryLength(p) ≤ (p−1)c(p). If X ≤ 2^L, `total_of_le` bounds the total charge by 6LX. |
 | [`Foundations/HistogramMultiplicity`](Lean/IPRADerivations/Foundations/HistogramMultiplicity.lean) | For a map from indices below J to indices below N with multiplicity at most r, `sum_le_of_count_le` bounds the sum of natural weights along the map by r times the sum over all N targets. |
+| [`Foundations/ProductLoss`](Lean/IPRADerivations/Foundations/ProductLoss.lean) | For Bᵢ ≤ Aᵢ with KAᵢ ≤ KBᵢ + AᵢCᵢ, `total` gives K∏Aᵢ ≤ K∏Bᵢ + (∏Aᵢ)∑Cᵢ. If K ≥ 1 and 2∑Cᵢ ≤ K, `half` gives ∏Aᵢ ≤ 2∏Bᵢ. Zero factors are allowed. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeFamilyCutoff`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeFamilyCutoff.lean) | For primes p ≤ X ≤ 2^L of multiplicity at most r and denominators p−1, `Family.budget` bounds twice the total charge by XT when T ≥ 12rL. With XT positive, a seed and the mass recurrence, `Family.cutoff` gives the factor of two bound at T. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/BinaryDamping`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDamping.lean) | For D ≥ 1 let β = binaryLength(p^D), v = (mD+1)^β and u = (mD)^β. Theorem `binary_loss` gives m(v−u) ≤ v binaryLength(p) by bounding β by D binaryLength(p). |
+| [`Foundations/GeneratedModels/WeightedDamping`](Lean/IPRADerivations/Foundations/GeneratedModels/WeightedDamping.lean) | Let e be the selection bit at each row. With XT ≥ 1, 2∑c ≤ XT, eXℓ ≤ dc and TE ≤ Vℓ, `inverse_product_le` bounds ∏(dV+eE) by 2∏d∏V. The cleared comparison allows zero values of V. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DampedPrimeProduct`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DampedPrimeProduct.lean) | Let p ≤ X ≤ 2^L run over primes with multiplicity at most r, D ≥ 1, Xm ≥ 1 and m ≥ 12rL. For t = mD/(mD+1) and β(p) = binaryLength(p^D), `Family.damped` proves ∏(1−t^β(p)/p) ≤ 2∏(1−1/p) over the selected rows, after clearing denominators. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -17733,6 +17738,35 @@ A [multiplicity bound](Lean/IPRADerivations/Foundations/HistogramMultiplicity.le
 table. If every target occurs at most `r` times, the sum of
 natural weights along the map is at most `r` times the full
 target sum.
+
+[Add the losses in a finite product](Lean/IPRADerivations/Foundations/ProductLoss.lean). If `Bᵢ ≤ Aᵢ`
+and `K Aᵢ ≤ K Bᵢ + Aᵢ Cᵢ` at each index, the product of
+the `Bᵢ` retains at least half the product of the `Aᵢ`
+whenever `K ≥ 1` and `2∑Cᵢ ≤ K`.
+
+For [primes up to `X ≤ 2^L`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeFamilyCutoff.lean) of multiplicity at
+most `r`, take `T ≥ 12rL`. If `XT ≥ 1` and the seed and mass
+recurrence hold, then `S` times the selected Euler product
+is at most `2H(N,T)`. Repeated occurrences of a prime can be
+selected independently.
+
+[Damping once per binary digit](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDamping.lean) of `p^D`
+multiplies a term by `(mD/(mD+1))^β`, where `β` is the binary
+length of `p^D`. For `D ≥ 1` the fractional loss multiplied
+by `m` is at most the binary length of `p`.
+
+For [the inverse product](Lean/IPRADerivations/Foundations/GeneratedModels/WeightedDamping.lean), a selected row
+adds `E` to the numerator `dV`. The inequalities `Xℓ ≤ dc`
+and `TE ≤ Vℓ` control that increase. With `XT ≥ 1` and
+`2∑c ≤ XT` the new product of numerators is at most
+twice the original one.
+
+For [the damped prime product](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DampedPrimeProduct.lean), take `D ≥ 1`,
+`t = mD/(mD+1)` and `β(p) = binaryLength(p^D)`. If the
+primes are at most `X ≤ 2^L`, each occurs at most `r` times,
+`Xm ≥ 1` and `m ≥ 12rL`, replacing `1−1/p` by `1−t^β(p)/p`
+on the selected rows increases their product by at most a
+factor of two.
 
 #### A prime product for the selected progression
 

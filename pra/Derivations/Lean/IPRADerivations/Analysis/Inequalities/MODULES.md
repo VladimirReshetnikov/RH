@@ -1,11 +1,12 @@
 # `Analysis/Inequalities` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 21 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 22 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
 | [`Analysis/Inequalities/NonnegativeArithmetic/GaussianRationalNonnegativeProducts`](NonnegativeArithmetic/GaussianRationalNonnegativeProducts.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Lifts nonnegative real rows to a nonnegative exact finite product. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/WeightedPowerSum`](NonnegativeArithmetic/WeightedPowerSum.lean) | Weighted powers | For u ≤ pv, F ≤ A and e(p+j)F ≤ A, `absorb` bounds e(uF^(d+1) + jvA^d F) by vA^(d+1) for every natural d. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/BinaryDamping`](NonnegativeArithmetic/BinaryDamping.lean) | Weighted powers | For D ≥ 1 let β = binaryLength(p^D), v = (mD+1)^β and u = (mD)^β. Theorem `binary_loss` gives m(v−u) ≤ v binaryLength(p) by bounding β by D binaryLength(p). |
 | [`Analysis/Inequalities/WeightedComparison/GaussianWeightedMonomialBasis`](WeightedComparison/GaussianWeightedMonomialBasis.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) | The actual filtered list enumerates the admissible exponent pairs in lexicographic order. It includes the constant when `m≥1` and evaluates the same stored pairs in the original evaluation vector. |
 | [`Analysis/Inequalities/Contraction/InexactTrace`](Contraction/InexactTrace.lean) | [`implicit_function_ipra_2026-11-21`](../../../../../docs/proofs/analysis/implicit_function_ipra_2026-11-21/) (`03_construction.tex`, `lem:recurrence`, `eq:scaled-inv`, `eq:finite-bound`) | For a natural body `d` with `2 d_{j+1} ≤ d_j + 2η` for `j < N`: `inexact_trace` (`2^j d_j + 2η ≤ d_0 + 2^{j+1} η` for `j ≤ N`), `trace_bound`, and `trace_final` (`d_0 ≤ 2^j ε` gives `d_j ≤ ε + 2η`, the form used for `eq:pairbound` and `eq:residual`) |
 | [`RationalNonnegativePowers`](NonnegativeArithmetic/RationalNonnegativePowers.lean) | [`FTA_iPRA`](../../../../../docs/proofs/algebra/FTA_iPRA/) (actual scalar powers for the balanced radius) | The actual normalized PR3 power A^k/B^k has derived positive denominator, canonicality, nonnegativity and the original rational multiplication recurrence. Dyadic powers agree literally with 2^(j*k)/2^(E*k). All exponents and rational components are internal, including A=0 and k=0. |
