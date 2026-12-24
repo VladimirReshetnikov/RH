@@ -5029,6 +5029,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCyclicInverseAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicInverseAction.lean) | Theorems `back_apply` and `apply_back` cancel the two actions on columns. Theorems `back_matrix` and `back_respects` transfer the regular representation law and the bounded multiplication test to the inverse. |
 | [`Analysis/LinearAlgebra/Local/RationalActionPreimage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionPreimage.lean) | The program `actionIdeal` computes the image of an ideal as its preimage under the inverse action. Theorems `PeriodicAction.inverse_integral`, `PeriodicAction.ideal` and `PeriodicAction.pull` give integrality of the inverse, fullness of the new ideal and recovery of members of the original ideal. |
 | [`Analysis/LinearAlgebra/Local/RationalActionMembers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionMembers.lean) | Theorem `PeriodicAction.push` sends members of a full ideal into its computed image. Theorem `PeriodicAction.onto` gives a preimage in the original ideal for every member of the computed image. |
+| [`Analysis/LinearAlgebra/Local/RationalNormTestCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormTestCongruence.lean) | Theorem `ScalesInto.congr` transports a scaled ideal membership test across matrix equality. Theorem `RelativeNorm.congr` gives equal norm columns for equal integral inputs. |
+| [`Analysis/LinearAlgebra/Local/RationalActionNormImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionNormImage.lean) | Theorem `PeriodicAction.norm_image` realizes the transported ideal as the norm image for the action reader. Theorem `CyclicDescent.action_invariant` verifies invariance of the cyclic norm reader under its generator on integral inputs. |
+| [`Analysis/LinearAlgebra/Local/RationalInvariantNormImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInvariantNormImage.lean) | Theorem `PeriodicAction.transport_image` shows that an invariant relative norm gives the same target ideal J for an ideal A and its transport under the action. |
+| [`Analysis/LinearAlgebra/Local/RationalNormActionAddress`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormActionAddress.lean) | With class presentations, `PeriodicAction.norm_address` transfers invariance on integral columns to the norm reader on active class addresses. Theorem `CyclicDescent.norm_address` gives this identity for the cyclic norm on the enlarged orders. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25518,6 +25522,39 @@ to recover X in the original ideal.
 Conversely each member of the computed
 image has an integral preimage obtained
 by the same inverse action.
+
+#### Norm images under a periodic action
+
+[Replace equal columns in the norm tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormTestCongruence.lean).
+Keep the same witness when changing the
+input of a scaled membership test. For
+a relative norm, multiply the first input
+by the unit and apply the product law
+at scale one to compare the two outputs.
+
+[Recognize the transported ideal as a norm image](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionNormImage.lean).
+Every member of the new ideal comes
+from the original ideal under the action.
+The scaled tests therefore extend to
+all members of the new ideal. The cyclic
+norm reader takes the same value before
+and after applying the generator.
+
+[Keep the norm ideal under transport](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInvariantNormImage.lean).
+Pull a member of the transported ideal
+back to the original ideal and use
+invariance to check its norm in J.
+For the scaled tests send members forward
+and use invariance again to recover the
+tests on the original ideal.
+
+[Transfer norm invariance to class addresses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormActionAddress.lean).
+Represent an active class i by its
+canonical ideal. The action reader σ
+gives the class of the transported ideal.
+The original and transported ideals
+have the same norm ideal, so the class
+norm reader G satisfies G(σ(i)) = G(i).
 
 #### A prime product for the selected progression
 
