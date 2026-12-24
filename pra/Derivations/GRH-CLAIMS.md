@@ -4666,6 +4666,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeCut`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeCut.lean) | In a valid table the degree of any factor whose kernel contains X divides the relative size of X by `Valid.degree_dvd`. Thus `Covers.cut` preserves coverage when the prefix keeps every factor of degree at most the cutoff. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBoundedSieve`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBoundedSieve.lean) | For a positive cutoff v, `Valid.boundedSieve` builds the reciprocal sieve table from a residue cover of the full list, a prefix preserving all degrees at most v, a label action on that prefix and a lower bound of two on each retained degree. The program `degreeTail` stores each degree minus two. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelNonunit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelNonunit.lean) | For any positive modulus p and an integral T nonzero modulo p, `kernel_nonunit` gives index at least two for the kernel of T on the order. Theorem `kernel_nonunit_at` gives the same estimate at a generated model point. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelInclusion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelInclusion.lean) | If the kernel of Z lies in that of T on the same full ideal and positive modulus, `kernel_degree_le` gives degree(T) ≤ degree(Z). Under the reverse degree bound, `kernel_reverse_member` transfers membership from the kernel of T back to that of Z. |
+| [`Analysis/LinearAlgebra/Local/RationalResidueMultiples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueMultiples.lean) | For positive dimension and modulus p, `border_iff_key_zero` characterizes integral columns in pI by equality with the zero residue key. If T ≡ ZU modulo p, `residue_multiple` transfers vanishing from Z to T and `residue_extend` yields Ta ≡ Z(Ua) for any integral a. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelMultiples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelMultiples.lean) | For T congruent to ZU modulo a positive m, `kernel_columns_multiple` places the generators of the kernel of Z in that of T on any full ideal. Thus `kernel_degree_multiple` gives degree(T) ≤ degree(Z). |
+| [`Analysis/LinearAlgebra/Local/RationalKernelResidues`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelResidues.lean) | For any positive modulus m and any full ideal, `kernel_degree_residue` proves equal kernel indices for integral multipliers with equal residue keys modulo m. The proof applies `unit_multiple_key` in both directions. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22425,6 +22429,34 @@ of the original ideal. For the order, this
 includes the multiplicative identity and
 would force T to vanish modulo p. Thus a
 nonzero residue gives degree at least two.
+
+#### Comparing kernels by residue multiples
+
+[Compare the indices of nested kernels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelInclusion.lean).
+A larger kernel has index at most that of
+a smaller one in the same full ideal. If
+the opposite inequality holds as well,
+the two kernels contain exactly the same
+integral columns.
+
+[Calculate multiples using residue keys](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueMultiples.lean).
+A column vanishes modulo p exactly when it
+has the residue key of zero. If T agrees with
+ZU modulo p and Z vanishes, T vanishes too.
+For any integral a, the keys of Ta and Z(Ua)
+also agree.
+
+[Apply the index comparison to a residue multiple](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelMultiples.lean).
+If T and ZU have the same residue key,
+each generator of the kernel of Z belongs
+to that of T. Hence multiplication by U
+modulo m cannot increase the index.
+
+[Show that the kernel degree depends only on the residue](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelResidues.lean).
+When T and Z agree modulo m, use the unit of
+the algebra as the second factor. This gives
+the index inequalities in both directions
+for every full ideal.
 
 #### A prime product for the selected progression
 
