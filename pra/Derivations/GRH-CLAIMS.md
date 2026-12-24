@@ -4621,6 +4621,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/BoundedSumTerms`](Lean/IPRADerivations/Foundations/BoundedSumTerms.lean) | Theorem `sum_congr_of_terms` replaces a summand using equality at each term below the bound. Theorem `sum_cut_of_terms` removes a final interval whose terms vanish. Both use implications in the original variable context. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRowMember`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowMember.lean) | For an accepted address, `rowLimit_le_wordLimit` bounds the class word range by the common width, and `classRow_member` reads the lattice summand in that range. Theorems `classRow_tail` and `classRow_inactive` give zero outside the class range or at an inactive address. |
 | [`Analysis/LinearAlgebra/Local/RationalFlatLattice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatLattice.lean) | Theorem `flatBlock_active` identifies each active class block with `rescaledCount` on the zero coset of its class lattice at the balance bound. Theorem `flatBlock_inactive` gives zero for every rejected address. |
+| [`Foundations/FilteredRankBound`](Lean/IPRADerivations/Foundations/FilteredRankBound.lean) | For any test program and parameter, `rank_cap` bounds the number of retained inputs below N by N. Each input contributes at most one. |
+| [`Analysis/LinearAlgebra/Local/RationalWordLimitBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWordLimitBound.lean) | For positive dimension d and cutoff v, `wordLimit_bound` proves that the common word range has length at most `wordFactor` times v. The factor depends on the order parameters alone. |
+| [`Analysis/LinearAlgebra/Local/RationalTableBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableBound.lean) | Under `orderData`, `table_count_bound` and `prefix_count_bound` bound the full count at v and the prefix count through t ≤ v by `tableFactor` times v and t respectively. Theorem `table_index_bound` puts every valid index strictly below the same factor times the size of its row. |
+| [`Analysis/LinearAlgebra/Local/RationalPrefixBlocks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrefixBlocks.lean) | For t ≤ v, `prefix_blocks` expresses the prefix count through size t as a sum over the class address range. Theorem `class_contribution` identifies each summand with the class bit times the rescaled zero coset count at t. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22075,6 +22079,31 @@ address also contributes zero.
 Trimming the zero suffix leaves exactly the
 rescaled count on the zero coset of the class
 lattice. Rejected addresses contribute zero.
+
+#### Bounding the number of rows at each cutoff
+
+[Bound a filtered count by the interval length](Lean/IPRADerivations/Foundations/FilteredRankBound.lean).
+Each input contributes zero or one, so the
+rank at N is at most N for any test program.
+
+[Bound the common word range linearly](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWordLimitBound.lean).
+For positive v, the side length is at most a
+fixed multiple of the integer dth root of v.
+Raising this estimate to the positive dimension d
+bounds the word range by `wordFactor` times v.
+
+[Obtain the linear count and index bounds](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableBound.lean).
+The factor is the product of `classLimit`
+and `wordFactor`. Counting by pairs gives a
+bound of this factor times the cutoff, including
+at zero. Applying the prefix estimate at a row’s
+own size gives a strict bound on its index.
+
+[Write the size prefix as a sum of lattice counts](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrefixBlocks.lean).
+Each active class contributes its rescaled count
+on the zero coset at the prefix threshold. A
+factor of `classBit` sets the contribution of
+every unused address to zero.
 
 #### A prime product for the selected progression
 

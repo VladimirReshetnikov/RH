@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **690 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **691 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -590,7 +590,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (484 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (485 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.
@@ -609,6 +609,8 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 - [Compare bounded sums at terms in the original context](BoundedSumTerms.lean).
   Use `sum_congr_of_terms` to replace the summand and
   `sum_cut_of_terms` to discard a zero suffix.
+- [Bound the size of a filtered interval](FilteredRankBound.lean).
+  Apply `rank_cap` to any test program with any parameter.
 - [Classify indices by a bounded family of keys](BoundedClassKeys.lean).
   Two indices belong to the same class exactly when every key agrees.
 - [Bounded inverse and cardinality](BoundedInverse.lean) proves via `Core/Pigeonhole` that every bounded injection on `[0, N)` has a primitive-recursive preimage (`bounded_preimage_spec`), every left inverse on `[0, N)` to a self-map of `[0, N)` maps `[0, N)` into `[0, N)` and is a right inverse (`bounded_right_of_left_inv`), and mutually left-inverse maps between `[0, M)` and `[0, N)` force `M = N` (`bounded_injection_le`, `bounded_bijection_card_eq`).

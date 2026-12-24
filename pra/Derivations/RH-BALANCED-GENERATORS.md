@@ -15,8 +15,9 @@ holds up to entrywise equality. The
 bounds changes of the selection bit along every integral affine line.
 The [principal ideal count](#principal-ideals-and-the-zero-coset) uses
 these representatives. A [bounded class list](#one-address-per-ideal-class)
-now indexes the lattices for the full count. Connecting their rows to
-the prime multiplication table remains part of the [ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone).
+indexes the lattices for the full count. Their [consecutive indices](#consecutive-indices-for-the-multiplication-table)
+carry a multiplication rule for each kernel pair. Constructing the pairs
+for primes remains part of the [ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone).
 
 The [coset estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCosetCounts.lean)
 and [dilation estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormDilationCounts.lean)
@@ -565,12 +566,69 @@ works for composite moduli as well. The tactic
 checks the polynomial step in the ring of columns modulo derivable
 equality, returning an iPRA proof of matrix equality.
 
+## Consecutive indices for the multiplication table
+
+Fix the order and let $J$ be the number of candidate class addresses,
+$B$ the common bound on the indices of the selected lattices, and $C$
+the balance constant. At cutoff $v$ the
+[common word limit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRow.lean)
+is
+
+$$
+ W_v=\big((2C(1+\lfloor\sqrt[d]{v}\rfloor)+1)B\big)^d.
+$$
+
+To enumerate in order of size, place the word $k$ of class $i$ and
+size $s$ at
+$$(s-1)JW_v+iW_v+k.$$
+The [filter](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowFilter.lean)
+checks that the class is active, the word is occupied and its computed
+size equals $s$. [Rank and select](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowIndex.lean)
+give consecutive indices starting at zero. They identify a row even
+when several rows have the same size. For an occupied index $r$,
+[the prefix law](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowOrder.lean)
+says that $s(r)\le t$ exactly when $r<N_v(t)$, where $N_v(t)$ counts
+the retained positions in the first $t$ size blocks.
+
+For $t\le v$, the [change of grid](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexResize.lean)
+locates the same principal ideal at cutoff $t$. The word and rank may
+change. Both are recovered on returning to cutoff $v$. Thus
+[the two counts agree](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrefixCount.lean),
+$N_v(t)=N_t(t)$, including when $t=0$.
+
+At cutoff $t$ the size is determined by $i,k$, so we can
+[erase it](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatComparison.lean)
+and count in a rectangle of $JW_t$ positions. This gives two useful
+conclusions.
+
+* [Splitting the rectangle](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrefixBlocks.lean)
+  by class gives $N_v(t)$ as a finite sum. At an active address its
+  summand is exactly the zero-coset lattice count at relative cutoff
+  $t$. The [unused tail](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatLattice.lean)
+  and every inactive address contribute zero.
+* For positive $t$ the [word bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWordLimitBound.lean)
+  gives $W_t\le ((4C+1)B)^d t$. With $F=J((4C+1)B)^d$ the
+  [table bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableBound.lean)
+  is $N_v(t)\le Ft$. Applying it at $t=s(r)$ gives the strict
+  inequality $r<Fs(r)$ required by the sieve.
+
+Given a kernel pair of degree $q$,
+[multiplication](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedProduct.lean)
+takes each occupied index with $q s(r)\le v$ to one of size $q s(r)$.
+[Division](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedDivision.lean)
+inverts this map on exactly the rows passing the kernel test.
+[Earlier tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedEarlier.lean)
+are preserved when the corresponding separation witnesses are supplied.
+
 ## Lean work remaining
 
 1. Construct the prime multipliers, the pairing and separation
    witnesses, and identify the index for each prime. It suffices
    to compute each index on a single full ideal.
-2. Combine the rows across classes. Verify prime coverage and the
-   label counts for the ordinary RH argument, then supply the
+2. Supply the factor list and label action for the
+   [multiplication table](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMultiplicationTable.lean).
+   Verify the unit row and prove that every other occupied row is
+   covered by a listed factor.
+3. Prove the needed label counts for ordinary RH and apply the
    [scaled lattice estimates](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SurfaceScaledLabelEstimate.lean)
-   with the resulting table.
+   to the resulting table.
