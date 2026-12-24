@@ -1755,8 +1755,37 @@ The two tables $A+\rho B$ and $B+\rho A$ have equal totals and
 [equal products](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitTables.lean).
 Entrywise equality followed by induction down each column gives
 [$A_{ij}+B_{0j}=B_{ij}+A_{0j}$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitDifference.lean).
-Thus the exponent difference is constant down each column. The existence
-of suitable seed units and the bound on all their relations remain open.
+Thus the exponent difference is constant down each column.
+
+For membership in $\Lambda$, subtract $\min(A_{ij},B_{ij})$ from
+both entries in each cell. This [cancellation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCompression.lean)
+preserves the ratio and equality of totals. Now all entries are below
+$b=H(v)+1$. Encode each row in base $b$, then encode the rows in base
+$b^q$ and [pair the two tables](Lean/IPRADerivations/Foundations/GeneratedModels/BoxCodePair.lean).
+The [bounded search](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSearch.lean)
+tests the totals and the product equation on the decoded tables.
+Compression proves that every member has a word in the search range.
+
+For fixed $v\in\Lambda$, the first rows of the two tables found by the
+search have equal weight. Indeed the total difference is $n$ times
+the first-row difference and $n>0$. Take the ratio
+$\lambda=R_0(A)/R_0(B)$. Padding each row with zeros puts $\lambda$
+in $\Lambda$. Repeating each row $n$ times gives $Z_n(\lambda)=v$.
+The [lift program](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedKernel.lean)
+uses the very same word as the membership test. This supplies the lift
+directly and dispenses with a separate estimate on its height.
+
+For $q>0$, the [distinguished unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedOrbitGenerator.lean)
+is the first seed. Its image under $S$ belongs to the same coset by
+rotation. If a prefix of length $i<n$ represents a fixed unit modulo
+$\Lambda$, appending its table to a balanced witness gives a fixed
+ratio with total difference $i$. Constancy down each column forces
+$n\mid i$, hence $i=0$.
+
+Consequently [CyclicInclusion.index_of_balanced_units](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBalancedIndex.lean)
+reduces the unit hypotheses of the cyclic index bound to a nonempty
+family of seed units, the bound on all exponent differences and a
+single step of strict height descent above a threshold.
 
 ## Lean work remaining
 
@@ -1771,6 +1800,5 @@ of suitable seed units and the bound on all their relations remain open.
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
    point. For the unit bound, construct the seeds and prove the bound
-   on exponent differences. Complete the membership algorithm, height
-   descent, bounded norm lifts and distinguished unit in conditions 1–4
-   above, or give another proof of the bound.
+   on exponent differences. Prove strict height descent for large
+   units, or give another proof of the index bound.

@@ -5271,6 +5271,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalBalancedWord`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedWord.lean) | For unit seeds and a periodic action under the orbit gap bound, `BalancedOrbit.word` supplies a word below `boxPairLimit` passing `OrbitRead` for a balanced unit v with radix H(v) + 1. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitRowRead`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRowRead.lean) | For unit seeds, `SeedUnits.word_ratio` shows that `wordRatio` computes a unit equal to the ratio of the first row monomials in the two decoded tables. |
 | [`Analysis/LinearAlgebra/Local/RationalBalancedWordLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedWordLift.lean) | For unit seeds under the orbit gap bound, `OrbitRead.fixed_lift` turns a word passing the witness test for a fixed unit into a unit in the balanced subgroup whose orbit norm is the original unit. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitWordFormula`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitWordFormula.lean) | Theorem `orbitFormula_at` evaluates the bounded formula for equal totals and the product equation. Theorem `orbitFormula_iff` identifies its truth at a model point with `OrbitRead` in radix H(v) + 1. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitWordIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitWordIndex.lean) | The program `orbitWordIndex` searches for a word satisfying the orbit formula below the computed pair bound. Theorems `orbitWordIndex_at` and `orbitTest_at` unfold the search and identify a zero test result with an index below the bound. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitSearch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSearch.lean) | Theorems `OrbitGapBound.find` and `orbitRead_at_index` give an in-range search index for every balanced unit and verify the witness at any in-range result. Theorem `OrbitGapBound.membership` proves that the test decides subgroup membership on units for unit seeds. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitLiftProgram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitLiftProgram.lean) | The program `orbitLiftWord` reads the first row ratio at the computed search index. Theorem `orbitLiftWord_at` identifies its output with `wordRatio` in the radix determined by the input. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedKernel.lean) | Under the orbit gap bound and with unit seeds, `OrbitGapBound.kernel_lift` proves that the primitive recursive program `orbitLiftWord` lifts each fixed unit of the balanced subgroup to a norm preimage in the same subgroup. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBalancedIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBalancedIndex.lean) | Under separation and SI = I, `CyclicInclusion.index_of_balanced_units` gives cyclic norm index at least n from a nonempty family of unit seeds, an orbit gap bound and shortening by the balanced subgroup. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27587,6 +27593,52 @@ tables. Their first row ratio belongs to
 the subgroup and has the required norm.
 Transfer both facts to the unit computed
 directly from the word.
+
+#### Searching for a balanced witness
+
+[Test an orbit word with a bounded formula](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitWordFormula.lean).
+Pack the candidate word with the radix
+computed from the input. Compare the two
+exponent totals and check the product
+equation using bounded matrix equality.
+These two tests express the witness
+condition on the word.
+
+[Search the finite range of word pairs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitWordIndex.lean).
+Use the array dimensions and the radix
+H(v) + 1 to compute the search limit.
+The test returns zero exactly when
+the index is below this limit.
+
+[Decide membership in the balanced subgroup](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSearch.lean).
+A compressed witness bounds the first
+successful search index. Conversely,
+an index below the limit passes the
+formula and gives two balanced tables.
+These implications prove correctness
+of the membership test on units.
+
+[Read the first rows at the search index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitLiftProgram.lean).
+Use the word returned by the bounded
+search for both exponent tables.
+Multiply the first monomial by the
+inverse of the second to compute the
+ratio as a function of the input.
+
+[Compute a norm lift in the identity coset](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedKernel.lean).
+A fixed unit in this coset belongs to
+the balanced subgroup. Search for its
+witness word and read the first row
+ratio. The ratio stays in the subgroup
+and its orbit norm is the input unit.
+
+[Bound the norm index by the period](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBalancedIndex.lean).
+The search supplies the membership test
+and norm lift. Height descent bounds
+coset representatives, and the first
+seed gives a fixed class with the required
+prefix gap. Apply the class criterion
+to obtain index at least n.
 
 #### A prime product for the selected progression
 
