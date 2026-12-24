@@ -5258,6 +5258,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalBalancedFixedClass`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedFixedClass.lean) | For unit seeds, `SeedUnits.row_class` proves that the monomial of the first row and its image under the periodic action lie in the same coset of the balanced subgroup. |
 | [`Analysis/LinearAlgebra/Local/RationalBalancedGap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedGap.lean) | Under the orbit gap bound, `OrbitGapBound.prefix_gap` excludes a fixed representative from the balanced coset of every nonempty proper orbit prefix of a row monomial of weight one. |
 | [`Analysis/LinearAlgebra/Local/RationalBalancedOrbitGenerator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedOrbitGenerator.lean) | For a nonempty family of unit seeds satisfying the orbit gap bound, `SeedUnits.distinguished` supplies a unit with fixed balanced coset and the orbit gap using the exponent row supported at column zero. |
+| [`Foundations/GeneratedModels/BoxMonus`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxMonus.lean) | Theorems `inst3_monus` and `box_monus_at` read the positive and negative parts of an array difference and identify the corresponding cross sums. Theorem `box_monus_eq` gives equal totals for the two parts when the original arrays have equal totals. |
+| [`Foundations/GeneratedModels/BoxCode`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxCode.lean) | The program `boxCode` records n rows of width q as one word in base b. For positive b, `boxCode_lt` bounds it by b^(nq) and `boxCode_at` recovers any in-range entry smaller than b from digit iq + j. |
+| [`Foundations/GeneratedModels/BoxCodePair`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxCodePair.lean) | Theorem `boxPairCode_lt` bounds the code of two arrays by `boxPairLimit` for positive radix. Theorems `digitBox_at` and `digitBox_read` unfold the digit program and recover an entry from any word equal to its array code. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitCompression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCompression.lean) | For unit seeds and a periodic action, `SeedUnits.compress_product` preserves an orbit product ratio when each exponent table is replaced by the positive part of its difference from the other. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedCompression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCompression.lean) | The structure `OrbitWitness` records equal exponent totals and the orbit product equation. For unit seeds under the orbit gap bound, `BalancedOrbit.compressed` gives witnesses for a balanced unit v with all entries below H(v) + 1. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitWitness.lean) | Theorem `OrbitWitness.transport` transfers both witness equations to new programs and a new parameter when the seed codes and the two exponent tables agree at every position used. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27483,6 +27489,49 @@ seed. Its class is fixed by the action.
 The row has weight one, so the prefix
 argument excludes fixed units in every
 nonempty proper prefix coset.
+
+#### Coding bounded differences of exponent tables
+
+[Keep the two parts of an array difference](Lean/IPRADerivations/Foundations/GeneratedModels/BoxMonus.lean).
+Add the second entry to the positive
+part and the first to the negative part.
+Both sums give the larger entry.
+Sum this equality and cancel the equal
+original totals.
+
+[Encode the entries in row order](Lean/IPRADerivations/Foundations/GeneratedModels/BoxCode.lean).
+Use position iq + j for column j of row i.
+Division by q recovers the row and the
+remainder recovers the column. Reading
+this digit returns the original entry
+when it fits in the radix.
+
+[Pack a pair of arrays into a bounded code](Lean/IPRADerivations/Foundations/GeneratedModels/BoxCodePair.lean).
+Pair the two words and use their common
+bound to bound the pair. After projecting
+one word, recover entries with the digit
+program at their original positions.
+
+[Remove common exponents from a ratio](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCompression.lean).
+The entrywise cross sums agree. Apply
+the product law to that equality, use
+the given ratio and cancel the common
+denominator monomial, which is a unit.
+
+[Obtain bounded witnesses for a balanced unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCompression.lean).
+The two truncated differences preserve
+both the equal totals and the ratio.
+The orbit gap bound controls every entry
+of these new tables, so they fit into
+the radix H(v) + 1.
+
+[Change the programs describing the witness](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitWitness.lean).
+Entrywise equality preserves both
+rectangular sums. Equality of the seed
+codes and the exponent tables also
+preserves both orbit monomials. The
+same unit therefore satisfies the new
+product equation.
 
 #### A prime product for the selected progression
 
