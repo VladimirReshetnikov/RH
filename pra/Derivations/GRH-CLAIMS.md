@@ -4864,6 +4864,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassMoveFixed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMoveFixed.lean) | If a kernel shift preserves the label of each active address, `move_fixed` proves the bounded formula `fixesAll` for its induced map on the entire label image. |
 | [`Analysis/LinearAlgebra/Local/RationalClassTagRealization`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagRealization.lean) | Theorem `result_spec` shows that decoding the operation output gives an active class with that label. Given an active witness to both tag values, `Produces.label` recovers its label and `Produces.result` proves the decoded class realizes both values. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableAddressInduction`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableAddressInduction.lean) | For a valid table with predecessors and a positive cutoff at least classBound(d,D)^d, `Valid.address_induction` proves a quantifier-free test on all active classes from the principal class case and closure under each kernel step. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPermutationSection`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPermutationSection.lean) | At a generated model point, `permutes_of_section` proves that p and q are inverse permutations on the interval below N if q maps into that interval and p(q(j)) = j throughout it. |
+| [`Analysis/LinearAlgebra/Local/RationalClassMoveForward`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMoveForward.lean) | Given a kernel pair, `move_forward` proves that its two induced maps permute the class labels when the forward kernel respects equality of labels. The complementary kernel supplies a bounded right inverse. |
+| [`Analysis/LinearAlgebra/Local/RationalClassTagLaws`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagLaws.lean) | The structure `TagLaws` specifies the unit, symmetry and substitution laws on active witnesses. Theorem `principal_live` proves activity of the principal class, and `Produces.unique` proves that two active witnesses to the same pair have equal labels. |
+| [`Analysis/LinearAlgebra/Local/RationalClassTagTranslation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagTranslation.lean) | For a kernel pair, `shifted_live` proves activity after a shift. Under the tag laws, `Translates.respects` derives preservation of label equality when shifting the first input and the witness preserves both tag equations. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24032,6 +24036,35 @@ case at the principal class. A factor from
 an earlier row gives the kernel step, and
 the cutoff ensures every active class has
 a row to which the result applies.
+
+#### Permutations from a single direction of the kernel action
+
+[Derive the permutation from a bounded right inverse](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPermutationSection.lean).
+The equation p(q(j)) = j makes q injective.
+Since q maps the finite interval into itself,
+it also covers the interval. This gives both
+the range of p and the reverse equation.
+
+[Use forward compatibility to permute the labels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMoveForward.lean).
+The complementary kernel gives a bounded
+right inverse on the image. Consequently
+it suffices to check preservation of label
+equality for the forward kernel alone.
+
+[State the local laws for the two tag programs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagLaws.lean).
+The principal class acts as a unit. An active
+witness remains valid after swapping the inputs
+or replacing the second input by another active
+class with the same label. These laws apply to
+existing witnesses, so realization of all pairs
+can be proved separately.
+
+[Derive forward compatibility from translation of witnesses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagTranslation.lean).
+Apply the same shift to the principal class
+and the witness in each of two unit identities.
+For equally labelled inputs, substitution and
+uniqueness then identify the labels of the
+two shifted witnesses.
 
 #### A prime product for the selected progression
 
