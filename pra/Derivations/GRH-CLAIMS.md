@@ -5073,6 +5073,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalScaledImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledImage.lean) | For a positive integer r, `InIdeal.unscale` and `InIdeal.scale` move between a full ideal L and its dilation rL. Theorem `scaled_image_iff` characterizes membership of an integral column Y by the existence of a member X of L with Y = rX. |
 | [`Analysis/LinearAlgebra/Local/RationalTraceExtension`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceExtension.lean) | Theorem `CyclicDescent.maps_of_fixed` extends a membership test for an integral map W from fixed members of a stable full ideal to the entire ideal when a separating filter recovers W from W composed with the trace. |
 | [`Analysis/LinearAlgebra/Local/RationalTraceMultipliers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceMultipliers.lean) | With a separating filter and a stable source ideal, `CyclicDescent.multiplier_of_fixed` and `CyclicDescent.scale_of_fixed` extend ideal membership tests for integral multipliers and natural scalars from fixed members to all members. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicInclusionLink`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicInclusionLink.lean) | Theorem `CyclicInclusion.include_link` transfers UX = rY through the transported inclusion. Theorem `CyclicInclusion.include_live` shows that the image of each nonzero integral column is nonzero. |
+| [`Analysis/LinearAlgebra/Local/RationalClassHomothety`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassHomothety.lean) | For full ideals A and B of the same class, `member_homothety` gives a nonzero integral multiplier u and r equal to the index of B with uB = rA on members. Theorem `MemberHomothety.class_eq` recovers class equality from such a relation with positive r. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedHomothety`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedHomothety.lean) | With a separating filter and two stable full ideals, `CyclicDescent.homothety_of_fixed` extends the two tests for uR = rL from fixed members of R and L to all members, for nonzero integral u and positive r. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicHomothety`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicHomothety.lean) | With a separating filter, `CyclicInclusion.lift_homothety` lifts a homothety of contractions to two stable full ideals. Theorem `CyclicInclusion.reflect_class` deduces equality of their ideal classes from equality of the contracted classes. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25928,6 +25932,41 @@ identity, giving the recovery equation
 for this multiplier. Multiplication by
 r times the unit gives the same test for
 a natural scalar r.
+
+#### Lifting homotheties through a cyclic inclusion
+
+[Carry a scaled product through the inclusion](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicInclusionLink.lean).
+The inclusion preserves multiplication
+and natural scaling. Apply these laws
+to the adjugate equation for a nonzero
+integral column. Its product with the
+other factor maps to a positive multiple
+of the unit, so the column stays nonzero.
+
+[Express class equality on individual members](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassHomothety.lean).
+Use the computed multiplier u and the
+index r of B. For each member Z of B
+there is a member Y of A with uZ = rY,
+and every member of A arises this way.
+These two tests also certify class
+equality for any positive denominator.
+
+[Test a homothety on fixed members](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedHomothety.lean).
+The forward test places the products of
+fixed members of R by u in rL. The
+reverse test places the multiples of
+fixed members of L by r in uR. Extend
+both inclusions by the trace argument
+and recover the two member equations.
+
+[Lift a homothety from the contracted ideals](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicHomothety.lean).
+Project each fixed input to its
+contraction and apply the given
+homothety there. Include the resulting
+equations and use the trace argument
+for both stable ideals. In particular,
+equal contracted classes imply equal
+classes in the extension.
 
 #### A prime product for the selected progression
 

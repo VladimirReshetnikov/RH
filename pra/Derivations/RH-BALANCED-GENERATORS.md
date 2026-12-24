@@ -1482,6 +1482,27 @@ are used in the proof of nonvanishing. The program computing
 $\gamma$ only needs the algebra, action, numerator, denominator
 and period.
 
+## Reflecting equality of contracted classes
+
+With the same coefficients, take $T=S$ and $r=1$. Then $H_n$
+is the trace operator, $SH_n=H_n$ and $F(H_n)=I$. For a stable
+ideal $L$ the [trace of a member](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMembership.lean)
+lies in $L$ and comes from the contraction. If an integral multiplier
+$u$ carries the fixed members of $L$ into an ideal $R$, then
+$[u]H_n$ carries $L$ into $R$. The
+[filter preserves this property](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterMembership.lean)
+by ideal closure. Since $F([u]H_n)=[u]$, the same multiplier
+works on every member. This argument also applies to natural scalars.
+
+Consequently, if two stable ideals have equivalent contractions,
+[CyclicInclusion.lift_homothety](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicHomothety.lean)
+lifts a relation $uJ'=rJ$ between the contractions to
+$\iota(u)L'=rL$. Test the two inclusions on fixed members and
+apply the preceding argument, with targets $rL$ and $\iota(u)L'$.
+The multiplier stays nonzero under inclusion. This proves equality
+of the original ideal classes and retains the specific scalar
+needed for the second part of the embedding criterion.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
