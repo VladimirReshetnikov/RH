@@ -4436,6 +4436,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrbitCutoff`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCutoff.lean) | In positive dimension with integral basis matrices, `orbitBit_spec` and `orbitBit_of_selected` identify the accepted integral columns as exactly the nonzero selected columns with norm at most t. Theorem `orbitBit_box` recovers each accepted column in a sufficiently large centered box. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectedCutoff`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedCutoff.lean) | Theorem `orbit_variation_at` bounds the variation of the combined bit on P + iQ by selectionCost(d,D,C) + 4d. Each of the two inclusive norm cutoffs contributes at most 2d. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectedProgressions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedProgressions.lean) | The closed iPRA derivations `orbit_variation` and `orbit_progressions` bound variation and the difference between counts at qi + r and qi + s for i < L and r,s ≤ q by orbitCost(d,D,C). The bound is uniform in the cutoff and the number of samples. |
+| [`Analysis/LinearAlgebra/Local/RationalRetainedAlgebra`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRetainedAlgebra.lean) | Theorems `retained_matEq`, `retained_alg` and `retained_comm_alg` place matrix equality and the rational algebra predicates in the fragment preserved by negative translation. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectedBitDilation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedBitDilation.lean) | For a rational algebra with integral basis matrices and integral identity, `selectedBit_dilation` preserves the selection bit under positive integer scaling of integral columns. Theorem `selectedBit_congr` permits any integral encoding of the same column. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitDilation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitDilation.lean) | Theorem `orbitBit_congr` transports the cutoff bit across entrywise equality of integral columns. Theorem `orbitBit_dilation` preserves the bit when X is multiplied by a positive integer q and t by q^d. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitGrid`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitGrid.lean) | Theorem `orbitGrid_at` reads the combined bit on a translated digit column. For positive dimension and radix, `orbit_regular` supplies a variation bound of orbitCost(d,D,C) along every coordinate line. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitCoarse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCoarse.lean) | For L,q ≥ 1, `orbit_at_zero` identifies each bit on the grid of radix L with its counterpart in the zero residue class of the grid of radix Lq when the center scales by q and the cutoff by q^d. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20535,6 +20540,38 @@ columns `e,P,Q`. For `r,s ≤ q`, sample the combined
 test at `qi + r` and `qi + s` for `i < L`. The absolute
 difference between counts is at most `orbitCost(d,D,C)`,
 independently of the threshold `t` and length `L`.
+
+#### Dilation and residue grids for selected columns
+
+[Check the algebra hypotheses for negative translation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRetainedAlgebra.lean).
+Matrix equality and the unit, associativity and
+commutativity laws use quantifier-free tests, guarded
+universal quantifiers and conjunctions. Each belongs
+to the retained fragment.
+
+[Preserve the selection bit under positive dilation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedBitDilation.lean).
+With integral basis matrices and identity, integral
+columns `X,Y` satisfying `Y = qX` entrywise for
+`q ≥ 1` have the same bit, whether or not they pass
+the test. The case `q = 1` allows a change of encoding.
+
+[Scale the norm cutoff with the column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitDilation.lean).
+For `Y = qX` and `q ≥ 1`, the norm of `Y` is
+`q^d · norm(X)`. The comparison with zero is unchanged
+and the upper comparison agrees at cutoffs `q^d·t`
+and `t`. This gives equality of the combined bits.
+
+[Read the test on translated digit columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitGrid.lean).
+Each grid line agrees with an integral affine line
+in a coordinate direction. That line supplies the
+extra endpoint for the variation estimate, yielding
+`orbitCost(d,D,C)` along each axis.
+
+[Identify the zero residue class of the finer grid](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCoarse.lean).
+For `L,q ≥ 1`, appending zero residues to a word
+in radix `L` multiplies its column by `q` in radix
+`Lq`. Scaling the center from `Z` to `qZ` and the
+cutoff from `t` to `q^d·t` preserves every bit.
 
 #### A prime product for the selected progression
 
