@@ -1092,12 +1092,38 @@ uses this lookup to combine an address and the decoded input
 label. To apply it to addition of arithmetic tags one must still
 show that the resulting pair occurs.
 
+## From local tag identities to the Euler bound
+
+Let $R(a,u,w)$ say that the tags of $w$ are the two proposed
+outputs for $a,u$. The [local laws](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagLaws.lean)
+require $R(1,u,u)$, symmetry in the first two inputs and invariance
+under replacing the second input by another with the same label.
+Here $1$ denotes the principal class. For each forward shift $K$,
+check that $R(a,u,w)$ implies $R(Ka,u,Kw)$.
+
+These hypotheses [imply closure](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagClosure.lean).
+At a fixed input label decode it to $u$. The unit law gives a
+first witness, and shifting a witness supplies the next one.
+After each step, the lookup selects a representative with the
+same two tags. Testing these two equalities on the decoded
+result gives a quantifier-free induction predicate on classes.
+
+The forward law implies that $K$ respects label equality.
+Its partner gives a [section on the finite image](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMoveForward.lean),
+which suffices to prove both inverse laws. For a selected
+factor it suffices to check that $K1$ has label zero. Translating
+the unit law gives $R(K1,u,Ku)$, so symmetry and replacement imply
+that $Ku$ has the label of $u$.
+
+[OrderProgram.euler_tags](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderTagUpper.lean)
+uses these hypotheses to prove $P^r\le K_r L$ with $r$ computed
+from the actual image. The finite image and coefficient are fixed
+before choosing $L$.
+
 ## Lean work remaining
 
-1. Prove closure of the image under the proposed operation and
-   derive a symmetric, surjective label action. Verify that the
-   arithmetic tags transform as required under each kernel and
-   that selected factors fix the labels.
+1. Construct the arithmetic tags and verify the local laws,
+   forward translation and the test on selected factors.
 2. Relate the selected factors in the upper and lower estimates
    to the required arithmetic products, accounting for the change
    of order at exceptional primes.

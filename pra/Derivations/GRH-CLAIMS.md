@@ -4872,6 +4872,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassOperationClosure`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOperationClosure.lean) | The predicate `Closed` requires the decoded result to have the requested tags for every active class and valid input label. Theorem `TagLaws.start` gives the principal case. Theorems `Translates.witness` and `Translates.advance` carry realization through one kernel shift. |
 | [`Analysis/LinearAlgebra/Local/RationalClassOperationSymmetry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOperationSymmetry.lean) | On a closed image satisfying the tag laws, `Closed.symmetric` allows two active classes to exchange roles. For a paired kernel translating the tag equations, `Closed.action` identifies the result after shifting the first address with the induced map applied to the old output. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagClosure`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagClosure.lean) | On a valid table with predecessors and a positive cutoff covering every active class, `Valid.tag_closure` derives closure of the image from the tag laws and translation by each right kernel. Address induction tests the two computed tag equalities at a fixed input label. |
+| [`Analysis/LinearAlgebra/Local/RationalClassTranslationFixed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTranslationFixed.lean) | Under the tag laws, `Translates.fixes` proves that a paired kernel translating the tag equations fixes every label if the shifted principal class has label zero. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagAction`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagAction.lean) | For a valid table with closed tag image and the tag laws, `Valid.tag_action` constructs the label action at rank equal to the image size. The `TagFactors` data require translation by each right kernel and one test at the principal class for each selected factor of the first prefix. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagBalance`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagBalance.lean) | With the order, ideal, capacity, local maximality and cutoff bounds, `ordered_tags` uses the tag laws and `TagFactors` on the ordered prefixes to obtain both the computed label action and balance. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderTagUpper`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderTagUpper.lean) | For positive L, `OrderProgram.euler_tags` bounds the rth power of the Euler weight by the upper coefficient times L times the rth power of the denominator, where r counts distinct tag pairs on the enlarged order. It uses the original order data, the tag laws and `TagFactors` for the ordered prefixes. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24100,6 +24104,38 @@ is a quantifier-free test. The principal
 class supplies the base case and each right
 kernel preserves the test. Address induction
 gives closure on the full image.
+
+#### Euler estimates from two local tag programs
+
+[Check one fixed label for a kernel translation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTranslationFixed.lean).
+Translate the unit identity for an active
+class. If the shifted principal class still
+has label zero, symmetry and substitution
+allow the principal class to replace it.
+Uniqueness then shows that this translation
+fixes every label.
+
+[Build the factor action on the computed labels](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagAction.lean).
+Each right kernel translates the tag equations,
+so it induces a permutation of the image.
+For selected factors in the first prefix
+the shifted principal class has label zero.
+This one test per selected factor verifies
+that the entire label image is fixed.
+
+[Obtain balance on the ordered list](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagBalance.lean).
+Address induction gives closure. The action
+of a class at zero returns its label, so
+decoding supplies an active witness for
+every label. Symmetry and this surjectivity
+give balance for the same computed action.
+
+[Use the number of distinct tag pairs as the Euler exponent](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderTagUpper.lean).
+The fixed table on the enlarged order gives a
+positive exponent independent of L. For each
+positive L the Euler cutoff reaches every class.
+The tag laws and factor tests then give the
+balanced action needed for the upper bound.
 
 #### A prime product for the selected progression
 
