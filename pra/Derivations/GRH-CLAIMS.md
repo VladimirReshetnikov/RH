@@ -4378,6 +4378,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrbitTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitTransfer.lean) | In a commutative algebra, `orbit_replace` gives Y(au) = X(a(Vu)) when Y = XV. For integral inputs with N(X) ≥ 1 and ‖R(X)♯Z‖ ≤ J, `orbit_transfer` gives ‖Z(a(Vu))‖ ≤ KJ·‖Y(au)‖. |
 | [`Analysis/LinearAlgebra/Local/RationalPathKey`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathKey.lean) | For H = K^d, `label_lt` bounds each positive-time column key by H·H^d. Theorem `reaches_seed` shows that the key descent from any initial time reaches zero within H·H^d steps. |
 | [`Analysis/LinearAlgebra/Local/RationalPathJump`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathJump.lean) | For i > 0 and j = jump(i), `jump_match` identifies the keys at j+1 and i. In the field case `jump_unit` constructs integral V and W carrying the two columns to each other with VW = WV = e. |
+| [`Analysis/LinearAlgebra/Local/RationalInversePair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInversePair.lean) | The condition `inversePair` records integral columns u,w with uw = e. In a commutative algebra, `inverse_identity` gives the initial pair, `inverse_symm` exchanges the columns and `inverse_mul` multiplies pairs componentwise when the basis is integral. |
+| [`Analysis/LinearAlgebra/Local/RationalPathMove`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathMove.lean) | The program `move` acts on a code for the two columns. Theorem `move_pos` multiplies them by the forward and reverse transition columns at a positive index, and `move_zero` keeps the code unchanged at zero. The function `size` measures the carried column. |
+| [`Analysis/LinearAlgebra/Local/RationalPathGrowth`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathGrowth.lean) | In the field case `growth_pos` and `growth_step` show that one jump preserves the integral inverse pair and increases the carried height by a factor of at most 1+KJ, including stationary steps at index zero. |
+| [`Analysis/LinearAlgebra/Local/RationalPathIteration`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathIteration.lean) | The programs `state` and `position` start at (e,e) and I. Theorems `state_succ` and `position_succ` show that each update reads the position before the jump and that positions follow the key descent independently of the carried pair. |
+| [`Analysis/LinearAlgebra/Local/RationalPathInduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathInduction.lean) | Theorem `iterate` proves simultaneously that the pair remains a pair of integral inverses and that the carried height after t rounds is at most (1+KJ)^t times its initial value. The starting index is arbitrary. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitNorm.lean) | For integral u,w with uw = e, `norm_of_inverse` gives N(u) = 1 and `norm_associate` gives N(au) = N(a) for integral a. Theorems `associate_cancel` and `associate_nonzero` recover a from au and preserve nonvanishing even for rational a. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedGenerator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedGenerator.lean) | For a nonzero integral column a in a field of positive dimension with integral basis and identity, `balanced_generator` computes integral u,w with uw = e. The associate b = au is integral and nonzero, N(b) = N(a), and ‖b‖^d ≤ C^d·N(b) for C = (1+KJ)^S independent of a. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20108,6 +20115,52 @@ If `j = jump(i)`, the columns `X` at `j+1` and `Y` at
 `i` have the same key. The transition gives integral
 `V,W` with `XV = Y`, `YW = X` and `VW = WV = e`.
 The remaining adjacent step goes from `j+1` to `j`.
+
+#### Constructing a balanced associate
+
+[Keep an integral unit and its inverse together](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInversePair.lean).
+In a commutative algebra with integral basis and
+identity, start from `(e,e)`. If `uw = VW = e`,
+then `(Vu,Ww)` is another integral inverse pair
+whenever both input pairs are integral.
+
+[Update the pair when the descent changes index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathMove.lean).
+At positive `i` multiply the two components by the
+forward and reverse transition columns. At zero leave
+the pair unchanged. For a pair `(u,w)` the quantity
+to control is the height of `Xᵢ(au)`.
+
+[Bound one update by the factor 1+KJ](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathGrowth.lean).
+The new pair still consists of integral inverses.
+At a positive index the jump preserves the carried
+column and the adjacent step costs at most `KJ`.
+The extra one covers the stationary case at zero.
+
+[Iterate the updates from an arbitrary starting index I](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathIteration.lean).
+Start the pair at `(e,e)`. Each round uses the
+current index to update the pair, and the new
+index depends only on the descent through the keys.
+
+[Induct on the number of rounds t](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathInduction.lean).
+The two components remain integral inverses.
+At the current position the height of the carried
+column is at most `(1+KJ)^t` times its initial height,
+even if the descent reached zero earlier.
+
+[Recover the original column by multiplying by the inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitNorm.lean).
+From `uw = e` we obtain `(au)w = a`, so a nonzero
+column stays nonzero. With integral basis and identity,
+the absolute norms of the integral pair multiply to one.
+Thus `N(u) = 1` and `N(au) = N(a)` for integral `a`.
+
+[Construct a balanced associate of each nonzero integral column a](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedGenerator.lean)
+in the field case with positive dimension and integral basis
+and identity. Start the descent at the final time `M²` and
+run it for `S = H·H^d` steps with `H = K^d`. The program
+returns integral `u,w` with `uw = e`. For `b = au` it proves
+that `b` is integral and nonzero, `N(b) = N(a)` and
+`‖b‖^d ≤ C^d·N(b)`. Here `C = (1+KJ)^S` depends only
+on the dimension, the structure bound and the identity.
 
 #### A prime product for the selected progression
 

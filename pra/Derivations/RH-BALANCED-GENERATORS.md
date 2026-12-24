@@ -1,16 +1,18 @@
 # A finite search for balanced generators
 
-**Status.** This is a proof plan for the [ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone).
-Lean verifies the bounded search for a minimizing column at each
-positive time, the norm and step bounds for its output, and the
-multiplier bound between two balanced generators.
-Constructing a balanced representative in each orbit remains open in iPRA.
+The iPRA derivation
+[balanced_generator](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedGenerator.lean)
+constructs a balanced associate of every nonzero integral column in a
+field with an integral basis. It supplies both a unit and its inverse.
+The remaining counting problem for the [ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone)
+is to select exactly one associate from each orbit and control the
+variation of the selection test.
 
 The [coset estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCosetCounts.lean)
 and [dilation estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormDilationCounts.lean)
 count columns in a finite box. When counting principal ideals, all unit
 multiples of a generator must contribute just once. A norm cutoff alone
-can leave infinitely many such columns. We want a constant $C$ depending
+can leave infinitely many such columns. The theorem gives a constant $C$ depending
 only on the order and its basis such that every nonzero integral
 $\alpha$ has an associate satisfying
 
@@ -19,8 +21,10 @@ $$
 $$
 
 The uniform bound on transitions between such associates allows a
-bounded lexicographic comparison. Both bounds must work inside
-arithmetic, even for nonstandard dimensions and search lengths.
+bounded lexicographic comparison. Both bounds are proved inside
+arithmetic for variable dimensions and search lengths. The hypotheses
+are the field and basis laws, an integral identity, positive dimension,
+the structure bound, and an integral nonzero input.
 
 ## Notation and checked ingredients
 
@@ -28,8 +32,8 @@ Work in a commutative order of degree $d\ge 1$ in a field. Use a fixed
 integral basis. Write $\|x\|$ for the largest absolute coefficient,
 $X$ for multiplication by $x$, and $h(x)=|\det X|$. Put
 $X^\#=h(x)X^{-1}$ for $x\ne 0$. This is an integral matrix, with
-the sign chosen so $XX^\#=h(x)I$. Take $E\ge 1$ bounding the height of
-the identity $e$ and $D\ge 1$ bounding the structure constants. Set
+the sign chosen so $XX^\#=h(x)I$. Write $E=\|e\|\ge 1$ for the height
+of the identity $e$ and let $D$ bound the structure constants. Set
 $K=d^2D$ and $H=K^d$. We have
 
 $$
@@ -64,9 +68,10 @@ Lean verifies that its value on integral columns is the
 ## A path of minimizers
 
 Fix $\alpha\ne 0$. Put $G$ equal to multiplication by $\alpha$,
-$n=h(\alpha)$ and $r=\lfloor n^{1/d}\rfloor$. The short multiple of
-$G$ gives $\gamma$ with $0<\|G\gamma\|\le r$. Choose
-$M\ge\max(1,\|\gamma\|,\|\alpha\|)$, which can depend on $\alpha$.
+and $n=h(\alpha)$. A [short multiple](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathShort.lean)
+gives $\gamma$ with $r=\|G\gamma\|>0$ and $r^d\le n$. The
+[path parameters](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathSeed.lean)
+use $M=\max(1,\|\gamma\|,\|Ge\|)$, which can depend on $\alpha$.
 For $1\le t\le M^2$ choose a nonzero integral $x_t$ minimizing
 
 $$
@@ -84,7 +89,8 @@ each column of height at most $R$ as $d$ digits in base $2R+1$.
 recovers the normalized column. The [minimum theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnArgmin.lean)
 applies to any score program invariant under normalization and
 dominating height. The term [pick](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathOptimum.lean)
-instantiates it for $s_t$. Set $x_0=e$ separately.
+instantiates it for $s_t$. The [path](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathColumn.lean)
+sets $x_0=e$ separately.
 
 At $t=M^2$, comparison with $\gamma$ gives $\|Gx_t\|\le r$. At each
 $t\ge 2$, the inequality $t\le 2(t-1)$ and minimality at $t-1$ give
@@ -92,8 +98,9 @@ $s_t(x_{t-1})\le 2s_t(x_t)$. At $t=1$ we have $s_1(e)\le ME$ and
 $s_1(x_1)\ge M$. Thus every step has ratio at most $B=2E$.
 The [comparison lemmas](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathComparison.lean)
 include the first step. The [estimates for the chosen columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathEstimates.lean)
-give the final image bound assuming such a $\gamma$, the bound on
-$h(x_t)$ below, and the numerator bound between positive times.
+give the final image bound, the bound on $h(x_t)$ below, and the
+numerator bound between positive times. The [uniform estimates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathBound.lean)
+cover all steps and give $\|Gx_{M^2}\|^d\le n$.
 
 Fix a positive $t$ and abbreviate $x=x_t$, $h=h(x)$. The score obeys
 the triangle inequality, scales exactly under natural multiplication,
@@ -156,6 +163,8 @@ If the keys at $i,j$ agree, then
 $x_i-x_j=h(x_j)z$ for an [integral column $z$](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeRectQuotient.lean).
 Consequently $x_i=x_j v$ with $v=e+X_j^\#z$. Reversing the roles
 gives an integral inverse by cancellation, so $v$ is a unit.
+The [inverse construction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKeyUnit.lean)
+works whenever the common norm is positive.
 
 Start with $i=M^2$ and $u=e$, carrying $b_i=\alpha x_i u$. While
 $i>0$ use the following transition.
@@ -167,11 +176,29 @@ $i>0$ use the following transition.
    $h(x_j)b'=b_i(X_j^\#x_{j-1})$ by associativity and commutativity.
    Hence $\|b'\|\le KJ_0\|b_i\|$.
 
-No later positive index can have the key just used. Iterate exactly
-$S$ times, fixing index zero once reached. If the final index were
-positive, all $S+1$ visited indices would have distinct keys, contrary
-to finite pigeonhole. Since $x_0=e$ and the initial column has height
-at most $r$, this gives the desired associate with $C=(KJ_0)^S$.
+The [jump](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathJump.lean)
+computes the multiplier and its inverse. The [index update](Lean/IPRADerivations/Foundations/KeyDescent.lean)
+excludes the current key from all later positive indices. Iterate
+exactly $S$ times, fixing index zero once reached. If the final index
+were positive, all $S+1$ visited indices would have distinct keys,
+contrary to [finite pigeonhole](Lean/IPRADerivations/Foundations/KeyDescentTermination.lean).
+This proves [termination for the path](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathKey.lean).
+
+The [one-step estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathGrowth.lean)
+uses $1+KJ_0$ to cover the stationary steps as well. The
+[induction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathInduction.lean)
+preserves the pair of inverses and bounds the height after $t$ jumps
+by $(1+KJ_0)^t$ times the initial height. At the end $x_0=e$, so the
+carried column is $\alpha u$. Since the initial height is at most $r$,
+and [the norm is preserved](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitNorm.lean), we obtain
+
+$$
+C=(1+KJ_0)^S,\qquad
+\|\alpha u\|^d\le C^d r^d\le C^d h(\alpha)=C^d h(\alpha u).
+$$
+
+The term `witnesses` returns the pair of integral inverse columns.
+`balanceBound` uses only $d,D,e$.
 
 ## A bounded comparison of all candidates
 
@@ -203,17 +230,13 @@ power and every coefficient scales by the same positive integer.
 
 ## Lean work remaining
 
-1. Supply the initial short multiple, choose $M$ and connect the seed
-   at index zero to the positive-time search.
-2. Compute the least occurrence of a key by bounded search.
-   Iterate the index, unit and inverse as one tuple. Supply a default
-   in-range key at zero for the pigeonhole theorem.
-3. Enumerate the bounded units and formalize the lexicographic test.
-   Bound changes on each line via the [absolute comparison](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonVariation.lean),
+1. Prove the bounded unit test and use it to select the least balanced
+   associate. Show existence, uniqueness and compatibility with dilation.
+2. Bound changes on each line via the [absolute comparison](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonVariation.lean),
    the [signed comparisons](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedComparisonVariation.lean)
    and [bounded conjunction](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ConjunctionVariation.lean).
    In particular the power of each affine coefficient needs a signed
    difference table with degree bound $d$.
-4. Prove the box support and the identities relating the selected sums
+3. Prove the box support and the identities relating the selected sums
    to the ordinary ideal counts. The norm estimates alone do not
    establish these identities or the prime estimates needed for RH.
