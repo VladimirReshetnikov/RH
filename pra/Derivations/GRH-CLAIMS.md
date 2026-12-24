@@ -4020,6 +4020,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/GeneratedModels/GraphWeightBound`](Lean/IPRADerivations/Foundations/GeneratedModels/GraphWeightBound.lean) | For a table containing the graph and an extra point, `graphCovered.of_weights` bounds the number k of distinct pairs by M. It assumes positive denominators, a/b ≥ 1, s/t ≤ a/b, L ≤ A (s/t)^M, (a/b)^k ≤ B L and L > A (AB)^M. |
 | [`Foundations/GeneratedModels/WeightedSelection`](Lean/IPRADerivations/Foundations/GeneratedModels/WeightedSelection.lean) | At each row set d = U+1. A zero test result gives numerator d+1 and every other result gives d. The product of the denominators is positive. Theorem `weight_le` compares products by inclusion of the selected rows, and `product_pair_le` multiplies rowwise comparisons of pairs of factors. |
 | [`Foundations/GeneratedModels/WeightedAvoidance`](Lean/IPRADerivations/Foundations/GeneratedModels/WeightedAvoidance.lean) | Assume T ⊆ C and F ∩ T ⊆ G. Theorem `avoid` finds a row in F outside both G and C if W(F) W(T) > W(G) W(C). Theorem `avoid_of_estimates` derives the strict comparison from four bounds at one sufficiently large cutoff. |
+| [`Foundations/TruncatedProduct`](Lean/IPRADerivations/Foundations/TruncatedProduct.lean) | For the factor (d+e)/d with d ≥ 1, `advance` propagates the product bound using the previous row, the reduced budget, a mass inequality and eKℓ ≤ dx. Theorem `finish` gives P ≤ 2Yh from PR ≤ RYh + Pc when R ≥ 1 and 2c ≤ R. |
+| [`Foundations/GeneratedModels/BoundedTermInduction`](Lean/IPRADerivations/Foundations/GeneratedModels/BoundedTermInduction.lean) | For a property read by a bounded test at a model point, `bounded_induction` reaches N from zero and a successor step. Theorem `strong_bounded_induction` establishes every instance below N using all smaller term instances. |
+| [`Foundations/GeneratedModels/RowInduction`](Lean/IPRADerivations/Foundations/GeneratedModels/RowInduction.lean) | For quantifier-free tests on a rectangle, `row_induction` proves the final row from the initial row and a step using the preceding row and the earlier columns of the current row. |
+| [`Foundations/GeneratedModels/WeightedCutoff`](Lean/IPRADerivations/Foundations/GeneratedModels/WeightedCutoff.lean) | Given a seed S, positive lengths, the mass recurrence and the row charge bounds, `weight_cutoff` gives S · weight ≤ 2 · denominator · H(N,T) when KT ≥ 1 and twice the total charge is at most KT. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeDigitCharge`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeDigitCharge.lean) | For a prime p ≤ X, set c(p) = 3 binaryLength(p) vₚ(X!). Theorem `point_charge` gives X binaryLength(p) ≤ (p−1)c(p). If X ≤ 2^L, `total_of_le` bounds the total charge by 6LX. |
+| [`Foundations/HistogramMultiplicity`](Lean/IPRADerivations/Foundations/HistogramMultiplicity.lean) | For a map from indices below J to indices below N with multiplicity at most r, `sum_le_of_count_le` bounds the sum of natural weights along the map by r times the sum over all N targets. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -17698,6 +17704,35 @@ products `W`. Take `n < r`, `m ≥ 1` and `K = PQ`. At a cutoff
 `L > A K^n (A K^n B)^n`, the inequalities `L ≤ A W(F)^n`
 and `W(G)^r ≤ B L` give `W(F) > K W(G)`. At the same cutoff,
 `L ≤ P W(T)^m` and `W(C)^m ≤ Q L` give `W(C) ≤ K W(T)`.
+
+#### Bounding a product by a truncated sum
+
+[Advance the product bound](Lean/IPRADerivations/Foundations/TruncatedProduct.lean) by one factor `(d+e)/d`.
+The recurrence uses the previous row at budget `b` and the new
+row at `b ∸ ℓ`. If the total charge is at most half the final
+budget, the bound loses at most a factor of two.
+
+[Bounded induction on terms](Lean/IPRADerivations/Foundations/GeneratedModels/BoundedTermInduction.lean) allows nonstandard
+bounds at an arbitrary model point. For a quantifier-free
+test on a rectangle, [induct along the rows](Lean/IPRADerivations/Foundations/GeneratedModels/RowInduction.lean) and use all
+earlier columns in the current row.
+
+For [a product over selected rows](Lean/IPRADerivations/Foundations/GeneratedModels/WeightedCutoff.lean), suppose the initial
+mass is at least `S` at every positive budget through `T`.
+A selected factor may recur at a smaller budget. If its
+length is positive, the row bounds hold and the total charge
+is at most half of `KT ≥ 1`, then `S` times the normalized
+product is at most `2H(N,T)`.
+
+[Charge the prime factors of `X!`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeDigitCharge.lean) three times their
+binary length, with multiplicity. For each prime `p ≤ X`,
+multiplying its charge by `p−1` covers `X binaryLength(p)`.
+All charges together are at most `6LX` when `X ≤ 2^L`.
+
+A [multiplicity bound](Lean/IPRADerivations/Foundations/HistogramMultiplicity.lean) transfers the sum to another
+table. If every target occurs at most `r` times, the sum of
+natural weights along the map is at most `r` times the full
+target sum.
 
 #### A prime product for the selected progression
 
