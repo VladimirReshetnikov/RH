@@ -4535,6 +4535,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalLatticeChain`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeChain.lean) | For full integral matrices A and K, `chain_member` recovers membership in A and membership of the coordinates in K from membership in AK. Theorem `member_of_chain` proves the converse for any integral coordinate witness. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealKernel.lean) | For a full ideal A, integral multiplier T and positive m, `action_coords` expresses multiplication by T in A coordinates. Theorem `kernel_data` proves that `idealKernel` gives a full integral sublattice of A. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealKernelTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealKernelTest.lean) | For positive m, `kernel_image` computes Y in the ideal A satisfying TX = mY for each kernel member X. Theorem `kernel_member` proves membership from such an equation with X and Y in A. |
+| [`Analysis/LinearAlgebra/Local/RationalMultiplierScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMultiplierScale.lean) | In a commutative algebra, `scale_product` takes TX = mZ to T(UX) = m(UZ) for every multiplier U and natural m. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealKernelStability`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealKernelStability.lean) | For a full ideal A, integral T and positive m, `kernel_left` proves closure of the kernel defined by TX ∈ mA under left multiplication by any integral element. |
+| [`Analysis/LinearAlgebra/Local/RationalMultiplierExchange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMultiplierExchange.lean) | Given UX = bY and UZ = bW in a commutative algebra, `exchange` carries TX = mZ to TY = mW for positive b. Theorem `exchange_reflect` proves the converse when U has positive norm. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealCriterion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealCriterion.lean) | For an integral multiplier T and positive m, `kernel_full` proves that the members of a full ideal A satisfying TX ∈ mA form a full ideal by verifying stability on every generator. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealKernelTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealKernelTransfer.lean) | For homothetic full ideals, `kernel_transfer` preserves and reflects membership in the multiplication kernel for corresponding members. Theorem `send_kernel` applies this equivalence to the computed member map, including zero. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21377,6 +21382,41 @@ gives `X ∈ A` and a computed `Y ∈ A` satisfying
 to `A` and satisfy the equation, cancellation
 of the full ideal basis gives the congruence
 in coordinates and thus kernel membership.
+
+#### Stability and transport of multiplication kernels
+
+[Multiply a scaled relation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMultiplierScale.lean).
+Commutativity lets multiplication by `U` pass
+through multiplication by `T`. Thus `TX = mZ`
+implies `T(UX) = m(UZ)` for every `U`.
+
+[Keep the witness inside the ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealKernelStability.lean).
+Given `TX = mZ` in a full ideal, both `UX`
+and `UZ` remain in that ideal for integral
+`U`. The scaled equation now witnesses that
+`UX` remains in the multiplication kernel.
+
+[Transport the equation between two pairs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMultiplierExchange.lean).
+With `UX = bY` and `UZ = bW`, multiplication
+by `U` carries `TX = mZ` to `TY = mW` after
+cancelling positive `b`. For the reverse direction,
+a positive norm for `U` allows cancellation
+of the multiplier.
+
+[Prove the kernel is a full ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealCriterion.lean).
+For each basis element and each generator,
+identify their product with the corresponding
+column of the basis action on the generators.
+Closure of the kernel puts every such column
+back in the kernel. Together with integrality
+and positive index, this gives a full ideal.
+
+[Change the ideal representative](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealKernelTransfer.lean).
+For a homothety carrying `B` to `A`, corresponding
+members satisfy `TX ∈ mB` and `TY ∈ mA` under
+exactly the same conditions. The integral coordinate
+maps move the quotient witness in either direction,
+even when it is zero.
 
 #### A prime product for the selected progression
 
