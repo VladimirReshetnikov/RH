@@ -27,7 +27,7 @@ def unitCost (p : OrderProgram) (C : PTm 1) :=
 
 /-- For a square integral coordinate system the only dependence on F
 in the estimate is through the budget H for its determinant. -/
-theorem CoordinateAction.short_unit (a : CoordinateAction M x p.E F p.d p.d C)
+theorem ImageProduct.short_unit (a : ImageProduct M x p.E F p.d p.d C)
     (ord : orderData p.E p.e p.d p.D ∈ theory M x)
     (iF : integerRect F p.d p.d ∈ theory M x) (nz : le one (weight F p.d) ∈ theory M x)
     (budget : le (weight F p.d) (pw H p.d) ∈ theory M x) :
@@ -40,6 +40,6 @@ theorem CoordinateAction.short_unit (a : CoordinateAction M x p.E F p.d p.d C)
   obtain ⟨unit,small⟩ := a.image_unit ord iF iv live
   exact ⟨unit,ipra_fact [small,cap] => le_trans small (mul_le_mul_left (unitCost p C) cap)⟩
 
-#print axioms CoordinateAction.short_unit
+#print axioms ImageProduct.short_unit
 
 end LeanProofs.IPRA.Analysis.RationalIntegralRepresentation

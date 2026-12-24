@@ -5359,21 +5359,21 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalShortPreimage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortPreimage.lean) | For a nonsingular integral matrix F of positive dimension d with absolute determinant at most H^d, theorem `short_image_bound` certifies that `competitor` is a nonzero integral column v for which F v has height at most H. |
 | [`Analysis/LinearAlgebra/Local/RationalTransportedColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransportedColumn.lean) | In a commutative algebra, theorem `transported_column` uses F Eⱼ = T F to bound column j of the transformed multiplication matrix by m C H when T and F X have entry bounds C and H respectively. |
 | [`Analysis/LinearAlgebra/Local/RationalBoundedAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBoundedAction.lean) | The condition `CoordinateAction` gives a transformed operator with entry bound C for each basis element. Theorem `CoordinateAction.columns` bounds all columns of the transformed regular representation by m C H when F v has entry bound H. |
-| [`Analysis/LinearAlgebra/Local/RationalImageHeightProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageHeightProduct.lean) | The term `imageHeight` measures the height of F v. Under a bounded coordinate action, theorem `CoordinateAction.product` bounds the image height of v w by d m C times the image height of v and the coefficient height of w multiplied together. |
+| [`Analysis/LinearAlgebra/Local/RationalImageHeightProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageHeightProduct.lean) | Write H(v) for `imageHeight`, the height of F v. For integral v and w, `ImageProduct` requires H(v w) ≤ d m C H(v) height(w). Theorem `CoordinateAction.image_product` derives this condition from `CoordinateAction.product`. |
 | [`Analysis/LinearAlgebra/Local/RationalImageNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageNorm.lean) | For square integral F with a bounded coordinate action, theorem `CoordinateAction.norm_bound` bounds the absolute determinant of F times the norm of v by `shortBound` times the dth power of the height of F v. |
 | [`Analysis/LinearAlgebra/Local/RationalShortElement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortElement.lean) | For positive d and nonsingular integral F, theorem `CoordinateAction.short_element` gives a nonzero integral competitor with norm at most `shortBound d C`. The bound depends only on the dimension and the bound on the transformed basis operators. |
 | [`Analysis/LinearAlgebra/Local/RationalBalancedAdjugate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedAdjugate.lean) | For a balanced nonzero integral element b, theorem `balanced_adjugate` shows that the adjugate column is integral and its height is at most the transition bound times the norm of b times the height of the identity. |
 | [`Analysis/LinearAlgebra/Local/RationalAssociateAdjugate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAssociateAdjugate.lean) | For b = v u nonzero and integral and u w = 1, theorem `associate_adjugate` identifies the product of v and the adjugate column of b with the norm of b times w. |
 | [`Analysis/LinearAlgebra/Local/RationalImageHeightScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageHeightScale.lean) | For an integral coordinate matrix F and integral columns X = r Y, theorem `imageHeight_scale` gives height(F X) = r height(F Y). Theorem `imageHeight_cancel` removes a positive r from an image height bound. |
-| [`Analysis/LinearAlgebra/Local/RationalBalancedImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedImage.lean) | Given a balanced nonzero integral associate v u and inverse unit w, theorem `CoordinateAction.balanced_image` bounds the image height of w by `imageCost` times that of v, independently of the norm. |
-| [`Analysis/LinearAlgebra/Local/RationalImageUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageUnit.lean) | For a nonzero integral input, theorem `CoordinateAction.image_unit` proves that the computed `balancingUnit` is integral of norm one and bounds its transformed height by a fixed multiple of the input image height. |
-| [`Analysis/LinearAlgebra/Local/RationalShortUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortUnit.lean) | For a square integral coordinate matrix F with absolute determinant in [1,H^d], theorem `CoordinateAction.short_unit` proves that `shortUnit` is a unit with image height at most `unitCost` times H. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedImage.lean) | Given a balanced nonzero integral associate v u and inverse unit w, theorem `ImageProduct.balanced_image` bounds the image height of w by `imageCost` times that of v, independently of the norm. |
+| [`Analysis/LinearAlgebra/Local/RationalImageUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageUnit.lean) | For a nonzero integral input, theorem `ImageProduct.image_unit` proves that the computed `balancingUnit` is integral of norm one and bounds its transformed height by a fixed multiple of the input image height. |
+| [`Analysis/LinearAlgebra/Local/RationalShortUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortUnit.lean) | For a square integral coordinate matrix F with absolute determinant in [1,H^d], theorem `ImageProduct.short_unit` proves that `shortUnit` is a unit with image height at most `unitCost` times H. |
 | [`Analysis/LinearAlgebra/Gram/RationalTailScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScale.lean) | Left multiplication by the block diagonal scale leaves the first a rows unchanged and multiplies the last b rows by s. Theorems `integer_matrix` and `weight_matrix` give integrality and the exact factor s^b in the absolute determinant. |
 | [`Analysis/LinearAlgebra/Gram/RationalTailScaleCells`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleCells.lean) | Theorem `scale_mul` splits the scaled rectangular matrix into two blocks. Theorems `head_at` and `tail_at` read individual entries, with `scale_head` and `scale_tail` for a single column. |
-| [`Analysis/LinearAlgebra/Gram/RationalTailScaleHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleHeight.lean) | For integral G and v, `head_le` bounds the absolute value of each leading entry of G v by the scaled image height. Theorem `tail_le` gives that same bound for s times the absolute value of each remaining entry. |
+| [`Analysis/LinearAlgebra/Gram/RationalTailScaleHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleHeight.lean) | For integral G and v, `head_eq` shows that scaling preserves the absolute numerators of the first a entries of G v. Theorem `tail_eq` identifies the remaining absolute numerators with s times their original values. |
 | [`Analysis/LinearAlgebra/Gram/RationalTailScaleVolume`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleVolume.lean) | For d = 2r and r positive, theorem `weight_budget` converts w ≤ L^d into (X^r)^(d−2) w ≤ (L X^(r−1))^d. For positive X, `tail_cancel` reduces X^r v ≤ U X^(r−1) to X v ≤ U. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakMatrix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakMatrix.lean) | In dimension d = 2r with r positive, `peak_matrix` gives integrality and the exact absolute determinant of `peakMatrix`. For nonsingular G with entry bound L and X positive, `peak_budget` bounds that determinant between 1 and (d L X^(r−1))^d. |
-| [`Analysis/LinearAlgebra/Local/RationalPeakUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakUnit.lean) | Given the coordinate action bound for `peakMatrix` and a nonsingular integral G with entry bound L, `CoordinateAction.peak_unit` certifies the computed unit and bounds its scaled image height by `unitCost` times d L X^(r−1). |
+| [`Analysis/LinearAlgebra/Local/RationalPeakUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakUnit.lean) | Given `ImageProduct` for `peakMatrix` and a nonsingular integral G with entry bound L, `ImageProduct.peak_unit` certifies the computed unit and bounds its scaled image height by `unitCost` times d L X^(r−1). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28345,11 +28345,12 @@ column estimate at every index to
 control the entire matrix.
 
 [Estimate a product in rectangular coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageHeightProduct.lean).
-Apply the transformed multiplication
-matrix for v to the coefficient column
-of w. The result depends on the image
-height of v and the original height
-of w, with factor d m C.
+The condition `ImageProduct` bounds
+the image height of v w using the image
+height of v and the coefficient height
+of w, with factor d m C. A bounded
+coordinate action supplies this estimate
+by `CoordinateAction.image_product`.
 
 [Bound the norm using the transformed matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageNorm.lean).
 For square F the absolute determinant
@@ -28393,9 +28394,10 @@ factor, which can be cancelled from
 both sides of a bound when positive.
 
 [Bound the inverse unit in the chosen coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedImage.lean).
-The product of v with the adjusted
-adjugate of v u equals the norm
-times w. Cancelling that positive
+Apply `ImageProduct` to v and the
+adjusted adjugate of v u. Their
+product equals the norm of v u
+times w. Cancelling the positive
 norm leaves a factor independent
 of the balanced associate.
 
@@ -28429,13 +28431,12 @@ entry in the first block keeps its
 value and each in the second takes
 the common factor s.
 
-[Compare coordinates with the scaled image height](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleHeight.lean).
-For integral inputs the absolute
-numerator measures each entry.
-Associativity and the two row
-formulas give bounds with factor
-one on the leading rows and s
-on the remaining rows.
+[Compute the absolute numerators after scaling](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleHeight.lean).
+For integral G and v, `head_eq`
+preserves each leading absolute
+numerator of G v. The equality
+`tail_eq` gives exactly s times the
+original value on each remaining row.
 
 [Keep two leading coordinates unscaled](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailScaleVolume.lean).
 In dimension d = 2r, the remaining
@@ -28454,8 +28455,9 @@ positive determinant magnitude
 at most (d L X^(r−1))^d.
 
 [Choose a unit for the scaled coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakUnit.lean).
-Use the determinant estimate to
-apply the short unit construction.
+Use the determinant estimate and
+`ImageProduct` for the scaled matrix
+to apply the short unit construction.
 The height of its scaled image is
 at most the unit cost times
 d L X^(r−1).

@@ -22,7 +22,7 @@ def peakUnit {n : ℕ} (E e d D G X r : PTm n) := shortUnit E e d D (peakMatrix 
 
 ipra_subst peakUnit
 
-theorem CoordinateAction.peak_unit (a : CoordinateAction M x p.E (peakMatrix G X r) p.d p.d C)
+theorem ImageProduct.peak_unit (a : ImageProduct M x p.E (peakMatrix G X r) p.d p.d C)
     (ord : orderData p.E p.e p.d p.D ∈ theory M x) (ig : integerRect G p.d p.d ∈ theory M x)
     (nz : le one (weight G p.d) ∈ theory M x) (cap : entries G p.d p.d L ∈ theory M x)
     (dim : p.d ≐ two*r ∈ theory M x) (hr : le one r ∈ theory M x) (hx : le one X ∈ theory M x) :
@@ -34,6 +34,6 @@ theorem CoordinateAction.peak_unit (a : CoordinateAction M x p.E (peakMatrix G X
   obtain ⟨live,bound⟩ := mem_and_iff.mp b
   exact a.short_unit ord im live bound
 
-#print axioms CoordinateAction.peak_unit
+#print axioms ImageProduct.peak_unit
 
 end LeanProofs.IPRA.Analysis.RationalIntegralRepresentation

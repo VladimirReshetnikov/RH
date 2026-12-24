@@ -26,7 +26,7 @@ of the column to be balanced. -/
 def imageCost (p : OrderProgram) (m C J : PTm 1) :=
   p.d * m * C * (transitionBound p.d p.D J * height p.e p.d)
 
-theorem CoordinateAction.balanced_image (a : CoordinateAction M x p.E F p.d m C)
+theorem ImageProduct.balanced_image (a : ImageProduct M x p.E F p.d m C)
     (ord : orderData p.E p.e p.d p.D ∈ theory M x) (iF : integerRect F m p.d ∈ theory M x)
     (iv : integerRect v p.d one ∈ theory M x) (pair : inversePair p.E p.e p.d u w ∈ theory M x)
     (ib : integerRect (algMul p.E p.d v u) p.d one ∈ theory M x)
@@ -34,18 +34,17 @@ theorem CoordinateAction.balanced_image (a : CoordinateAction M x p.E F p.d m C)
     (small : balanced p.E p.d J (algMul p.E p.d v u) ∈ theory M x) :
     le (imageHeight F m p.d w) (imageCost p m C J * imageHeight F m p.d v) ∈ theory M x := by
   have field := (mem_and_iff.mp ord).1
-  have alg := (mem_and_iff.mp field).1
   have base := (mem_and_iff.mp (mem_and_iff.mp ord).2).1
   have adj := ipra_fact [ord,field,base,ib,live,small] => balanced_adjugate field base
     ord.andE₂.andE₂.andE₂.andE₁ ord.andE₂.andE₂.andE₂.andE₂ ord.andE₂.andE₂.andE₁ ib live small
   obtain ⟨iy,bound⟩ := mem_and_iff.mp adj
-  have prod := a.product alg base iF iv iy
+  have prod := a iv iy
   ipra_derive [field,base,iv,ib,iF,live,iy,pair,bound,prod]
   have eq := associate_adjugate field base pair ib live
   refine imageHeight_cancel (J := transitionBound p.d p.D J * height p.e p.d)
     iF (integer_product base iv iy) pair.andE₂.andE₁ eq (norm_nonzero field live) ?_
   exact le_trans prod (mul_le_mul_left _ (le_congr (.eqRefl _) (by ipra_ring) bound))
 
-#print axioms CoordinateAction.balanced_image
+#print axioms ImageProduct.balanced_image
 
 end LeanProofs.IPRA.Analysis.RationalIntegralRepresentation

@@ -290,10 +290,13 @@ with `CoordinateAction`. Use
 the transformed multiplication matrix.
 
 [Bound the height of F(v w)](Local/RationalImageHeightProduct.lean)
-using `CoordinateAction.product`.
-Use `imageHeight` for the first
-factor and the ordinary column
-height for the second.
+with `ImageProduct`. Use `imageHeight`
+for the first factor and the ordinary
+column height for the second.
+For a bounded coordinate action,
+`CoordinateAction.image_product`
+packages `CoordinateAction.product`
+as this condition.
 
 [Relate the norm of v to the height of F v](Local/RationalImageNorm.lean)
 with `CoordinateAction.norm_bound`.
@@ -322,16 +325,16 @@ using `imageHeight_scale`. Use
 a positive common factor.
 
 [Bound the inverse unit](Local/RationalBalancedImage.lean) with
-`CoordinateAction.balanced_image`
+`ImageProduct.balanced_image`
 given the balancing equation and
 a bound for the associate.
 
 [Compute a unit from any nonzero column](Local/RationalImageUnit.lean)
 using `balancingUnit` and obtain its
-image bound from `CoordinateAction.image_unit`.
+image bound from `ImageProduct.image_unit`.
 
 [Read the computed short unit](Local/RationalShortUnit.lean)
-with `CoordinateAction.short_unit`
+with `ImageProduct.short_unit`
 from a positive absolute determinant
 and an upper bound H^d.
 
@@ -342,7 +345,7 @@ for the determinant bounds.
 
 [Compute a unit in the scaled coordinates](Local/RationalPeakUnit.lean)
 with `peakUnit`. The theorem
-`CoordinateAction.peak_unit` gives
+`ImageProduct.peak_unit` gives
 the image height bound.
 
 [Record the correction for each rounded multiple](Local/RationalApproximationKey.lean)
@@ -4994,10 +4997,11 @@ absolute determinant.
 or `scale_head` and `scale_tail`
 for a single column.
 
-[Bound entries of G v](Gram/RationalTailScaleHeight.lean) by the height
-after scaling. Use `head_le` for the
-first a rows and `tail_le` for the
-remaining b rows.
+[Read absolute numerators after scaling](Gram/RationalTailScaleHeight.lean).
+For integral G and v, `head_eq` preserves
+the first a absolute numerators of G v.
+The remaining b pick up the factor s
+by `tail_eq`.
 
 [Convert the determinant budget](Gram/RationalTailScaleVolume.lean)
 with `weight_budget` in even dimension,

@@ -2012,6 +2012,10 @@ identifies column $j$ of $F L(v)$ with $T_j Fv$, giving the
 [product bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageHeightProduct.lean)
 $H_F(vy)\le d m C H_F(v)\,\mathrm{ht}(y)$.
 
+The unit construction uses only this last inequality, called
+`ImageProduct`. An exact matrix for each multiplication is one way
+to establish it.
+
 Balance a nonzero integral $v$ by a unit $u$. Put $b=vu$,
 $w=u^{-1}$ and $N=|\det L(b)|$. The
 [cleared inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedAdjugate.lean)

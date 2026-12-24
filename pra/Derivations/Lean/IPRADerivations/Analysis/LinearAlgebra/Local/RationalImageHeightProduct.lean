@@ -22,6 +22,12 @@ variable {M : PRAModel} {x : M.V} {E e F d m C v w H : PTm 1}
 
 def imageHeight {n : ℕ} (F m d v : PTm n) := height (matMul F v m d one) m
 
+/-- The height estimate needed to pass from a short preimage to a unit. -/
+def ImageProduct (M : PRAModel) (x : M.V) (E F d m C : PTm 1) : Prop :=
+  ∀ {v w}, integerRect v d one ∈ theory M x → integerRect w d one ∈ theory M x →
+    le (imageHeight F m d (algMul E d v w))
+      (d * m * C * imageHeight F m d v * height w d) ∈ theory M x
+
 /-- Only the first factor needs a bound in the transformed coordinates.
 The second uses ordinary coefficient height. -/
 theorem CoordinateAction.product (a : CoordinateAction M x E F d m C)
@@ -39,6 +45,12 @@ theorem CoordinateAction.product (a : CoordinateAction M x E F d m C)
     (entries_congr (matEq_symm (matMul_assoc _ _ _ _ _ _ _)) bound)
   exact le_congr (.eqRefl _) (by ipra_ring) h
 
+theorem CoordinateAction.image_product (a : CoordinateAction M x E F d m C)
+    (alg : isCommRatAlg E e d ∈ theory M x) (base : integerBasis E d ∈ theory M x)
+    (iF : integerRect F m d ∈ theory M x) : ImageProduct M x E F d m C :=
+  fun iv iw => a.product alg base iF iv iw
+
 #print axioms CoordinateAction.product
+#print axioms CoordinateAction.image_product
 
 end LeanProofs.IPRA.Analysis.RationalIntegralRepresentation

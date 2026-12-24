@@ -23,7 +23,7 @@ def balancingUnit {n : ℕ} (E e d D v : PTm n) := sndT (witnesses E e d D v)
 
 ipra_subst balancingUnit
 
-theorem CoordinateAction.image_unit (a : CoordinateAction M x p.E F p.d m C)
+theorem ImageProduct.image_unit (a : ImageProduct M x p.E F p.d m C)
     (ord : orderData p.E p.e p.d p.D ∈ theory M x) (iF : integerRect F m p.d ∈ theory M x)
     (iv : integerRect v p.d one ∈ theory M x) (live : neg (vecZero v p.d) ∈ theory M x) :
     let w := balancingUnit p.E p.e p.d p.D v
@@ -40,6 +40,6 @@ theorem CoordinateAction.image_unit (a : CoordinateAction M x p.E F p.d m C)
   exact norm_of_inverse ord.andE₁.andE₁.andE₁ ord.andE₂.andE₁ ord.andE₂.andE₂.andE₁
     (inverse_symm ord.andE₁.andE₁ pair)
 
-#print axioms CoordinateAction.image_unit
+#print axioms ImageProduct.image_unit
 
 end LeanProofs.IPRA.Analysis.RationalIntegralRepresentation
