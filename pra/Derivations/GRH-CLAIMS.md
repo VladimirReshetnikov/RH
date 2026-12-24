@@ -4354,6 +4354,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCenteredDigit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenteredDigit.lean) | Theorem `shift_lt` bounds the translated digit in radix 2H+1. For denominator one, `recover` restores the rational value after subtracting H, and `centered_le` bounds the absolute numerator of any decoded digit by H. |
 | [`Analysis/LinearAlgebra/Local/RationalCenteredColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenteredColumn.lean) | Theorem `index_lt` bounds a column index by (2H+1)^d, and `index_at` reads its shifted digits under the height bound. Theorems `read_integer` and `read_height` show that decoding always gives an integral column of height at most H. |
 | [`Analysis/LinearAlgebra/Local/RationalCenteredRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenteredRecovery.lean) | For an integral column X of height at most H, `read_index` recovers X entrywise. The stronger `read_index_code` gives exact code equality with the normalized table `canon` obtained by subtracting the zero column. |
+| [`Analysis/LinearAlgebra/Matrices/RationalGaugeMaximum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGaugeMaximum.lean) | Theorems `Gauge.times` and `Gauge.maximum` preserve the gauge laws under multiplication by a fixed natural number and the pointwise maximum of two gauges. |
+| [`Analysis/LinearAlgebra/Matrices/RationalGaugePullback`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGaugePullback.lean) | For any integral r by d matrix G, `Gauge.pullback` sends a gauge s on columns of length r to the gauge X ↦ s(GX) on columns of length d, with no rank assumption. |
+| [`Analysis/LinearAlgebra/Local/RationalPathScore`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathScore.lean) | For an integral square matrix G, `score_gauge` makes the score sₜ(X) = max(M·‖X‖, t·‖GX‖) a gauge. When M ≥ 1, `height_le_score` bounds the original height by this score. |
+| [`Analysis/LinearAlgebra/Local/RationalPathProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathProduct.lean) | For G given by multiplication in the algebra, `score_product` bounds sₜ(XW) by K·‖W‖·sₜ(X). In the field case, `path_norm` and `path_step` bound the absolute norm of a nonzero minimizer and the numerator height for a column within a factor b of its score. |
+| [`Analysis/LinearAlgebra/Local/RationalPathComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathComparison.lean) | For u ≤ t ≤ 2u, `adjacent_score` compares an earlier minimizer at time t with any nonzero integral competitor at cost two. Theorems `first_score`, `seed_radius` and `last_height` bound the initial comparison, a uniform search radius and the terminal image height. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19925,6 +19930,40 @@ including for `H = 0`.
 by decoding its index. The result agrees entrywise
 with the input. Its natural code equals that of the
 normalized table obtained by subtracting the zero column.
+
+#### Comparing minima along a path
+
+[Combine two gauges by a weighted maximum](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGaugeMaximum.lean).
+For any natural weights `a,b` and column gauges
+`s,t`, the function `X ↦ max(a·s(X), b·t(X))`
+is again a gauge.
+
+[Pull a gauge back along an integral matrix G](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGaugePullback.lean).
+If `G` has size `r × d`, composing a gauge on columns
+of length `r` with `X ↦ GX` gives a gauge on columns
+of length `d` for any rank of `G`.
+
+[Score the column and its image at time t](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathScore.lean)
+by `sₜ(X) = max(M·‖X‖, t·‖GX‖)` for an integral
+square matrix `G`. This gauge controls `‖X‖` for
+`M ≥ 1` while `t` varies the weight of the image.
+
+[Take G to be multiplication by an integral element](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathProduct.lean).
+Associativity gives `sₜ(XW) ≤ K·‖W‖·sₜ(X)` with
+`K = d²D`. In the field case with `M,d ≥ 1`, a nonzero
+integral minimizer `X` has `N(X) ≤ K^d`. If `R(X)`
+denotes multiplication by `X` and an integral `Y` satisfies
+`sₜ(Y) ≤ b·sₜ(X)` with `b ≥ 1`, then
+`‖R(X)♯Y‖ ≤ (K+2)^d·K^d·b`.
+
+[Compare the scores at two times u ≤ t ≤ 2u](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathComparison.lean).
+At time `t` a minimizer from time `u` costs at most
+twice the score of any nonzero integral competitor.
+A nonzero integral seed with `‖e‖ ≤ E` and `‖Ge‖ ≤ ME`
+bounds the height of a minimizer by `M²E` for
+`M ≥ 1` and `t ≤ M²`. At `t = M²`, a nonzero integral
+column of height at most `M` and image height at most
+`r ≥ 1` gives the same image bound for the minimizer.
 
 #### A prime product for the selected progression
 
