@@ -5441,6 +5441,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPermutedWeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPermutedWeight.lean) | Given inverse permutations of the row indices, `RationalPermutationMatrix.select_weight` preserves positivity of the determinant weight under row selection. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectedRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedRows.lean) | For a row program with values below d, `select_integer` preserves integrality of a d by k matrix and `select_entries` preserves a common entry bound. Repeated rows are allowed. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectedSlice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedSlice.lean) | For any row program f and i < d, theorem `select_slice` identifies the one-row slice at i in the selected matrix with the source slice at f(i,z) across all k columns. |
+| [`Analysis/LinearAlgebra/Local/RationalPairPosition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairPosition.lean) | Given row slices matching positions 2b and 2b+1 for b < r, `RowPosition.pair` assigns them a common weight. The weight is s whenever b is nonzero. |
+| [`Foundations/GeneratedModels/PairDecoding`](Lean/IPRADerivations/Foundations/GeneratedModels/PairDecoding.lean) | At a generated model point, `decode_rectangle` writes b < n q as i q + j with i < n and j < q for q positive. Theorem `decode_pair` locates an index below 2r at 2b or 2b+1 for some b < r. |
+| [`Analysis/LinearAlgebra/Local/RationalPairLocation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairLocation.lean) | After moving place (i,j) to pair zero, `RationalPairExchange.locate` finds a pair b < n q for every place (k,l). If b is zero then k = i and l = j. |
+| [`Analysis/LinearAlgebra/Local/RationalExchangedSlice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalExchangedSlice.lean) | If exchanging pair zero with t sends b to a, `RationalPairExchange.read_slice` transfers a matching row at 2a + ε in the original matrix to 2b + ε in the new matrix for ε < 2. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceStack`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceStack.lean) | The predicate `PlaceRows.stacked` places the real and imaginary rows for (i,j) in pair i q + j. For d = 2 n q and positive q, `PlaceRows.stacked.covers` shows that every matrix row occurs in a place. |
+| [`Analysis/LinearAlgebra/Local/RationalStackedPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedPair.lean) | If output pair b selects the pair for (i,j) in a stacked matrix, `PlaceRows.stacked.placed` supplies a `PlacedPair` at positions 2b and 2b+1 after the exchange. Its common weight is s whenever b is nonzero. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29049,6 +29055,50 @@ the corresponding source index.
 The resulting equality of rows
 also holds when several positions
 select the same row.
+
+#### From pairs of rows to place assignments
+
+[Give adjacent rows a common weight](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairPosition.lean).
+Use the unscaled block for pair zero.
+For each later pair express both
+indices relative to the boundary at
+row two. These positions lie in the
+scaled block and share weight s.
+
+[Decode a rectangular index and a pair position](Lean/IPRADerivations/Foundations/GeneratedModels/PairDecoding.lean).
+Divide by the positive row width to
+obtain a row and column in range.
+For width two the remainder is zero
+or one, giving the two positions
+within each pair.
+
+[Locate a place after moving the chosen pair first](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairLocation.lean).
+Apply the exchange to the original
+pair number k q + l. The exchange
+is its own inverse. If the resulting
+index is zero, division by q recovers
+the chosen row i and column j.
+
+[Read the same row after exchanging two pairs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalExchangedSlice.lean).
+The selection formula identifies
+the source pair and preserves the
+offset within it. A row equality
+at the source thus carries over to
+the new position.
+
+[Cover the matrix by consecutive place pairs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceStack.lean).
+Decode a matrix row into its pair
+number and offset. Decoding the
+pair number in turn gives the place.
+The offset selects its real or
+imaginary row.
+
+[Move both coordinates of the place together](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedPair.lean).
+Transfer the two source rows to
+the same output pair b. Their
+positions remain consecutive, and
+both have weight s away from pair
+zero.
 
 #### A prime product for the selected progression
 

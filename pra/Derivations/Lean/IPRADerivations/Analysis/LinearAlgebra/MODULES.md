@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,213 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,218 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -227,6 +227,11 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalPermutedWeight`](Local/RationalPermutedWeight.lean) | Short solutions | Given inverse permutations of the row indices, `RationalPermutationMatrix.select_weight` preserves positivity of the determinant weight under row selection. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectedRows`](Local/RationalSelectedRows.lean) | Short solutions | For a row program with values below d, `select_integer` preserves integrality of a d by k matrix and `select_entries` preserves a common entry bound. Repeated rows are allowed. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectedSlice`](Local/RationalSelectedSlice.lean) | Short solutions | For any row program f and i < d, theorem `select_slice` identifies the one-row slice at i in the selected matrix with the source slice at f(i,z) across all k columns. |
+| [`Analysis/LinearAlgebra/Local/RationalPairPosition`](Local/RationalPairPosition.lean) | Short solutions | Given row slices matching positions 2b and 2b+1 for b < r, `RowPosition.pair` assigns them a common weight. The weight is s whenever b is nonzero. |
+| [`Analysis/LinearAlgebra/Local/RationalPairLocation`](Local/RationalPairLocation.lean) | Short solutions | After moving place (i,j) to pair zero, `RationalPairExchange.locate` finds a pair b < n q for every place (k,l). If b is zero then k = i and l = j. |
+| [`Analysis/LinearAlgebra/Local/RationalExchangedSlice`](Local/RationalExchangedSlice.lean) | Short solutions | If exchanging pair zero with t sends b to a, `RationalPairExchange.read_slice` transfers a matching row at 2a + ε in the original matrix to 2b + ε in the new matrix for ε < 2. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceStack`](Local/RationalPlaceStack.lean) | Short solutions | The predicate `PlaceRows.stacked` places the real and imaginary rows for (i,j) in pair i q + j. For d = 2 n q and positive q, `PlaceRows.stacked.covers` shows that every matrix row occurs in a place. |
+| [`Analysis/LinearAlgebra/Local/RationalStackedPair`](Local/RationalStackedPair.lean) | Short solutions | If output pair b selects the pair for (i,j) in a stacked matrix, `PlaceRows.stacked.placed` supplies a `PlacedPair` at positions 2b and 2b+1 after the exchange. Its common weight is s whenever b is nonzero. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationKey`](Local/RationalApproximationKey.lean) | Short solutions | For each multiple iV, `key_at` reads the residues modulo Q of the correction column used in rounding modulo J. Theorem `key_range` places every key below Q^d for positive Q, independently of J and V. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationCollision`](Local/RationalApproximationCollision.lean) | Short solutions | For positive Q, `collision` computes indices i < j ≤ Q^d whose correction columns have the same residue key modulo Q. The search includes the multiple with index zero. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationIdentity`](Local/RationalApproximationIdentity.lean) | Short solutions | Given i < j, R = iV+JC, S = jV+JD and D−C = QZ, `combine` gives S−R = (j−i)V + (JQ)Z as an equality of rational columns. |
