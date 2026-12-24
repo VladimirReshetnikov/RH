@@ -4876,6 +4876,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagAction`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagAction.lean) | For a valid table with closed tag image and the tag laws, `Valid.tag_action` constructs the label action at rank equal to the image size. The `TagFactors` data require translation by each right kernel and one test at the principal class for each selected factor of the first prefix. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagBalance`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableTagBalance.lean) | With the order, ideal, capacity, local maximality and cutoff bounds, `ordered_tags` uses the tag laws and `TagFactors` on the ordered prefixes to obtain both the computed label action and balance. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderTagUpper`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderTagUpper.lean) | For positive L, `OrderProgram.euler_tags` bounds the rth power of the Euler weight by the upper coefficient times L times the rth power of the denominator, where r counts distinct tag pairs on the enlarged order. It uses the original order data, the tag laws and `TagFactors` for the ordered prefixes. |
+| [`Foundations/HistogramRatioComparison`](Lean/IPRADerivations/Foundations/HistogramRatioComparison.lean) | Given a bounded map with fiber counts cᵢ, `product_ratio_le_of_counts` multiplies the inequalities Aᵢ^cᵢ Bᵢ^d ≤ Bᵢ^cᵢ Aᵢ^d to compare its mapped product ratio with the dth power of the full ratio. The cleared inequality allows zero factors. |
+| [`Foundations/GeneratedModels/MappedRatioComparison`](Lean/IPRADerivations/Foundations/GeneratedModels/MappedRatioComparison.lean) | At a model point, `mapped_ratio_le` compares the source product with the dth power of the target product by separate inequalities on source rows and target fibers. Only the target denominators must be positive, and a target of ratio one allows any multiplicity. |
+| [`Foundations/GeneratedModels/SelectionMultiplicity`](Lean/IPRADerivations/Foundations/GeneratedModels/SelectionMultiplicity.lean) | Under a bounded map sending each selected source to a selected target of equal size, `weight_power_le` bounds the source weight ratio by the dth power of the target ratio. Each selected target may have at most d preimages among all source rows. Unselected targets need no cap. |
+| [`Foundations/GeneratedModels/SelectionOverflow`](Lean/IPRADerivations/Foundations/GeneratedModels/SelectionOverflow.lean) | A `Projects` map may send unselected sources to the target length N. Selected sources must reach selected targets of the same size below N, with at most d preimages per selected target. Theorem `Projects.bound` gives the dth power comparison even for N = 0. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24136,6 +24140,38 @@ positive exponent independent of L. For each
 positive L the Euler cutoff reaches every class.
 The tag laws and factor tests then give the
 balanced action needed for the upper bound.
+
+#### Comparing product ratios by the counts of selected rows
+
+[Compare the two powers separately at each target](Lean/IPRADerivations/Foundations/HistogramRatioComparison.lean).
+Group the mapped products by their target
+indices. At each target compare the actual
+multiplicity with the common exponent by
+cross multiplication. The numerator may
+exceed the denominator at some targets
+and fall below it at others.
+
+[Compare different products through a bounded map](Lean/IPRADerivations/Foundations/GeneratedModels/MappedRatioComparison.lean).
+Check the source inequality at each mapped
+row and the multiplicity inequality at each
+target. Positivity of the target denominators
+permits cancellation of their mapped product.
+Targets of ratio one may have arbitrarily
+many preimages.
+
+[Limit multiplicities only at selected targets](Lean/IPRADerivations/Foundations/GeneratedModels/SelectionMultiplicity.lean).
+A selected source must map to a selected
+target of the same size. At those targets
+count all preimages against the cap d.
+Unselected sources contribute ratio one,
+and unselected targets admit any count.
+
+[Allow excluded rows to map to the target length](Lean/IPRADerivations/Foundations/GeneratedModels/SelectionOverflow.lean).
+Add a single unselected position at index N.
+It absorbs any number of excluded rows and
+contributes a factor of one to the ratio.
+Cancelling the extra factor gives the bound
+for the original target, even if it is empty.
 
 #### A prime product for the selected progression
 
