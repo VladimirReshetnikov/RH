@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **251 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
+This directory contains **252 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
 
 ## Subdirectories
 
@@ -393,3 +393,5 @@ inequalities from the size assumptions.
 [Bridge schedule and dyadic-shell lower bounds to `WeightedReciprocalWindowCriteria`](PrimeReciprocals/WeightedWindowScheduleCriteria.lean) (`weightedPrimeBase_pos`, `weightedPrimeBase_sel_lower`, `schedule_dyadic_sum_le_weightedPrimeLayers`, `schedule_dyadic_sum_le_projected_prime`, `schedule_dyadic_sum_le_projected_window`, `natEuler_schedule_doubling_le_projected_prime_exact`, `natEuler_schedule_doubling_le_projected_window_exact`, `dyadicShell_of_complementary_euler_le_projected_prime_exact`, `dyadicShell_of_complementary_euler_le_projected_window_exact`, `weightedLayerBound_of_gain_le`, `weightedProductBound_of_gain_le`, `weightedClassBound_of_gain_le`, `weightedFactorialBound_of_gain_le`).
 
 [Specialize schedule and weighted-window bounds to the geometric-exponent (squaring / ratio-`R`) Euler-slot schedule `two + u(k) = 2^{E₀ · R^k}`](PrimeReciprocals/SquaringShellScheduleBounds.lean) (`geomEulerSchedule`, `geomShellExp`, `geomShellHalf`, `geomShellCap`, `geomShellGain`, `geomShellGainSum`, `two_add_geomEulerSchedule`, `geomShell_exp_ratio`, `geomShell_base_pow`, `geomEulerSchedule_mono`, `geomShellHalf_pos`, `geomShell_large_base`, `geomShell_dyadic_floor`, `geomShell_cap_fit`, `geomShell_doubling_le_remaining_exact`, `geomShell_of_complementary_euler_le_remaining_exact`, `geomShell_of_complementary_euler_le_projected_prime_exact`, `geomShell_of_complementary_euler_le_projected_window_exact`).
+
+[Prove division-free multiplicative Abel summation by parts for Euler-product schedules and scale-invariant exponential Abel-Stirling lower bounds](PrimeReciprocals/AbelProductSummationByParts.lean) (`abelWeightedStep`, `abelShiftedPrefixPow`, `linearShiftSeq`, `scaledLinearShiftSeq`, `schedulePrefixWeight`, `scheduleStepWeight`, `schedulePrefixDenom`, `scheduleStepDenom`, `abel_product_summation_by_parts`, `abel_product_unit_stride`, `schedule_weight_abel_identity`, `schedule_denom_abel_identity`, `pow_succ_add_mul_le_mul_succ_pow`, `two_mul_pow_le_succ_pow`, `abel_linear_ratio_exp_lower`, `prod_scaledLinearShiftSeq_eq`, `abel_scaled_linear_ratio_exp_lower`).
