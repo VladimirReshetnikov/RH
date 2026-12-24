@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 520 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 524 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -351,6 +351,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalKernelAddress`](Local/RationalKernelAddress.lean) | Lattice index bounds | For a retained class address, `kernel_address` supplies a retained address for the kernel and its homothety test. Theorem `kernel_address_eq` computes two address steps by taking successive kernels. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelPermutation`](Local/RationalKernelPermutation.lean) | Lattice index bounds | Given `kernelPair`, the maps on retained class addresses are inverse permutations by `kernel_undo` and `kernel_permutation`. Theorem `kernel_injective` recovers equal inputs from equal outputs. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelSource`](Local/RationalKernelSource.lean) | Lattice index bounds | Theorems `kernel_source` and `kernel_target` start from either retained address and recover the other, certifying that the source representative is homothetic to the T-kernel in the target. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerCollision`](Local/RationalPowerCollision.lean) | Lattice index bounds | For positive M, `key_range` bounds the residue key of the column L^i x by M^d. Theorem `collision` finds two exponents i < j ≤ M^d with the same key. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerShift`](Local/RationalPowerShift.lean) | Lattice index bounds | For integral L and x and positive M, `shift_residue` preserves equality of column residue keys when the same natural number is added to both exponents. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerRepeat`](Local/RationalPowerRepeat.lean) | Lattice index bounds | For an integral column orbit, `repeat_gap` extends a repeated key at i and h+i to i and h·r+i for every r. Theorem `double_of_gap` converts a gap k ≥ i into equality at k and 2k. |
+| [`Analysis/LinearAlgebra/Local/RationalIdempotentExponent`](Local/RationalIdempotentExponent.lean) | Lattice index bounds | For integral L and x and positive M, `double_residue` gives an explicit exponent 1 ≤ k ≤ (M^d)² with equal residue keys for the columns L^k x and L^(2k) x. |
 | [`Analysis/LinearAlgebra/Local/RationalDeterminantTransfer`](Local/RationalDeterminantTransfer.lean) | Absolute determinants | For integral m×m matrices L,X,Y with LY = uX, `weight_product` gives abs(det L) abs(det Y) = u^m abs(det X). Theorems `absolute_weight` and `scaled_weight` identify the rational absolute determinants before and after scaling. |
 | [`Analysis/LinearAlgebra/Local/RationalIntegralRow`](Local/RationalIntegralRow.lean) | Integral adjugate | For a nonsingular integral matrix, `signed_entry` reads the scaled inverse as signed integers. Theorem `signed_row_of_products` sums any signed representatives of row and column products to the absolute determinant on the diagonal and zero elsewhere. |
 | [`Analysis/LinearAlgebra/Local/RationalIndexReduction`](Local/RationalIndexReduction.lean) | Index reduction | For integral m×m matrices with LB = uA, abs(det L) = tu, t,u,m ≥ 1, gcd(t,u) = gcd(u,C!) = 1 and 1 ≤ abs(det A) ≤ C ⌊t^(1/m)⌋^m, `reduce_index` gives 1 ≤ s ≤ C with abs(det A) = ts, abs(det B) = s u^(m−1) and gcd(s,u^(m−1)) = 1. |

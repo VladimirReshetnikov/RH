@@ -4557,6 +4557,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalKernelAddress`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelAddress.lean) | For a retained class address, `kernel_address` supplies a retained address for the kernel and its homothety test. Theorem `kernel_address_eq` computes two address steps by taking successive kernels. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelPermutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPermutation.lean) | Given `kernelPair`, the maps on retained class addresses are inverse permutations by `kernel_undo` and `kernel_permutation`. Theorem `kernel_injective` recovers equal inputs from equal outputs. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelSource`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSource.lean) | Theorems `kernel_source` and `kernel_target` start from either retained address and recover the other, certifying that the source representative is homothetic to the T-kernel in the target. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerCollision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerCollision.lean) | For positive M, `key_range` bounds the residue key of the column L^i x by M^d. Theorem `collision` finds two exponents i < j ≤ M^d with the same key. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerShift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerShift.lean) | For integral L and x and positive M, `shift_residue` preserves equality of column residue keys when the same natural number is added to both exponents. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerRepeat`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerRepeat.lean) | For an integral column orbit, `repeat_gap` extends a repeated key at i and h+i to i and h·r+i for every r. Theorem `double_of_gap` converts a gap k ≥ i into equality at k and 2k. |
+| [`Analysis/LinearAlgebra/Local/RationalIdempotentExponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentExponent.lean) | For integral L and x and positive M, `double_residue` gives an explicit exponent 1 ≤ k ≤ (M^d)² with equal residue keys for the columns L^k x and L^(2k) x. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21572,6 +21576,36 @@ kernel for `S` determines the target. Both
 constructions certify the same homothety
 between the source representative and the
 kernel for `T` in the target.
+
+#### A repeated residue in a column orbit
+
+[Find a collision among the first powers](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerCollision.lean).
+For a fixed column `x`, encode the `d` entries
+of `L^i x` in one residue key modulo positive
+`M`. There are at most `M^d` possible keys.
+Including the initial power at zero gives two
+indices `i < j ≤ M^d` with the same key.
+
+[Shift a collision by any natural number](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerShift.lean).
+For integral `L` and `x`, left multiplication
+by `L^s` preserves equality of the residue keys.
+The power addition law identifies the resulting
+columns with those at `s+i` and `s+j`.
+
+[Repeat the gap](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerRepeat.lean).
+Induction on `r` extends a collision at
+`i` and `h+i` to one at `i` and `h·r+i`.
+Once the new gap `k` is at least `i`,
+shifting by `k−i` gives matching keys at
+`k` and `2k`.
+
+[Choose a positive bounded exponent](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentExponent.lean).
+From `i < j ≤ M^d` with matching column keys
+take `k = (j−i)(i+1)`. This multiple of the gap
+exceeds `i`, and both factors are at most `M^d`.
+Thus the column keys at `k` and `2k` agree for
+some `1 ≤ k ≤ (M^d)²`, even when the orbit has
+an initial nonperiodic segment.
 
 #### A prime product for the selected progression
 
