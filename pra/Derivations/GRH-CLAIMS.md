@@ -4464,6 +4464,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPrincipalEquality`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalEquality.lean) | Theorem `principal_norm_dvd` turns membership into norm divisibility, and `principal_norm_eq` gives equal norms from mutual membership for positive norms. Theorem `principal_unit` recovers a unit from membership and equal positive norms. Theorem `samePrincipal_of_unit` returns mutual membership. |
 | [`Analysis/LinearAlgebra/Local/RationalPrincipalIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalIndex.lean) | For an integral field presentation with basis entries bounded by D, `principal_index_spec` gives an accepted word for the ideal of each nonzero integral generator under the cutoff, using the prescribed balance bound and sufficient radius. Theorem `principal_word_unique` excludes two accepted words for the same ideal. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitCosetScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCosetScale.lean) | For c the positive absolute determinant of A, t ≤ R^d and C·R ≤ cH, `orbit_coset_scale` bounds the difference between the canonical count and c times the count in a given coset by c^d·d·(2H + 1)^(d−1)·orbitCost(d,D,C). |
+| [`Analysis/Inequalities/NonnegativeArithmetic/BoxSurface`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BoxSurface.lean) | For v,d ≥ 1, let r be the integer dth root of v. Theorems `box_side` and `box_surface` use 2C(r + 1) + 1 ≤ (4C + 1)r to bound the surface term by d·(4C + 1)^(d−1)·K·r^(d−1). For c ≥ 1, `scaled_cutoff` gives cv ≤ (c(r + 1))^d. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitIncreasing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitIncreasing.lean) | Theorem `orbitBit_mono` preserves acceptance as the cutoff increases and `wordCount_mono` sums that inequality over one box. Theorem `orbit_increasing` gives monotonicity of the canonical orbit count at a model point. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitSurface`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSurface.lean) | For v,d ≥ 1, `orbit_dilation_error` bounds the difference between S(j^d·v) and j^d·S(v) by j^d·orbitSurface(d,D,C)·surface(v,d) for every j ≥ 1, where S is the canonical orbit count. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitPartition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitPartition.lean) | For an integral matrix of absolute determinant c > 0 and a box containing the cutoff, `orbit_partition` expresses the full count as a sum of c terms, each within blockError of the specified coset count. Theorem `orbit_partition_le` allows any larger error bound. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitSublattice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSublattice.lean) | For an integral lattice of index 1 ≤ c ≤ B and v,d ≥ 1, `orbit_sublattice` supplies the scaled sublattice estimates. The closed iPRA proof `rescaled_discrepancy_closed` compares one coset at cv with the full count at v up to (1 + 2^(d−1) + B^(d−1))·orbitSurface(d,D,C)·surface(v,d). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20757,6 +20762,46 @@ If `t ≤ R^d` and `C·R ≤ cH`, the grid of side
 captures the full count. Its difference from `c`
 times the count in `Y` modulo `A` is at most
 `c^d · d · (2H + 1)^(d−1) · orbitCost(d,D,C)`.
+
+#### Box estimates at positive thresholds
+
+[Bound the surface term of a centered box](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BoxSurface.lean).
+For `v,d ≥ 1`, let `r` be the integer dth root of `v`.
+Then `2C(r + 1) + 1 ≤ (4C + 1)r`, so the surface
+term is bounded by `d · (4C + 1)^(d−1) · K · r^(d−1)`.
+For `c ≥ 1`, the radius bound scales by
+`cv ≤ (c(r + 1))^d`.
+
+#### Discrepancy for a lattice of bounded index
+
+[Compare the counts at two cutoffs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitIncreasing.lean).
+For `s ≤ t`, evaluate both counts at radius
+`C(t + 1)`. Every word accepted at `s` remains
+accepted at `t`, so the canonical count is
+nondecreasing.
+
+[Use the integer root in the dilation estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSurface.lean).
+Write `S` for the canonical count. For `v,d,j ≥ 1`,
+the error between `S(j^d·v)` and `j^d·S(v)` is
+at most `j^d · orbitSurface(d,D,C) · surface(v,d)`.
+The coefficient is independent of the threshold
+and the dilation factor.
+
+[Partition the canonical count by lattice cosets](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitPartition.lean).
+For an integral matrix of absolute determinant `c > 0`,
+retain the program for all `c` summands. They sum to the
+canonical count and each differs from the prescribed
+coset count by at most `blockError`. The same partition
+works with any larger error bound.
+
+[Compare a single coset at the rescaled cutoff](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSublattice.lean).
+For a lattice of index `1 ≤ c ≤ B`, count one coset
+at threshold `cv` and compare it with the full count
+at `v`. Writing `K = orbitSurface(d,D,C)`, the absolute
+difference is at most
+`(1 + 2^(d−1) + B^(d−1)) · K · surface(v,d)`.
+The closed iPRA theorem `rescaled_discrepancy_closed`
+gives this bound for every coset and every such index.
 
 #### A prime product for the selected progression
 
