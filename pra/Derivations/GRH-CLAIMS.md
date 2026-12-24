@@ -4206,6 +4206,18 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdComparison`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdComparison.lean) | Take H,e ≥ 1. For 1 ≤ v ≤ m, assume 2^j d(v) ≤ Hv whenever 2^(ej) ≤ v, where d(v) is the excess count. Theorem `dyadicExcess.upper` gives a one-sided bound H²+2eH on the difference of the weighted sums. With the reverse hypothesis, `dyadicExcess.compare` gives the same bound in both directions. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/PowerThresholdGap`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PowerThresholdGap.lean) | For positive sizes and H,e ≥ 1, assume each one-sided excess d satisfies d^e ≤ H^e v^(e−1) at every positive threshold v below an occupied size. Then `powerExcess.compare` gives `thresholdGap` with bound H²+2eH, regardless of the order of the sizes. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelCountEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelCountEstimate.lean) | For H,e ≥ 1 and power bounds on both excess counts for every label and column against column zero, `ordinaryPrefix.of_counts` controls the reciprocal prefixes of sorted positive sizes satisfying the rank bound. Under the remaining sieve hypotheses, `productTable.weight_bound_of_counts` gives the weight estimate at Z = H²+2eH+3C. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/NaturalDilationSqueeze`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/NaturalDilationSqueeze.lean) | For r < Q, `cancel_remainder` gives u ≤ v from Qu ≤ Qv+r. With P ≤ Qc ≤ R ≤ P+G and G(U+A) < Q, `squeeze` uses the two endpoint comparisons to put V within cA+B of cU. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/NaturalPowerIncrement`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/NaturalPowerIncrement.lean) | For d ≥ 1, `power_increment` bounds (p+1)^d by p^d + d(p+1)^(d−1) using Bernoulli’s inequality. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/IntegerRootMesh`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/IntegerRootMesh.lean) | Let d ≥ 1, q = 1 + d(c+1)^(d−1)W and p be the integer d-th root of q^d c. Theorem `scale_bound` gives p+1 ≤ q(c+1), and `fine_mesh` gives d(p+1)^(d−1)W < q^d. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PowerDilationComparison`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PowerDilationComparison.lean) | Choose p and q with weight U+A. For L ≤ M ≤ R, assume L and R approximate p^d U and (p+1)^d U within p^d A and (p+1)^d A, while M approximates q^d V within q^d B. Theorem `compare_scaled` gives a gap of at most cA+B between V and cU. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/DilationAtIndex`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DilationAtIndex.lean) | At a model point, assume S is nondecreasing and c,d ≥ 1. For j ≥ 1, let S(j^d t) differ from j^d S(t) by at most j^d A at t = v and j^d B at t = cv. Then `dilationError.at_index` puts S(cv) within cA+B of cS(v). |
+| [`Analysis/Inequalities/NonnegativeArithmetic/CosetDiscrepancy`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/CosetDiscrepancy.lean) | If each of c counts differs from V by at most J, `cosets` puts their sum within cJ of cV. For c ≥ 1, if the same sum lies within cA+B of cU, `subtable` puts V within A+B+J of U. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/BoundaryPower`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BoundaryPower.lean) | From R^d ≤ v and X ≤ H R^(d−1), `boundary_power` gives X^d ≤ H^d v^(d−1). For d ≥ 1, `boundary_power_of_close` applies this to the positive part of a difference with R the integer d-th root of v. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/LatticeCountComparison`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/LatticeCountComparison.lean) | For a partition into c counts within J of V, `partition.bound` puts the total within cJ of cV. Given such a partition of S(cv) with c ≥ 1, a nondecreasing S and dilation errors A at v and B at cv for d ≥ 1, `sublattice.bound` puts V within A+B+J of S(v). |
+| [`Analysis/Inequalities/NonnegativeArithmetic/ClassCountDiscrepancy`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ClassCountDiscrepancy.lean) | Under common dilation and coset bounds, `classBlock.bound` puts a total for h classes within h(A+B+J) of h S(v). Theorem `classBlock.compare` puts two such totals within 2h(A+B+J). Each class may have its own index. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/LatticePowerDiscrepancy`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/LatticePowerDiscrepancy.lean) | Let R be the integer d-th root of v for d ≥ 1. Suppose counts V,W come from groups of h classes with a common reference count and error bounds A,B,J times R^(d−1). If 2h(A+B+J) ≤ H, `family.power` gives (V ∸ W)^d ≤ H^d v^(d−1). |
+| [`Analysis/Inequalities/NonnegativeArithmetic/LatticeThresholdGap`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/LatticeThresholdGap.lean) | Assume that at every positive threshold below an occupied size the counts for a collection of weight programs belong to a common family with bound H. For d ≥ 1, `thresholdFamily.power` gives `powerExcess` for any ordered pair of these programs. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelLatticeEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelLatticeEstimate.lean) | Give each target label a common threshold family for all starting labels. For e ≥ 1, `labelLattices.counts` gives the count bounds in both directions against column zero. With H ≥ 1 and sorted positive sizes satisfying l < C u(l), `ordinaryPrefix.of_lattices` gives the prefix comparison at H²+2eH+3C. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18881,6 +18893,75 @@ table hypotheses it gives
 `W^r ≤ coefficient(d,r,Z)·L·D^r`
 for the selected weight `W` and denominator `D`.
 The application still requires power bounds for the actual counts.
+
+#### Comparing counts at integer dilations
+
+For integer counts, [cancel a scale Q](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/NaturalDilationSqueeze.lean) in `Qu ≤ Qv+r`
+when `r < Q`. If `P ≤ Qc ≤ R ≤ P+G` and `G(U+A) < Q`,
+the two endpoint comparisons therefore bound the gap between
+`V` and `cU` by `cA+B`.
+
+The [increment between consecutive d-th powers](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/NaturalPowerIncrement.lean)
+is at most `d(p+1)^(d−1)` from `p` to `p+1`
+when `d ≥ 1`.
+
+Take `q = 1 + d(c+1)^(d−1)W` and [choose p by integer root](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/IntegerRootMesh.lean)
+so that `p^d ≤ q^d c < (p+1)^d`. Since `p+1 ≤ q(c+1)`,
+the preceding increment bound multiplied by `W` is strictly
+below `q^d`.
+
+Using `W = U+A`, [compare three ordered counts](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PowerDilationComparison.lean).
+The outer counts approximate `p^d U` and `(p+1)^d U` with
+errors at most `p^d A` and `(p+1)^d A`. The middle one
+approximates `q^d V` within `q^d B`. The resulting bound
+between `V` and `cU` is `cA+B`.
+
+For a nondecreasing count function `S`, [pass from d-th powers to a positive index](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DilationAtIndex.lean) by monotonicity. If dilating
+`v` and `cv` by `j^d` produces errors at most `j^d A`
+and `j^d B` respectively, then `S(cv)` differs from `cS(v)`
+by at most `cA+B`.
+
+If a total is the sum of `c` coset counts, each within
+`J` of `V`, then it lies within `cJ` of `cV`. If it
+also lies within `cA+B` of `cU`, [recover a bound for one coset](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/CosetDiscrepancy.lean). For `c ≥ 1`, the gap between `V` and
+`U` is at most `A+B+J`.
+
+To [convert a boundary estimate to a count estimate](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BoundaryPower.lean),
+raise `X ≤ H R^(d−1)` to the power `d`. Since `R^d ≤ v`,
+this gives `X^d ≤ H^d v^(d−1)`, as required for the
+dyadic comparison.
+
+At a model point, [compare the sublattice count V with S(v)](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/LatticeCountComparison.lean)
+by supplying a partition of `S(cv)` into `c ≥ 1` parts,
+each within `J` of `V`. The two dilation estimates and
+monotonicity give the bound `A+B+J`, independent of the index
+when these allowances are uniform.
+
+For [two groups of h classes](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ClassCountDiscrepancy.lean), compare each total with
+`h S(v)`. Each comparison costs at most `h(A+B+J)`, so the
+totals differ by at most `2h(A+B+J)`. The indices may vary
+among classes. Comparing both totals to the same count avoids
+matching individual classes.
+
+For [a family of class counts at a fixed threshold](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/LatticePowerDiscrepancy.lean),
+write the three error bounds as `A`, `B` and `J` times
+`R^(d−1)`, where `R` is the integer d-th root of `v`.
+Assuming `2h(A+B+J) ≤ H` gives
+`(V ∸ W)^d ≤ H^d v^(d−1)` for any two family members.
+The reference count and the number of classes can depend on `v`.
+
+Supply such a family [at each positive threshold below an occupied size](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/LatticeThresholdGap.lean).
+The same `H` and `d ≥ 1` must work at all thresholds.
+Any ordered pair of admitted programs then satisfies the
+required power bound on excess counts.
+
+For each target label `i`, put all the [masks sending j to i](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelLatticeEstimate.lean)
+in a common threshold family. Taking `d = e ≥ 1` gives both
+count comparisons against column zero. For `H ≥ 1` and sorted
+positive sizes satisfying `l < C u(l)`, this gives the ordinary
+prefix comparison at `H²+2eH+3C`. The arithmetic application
+still has to construct the partitions and prove the dilation
+and coset bounds for these masks.
 
 #### A prime product for the selected progression
 
