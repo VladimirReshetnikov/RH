@@ -4678,6 +4678,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPrimeKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernel.lean) | Let R minimize the kernel index among nonzero multiples of Z modulo p. If X lies outside the kernel of R on the order, `minimum_degree_mul` bounds the degree of R by that of RX. Thus `minimum_kernel_prime` deduces membership of Y from membership of XY. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimeKernelWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelWitness.lean) | At a generated model point and any positive modulus p, `prime_kernel_multiple` supplies an integral U for each nonzero residue Z such that ZU is nonzero modulo p and its kernel satisfies cancellation outside the kernel. Theorem `PrimeKernel.proper` excludes the unit from this kernel. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeCover`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeCover.lean) | For each prime up to the cutoff, it suffices to list a residue multiple of every multiplier with prime kernel. Theorem `PrimeCover.residues` recovers residue coverage, and `Valid.primeSieve` constructs the sieve table when the prefix keeps every eligible degree, has a label action and has nonzero left entries modulo their moduli. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerSteps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerSteps.lean) | Theorem `powerValue_zero` identifies the zeroth power column with e. Theorem `powerValue_succ` identifies the next power column with the product of U and the previous column. Both are matrix equalities. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeKernelPowers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelPowers.lean) | At a generated model point, `PrimeKernel.power_out` keeps every power of an integral column R outside a prime kernel whenever R lies outside it. Bounded induction uses properness at zero and cancellation at each successor. |
+| [`Analysis/LinearAlgebra/Local/RationalOrderKernelComplement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderKernelComplement.lean) | For a positive modulus p, `order_kernel_scaled` puts every integral multiple of p in each multiplication kernel modulo p on the order. In particular `kernel_complement` gives membership of ZW from ZW = pF with F integral. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeKernelSplit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelSplit.lean) | For integral R outside a prime kernel on the order modulo p, `PrimeKernel.split` gives integral Z, W, P and F with Z = RP, Z + W = e and ZW = pF at a generated model point. The kernel excludes Z and contains W. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22525,6 +22529,35 @@ congruent to a multiple of T at modulus p.
 This implies full residue coverage. On the
 retained prefix, nonzero left residues give
 the required lower bound of two on degrees.
+
+#### Idempotent powers and prime kernels
+
+[Read the initial and successor columns of a power](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerSteps.lean).
+Starting with the unit e, each step multiplies
+the current column by U. These matrix equalities
+allow induction directly on the exponent.
+
+[Keep powers outside a prime kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelPowers.lean).
+If R lies outside the kernel, so does every
+power of R. At exponent zero the unit lies
+outside by properness. At a successor, any
+membership would pass to the preceding power
+by cancellation of R.
+
+[Place a product divisible by p in each kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderKernelComplement.lean).
+On the order, every integral multiple of p
+belongs to the multiplication kernel of each
+integral T modulo p. Thus an identity
+`ZW = pF` with integral F gives membership
+of ZW.
+
+[Split the unit using an element outside a prime kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelSplit.lean).
+Choose a power Z of R that is idempotent
+modulo p. It remains outside the kernel.
+Its complement W satisfies `ZW = pF` with F
+integral, so cancellation puts W in the
+kernel. The construction also gives the
+integral quotient P in `Z = RP`.
 
 #### A prime product for the selected progression
 
