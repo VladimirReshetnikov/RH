@@ -25748,6 +25748,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCandidateFamily
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLeastAssociate
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalChosenAssociate
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSelectedGenerator
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPassesBit
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSelectedBit
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRepresentativeUnique
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRepresentativeAction
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching

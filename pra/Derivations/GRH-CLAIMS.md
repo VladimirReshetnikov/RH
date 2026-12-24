@@ -4410,6 +4410,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalLeastAssociate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLeastAssociate.lean) | Theorems `minimum_unit` and `minimum_integral` certify the chosen multiplier and product. In the field case, `minimum_le` compares the finite minimum for a nonzero balanced input X with every balanced integral associate of X. |
 | [`Analysis/LinearAlgebra/Local/RationalChosenAssociate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChosenAssociate.lean) | Theorem `minimum_trial` compares the minimum with any balanced trial from that minimum by composing the two units. Theorem `minimum_selected` proves the least associate of a nonzero balanced integral input passes the selection test. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectedGenerator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedGenerator.lean) | For each nonzero integral X in the field case, `selected_generator` computes an integral unit U with an explicit inverse. The column Y = XU is nonzero and integral, has N(Y) = N(X) and passes selection at the uniform balance bound. |
+| [`Analysis/LinearAlgebra/Local/RationalPassesBit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPassesBit.lean) | Theorem `passesBit_iff` identifies the bit for one trial with the selection clause at that index. An unbalanced trial passes automatically. For a balanced trial, the input must precede or tie it in signed lexicographic order. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectedBit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedBit.lean) | The term `selectedBit` multiplies the input balance bit by the product of the trial bits. Theorems `selectedBit_cases` and `selectedBit_iff` prove that the result is zero or one and equals one exactly when the input passes selection. |
+| [`Analysis/LinearAlgebra/Local/RationalRepresentativeUnique`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRepresentativeUnique.lean) | Theorem `representative_unique` identifies the representative of a nonzero integral X with any integral associate selected at the uniform balance bound. By `representative_fixed`, a selected input is fixed up to entrywise equality. |
+| [`Analysis/LinearAlgebra/Local/RationalRepresentativeAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRepresentativeAction.lean) | For nonzero integral inputs in the field case, `representative_associate` gives entrywise equal representatives for columns related by an integral unit. Theorem `representative_scale` gives rep(qX) = q·rep(X) entrywise for every positive natural q. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20346,6 +20350,32 @@ integral inverse. The column `Y = XU` is integral and
 nonzero, has `N(Y) = N(X)` and passes selection.
 Together with `selected_unique` this gives one selected
 column per orbit up to entrywise equality.
+
+#### Computing and characterizing selection
+
+[Compute the comparison bit for a single trial](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPassesBit.lean).
+An unbalanced trial passes automatically.
+A balanced trial passes exactly when the input
+precedes or ties the trial column in signed
+lexicographic order.
+
+[Multiply the balance bit of the input by all trial bits](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedBit.lean).
+The result equals one exactly when the input is
+balanced and passes every trial. This gives a
+primitive recursive indicator of selection.
+
+[Characterize the representative by the selection test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRepresentativeUnique.lean).
+For nonzero integral `X` in the field case, any integral
+associate selected at the uniform balance bound agrees
+entrywise with the computed representative. In particular,
+the representative of a selected input equals that input
+entrywise.
+
+[Compute how the representative changes under multiplication](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRepresentativeAction.lean).
+For a nonzero integral column `X`, an integral unit `V`
+and a positive integer `q`, the two rules are
+`rep(XV) = rep(X)` and `rep(qX) = q·rep(X)`.
+Both equalities hold entrywise.
 
 #### A prime product for the selected progression
 
