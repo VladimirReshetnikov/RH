@@ -498,6 +498,7 @@ remaining argument equalities yourself, use `ipra_eval`. See the
 
 ## Layers
 
+- [Instantiate a program at three indices and a parameter](QuaternaryTerms.lean) with `inst4`. Use `subst_inst4` under substitution and `congrInst4` for equal arguments.
 - [Shift unary and binary terms under a binder](ShiftInstantiation.lean).
 - **Calculus helpers & headers:** `Basic.lean`, [`Conjunction.lean`](Conjunction.lean) (`ipra_and`), `Header.lean` (`open_ipra`, `export_ipra`), `CommonLemmas.lean`, `Definitions.lean` (`toPR`, primitive recursion, sums, products, powers, factorials), `Evaluation.lean` (numeral completeness).
 - **Algebraic reflection:** `Semiring.lean`, `Quotient.lean` (`Q Γ`), `Integers.lean` (`ZT`, `Groth (Q Γ)`, [substitution under a signed shift](SignedShift.lean)), [`IntegerEquality.lean`](IntegerEquality.lean) (equality on signed terms), `IntCancel.lean`, `Tactic.lean` (`ipra_ring`), [finite integer sums and signs](IntegerFiniteSums.lean), `LinearAlgebra.lean`, `PolynomialImplications.lean` (`ipra_poly`), `PolynomialInequalities.lean` (`ipra_cone`).
