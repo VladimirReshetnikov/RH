@@ -4888,6 +4888,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalKernelProductResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelProductResidue.lean) | The predicate `kernelGenerators` records TX = mU and SY = mV together with XY = mG and G = e + kW. Theorem `generator_patch` constructs these witnesses from two complementary links at modulus m and the relation Z(e − Z) = kF at independent precision k. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelGenerators`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelGenerators.lean) | For every kernel pair at modulus m and every positive k, `kernel_generators` computes integral X and Y satisfying TX = mU, SY = mV and XY = m(e + kW) with integral U, V and W. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelGeneratorProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelGeneratorProduct.lean) | Theorem `product_residue_mul` combines two `productResidue` certificates at precision k for moduli m and m′. The new modulus is mm′, the quotient is RR′ and the error column is W + RW′. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealPresentation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealPresentation.lean) | An `IdealPresentation` at positive modulus m records a member X of A, a multiplier Y sending integral members of A into m times the order and a product XY = m(e + kW). Theorem `IdealPresentation.integral` gives integrality of X and Y, and `order_presentation` presents the identity lattice at each positive k. |
+| [`Analysis/LinearAlgebra/Local/RationalHomothetyDivision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyDivision.lean) | In a commutative rational algebra with b and m positive, `homothety_division` deduces TZ = kW from u(ke) = bY₀, YY₀ = mT, uZ = bZ′ and YZ′ = mW by cancelling the two positive scalars. |
+| [`Analysis/LinearAlgebra/Local/RationalPresentationKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationKernel.lean) | Theorem `compose_division` combines successive quotient equations. For a paired kernel of modulus p on a full ideal, `IdealPresentation.extend` uses supplied generators P and Q to replace X and Y by PX and QY at modulus pm. Theorem `IdealPresentation.kernel` obtains this presentation at any fixed positive precision k. |
+| [`Analysis/LinearAlgebra/Local/RationalPresentationTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationTransfer.lean) | Given a presentation of a full ideal A at precision k > 0, `IdealPresentation.transport` transfers it to a homothetic full ideal B containing ke and sets the new modulus to k. Theorem `IdealPresentation.transfer` takes a successful homothety test in place of the explicit lattice equality. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24243,6 +24247,36 @@ If R = e + kW and R′ = e + kW′, then
 RR′ = e + k(W + RW′). This explicit error
 keeps the precision k fixed while the two
 kernel moduli multiply.
+
+#### Transporting ideal presentations at fixed precision
+
+[Present an ideal by a member and a test multiplier](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealPresentation.lean).
+The multiplier Y sends each integral member
+into m times the order. At the chosen member X,
+the quotient XY divided by m equals the unit
+modulo k. For the order itself take X = e,
+Y = ke and m = k at any positive k.
+
+[Transport division through a homothety](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyDivision.lean).
+Apply the same change of scale to the column
+ke and to Z. Multiplication by Y and division
+by m give T and W respectively. Cancelling
+the two positive scalars yields TZ = kW.
+
+[Carry a presentation through a paired kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationKernel.lean).
+Multiply the two presentation columns by
+the generators for the kernel pair. For
+a member of the kernel, first divide by p
+inside the original ideal and then apply
+its test multiplier. The new modulus is pm
+and the product precision stays k.
+
+[Reset the modulus at another representative](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationTransfer.lean).
+Choose a homothetic full ideal B containing
+ke. Pull the chosen member back to B and
+use the image of ke to compute the new test
+multiplier. The resulting presentation has
+both modulus and precision k.
 
 #### A prime product for the selected progression
 
