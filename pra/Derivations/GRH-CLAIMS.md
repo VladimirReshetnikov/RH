@@ -4601,6 +4601,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassRowIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowIndex.lean) | Theorem `index_entry` decodes any in-range index to an accepted row of the stated size and recovers the index. For an accepted row, `row_index_at` bounds its rank and recovers the relative size, class address and word. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRowOrder`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowOrder.lean) | Theorems `index_size_bounds` and `index_size_mono` show that valid indices have nondecreasing sizes from one through v. Theorem `index_prefix` proves that the size at a valid index r is at most t exactly when r is below the count through t. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRowRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowRecovery.lean) | Theorems `index_recover` and `index_unique` recover a valid index from its class address and word even when sizes tie. Theorem `index_bound` gives r < C·s for a row of size s at index r if the count through s is at most C·s. |
+| [`Analysis/LinearAlgebra/Local/RationalIndexedKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedKernel.lean) | Theorems `indexPush_at` and `indexPull_at` compute the rank of the forward or reverse image from a decoded class address and word. Theorem `indexTest_at` equates divisibility at an index with the kernel test on those coordinates. |
+| [`Analysis/LinearAlgebra/Local/RationalIndexedProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedProduct.lean) | If the degree times the size at a valid index fits the cutoff, `index_product` puts the image in range, proves the kernel test, identifies the exact size and target class, and recovers the input index by division. |
+| [`Analysis/LinearAlgebra/Local/RationalIndexedDivision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedDivision.lean) | For a valid index passing the divisibility test, `index_division` computes a valid preimage. The reference degree times the preimage size gives the target size within the cutoff, and multiplication returns the target index. |
+| [`Analysis/LinearAlgebra/Local/RationalIndexedEarlier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedEarlier.lean) | For a valid row whose scaled size fits the cutoff, `index_earlier` proves that each separated divisibility test holds at the product index exactly when it holds at the source. This applies even when the moduli coincide. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21924,6 +21928,33 @@ A class address and word determine at most one
 valid index, including among rows of equal size.
 If the count through size s is at most C times s,
 each index of size s is strictly below C times s.
+
+#### Multiplication on consecutive row indices
+
+[Act on the row at a given index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedKernel.lean).
+The forward and reverse programs decode
+the address and word, apply the corresponding
+class map and rank the result. Divisibility
+uses the kernel test at the decoded coordinates.
+
+[Multiply a row within the size cutoff](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedProduct.lean).
+The new index is valid and passes the divisibility
+test. Its size is multiplied by the reference
+degree, its class follows the action of S, and
+division recovers the original index.
+
+[Divide every row passing the test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedDivision.lean).
+The computed preimage is valid, and its size
+times the reference degree is the target size.
+Multiplication therefore stays within the cutoff
+and returns exactly the target index.
+
+[Preserve earlier tests at consecutive indices](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexedEarlier.lean).
+For each test separated from the current
+kernel, divisibility before multiplication is
+equivalent to divisibility afterward. The
+separation witness suffices even for two
+kernels over the same rational prime.
 
 #### A prime product for the selected progression
 
