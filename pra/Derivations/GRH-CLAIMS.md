@@ -5386,6 +5386,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPlacedPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacedPair.lean) | A `PlacedPair` assigns real and imaginary rows at a common weight. Theorem `PlacedPair.read` writes the weighted Gaussian norm as the sum of two coordinate magnitudes and `PlacedPair.weighs` bounds it by twice the image height. |
 | [`Analysis/LinearAlgebra/Local/RationalPlacedMaximum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacedMaximum.lean) | If either coordinate of a placed pair attains the image height, theorem `PlacedPair.maximum` bounds that height by the weighted Gaussian norm of the pair. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaceLayout`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceLayout.lean) | For an integral G with d = a + b and positive d and s, `PlaceLayout.weighted` constructs `WeightedPlaces` when every place has a pair of rows of equal weight and each row occurs in a pair. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakLayout`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakLayout.lean) | The structure `PeakLayout` records a nonsingular integral row layout with an entry bound and a pair of weight X^r for every place other than the chosen one. Theorem `PeakLayout.weighted` gives `WeightedPlaces` for `peakMatrix`. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakTests`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakTests.lean) | The structure `PeakTests` records basis bounds J Q, error bounds Q B and recovery at R ≥ X^r. For each compatible layout, `PeakTests.product` gives `ImageProduct` with the common cost 8(J + B). |
+| [`Analysis/LinearAlgebra/Local/RationalPeakColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakColumn.lean) | Theorem `PeakTests.column` proves that `peakUnit` is a unit and bounds every certified weighted evaluation of it by `peakConstant` times Q X^(r−1). The constant depends only on the order and J and B. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakEnvelope`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakEnvelope.lean) | Theorem `PeakTests.envelope_of_bound` converts a bound H X^(r−1) on all certified weighted evaluations into a `SeedEnvelope`. Every place has size at most H X^(r−1) and at all other places X times the size is at most H. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakEstimates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakEstimates.lean) | Theorem `PeakTests.estimates` certifies the computed unit and gives a `SeedEnvelope` with H equal to `peakConstant` times Q for each admissible layout. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakFamily`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakFamily.lean) | The program `peakFamily` takes the matrix for each column j and computes its unit. Theorem `PeakTests.family` gives `SeedUnits` and a common envelope bound with distinguished place (pred n, j) for all j < q. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28567,6 +28573,51 @@ condition gives the unweighted bounds.
 The second supplies a weighted pair
 containing a maximal coordinate of
 any transformed input.
+
+#### A unit for each choice of place
+
+[Set the weights for a distinguished place](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakLayout.lean).
+The first two rows have weight one.
+Require every other place to have a
+pair of rows with weight X^r. The
+row assignment then gives the two
+height comparisons for this matrix.
+
+[Use one precision for every choice of place](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakTests.lean).
+Since the recovery scale R is at
+least X^r, the weighted error is
+at most R Q B. Together with the
+basis bound J Q this gives the same
+product cost for all the layouts.
+
+[Bound each weighted evaluation of the chosen unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakColumn.lean).
+Construct the unit using the common
+product estimate. Twice its scaled
+image height controls every weighted
+evaluation. Collect the factors that
+depend only on the order and the two
+row bounds into `peakConstant`.
+
+[Separate the bounds at and away from the chosen place](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakEnvelope.lean).
+Use weight one to bound every
+evaluation by H X^(r−1). Outside
+the chosen place use weight X^r
+and cancel X^(r−1). This bounds
+X times each such size by H.
+
+[Apply both bounds to the computed unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakEstimates.lean).
+Take H equal to Q times the common
+constant. After dividing H by Q
+the result depends only on the
+order and J and B, independently
+of the chosen place and matrix.
+
+[Compute all seed units with one program](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakFamily.lean).
+For column j, read the matrix
+assigned to (pred n, j) and compute
+the corresponding unit. Each column
+inherits the two bounds with the
+same constant.
 
 #### A prime product for the selected progression
 

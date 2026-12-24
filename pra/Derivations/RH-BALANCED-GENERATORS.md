@@ -2069,6 +2069,28 @@ In particular $\Delta=QB$ is permitted when $R\ge X^r$.
 The [resulting unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakUnit.lean)
 has $H_F(w)\le\mathrm{unitCost}(p,C)\,dL X^{r-1}$.
 
+## A program for the seed columns
+
+Take $L=JQ$ for both the entries of $G$ and the basis evaluations.
+Use basis error $QB$ and $R\ge X^r$. Write
+
+$$
+ C_0=2dJ\,\mathrm{unitCost}(p,8(J+B)).
+$$
+
+The [seed estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakEstimates.lean)
+bounds $s_i(w)$ by $C_0 Q X^{r-1}$ at every place. For every other
+place both coordinates occur in the second block. Canceling
+$X^{r-1}$ gives $X s_i(w)\le C_0 Q$ there.
+
+Supply a term $A(j)$ for the matrix with place $(n-1,j)$ selected.
+The [family theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakFamily.lean)
+constructs a single term for all $q$ seed units and proves these two
+bounds for each column. The last row is selected because each later
+row in the orbit product applies the action once. These estimates
+give upper bounds only. A lower bound at the exceptional place and
+control of the full product are still needed.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
