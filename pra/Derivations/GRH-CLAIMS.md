@@ -4373,6 +4373,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPathShort`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathShort.lean) | For a nonsingular integral matrix G in positive dimension d, `short_image` supplies a nonzero integral competitor γ with nonzero image and ‖Gγ‖^d at most the absolute determinant of G. |
 | [`Analysis/LinearAlgebra/Local/RationalPathSeed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathSeed.lean) | Choose `span` M = max(1, ‖γ‖, ‖Ge‖) for the short competitor and a nonzero integral seed e. Theorem `seed_bound` gives ‖Ge‖ ≤ M‖e‖. At `finish` = M², `last_power` bounds the d-th power of the selected image height by the absolute determinant of G. |
 | [`Analysis/LinearAlgebra/Local/RationalPathColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathColumn.lean) | The program `column` returns e at zero and the chosen minimizer at positive times. Theorem `column_spec` gives nonzero integral columns throughout. In the field case, `column_norm` bounds the absolute norm by K^d at every positive time. |
+| [`Analysis/LinearAlgebra/Local/RationalPathRatio`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathRatio.lean) | With B = 2‖e‖, `column_ratio` shows that at time i+1 the score of the preceding path column is at most B times that of any nonzero integral competitor. It includes the step from the prescribed seed. |
+| [`Analysis/LinearAlgebra/Local/RationalPathBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathBound.lean) | For multiplication by an integral element in the field case, `column_step` bounds every numerator height by J = (K+2)^d·K^d·2‖e‖. For nonsingular integral G, `column_last` bounds the final image height to the power d by the absolute determinant. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitTransfer.lean) | In a commutative algebra, `orbit_replace` gives Y(au) = X(a(Vu)) when Y = XV. For integral inputs with N(X) ≥ 1 and ‖R(X)♯Z‖ ≤ J, `orbit_transfer` gives ‖Z(a(Vu))‖ ≤ KJ·‖Y(au)‖. |
+| [`Analysis/LinearAlgebra/Local/RationalPathKey`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathKey.lean) | For H = K^d, `label_lt` bounds each positive-time column key by H·H^d. Theorem `reaches_seed` shows that the key descent from any initial time reaches zero within H·H^d steps. |
+| [`Analysis/LinearAlgebra/Local/RationalPathJump`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathJump.lean) | For i > 0 and j = jump(i), `jump_match` identifies the keys at j+1 and i. In the field case `jump_unit` constructs integral V and W carrying the two columns to each other with VW = WV = e. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20070,6 +20075,39 @@ column is integral and nonzero. For multiplication by
 an integral element in the field case, with `e` the
 identity, each column at positive time has absolute
 norm at most `K^d`.
+
+[Compare each column with any nonzero integral competitor](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathRatio.lean)
+at the next time. Writing `B = 2‖e‖` and `Xᵢ` for the
+column at time `i`, we have `sᵢ₊₁(Xᵢ) ≤ B·sᵢ₊₁(X)`.
+The seed bound handles `i = 0`. At positive indices,
+`i+1 ≤ 2i` gives the comparison.
+
+[Bound the numerator height for every step back along the path](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathBound.lean).
+In the field case with `G = R(a)` and integral `a`,
+`‖R(Xᵢ₊₁)♯Xᵢ‖ ≤ J` for `J = (K+2)^d·K^d·2‖e‖`.
+For any nonsingular integral `G`, the full path retains
+the bound `‖GXᵢ‖^d ≤ |det G|` at `i = M²`.
+
+#### Skipping repeated keys without changing the carried column
+
+[Change the representative from Y = XV to X](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitTransfer.lean).
+Updating the multiplier from `u` to `Vu` preserves
+the carried column because `Y(au) = X(a(Vu))`.
+If `N(X) ≥ 1` and `‖R(X)♯Z‖ ≤ J`, the next step
+to `Z` gives `‖Z(a(Vu))‖ ≤ KJ·‖Y(au)‖`
+for integral inputs.
+
+[Assign each positive time the key of its path column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathKey.lean)
+using the absolute norm as modulus. With `H = K^d`,
+every such key lies below `S = H·H^d`. The key descent
+reaches the seed index zero within `S` steps, regardless
+of the starting time.
+
+[Compute the unit for a jump from positive index i](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathJump.lean).
+If `j = jump(i)`, the columns `X` at `j+1` and `Y` at
+`i` have the same key. The transition gives integral
+`V,W` with `XV = Y`, `YW = X` and `VW = WV = e`.
+The remaining adjacent step goes from `j+1` to `j`.
 
 #### A prime product for the selected progression
 

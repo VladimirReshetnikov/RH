@@ -25711,6 +25711,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalHeightTransfer
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPathShort
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPathSeed
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPathColumn
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPathRatio
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPathBound
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitTransfer
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPathKey
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPathJump
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching
