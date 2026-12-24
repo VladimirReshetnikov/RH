@@ -5049,6 +5049,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalFixedClassEmbedding`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassEmbedding.lean) | A `FixedClassEmbedding` assigns a tag below h and an active target class to each pair of a fixed class and an index below m. When both inputs are recoverable, `FixedClassEmbedding.bound` gives m times the fixed class count at most h times the target class number. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicIndexBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicIndexBound.lean) | Given a fixed class embedding with h positive and nh ≤ m, `ClassHom.index_of_embedding` gives index at least n for an invariant class map. Theorem `PeriodicAction.norm_index` applies this to the class map of an invariant relative norm of degree n. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicExtensionIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicExtensionIndex.lean) | Theorem `CyclicExtension.class_action` gives the computed class endomorphism on the enlarged source order. Given presentations, a fixed class embedding, h positive and nh ≤ m, `CyclicExtension.index_bound` bounds the cyclic norm quotient size below by n. |
+| [`Analysis/LinearAlgebra/Local/RationalTwistedPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedPower.lean) | Theorem `twisted_power` expresses the jth power of the twisted action L(U)S as the regular matrix of the orbit product times S^j. Theorem `twisted_period` gives the scalar matrix r^N I at a period N when the orbit product is r^N times the unit. |
+| [`Analysis/LinearAlgebra/Local/RationalTwistedOrbit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedOrbit.lean) | Theorem `twisted_integer` verifies integrality of the matrix L(U)S for integral data. Theorems `twisted_action` and `twisted_apply` read the eigenvalue equation as U(SX) = sX and express the jth iterate on X as the orbit product times S^jX. |
+| [`Analysis/LinearAlgebra/Local/RationalScaledOrbitSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledOrbitSum.lean) | Theorems `scaledOrbit_zero` and `scaledOrbit_succ` compute the scaled sum from zero by multiplying the previous sum by r and adding P^i. Theorem `scaledOrbit_integer` preserves integrality for integral P. |
+| [`Analysis/LinearAlgebra/Local/RationalScaledOrbitShift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledOrbitShift.lean) | For the scaled orbit sum W of length i, `scaledOrbit_shift` gives PW + r^i I = rW + P^i. Theorem `scaledOrbit_eigen` gives PW = rW when P^i = r^i I. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25705,6 +25709,39 @@ under that generator. With presentations
 of both enlarged orders and the required
 embedding and size conditions, the
 quotient has at least n classes.
+
+#### Twisted powers and scaled orbit sums
+
+[Compute powers of a twisted action](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedPower.lean).
+At each step move S through the regular
+matrix of the previous orbit product.
+The new product records the additional
+factor and the remaining action is S^j.
+At a period, a scalar orbit product
+therefore acts by that scalar on the
+entire space.
+
+[Apply the twisted matrix to columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedOrbit.lean).
+For integral U and S in an integral
+basis, L(U)S is integral. Its jth power
+acts on X by applying S^j and then
+multiplying by the orbit product.
+An eigenvector gives the equation
+U(SX) = sX in the algebra.
+
+[Form a scaled sum of matrix powers](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledOrbitSum.lean).
+Starting at zero, multiply the partial
+sum by r and add the next power of P.
+In the sum of length i, the coefficient
+of P^j is r^(i−1−j). This recurrence
+uses no division and preserves integrality.
+
+[Shift the scaled sum by one power](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledOrbitShift.lean).
+Multiplication by P shifts the powers
+in the sum W. The interior terms match
+those of rW and the endpoint terms
+are r^i I and P^i. If these agree,
+each column X of W satisfies PX = rX.
 
 #### A prime product for the selected progression
 
