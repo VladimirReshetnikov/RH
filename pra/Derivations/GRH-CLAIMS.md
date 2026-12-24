@@ -5475,6 +5475,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalSliceProducts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSliceProducts.lean) | For a row U matching row a of G, `slice_standard` reads the entry at a,j as U applied to the j-th basis vector. Theorem `slice_product` reads the same position after right multiplication by the i-th basis action as U applied to the product of the two basis vectors. |
 | [`Analysis/LinearAlgebra/Local/RationalRealDefectBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRealDefectBound.lean) | For an integral basis, integral rows U, V and integral columns X, Y, `real_defect_bound` turns an ℓ¹ multiplication error bound Δ into a rational bound of Δ on the magnitude of Q U(XY) − (U(X) U(Y) − V(X) V(Y)). |
 | [`Analysis/LinearAlgebra/Local/RationalPairDefect`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairDefect.lean) | For d = 2N, `RationalRowEvaluation.pair_defect` uses an integral basis and two integral rows matching rows 2b and 2b+1 of G. An ℓ¹ error at most Δ on one basis pair bounds the difference between the scaled even selector term and the signed transpose term by Δ. |
+| [`Analysis/LinearAlgebra/Gram/RationalFunctionalLinearity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalLinearity.lean) | Writing H for the pairing matrix as a function of its defining row, `form_sub_scale` gives H(s τ − σ) = s H(τ) − H(σ). Theorem `form_product` identifies entry i,j of H(b G) with entry j of b applied to G times the i-th basis action. |
+| [`Analysis/LinearAlgebra/Gram/RationalFunctionalBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalBound.lean) | Given entry bounds A on the row τ and D on the basis multiplication matrices, `form_bound` bounds every entry of the pairing by d A D. For a natural multiplier Q, `scaled_form_bound` bounds the entries after scaling by Q d A D. |
+| [`Analysis/LinearAlgebra/Gram/RationalFunctionalError`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalError.lean) | Let H be the pairing of the row b G. Theorem `error_of_products` obtains an entry bound on c H − Y G by comparing entry j of c b (G Eᵢ) to entry i,j of Y G for each basis action Eᵢ. |
+| [`Analysis/LinearAlgebra/Gram/RationalFunctionalResidual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalResidual.lean) | Write F for the pairing and D for the basis entry bound. If Q τ − σ and Q F(σ) − W have entry bounds A and H, then `residual_bound` bounds each entry of Q² F(τ) − W by Q d A D + H. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29349,6 +29353,37 @@ imaginary contribution. Subtract
 this product from Q times the real
 evaluation on a basis product to
 obtain the real error, bounded by Δ.
+
+#### Two contributions to the pairing error
+
+[Transfer a difference of rows to the pairing](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalLinearity.lean).
+Taking the pairing of s τ − σ gives
+the difference s H(τ) − H(σ).
+When σ = b G, reassociate each
+entry so that the basis action
+multiplies G on the right.
+
+[Estimate entries of a functional pairing](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalBound.lean).
+Each entry sums d products of a
+coefficient of τ with a basis
+matrix entry. Bounds A and D give
+d A D for this sum and Q d A D
+after scaling by Q.
+
+[Estimate the error of a pairing by individual products](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalError.lean).
+For each i and j, compare the j-th
+entry of c b (G Eᵢ) with entry i,j of
+Y G. Their common bound on the
+difference applies to every entry
+of c H(b G) − Y G.
+
+[Combine the two errors in the pairing](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalResidual.lean).
+Apply linearity to express the
+residual as Q F(Q τ − σ) plus
+Q F(σ) − W. The basis bound D and
+row error A give Q d A D for the
+first term. Adding the second
+bound H gives Q d A D + H.
 
 #### A prime product for the selected progression
 
