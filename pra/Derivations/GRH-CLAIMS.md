@@ -5053,6 +5053,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalTwistedOrbit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedOrbit.lean) | Theorem `twisted_integer` verifies integrality of the matrix L(U)S for integral data. Theorems `twisted_action` and `twisted_apply` read the eigenvalue equation as U(SX) = sX and express the jth iterate on X as the orbit product times S^jX. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledOrbitSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledOrbitSum.lean) | Theorems `scaledOrbit_zero` and `scaledOrbit_succ` compute the scaled sum from zero by multiplying the previous sum by r and adding P^i. Theorem `scaledOrbit_integer` preserves integrality for integral P. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledOrbitShift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledOrbitShift.lean) | For the scaled orbit sum W of length i, `scaledOrbit_shift` gives PW + r^i I = rW + P^i. Theorem `scaledOrbit_eigen` gives PW = rW when P^i = r^i I. |
+| [`Analysis/LinearAlgebra/Local/RationalEigenColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEigenColumn.lean) | Theorems `zero_before` and `zero_of_no_live` describe the search for the first column of positive height. Theorem `liveIndex_spec` gives an index in range and a nonzero column for every nonzero rational matrix. |
+| [`Analysis/LinearAlgebra/Local/RationalLiveEigenColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLiveEigenColumn.lean) | Theorem `eigen_at` restricts PW = rW to one column. For nonzero integral W, `eigenColumn_spec` gives a nonzero integral column γ satisfying Pγ = rγ. |
+| [`Analysis/LinearAlgebra/Local/RationalTwistedEigenvector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedEigenvector.lean) | For integral data with S^n = I and orbit product r^n times the unit, `twisted_solution` constructs a nonzero integral solution of U(Sγ) = rγ provided the scaled orbit sum is nonzero. |
+| [`Analysis/LinearAlgebra/Local/RationalIntegralHilbert90`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralHilbert90.lean) | Theorem `CyclicInclusion.scalar_product` turns the scalar norm condition into the orbit product equation. Given an integral input and a nonzero scaled orbit sum, `CyclicInclusion.solution_of_nonzero` constructs a nonzero integral solution of U(Vγ) = rγ for the transported generator V. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25742,6 +25746,41 @@ in the sum W. The interior terms match
 those of rW and the endpoint terms
 are r^i I and P^i. If these agree,
 each column X of W satisfies PX = rX.
+
+#### Integral eigenvectors from cyclic orbit sums
+
+[Select a nonzero column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEigenColumn.lean).
+Test the height of each column in order.
+A column of height zero is zero even
+with arbitrary denominators. Exhausting
+the search would make the entire matrix
+zero, so a nonzero matrix gives an
+index in range.
+
+[Extract an integral eigenvector](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLiveEigenColumn.lean).
+Multiply the matrix equation PW = rW
+on the right by a standard column.
+This gives the eigenvalue equation at
+any index in range. Choose the first
+nonzero column of the integral matrix
+to obtain a witness.
+
+[Solve the twisted equation from a nonzero sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedEigenvector.lean).
+The orbit product condition turns the
+nth power of the twisted matrix into
+r^n I. Its scaled orbit sum is integral
+and satisfies the matrix eigenvalue
+equation. If the sum is nonzero, its
+selected column γ solves U(Sγ) = rγ.
+
+[Solve the cleared norm equation conditionally](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralHilbert90.lean).
+Assume the cyclic norm of U equals r^n
+times the target unit. Inclusion recovers
+the orbit product and carries this unit
+to the source unit. If the scaled orbit
+sum is nonzero, its chosen column solves
+the twisted equation in the enlarged
+source order.
 
 #### A prime product for the selected progression
 
