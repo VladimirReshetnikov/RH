@@ -1324,6 +1324,24 @@ For any [valid table of paired kernels](Lean/IPRADerivations/AnalyticNumberTheor
 multiplication congruence supplies the translation hypotheses on
 every row. Only the selected rows need the vanishing test.
 
+## Counting the cosets and the image
+
+The comparison theorem now needs only a
+[projection with a zero test on selected shifts](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedProjection.lean)
+when equality of the tags is preserved by multiplication. This
+bounds the size of the quotient and covers a graph with
+[either coordinate as its argument](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedGraph.lean).
+
+For a class homomorphism $G$ with target $C$, let $B=C/\operatorname{im}G$.
+The [index formula](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassIndexFormula.lean)
+is $|B|\,|\operatorname{im}G|=|C|$. Use a rectangular table with
+one row per coset and one column per distinct image element.
+The entry is the product of the row representative and the
+column element. Its coset recovers the row, then cancellation
+recovers the column. The coset criterion shows that every
+active address occurs. Both counts use [bounded arithmetic](Lean/IPRADerivations/Foundations/GeneratedModels/RectangleCounting.lean),
+including the choice of a preimage by search.
+
 ## Lean work remaining
 
 1. Construct the relative norm map for the specific extensions,

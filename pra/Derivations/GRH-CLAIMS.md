@@ -4968,6 +4968,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/GeneratedModels/RectangleCounting`](Lean/IPRADerivations/Foundations/GeneratedModels/RectangleCounting.lean) | For a program on an M by R rectangle, `rectangle_injection` gives MR ≤ N when the values lie below N and distinguish all pairs. Theorem `rectangle_surjection` gives N ≤ MR when each value below N occurs at some pair. |
 | [`Analysis/LinearAlgebra/Local/RationalClassNumber`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNumber.lean) | Theorem `OrderProgram.values_eq` equates label equality on active classes with equality of the chosen program values. For the identity program, `OrderProgram.class_eq_iff` gives distinct labels to distinct active classes. The labels below `classNumber` decode to active representatives. |
 | [`Analysis/LinearAlgebra/Local/RationalClassCancellation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassCancellation.lean) | Given presentations on the active classes, `ClassPresentations.divide` finds an active u with a·u = b for active a and b. Theorem `ClassPresentations.cancel_left` cancels a common active multiplier on the left of two class products. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRectangle`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRectangle.lean) | For an N by R table of products F(i)·G(j), `OrderProgram.grid_le` bounds NR by the class number when both lists are active and each product determines its two indices. Theorem `OrderProgram.le_grid` bounds the class number by NR when every active class occurs. |
+| [`Analysis/LinearAlgebra/Local/RationalClassImageValues`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassImageValues.lean) | The program `OrderProgram.imageReader` lists distinct values of G on the active source classes. Theorems `OrderProgram.image_read` and `OrderProgram.image_injective` recover each value and distinguish indices. For a class homomorphism, `ClassHom.image_active` gives activity in the target. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetRepresentatives`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetRepresentatives.lean) | Theorem `ClassHom.representative` decodes a quotient label to an active class. Theorem `ClassHom.product_label` recovers this label after multiplication by any enumerated image value. Theorem `ClassHom.decompose` expresses each active target class as such a product. |
+| [`Analysis/LinearAlgebra/Local/RationalClassIndexFormula`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassIndexFormula.lean) | For a class homomorphism, `ClassHom.index_formula` proves that the number of cosets of its image times the number of distinct image values equals the target class number. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24970,6 +24974,40 @@ gives an active solution to a·u = b.
 Multiplying equal products by the same
 inverse cancels the fixed factor, so this
 solution is unique.
+
+#### The class number and the index of a class image
+
+[Count classes by a rectangular table of products](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRectangle.lean).
+Encode each product F(i)·G(j) by its class
+label. An injective table of active products
+gives a lower bound on the class number.
+A table containing every active class gives
+the reverse bound.
+
+[Enumerate the image values without repetition](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassImageValues.lean).
+Decode a value label to an active source class
+and evaluate G there. This recovers the value
+of G at every active source class, and distinct
+labels give distinct values. For a class
+homomorphism these values are active classes
+in the target.
+
+[Decompose each class by its coset](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetRepresentatives.lean).
+Decode the quotient label of a target class
+to obtain a representative. Equality of
+quotient labels puts the class in the
+representative’s coset, so an image value
+takes the representative to the class.
+The product retains the quotient label.
+
+[Multiply the quotient size by the image size](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassIndexFormula.lean).
+Every target class occurs in the table of
+coset representatives times image values.
+The quotient label recovers the row.
+Cancel the representative in that row
+to recover the image value and hence the
+column. The table thus counts each target
+class exactly once.
 
 #### A prime product for the selected progression
 
