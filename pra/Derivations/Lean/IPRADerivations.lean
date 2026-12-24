@@ -25635,6 +25635,13 @@ import IPRADerivations.Analysis.FiniteOperations.FiniteSums.EqualBlockExtraction
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.ResidueGridSelection
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.ResidueGridExtraction
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.ResidueGridSublattice
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetWidth
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetSlot
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetLift
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetPacking
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetResidue
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetKey
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetGrouping
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching

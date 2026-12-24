@@ -4297,6 +4297,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/FiniteOperations/FiniteSums/ResidueGridSelection`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridSelection.lean) | When G equals F times the chosen block indicator on each joined word, `selection.grids` gives the corresponding relation between their grid counts. For a fixed residue word, the key and its quotient stay constant as the coarse word varies. |
 | [`Analysis/FiniteOperations/FiniteSums/ResidueGridExtraction`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridExtraction.lean) | With positive L,q and a bounded injective key ordering the residue words into c groups of h, `selection.total` identifies the sum of G over the whole box with the count of F on the selected group a < c. This equality needs no variation bound. |
 | [`Analysis/FiniteOperations/FiniteSums/ResidueGridSublattice`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridSublattice.lean) | Given a valid grouping, selection and identities for the full count R and selected count V, `regular.selected_partition` partitions R into c parts each within J of V when h·d·L^(pred d)·K ≤ J. Only the full test needs the uniform line variation bound K. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetWidth`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetWidth.lean) | For d positive and c the absolute determinant of a nonsingular integral matrix A, `width_size` gives c·h = c^d with h = c^(d−1). Theorem `adj_width` identifies h with the absolute determinant of the integral adjugate, and `kernel_width` bounds the index of the kernel of A modulo c by h. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetSlot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetSlot.lean) | Label an integral column U modulo the kernel of A at modulus c = |det A|. In positive dimension `slot_lt` places this second label below the block width. Theorem `slot_difference` produces an integral R with A(U−V) = cR for equal labels. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetLift.lean) | For an integral column X, `lift_integer` gives an integral column H(X) from the final state of the lattice label computation. If X and Y have the same label, `lift_difference` gives X−Y = A(H(X)−H(Y)). |
+| [`Analysis/LinearAlgebra/Local/RationalCosetPacking`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetPacking.lean) | For independent integral columns X and U, `position_lt` places the lattice label of X times the block width plus the slot of U below c^d. Theorem `unpack` recovers equality of both labels from equality of positions. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetResidue.lean) | Place X using its own lift H(X). Theorem `placed_same` gives equal residue keys modulo c when two integral columns have equal positions. Theorem `read_back` recovers each residue word below c^d from the column it encodes. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetKey`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetKey.lean) | Theorem `key_at` computes the position of the column decoded from a residue word. Theorems `key_lt` and `key_injective` show that the program maps the interval below c^d injectively into itself for integral nonsingular A in positive dimension. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetGrouping`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetGrouping.lean) | Theorems `key_range` and `key_distinct` express the range and injectivity tests inside iPRA. At a model point, `grouping` organizes the c^d words into c blocks of width c^(d−1), for c the absolute determinant of a nonsingular integral matrix of positive size d. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19494,6 +19501,50 @@ full test has line variation at most `K`, each of the
 `c` parts of `R` lies within `J` of `V` whenever
 `h·d·L^(pred d)·K ≤ J`. The selected test may vary
 more rapidly along a line.
+
+#### Ordering residue words by lattice labels
+
+Let `A` be a nonsingular integral matrix of positive
+size `d` and set `c = |det A|`. To divide `c^d`
+residue words into `c` blocks of width `h = c^(d−1)`,
+[bound the index of the kernel modulo c](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetWidth.lean).
+The integral adjugate has absolute determinant `h`
+and its columns lie in that kernel, so the index is
+at most `h`.
+
+[Label coordinate columns modulo this kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetSlot.lean).
+Each label is below `h`. For integral columns
+`U,V` with the same label, the construction returns
+an integral column `R` with `A(U−V) = cR`.
+
+[Keep an integral column H(X) from the computation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetLift.lean)
+of the lattice label of `X`. Equal labels of `X` and
+`Y` then give `X−Y = A(H(X)−H(Y))`. This form
+uses a separate column for each input.
+
+[Combine the label of X and the slot of U](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetPacking.lean)
+in a position below `c^d`. The quotient by `h`
+records the lattice label and the remainder records
+the slot. The two input columns may be chosen
+independently.
+
+[Use the slot of H(X) for each input X](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetResidue.lean).
+Equal positions now give `X−Y = cR` for an
+integral column `R`, hence equal residue keys.
+Reading a word below `c^d` as a column and
+taking its residue key recovers that word.
+
+[Turn positions into a key on residue words](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetKey.lean).
+Read each word as a column and compute its position.
+Every key lies below `c^d`. Equal keys give equal
+residue words on this interval.
+
+[Apply the equal block construction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetGrouping.lean)
+at a model point. The key orders the `c^d`
+residue words into `c` blocks of width `c^(d−1)`.
+To use a block as a sublattice test, one must also
+identify its selection rule with the desired lattice
+membership condition.
 
 #### A prime product for the selected progression
 
