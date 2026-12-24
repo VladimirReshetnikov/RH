@@ -381,3 +381,16 @@ correction on `s_+` (`end_cell_H0_dominates_s_plus`,
 `beta_over_gamma_pow_integral_exponent`, `permutation_support_dominates_s_plus`),
 and the short-interval prime-count lower bound
 (`short_interval_prime_count_lower`).
+
+[AngularDisplacementFactorization](AngularDisplacementFactorization.lean)
+formalizes in embedded iPRA (zero `GRH/` imports) signed path displacement
+telescoping (`signed_step_balance`, `signed_path_displacement_telescope`),
+degree-weighted slope interval closure (`slope_interval_closed_mul`,
+`slope_strict_below_closed`, `slope_above_closed`), squarefree polarized
+monomials and nilpotent truncation (`squarefree_overlap_vanishes`,
+`polarized_inverse_sign_parity`, `nilpotent_positive_degree_sum_ge`,
+`nilpotent_series_vanishes_above_slots`), Atkinson three-interval splitting
+(`atkinson_three_interval_trichotomy`, `atkinson_three_interval_disjoint`),
+single-slot side absorption (`slot_below_absorbed_into_lower_factor`,
+`slot_above_absorbed_into_upper_factor`), and fast-window pigeonhole slot
+allocation (`bounded_window_sum_le_mul`, `fast_window_pigeonhole_contradiction`).
