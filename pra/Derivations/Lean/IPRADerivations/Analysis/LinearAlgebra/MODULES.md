@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 524 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 528 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -355,6 +355,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalPowerShift`](Local/RationalPowerShift.lean) | Lattice index bounds | For integral L and x and positive M, `shift_residue` preserves equality of column residue keys when the same natural number is added to both exponents. |
 | [`Analysis/LinearAlgebra/Local/RationalPowerRepeat`](Local/RationalPowerRepeat.lean) | Lattice index bounds | For an integral column orbit, `repeat_gap` extends a repeated key at i and h+i to i and h·r+i for every r. Theorem `double_of_gap` converts a gap k ≥ i into equality at k and 2k. |
 | [`Analysis/LinearAlgebra/Local/RationalIdempotentExponent`](Local/RationalIdempotentExponent.lean) | Lattice index bounds | For integral L and x and positive M, `double_residue` gives an explicit exponent 1 ≤ k ≤ (M^d)² with equal residue keys for the columns L^k x and L^(2k) x. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerFactor`](Local/RationalPowerFactor.lean) | Lattice index bounds | The term `powerValue` applies a power of the regular matrix of U to the identity column. At positive k, `power_factor` factors the result as U times the preceding column, integral for integral data. |
+| [`Analysis/LinearAlgebra/Local/RationalGeometricComplement`](Local/RationalGeometricComplement.lean) | Lattice index bounds | Theorem `geometric_complement` gives e−U^k = (e−U)Q at every natural exponent, with `integer_geometricFactor` proving integrality of the geometric sum Q for integral data. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerResidue`](Local/RationalPowerResidue.lean) | Lattice index bounds | For integral data and positive M, `power_residue` turns equal column keys at k and 2k into an integral witness R of Z(e−Z) = MR for Z = U^k. |
+| [`Analysis/LinearAlgebra/Local/RationalIdempotentSplit`](Local/RationalIdempotentSplit.lean) | Lattice index bounds | For integral algebra data and positive M, `idempotent_split` computes 1 ≤ k ≤ (M^d)² and integral columns satisfying Z = U^k = UP, e−Z = (e−U)Q and Z(e−Z) = MR. |
 | [`Analysis/LinearAlgebra/Local/RationalDeterminantTransfer`](Local/RationalDeterminantTransfer.lean) | Absolute determinants | For integral m×m matrices L,X,Y with LY = uX, `weight_product` gives abs(det L) abs(det Y) = u^m abs(det X). Theorems `absolute_weight` and `scaled_weight` identify the rational absolute determinants before and after scaling. |
 | [`Analysis/LinearAlgebra/Local/RationalIntegralRow`](Local/RationalIntegralRow.lean) | Integral adjugate | For a nonsingular integral matrix, `signed_entry` reads the scaled inverse as signed integers. Theorem `signed_row_of_products` sums any signed representatives of row and column products to the absolute determinant on the diagonal and zero elsewhere. |
 | [`Analysis/LinearAlgebra/Local/RationalIndexReduction`](Local/RationalIndexReduction.lean) | Index reduction | For integral m×m matrices with LB = uA, abs(det L) = tu, t,u,m ≥ 1, gcd(t,u) = gcd(u,C!) = 1 and 1 ≤ abs(det A) ≤ C ⌊t^(1/m)⌋^m, `reduce_index` gives 1 ≤ s ≤ C with abs(det A) = ts, abs(det B) = s u^(m−1) and gcd(s,u^(m−1)) = 1. |

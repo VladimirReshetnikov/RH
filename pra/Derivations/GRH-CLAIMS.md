@@ -4561,6 +4561,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPowerShift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerShift.lean) | For integral L and x and positive M, `shift_residue` preserves equality of column residue keys when the same natural number is added to both exponents. |
 | [`Analysis/LinearAlgebra/Local/RationalPowerRepeat`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerRepeat.lean) | For an integral column orbit, `repeat_gap` extends a repeated key at i and h+i to i and h·r+i for every r. Theorem `double_of_gap` converts a gap k ≥ i into equality at k and 2k. |
 | [`Analysis/LinearAlgebra/Local/RationalIdempotentExponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentExponent.lean) | For integral L and x and positive M, `double_residue` gives an explicit exponent 1 ≤ k ≤ (M^d)² with equal residue keys for the columns L^k x and L^(2k) x. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerFactor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerFactor.lean) | The term `powerValue` applies a power of the regular matrix of U to the identity column. At positive k, `power_factor` factors the result as U times the preceding column, integral for integral data. |
+| [`Analysis/LinearAlgebra/Local/RationalGeometricComplement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGeometricComplement.lean) | Theorem `geometric_complement` gives e−U^k = (e−U)Q at every natural exponent, with `integer_geometricFactor` proving integrality of the geometric sum Q for integral data. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerResidue.lean) | For integral data and positive M, `power_residue` turns equal column keys at k and 2k into an integral witness R of Z(e−Z) = MR for Z = U^k. |
+| [`Analysis/LinearAlgebra/Local/RationalIdempotentSplit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentSplit.lean) | For integral algebra data and positive M, `idempotent_split` computes 1 ≤ k ≤ (M^d)² and integral columns satisfying Z = U^k = UP, e−Z = (e−U)Q and Z(e−Z) = MR. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21606,6 +21610,38 @@ exceeds `i`, and both factors are at most `M^d`.
 Thus the column keys at `k` and `2k` agree for
 some `1 ≤ k ≤ (M^d)²`, even when the orbit has
 an initial nonperiodic segment.
+
+#### Factoring an idempotent residue
+
+[Factor a positive power](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerFactor.lean).
+Apply the regular matrix of `U` repeatedly to
+the unit column. For positive exponent `k`,
+the preceding column `P` satisfies `U^k = UP`.
+Integral basis matrices, unit and multiplier
+give integral columns throughout.
+
+[Factor the complementary column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGeometricComplement.lean).
+Apply the geometric sum of the regular matrix
+to the unit column to obtain `Q`. The identity
+`e−U^k = (e−U)Q` also holds at exponent zero.
+Integrality of the matrix sum gives integrality
+of `Q` for integral input data.
+
+[Produce the quotient for idempotence](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerResidue.lean).
+The product of two power columns is the column
+at the sum of their exponents. Thus matching
+keys at `k` and `2k` identify the residues
+of `Z = U^k` and `Z²`. The quotient of the
+difference by `M` gives an integral column `R`
+with `Z(e−Z) = MR`.
+
+[Split the identity modulo a positive integer](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentSplit.lean).
+Apply the bounded exponent construction to
+the regular matrix of `U` and the unit column.
+For `1 ≤ k ≤ (M^d)²`, the resulting `Z = U^k`
+and `e−Z` come with integral witnesses
+`Z = UP`, `e−Z = (e−U)Q` and `Z(e−Z) = MR`.
+This works for composite moduli as well.
 
 #### A prime product for the selected progression
 
