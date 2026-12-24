@@ -19,16 +19,22 @@ open RationalOrthogonalBasis (vecZero)
 
 variable {Γ : List (Fm PTm 1)} {E e d D A v i j X : PTm 1}
 
-def blockValue (e d D A v i : PTm 1) := rowValue d (balanceBound d D e) v A i
+def blockValue {n : ℕ} (e d D A v i : PTm n) := rowValue d (balanceBound d D e) v A i
 
-def blockSize (E e d D A v i : PTm 1) := relativeSize E A d (blockValue e d D A v i)
+ipra_subst blockValue [subst_rowValue,RationalGaugeMinimum.subst_balanceBound]
+
+def blockSize {n : ℕ} (E e d D A v i : PTm n) := relativeSize E A d (blockValue e d D A v i)
+
+ipra_subst blockSize [subst_relativeSize,subst_blockValue]
 
 def occupied (E e d D A v i : PTm 1) :=
   let C := balanceBound d D e
   lt i (rowLimit d C v A) ⋏ (inst2 (memberRows E e d D C v A) i (var 0) ≐ one)
 
-def locate (E e d D A v X : PTm 1) :=
+def locate {n : ℕ} (E e d D A v X : PTm n) :=
   memberIndex E e d D A (rowRadius d (balanceBound d D e) v) X
+
+ipra_subst locate [subst_memberIndex,subst_rowRadius,RationalGaugeMinimum.subst_balanceBound]
 
 theorem block_spec (ord : Γ ⊢[PRAAx] orderData E e d D)
     (a : Γ ⊢[PRAAx] fullIdeal E A d) (h : Γ ⊢[PRAAx] occupied E e d D A v i) :
@@ -57,6 +63,9 @@ theorem block_unique (ord : Γ ⊢[PRAAx] orderData E e d D)
   ipra_rcases ord as ⟨field,base,ie,cap,hd⟩
   exact row_unique field base ie cap hd a.andE₂.andE₁ hi.andE₁ hj.andE₁ hi.andE₂ hj.andE₂ same
 
+#print axioms subst_blockValue
+#print axioms subst_blockSize
+#print axioms subst_locate
 #print axioms block_spec
 #print axioms block_find
 #print axioms block_unique

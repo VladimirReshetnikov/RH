@@ -18,8 +18,10 @@ open RationalCosetCode (columnsIn latticeMem)
 
 variable {Γ : List (Fm PTm 1)} {E e d D A B C v i : PTm 1}
 
-def pushRow (E e d D A B C v i : PTm 1) :=
+def pushRow {n : ℕ} (E e d D A B C v i : PTm n) :=
   locate E e d D C v (sendMember E e d D A B (blockValue e d D B v i))
+
+ipra_subst pushRow [subst_locate,subst_sendMember,subst_blockValue]
 
 theorem push_row (ord : Γ ⊢[PRAAx] orderData E e d D)
     (a : Γ ⊢[PRAAx] fullIdeal E A d) (b : Γ ⊢[PRAAx] fullIdeal E B d)
@@ -41,6 +43,7 @@ theorem push_row (ord : Γ ⊢[PRAAx] orderData E e d D)
   have mz := (ideal_mem_iff ord a it lt iz lz same).iffMp ma
   exact ipra_and [hj,mz,same,eq.eqTrans size]
 
+#print axioms subst_pushRow
 #print axioms push_row
 
 end LeanProofs.IPRA.Analysis.RationalIntegralRepresentation

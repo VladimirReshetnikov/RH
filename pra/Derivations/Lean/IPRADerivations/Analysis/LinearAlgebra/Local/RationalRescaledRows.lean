@@ -28,9 +28,19 @@ open RationalBlockTriangular (zeroMat)
 
 variable {Γ : List (Fm PTm 1)} {E e d D C X A R v j k : PTm 1}
 
-def rowRadius (d C v : PTm 1) := C * succ (root v d)
-def rowLimit (d C v A : PTm 1) := pw (radix (rowRadius d C v) * weight A d) d
-def rowValue (d C v A k : PTm 1) := memberPoint d (weight A d) (rowRadius d C v) k
+def rowRadius {n : ℕ} (d C v : PTm n) := C * succ (root v d)
+
+ipra_subst rowRadius [LeanProofs.IPRA.Foundations.IntegerRoot.subst_root]
+
+def rowLimit {n : ℕ} (d C v A : PTm n) := pw (radix (rowRadius d C v) * weight A d) d
+
+ipra_subst rowLimit [RationalColumnSearch.subst_radix,
+  subst_rowRadius,RationalIntegralAdjugate.subst_weight]
+
+def rowValue {n : ℕ} (d C v A k : PTm n) := memberPoint d (weight A d) (rowRadius d C v) k
+
+ipra_subst rowValue [subst_memberPoint,RationalIntegralAdjugate.subst_weight,subst_rowRadius]
+
 def memberRows (E e d D C v A : PTm 1) :=
   memberGrid E e d D C (weight A d*v) A (rowRadius d C v)
 
@@ -88,6 +98,9 @@ theorem row_unique (field : Γ ⊢[PRAAx] isRatField E e d)
     Γ ⊢[PRAAx] j ≐ k :=
   member_index_unique field base ie cap hd nz hj hk left right same
 
+#print axioms subst_rowRadius
+#print axioms subst_rowLimit
+#print axioms subst_rowValue
 #print axioms rescaled_rows
 #print axioms row_spec
 #print axioms row_size

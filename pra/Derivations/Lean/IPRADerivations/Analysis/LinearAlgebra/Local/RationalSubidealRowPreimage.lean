@@ -17,8 +17,10 @@ open RationalCosetCode (columnsIn latticeMem)
 
 variable {Γ : List (Fm PTm 1)} {E e d D A B C v j : PTm 1}
 
-def pullRow (E e d D A B C v j : PTm 1) :=
+def pullRow {n : ℕ} (E e d D A B C v j : PTm n) :=
   locate E e d D B v (receiveMember E e d D A B (blockValue e d D C v j))
+
+ipra_subst pullRow [subst_locate,subst_receiveMember,subst_blockValue]
 
 theorem pull_row (ord : Γ ⊢[PRAAx] orderData E e d D)
     (a : Γ ⊢[PRAAx] fullIdeal E A d) (b : Γ ⊢[PRAAx] fullIdeal E B d)
@@ -37,6 +39,7 @@ theorem pull_row (ord : Γ ⊢[PRAAx] orderData E e d D)
   ipra_rcases block_find ord b iy my ly (le_trans step upper) as ⟨hi,same,eq⟩
   exact ipra_and [hi,same,size.eqTrans (congrMul (.eqRefl _) eq.eqSymm)]
 
+#print axioms subst_pullRow
 #print axioms pull_row
 
 end LeanProofs.IPRA.Analysis.RationalIntegralRepresentation

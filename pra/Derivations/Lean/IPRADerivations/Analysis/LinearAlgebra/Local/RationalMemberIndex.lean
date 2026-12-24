@@ -26,9 +26,12 @@ open RationalGaugeMinimum (balanceBound)
 
 variable {Γ : List (Fm PTm 1)} {E e d D C X A R v H S j k : PTm 1}
 
-def memberIndex (E e d D A H X : PTm 1) :=
+def memberIndex {n : ℕ} (E e d D A H X : PTm n) :=
   let c := weight A d
   widen d (c*H) (radix H*c) (orbitIndex E e d D (c*H) X)
+
+ipra_subst memberIndex [RationalIntegralAdjugate.subst_weight,
+  RationalColumnSearch.subst_widen,RationalColumnSearch.subst_radix,subst_orbitIndex]
 
 theorem member_index_spec (field : Γ ⊢[PRAAx] isRatField E e d)
     (base : Γ ⊢[PRAAx] integerBasis E d) (ie : Γ ⊢[PRAAx] integerRect e d one)
@@ -78,6 +81,7 @@ theorem member_index_unique (field : Γ ⊢[PRAAx] isRatField E e d)
   exact memberPoint_injective nz hj hk (selected_principal_unique field base ie cap hd
     (memberPoint_integer _ _ _ _) (memberPoint_integer _ _ _ _) l.andE₁ r.andE₁ same)
 
+#print axioms subst_memberIndex
 #print axioms member_index_spec
 #print axioms member_index_unique
 
