@@ -4722,6 +4722,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalKernelScaledUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelScaledUnit.lean) | For a positive modulus p, if a full ideal A contains both T and p times the unit e, `kernel_scaled_unit` proves that pe lies in the kernel of T on A. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimeIdealBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeIdealBound.lean) | If a full ideal A contains p times the unit, `ideal_weight_dvd_power` proves that its index divides p^d for every natural p. For positive p, `ideal_weight_le_power` bounds that index by p^d. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimeDegreeLower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeDegreeLower.lean) | For a full ideal and prime p, `kernel_degree_prime_lower_of_integer` bounds the kernel degree of any integral multiplier from below by p whenever the degree is at least two. Theorem `kernel_degree_prime_lower` applies this to a kernel pair. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelIteration`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIteration.lean) | For a fixed modulus p, the program `layer` starts with the identity matrix by `layer_zero`. At each table address, `layer_take` applies the multiplication kernel on the current lattice if the modulus equals p, while `layer_skip` keeps the lattice unchanged otherwise. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelIterationIdeal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationIdeal.lean) | Theorem `bounded_fullIdeal` gives a bounded test for a full ideal. On a valid table at a positive modulus, `Valid.layer_full` uses this test to prove that each prefix of the iteration yields a full ideal. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelIterationMember`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationMember.lean) | For an integral column X, `layer_member` gives membership after a prefix of length j from preservation of membership at each address below j with the chosen modulus. No condition is imposed at skipped addresses. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelIterationMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationMultiplier.lean) | In a valid table, `Valid.layer_multiplier` places each multiplier at a fixed positive modulus in the ideal immediately before its own step. Strong induction supplies membership of the earlier multipliers, and separation keeps the later one in their kernels. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22887,6 +22891,35 @@ If it were positive and smaller than p, it
 would be coprime to `p^d`, forcing it to
 equal one. Thus any degree at least two
 is at least p.
+
+#### Iterating kernels at a fixed modulus
+
+[Process an initial segment of the factor table](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIteration.lean).
+Start with the order. At an address with
+modulus p, take the kernel of the listed
+multiplier on the current lattice. Skip each
+address with a different modulus.
+
+[Verify that each stage is a full ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationIdeal.lean).
+Use bounded induction on the prefix length.
+The order is a full ideal at the initial stage.
+At a matching address the multiplier is
+integral, so its kernel is again a full ideal.
+A skipped address leaves the ideal unchanged.
+
+[Track one integral column through a prefix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationMember.lean).
+An integral column belongs to the initial
+order. To prove membership after j steps,
+prove that membership in the current lattice
+passes to its kernel at every matching
+address below j.
+
+[Show that each multiplier reaches its own step](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationMultiplier.lean).
+Fix a later multiplier. Strong induction puts
+each earlier multiplier into the ideal just
+before its step. At matching addresses the
+separation identity then carries the later
+multiplier through that step.
 
 #### A prime product for the selected progression
 
