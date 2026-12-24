@@ -4613,6 +4613,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/FilteredRetractionTerms`](Lean/IPRADerivations/Foundations/FilteredRetractionTerms.lean) | Theorem `retractsVia_of_terms` derives a retraction between filtered intervals from termwise proofs that retained inputs have a retained image in range and are recovered by the reverse program. The two tests and two maps may use independent parameters. |
 | [`Analysis/LinearAlgebra/Local/RationalPrefixCount`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrefixCount.lean) | For t ≤ v, `prefix_count` proves that the number of rows through size t at cutoff v equals the full count at cutoff t by applying the bounded cardinality theorem to the two changes of grid. This includes empty tables. |
 | [`Analysis/LinearAlgebra/Local/RationalIndexLinear`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexLinear.lean) | Assume that for every positive u ≤ v the full count at u is at most C·u. For each valid index r at cutoff v, `index_bound_of_count` gives r < C·s where s is the row size, and `table_bound_of_count` gives r < C·v. Theorem `count_bound_of_pos` extends the full count bound to v = 0. |
+| [`Analysis/LinearAlgebra/Local/RationalFlatRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatRows.lean) | The bit `flatBit` tests a class address and word in a rectangular table of common width W. Theorem `flat_entry` decodes an accepted position. Theorem `flat_position` encodes an accepted row as i·W + k in range and recovers both coordinates. |
+| [`Analysis/LinearAlgebra/Local/RationalFlatProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatProjection.lean) | Theorems `erase_size` and `restore_size` give inverse maps on retained positions between the table ordered by size and the rectangle of class addresses and words. Both maps respect the destination bound and test. |
+| [`Analysis/LinearAlgebra/Local/RationalFlatCount`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatCount.lean) | The term `flatTotal` counts the retained pairs by the rank at the end of the rectangle. Theorem `flatProgram_at` evaluates the packed test and `flat_kept` identifies its nonzero outputs with accepted pairs. |
+| [`Analysis/LinearAlgebra/Local/RationalFlatComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatComparison.lean) | Theorem `rowTotal_flat` proves equality of the graded and rectangular counts at the same cutoff by the two inverse maps on retained positions. For t ≤ v, `prefix_flat` identifies the count through t at cutoff v with the rectangular count at cutoff t. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22016,6 +22020,32 @@ of size s, the bound at s gives `r < C·s`
 and hence `r < C·v`. The full count bound
 also holds at zero since any valid index
 would witness a positive cutoff.
+
+#### Counting by class address and word
+
+[Encode a row by its two coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatRows.lean).
+At fixed cutoff each class uses the same word
+bound W. Position `i·W + k` stores class address i
+and word k, and the acceptance test checks the
+row for that class.
+
+[Remove or restore the size coordinate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatProjection.lean).
+Each retained row has its intrinsic size, so the
+address and word determine the omitted grade.
+The two maps preserve acceptance and are
+inverse on the retained positions.
+
+[Count the retained pairs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatCount.lean).
+The program uses the same packed parameters
+as the table ordered by size. Its rank at the
+end of the rectangle counts exactly the pairs
+accepted by the class and word test.
+
+[Evaluate a size prefix by counting class and word pairs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFlatComparison.lean).
+The inverse maps between retained positions give
+equal counts at a common cutoff. After changing
+the cutoff, the prefix through t at any cutoff
+v at least t has count `flatTotal` at t.
 
 #### A prime product for the selected progression
 
