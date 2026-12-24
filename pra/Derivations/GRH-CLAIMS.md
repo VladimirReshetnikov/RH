@@ -5125,6 +5125,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalMatchedClassEmbedding`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedClassEmbedding.lean) | Under separation, class presentations, unit choices and SI = I, `CyclicInclusion.fixed_embedding` embeds fixed classes with labels below m into tags below h paired with active classes in the lower enlarged order. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitChoiceIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitChoiceIndex.lean) | With presentations for both enlarged orders, separation, SI = I and unit choices satisfying nh ≤ m, `CyclicInclusion.index_of_choices` bounds the cyclic norm quotient size below by n. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderCyclicIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderCyclicIndex.lean) | Using the canonical class denominators of both computed maximal orders, `CyclicInclusion.maximal_index` gives n ≤ the size of `maximalCyclicQuotient` under separation, SI = I and unit choices with nh ≤ m. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitLinkProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLinkProduct.lean) | For a periodic action, `UnitLink.mul` multiplies a link from η to θ by any link from the identity to itself, preserving the same two endpoints. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitRelationCancel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitRelationCancel.lean) | For nonzero v, `UnitRelated.cancel` takes the relation between vw and vw′ back to the relation between w and w′ with the same unit witness. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitChoiceProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitChoiceProduct.lean) | The ternary term `unitShift` combines two binary readers. By `unitChoice_shift`, the choice at η, θ and a is the product of U at the pair (η,θ) and V at a. |
+| [`Analysis/LinearAlgebra/Local/RationalSeparatedUnitChoices`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSeparatedUnitChoices.lean) | Theorem `UnitTags.choices` obtains `UnitChoices` from one link per pair of fixed units with equal tags and a single list of m representatives with orbit product one, separated modulo unit coboundaries. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26379,6 +26383,34 @@ order supplies its presentation. Thus
 the lower bound n on the cyclic norm
 index uses the separation and unit choice
 data, SI = I and nh ≤ m.
+
+#### Constructing separated choices for fixed units
+
+[Multiply links by factors with trivial orbit product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLinkProduct.lean).
+A link from the identity to itself has
+orbit product one. Multiplicativity of
+orbit products ensures that multiplying
+a link by this factor leaves its two
+endpoints unchanged.
+
+[Cancel a common factor in the unit relation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitRelationCancel.lean).
+The equation for vw and vw′ has v
+as a common nonzero factor. Cancelling
+v keeps the original integral witness
+of norm one.
+
+[Compute the choices from two independent readers](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitChoiceProduct.lean).
+One binary program reads the link
+for the pair of fixed units. Another
+reads a column at the label. The ternary
+program multiplies the two results.
+
+[Reuse the same representatives for every tag](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSeparatedUnitChoices.lean).
+Multiply the link for the given pair
+by each representative. A unit relation
+between two products survives cancellation
+of their common link, so separation of the
+representatives identifies their labels.
 
 #### A prime product for the selected progression
 
