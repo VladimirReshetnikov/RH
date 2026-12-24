@@ -4932,6 +4932,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalHomothetyByMembers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyByMembers.lean) | Given full ideals A and B, nonzero integral u and positive r, `class_of_member_maps` proves equality of the class indices when every member of either ideal has a partner in the other satisfying uZ = rZ′ for Z in B and Z′ in A. |
 | [`Analysis/LinearAlgebra/Local/RationalRelativeNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeNorm.lean) | The `RelativeNorm` interface requires a map on integral elements of two orders preserving the unit, absolute norms and scaled product equations. Theorems `RelativeNorm.mul` and `RelativeNorm.scale_unit` give multiplicativity and the image of each positive multiple of the unit. |
 | [`Analysis/LinearAlgebra/Local/RationalNormImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImage.lean) | A `NormImage` contains the norms of all members of the source ideal. Every test tZ ∈ sL holding on those norms extends to the whole image ideal. Theorem `RelativeNorm.order` realizes the target order as an image of the source order. |
+| [`Analysis/LinearAlgebra/Local/RationalNormImageAlgebra`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageAlgebra.lean) | In a commutative rational algebra, `transfer_product` reassociates a multiplier test and `transfer_quotient` cancels a positive scale. Given a splitting of the unit, `combine_transfer` constructs a witness for tZ = sW from the tests on αU and mZ. |
+| [`Analysis/LinearAlgebra/Local/RationalNormPresentation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormPresentation.lean) | For an ideal presentation at modulus and precision m, `RelativeNorm.split` gives integral γ, P and Q with ν(X)ν(Y) = m^n γ and γP + m^n Q = e. The absolute norm of γ is coprime to m^n. |
+| [`Analysis/LinearAlgebra/Local/RationalNormImageTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageTransfer.lean) | Given C = AB and a norm image J of B, `NormImage.transfer_factor` takes a test tν(W) ∈ sL on every W in C to a test (tν(X))Z ∈ sL for each X in A and Z in J. |
+| [`Analysis/LinearAlgebra/Local/RationalNormImageKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageKernel.lean) | For a presentation X, Y of A at m with me in A, `NormImage.kernel` constructs an image of AB from an image J of B by taking the kernel of multiplication by ν(Y) modulo m^n on J. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24629,6 +24633,39 @@ satisfied by those norms. For the orders
 themselves, evaluating the test at the source
 unit and multiplying the resulting equation
 by any target member proves the transfer.
+
+#### Relative norms of ideal products
+
+[Combine two multiplier tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageAlgebra.lean).
+From αβ = mγ and βZ = mU, cancel the
+positive scale m to get αU = γZ. If
+γP + mQ = e then Z = P(αU) + Q(mZ).
+The same coefficients combine the two
+test witnesses into one witness for Z.
+
+[Transfer a presentation to the target order](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormPresentation.lean).
+Write XY = mG in the source. Since G is
+congruent to the unit modulo m, its absolute
+norm is coprime to m^n. The relative norm
+preserves this absolute norm. Take γ = ν(G)
+and split the target unit using γ and m^n.
+
+[Fix the first factor of a product test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageTransfer.lean).
+A test on the norms of members of AB holds
+in particular for ν(XY) with X in A and Y in B.
+By multiplicativity, fix X and use tν(X) as
+the first multiplier. The test then extends
+from the norms of members of B to every
+member of its image ideal.
+
+[Compute a norm image by a single kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageKernel.lean).
+The product AB is the kernel on B defined
+by Y at m. On an image J of B take the
+kernel defined by ν(Y) at m^n. Scaled
+multiplicativity gives membership for every
+norm from AB. The tests with X and me as
+the two fixed factors combine by the unit
+splitting to give the full transfer law.
 
 #### A prime product for the selected progression
 
