@@ -4774,6 +4774,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassSurface`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassSurface.lean) | Given the order data and a positive threshold t, `class_surface` gives a scaled sublattice estimate for the count in each active class block. The representative index bound supplies the same coset error coefficient for all active addresses. |
 | [`Analysis/LinearAlgebra/Local/RationalClassFamily`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassFamily.lean) | At a positive threshold t, `class_family` gives a scaled family when each total partitions into h active class counts and h is at most the address limit. Theorem `class_surface_pos` proves the common coefficient `classSurfaceCost` is positive. |
 | [`Analysis/LinearAlgebra/Local/RationalClassMask`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMask.lean) | A `ClassMask` retains active class addresses at which a program has the specified value. Theorem `count_bound` caps the count by the class limit. Theorems `position_spec` and `address_spec` invert the numbering on retained addresses and positions in range. |
+| [`Analysis/LinearAlgebra/Local/RationalMaskedRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedRows.lean) | For a class mask, `test_iff` shows that a row passes exactly when its class has the chosen label and its size is at most t. Theorem `cells_at` reads the corresponding test on the rectangle at t by taking the quotient for the retained class position and the remainder for the word. |
+| [`Analysis/LinearAlgebra/Local/RationalMaskMaps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskMaps.lean) | Theorem `project_at` encodes a row at cutoff v by its retained class position and its word resized for threshold t. Theorem `restore_at` decodes the class, resizes the word back to v and computes the row index. |
+| [`Analysis/LinearAlgebra/Local/RationalMaskForward`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskForward.lean) | Given an occupied row passing the mask at t, `ClassMask.forward` places its image in the retained rectangle, proves the cell passes its test and recovers the original row by restoring that cell. |
+| [`Analysis/LinearAlgebra/Local/RationalMaskReverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskReverse.lean) | When t ≤ v, `ClassMask.reverse` sends an accepted cell in the retained rectangle to an occupied row passing the label and size tests. Projecting the row recovers that cell. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23315,6 +23319,35 @@ class and the program returns the target value.
 The retained count is at most the class limit.
 Rank and selection reverse each other on
 the retained addresses.
+
+#### Matching masked rows with retained class blocks
+
+[Test the label and size of a row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedRows.lean).
+The row test checks the class label and the
+inclusive size bound t. In the rectangle at t,
+divide the cell index by the word limit to
+find the retained class position and the
+word within its block.
+
+[Convert rows and cells between the two grids](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskMaps.lean).
+Resizing a word keeps its class address.
+To encode a cell, combine the retained class
+rank with its resized word. To restore a row,
+recover the class address from the rank and
+resize the word back to the original grid.
+
+[Send a matching row to a retained cell](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskForward.lean).
+Passing the test gives the class label
+and the bound needed to resize the word.
+The resulting cell lies inside the rectangle
+and passes its test. Restoring it gives the
+starting row index.
+
+[Recover a matching row from an accepted cell](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskReverse.lean).
+If t ≤ v, resize the accepted word to cutoff v.
+The resulting row keeps its label and size,
+so it passes the row test. Projecting the row
+returns the original cell.
 
 #### A prime product for the selected progression
 
