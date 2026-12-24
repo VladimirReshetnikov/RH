@@ -4186,6 +4186,18 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SplitPrimeEstimates`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SplitPrimeEstimates.lean) | Assume n lifts of equal norm per selected row and the required multiplication and size data. For selected weight W and denominator D, `productTable.split_lower` gives L·D^n ≤ 4C(B+2)^d W^n under the dyadic and omission bounds. With the rank-one sieve hypotheses, `productTable.split_upper` gives W^n ≤ coefficient(d,1,Z)·L·D^n. |
 | [`Foundations/GeneratedModels/HistogramFiberEnumeration`](Lean/IPRADerivations/Foundations/GeneratedModels/HistogramFiberEnumeration.lean) | At a model point, `count_of_enumeration` computes the count of a single fiber from a bounded injective enumeration whose image consists exactly of the source indices in that fiber. |
 | [`Foundations/GeneratedModels/SelectionLifts`](Lean/IPRADerivations/Foundations/GeneratedModels/SelectionLifts.lean) | Theorem `repeats.of_lifts` constructs the repeated selection from a size-preserving map into selected rows and a complete injective enumeration of n lifts for each selected target. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalReciprocalLayers`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalReciprocalLayers.lean) | For 1 ≤ u ≤ m+1, `reciprocal_layers` expresses a/u as a/(m+1) plus the sum of a/(v(v+1)) over u ≤ v ≤ m. Each term below u contributes zero. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/SortedPositions`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/SortedPositions.lean) | At a model point, `sorted.restrict` restricts the adjacent comparisons to a shorter prefix. Theorem `sorted.mono` gives u(i) ≤ u(j) whenever i ≤ j < K. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalCommonDenominator`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalCommonDenominator.lean) | At a model point `sum_eq_on` and `sum_add_on` lift equality and addition of terms to the sums. For d ≥ 1, `sum_common` adds the natural numerators over d. The programs may use different parameters. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdRows`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdRows.lean) | For v = t+1, `row_count` evaluates row t as n(v)/(v(v+1)), where n(v) sums a(i) over all i < K with u(i) ≤ v. The weights are arbitrary natural numbers. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdColumns`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdColumns.lean) | For 1 ≤ u(i) ≤ m+1, `column_value` recovers a(i)/u(i) from the first m terms of column i plus the share a(i)/(m+1). |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdSum`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdSum.lean) | For 1 ≤ u(i) ≤ m+1 on a prefix of length k, `decompose` sums a(i)/u(i) as the total prefix weight divided by m+1 plus the contributions n(v)/(v(v+1)) for 1 ≤ v ≤ m. A table of length K can supply n(v) if those counts agree with the prefix. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/SortedThresholdCount`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/SortedThresholdCount.lean) | Given k < K and v < u(k) in a sorted table, `sorted.count_prefix` equates the count at v through position k with the count over all K positions. Every later term vanishes, for any natural weights. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/SortedReciprocalSum`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/SortedReciprocalSum.lean) | For a nonempty prefix of sorted positive sizes ending at size v, `sorted.decompose` expresses the reciprocal sum as the total prefix weight divided by v plus contributions from full counts strictly below v. Natural weights may vary even within a tie. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalGapEndpoints`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalGapEndpoints.lean) | Given a two-sided gap H between a and b, `with_endpoints` gives a gap Z between a + P/m and b + Q/m when m ≥ 1, P,Q ≤ Cm and H+C ≤ Z. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/ReciprocalIndicator`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalIndicator.lean) | For positive sizes, `sum_indicator` writes a reciprocal sum selected by f(i) = b using zero or one numerators. The selected entries need only represent the required rational values. Theorem `indicator_sum_le` bounds the sum of those numerators by the prefix length. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/SortedReciprocalGap`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/SortedReciprocalGap.lean) | For sorted positive sizes with i < C u(i), `sorted.indicator_gap` bounds the gap of two selected reciprocal sums on every prefix by Z when H+C ≤ Z. The required gap H compares the sums of full threshold contributions strictly below each size that occurs. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelThresholdComparison`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelThresholdComparison.lean) | For sorted positive sizes with l < C u(l), `ordinaryPrefix.of_thresholds` gives the comparison on all prefixes at Z ≥ H+C. For each label i and column j it assumes a gap H between the full threshold sums for i in columns j and zero. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18752,6 +18764,66 @@ With a size-preserving map into selected rows,
 `repeats.of_lifts` verifies the multiplicity hypothesis used
 by both split-prime estimates. Each selected target can have its
 own enumeration program and parameter, all with the same length n.
+
+#### Reciprocal sums by size threshold
+
+For `1 ≤ u ≤ m+1`, [expand a single fraction](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalReciprocalLayers.lean)
+as `a/(m+1) + ∑ (u ≤ v ≤ m) a/(v(v+1))`. After the first
+`i` terms, the remaining fraction is `a/max(u,i+1)`.
+
+For a sorted list, [compare any two positions](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/SortedPositions.lean)
+by induction on the distance between them. The same adjacent
+comparisons hold on every shorter prefix.
+
+To [sum fractions with a common positive denominator](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalCommonDenominator.lean),
+sum their natural numerators first. Equality and addition of
+terms also pass to sums with independent parameters.
+
+For `v = t+1`, [sum row t of the threshold table](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdRows.lean).
+Its numerator `n(v)` sums all weights `a(i)` with `i < K`
+and `u(i) ≤ v`. Its denominator is `v(v+1)`.
+
+Reading the same table [by columns](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdColumns.lean) recovers
+`a(i)/u(i)` after adding `a(i)/(m+1)` to column `i`.
+This uses only `1 ≤ u(i) ≤ m+1`.
+
+[Exchange the two sums](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalThresholdSum.lean) to obtain the sum of
+`a(i)/u(i)` over `i < k`. Add the total prefix weight divided
+by `m+1` to the contributions `n(v)/(v(v+1))` for
+`1 ≤ v ≤ m`. Any table length giving the same counts on these
+thresholds works. Taking the length to be `k` needs no sorting.
+
+For a sorted table, [extend the count to the full list](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/SortedThresholdCount.lean)
+whenever the threshold is strictly below the last size
+of the prefix. Every omitted entry then lies above the threshold.
+
+Choosing the last size `v` as the upper bound now gives
+[an exact formula for every nonempty sorted prefix](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/SortedReciprocalSum.lean).
+Only the total weight divided by `v` uses the prefix length.
+Ties at `v` may extend beyond the prefix.
+
+If two sums have a gap at most `H`, [add their endpoint terms](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalGapEndpoints.lean)
+at a cost of at most `C`. Both endpoint terms lie in `[0,C]`,
+so a single allowance of `C` covers either direction.
+
+For [reciprocals selected by a label](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalIndicator.lean), use a numerator
+of one at each match and zero elsewhere. Their sum of
+numerators is at most the length of the prefix. The list
+entries may use different codes for the same rational value.
+
+Assume the sizes are sorted and positive and `i < C u(i)`.
+For any size `v` that occurs, compare the sums of contributions
+from thresholds strictly below `v` using the full counts. If
+these sums differ by at most `H`, the [selected sums on any prefix](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/SortedReciprocalGap.lean) differ by at most `H+C`. For a prefix
+ending at size `v`, the rank bound limits its length to `Cv`,
+so each endpoint term is at most `C`.
+
+For [the ordinary label comparison](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelThresholdComparison.lean), fix a label `i`
+and compare column `j` with column zero. Given the full threshold
+estimates for every such pair, sorted positive sizes and the
+rank bound, `ordinaryPrefix.of_thresholds` gives the required
+comparison for `Z ≥ H+C`. The arithmetic application still has
+to establish the full threshold estimates.
 
 #### A prime product for the selected progression
 
