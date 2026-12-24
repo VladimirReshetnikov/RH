@@ -4239,6 +4239,16 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/FiniteOperations/FiniteDifferences/AffineSumRecurrence`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineSumRecurrence.lean) | For a signed sum of R products with d factors apiece, `total_step` gives the forward recurrence at each order j ≤ d and `total_constant` gives equality at adjacent positions for order d. The degree bound is independent of R. |
 | [`Analysis/FiniteOperations/FiniteDifferences/AffineSumTable`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineSumTable.lean) | Theorem `sum_entry` identifies each entry of the signed table with the weighted sum at that order and position. Theorem `sum_differences` verifies the recurrence and constant top order d at every model point for any length N. |
 | [`Analysis/FiniteOperations/FiniteDifferences/AffineSumProgressions`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineSumProgressions.lean) | Theorem `sample_sign` tests the entire signed sum at qi+r. For r,s ≤ q, `sum_progressions` gives a closed iPRA proof that the counts of nonpositive values on qi+r and qi+s for i < L differ by at most d. The bound holds for any number R of products of d affine factors. |
+| [`Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalAffineProduct`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalAffineProduct.lean) | If each rational factor represents its signed affine term A(k)+i B(k) over denominator one, `product_represents` represents their product by the order-zero entry of the difference program. The factor count N and the stored degree d are independent. |
+| [`Analysis/LinearAlgebra/Determinants/RationalAffineWordCell`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalAffineWordCell.lean) | For the matrix and dimension at input y, `coeff_at` reads the signed numerator from column k at the row given by digit k of the determinant word with index r. The coefficient program takes the pair (r,y) as parameter. |
+| [`Analysis/LinearAlgebra/Determinants/RationalAffineWordSign`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalAffineWordSign.lean) | For a determinant word with inversion parity p, `orientation_at` proves that its rational sign represents the signed integer 1−2p over denominator one. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAffineMatrix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAffineMatrix.lean) | For integral d×d matrices P and Q, `cell_line` represents each entry of P+iQ over denominator one by the signed numerator of the entry of P plus i times the corresponding signed numerator from Q. |
+| [`Analysis/LinearAlgebra/Determinants/RationalAffineFactors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalAffineFactors.lean) | For integral matrices P,Q, `factor_at` reads the k-th factor of a determinant word on P+iQ from the same location in both matrices. Theorem `word_product` represents the product before inserting the sign by order zero of the corresponding affine difference table. |
+| [`Analysis/LinearAlgebra/Determinants/RationalAffineWord`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalAffineWord.lean) | For integral matrices P,Q, `word_term` identifies each signed summand of the rational determinant of P+iQ with the signed affine product at the same word index, over denominator one. |
+| [`Analysis/LinearAlgebra/Determinants/RationalAffineExpansion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalAffineExpansion.lean) | For integral d×d matrices P,Q, `expansion` represents det(P+iQ) over denominator one by the order-zero signed sum of affine products. It uses exactly the word count of the scalar determinant, including when d = 0. |
+| [`Analysis/LinearAlgebra/Determinants/RationalAffineDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalAffineDeterminant.lean) | For integral P,Q, `integer_line` proves integrality of P+iQ. Theorem `numerator` identifies the signed numerator of its determinant with the affine sum. Theorem `numerator_of_matEq` gives the same identity for any integral M equal entrywise to P+iQ as a rational matrix. |
+| [`Analysis/LinearAlgebra/Gram/RationalRegularAffineLine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRegularAffineLine.lean) | Theorem `integer_column` preserves integral entries on the coordinate line P+iQ. When X equals that column entrywise, `regular_line` identifies its multiplication matrix with ρ(P)+iρ(Q). |
+| [`Analysis/LinearAlgebra/Gram/RationalRegularAffineNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRegularAffineNorm.lean) | For an integral basis of size d and integral columns P,Q,X with X = P+iQ entrywise, `regular_numerator` identifies the determinant numerator of ρ(X) with a signed sum of products of d affine factors. For the column P+iQ itself, `regular_weight` gives the absolute value of this sum. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19096,6 +19106,56 @@ on `qi+r` and `qi+s` over `i < L`. The closed iPRA theorem
 `sum_progressions` bounds their gap by `d`, independently
 of the number of products, the spacing and the length. The
 degree and these parameters may all vary with the quantified input.
+
+#### Determinants on affine lines
+
+Represent each rational factor by a signed affine term
+`A(k)+i B(k)` over denominator one. Then the [product of N factors](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalAffineProduct.lean)
+is represented by order zero of the difference program.
+The induction keeps the stored row length fixed as `N` grows.
+
+For [each permutation word](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalAffineWordCell.lean), digit `k` selects the row
+of the entry in column `k`. Read its signed numerator using
+the word index paired with the common matrix parameter.
+
+The [coefficient of the word](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalAffineWordSign.lean) is `1−2p` for inversion
+parity `p`. Its rational sign represents this integer over
+denominator one.
+
+For integral matrices `P,Q`, [evaluate a cell of P+iQ](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAffineMatrix.lean)
+as the corresponding signed entry of `P` plus `i` times
+the entry of `Q`. This representation has denominator one.
+
+For each column, [use the same digit in both matrices](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalAffineFactors.lean).
+The resulting affine factors give a signed integer value for
+the entire word product before its permutation sign is applied.
+
+[Multiply by the orientation of the word](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalAffineWord.lean) to identify
+the rational determinant summand with the corresponding
+summand of the signed affine program. Both programs use
+the same word index.
+
+[Sum these identities](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalAffineExpansion.lean) over all words in the scalar
+determinant program. The common denominator stays one,
+so the signed sum of affine products represents
+`det(P+iQ)` over the integers, including in dimension zero.
+
+For an integral matrix `M` equal entrywise to `P+iQ`,
+the denominator of its determinant is one. Thus the
+[signed numerator of the determinant](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalAffineDeterminant.lean) equals the affine
+sum. This permits different codes for equal matrix entries.
+
+The [regular representation maps a coordinate line to a matrix line](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRegularAffineLine.lean).
+For `X = P+iQ`, the multiplication matrix of `X` is
+`ρ(P)+iρ(Q)`. Integral coordinates of `P,Q` give integral
+coordinates all along the line.
+
+With an integral basis of size `d` and integral columns,
+[read the determinant numerator of ρ(X)](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRegularAffineNorm.lean) as a signed sum
+of products of `d` affine factors. For the column `P+iQ`,
+the weight is the absolute value of that sum. The coordinate
+tests and their combinations still require separate estimates
+to compare lattice counts.
 
 #### A prime product for the selected progression
 
