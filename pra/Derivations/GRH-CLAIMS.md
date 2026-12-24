@@ -5101,6 +5101,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalActionMemberMaps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionMemberMaps.lean) | Given a homothety from the action image of L to L, `MemberHomothety.action_forward` and `MemberHomothety.action_back` solve U(SZ) = bY for a member of L starting with either Z or Y in L. |
 | [`Analysis/LinearAlgebra/Local/RationalTwistedKernelProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedKernelProduct.lean) | For Y′Z = kW, U(SW) = bW′ and V(SY′) = cY, `twisted_kernel_product` gives Y((cU)(SZ)) = k((bV)W′) in a commutative algebra where S preserves multiplication. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelTransition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelTransition.lean) | Given transports U, b on A and V, c on B, `PeriodicAction.kernel_test` supplies W in A with J((cU)(SZ)) = k((bV)W) for every J in B and Z in the kernel on A defined by a presentation of B. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelActionStep`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelActionStep.lean) | With the scaled unit ke in the presented ideal B, `PeriodicAction.kernel_step` tests at ke and X to obtain W in the same kernel as Z with (cU)(SZ) = (bV)W. |
+| [`Analysis/LinearAlgebra/Local/RationalAdjustedStability`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjustedStability.lean) | Given an adjusted witness and D(SZ) = CY with Y in R for each Z in R, `AdjustedWitness.stable` shows that S maps γR into itself. |
+| [`Analysis/LinearAlgebra/Local/RationalPrincipalHomothety`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalHomothety.lean) | For a nonzero integral γ, `multiplied_class` gives γR and R the same class index. A homothety between γR and γ′R gives both multiplier containments on R by `MemberHomothety.containments`. |
+| [`Analysis/LinearAlgebra/Local/RationalAdjustedCoboundary`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjustedCoboundary.lean) | For two adjusted witnesses with the same C and D, `AdjustedWitness.coboundary` gives w′(Sv) = wv from (sγ′)v = fγ with s positive and Sf = f. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26188,6 +26192,32 @@ Lift a member of B back through the action
 and use it in the kernel quotient test.
 Transport the resulting member of A forward
 to obtain the required product witness.
+
+#### Stable multiples of the kernel
+
+[Use two members of the presented ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelActionStep.lean).
+Testing at ke gives a member W of A
+after cancelling the positive scalar k.
+Testing at X and cancelling the nonzero
+multiplier bV puts W in the kernel.
+
+[Prove stability of the multiple γR](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjustedStability.lean).
+The adjusted witness equation and
+D(SZ) = CY imply S(γZ) = γ(wY)
+by cancellation of C. The factor w
+is integral, so wY lies in R.
+
+[Compare principal multiples of one ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalHomothety.lean).
+Multiplication by a nonzero integral element
+preserves the class index. Unpacking the
+two directions of a homothety gives mutual
+containment of (fγ)R and (sγ′)R.
+
+[Recover the coboundary equation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjustedCoboundary.lean).
+Apply S to (sγ′)v = fγ with Sf = f.
+The two adjusted witness equations
+give equal multiples of w′(Sv) and wv.
+Cancel the nonzero factor D(sγ′).
 
 #### A prime product for the selected progression
 
