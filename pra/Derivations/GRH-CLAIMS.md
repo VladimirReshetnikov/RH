@@ -4337,6 +4337,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalColumnHeightLaws`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeightLaws.lean) | Theorem `height_congr` gives equal heights for integral columns with equal rational entries. For arbitrary denominators `height_zero` and `zero_of_height_zero` characterize the zero column, and `height_pos` gives a positive height for any nonzero column. |
 | [`Analysis/LinearAlgebra/Matrices/RationalColumnHeightScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeightScale.lean) | For integral X, `scale_at` multiplies each absolute numerator by the natural scalar q. Theorem `height_scale` gives height(qX) = q·height(X), including q = 0 and dimension zero. |
 | [`Analysis/LinearAlgebra/Matrices/RationalColumnHeightTriangle`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnHeightTriangle.lean) | For integral columns, `add_le_at` and `neg_at` control the absolute numerators entrywise. Theorem `height_neg` preserves the maximum under negation, and `height_add` and `height_sub` bound the heights of the sum and difference by the sum of the two heights. |
+| [`Analysis/LinearAlgebra/Matrices/RationalColumnGauge`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnGauge.lean) | The structure `Gauge` records congruence, natural scaling and the triangle inequality for differences on integral columns. Theorem `height_gauge` supplies these laws for maximum height. Theorem `Gauge.difference` turns RU = X−tY into R·s(U) ≤ s(X)+t·s(Y). |
+| [`Analysis/LinearAlgebra/Local/RationalApproximationImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationImage.lean) | For a rectangular matrix X with XV = aY and an approximation W = ℓV+RZ, `image_shift` gives R·XZ = XW−(ℓa)Y. If Z is zero, `unshift` recovers W = ℓV. |
+| [`Analysis/LinearAlgebra/Local/RationalApproximationBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationBound.lean) | For J = P·A·b > 0, `cancel_error` uses u ≤ KJm, v ≤ bm, ℓ ≤ P and a ≤ A to reduce JQz ≤ u+ℓav to Qz ≤ (K+1)m. If m > 0 and (K+1)g < Q, `below_separation` excludes m ≤ gz. |
+| [`Analysis/LinearAlgebra/Local/RationalApproximationSeparation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationSeparation.lean) | With XV = aY and W = ℓV+JQZ, `shift_zero` combines the gauge bounds s(XW) ≤ KJm and s(Y) ≤ bm with the lower bound m ≤ g·s(XZ) for a nonzero correction. Under the scalar hypotheses, Z must vanish. |
+| [`Analysis/LinearAlgebra/Local/RationalApproximationLimit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationLimit.lean) | For integral X, V and Y with XV = aY, a ≤ A and s(Y) ≤ bm, `height_limit` bounds the height of V by Q^d·A·b. It requires positive A, b and m, Q > (K+1)g, an upper bound K·height(W)·m on s(XW) and m ≤ g·s(XZ) for each nonzero integral Z. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19800,6 +19805,38 @@ empty column.
 Negation preserves the height of an integral column.
 For integral `X,Y` the heights of `X+Y` and `X−Y`
 are both at most `height(X)+height(Y)`.
+
+#### Bounding a preimage by simultaneous approximation
+
+[Record three laws for a size function s on integral columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnGauge.lean).
+It must respect equality of entries, scale by natural
+multipliers and satisfy `s(X−Y) ≤ s(X)+s(Y)`. Maximum
+height satisfies all three. For `RU = X−tY`, these
+laws give `R·s(U) ≤ s(X)+t·s(Y)`.
+
+[Apply a rectangular matrix X to an approximation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationImage.lean).
+If `XV = aY` and `W = ℓV + RZ`, then
+`R·XZ = XW−(ℓa)Y`. Once `Z` vanishes,
+the approximation becomes `W = ℓV`.
+
+[Cancel the common approximation scale](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationBound.lean).
+Take `J = P·A·b > 0` with `ℓ ≤ P` and `a ≤ A`.
+If `JQz ≤ u+ℓav`, `u ≤ KJm` and `v ≤ bm`, then
+`Qz ≤ (K+1)m`. For positive `m` and `Q > (K+1)g`,
+this excludes `m ≤ gz`.
+
+[Apply this comparison to the size of XZ](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationSeparation.lean).
+For `W = ℓV+JQZ`, use `s(XW) ≤ KJm` and `s(Y) ≤ bm`.
+If every nonzero correction satisfies `m ≤ g·s(XZ)`,
+the strict choice of `Q` forces `Z = 0`.
+
+[Bound the height of an integral solution of XV = aY](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationLimit.lean).
+Assume `s(XW) ≤ K·height(W)·m` on integral columns
+and `m ≤ g·s(XZ)` for nonzero integral `Z`.
+With positive `A,b,m`, `a ≤ A`, `s(Y) ≤ bm` and
+`Q > (K+1)g`, choose `P = Q^d` for `d` coordinates.
+The approximation has `W = ℓV` with `ℓ ≥ 1`,
+so `height(V) ≤ height(W) ≤ Q^d·A·b`.
 
 #### A prime product for the selected progression
 
