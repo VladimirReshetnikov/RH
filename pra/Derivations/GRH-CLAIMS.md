@@ -4414,6 +4414,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalSelectedBit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedBit.lean) | The term `selectedBit` multiplies the input balance bit by the product of the trial bits. Theorems `selectedBit_cases` and `selectedBit_iff` prove that the result is zero or one and equals one exactly when the input passes selection. |
 | [`Analysis/LinearAlgebra/Local/RationalRepresentativeUnique`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRepresentativeUnique.lean) | Theorem `representative_unique` identifies the representative of a nonzero integral X with any integral associate selected at the uniform balance bound. By `representative_fixed`, a selected input is fixed up to entrywise equality. |
 | [`Analysis/LinearAlgebra/Local/RationalRepresentativeAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRepresentativeAction.lean) | For nonzero integral inputs in the field case, `representative_associate` gives entrywise equal representatives for columns related by an integral unit. Theorem `representative_scale` gives rep(qX) = q·rep(X) entrywise for every positive natural q. |
+| [`Analysis/FiniteOperations/FiniteDifferences/PairedDecisionVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/PairedDecisionVariation.lean) | Theorem `boundedIndicator.of_paired_tests` bounds the variation of a decision by (K + J)·C when it depends on two tests per coordinate with variation bounds K and J. |
+| [`Analysis/FiniteOperations/FiniteDifferences/SignedLexStability`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedLexStability.lean) | Theorem `weak_product` recovers equality from the two weak comparisons at one coordinate. Theorem `lexBit_stable` shows that preserving these comparisons at every coordinate preserves the lexicographic decision. |
+| [`Analysis/FiniteOperations/FiniteDifferences/SignedLexVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedLexVariation.lean) | Given difference tables of order d for both signed entries at every coordinate, `coordinateDifferences.comparison` bounds each weak comparison by d. Theorem `boundedIndicator.lexBit` bounds the variation of the lexicographic decision by (d + d)·C. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20376,6 +20379,25 @@ For a nonzero integral column `X`, an integral unit `V`
 and a positive integer `q`, the two rules are
 `rep(XV) = rep(X)` and `rep(qX) = q·rep(X)`.
 Both equalities hold entrywise.
+
+#### A variation bound for signed lexicographic comparisons
+
+[Bound the changes of a decision based on paired tests](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/PairedDecisionVariation.lean).
+Each change requires a change in at least one test.
+For each family, `sum_over_tests` uses finite Fubini to
+sum over positions first and apply the variation bound
+at each coordinate. The two totals give `(K + J)·C`.
+
+[Recover every prefix tie from the two weak comparisons](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedLexStability.lean).
+Their product gives the equality bit at each coordinate,
+so preserving the comparisons also preserves the signed
+lexicographic decision, including at length zero.
+
+[Bound the variation of the signed lexicographic decision](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedLexVariation.lean).
+If each of the two entries at every coordinate has a
+difference table of order `d`, each weak comparison changes
+at most `d` times. Counting each comparison once across
+`C` coordinates gives `(d + d)·C`.
 
 #### A prime product for the selected progression
 
