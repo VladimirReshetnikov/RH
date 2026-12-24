@@ -25,7 +25,6 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LiftSubst (count subst_count exponent subst_exponent vector subst_vector initial subst_initial
   product subst_product expansion subst_expansion expanded subst_expanded coeff subst_coeff)
 open private exponent_body_at from IPRADerivations.Foundations.KroneckerSubstitution
-open VectorGrid (read_row read_column)
 open TerminalJetResidueProducts (rem_sum_factor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -55,14 +54,12 @@ theorem box_reverse (p F S H M L d N U a b l k : PTm n)
     (room : Γ ⊢[PRAAx] le (succ k) d) (h : Γ ⊢[PRAAx] layer p F S H M L d N U k) :
     Γ ⊢[PRAAx] boxSum branches N U (datum p F S H M d N U a b l) ≐
       boxSum branches U N (datum p F S H L d U N b a l) := by
-  refine (fubini _ _ _ _).eqTrans (sum_congr_bounded _ _ _ _ _ ?_)
-  ipra_enter [hj] with [rel,wa,wb,room,h] using [subst_adjoint,subst_degreeWord,subst_layer,subst_datum]
-  refine (pB_at _ _ _ _).eqTrans (Prf.eqTrans ?_ (oB_at _ _ _ _).eqSymm)
-  refine sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hi] with [rel,wa,wb,room,h,hj] using [subst_adjoint,subst_degreeWord,subst_layer,subst_datum]
-  refine ((VectorGrid.read_column _ _ _ _).eqTrans (branch_at _ _ _ _ _ _ _ _ _ _ _ _ _)).eqTrans ?_
+  apply LeanProofs.IPRA.RectangularSums.box_transpose
+  unfold LeanProofs.IPRA.RectangularSums.transposed
+  ipra_enter [hj,hi] with [rel,wa,wb,room,h] using [subst_adjoint,subst_degreeWord,subst_layer,subst_datum]
+  refine (branch_at _ _ _ _ _ _ _ _ _ _ _ _ _).eqTrans ?_
   exact (branch_reverse _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ rel wa wb room h hi hj).eqTrans
-    ((VectorGrid.read_row _ _ _ _).eqTrans (branch_at _ _ _ _ _ _ _ _ _ _ _ _ _)).eqSymm
+    (branch_at _ _ _ _ _ _ _ _ _ _ _ _ _).eqSymm
 
 #print axioms branch_reverse
 #print axioms box_reverse

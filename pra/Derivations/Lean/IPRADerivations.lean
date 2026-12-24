@@ -35,6 +35,7 @@ import IPRADerivations.Core.Evaluation
 import IPRADerivations.Core.SumLemmas
 import IPRADerivations.Core.SumReflect
 import IPRADerivations.Core.Fubini
+import IPRADerivations.Core.RectangularSums
 import IPRADerivations.Core.WeightedFubini
 import IPRADerivations.Core.ProductFactors
 import IPRADerivations.Core.SquareLayers
@@ -22997,6 +22998,7 @@ import IPRADerivations.Analysis.Polynomials.Products.RationalProductEvaluation
 import IPRADerivations.Analysis.Polynomials.Products.RationalProductResponse
 import IPRADerivations.Analysis.Polynomials.Products.RationalSelectionTable
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSquareComposition
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RectangularTranspose
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnComposition
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScalarComposition
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalScalarRows

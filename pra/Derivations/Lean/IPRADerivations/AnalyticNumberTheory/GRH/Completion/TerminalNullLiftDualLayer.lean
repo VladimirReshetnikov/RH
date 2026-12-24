@@ -1,3 +1,4 @@
+import IPRADerivations.Core.RectangularSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualError
 
 /-! Encode simultaneous balance for one degree as a quantifier-free equality of natural numbers. -/
@@ -25,36 +26,12 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LiftSubst (count subst_count exponent subst_exponent vector subst_vector initial subst_initial
   product subst_product expansion subst_expansion expanded subst_expanded coeff subst_coeff)
 open private exponent_body_at from IPRADerivations.Foundations.KroneckerSubstitution
-open VectorGrid (read_row read_column)
 open TerminalJetResidueProducts (rem_sum_factor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def boxSum (B : PTm 3) (N U x : PTm n) := ap2 (sumF (oB B)) N (pairT U x)
-ipra_subst boxSum [subst_pairT]
-
-def allCells (B : PTm 3) (N U x : PTm n) :=
-  Fm.all (lt (var 0) (Syn.shift N) ⟶ Fm.all (lt (var 0) (Syn.shift (Syn.shift U)) ⟶
-    inst3 B (var 1) (var 0) (Syn.shift (Syn.shift x)) ≐ zero))
-ipra_subst allCells [Syn.subst_shift,Syn.shift_subst,subst_inst3]
-
-theorem box_at (B : PTm 3) (N U x i j : PTm n)
-    (h : Γ ⊢[PRAAx] boxSum B N U x ≐ zero) (hi : Γ ⊢[PRAAx] lt i N)
-    (hj : Γ ⊢[PRAAx] lt j U) :
-    Γ ⊢[PRAAx] inst3 B i j x ≐ zero := by
-  have row := (oB_at B i U x).eqSymm.eqTrans (sum_zero_elim _ h hi)
-  exact (read_row _ _ _ _).eqSymm.eqTrans (sum_zero_elim _ row hj)
-
-theorem box_zero (B : PTm 3) (N U x : PTm n)
-    (h : Γ ⊢[PRAAx] allCells B N U x) : Γ ⊢[PRAAx] boxSum B N U x ≐ zero := by
-  refine sum_zero_of_bounded _ _ _ ?_
-  ipra_enter [hi] using [subst_pairT]
-  refine (oB_at _ _ _ _).eqTrans (sum_zero_of_bounded _ _ _ ?_)
-  have row := h.allOpen.wk.impE hi
-  have all := row.allOpen
-  simp only [List.map_cons,List.map_map,Fm.shift,subst_lt,Syn.shift,Syn.subst_var] at all
-  ipra_enter [hj] using [subst_pairT]
-  exact (read_row _ _ _ _).eqTrans (all.wk.impE hj)
+export LeanProofs.IPRA.RectangularSums
+  (boxSum subst_boxSum allCells subst_allCells box_at box_zero)
 
 def checkData (p F S H M L d N U k : PTm n) :=
   pairT (pairT (pairT p F) (pairT S H)) (pairT (pairT M L) (pairT (pairT d k) (pairT N U)))
@@ -95,8 +72,6 @@ theorem zero_layer (p F S H M L d N U : PTm n)
   exact .impI (.impI (empty_balance _ _ _ _ _ _ _ _ _ _ _ hp.wk.wk hF.wk.wk Prf.hyp0.wk Prf.hyp0))
 
 #print axioms zero_layer
-#print axioms box_at
-#print axioms box_zero
 #print axioms check_at
 #print axioms layer_at
 

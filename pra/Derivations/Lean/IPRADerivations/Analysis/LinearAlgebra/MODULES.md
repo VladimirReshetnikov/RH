@@ -1,9 +1,10 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,044 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,045 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
+| [`Analysis/LinearAlgebra/Matrices/RectangularTranspose`](Matrices/RectangularTranspose.lean) | Encoded rectangular tables | `adjoint_at` reads corresponding entries, `reverse_adjoint` reverses the relation and `adjoint_flip` supplies the transpose by construction. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRationalMatrixFiniteSums`](Matrices/GaussianRationalMatrixFiniteSums.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) (actual completed-fiber matrix inverse) | Genuine split of the SAME existing sequence/Horner sum through its actual segments. Actual delta multiplication selects the canonical recode of a raw term, with a canonical guard only for original-code equality. Negation transport is multiplication by fixed minus one. Actual scalarDot/matrixProduct uses numerical dimensions, raw tables and original row/column indices, with derived shape, canonical entries and PR5 fields. No inverse law is an input. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianResidueDot`](Matrices/GaussianResidueDot.lean) | Gaussian integer residues | For a positive modulus, `holds_scalar_dot` transfers a Gaussian dot product to a natural sum of products of representatives. `holds_column_sum` allows the stored row and program index to differ. `holds_right_map_cell` gives the corresponding product entry and `holds_rem_eq` compares any two readings. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianPowerAction`](Matrices/GaussianPowerAction.lean) | Gaussian integer residues | When column `b` of `A` evaluates to `X W^b`, `apply_power_action` evaluates a column of `AB` as `X` times the value of the corresponding column of `B`. `reads_column_value` makes the evaluation independent of the chosen representatives. |

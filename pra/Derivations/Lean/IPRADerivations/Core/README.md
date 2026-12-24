@@ -383,6 +383,16 @@ pointwise identity under `i < N` to `sum_scale2_of`. The result is
 `Σ h = A · Σ f + B · Σ g`. The proof handles the pairing of `(A,x)`
 and `(B,y)` internally.
 
+### Exchanging rows and columns
+
+[`fubini`](Fubini.lean) sums a rectangle of natural numbers in either order.
+When two programs describe the same rectangle with their indices reversed,
+[`RectangularSums.box_transpose`](RectangularSums.lean) reduces equality of
+the sums to equality of corresponding entries. This works even when the
+programs use different parameters. For example, in the
+[determinant argument](../AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualFlip.lean),
+`box_reverse` uses the identity `branch_reverse` on each pair of positions.
+
 ### Exchanging weighted finite sums
 
 For a rectangular array in which each row has its own parameter and
