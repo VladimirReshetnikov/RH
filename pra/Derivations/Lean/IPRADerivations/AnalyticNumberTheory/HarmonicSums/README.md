@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **241 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
+This directory contains **248 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
 
 ## Subdirectories
 
@@ -385,3 +385,5 @@ inequalities from the size assumptions.
 [Accumulate disjoint complementary Euler windows inside `ReciprocalWindow.remaining`](PrimeReciprocals/DisjointWindowReciprocalBounds.lean) via `windowRemaining` interval algebra (`windowRemaining_pos`, `windowRemaining_zero_eq`, `windowRemaining_full_eq`, `windowRemaining_split`, `windowRemaining_disjoint_pair_le_remaining`) and disjoint-pair `natEulerTable` bounds (`natEuler_window_pow_le_windowRemaining`, `natEuler_disjoint_pair_pow_le_remaining`, `natEuler_disjoint_pair_doubling_le_remaining_exact`, `natEuler_disjoint_pair_doubling_le_layers_exact`).
 
 [Lift disjoint-window accumulation to arbitrary-length schedules `S : PTm 1`](PrimeReciprocals/ScheduleWindowReciprocalBounds.lean) via `term_induction_upto` (`schedule_zero_le`, `schedule_le_top`, `windowRemaining_empty`, `windowRemaining_sub_le_remaining`, `windowRemaining_of_schedule_prod_le`, `remaining_of_schedule_prod_le`, `layers_of_schedule_prod_le`, `windowRemaining_of_schedule_dyadic_sum_le`, `remaining_of_schedule_dyadic_sum_le`, `layers_of_schedule_dyadic_sum_le`, `natEuler_schedule_doubling_le_remaining_exact`, `natEuler_schedule_doubling_le_layers_exact`).
+
+[Specialize arbitrary-length schedule accumulation to the concrete dyadic Euler-slot schedule `two + u(k) = 2^{E₀ + k}`](PrimeReciprocals/DyadicShellScheduleBounds.lean) (`dyadicEulerSchedule`, `dyadicShellExp`, `dyadicShellHalf`, `dyadicShellCap`, `dyadicShellGain`, `dyadicShellGainSum`, `two_add_dyadicEulerSchedule`, `dyadicEulerSchedule_mono`, `dyadicShellHalf_pos`, `dyadicShell_large_base`, `dyadicShell_dyadic_floor`, `dyadicShell_cap_fit`, `dyadicShell_width_lower`, `dyadicShell_doubling_le_remaining_exact`, `dyadicShell_doubling_le_layers_exact`, `dyadicShell_of_complementary_euler_le_remaining_exact`, `dyadicShell_of_complementary_euler_le_layers_exact`).
