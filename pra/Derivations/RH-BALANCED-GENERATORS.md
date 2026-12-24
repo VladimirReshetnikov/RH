@@ -4,6 +4,9 @@ The iPRA derivation
 [balanced_generator](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedGenerator.lean)
 constructs a balanced associate of every nonzero integral column in a
 field with an integral basis. It supplies both a unit and its inverse.
+The [coverage theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCoverage.lean)
+then places every other balanced associate within a fixed finite list
+of unit actions.
 The remaining counting problem for the [ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone)
 is to select exactly one associate from each orbit and control the
 variation of the selection test.
@@ -218,20 +221,27 @@ is $\|V\|\le (1+(K+1)CK)^d$. It only needs balance, equal norms,
 $x\ne 0$, and an integral $V$ with $xV=y$ in the given order.
 The comparison is symmetric in the two heights.
 
-Unit membership is a finite test. A unit has absolute norm one by
-multiplicativity, and $h(V)=1$ gives an integral inverse by applying
-the signed adjugate of multiplication by $V$ to $e$.
+The [unit test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitTest.lean)
+uses $h(V)=1$. Necessity follows by multiplicativity. For sufficiency,
+apply the signed adjugate of multiplication by $V$ to $e$ to get
+an integral inverse.
 
-Test a nonzero balanced $x$ against every integral unit in that box. Keep $x$ if it precedes or equals every balanced $xV$ in
-lexicographic order on the signed coefficients. This selects exactly
-one generator per orbit. Positive integer dilation preserves the
-balance tests and the ordering, since the norm scales by the $d$th
-power and every coefficient scales by the same positive integer.
+Put $U=(1+(K+1)CK)^d$. The [unit list](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitWord.lean)
+decodes each of the $(2U+1)^d$ words in the box and tests its norm.
+Replace any rejected column by $e$. Every list entry is a unit,
+and duplicates are harmless for comparisons. Given balanced $x,y$
+and an integral unit $V$ with $xV=y$, the [coverage proof](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCoverage.lean)
+supplies a specific index whose entry takes $x$ to $y$. The length
+of the list depends only on the order and basis.
 
 ## Lean work remaining
 
-1. Prove the bounded unit test and use it to select the least balanced
-   associate. Show existence, uniqueness and compatibility with dilation.
+1. For a nonzero balanced $x$, require $x$ to precede or equal each
+   balanced $xV$ from this list in lexicographic order on signed
+   coefficients. Prove that exactly one column in each orbit passes
+   the test. Show that positive integer dilation preserves the test
+   by scaling the norm by the $d$th power and all coefficients by
+   the same positive integer.
 2. Bound changes on each line via the [absolute comparison](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonVariation.lean),
    the [signed comparisons](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedComparisonVariation.lean)
    and [bounded conjunction](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ConjunctionVariation.lean).

@@ -25723,6 +25723,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPathIteration
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPathInduction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalUnitNorm
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBalancedGenerator
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalUnitTest
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalUnitWord
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBalancedCoverage
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching

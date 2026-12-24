@@ -4385,6 +4385,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPathInduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathInduction.lean) | Theorem `iterate` proves simultaneously that the pair remains a pair of integral inverses and that the carried height after t rounds is at most (1+KJ)^t times its initial value. The starting index is arbitrary. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitNorm.lean) | For integral u,w with uw = e, `norm_of_inverse` gives N(u) = 1 and `norm_associate` gives N(au) = N(a) for integral a. Theorems `associate_cancel` and `associate_nonzero` recover a from au and preserve nonvanishing even for rational a. |
 | [`Analysis/LinearAlgebra/Local/RationalBalancedGenerator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedGenerator.lean) | For a nonzero integral column a in a field of positive dimension with integral basis and identity, `balanced_generator` computes integral u,w with uw = e. The associate b = au is integral and nonzero, N(b) = N(a), and ‖b‖^d ≤ C^d·N(b) for C = (1+KJ)^S independent of a. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitTest.lean) | For integral V in an algebra with integral basis and identity, `unit_test` characterizes N(V) = 1 by an explicit integral right inverse. Theorem `inverse_of_norm` gives the witness `unitInverse` = R(V)♯e. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitWord`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitWord.lean) | The program `unitWord` decodes a centered word and substitutes the identity if the norm test fails. Theorem `unit_word` certifies an integral inverse for each output. Theorem `word_of_inverse` recovers every integral unit of height at most H at an index below (2H+1)^d. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedCoverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCoverage.lean) | For nonzero balanced integral X and balanced Y = XV with integral unit V, `balanced_coverage` finds a word j below (2U+1)^d carrying X to Y. The bound U = (1+(K+1)·C·K)^d depends on the field presentation and balance constant, independently of the common norm. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20161,6 +20164,27 @@ returns integral `u,w` with `uw = e`. For `b = au` it proves
 that `b` is integral and nonzero, `N(b) = N(a)` and
 `‖b‖^d ≤ C^d·N(b)`. Here `C = (1+KJ)^S` depends only
 on the dimension, the structure bound and the identity.
+
+#### A finite list of units for comparing balanced associates
+
+[Test an integral column V by its absolute norm](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitTest.lean).
+If `N(V) = 1`, the integral column `W = R(V)♯e`
+satisfies `VW = e`. Conversely, an integral right
+inverse forces `N(V) = 1`.
+
+[Decode the centered words and apply the norm test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitWord.lean).
+For a rejected word return the identity. Every output
+has an explicit integral inverse, and every integral
+unit of height at most `H` occurs up to entrywise
+equality among the `(2H+1)^d` outputs.
+
+[Cover all balanced associates by a single finite list](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCoverage.lean).
+In the field case let `X` be nonzero and `Y = XV` for
+an integral unit `V`. If both columns are balanced
+with constant `C`, their equal norms imply
+`‖V‖ ≤ U = (1+(K+1)·C·K)^d`. The index of `V` in
+this box gives a word below `(2U+1)^d` whose unit
+takes `X` to `Y`.
 
 #### A prime product for the selected progression
 
