@@ -930,9 +930,27 @@ works for every selection. The identity action would fail the
 balance test for several labels, since only input zero would
 contribute to output zero.
 
+## Which primes need a local check?
+
+Write \(O\) for the given order and \(B\) for its class bound.
+The [stabilizer test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerDegree.lean)
+says \(TA\subseteq pA\) exactly when the multiplication kernel on
+\(A\) has index one. This index is unchanged when we replace \(A\)
+by its [bounded representative](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerClass.lean)
+\(A'\). Let \(c=[O:A']\). Since \(c e\in A'\), the test gives
+\(cT=pY\) with \(Y\in A'\). For a prime \(p>B\) we have
+\(1\le c\le B<p\), so [coprime cancellation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeScale.lean)
+gives \(T\in pO\).
+
+Thus [ClassTable.maximal_below](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMaximalAt.lean)
+requires local maximality only for primes through \(B\), independently
+of the Euler cutoff. The order still matters. For example, in
+\(\mathbb Z[2i]\) the ideal with basis \(2,2i\) satisfies
+\((2i)A\subseteq 2A\) although \(2i\notin 2O\).
+
 ## Lean work remaining
 
-1. Obtain an order satisfying the local maximality condition.
+1. Obtain an order satisfying local maximality at the remaining primes.
 2. Construct the balanced label action for ordinary RH.
 3. Relate the selected factors in the upper and lower estimates
    to the required arithmetic products.

@@ -4790,6 +4790,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalStabilizerDegree`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerDegree.lean) | For a full ideal A, integral T and positive m, `stabilizer_degree` proves TA ⊆ mA exactly when the kernel has index one in A. Under this condition `stabilizer_image` computes an integral Y in A with TX = mY for each integral X in A. |
 | [`Analysis/LinearAlgebra/Local/RationalStabilizerClass`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerClass.lean) | For integral T and positive m, `stabilizer_transfer` preserves and reflects TA ⊆ mA under homothety of full ideals. Theorem `stabilizer_class` reduces the test to the chosen class representative without a local maximality hypothesis. |
 | [`Analysis/LinearAlgebra/Local/RationalClassDenominator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassDenominator.lean) | For a full integral lattice of positive dimension, `lattice_of_index_dvd` puts C times any integral column in that lattice if the index divides C. Theorem `class_denominator` uses the factorial of the class bound to obtain one positive multiple of the unit in every active representative. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerCoordinates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerCoordinates.lean) | For a full ideal with basis A, positive C and integral X = AY, `dilation_coordinates` tests membership of X in CA by divisibility of Y by C in the order. Theorem `stabilizer_coordinates` applies this to multiplication by each generator of A. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerMultiple`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerMultiple.lean) | Given TA ⊆ mA for positive m and an integral multiplier T, `stabilizer_multiple` uses Ce in the full ideal A to compute an integral Y in A with CT = mY. |
+| [`Analysis/LinearAlgebra/Local/RationalCoprimeScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeScale.lean) | In an integral order, `coprime_scale` deduces that T belongs to m times the order from CT = mY with integral T and Y, m ≥ 2 and gcd(C,m) = 1. |
+| [`Analysis/LinearAlgebra/Local/RationalClassMaximalAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMaximalAt.lean) | For a prime p above the class bound, `class_maximal_at` proves that TA ⊆ pA forces T into p times the order for every full ideal A. Theorem `ClassTable.maximal_below` reduces the table hypothesis to local maximality at primes at most the class bound, independently of the sieve cutoff. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23446,6 +23450,35 @@ the lattice. Every active representative
 has index dividing the factorial of the
 class bound. This gives a common positive
 multiple of the unit.
+
+#### Local maximality beyond the class bound
+
+[Check divisibility in the ideal basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerCoordinates.lean).
+Write X = AY with integral coordinates Y
+in the basis A of the ideal. Membership of
+X in CA is equivalent to divisibility of Y
+by C in the order. Both tests use the same
+integral witness.
+
+[Apply the multiplier to a multiple of the unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerMultiple.lean).
+Choose C with Ce in A. If T sends A into mA,
+the image of Ce gives a quotient Y in A.
+Since e is the unit, the resulting equality
+is CT = mY.
+
+[Cancel a scalar coprime to the modulus](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeScale.lean).
+Split the unit as e = CA + V with TV = mW.
+Substituting CT = mY gives T = m(YA + W)
+with integral quotient. Thus T belongs to
+m times the order.
+
+[Reduce local maximality to the small primes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMaximalAt.lean).
+Transfer the image condition to the chosen
+representative. Its positive index C lies
+below p when p exceeds the class bound.
+Applying T to Ce and cancelling C proves
+divisibility by p. The remaining primes
+depend only on the order.
 
 #### A prime product for the selected progression
 
