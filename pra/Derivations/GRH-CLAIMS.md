@@ -4653,6 +4653,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableCoverage.lean) | The condition `Covers` asks that for any full ideal, each nonzero integral member of relative size from two through the cutoff belong to a listed factor kernel. Under this hypothesis, `Valid.coverage` places each occupied row other than zero in the image of some factor. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelAction`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelAction.lean) | The structure `LabelAction` requires labels in range on every address, a trivial principal action, compatible permutations on active classes and trivial permutations for selected factors below N. Theorems `LabelAction.row_range` and `LabelAction.fixes` transfer the range and unit laws to rows. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableSieve`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableSieve.lean) | Given a valid class table, a positive cutoff, `Covers`, `LabelAction` and the prescribed degrees g(t) + 2, `Valid.productTable` constructs the reciprocal sieve’s `productTable` on the indexed ideal rows with unit at index zero. |
+| [`Analysis/LinearAlgebra/Local/RationalSingularResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSingularResidue.lean) | For an integral square matrix B and a prime p dividing its absolute determinant, `no_identity_key` rules out every integral right inverse modulo p. The product BU cannot have the residue key of the identity. |
+| [`Analysis/LinearAlgebra/Local/RationalSingularCollision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSingularCollision.lean) | In a generated model, if a prime p divides the absolute determinant of an integral square matrix B, `square_collision` gives distinct indices below (p^d)^d whose decoded matrices have equal product keys after left multiplication by B. |
+| [`Analysis/LinearAlgebra/Local/RationalResidueKernelColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueKernelColumn.lean) | At a generated model point, `separating_column` distinguishes two integral square matrices with different residue keys. If their products on the left by B have the same key, `kernel_column` gives integral Z and Y with Z nonzero modulo p and BZ = pY, for positive d and p. |
+| [`Analysis/LinearAlgebra/Local/RationalModularNullVector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalModularNullVector.lean) | For an integral square matrix B of positive dimension and a prime p dividing its absolute determinant, `modular_null_vector` gives integral columns Z and Y at a generated model point with BZ = pY and Z outside the lattice pI. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22322,6 +22326,34 @@ label action and the degree identities. The
 programs for sizes, labels and multiplication
 then satisfy the sieve conditions with unit
 at index zero.
+
+#### Finding a nonzero kernel column modulo a prime
+
+[Exclude the identity from the product residues](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSingularResidue.lean).
+If p divides the determinant of B, then it
+divides the determinant of every integral
+product BU. A matrix congruent to the identity
+modulo p has determinant prime to p.
+
+[Find distinct inputs with equal product residues](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSingularCollision.lean).
+Multiplication by B acts on the bounded interval
+of square matrix keys. If it were injective,
+bounded inversion would give a preimage of
+the identity key. The missing key therefore
+forces a collision.
+
+[Extract a nonzero kernel column from a collision](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueKernelColumn.lean).
+Since the input residues differ, some integral
+column T makes `Z = (U − V)T` nonzero modulo p.
+Applying the quotient of the product difference
+to T gives an integral column Y with `BZ = pY`.
+This step works for any positive modulus.
+
+[Obtain a modular null vector from the determinant](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalModularNullVector.lean).
+At a model point, a prime divisor p of the
+absolute determinant supplies integral columns
+Z and Y with `BZ = pY` and Z nonzero modulo p,
+provided the dimension is positive.
 
 #### A prime product for the selected progression
 
