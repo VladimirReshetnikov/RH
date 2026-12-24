@@ -1710,6 +1710,54 @@ Here is how the proof obtains the finite programs.
   at most $B(x)$. This supplies the required norm lift without choosing
   a preferred preimage in the arithmetic hypotheses.
 
+## Building the subgroup from tables of exponents
+
+At a model point, take a
+[periodic action](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionNorm.lean)
+$S$ with period $n>0$. Let
+$V_0,\ldots,V_{q-1}$ be a family of unit columns given by a term.
+For an $n$ by $q$ table $A$ of natural exponents define
+
+$$
+R_i(A)=\prod_{j<q}V_j^{A_{ij}},\qquad
+P_0(A)=e,\qquad P_{i+1}(A)=R_i(A)\,S(P_i(A)).
+$$
+
+Write $P(A)=P_n(A)$ and $T(A)=\sum_{i<n}\sum_{j<q}A_{ij}$.
+The [orbit product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMonomialProduct.lean)
+is a unit and takes addition of exponent tables to multiplication.
+Let $\rho$ move the first row to the end. The
+[rotation laws](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMonomialCycle.lean)
+give $T(\rho A)=T(A)$ and $P(\rho A)=S(P(A))$, including when $n=1$.
+
+A unit $v$ belongs to
+[$\Lambda$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedOrbit.lean)
+if two term tables satisfy $T(A)=T(B)$ and $P(A)=vP(B)$.
+Adding pairs of tables gives multiplication and exchanging the two
+tables gives inversion. This proves the
+[subgroup laws](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedSubgroup.lean).
+Rotating both witnesses gives
+[stability](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedRotation.lean).
+These facts require no independence hypothesis on the family.
+
+The additional hypothesis
+[OrbitGapBound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedRigidity.lean)
+asks for a primitive recursive bound $H(v)$ on $|A_{ij}-B_{ij}|$
+for **every** witness pair for $v$. Under this hypothesis, if the
+tables have equal totals and equal products, they agree entrywise.
+Indeed, [bounded induction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitScaleInduction.lean)
+preserves product equality after multiplying the tables by a common
+factor. Use $H(e)+1$ as that factor. Any unequal entries would violate
+the bound at the identity.
+
+Now suppose a unit $v$ satisfies $S(v)=v$ and $P(A)=vP(B)$, with arbitrary totals.
+The two tables $A+\rho B$ and $B+\rho A$ have equal totals and
+[equal products](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitTables.lean).
+Entrywise equality followed by induction down each column gives
+[$A_{ij}+B_{0j}=B_{ij}+A_{0j}$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitDifference.lean).
+Thus the exponent difference is constant down each column. The existence
+of suitable seed units and the bound on all their relations remain open.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -1722,5 +1770,7 @@ Here is how the proof obtains the finite programs.
    primes. For larger indices, justify the required norm class
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
-   point. For the unit bound, construct the subgroup and distinguished
-   unit and verify conditions 1–4 above, or give another proof of the bound.
+   point. For the unit bound, construct the seeds and prove the bound
+   on exponent differences. Complete the membership algorithm, height
+   descent, bounded norm lifts and distinguished unit in conditions 1–4
+   above, or give another proof of the bound.

@@ -5238,6 +5238,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrbitScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitScale.lean) | Theorem `orbitMonomial_scaleBox` identifies scaling through the parameter with scaling the exponent table directly. Theorem `PeriodicAction.scale_succ` multiplies the result at c by the original orbit monomial to obtain the result at c + 1. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitScaleInduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitScaleInduction.lean) | Theorem `PeriodicAction.scale_eq` preserves equality of two orbit monomials when both exponent tables are multiplied by the same natural number. |
 | [`Analysis/LinearAlgebra/Local/RationalBalancedRigidity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedRigidity.lean) | Under `OrbitGapBound` for every balanced representation of each unit, `OrbitGapBound.rigid` proves entrywise equality of any two exponent tables with equal totals and equal orbit monomials. |
+| [`Foundations/GeneratedModels/BoxColumnDifference`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxColumnDifference.lean) | Theorem `box_column_difference` shows that when the difference between two arrays in one column is unchanged between adjacent rows through i, its values at rows zero and i agree. The comparisons use natural addition. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitMonomialCycle`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMonomialCycle.lean) | For any positive period n, `PeriodicAction.cycle_product` identifies rotation of the n exponent rows with application of the action. Theorem `PeriodicAction.cycle_sum` preserves the exponent total under the same rotation. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedOrbitTables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitTables.lean) | Theorem `fixed_orbit_cross` eliminates a fixed unit from a ratio of orbit monomials by rotation and cross multiplication. Under `OrbitGapBound`, `OrbitGapBound.fixed_cross` equates the corresponding entries of the two cross sums. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedOrbitDifference`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitDifference.lean) | Under the orbit gap bound, `OrbitGapBound.fixed_difference` makes the signed exponent difference constant down each column whenever the orbit monomials differ by a fixed unit, even for unequal exponent totals. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27319,6 +27323,36 @@ H(e) + 1. They still represent the
 identity as a ratio and have equal total
 exponents. A nonzero entry difference
 would now exceed H(e).
+
+#### Differences along columns
+
+[Compare one column at the two endpoints](Lean/IPRADerivations/Foundations/GeneratedModels/BoxColumnDifference.lean).
+Write equality of successive differences
+as equality of cross sums. Induction
+combines the first i comparisons into
+one equality between rows zero and i.
+
+[Rotate at the predecessor of a positive period](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMonomialCycle.lean).
+Express the period as the successor of
+its predecessor, rotate the rows and
+return to the given period. This identifies
+both the new product and the unchanged
+total for the same array.
+
+[Eliminate a fixed unit from the product equation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitTables.lean).
+Rotate the two arrays. The action
+preserves their ratio, so the two cross
+products agree. The new exponent totals
+are equal even when the old totals differ.
+Rigidity then identifies each entry of
+the two cross sums.
+
+[Recover all differences from the first row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitDifference.lean).
+Before the final row, rotation reads
+the next row. The cross sums therefore
+compare adjacent differences along
+each column. Propagate those equalities
+to compare any row with row zero.
 
 #### A prime product for the selected progression
 
