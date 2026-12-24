@@ -1863,6 +1863,46 @@ on the original cyclic inclusion and separation data, a nonempty
 family of seed units, and the stated height inequalities. Constructing
 these data in the required orders remains open.
 
+## Testing the units at one precision
+
+[CyclicInclusion.index_of_places](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPlaceIndex.lean)
+reduces both height arguments to tests with one fixed family of scaled
+evaluations $s_i$ and a common denominator $Q$. The index $i$ runs
+over the same rectangular array as the units $E_i$.
+
+The [comparison hypotheses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceSizes.lean)
+are $R h(z)\le\max_i s_i(z)\le U h(z)$ and two inequalities at every
+place. With $\delta=\eta h(z)h(y)$ they read
+
+$$
+ Qs_i(zy)\le 2s_i(z)s_i(y)+\delta,\qquad
+ s_i(z)s_i(y)\le 2Q s_i(zy)+\delta.
+$$
+
+The [tests on the seeds](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlacePeaks.lean)
+bound each $s_i(E_i)$ from below by $P$, all $s_j(E_i)$ from above
+by $F$, and those with $j\ne i$ by $L$. They also bound $h(W)$ from
+above and all $s_j(W)$ from below. The scalar inequalities in
+`PlaceBudget` guarantee enough room for the multiplication error.
+
+For example, $F\le RA$ gives $h(E_i)\le A$. Choose a place detecting
+the height of $E_i E_j$ for $i\ne j$. At least one factor has
+evaluation at most $L$ there, so
+$QR h(E_i E_j)\le 2FL+\eta A^2\le QRB$.
+For expansion choose a place with $s_i(z)\ge R h(z)$. Then
+
+$$
+ PR h(z)\le 2QU h(E_i z)+\eta A h(z).
+$$
+
+Thus $2QUT+\eta A\le PR$ gives the required expansion.
+For [contraction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceContraction.lean)
+choose the cell using $y$ alone. A place detecting $h(E_i z)$ either
+sees a small value of $E_i$ or is the chosen place, where the second
+product inequality controls $s_i(z)$ through $h(zy)$. This proves the
+bound uniformly in $z$. All later iterations use exact height
+inequalities, so they require no increase in precision.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -1875,6 +1915,6 @@ these data in the required orders remains open.
    primes. For larger indices, justify the required norm class
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
-   point. For the unit bound, construct the seeds and verify the
-   height estimates for the cells, their pairwise products, the
-   inverse full product, expansion and contraction.
+   point. For the unit bound, construct the seed units and the
+   scaled evaluations for the required orders, and establish the
+   comparison hypotheses and the numerical tests above.
