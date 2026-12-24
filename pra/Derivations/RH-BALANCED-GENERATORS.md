@@ -1503,6 +1503,32 @@ The multiplier stays nonzero under inclusion. This proves equality
 of the original ideal classes and retains the specific scalar
 needed for the second part of the embedding criterion.
 
+## A fixed unit from each fixed class
+
+For a fixed class use its canonical ideal $L$ and the computed image
+$L'=\sigma(L)$. These have equal indices by
+[the inverse-action calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionWeight.lean).
+Compute a nonzero integral $U$ such that $UL'=bL$, with $b$ the
+index of $L'$. This convention gives $(U/b)\sigma(L)=L$.
+
+In matrix coordinates $[U]SL=bLW$ for an integral $W$.
+[Iterating](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedLattice.lean)
+through the period gives $[Z_n(U)]L=b^nLW^n$, where $Z_n$
+is the orbit product. Maximality implies that
+$\eta=Z_n(U)/b^n$ is integral. The absolute norm of $U$ is
+$b^d$, with $d$ the dimension of the source. The quotient therefore
+has absolute norm one. The action fixes it since it cyclically
+permutes the factors. This proves
+[PeriodicAction.fixed_unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassUnit.lean).
+
+A [binary term](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedUnitReader.lean)
+computes this unit from a class address. Any bounded tag on fixed
+units now gives a bounded tag on the fixed classes. A
+[bounded search](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedTagRepresentative.lean)
+selects the same representative for every class with a given tag.
+The arithmetic choice of tags must still ensure that units with
+equal tags differ by a norm of a unit.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.

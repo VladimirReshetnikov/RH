@@ -5085,6 +5085,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrbitQuotientUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitQuotientUnit.lean) | For positive b, an integral multiplier of absolute norm b^d and an orbit product b^N η with η integral, `orbit_quotient_unit` gives absolute norm one for η. Theorem `orbit_quotient_fixed` transfers invariance of the product to η. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedMultiplier.lean) | For a full ideal L whose class is fixed, `PeriodicAction.fixed_multiplier_norm` gives the computed multiplier absolute norm b^d, where b is the image ideal index. Theorem `PeriodicAction.multiplier_maps` sends L into bL by the twist attached to a homothety of the image with L. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedClassUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassUnit.lean) | For a full ideal with fixed class in a maximal order, `PeriodicAction.fixed_unit` computes an integral unit η fixed by the generator and writes the orbit product of the computed multiplier as b^n η for the image ideal index b. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedUnitReader`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedUnitReader.lean) | Theorem `fixedUnitReader_at` evaluates the binary program at address i as the fixed class unit computation on its decoded ideal basis. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedAddressUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedAddressUnit.lean) | With class presentations, `PeriodicAction.fixed_class_basis` shows that an active fixed address decodes to a full ideal in the same class as its image. Under maximality, `PeriodicAction.fixed_address_unit` certifies the reader output as a fixed unit. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedTagRepresentative`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedTagRepresentative.lean) | Theorem `fixedTagRep_spec` recovers an active fixed representative with the same tag as the active fixed input. Theorem `fixedTagRep_eq` gives equal representatives for equal tags. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedUnitTag`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedUnitTag.lean) | Theorem `fixedUnitTag_at` applies a tag program to the computed unit. Under maximality and class presentations, `PeriodicAction.fixed_tag_bound` transfers a tag bound to active fixed addresses and `PeriodicAction.fixed_tag_pair` gives fixed units with matching tags at an input and its representative. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26043,6 +26047,38 @@ ideal. The multiplier norm formula
 makes the quotient a unit, and
 invariance of its orbit product shows
 that the generator fixes this unit.
+
+#### Reading and labeling units of fixed classes
+
+[Evaluate the unit program at a class address](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedUnitReader.lean).
+Decode the ideal basis and compute
+its image under the action. The reader
+forms the multiplier and divides its
+orbit product by the corresponding
+power of the image index.
+
+[Certify the unit at an active fixed address](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedAddressUnit.lean).
+The class action reads the class of
+the transported ideal. At a fixed
+address this agrees with the class of
+the decoded ideal. Maximality now gives
+an integral unit fixed by the action.
+
+[Choose the first fixed address with a given tag](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedTagRepresentative.lean).
+Search through the class limit,
+including its endpoint, for an active
+fixed address with the input tag.
+An active fixed input witnesses success.
+Equal tags run the same search and give
+the same representative.
+
+[Match the computed units by their tags](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedUnitTag.lean).
+Compose a tag program with the fixed
+unit reader. Any bound on the tags of
+fixed units applies to active fixed
+classes. At such an address the search
+returns an active fixed representative
+whose computed unit has the same tag.
 
 #### A prime product for the selected progression
 
