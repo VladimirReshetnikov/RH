@@ -1306,6 +1306,24 @@ equality is preserved by multiplication. Their joint label
 vanishes exactly when the first tag agrees with its value on
 the unit and $G(a)$ lies in the image of $U$.
 
+## From ideals to the selected factors and graph
+
+Let $G$ be the relative class norm and $U$ the class map defining
+the quotient. For a paired kernel $P$, it is enough to find $J$
+as in the equal-index test with class in the image of $U$.
+If the residue tag also takes its unit value on $w(P)$, the
+[joint label vanishes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormQuotientKernel.lean).
+For a full ideal $B$ prime to the conductor, the same test on
+$B,J$ [realizes a point](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormQuotientPoint.lean)
+whose first coordinate is the character at $w(B)$ and whose
+second coordinate is the consecutive quotient label of $J$.
+For the computed maximal order, [presentations are available](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderNormPresentation.lean)
+at the index times the common denominator for every full ideal.
+
+For any [valid table of paired kernels](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableProductTags.lean),
+multiplication congruence supplies the translation hypotheses on
+every row. Only the selected rows need the vanishing test.
+
 ## Lean work remaining
 
 1. Construct the relative norm map for the specific extensions,

@@ -4956,6 +4956,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassOrbitQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOrbitQuotient.lean) | The `orbitQuotient` program numbers image cosets consecutively. Theorem `ClassHom.quotient_eq_iff` detects equal cosets by equality of labels and `ClassHom.quotient_zero_iff` characterizes label zero by image membership. Multiplication respects label equality and each label has an active representative. |
 | [`Analysis/LinearAlgebra/Local/RationalClassTagPullback`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassTagPullback.lean) | The binary program `pullTag` composes a tag with a class map. Theorem `ClassHom.pullback` brings a tag congruence to the source of a class homomorphism. Theorem `ClassImage.ProductCongruence.encoder` gives a tag congruence on the encoder of a joint image. |
 | [`Analysis/LinearAlgebra/Local/RationalClassJointQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassJointQuotient.lean) | For class homomorphisms G and U with common target, `jointQuotient` pairs any tag F with the coset label of G(i) modulo the image of U. Theorem `ClassHom.joint_zero_iff` identifies label zero by F(i) agreeing with its principal value and G(i) belonging to the image of U. Tag congruence of F gives `ClassHom.joint_congruence`. |
+| [`Analysis/LinearAlgebra/Local/RationalNormQuotientKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormQuotientKernel.lean) | Theorem `RelativeNorm.joint_congruence` pairs the residue tag with the relative norm modulo a second class image. Under the dimension relation, `RelativeNorm.quotient_kernel_zero` gives label zero for a paired kernel whose coprime degree has the tag of one when a full target ideal of equal index contains all member norms and represents a class in that image. |
+| [`Analysis/LinearAlgebra/Local/RationalNormQuotientPoint`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormQuotientPoint.lean) | Given the dimension relation, a presented full ideal B of index coprime to the tag modulus and a full target ideal J of equal index containing the norms of members of B, `RelativeNorm.quotient_point` realizes the index tag and the quotient label of J together in the joint image. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableProductTags`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableProductTags.lean) | For a valid table with class presentations and product congruence, `Valid.product_tags` derives the factor tag laws from a zero label test at the shifted principal class for each selected factor in range. Theorem `ordered_product_tags` specializes to the ordered list with computed partners. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderNormPresentation`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderNormPresentation.lean) | From the original order data, `OrderProgram.enlarged_multiple` obtains presentations on every active class of the enlarged order at any positive multiple of its class denominator. Theorem `OrderProgram.enlarged_ideal` takes the ideal index as multiplier to present any full ideal in that order. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24858,6 +24862,40 @@ is zero exactly when F takes its principal
 value at i and some active j satisfies
 G(i) = U(j). This test works for any F,
 including a residue tag.
+
+#### Testing quotient labels on ideals
+
+[Detect the zero quotient label at a paired kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormQuotientKernel.lean).
+The degree must be coprime to the tag modulus
+and have the tag of one. To test the second
+component, find a target ideal of the same
+index containing the norms of kernel members.
+Its class may be any class in the image of
+the second homomorphism.
+
+[Realize a pair of tags from two ideals](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormQuotientPoint.lean).
+Use the active class of B as the witness.
+The first coordinate is the tag of its
+coprime index. Inclusion of the member
+norms in J and equality of the two indices
+give the second coordinate by taking the
+quotient label of the class of J.
+
+[Obtain the table action from product congruence](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableProductTags.lean).
+The complementary multiplier in each
+kernel pair supplies the class shift.
+Product congruence gives the two translation
+laws. For selected factors it suffices to
+test that the shifted principal class has
+label zero. The same argument applies to
+the computed ordered list.
+
+[Present arbitrary ideals of the enlarged order](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderNormPresentation.lean).
+Multiply the class denominator by the index
+of a full ideal A. The resulting modulus m
+works on every class and ensures me belongs
+to A. Transfer the presentation from its
+class representative to A at this modulus.
 
 #### A prime product for the selected progression
 
