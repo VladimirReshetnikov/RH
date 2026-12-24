@@ -1,5 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitPrefixCell
-import IPRADerivations.Foundations.GeneratedModels.BoxPrefixParameter
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPackedUnitPrefix
 
 /-! # Read the size of a partial product from a variable cutoff -/
 
@@ -11,7 +10,7 @@ namespace LeanProofs.IPRA.Analysis.RationalIntegralRepresentation
 
 open_ipra
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (theory cutBox packedCut packedCut_at)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory cutBox packedCut)
 open RationalMatrixAlgebra (matEq)
 
 variable {M : PRAModel} {x : M.V} {p : OrderProgram} {V : PTm 2} {S n q a v w : PTm 1}
@@ -34,13 +33,8 @@ theorem SeedUnits.slice_size (u : SeedUnits M x p V q) (t : PeriodicAction M x p
       (orbitMonomial (scaledSeed V) (packedCut A) p.E p.e S p.d q n (pairT (pairT q k) (var 0))) N) ≐
       unitSize p.d p.D (powerTimes p.E p.e p.d a (orbitValue p S n q V (cutBox A q k)) N))
         ∈ theory M x := by
-  have seed (j : PTm 1) :
-      (inst2 (scaledSeed V) j (pairT (pairT q k) (var 0)) ≐ inst2 V j (var 0)) ∈ theory M x := by
-    ipra_derive []
-    exact scaledSeed_at _ _ _ _
-  refine c.pow_mul_congr (t.orbitMonomial_unit _ n (fun j hj =>
-    (u j hj).of_code (seed j))) (t.orbitMonomial_unit _ n u) t.source N ?_
-  exact orbitMonomial_congr₂ _ _ _ _ (fun j _ => seed j) (fun i j _ _ => packedCut_at A q k i j)
+  obtain ⟨b,eq⟩ := u.packed_prefix t A k
+  exact c.pow_mul_congr b (t.orbitMonomial_unit _ n u) t.source N eq
 
 #print axioms UnitColumn.pow_mul_congr
 #print axioms SeedUnits.slice_size

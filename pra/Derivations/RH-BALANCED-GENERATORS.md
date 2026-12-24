@@ -2150,7 +2150,7 @@ and deduce $Q X^{r-1}\le 2GAr\,s_m(E_m)$.
 
 For $r=nq\ge2$ the [choice of constants](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakChoice.lean)
 is independent of the units and the evaluation matrices. Write
-$c=1+h(e)+2J+C_0$ and use $A,H,I,G$ above. Set $D=4B$ and
+$c=1+h(e)+2J+C_0+T$ and use $A,H,I,G$ above. Set $D=4B$ and
 $B\ge1$. In the notation of the preceding section the recovery
 scale is $R$, and the final peak tests use the smaller scale $XZ$.
 
@@ -2165,8 +2165,8 @@ $$
 \end{aligned}
 $$
 
-The optional term $T$ can cover a lower bound required by the
-construction of the rows. The [precision proof](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakPrecision.lean)
+The optional term $T$ raises both $c$ and $H'$ so the decoder can
+require a larger ratio $Q/R=c$ as well as a larger denominator. The [precision proof](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakPrecision.lean)
 gives $H'\le R,Q$. Using $c$ for the full product lets us choose
 $G$ before $K$. Using $K$ for the [final peak tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitPeaks.lean)
 absorbs the two losses $G$ and $2GAr$ in the lower bounds.

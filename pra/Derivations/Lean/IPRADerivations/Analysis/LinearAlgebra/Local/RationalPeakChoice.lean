@@ -15,10 +15,10 @@ open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
 variable {M : PRAModel} {x : M.V} {p : OrderProgram} {r J B : PTm 1}
 open PeakPlan
 
-/-- T can cover a further lower bound on the denominator required
-by the construction of the rows. Choose c and m before X and H. -/
+/-- T sets a floor on both the comparison constant and the
+precision used to construct the rows. Choose c and m before X and H. -/
 def PeakPlan.choose (p : OrderProgram) (r J B T : PTm 1) : PeakPlan :=
-  let c := (one + unitSize p.d p.D p.e) + (two*J + peakConstant p J B)
+  let c := (one + unitSize p.d p.D p.e) + (two*J + peakConstant p J B) + T
   let m := (one + lowerCost p r c) + gapCost p r c * r
   let X := (PlaceScale.minimum (c*m) + gapCost p r c) + succ (c*c)
   let H := ((orbitHeight c r + pw X r) + (inverseRoom p r c B + errorRoom r c X B)) + T
@@ -45,6 +45,12 @@ theorem PeakPlan.choose_extra (p : OrderProgram) (r J B T : PTm 1) :
   ipra_derive []
   exact le_add_left _ _
 
+theorem PeakPlan.choose_comparison (p : OrderProgram) (r J B T : PTm 1) :
+    le T (choose p r J B T).c ∈ theory M x := by
+  ipra_derive []
+  exact le_add_left _ _
+
+#print axioms PeakPlan.choose_comparison
 #print axioms PeakPlan.choose_valid
 #print axioms PeakPlan.choose_extra
 
