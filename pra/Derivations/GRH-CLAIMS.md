@@ -4143,6 +4143,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalTableMask`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTableMask.lean) | If a program outputs one when P holds and zero otherwise, `tests.pick_term` proves that each masked summand selects the shared weight under P. The test may use row, column, stage and position. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicTableProgram`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicTableProgram.lean) | If one test computes the prescribed selections for every in-range cell and position through stage J, `tableTest.cells` constructs the selected damped sums at each stage. The final diagonal selection of one common position of size one gives the identity by `tableTest.terminal`. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ProgrammedEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ProgrammedEulerWeight.lean) | For a sieve program at the prescribed cutoff with N ≤ J, positive d,L,r, d ≤ C and Z ≥ 3C, `sieveProgram.weight_bound` derives w^r ≤ coefficient d r Z · L for the normalized selected weight. Theorem `sieveProgram.columns` reads the initial ordinary sums from the test. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPermutationImage`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPermutationImage.lean) | Given c = p(a), `image_iff_at` proves c = i iff a = b(i) from b(p(a)) = a and p(b(i)) = i. For a permutation at a model point, `image_iff` supplies this test for any in-range a and i. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTableLabel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTableLabel.lean) | Theorem `label_at` evaluates the selection program from its packed inputs. Theorem `label_test` shows that position l contributes to cell (i,j) at stage t precisely when t < stop(l) and A(l,j) = i. |
+| [`Foundations/GeneratedModels/StoppingStage`](Lean/IPRADerivations/Foundations/GeneratedModels/StoppingStage.lean) | At a model point, `stops_iff` identifies the transition from t < s to t + 1 ≥ s by s = t + 1. With an additional fixed condition P, `loss_iff` characterizes loss of the joint test by s = t + 1 and P. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicLabelSelection`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicLabelSelection.lean) | Theorem `label_selection` implements the sieve test from stopping stages and column labels. If the unique position surviving stage J has size one and fixes every column label, `unitRow.last` supplies the final diagonal selection. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicLabelProduct`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicLabelProduct.lean) | For in-range labels and a permutation p, `labelProduct.matching_step` gives the matched sieve tests from a partial bijection multiplying sizes by q, the cutoff and stopping conditions, and the action of p on the image labels. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabeledEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabeledEulerWeight.lean) | Given the ranked size and prime bounds, initial ordinary prefix comparisons and a bounded label action with a unique surviving unit, compatible products and fixed actions on selected prefix steps, `labelAction.weight_bound` gives w^r ≤ coefficient d r Z · L for the normalized weight. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18440,6 +18446,42 @@ actions on selected prefix steps and the final diagonal selection.
 The ordinary prefix comparisons with column zero apply only at
 stage zero. Given `N ≤ J`, positive `d,L,r`, `d ≤ C` and `Z ≥ 3C`,
 the normalized weight satisfies `w^r ≤ coefficient d r Z · L`.
+
+#### Selection by stopping stage and label
+
+To [test a label under a permutation](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPermutationImage.lean), compare
+`p(a)` with `i` or compare `a` with `p⁻¹(i)`. The equivalence
+uses only the inverse equations at the source and target.
+
+The [label test](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTableLabel.lean) selects position `l` for cell
+`(i,j)` at stage `t` exactly when `t < stop(l)` and `A(l,j) = i`.
+The stopping stage is common to all columns, while the label
+may depend on the column.
+
+A fixed condition `P` restricted to stages below `s`
+[ceases to hold](Lean/IPRADerivations/Foundations/GeneratedModels/StoppingStage.lean) between `t` and `t+1` exactly when
+`P` holds and `s = t+1`.
+
+For the [final selection by labels](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicLabelSelection.lean), require that
+exactly one position `k` remains active at stage `J`. Its size
+must be one and its labels must satisfy `A(k,j) = j` for every
+in-range column. This supplies `lastMask`.
+
+For [a step on labeled positions](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicLabelProduct.lean), the partial
+bijection multiplies sizes by `q` and acts on each label by
+`p`. A missing image requires `qu ≥ X`. Every position stopping
+at `t+1` must have a preimage, and a matched image must stop at
+`t+1` exactly when its source is active at `t`. With in-range
+labels and a permutation `p` these tests supply `matched`.
+
+The [labeled weight estimate](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabeledEulerWeight.lean) constructs the
+selection test from the labels and stopping stages. Supply the
+bounded label action above, with all labels fixed at each selected
+prefix step. Keep `N ≤ J`, positive `d,L,r`, `d ≤ C` and `Z ≥ 3C`.
+At the prescribed cutoff `X` the prime prefix, size and multiplicity
+bounds, sorted table of `CX` positive sizes with `i < Cuᵢ` and
+initial ordinary prefix comparisons remain inputs. The normalized
+weight satisfies `w^r ≤ coefficient d r Z · L`.
 
 #### A prime product for the selected progression
 

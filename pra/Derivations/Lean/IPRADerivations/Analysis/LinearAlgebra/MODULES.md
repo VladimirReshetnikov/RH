@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 267 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 268 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -19,6 +19,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalAssembleRows`](Matrices/RationalAssembleRows.lean) | Matrix rows | Theorem `assembleRows_at` identifies the cell at i,j of an r × m table with the j-th cell of the row returned by the program at i. Theorem `assembleRows_row` recovers the whole row as a rational matrix for every i < r. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSumTable`](Matrices/RationalSumTable.lean) | Matrix entries | One binary term B specifies a sequence of rectangular matrices. Theorem `terms_at` unpacks the summand at a given stage and cell. For i < r and j < s, `cell_sum` identifies the cell code with the sum of its N terms. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTableMask`](Matrices/RationalTableMask.lean) | Matrix entries | If a program outputs one when P holds and zero otherwise, `tests.pick_term` proves that each masked summand selects the shared weight under P. The test may use row, column, stage and position. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTableLabel`](Matrices/RationalTableLabel.lean) | Matrix entries | Theorem `label_at` evaluates the selection program from its packed inputs. Theorem `label_test` shows that position l contributes to cell (i,j) at stage t precisely when t < stop(l) and A(l,j) = i. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRowPrefix`](Matrices/GaussianRowPrefix.lean) | Row rank | For a Gaussian rational table of full row rank, `prefix_rank` uses the same computed right inverse to prove full row rank on any initial segment of the rows. |
 | [`Analysis/LinearAlgebra/Gram/SpreadBasisIntegerFrame`](Gram/SpreadBasisIntegerFrame.lean) | Integer pivot frames | Given two integer tables in Gaussian rational codes whose second block spans, `frame_integral` proves integrality of the pivot frame and `integer_frame_full` proves full rank of its rational integer reading. |
 | [`Analysis/LinearAlgebra/Determinants/GaussianDeterminantSignTransport`](Determinants/GaussianDeterminantSignTransport.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) (actual field-algebra prerequisites) | Actual Gaussian sign flip for numerical adjacent words and retained ranks, with validity derived from original rank bounds. Same arbitrary raw scalar factors give an actual zero signed pair sum, and actual PR4 output fields are proved. Raw double negation equals canonical recode; the original-code identity has its canonical guard. Exchanged-factor matching, determinant alternation and kernel laws remain separate. |
