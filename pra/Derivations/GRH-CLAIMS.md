@@ -4589,6 +4589,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassRow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRow.lean) | The bit `classRow` tests a class address and a word. Theorem `classRow_iff` characterizes acceptance by `classBit` and occupancy. Under the order hypotheses, `classRow_bounds` places accepted addresses and words below `classLimit` and `wordLimit`, with relative size from one through v. |
 | [`Analysis/LinearAlgebra/Local/RationalClassRowMaps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowMaps.lean) | Theorems `classPush_at` and `classPull_at` identify forward and reverse word maps with the corresponding subideal row programs at specified class addresses. The predicate `rowTest` checks membership in the kernel of T on the target lattice. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelRowEdge`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelRowEdge.lean) | Given two accepted class addresses and a kernel pair, `row_edge` proves that the source, target and kernel of T on the target are full ideals. It gives inclusion of the kernel in the target and identifies its index with the degree at a fixed full reference ideal. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRowProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowProduct.lean) | If the degree times the relative size of an accepted row stays within the cutoff, `class_product` proves that its image is accepted, passes the target kernel test and has exactly that scaled size. Applying `classPull` recovers the original word. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRowDivision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowDivision.lean) | For an accepted target row passing the kernel test, `class_division` produces an accepted source row. Its relative size times the reference degree equals the target size and fits the cutoff. Applying `classPush` recovers the target word. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRowEarlier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowEarlier.lean) | For an accepted source whose scaled size fits the cutoff, `class_earlier` shows that a row test separated from the multiplication step holds on the target exactly when it holds on the source. The separation witness may use equal moduli. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRowTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowTest.lean) | Theorem `rowTestBit_iff` expresses kernel membership by one coset code comparison. On an accepted target, `rowTestBit_image` characterizes a result of one by acceptance of the computed source, the scaled size bound and recovery of the target word by multiplication. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21834,6 +21838,32 @@ For any two accepted class addresses, the
 target contains its full kernel for T. The index
 of this inclusion is the degree computed at a
 fixed reference ideal, independently of the target.
+
+[Multiply an accepted class row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowProduct.lean).
+When the scaled size fits the cutoff, the
+image passes the kernel test in the target
+class. Its size equals the original size times
+the reference degree. Division recovers the
+original word.
+
+[Divide an accepted target row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowDivision.lean).
+Membership in the kernel supplies a source row
+whose scaled size equals the target size and
+therefore fits the cutoff. Multiplication sends
+this preimage back to the target word.
+
+[Preserve a second kernel test during multiplication](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowEarlier.lean).
+Suppose `U + V = e`, `TU = mF` and `PV = nW`
+for integral columns. The test for P modulo n
+has the same result on an eligible source row
+and its image under the step for T modulo m.
+This applies even when the moduli coincide.
+
+[Recognize which accepted rows are images](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowTest.lean).
+One coset code comparison suffices. It succeeds
+exactly when the computed source is accepted,
+its scaled size fits the cutoff and multiplication
+returns the original word.
 
 #### A prime product for the selected progression
 
