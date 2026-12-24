@@ -516,3 +516,19 @@ exterior-algebra midpoint convexity (`exterior_binom_ratio_plus`,
 `exterior_wire_cancellation`), and excess per output and main contradiction
 (`excess_le_final_minus_low`, `main_theorem_scale_budget`,
 `main_theorem_excess_contradiction`, `main_theorem_rh_from_excess_bounds`).
+
+[`SpectralCutsAndTransferAlgebra`](SpectralCutsAndTransferAlgebra.lean)
+formalizes OpenAI ERH §10 (`From spectral cuts to finite certificates`,
+Theorem `r:interface`, Lemma `r:cutmask`, and eq. `r:productfailure`) in 17
+embedded-iPRA theorems plus `tagAdd` with zero `GRH/` imports: virtual program
+budgets (`virtual_program_integral_subadditive`,
+`finite_subcover_join_exceeds_gap`, `constant_lowered_profile_convolution_id`),
+failure-set quotient algebra (`failure_set_nested_in_tag`,
+`failure_set_sum_union`, `failure_set_ideal_quotient_invariance`,
+`failure_set_ideal_closed_under_mul`), affine cut splits and triangle density
+bounds (`cut_clause_central_negative_at_origin`,
+`cut_summand_read_exceeds_gap_outside_cell`, `cut_mask_excess_le_triangle_sum`,
+`cut_support_lower_bounds_abs_x`, `cut_triangle_area_density_bound`,
+`cut_triangle_area_identity`), and product-rule tag failure
+(`tagAdd_comm`, `tagAdd_le_cap`, `product_failure_pigeonhole`,
+`cut_displacement_momentum_pinning`).
