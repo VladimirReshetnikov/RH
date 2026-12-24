@@ -4351,6 +4351,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalMinimumDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMinimumDeterminant.lean) | For positive d, h and m, `cancel_score` deduces h ≤ K^d from h·m ≤ K·v·m and v^d ≤ h^(d−1). |
 | [`Analysis/LinearAlgebra/Local/RationalGaugeMinimum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaugeMinimum.lean) | The conditions `upper` and `lower` bound s(XW) by K·‖W‖·m and require every integral Z to be zero or satisfy s(Z) ≥ m. For a nonsingular integral matrix in positive dimension and m > 0, `determinant_bound` bounds the absolute determinant by K^d. |
 | [`Analysis/LinearAlgebra/Local/RationalGaugeStep`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaugeStep.lean) | Theorem `zero_reflect` rules out XZ = 0 for nonzero Z when X is nonsingular. Under the gauge and determinant hypotheses, `step_height` bounds ‖X♯Y‖ by `stepBound` = (K+2)^d·K^d·b for integral Y with s(Y) ≤ b·m and b ≥ 1. |
+| [`Analysis/LinearAlgebra/Local/RationalCenteredDigit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenteredDigit.lean) | Theorem `shift_lt` bounds the translated digit in radix 2H+1. For denominator one, `recover` restores the rational value after subtracting H, and `centered_le` bounds the absolute numerator of any decoded digit by H. |
+| [`Analysis/LinearAlgebra/Local/RationalCenteredColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenteredColumn.lean) | Theorem `index_lt` bounds a column index by (2H+1)^d, and `index_at` reads its shifted digits under the height bound. Theorems `read_integer` and `read_height` show that decoding always gives an integral column of height at most H. |
+| [`Analysis/LinearAlgebra/Local/RationalCenteredRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenteredRecovery.lean) | For an integral column X of height at most H, `read_index` recovers X entrywise. The stronger `read_index_code` gives exact code equality with the normalized table `canon` obtained by subtracting the zero column. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19903,6 +19906,25 @@ use `X(X♯Y) = hY` and `h ≤ K^d`.
 Nonsingularity transfers the lower bound to `XZ`
 for nonzero `Z`. Taking `Q = K+2` and `g = 1`
 in the preimage estimate gives `‖X♯Y‖ ≤ (K+2)^d·K^d·b`.
+
+#### Enumerating a box of integral columns
+
+[Translate the signed digits by H](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenteredDigit.lean).
+For a denominator-one entry with absolute numerator
+at most `H`, the shift gives a digit below `2H+1`.
+Subtracting `H` recovers its value. Conversely, each
+digit decodes to an integer between `−H` and `H`.
+
+[Encode a column by d such digits](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenteredColumn.lean).
+Its index is below `(2H+1)^d`. Decoding subtracts
+the column whose entries are all `H` and always
+gives an integral column of height at most `H`,
+including for `H = 0`.
+
+[Recover every integral column of height at most H](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenteredRecovery.lean)
+by decoding its index. The result agrees entrywise
+with the input. Its natural code equals that of the
+normalized table obtained by subtracting the zero column.
 
 #### A prime product for the selected progression
 
