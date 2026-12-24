@@ -4446,6 +4446,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCenteredInjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenteredInjection.lean) | Theorem `index_read` recovers each centered word in range and `index_congr` identifies the indices of entrywise equal integral columns. Theorem `read_injective` gives uniqueness of the word from the represented column. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitWords`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitWords.lean) | Theorem `wordCount_eq` identifies the count of accepted words with the centered box count. For t ≤ R^d and H ≥ C·R, `accepted_index` recovers an accepted integral column from an accepted word. Theorem `unique_index` determines that word uniquely. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitIndex.lean) | For an integral field presentation with basis entries bounded by D, `orbit_index_spec` computes an accepted word and a unit carrying a nonzero integral input of norm at most t to its decoding in a sufficiently large box. Theorem `orbit_index_unique` identifies any accepted word decoding to an associate with that same index. |
+| [`Foundations/FiniteWordRadix`](Lean/IPRADerivations/Foundations/FiniteWordRadix.lean) | For 1 ≤ b ≤ a, `recode_digit` preserves each of d digits when changing radix from b to a. Theorem `recode_lt` bounds the result by a^d and `recode_back` recovers every initial word below b^d. |
+| [`Analysis/LinearAlgebra/Local/RationalDigitInjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitInjection.lean) | For b ≥ 1, `column_injective` recovers the word below b^d from its digit column. Theorem `translate_injective` gives the same uniqueness after subtracting any fixed rational column. |
+| [`Analysis/LinearAlgebra/Local/RationalWidenedBox`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWidenedBox.lean) | For A ≥ 2H + 1, `widen_lt` bounds the recoded word by A^d and `widen_value` shows that it decodes to the same column whenever the translated grid uses the original center up to entrywise equality. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitWidening`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitWidening.lean) | Theorem `widen_accepted` preserves acceptance and recovers the initial word after narrowing. For d ≥ 1, t ≤ R^d and H ≥ C·R, `narrow_accepted` proves the converse for each accepted word of the wider grid. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20612,6 +20616,33 @@ each nonzero integral column of norm at most `t` gives
 an accepted word and explicit inverse units. Multiplying
 the column by the chosen unit gives the decoded word.
 Any accepted word decoding to an associate has that index.
+
+#### Changing the radix of a finite word
+
+[Copy a word into a larger alphabet](Lean/IPRADerivations/Foundations/FiniteWordRadix.lean).
+For `1 ≤ b ≤ a`, the new code lies below `a^d`
+and keeps all `d` digits. Copying the digits back
+recovers the initial code whenever it is below `b^d`.
+
+#### Widening a centered box
+
+[Distinguish translated digit columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitInjection.lean).
+In radix `b ≥ 1`, two words below `b^d` coincide
+if their digit columns agree entrywise after the
+same rational column is subtracted from each.
+
+[Copy the centered box into a wider translated box](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWidenedBox.lean).
+Write the digits from radix `2H + 1` in any radix
+`A ≥ 2H + 1`. Subtracting the same center leaves
+the represented column unchanged. The wider grid
+can use any encoding of that center.
+
+[Match the accepted indices in the two boxes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitWidening.lean).
+Widening an accepted word preserves acceptance, and
+narrowing then recovers the word. When `d ≥ 1`,
+`t ≤ R^d` and `H ≥ C·R`, every accepted word of the
+wider grid also returns to itself after narrowing
+and widening. The maps are inverse on accepted indices.
 
 #### A prime product for the selected progression
 
