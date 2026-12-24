@@ -4822,6 +4822,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalLatticeActionTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeActionTransport.lean) | From A = KL, LP = SB and KS = RG, `transport_columns` obtains AP = R(GB). For full integral A of positive dimension, integral P and integral R(GB), it places every column of R(GB) in the lattice of A. |
 | [`Analysis/LinearAlgebra/Local/RationalLatticeChainScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeChainScale.lean) | Theorem `scaled_chain` gives (CG)(mB) = (Cm)(GB). Theorem `cancel_chain_scale` recovers X = mY from GX = m(GY) when G has positive absolute determinant. |
 | [`Analysis/LinearAlgebra/Local/RationalOverorderIdeal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderIdeal.lean) | For a full ideal A containing Ce with C ≥ 1, let G be its stabilizer basis. If B is a full ideal of the computed order in basis G/C, `over_old_action` shows GB is stable under multiplication by elements of the original order. Theorem `over_ideal` makes GB a full ideal there. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderGenerators`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderGenerators.lean) | For the computed stabilizer basis G at a positive denominator C with Ce in the original full ideal, `over_generator` shows that each column of G sends the transported ideal GB into CGB for every full ideal B of the overorder. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderInclusion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderInclusion.lean) | For each full ideal B in the computed overorder, `over_inclusion` puts all columns of G in the stabilizer lattice at denominator C of the chosen representative of the class of GB. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderMultiplier.lean) | For a full ideal B of the computed overorder and positive m, `over_multiplier` transports an integral T sending B into mB to GT sending GB into (Cm)GB in the original order. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderDivisibility`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderDivisibility.lean) | For a full integral basis G, positive m and integral columns T and Y, `over_divisible` deduces divisibility of T by m from GT = mY and membership of Y in the lattice of G. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23695,6 +23699,31 @@ CX has integral coordinates in G. The action
 of those coordinates on B shows that X
 preserves GB. Since both bases have full
 rank, GB is a full ideal of the original order.
+
+#### Multipliers of transported ideals
+
+[Test the generators on a transported ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderGenerators.lean).
+For each generator of G, the corresponding
+basis action on B supplies integral coordinates
+for the products with GB. The products
+belong to CGB.
+
+[Pass to the representative of the transported ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderInclusion.lean).
+The generator tests for GB transfer to its
+class representative. Thus the stabilizer of
+that representative at C contains G, the
+original stabilizer lattice.
+
+[Transfer a multiplier to the original order](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderMultiplier.lean).
+An integral matrix expressing the action of
+T on B in the basis mB also gives the action
+of GT on GB in the basis (Cm)GB. The extra
+factor C comes from the product law.
+
+[Recover divisibility in the new coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderDivisibility.lean).
+If GT = mY with Y in the lattice of G,
+write Y = GZ for an integral Z. Cancelling
+G leaves T = mZ.
 
 #### A prime product for the selected progression
 
