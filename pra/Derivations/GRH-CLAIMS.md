@@ -5428,6 +5428,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPeakOrbitEstimate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakOrbitEstimate.lean) | For r = n q and Q = c R, `PeakTests.estimate` constructs an `OrbitEstimate` from the periodic action, one layout per seed and the size and precision conditions. It uses cell size bound c² X^(r−1) and error parameter 4 B. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakOrbitScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakOrbitScale.lean) | Theorems `OrbitScale.high` and `OrbitScale.all` cancel a positive common K to give lower bounds X² Y Z and X Z. Theorems `OrbitScale.cap` and `OrbitScale.other` convert L ≤ K² X Z into the two upper estimates. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitPeaks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitPeaks.lean) | Theorem `PlaceRows.sizes_at` reads the evaluation at the output scale. For K X Z = c R and the stated numerical margins, `OrbitEstimate.peaks` derives all five `PlacePeaks` conditions on the cells and full product. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlacePrecisionPadding`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrecisionPadding.lean) | For positive K and B, theorem `PlaceScale.padding` bounds H by the precision at error parameter 4 K B. Theorem `PlaceScale.widen` gives H ≤ K X Z whenever H ≤ Z with K and X positive. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/PlaceScaleTail`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceScaleTail.lean) | For r ≥ 2, `PlaceScale.tail` gives X^(r−1) = X X^(r−2). With c² < X, positive R and Q = c R, `PlaceScale.separate` turns L ≤ c Q into L < X R. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakPlan`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakPlan.lean) | The structure `PeakPlan` sets K = c m, Y = X^(r ∸ 2) and Z from the row precision. The product and final comparisons use recovery scales m X Z and X Z with the same denominator Q = K X Z. The predicate `PeakPlan.Valid` records the required numerical bounds. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakChoice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakChoice.lean) | The program `PeakPlan.choose` computes c and m before X and H from the order, r, J, B and an extra threshold T. Theorems `PeakPlan.choose_valid` and `PeakPlan.choose_extra` verify validity and T ≤ H. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakPrecision.lean) | For r ≥ 2 and B positive, theorem `PeakPlan.Valid.precision` gives `PeakPlan.Ready`, including Q = c R, H ≤ R, H ≤ Q, X^(r−1) = X Y and the strict separation of `peakConstant` times Q from X R. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28936,6 +28941,45 @@ the uniform cap and the lower bound
 on the full product evaluation. The
 orbit height estimate supplies the
 remaining bound on the product size.
+
+#### Numerical choices for the place estimates
+
+[Cover the required height with the chosen precision](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlacePrecisionPadding.lean).
+For positive K and B the precision
+at error parameter 4 K B is at least
+the supplied height H. Multiplying
+by positive scales K and X preserves
+this lower bound.
+
+[Choose the last power and separate the bounds](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/PlaceScaleTail.lean).
+Factor one X from X^(r−1) and use
+the remaining power as Y. Since
+L ≤ c Q = c² R, choosing X above
+c² puts L strictly below X R for
+positive R.
+
+[Choose the two recovery scales at one precision](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakPlan.lean).
+Record c, m, X and H together.
+The product comparison uses c at
+m X Z. The final comparison uses
+K = c m at X Z. Their denominators
+agree, and the validity conditions
+involve only numerical bounds.
+
+[Compute the parameters before choosing the rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakChoice.lean).
+First bound the identity, basis
+and seed costs by c. Select m
+from the product and peak bounds.
+Then choose X above c² and put the
+height, power, inverse and error
+allowances together with T in H.
+
+[Verify the precision and separation conditions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakPrecision.lean).
+The chosen row precision covers H,
+so both R and Q do as well. Use
+Q = c R and c² < X to separate the
+seed allowance from X R. The final
+power identity holds for r ≥ 2.
 
 #### A prime product for the selected progression
 

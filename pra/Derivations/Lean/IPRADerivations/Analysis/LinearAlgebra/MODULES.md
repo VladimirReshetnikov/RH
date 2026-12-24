@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,203 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,206 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -217,6 +217,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalPeakOrbitEstimate`](Local/RationalPeakOrbitEstimate.lean) | Short solutions | For r = n q and Q = c R, `PeakTests.estimate` constructs an `OrbitEstimate` from the periodic action, one layout per seed and the size and precision conditions. It uses cell size bound c² X^(r−1) and error parameter 4 B. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakOrbitScale`](Local/RationalPeakOrbitScale.lean) | Short solutions | Theorems `OrbitScale.high` and `OrbitScale.all` cancel a positive common K to give lower bounds X² Y Z and X Z. Theorems `OrbitScale.cap` and `OrbitScale.other` convert L ≤ K² X Z into the two upper estimates. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitPeaks`](Local/RationalOrbitPeaks.lean) | Short solutions | Theorem `PlaceRows.sizes_at` reads the evaluation at the output scale. For K X Z = c R and the stated numerical margins, `OrbitEstimate.peaks` derives all five `PlacePeaks` conditions on the cells and full product. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakPlan`](Local/RationalPeakPlan.lean) | Short solutions | The structure `PeakPlan` sets K = c m, Y = X^(r ∸ 2) and Z from the row precision. The product and final comparisons use recovery scales m X Z and X Z with the same denominator Q = K X Z. The predicate `PeakPlan.Valid` records the required numerical bounds. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakChoice`](Local/RationalPeakChoice.lean) | Short solutions | The program `PeakPlan.choose` computes c and m before X and H from the order, r, J, B and an extra threshold T. Theorems `PeakPlan.choose_valid` and `PeakPlan.choose_extra` verify validity and T ≤ H. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakPrecision`](Local/RationalPeakPrecision.lean) | Short solutions | For r ≥ 2 and B positive, theorem `PeakPlan.Valid.precision` gives `PeakPlan.Ready`, including Q = c R, H ≤ R, H ≤ Q, X^(r−1) = X Y and the strict separation of `peakConstant` times Q from X R. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationKey`](Local/RationalApproximationKey.lean) | Short solutions | For each multiple iV, `key_at` reads the residues modulo Q of the correction column used in rounding modulo J. Theorem `key_range` places every key below Q^d for positive Q, independently of J and V. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationCollision`](Local/RationalApproximationCollision.lean) | Short solutions | For positive Q, `collision` computes indices i < j ≤ Q^d whose correction columns have the same residue key modulo Q. The search includes the multiple with index zero. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationIdentity`](Local/RationalApproximationIdentity.lean) | Short solutions | Given i < j, R = iV+JC, S = jV+JD and D−C = QZ, `combine` gives S−R = (j−i)V + (JQ)Z as an equality of rational columns. |
