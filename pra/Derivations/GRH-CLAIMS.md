@@ -5037,6 +5037,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassDifference`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassDifference.lean) | Theorem `OrderProgram.difference_at` evaluates the binary class difference program at a. For a class endomorphism σ, `ClassHom.difference_spec` gives an active quotient u with au = σ(a) at each active a. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedClasses`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClasses.lean) | Theorems `OrderProgram.fixedReader_at` and `OrderProgram.fixedReader_of_eq` describe the reader that keeps fixed addresses and returns the principal class elsewhere. Theorem `ClassHom.fixedReader_spec` gives an active fixed output on every active input. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedClassReader`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassReader.lean) | Theorem `ClassHom.fixedAt_spec` reads an active fixed address at each index below the fixed class count. Theorem `ClassHom.fixed_surj` gives such an index for every active fixed address. |
+| [`Analysis/LinearAlgebra/Local/RationalClassDifferenceProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassDifferenceProduct.lean) | Theorems `ClassPresentations.interchange` and `ClassHom.difference_mul` give multiplicativity of the class difference. Theorems `ClassHom.difference_of_fixed` and `ClassHom.difference_hom` send fixed classes to the principal class and make the difference a class endomorphism. |
+| [`Analysis/LinearAlgebra/Local/RationalClassDifferenceFiber`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassDifferenceFiber.lean) | Theorem `ClassHom.difference_one_iff` characterizes fixed classes by principal difference. For active classes a and b with equal differences, `ClassHom.fixed_factor` gives an active fixed u with bu = a. |
+| [`Analysis/LinearAlgebra/Local/RationalClassImageLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassImageLift.lean) | Theorem `imageLift_spec` decodes an active representative for each distinct value of a class program. Theorems `imageLift_injective` and `imageLift_surj` distinguish the representatives and cover every value on active classes. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedClassBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassBound.lean) | Theorem `ClassHom.fixed_cover` expresses every active class as a representative of a difference value times a fixed class. Theorem `ClassHom.fixed_bound` bounds the class number by the number of distinct differences times the number of fixed classes. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25590,6 +25594,39 @@ to the fixed class reader. Each output
 is active and fixed. For any active
 fixed address its image label gives an
 index reading the original address.
+
+#### Fibers of the class difference map
+
+[Multiply class differences](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassDifferenceProduct.lean).
+Write D(a) for σ(a) divided by a.
+After multiplication by ab, both
+D(ab) and D(a)D(b) give σ(ab).
+Cancel ab to prove multiplicativity.
+A fixed class has principal difference,
+so D also preserves the principal class.
+
+[Find a fixed factor in one fiber](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassDifferenceFiber.lean).
+Given D(a) = D(b), divide a by b
+to obtain u. Multiplicativity and
+cancellation show that D(u) is principal.
+The equation defining D then gives
+σ(u) = u.
+
+[Choose one active representative per value](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassImageLift.lean).
+Decode each value label to an active
+input. Applying the program there
+returns the corresponding image value.
+Distinct labels give distinct inputs,
+and every value attained on an active
+class occurs in this list.
+
+[Bound the class number using fixed classes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassBound.lean).
+Choose the representative with the same
+difference as the given class and divide
+by it to obtain a fixed factor. The pairs
+of representative and fixed class indices
+thus cover every active address. Counting
+the pairs gives the upper bound.
 
 #### A prime product for the selected progression
 
