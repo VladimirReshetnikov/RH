@@ -4702,6 +4702,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalTablePartners`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTablePartners.lean) | The table `withPartners` computes each right multiplier from the order, left multiplier and modulus at its address. Theorem `right_partner` evaluates the program and `partner_at` proves the pair condition for a prime kernel under local maximality. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimeList`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeList.lean) | A `PrimeList` uses prime moduli up to the cutoff and prime kernels with no earlier containing kernel at the same modulus. Given order data, a full reference ideal, sufficient capacity and `MaximalBelow`, `PrimeList.valid` certifies the table with computed partners. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeList`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeList.lean) | Under `MaximalBelow`, `PrimeList.cover` turns containment in a listed kernel at the same prime into residue coverage for prime kernels. With the order, ideal and capacity data, a positive cutoff and a label action on a prefix retaining all eligible degrees, `PrimeList.sieve` gives the reciprocal sieve table with computed partners. |
+| [`Foundations/GeneratedModels/FirstCover`](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCover.lean) | Interpret a zero of R(i,j,y) as i covering j. Theorem `keep_iff` states that the filter retains j exactly when j covers itself and no earlier address covers j. |
+| [`Foundations/GeneratedModels/OrderedSelection`](Lean/IPRADerivations/Foundations/GeneratedModels/OrderedSelection.lean) | At a generated model point, `selection_strict` proves that the selected addresses increase strictly with their indices below the rank. Theorem `selection_iff` characterizes their range as exactly the addresses below N where the filter is nonzero. |
+| [`Foundations/GeneratedModels/FirstCoverRange`](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverRange.lean) | Suppose the covering relation is transitive and any address covering another covers itself. For each address with a cover in the bounded range, `Laws.retained` shows that the first such cover is retained. |
+| [`Foundations/GeneratedModels/FirstCoverEnumeration`](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverEnumeration.lean) | The retained entries cover themselves and no earlier retained entry covers a later one by `entry_spec` and `separated`. Under the covering laws, `Laws.covers` gives a retained cover for every originally covered target. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22724,6 +22728,31 @@ prime. With local maximality this supplies the
 required residue multiples. The label action
 only needs to cover a prefix containing every
 entry of degree at most the cutoff.
+
+#### Selecting the first covers
+
+[Retain addresses using a bounded search](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCover.lean).
+Let a zero of `R(i,j,y)` mean that i covers j.
+Search through j inclusively. Retain j exactly
+when j itself is the first address covering j.
+
+[Identify the range and order of a filtered enumeration](Lean/IPRADerivations/Foundations/GeneratedModels/OrderedSelection.lean).
+Selection at indices below the rank lists
+exactly the addresses below N with nonzero
+filter value, in strictly increasing order.
+
+[Prove that the first cover survives](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverRange.lean).
+Assume that any address covering something
+covers itself and that coverage is transitive.
+If an earlier address covered the first match,
+it would also cover the original target. Thus
+the first match passes the filter.
+
+[Enumerate the retained covers](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverEnumeration.lean).
+Each entry covers itself, and no earlier entry
+covers a later one. Under the covering laws
+each originally covered target has a cover
+on this list, even for asymmetric relations.
 
 #### A prime product for the selected progression
 
