@@ -4706,6 +4706,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/GeneratedModels/OrderedSelection`](Lean/IPRADerivations/Foundations/GeneratedModels/OrderedSelection.lean) | At a generated model point, `selection_strict` proves that the selected addresses increase strictly with their indices below the rank. Theorem `selection_iff` characterizes their range as exactly the addresses below N where the filter is nonzero. |
 | [`Foundations/GeneratedModels/FirstCoverRange`](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverRange.lean) | Suppose the covering relation is transitive and any address covering another covers itself. For each address with a cover in the bounded range, `Laws.retained` shows that the first such cover is retained. |
 | [`Foundations/GeneratedModels/FirstCoverEnumeration`](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverEnumeration.lean) | The retained entries cover themselves and no earlier retained entry covers a later one by `entry_spec` and `separated`. Under the covering laws, `Laws.covers` gives a retained cover for every originally covered target. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelCoverTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelCoverTest.lean) | Theorem `scan_iff` says that address i covers j exactly when both flags equal one, the moduli agree and the kernel inclusion bit for j in i equals one. The program `scan` returns zero for such a match. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelScan`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelScan.lean) | For a table whose active candidates have prime kernels at prime moduli up to the cutoff, `Candidates.matches_iff` reads the scan as kernel inclusion between active addresses at the same prime. Theorem `Candidates.laws` verifies the covering laws. |
+| [`Analysis/LinearAlgebra/Local/RationalRetainedKernels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRetainedKernels.lean) | At each retained position, `retained_at` reads the modulus and multiplier from the same original address. Theorem `Candidates.primeList` certifies a list of length `keptCount` with no entry whose kernel lies in an earlier kernel at the same prime. |
+| [`Analysis/LinearAlgebra/Local/RationalRetainedCoverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRetainedCoverage.lean) | Suppose every prime kernel up to the cutoff lies in the kernel of an active candidate at the same prime. Theorem `Candidates.cover` gives a retained entry at that prime whose kernel still contains the target. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22753,6 +22757,35 @@ Each entry covers itself, and no earlier entry
 covers a later one. Under the covering laws
 each originally covered target has a cover
 on this list, even for asymmetric relations.
+
+#### Removing redundant prime kernels
+
+[Compare two candidate addresses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelCoverTest.lean).
+A zero of `scan` at i and j requires both
+flags to equal one, the moduli to agree and
+the kernel inclusion bit for j in i to be
+one. Thus an earlier i can cover a later j.
+
+[Verify the covering laws for the kernel scan](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelScan.lean).
+At each active address require a prime kernel
+and a prime modulus at most the cutoff. Every
+address that covers a target covers itself.
+To compose matches, transport the kernel
+inclusions to a common modulus.
+
+[Construct the retained list of prime kernels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRetainedKernels.lean).
+Read the multiplier and modulus together at
+each selected address. All such addresses are
+active. The first-cover test prevents a later
+kernel from lying in an earlier kernel at the
+same prime.
+
+[Transfer coverage to the retained entries](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRetainedCoverage.lean).
+Every active candidate covers itself, hence
+has a retained cover. Given a candidate
+containing a target prime kernel, compose
+inclusions at the target prime to obtain
+a retained entry containing that kernel.
 
 #### A prime product for the selected progression
 
