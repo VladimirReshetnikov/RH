@@ -4750,6 +4750,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedSieve`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedSieve.lean) | Given the order data, a full ideal, sufficient capacity and local maximality, `ordered_valid` verifies the computed partners on all three blocks. For a positive cutoff and a supplied label action, `ordered_sieve` constructs the reciprocal product table using the first two prefix lengths. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedDegrees`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedDegrees.lean) | For the ordered list with valid partners, `ordered_degree` decodes a degree by adding two to its stored value. Theorem `ordered_fit` bounds each decoded degree in the second prefix by v, while `ordered_small` gives primality and the bound B in the first prefix. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedCounts`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedCounts.lean) | Theorems `ordered_degree_copies` and `ordered_base_copies` give the same range and multiplicity bounds on the entire second prefix. Every encoded degree and prime base lies below v, and each value occurs at most d times in its respective list. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SieveCutoffRange`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SieveCutoffRange.lean) | Theorem `dyadic_le_sieveCutoff` proves that the sieve cutoff is at least 2^L for positive degree d and arbitrary rank, capacity and discrepancy parameters. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerParameters`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerParameters.lean) | The table `eulerTable` uses capacity C = tableFactor + d and discrepancy parameter Z = dyadicCost H d + 3C. Theorem `euler_capacity` bounds the row factor and dimension by C. With the order data, `euler_range` and `euler_positive` show the sieve cutoff reaches 2^L and is positive. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerPrefix`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerPrefix.lean) | Theorem `euler_first_iff` identifies the first prefix among the listed kernels by exactly two conditions. The degree equals the prime modulus and the modulus is at most 2^L. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerUpper`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerUpper.lean) | Given the order data, a full ideal and positive L, r and H, `euler_weight_upper` bounds the rth power of the first-prefix weight by coefficient(d,r,Z) times L times the rth power of the denominator. It assumes local maximality, the label action and scaled lattice counts for the labels. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23114,6 +23118,36 @@ cutoff for both histograms. The encoded
 values lie below v. Each occurs at most d
 times, including positions after the first
 cutoff.
+
+#### Computing the Euler weight bound
+
+[Fit the dyadic range inside the sieve](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SieveCutoffRange.lean).
+For positive d the first factor of the
+sieve exponent is at least L and the other
+factor is positive. Thus the full sieve
+reaches at least `2^L`.
+
+[Choose the capacity and cutoff](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerParameters.lean).
+Add d to the row count factor to cover both
+bounds with one capacity C. Use the dimension
+d as the surface exponent and evaluate the
+sieve cutoff at `dyadicCost H d + 3C`.
+
+[Identify the degree-one factors](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerPrefix.lean).
+The sieve already reaches the dyadic bound.
+Consequently a listed factor belongs to
+the first prefix exactly when its degree
+equals its prime modulus and that modulus
+is at most `2^L`.
+
+[Bound the computed Euler weight](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerUpper.lean).
+The construction supplies the two cutoffs,
+the prime and degree tests, the multiplicity
+bound and the row size estimates. Given local
+maximality, the label action and scaled lattice
+counts, the rth power of the weight is at most
+`coefficient d r Z` times L times the rth
+power of the denominator.
 
 #### A prime product for the selected progression
 
