@@ -5356,6 +5356,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPlaceCoverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceCoverage.lean) | The condition `PlaceRows.covers` requires each row of A to occur as a real or imaginary evaluation row. For a positive row count, theorem `PlaceRows.attained` finds a sample whose ℓ¹ norm is at least the height of A v. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaceDetection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceDetection.lean) | The predicate `PlaceRows.recovers` combines row coverage, an approximate scaled left inverse and entry bounds. Theorem `PlaceRows.detection` uses this matrix certificate to obtain a lower evaluation estimate on every unit. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderMatrixIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderMatrixIndex.lean) | For a cyclic inclusion with separation, S I = I and a nonempty seed family, theorem `CyclicInclusion.index_of_matrices` gives norm index at least n under the numerical bounds, basis tests, matrix recovery and peak conditions. |
+| [`Analysis/LinearAlgebra/Local/RationalShortPreimage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortPreimage.lean) | For a nonsingular integral matrix F of positive dimension d with absolute determinant at most H^d, theorem `short_image_bound` certifies that `competitor` is a nonzero integral column v for which F v has height at most H. |
+| [`Analysis/LinearAlgebra/Local/RationalTransportedColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransportedColumn.lean) | In a commutative algebra, theorem `transported_column` uses F Eⱼ = T F to bound column j of the transformed multiplication matrix by m C H when T and F X have entry bounds C and H respectively. |
+| [`Analysis/LinearAlgebra/Local/RationalBoundedAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBoundedAction.lean) | The condition `CoordinateAction` gives a transformed operator with entry bound C for each basis element. Theorem `CoordinateAction.columns` bounds all columns of the transformed regular representation by m C H when F v has entry bound H. |
+| [`Analysis/LinearAlgebra/Local/RationalImageHeightProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageHeightProduct.lean) | The term `imageHeight` measures the height of F v. Under a bounded coordinate action, theorem `CoordinateAction.product` bounds the image height of v w by d m C times the image height of v and the coefficient height of w multiplied together. |
+| [`Analysis/LinearAlgebra/Local/RationalImageNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageNorm.lean) | For square integral F with a bounded coordinate action, theorem `CoordinateAction.norm_bound` bounds the absolute determinant of F times the norm of v by `shortBound` times the dth power of the height of F v. |
+| [`Analysis/LinearAlgebra/Local/RationalShortElement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortElement.lean) | For positive d and nonsingular integral F, theorem `CoordinateAction.short_element` gives a nonzero integral competitor with norm at most `shortBound d C`. The bound depends only on the dimension and the bound on the transformed basis operators. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28300,6 +28306,55 @@ the lower evaluation bound for all
 units. Combine it with the basis tests
 and the peak conditions on the chosen
 seeds to apply the row criterion.
+
+#### Finding a short element in transformed coordinates
+
+[Prescribe a bound for the image height](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortPreimage.lean).
+Use the integral competitor whose
+image height raised to the dimension
+is at most the absolute determinant.
+If that determinant is at most H^d,
+comparison of dth powers gives the
+height bound H.
+
+[Bound a column after changing coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransportedColumn.lean).
+Column j of multiplication by X is
+the result of applying the jth basis
+operator to X. If F intertwines this
+operator with T, its image is T(F X).
+The matrix product estimate gives
+the bound m C H.
+
+[Bound all transformed basis actions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBoundedAction.lean).
+For each basis element choose an
+operator on the m coordinates with
+a common entry bound C. Apply the
+column estimate at every index to
+control the entire matrix.
+
+[Estimate a product in rectangular coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageHeightProduct.lean).
+Apply the transformed multiplication
+matrix for v to the coefficient column
+of w. The result depends on the image
+height of v and the original height
+of w, with factor d m C.
+
+[Bound the norm using the transformed matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageNorm.lean).
+For square F the absolute determinant
+of the transformed multiplication
+matrix is the absolute determinant
+of F times the norm of v. Apply the
+determinant estimate to the common
+entry bound for its columns.
+
+[Construct an element of bounded norm](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortElement.lean).
+For the integral competitor the dth
+power of the image height is at most
+the absolute determinant of F. Insert
+this estimate into the norm bound
+and cancel the positive determinant.
+The resulting bound depends only on
+d and C.
 
 #### A prime product for the selected progression
 
