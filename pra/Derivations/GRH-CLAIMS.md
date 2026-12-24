@@ -5065,6 +5065,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalFilterNonzero`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterNonzero.lean) | Theorem `scalar_identity_nonzero` rules out a zero positive multiple of the identity in positive dimension. For positive scale and length, `filtered_orbit_nonzero` proves nonvanishing of the orbit sum when the filter preserves the identity and kills all remaining powers in the sum. |
 | [`Analysis/LinearAlgebra/Local/RationalFilterTwist`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterTwist.lean) | Theorem `annihilates_twist` shows that a filter vanishing on the powers S^i for 1 ≤ i < n vanishes on the same powers of L(U)S for every U, when S preserves multiplication in a commutative algebra. |
 | [`Analysis/LinearAlgebra/Local/RationalFilteredHilbert90`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilteredHilbert90.lean) | Given a cyclic inclusion and an integral filter separating the identity from the remaining powers of the transported generator V, `CyclicInclusion.hilbert90` constructs a nonzero integral γ with U(Vγ) = rγ for integral U of cyclic norm r^n times the target unit and positive r. |
+| [`Analysis/LinearAlgebra/Local/RationalFilterMembership`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterMembership.lean) | Theorem `maps_from_zero` proves that a matrix sends one ideal into another by bounded induction from zero. Theorem `filtered_maps` preserves this property for a filter with integral coefficients on an integral matrix between full ideals. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitMembership`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMembership.lean) | At scale one, `scaledOrbit_step_one` computes the next orbit sum as P times the current sum plus the identity. Theorem `scaledOrbit_maps` shows that every such sum preserves a full ideal stable under the integral matrix P. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedContraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedContraction.lean) | For a cyclic inclusion, `CyclicInclusion.contract_fixed` projects each fixed member of a full ideal to the contracted ideal. Theorem `CyclicInclusion.include_contracted` takes every contracted member into the original ideal. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicTraceIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicTraceIntegral.lean) | Theorems `trace_fixed` and `CyclicDescent.fixed_trace` show that the generator fixes the trace matrix and each of its output columns. For a positive length, `Separates.trace` recovers the identity by applying a separating filter to the trace. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25854,6 +25858,39 @@ so the scalar norm condition produces
 a nonzero integral column γ solving
 U(Vγ) = rγ. The filter is independent
 of the choice of U and r.
+
+#### Ideal membership under filters and orbit sums
+
+[Preserve containment in the target ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterMembership.lean).
+Fix a column in the source ideal. Each
+right coefficient keeps it there. The
+input matrix sends it to the target
+ideal and each left coefficient keeps it
+in that ideal. Induction on the prefix
+then gives target membership for the sum.
+
+[Keep orbit sums inside a stable ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMembership.lean).
+At scale one the recurrence gives
+H(i+1) = PH(i) + I. Applied to a member
+X this adds X to P applied to the
+preceding result. Stability under P
+and closure under addition suffice
+at every step.
+
+[Project a fixed member into the contraction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedContraction.lean).
+Projection gives an integral column and
+inclusion returns it to the original
+fixed member. The preimage test places
+the projected column in the contraction.
+The same test sends each contracted
+member back into the given ideal.
+
+[Recover the identity from the cyclic trace](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicTraceIntegral.lean).
+Sum the powers of the generator over
+one period. The period law makes the
+output fixed on every column. A separating
+filter removes each positive power and
+leaves the identity.
 
 #### A prime product for the selected progression
 
