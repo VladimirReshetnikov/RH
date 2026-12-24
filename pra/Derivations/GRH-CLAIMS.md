@@ -4718,6 +4718,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPrimeAddresses`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeAddresses.lean) | The table `rawRows` reads the modulus and an integral residue column from each paired address. Theorem `raw_active` identifies the accepted addresses, and `raw_candidates` verifies the candidate conditions up to `rawCount` from order data alone. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimeAddressCover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeAddressCover.lean) | Theorem `raw_cover` covers every prime kernel up to the cutoff by pairing its modulus with the residue key of its multiplier. Theorem `primeRows_list` certifies the retained table `primeRows` of length `primeCount` as a prime list. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeEnumeration`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeEnumeration.lean) | Theorem `primeRows_cover` proves coverage by the computed prime list. With order data, a full reference ideal, sufficient capacity, `MaximalBelow`, a positive cutoff and a label action on that list, `enumerated_sieve` constructs the reciprocal sieve table using every retained entry. |
+| [`Analysis/LinearAlgebra/Local/RationalSeparatedMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSeparatedMultiplier.lean) | For separated integral multipliers T and S in the same full ideal A with common positive modulus p, `separated_multiplier` places S in the kernel of T on A. The separation equations give TS = p(RS + WT) and the quotient belongs to A. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelScaledUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelScaledUnit.lean) | For a positive modulus p, if a full ideal A contains both T and p times the unit e, `kernel_scaled_unit` proves that pe lies in the kernel of T on A. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeIdealBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeIdealBound.lean) | If a full ideal A contains p times the unit, `ideal_weight_dvd_power` proves that its index divides p^d for every natural p. For positive p, `ideal_weight_le_power` bounds that index by p^d. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeDegreeLower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeDegreeLower.lean) | For a full ideal and prime p, `kernel_degree_prime_lower_of_integer` bounds the kernel degree of any integral multiplier from below by p whenever the degree is at least two. Theorem `kernel_degree_prime_lower` applies this to a kernel pair. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22856,6 +22860,33 @@ Given the order, ideal, capacity bound, local
 maximality and a positive cutoff, supply the
 label action on the computed list to obtain
 the sieve table.
+
+#### Bounding kernel degrees at a fixed prime
+
+[Keep a separated multiplier in the next ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSeparatedMultiplier.lean).
+Suppose T and S belong to A and the separating
+columns satisfy `U + V = e`, `TU = pR` and
+`SV = pW`. Then `TS = p(RS + WT)` and both
+summands of the quotient lie in A. Thus S
+belongs to the kernel of T on A.
+
+[Keep the scaled unit through the kernel step](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelScaledUnit.lean).
+If both T and pe lie in A, the identity
+`T(pe) = pT` gives the required quotient T
+in A. Hence the next kernel still contains pe.
+
+[Bound the index using the scaled unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeIdealBound.lean).
+The norm of pe is `p^d`. When pe belongs to
+A, its relative size gives the quotient of
+this norm by the index of A. For positive p,
+the index is therefore at most `p^d`.
+
+[Bound each nontrivial kernel degree from below](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeDegreeLower.lean).
+A kernel degree at a prime p divides `p^d`.
+If it were positive and smaller than p, it
+would be coprime to `p^d`, forcing it to
+equal one. Thus any degree at least two
+is at least p.
 
 #### A prime product for the selected progression
 
