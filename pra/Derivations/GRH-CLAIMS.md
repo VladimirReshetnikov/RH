@@ -4920,6 +4920,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPresentationWeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationWeight.lean) | For a full ideal A containing me with a presentation at modulus and precision m, `presentation_weight` identifies its absolute determinant with the degree of the Y kernel on the order. |
 | [`Analysis/LinearAlgebra/Local/RationalPresentationIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationIndex.lean) | For a presented full ideal A containing me at modulus and precision m, `IdealPresentation.index` multiplies its index by the degree of the X kernel on the order to give m^d. Theorem `IdealPresentation.weight_product` identifies the weight of the Y kernel on any full ideal B with the product of the weights of A and B. |
 | [`Analysis/LinearAlgebra/Local/RationalPresentationCofactor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationCofactor.lean) | Under the presentation residue and index equations, `cofactor_size` proves that a common integer cofactor times the relative size of a member Z equals the norm of U when YZ = mU. Theorem `cofactor_generator` specializes to Z = X and U = G. |
+| [`Analysis/LinearAlgebra/Local/RationalRelativeSizeTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeSizeTransfer.lean) | When the homothety test succeeds on full ideals A and B, `transfer_size` takes an integral member from A to B and `send_size` takes one from B to A. Both preserve relative size, including at zero. |
+| [`Analysis/LinearAlgebra/Local/RationalRelativeSizeProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeSizeProduct.lean) | Given full ideals A, B and C where the index of C equals the product of the indices of A and B, `product_size` multiplies the relative sizes of integral members X of A and Y of B when XY belongs to C. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRelativeSize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRelativeSize.lean) | For presentations at a common modulus k, `ClassPresentations.norm_pair` shows that the product of the computed cofactor and relative size at each active class is the norm of an integral column and is coprime to k. Theorem `ClassPresentations.coprime` gives separate coprimality with every divisor of k. |
+| [`Analysis/LinearAlgebra/Local/RationalClassProductNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassProductNorm.lean) | For a full ideal, `ClassPresentations.norm_member` realizes its class cofactor times any member size as an element norm. Theorem `ClassPresentations.norm_product_size` applies the output cofactor to the two input sizes. Theorem `ClassPresentations.norm_index` realizes the ideal index times its chosen class size as a norm. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24521,6 +24525,37 @@ of the member Z. Multiplying the relative
 size of Z by this cofactor yields the norm
 of the integral quotient U in YZ = mU.
 For X this gives the norm of G.
+
+#### Relative sizes of class products
+
+[Transport members in either direction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeSizeTransfer.lean).
+The computed homothety between two full
+ideals gives a map each way. Both maps
+preserve integrality, membership and relative
+size for every input member, including zero.
+
+[Multiply relative sizes across three ideals](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeSizeProduct.lean).
+When the index of C is the product of the
+indices of A and B, multiply the two exact
+size equations and cancel the positive index
+of C. This gives the relative size in C of
+any product XY in C with X in A and Y in B.
+
+[Compute a relative size and cofactor at each class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRelativeSize.lean).
+The chosen presentation gives both terms.
+Their product is the norm of a column
+congruent to the unit modulo k. It is
+therefore coprime to k, so each factor is
+coprime to every divisor of k.
+
+[Realize products of class data as integral norms](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassProductNorm.lean).
+Transfer a member to the class representative
+and apply its cofactor. For two active classes,
+this realizes the product of the two input sizes
+times the cofactor of the output class as a norm.
+Transport in the reverse direction realizes
+the index of any full ideal times its class size
+as another norm.
 
 #### A prime product for the selected progression
 
