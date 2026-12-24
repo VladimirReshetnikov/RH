@@ -2,7 +2,7 @@
 
 Back to [`Lean/README.md`](../README.md) and [`pra/Derivations/README.md`](../../README.md).
 
-This directory contains **24,932 Lean modules** on 22 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
+This directory contains **24,933 Lean modules** on 22 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
 
 ## Architecture and reading distinctions
 
@@ -31,7 +31,7 @@ When reading any theorem, inspect its Lean type to distinguish four roles (expla
 | [`Combinatorics/`](Combinatorics/README.md) | 530 | Binomial, Catalan, Fibonacci/Lucas, Bell identities; Legendre/Lucas/Kummer/Touchard congruences; finite Ramsey (`R(3,3)=6`, `R(3,3,3)=17`); finite graphs. |
 | [`DiophantineNumberTheory/`](DiophantineNumberTheory/README.md) | 246 | [Lift termwise congruence to signed sums at any model point](DiophantineNumberTheory/Divisibility/SignedResidueModels.lean). Quadratic reciprocity, two/four squares, FLT (small exponents), Pell, Diophantine approximation, Wilson, and Minkowski certificates. |
 | [`Geometry/`](Geometry/README.md) | 155 | Desargues, Pascal, Heron, Brahmagupta, Euler–Rodrigues, spherical trig, Platonic solids, isoperimetric/cuboid/oloid extrema, tilings. |
-| [`Probability/`](Probability/README.md) | 98 | Finite probability, independence, non-identical product laws, LOTUS, moments, `2^{-K}` Bernstein–Hoeffding concentration & dilation-net selection, CLT/normal bounds, medians, optional stopping, Kolmogorov iid gluing. |
+| [`Probability/`](Probability/README.md) | 99 | Finite probability, independence, non-identical product laws, perturbed-mesh band expectation enclosures, LOTUS, moments, `2^{-K}` Bernstein–Hoeffding concentration & dilation-net selection, CLT/normal bounds, medians, optional stopping, Kolmogorov iid gluing. |
 | [`Topology/`](Topology/README.md) | 79 | Simplicial carriers, approximate Brouwer/Sperner, Jordan curve, dimension invariance, hairy ball, knots, finite sheaves & rational homology. |
 | [`Checks/`](Checks/README.md) | 28 | Library-wide axiom audit (`Axioms.lean`), its command (`AxiomCommand.lean`), the stand-alone audit of the existence layer (`ExistenceMeans.lean`), and 25 tactic test suites (excluded from `IPRADerivations.lean`, except the command). |
 
