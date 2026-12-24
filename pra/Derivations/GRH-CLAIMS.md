@@ -4577,6 +4577,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalAlgebraRing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAlgebraRing.lean) | The instance `instCommRing` makes the column quotient a commutative ring. Its multiplication, unit and distributive laws follow by induction on representatives from iPRA proofs of the corresponding algebra identities. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAlgebraExpressions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAlgebraExpressions.lean) | The tactic `ipra_alg_expr c` normalizes polynomial identities of coded columns using a proof c of the commutative algebra laws. Theorem `view_scale` interprets scalar multiplication as multiplication by a scaled unit. The form `ipra_alg_expr c with [h, k]` translates both equalities along with the goal for further reasoning. |
 | [`Analysis/LinearAlgebra/Local/RationalIdempotentPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentPatch.lean) | For W = e − Z, Y = Z² + BW and V = CZ + W², `patch_identity` gives ZY + WV = e + ZW(B + C − 3e). Given ZW = MR, `patch_unit` exhibits the error as M times a column. Theorems `integer_blend` and `integer_patchError` supply integrality under the corresponding input hypotheses. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelLink`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelLink.lean) | The formula `kernelLink` records integral columns X and Y satisfying SX = mY. Theorems `link_mul`, `link_add` and `link_blend` give closure under multiplication by an integral column, componentwise addition and integral linear combinations in a commutative algebra with integral basis. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelPencil`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPencil.lean) | Given ST = mR, `pencil_link` sends the integral combination mX + TY to m(SX + RY) under multiplication by S. Given SX = mY, `pencil_product` factors (mZ + SW)X as m(XZ + YW). |
+| [`Analysis/LinearAlgebra/Local/RationalKernelLinkFactors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelLinkFactors.lean) | For an integral solution SX = mY and an integral multiplier P, `link_first` gives SZ = m(YP) when XP = Z. Theorem `link_second` gives S(XP) = mW when YP = W. The prescribed integral endpoint need only agree entrywise with its product. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelLinkPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelLinkPatch.lean) | Under the integral algebra hypotheses, given ST = mR, SZ = mC, SB = mW, W = e − Z and ZW = mF, `link_patch` constructs a `kernelNormPair` for T and S. Its two kernel inputs are mZ + SW and Z² + BW. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21741,6 +21745,33 @@ and `V = CZ + W²` satisfy
 `ZY + WV = e + ZW(B + C − 3e)`.
 If `ZW = MR`, this gives an explicit multiple
 of M for the difference from the unit.
+
+#### Combining solutions of multiplication congruences
+
+[Keep an integral quotient with each input](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelLink.lean).
+The equation `SX = mY` records a solution X
+and its quotient Y. In a commutative algebra
+with integral basis the same linear combination
+of two inputs and their quotients gives a new pair.
+
+[Build a kernel solution from two coefficients](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPencil.lean).
+When `ST = mR`, multiplication by S sends
+`mX + TY` to `m(SX + RY)`. In the opposite
+direction, `SX = mY` gives the product identity
+`(mZ + SW)X = m(XZ + YW)`.
+
+[Prescribe one endpoint of a solution](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelLinkFactors.lean).
+Multiply both columns of `SX = mY` by P.
+An entrywise factorization of either product
+allows an independently encoded integral column
+to stand in its place.
+
+[Construct the norm certificate from complementary solutions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelLinkPatch.lean).
+Given `ST = mR`, combine `SZ = mC` and `SB = mW`
+with weights Z and `W = e − Z`. If `ZW = mF`,
+the product of the two resulting kernel inputs
+equals m times a column congruent to the unit
+modulo m. This supplies `kernelNormPair` directly.
 
 #### A prime product for the selected progression
 
