@@ -5153,6 +5153,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalUnitColumnAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitColumnAction.lean) | For a periodic action, `UnitColumn.action` preserves integral units, `UnitColumn.orbit` gives a fixed unit from the orbit product and `FixedUnit.inverse` shows that the inverse of a fixed unit is fixed. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitProjection.lean) | For a finite multiplicative projection with chosen lifts, `UnitProjection.fixed` puts projected fixed units in the kernel of the difference map G. Theorem `UnitProjection.zero` gives G(F(i)) = e for the orbit product map F. |
 | [`Analysis/LinearAlgebra/Local/RationalProjectedRelation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectedRelation.lean) | If units v and w project to i and j and satisfy w(Sz) = vz for a unit z, `UnitProjection.relation` gives a table index r with jG(r) = i. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedUnitRatio`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedUnitRatio.lean) | For fixed units v and w with the same projection, `UnitProjection.ratio` shows that r = `unitRatio p v w` = wv⁻¹ is fixed, projects to the identity and satisfies vr = w. Theorem `FixedUnit.mul` gives closure under multiplication. |
+| [`Algebra/FiniteAlgebra/TranslationPreimage`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationPreimage.lean) | If aF(i) = b for some table index i, `preimage_spec` shows that the computed index j is in range and satisfies aF(j) = b, even when several indices work. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitCorrection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCorrection.lean) | Given a `KernelNormLift` for fixed units in the projection kernel, `UnitProjection.correct` converts a projected orbit equation into a link between the fixed units while preserving the projection of the original column. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitCorrectionReaders`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCorrectionReaders.lean) | The equation `correctionReader_at` computes the correction from three readers at a common input. The specialization `correctedRow_at` uses the identity for both endpoint units. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26607,6 +26611,32 @@ w(Sz) = vz. The rule for G rewrites the
 image of Sz as G(π(z))π(z). Cancelling
 π(z) gives the required translation
 between the two projected units.
+
+#### Correcting lifts of unit relations
+
+[Measure the discrepancy between two fixed units](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedUnitRatio.lean).
+When v and w have the same projection,
+the fixed unit wv⁻¹ projects to the identity.
+Multiplying v by this ratio recovers w.
+
+[Find a preimage for a translation](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationPreimage.lean).
+Given any witness to aF(i) = b, search
+the table for the first such index.
+The computed index is in range and solves
+the same equation.
+
+[Correct the orbit equation inside the kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCorrection.lean).
+The discrepancy between η times the orbit
+product of v and the desired θ is a fixed
+unit in the projection kernel. Lift that
+ratio to an orbit product within the kernel
+and multiply v by the lift.
+
+[Compute corrected links and representatives](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCorrectionReaders.lean).
+Read both endpoints and a tentative solution
+at the same index, then apply the correction
+program. For a representative use the
+identity as both endpoints.
 
 #### A prime product for the selected progression
 

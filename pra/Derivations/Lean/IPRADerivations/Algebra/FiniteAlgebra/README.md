@@ -86,6 +86,11 @@ produce a translation and
 `Subgroup.label_of_related` to deduce
 equality of labels.
 
+[Use a witness to certify the search result](TranslationPreimage.lean).
+Theorem `preimage_spec` converts any
+in-range solution of aF(i) = b into the
+same guarantees for the computed index.
+
 ## Rational bases and determinant readings
 
 [Encode the multiplication table of a rational basis](RationalBasisReading.lean).
