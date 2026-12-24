@@ -25422,3 +25422,4 @@ import IPRADerivations.Algebra.FiniteSeries.FourierFirstBlockAndSplitGap
 import IPRADerivations.Algebra.DividedPowers.DworkSplittingValuation
 import IPRADerivations.Combinatorics.BinomialLegendreActivation
 import IPRADerivations.Algebra.FiniteAlgebra.DigitAssemblyAndCarryCancellation
+import IPRADerivations.Combinatorics.HermiteBitSharpeningAndWindowCircuits

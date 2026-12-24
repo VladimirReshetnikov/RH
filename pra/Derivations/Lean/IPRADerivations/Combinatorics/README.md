@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **556 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **557 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 [Factorial growth](FactorialGrowth.lean) gives `m·2^K ≤ H!`
 whenever `1 ≤ m` and `m + K ≤ H`, using monotonicity of the factorial.
@@ -10,6 +10,13 @@ whenever `1 ≤ m` and `m + K ≤ H`, using monotonicity of the factorial.
 [Dyadic binomial Legendre transform and power-sensor activation](BinomialLegendreActivation.lean)
 formalizes `2^R · blog(binom L K) ≤ 2^R · (R · K) + 3 · L` for all `K ≤ L` and
 its single- and multi-sensor activation gain–cost and pressure-increment bounds.
+
+[Hermite bit-sharpening and multihomogeneous window circuits](HermiteBitSharpeningAndWindowCircuits.lean)
+formalizes bounded sum reversal, the homogeneous Hermite–Bézout partition of
+unity `X^k R_k(X,Z) + Z^k R_k(Z,X) = (X+Z)^{2k-1}`, idempotent evaluation
+`P_k(M) = M`, the `L^1` coefficient bound `∑_{m < 2k} |a_m| ≤ 3^{2k-1}`, odd top
+parity, the cubic `k = 2` operator identity, slow-displacement exclusion, and
+multihomogeneous window-circuit subvector/binomial bounds.
 
 ## Main themes
 
