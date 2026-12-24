@@ -532,3 +532,14 @@ bounds (`cut_clause_central_negative_at_origin`,
 `cut_triangle_area_identity`), and product-rule tag failure
 (`tagAdd_comm`, `tagAdd_le_cap`, `product_failure_pigeonhole`,
 `cut_displacement_momentum_pinning`).
+
+[`ExcessPerLaneMasterSynthesis`](ExcessPerLaneMasterSynthesis.lean) chains all
+OpenAI ERH §§4–20 & Appendix A components across Waves 12–20 into 12 end-to-end
+embedded-iPRA pipeline theorems with zero `GRH/` imports: arithmetic upper-bound
+assembly (`arithmetic_probe_to_catalyst_chain`, `arithmetic_bini_to_excess_upper`,
+`spectral_cut_transfer_to_tag_margin`, `arithmetic_upper_bound_assembled`),
+geometric construction lower-bound assembly (`geometric_mirror_and_twist_chain`,
+`geometric_filtered_power_cone_chain`, `geometric_digit_birth_and_aperture_chain`,
+`geometric_lower_bound_assembled`), and master contradiction synthesis
+(`excess_pipeline_scale_and_variance`, `diagonal_read_and_knowledge_closure`,
+`master_erh_contradiction`, `master_erh_target_of_excess_gap`).
