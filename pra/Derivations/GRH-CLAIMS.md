@@ -5097,6 +5097,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalMultiplierUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMultiplierUnit.lean) | In a maximal order, `OrderProgram.Maximal.multiplier_unit` gives an integral unit v with Hv = T when nonzero integral T and H give equal multiples of the same full ideal. |
 | [`Analysis/LinearAlgebra/Local/RationalAdjustedOrbit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjustedOrbit.lean) | For orbit products P(U) = b^n η and P(V) = c^n θ with ηP(w) = θ, `adjusted_orbit` proves P(bV) = P((cU)w). Theorem `scaled_live` preserves nonvanishing under a positive natural scale. |
 | [`Analysis/LinearAlgebra/Local/RationalAdjustedWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjustedWitness.lean) | Given two homotheties, a separating filter and a nonzero integral w matching the normalized orbit products, `PeriodicAction.adjusted_witness` constructs a nonzero integral γ with C(Sγ) = (Dw)γ for C = bV and D = cU. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelMemberTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelMemberTest.lean) | For a presentation of B with first column X, `IdealPresentation.kernel_quotient` puts VZ in kA for each V in B and Z in the X-kernel on A. Theorem `IdealPresentation.kernel_of_product` tests a member Z of A using XZ = kW with W in A. |
+| [`Analysis/LinearAlgebra/Local/RationalActionMemberMaps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionMemberMaps.lean) | Given a homothety from the action image of L to L, `MemberHomothety.action_forward` and `MemberHomothety.action_back` solve U(SZ) = bY for a member of L starting with either Z or Y in L. |
+| [`Analysis/LinearAlgebra/Local/RationalTwistedKernelProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedKernelProduct.lean) | For Y′Z = kW, U(SW) = bW′ and V(SY′) = cY, `twisted_kernel_product` gives Y((cU)(SZ)) = k((bV)W′) in a commutative algebra where S preserves multiplication. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelTransition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelTransition.lean) | Given transports U, b on A and V, c on B, `PeriodicAction.kernel_test` supplies W in A with J((cU)(SZ)) = k((bV)W) for every J in B and Z in the kernel on A defined by a presentation of B. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26154,6 +26158,36 @@ For a nonzero integral w matching the
 normalized products, C and Dw have the
 same orbit product. The filtered Hilbert
 90 construction gives the required γ.
+
+#### Moving products through an ideal kernel
+
+[Test kernel membership with a presentation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelMemberTest.lean).
+If Z lies in the kernel defined by X
+on A, then VZ is k times a member of A
+for every V in the presented ideal B.
+Conversely, for Z in A it suffices to
+check this product condition for X.
+
+[Transport members in both directions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionMemberMaps.lean).
+Apply the action to Z in L and then
+use the homothety to obtain Y in L
+with U(SZ) = bY. Starting with Y, the
+reverse test produces an image member.
+Surjectivity of the action onto the
+image gives its preimage Z in L.
+
+[Transport the product equation without dividing](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedKernelProduct.lean).
+Apply S to Y′Z = kW and multiply
+the resulting equation by U and V.
+Substituting the two transport laws
+gives a test with cU on the input
+side and bV on the output side.
+
+[Transport each test on the kernel image](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelTransition.lean).
+Lift a member of B back through the action
+and use it in the kernel quotient test.
+Transport the resulting member of A forward
+to obtain the required product witness.
 
 #### A prime product for the selected progression
 
