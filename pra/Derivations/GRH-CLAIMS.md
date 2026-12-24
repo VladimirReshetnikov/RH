@@ -5447,6 +5447,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalExchangedSlice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalExchangedSlice.lean) | If exchanging pair zero with t sends b to a, `RationalPairExchange.read_slice` transfers a matching row at 2a + ε in the original matrix to 2b + ε in the new matrix for ε < 2. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaceStack`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceStack.lean) | The predicate `PlaceRows.stacked` places the real and imaginary rows for (i,j) in pair i q + j. For d = 2 n q and positive q, `PlaceRows.stacked.covers` shows that every matrix row occurs in a place. |
 | [`Analysis/LinearAlgebra/Local/RationalStackedPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedPair.lean) | If output pair b selects the pair for (i,j) in a stacked matrix, `PlaceRows.stacked.placed` supplies a `PlacedPair` at positions 2b and 2b+1 after the exchange. Its common weight is s whenever b is nonzero. |
+| [`Analysis/LinearAlgebra/Local/RationalStackedPlaces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedPlaces.lean) | For a stacked matrix of dimension 2 n q, theorem `PlaceRows.stacked.for_place` finds a pair of rows for each place after moving (i,j) first. Every place other than (i,j) gets weight s. |
+| [`Analysis/LinearAlgebra/Local/RationalStackedRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedRows.lean) | For positive q and t < n q, `PlaceRows.stacked.for_row` finds an in-range place whose real or imaginary coordinate occupies any specified row of the matrix after exchanging pairs 0 and t. |
+| [`Analysis/LinearAlgebra/Local/RationalStackedLayout`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedLayout.lean) | For a nonsingular integral stack of dimension 2 n q with entry bound L, `PlaceRows.stacked.peak_layout` constructs a `PeakLayout` for any chosen place (i,j) by exchanging the first pair with pair i q + j. |
+| [`Analysis/LinearAlgebra/Local/RationalSquareRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareRecovery.lean) | The predicate `SquareRecovery` records S I = T G + E with decoder and error bounds. For positive recovery scale and order factor, `SquareRecovery.nonzero` gives positive determinant weight. Theorem `SquareRecovery.recovers` gives row recovery when the places cover G. |
+| [`Analysis/LinearAlgebra/Local/RationalStackedFamily`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedFamily.lean) | Under the dimension and positivity conditions, `PlaceRows.stacked.family` derives row recovery and all layouts for (n−1,j), j < q, from one bounded integral stack with a square recovery certificate. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29099,6 +29104,47 @@ the same output pair b. Their
 positions remain consecutive, and
 both have weight s away from pair
 zero.
+
+#### All layouts from a square recovery matrix
+
+[Find each place after exchanging row pairs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedPlaces.lean).
+Locate the output position of the
+original pair and read both rows
+there. Only the chosen place can
+occupy the first pair. Every other
+place receives weight s.
+
+[Find the place containing each output row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedRows.lean).
+Decode the target row to find its
+pair number. Undo the exchange
+and decode the source pair in
+the n by q rectangle. The target
+row is one of the two positions
+of this place.
+
+[Construct a layout for any chosen place](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedLayout.lean).
+The row exchange preserves integrality,
+positive determinant weight and the
+entry bound. The two position rules
+give the row assignment in both
+directions, with weight X^(n q)
+at every other place.
+
+[Use one recovery certificate for two purposes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareRecovery.lean).
+The numerical condition on the decoder
+implies d D < S for positive recovery
+scale and order factor. This proves
+nonsingularity. Coverage of G lets
+the same certificate supply the
+required row recovery.
+
+[Generate every seed layout from the original matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedFamily.lean).
+Coverage of the stack supplies row
+recovery. Use the determinant bound
+on that same matrix before permuting
+the row pairs for each column j.
+This gives all the layouts required
+for the computed seed family.
 
 #### A prime product for the selected progression
 
