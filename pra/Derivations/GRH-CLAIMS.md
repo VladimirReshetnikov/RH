@@ -5069,6 +5069,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrbitMembership`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMembership.lean) | At scale one, `scaledOrbit_step_one` computes the next orbit sum as P times the current sum plus the identity. Theorem `scaledOrbit_maps` shows that every such sum preserves a full ideal stable under the integral matrix P. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedContraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedContraction.lean) | For a cyclic inclusion, `CyclicInclusion.contract_fixed` projects each fixed member of a full ideal to the contracted ideal. Theorem `CyclicInclusion.include_contracted` takes every contracted member into the original ideal. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicTraceIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicTraceIntegral.lean) | Theorems `trace_fixed` and `CyclicDescent.fixed_trace` show that the generator fixes the trace matrix and each of its output columns. For a positive length, `Separates.trace` recovers the identity by applying a separating filter to the trace. |
+| [`Analysis/LinearAlgebra/Local/RationalPrincipalImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalImage.lean) | Theorem `multiplied_full` preserves fullness of an ideal under multiplication by a nonzero integral element. Theorems `in_multiplied_iff` and `InIdeal.multiplied` characterize membership by an integral preimage in the original ideal and send members forward. |
+| [`Analysis/LinearAlgebra/Local/RationalScaledImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledImage.lean) | For a positive integer r, `InIdeal.unscale` and `InIdeal.scale` move between a full ideal L and its dilation rL. Theorem `scaled_image_iff` characterizes membership of an integral column Y by the existence of a member X of L with Y = rX. |
+| [`Analysis/LinearAlgebra/Local/RationalTraceExtension`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceExtension.lean) | Theorem `CyclicDescent.maps_of_fixed` extends a membership test for an integral map W from fixed members of a stable full ideal to the entire ideal when a separating filter recovers W from W composed with the trace. |
+| [`Analysis/LinearAlgebra/Local/RationalTraceMultipliers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceMultipliers.lean) | With a separating filter and a stable source ideal, `CyclicDescent.multiplier_of_fixed` and `CyclicDescent.scale_of_fixed` extend ideal membership tests for integral multipliers and natural scalars from fixed members to all members. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25891,6 +25895,39 @@ one period. The period law makes the
 output fixed on every column. A separating
 filter removes each positive power and
 leaves the identity.
+
+#### Images of ideals and the cyclic trace
+
+[Multiply a full ideal by one element](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalImage.lean).
+A nonzero integral multiplier commutes
+with every basis action, so the image
+is again a full ideal. Lattice coordinates
+for its regular matrix recover a member
+of the original ideal from a member of
+the image.
+
+[Read members of a scaled ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledImage.lean).
+Take the coordinates of a member in
+the scaled basis and apply the unscaled
+basis to the same coordinates. This
+recovers a member of L whose multiple
+by r is the given member of rL.
+
+[Extend a membership test from fixed members](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceExtension.lean).
+The trace H sends the stable source ideal
+into its fixed members. A test there
+shows that WH lands in the target ideal.
+If a separating filter sends WH to W,
+the filter membership law transfers the
+test to W on the whole source ideal.
+
+[Test integral multipliers on fixed members](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceMultipliers.lean).
+Move a regular multiplier outside the
+filter. The filtered trace is the
+identity, giving the recovery equation
+for this multiplier. Multiplication by
+r times the unit gives the same test for
+a natural scalar r.
 
 #### A prime product for the selected progression
 
