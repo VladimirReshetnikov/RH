@@ -4328,6 +4328,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonTest`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonTest.lean) | Theorem `absTest_eq` represents the indicator of abs(u) ≤ abs(v) by four nonpositivity tests. Either v or −v must bound both u and −u from above. The comparison includes ties. |
 | [`Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonVariation.lean) | Theorem `magnitudeBit_at` reads the comparison of absolute values in row zero of two signed difference tables. For a common degree bound d, `differences.toward` bounds each pair of sign tests by 2d. Theorems `differences.magnitude` and `differences.abs_le` give variation at most 4d for the comparison. |
 | [`Analysis/FiniteOperations/FiniteDifferences/SignedComparisonVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedComparisonVariation.lean) | Theorems `selector_le` and `selector_eq` express order and equality of signed values by one and two nonpositivity tests. For comparisons of row zero of two tables of degree at most d, `differences.le_bit` bounds the variation of the order bit by d, and `differences.eq_bit` bounds that of equality by 2d. |
+| [`Analysis/LinearAlgebra/Local/RationalApproximationKey`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationKey.lean) | For each multiple iV, `key_at` reads the residues modulo Q of the correction column used in rounding modulo J. Theorem `key_range` places every key below Q^d for positive Q, independently of J and V. |
+| [`Analysis/LinearAlgebra/Local/RationalApproximationCollision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationCollision.lean) | For positive Q, `collision` computes indices i < j ≤ Q^d whose correction columns have the same residue key modulo Q. The search includes the multiple with index zero. |
+| [`Analysis/LinearAlgebra/Local/RationalApproximationIdentity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationIdentity.lean) | Given i < j, R = iV+JC, S = jV+JD and D−C = QZ, `combine` gives S−R = (j−i)V + (JQ)Z as an equality of rational columns. |
+| [`Analysis/LinearAlgebra/Local/RationalColumnApproximation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnApproximation.lean) | For any integral column V of length d and positive J,Q, `approximate` computes a multiplier 1 ≤ ℓ ≤ Q^d and integral columns Z,W with W = ℓV + (JQ)Z. Every entry of W has absolute value at most J. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19730,6 +19734,32 @@ comparison at every position through the endpoint.
 using the sign of `u−v`. The bit for `u ≤ v`
 has variation at most `d`. Equality requires both
 orders, so its bit has variation at most `2d`.
+
+#### Simultaneous approximation of an integral column
+
+For the rounding equation `Rᵢ = iV + J Cᵢ`,
+[record the residues of the correction Cᵢ](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationKey.lean)
+modulo `Q`. For positive `Q` the resulting
+key is below `Q^d`, regardless of the entries
+of `V` or the size of `J`.
+
+[Find a repeated key](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationCollision.lean) among the
+`Q^d+1` indices from zero through `Q^d`.
+The pigeonhole argument supplies explicit
+indices `i < j ≤ Q^d`.
+
+[Subtract the two rounding equations](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationIdentity.lean).
+If `Cⱼ−Cᵢ = QZ`, then
+`Rⱼ−Rᵢ = (j−i)V + (JQ)Z`. The coefficient
+of `V` is positive because `i < j`.
+
+For an integral column `V` and positive `J,Q`,
+[approximate all entries with one multiplier](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnApproximation.lean).
+The equal keys give an integral `Z` and the
+remainder difference gives an integral `W` with
+`W = ℓV + (JQ)Z`. The multiplier `ℓ = j−i`
+lies between `1` and `Q^d`, and every entry of
+`W` has absolute value at most `J`.
 
 #### A prime product for the selected progression
 
