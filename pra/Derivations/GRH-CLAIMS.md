@@ -5309,6 +5309,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/GeneratedModels/BoxPrefixParameter`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPrefixParameter.lean) | The term `packedCut` encodes the width, cutoff and original parameter together. Theorems `packedCut_at` and `packedCut_total` preserve entries and sums. The prefix sum starts at zero and increases by the next entry at each step. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitPrefixCell`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitPrefixCell.lean) | The empty orbit monomial is the identity and `cut_value_full` recovers the full monomial. Theorem `PeriodicAction.cut_value_succ` multiplies the previous value by the cell monomial raised to the entry at the cut. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitSlice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSlice.lean) | Theorem `UnitColumn.pow_mul_congr` preserves size after multiplication by a fixed power on equal unit columns. Theorem `SeedUnits.slice_size` reads the same size for the packed program and the explicit orbit prefix. |
+| [`Analysis/LinearAlgebra/Local/RationalMixedPowerBlock`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMixedPowerBlock.lean) | Theorem `UnitColumn.mixed_block` bounds the size of v^(N+k) w^k z by B^k times the size of v^N z. It needs a bound on v w only for nonzero k. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitMixedBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMixedBound.lean) | The formula `mixedBound` compares the size of a^k v with B^k times the identity size. Theorem `mixedBound_iff` transports the comparison along equal sizes and exponents, and `SeedUnits.mixed_zero` proves it for the empty prefix. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitMixedStep`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMixedStep.lean) | The condition `MixedCells` requires a product bound only at cells carrying nonzero exponents. Theorem `SeedUnits.mixed_step` extends the mixed estimate by one cell. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitMixedTable`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMixedTable.lean) | Theorem `SeedUnits.mixed_table` deduces the mixed bound for the full orbit monomial from `MixedCells`, using the total table weight as the exponent. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakGapBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakGapBound.lean) | The hypotheses `PeakBounds` control cell expansion, products at distinct cells and the inverse of the full product. Theorem `PeakBounds.exponents` uses `sizeReader` to bound both exponent differences in an equal-weight orbit relation. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPeakIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPeakIndex.lean) | For a cyclic inclusion with separation and S I = I, theorem `CyclicInclusion.index_of_peaks` gives norm index at least n from a nonempty family of seed units satisfying `PeakBounds` and a bounded contracting cell for every unit. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27896,6 +27902,52 @@ Recover the seed and prefix from their
 shared parameter. Multiplication by
 a fixed unit power preserves the size
 equality between the two presentations.
+
+#### Mixed products across an orbit table
+
+[Add a block of paired powers](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMixedPowerBlock.lean).
+Split the exponent N + k so that
+the k new factors of v pair with
+the k factors of w. The starting
+product v^N z remains unchanged
+when the new block is empty.
+
+[State the bound for a partial product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMixedBound.lean).
+Use the prefix weight as the exponent
+of the chosen unit. The empty prefix
+has weight zero and product equal to
+the identity, giving the initial bound.
+
+[Advance the mixed bound by one cell](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMixedStep.lean).
+The entry r adds r to the prefix
+weight and r copies of the new cell
+to the product. The paired power
+estimate contributes the factor B^r,
+which is one when r vanishes.
+
+[Accumulate the bound across the rectangle](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMixedTable.lean).
+Keep the table fixed and vary only
+the prefix length in a bounded
+induction. At full length, the prefix
+product and weight agree with those
+of the original table.
+
+[Bound the exponent gaps by the unit size](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakGapBound.lean).
+At a largest difference the complement
+vanishes. Every cell contributing to
+the complement therefore pairs with
+a distinct cell. The mixed estimate
+bounds the total of the complement,
+and hence both differences at every cell,
+by the size of the unit in the relation.
+
+[Obtain the cyclic norm index from height tests](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPeakIndex.lean).
+The expansion and mixed product
+estimates bound the exponent gaps.
+A contracting cell for each unit
+gives the shortening step. Together
+they supply the two estimates for
+the balanced unit criterion.
 
 #### A prime product for the selected progression
 

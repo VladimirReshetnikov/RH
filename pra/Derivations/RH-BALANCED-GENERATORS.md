@@ -1816,6 +1816,53 @@ $C h(z_{k+1})<h(x)$. Since $C\ge1$, this [induction](Lean/IPRADerivations/Analys
 continues through step $r$. Multiplication by $W^{-1}$ then gives
 $\mathrm{ht}((E_i^r/W)x)<\mathrm{ht}(x)$.
 
+## Bounding all exponent differences by the height of the unit
+
+The same $h$, $r$, $E_i$ and $W$ give a way to prove the search
+bound. Assume $B\ge1$, $h(W^{-1})\le C$ and $T\ge2BC$. The other
+[height hypotheses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakGapBound.lean)
+are as follows.
+
+* Every cell satisfies $h(E_i)\ge T h(e)$.
+* Distinct cells satisfy $h(E_i E_j)\le B$.
+* For every unit $z$, some cell satisfies $h(E_j z)\ge T h(z)$.
+
+Fix a cell $\ell$. Once $h(E_\ell z)\ge h(z)$, no other cell can
+supply the last inequality at $E_\ell z$, since
+$h(E_j E_\ell z)\le B h(z)<T h(E_\ell z)$. Thus
+[bounded induction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitGrowth.lean)
+gives $h(E_\ell^N)\ge T^N h(e)$.
+
+Suppose $P(A)=vP(F)$ with equal weights. Choose $\ell$ maximizing
+the positive part $m$ of $A_i-F_i$. [Fill the table](Lean/IPRADerivations/Foundations/GeneratedModels/BoxComplementBound.lean)
+by $D_i=m+F_i-A_i$. Its weight $N=rm$ bounds both signed differences
+in every cell, and $D_\ell=0$. This holds even for $m=0$, when the
+whole table has weight zero. Cancellation gives $vP(D)=W^m$.
+
+Set $Z=E_\ell^N P(D)$. Each of the $N$ factors pairs $E_\ell$ with
+a cell other than $\ell$. To [prove the bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMixedTable.lean)
+$h(Z)\le B^N h(e)$, induct on the number of cells already included.
+The step adds $D_i$ pairs at cost $B^{D_i}$. A zero entry costs
+nothing and requires no estimate on $E_\ell^2$.
+
+Now $vZ=W^m E_\ell^N$. [Removing the power of W](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitPowerUndo.lean)
+and applying the previous inequalities yields
+
+$$
+  (2BC)^N h(e)\le T^N h(e)\le h(E_\ell^N)
+  \le C^m h(v) B^N h(e).
+$$
+
+As $m\le N$ and $C\ge1$, [cancellation](Lean/IPRADerivations/Core/PowerGap.lean)
+gives $N\le 2^N\le h(v)$. Hence the same reader $v\mapsto h(v)$
+works for every representation of $v$.
+
+[CyclicInclusion.index_of_peaks](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPeakIndex.lean)
+combines this estimate with the descent criterion. It is conditional
+on the original cyclic inclusion and separation data, a nonempty
+family of seed units, and the stated height inequalities. Constructing
+these data in the required orders remains open.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -1828,6 +1875,6 @@ $\mathrm{ht}((E_i^r/W)x)<\mathrm{ht}(x)$.
    primes. For larger indices, justify the required norm class
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
-   point. For the unit bound, construct the seeds and prove the bound
-   on exponent differences. Verify the one-step inequality and
-   inverse bound above, or give another proof of height descent.
+   point. For the unit bound, construct the seeds and verify the
+   height estimates for the cells, their pairwise products, the
+   inverse full product, expansion and contraction.
