@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceBinaryOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceField
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceReduction
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.PrimeNumerals
 
 /-! # The binary residue and the four odd conductor tests -/
 
@@ -17,8 +18,7 @@ open Primes (prime)
 open PairedDiscriminants (TraceProgram)
 open RationalMetricGraph (TraceOrder)
 open RationalMetricGraph.TraceOrder
-open private p2 p3 p5 p7 p11 from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborOrdinaryConductor
+open PrimeNumerals (p2 p3 p5 p7 p11)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p : PTm n}
 

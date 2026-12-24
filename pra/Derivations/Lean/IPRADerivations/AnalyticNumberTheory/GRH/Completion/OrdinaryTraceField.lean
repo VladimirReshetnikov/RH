@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorField
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticField
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceOrder
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.PrimeNumerals
 
 /-! # Isolate the remaining field condition in the ordinary trace tables -/
 
@@ -17,8 +18,7 @@ open PairedDiscriminants (TraceProgram)
 open RationalImageProjector (connected field_connected)
 open RationalMetricGraph (TraceOrder)
 open RationalMetricGraph.TraceOrder
-open private p2 p3 p5 p7 p11 from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborOrdinaryConductor
+open PrimeNumerals (p2 p3 p5 p7 p11)
 open SpreadNeighborOrdinaryConductor (conductor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

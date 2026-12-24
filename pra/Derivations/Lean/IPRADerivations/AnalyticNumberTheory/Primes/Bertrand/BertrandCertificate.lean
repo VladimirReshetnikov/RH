@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandSearch
-import IPRADerivations.Foundations.NumeralPrimes
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.PrimeNumerals
 
 /-!
 # Bertrand's postulate: the finite certificate
@@ -30,9 +30,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## The ten primes -/
 
-theorem prime_5 : Γ ⊢[PRAAx] prime (num 5 : PTm n) := prime_num 5 2 (by norm_num) (by norm_num) (by decide)
-theorem prime_7 : Γ ⊢[PRAAx] prime (num 7 : PTm n) := prime_num 7 2 (by norm_num) (by norm_num) (by decide)
-theorem prime_11 : Γ ⊢[PRAAx] prime (num 11 : PTm n) := prime_num 11 3 (by norm_num) (by norm_num) (by decide)
+theorem prime_5 : Γ ⊢[PRAAx] prime (num 5 : PTm n) := PrimeNumerals.p5
+theorem prime_7 : Γ ⊢[PRAAx] prime (num 7 : PTm n) := PrimeNumerals.p7
+theorem prime_11 : Γ ⊢[PRAAx] prime (num 11 : PTm n) := PrimeNumerals.p11
 theorem prime_19 : Γ ⊢[PRAAx] prime (num 19 : PTm n) := prime_num 19 4 (by norm_num) (by norm_num) (by decide)
 theorem prime_31 : Γ ⊢[PRAAx] prime (num 31 : PTm n) := prime_num 31 5 (by norm_num) (by norm_num) (by decide)
 theorem prime_59 : Γ ⊢[PRAAx] prime (num 59 : PTm n) := prime_num 59 7 (by norm_num) (by norm_num) (by decide)

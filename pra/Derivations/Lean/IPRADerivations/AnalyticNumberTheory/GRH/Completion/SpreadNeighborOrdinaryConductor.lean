@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiTwo
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.PrimeNumerals
 import IPRADerivations.DiophantineNumberTheory.Coprime
-import IPRADerivations.Foundations.NumeralPrimes
 import IPRADerivations.Foundations.GuardedTotalization
 import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Core.BinderTactics
@@ -31,22 +31,12 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (phi_mul_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (phi_ppow)
 open LeanProofs.IPRA.AnalyticNumberTheory.Radical (phi_prime)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (coprime_mul_right coprime_pow_left coprime_pow_right)
-open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num subst_num)
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
+open LeanProofs.IPRA.Foundations.NumeralPrimes (subst_num)
+open PhiTwo (phi_congr')
+open PrimeNumerals (p2 p3 p5 p7 p11 coprime_of_lt)
+open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero sel_cases)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-! ### The five primes -/
-
-private theorem p2 : Γ ⊢[PRAAx] prime (num 2 : PTm n) := prime_num 2 1 (by norm_num) (by norm_num) (by decide)
-private theorem p3 : Γ ⊢[PRAAx] prime (num 3 : PTm n) := prime_num 3 1 (by norm_num) (by norm_num) (by decide)
-private theorem p5 : Γ ⊢[PRAAx] prime (num 5 : PTm n) := prime_num 5 2 (by norm_num) (by norm_num) (by decide)
-private theorem p7 : Γ ⊢[PRAAx] prime (num 7 : PTm n) := prime_num 7 2 (by norm_num) (by norm_num) (by decide)
-private theorem p11 : Γ ⊢[PRAAx] prime (num 11 : PTm n) := prime_num 11 3 (by norm_num) (by norm_num) (by decide)
-
-private theorem cop {a b : ℕ} (ha : Γ ⊢[PRAAx] prime (num a : PTm n)) (hb : Γ ⊢[PRAAx] prime (num b : PTm n))
-    (h : a < b) : Γ ⊢[PRAAx] gcd (num a : PTm n) (num b) ≐ one :=
-  Gcd.gcd_distinct_primes ha hb (Common.ne_of_lt (num_lt h))
 
 /-! ### The conductor and its totient -/
 
@@ -64,20 +54,14 @@ private theorem pos7 : Γ ⊢[PRAAx] (num 7 * num 11 : PTm n) ≐ succ (pred (nu
 private theorem posOdd : Γ ⊢[PRAAx] (odd : PTm n) ≐ succ (pred odd) :=
   Common.pos_mul (prime_eq_succ_pred p5) pos7
 
-private theorem phi_num (k : ℕ) (hp : Γ ⊢[PRAAx] prime (num (k+1) : PTm n)) :
-    Γ ⊢[PRAAx] phi (num (k+1) : PTm n) ≐ num k :=
-  (phi_prime hp).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _))
-
-private theorem phi_pow (k : ℕ) (hp : Γ ⊢[PRAAx] prime (num (k+1) : PTm n)) (e : PTm n) :
-    Γ ⊢[PRAAx] phi (pw (num (k+1) : PTm n) (succ e)) ≐ pw (num (k+1)) e * num k :=
-  (phi_ppow hp e).eqTrans (congrMul (.eqRefl _) ((succ_monus_succ _ _).eqTrans (monus_zero _)))
-
 theorem odd_totient : Γ ⊢[PRAAx] phi (odd : PTm n) ≐ num 240 := by
   have c57 : Γ ⊢[PRAAx] gcd (num 5 : PTm n) (num 7 * num 11) ≐ one :=
-    coprime_mul_right (cop p5 p7 (by decide)) (cop p5 p11 (by decide))
+    coprime_mul_right (coprime_of_lt p5 p7 (by decide)) (coprime_of_lt p5 p11 (by decide))
   have e1 := phi_mul_at (prime_eq_succ_pred p5) pos7 c57
-  have e2 := phi_mul_at (prime_eq_succ_pred p7) (prime_eq_succ_pred p11) (cop (Γ := Γ) p7 p11 (by norm_num))
-  refine e1.eqTrans ((congrMul (phi_num 4 p5) (e2.eqTrans (congrMul (phi_num 6 p7) (phi_num 10 p11)))).eqTrans ?_)
+  have e2 := phi_mul_at (prime_eq_succ_pred p7) (prime_eq_succ_pred p11)
+    (coprime_of_lt (Γ := Γ) p7 p11 (by decide))
+  refine e1.eqTrans ((congrMul (phi_prime p5) (e2.eqTrans (congrMul (phi_prime p7) (phi_prime p11)))).eqTrans ?_)
+  ipra_rw* [succ_monus_succ, monus_zero]
   ipra_ring
 
 theorem conductor_totient (a b : PTm n) :
@@ -90,15 +74,17 @@ theorem conductor_totient (a b : PTm n) :
     Common.pos_mul posB posOdd
   have copOdd {r : ℕ} (hr : Γ ⊢[PRAAx] prime (num r : PTm n)) (small : r < 5) :
       Γ ⊢[PRAAx] gcd (num r : PTm n) odd ≐ one :=
-    coprime_mul_right (cop hr p5 small) (coprime_mul_right
-      (cop hr p7 (Nat.lt_trans small (by decide))) (cop hr p11 (Nat.lt_trans small (by decide))))
+    coprime_mul_right (coprime_of_lt hr p5 small) (coprime_mul_right
+      (coprime_of_lt hr p7 (Nat.lt_trans small (by decide))) (coprime_of_lt hr p11 (Nat.lt_trans small (by decide))))
   have cB := coprime_pow_left (copOdd p3 (by decide)) (succ b)
-  have g2 := coprime_mul_right (coprime_pow_right (cop (Γ := Γ) p2 p3 (by decide)) (succ b)) (copOdd p2 (by decide))
+  have g2 := coprime_mul_right
+    (coprime_pow_right (coprime_of_lt (Γ := Γ) p2 p3 (by decide)) (succ b)) (copOdd p2 (by decide))
   have cA := coprime_pow_left g2 (succ a)
   have e1 := phi_mul_at posA posT cA
   have e2 := phi_mul_at posB posOdd cB
   unfold conductor
-  refine e1.eqTrans ((congrMul (phi_pow 1 p2 a) (e2.eqTrans (congrMul (phi_pow 2 p3 b) odd_totient))).eqTrans ?_)
+  refine e1.eqTrans ((congrMul (phi_ppow p2 a) (e2.eqTrans (congrMul (phi_ppow p3 b) odd_totient))).eqTrans ?_)
+  ipra_rw* [succ_monus_succ, monus_zero]
   ipra_ring
 
 /-- With three more factors of two the conductor is `18480 · (3^b · 2^a)`. -/
@@ -127,9 +113,6 @@ theorem tower_conductor (s e : PTm n) :
   ipra_rw [t]
   ipra_ring
 
-private theorem phi_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] phi a ≐ phi b := by
-  ipra_congr (phi (var 0) : PTm 1) with [h] using [phi]
-
 /-- The totient of the tower form is `3840` times the tower degree. -/
 theorem tower_totient (s e : PTm n) :
     Γ ⊢[PRAAx] phi (num 18480 * (num 3 * pw (num 3) e * pw two s)) ≐
@@ -137,7 +120,7 @@ theorem tower_totient (s e : PTm n) :
   have e2 : Γ ⊢[PRAAx] pw (num 2 : PTm n) (succ (succ (succ s))) ≐ pw (num 2) s * num 2 * num 2 * num 2 :=
     (pw_succ _ _).eqTrans (congrMul ((pw_succ _ _).eqTrans (congrMul (pw_succ _ _) (.eqRefl _)))
       (.eqRefl _))
-  refine (phi_congr (tower_conductor s e)).eqTrans ((conductor_totient _ _).eqTrans
+  refine (phi_congr' (tower_conductor s e)).eqTrans ((conductor_totient _ _).eqTrans
     ((congrMul e2 (congrMul (pw_succ (num 3) e) (.eqRefl _))).eqTrans ?_))
   have t : Γ ⊢[PRAAx] pw (two : PTm n) s ≐ pw (num 2) s := .eqRefl _
   ipra_rw [t]
@@ -152,7 +135,7 @@ theorem base_totient : Γ ⊢[PRAAx] phi (num 18480 : PTm n) ≐ num 3840 := by
   have e2 : Γ ⊢[PRAAx] pw (num 2 : PTm n) (num 3) ≐ pw (num 2) zero * num 2 * num 2 * num 2 :=
     (pw_succ _ _).eqTrans (congrMul ((pw_succ _ _).eqTrans (congrMul (pw_succ _ _) (.eqRefl _)))
       (.eqRefl _))
-  refine (phi_congr c.eqSymm).eqTrans ((conductor_totient _ _).eqTrans
+  refine (phi_congr' c.eqSymm).eqTrans ((conductor_totient _ _).eqTrans
     ((congrMul e2 (.eqRefl _)).eqTrans ?_))
   ipra_rw [pw_zero (num 3 : PTm n),pw_zero (num 2 : PTm n)]
   ipra_ring
@@ -186,27 +169,27 @@ theorem exponents_at (α β : PTm 1) (k x : PTm n) :
     simp
   simp [inst2,exponents,ea]
 
-private theorem nne {a b : ℕ} (h : a < b) : Γ ⊢[PRAAx] neg ((num b : PTm n) ≐ num a) :=
-  Order.ne_symm (Common.ne_of_lt (num_lt h))
-
 theorem bases_0 (x : PTm n) : Γ ⊢[PRAAx] inst2 bases (num 0) x ≐ num 2 := by
   rw [bases_at]
   exact sel_one (eqb_of_eq (.eqRefl _))
 theorem bases_1 (x : PTm n) : Γ ⊢[PRAAx] inst2 bases (num 1) x ≐ num 3 := by
   rw [bases_at]
-  exact (sel_zero (eqb_of_ne (nne (by norm_num)))).eqTrans (sel_one (eqb_of_eq (.eqRefl _)))
+  exact (sel_zero (eqb_zero_of_gt (num_lt (by decide)))).eqTrans (sel_one (eqb_of_eq (.eqRefl _)))
 theorem bases_2 (x : PTm n) : Γ ⊢[PRAAx] inst2 bases (num 2) x ≐ num 5 := by
   rw [bases_at]
-  exact (sel_zero (eqb_of_ne (nne (by norm_num)))).eqTrans ((sel_zero (eqb_of_ne (nne (by norm_num)))).eqTrans
+  exact (sel_zero (eqb_zero_of_gt (num_lt (by decide)))).eqTrans
+    ((sel_zero (eqb_zero_of_gt (num_lt (by decide)))).eqTrans
     (sel_one (eqb_of_eq (.eqRefl _))))
 theorem bases_3 (x : PTm n) : Γ ⊢[PRAAx] inst2 bases (num 3) x ≐ num 7 := by
   rw [bases_at]
-  exact (sel_zero (eqb_of_ne (nne (by norm_num)))).eqTrans ((sel_zero (eqb_of_ne (nne (by norm_num)))).eqTrans
-    ((sel_zero (eqb_of_ne (nne (by norm_num)))).eqTrans (sel_one (eqb_of_eq (.eqRefl _)))))
+  exact (sel_zero (eqb_zero_of_gt (num_lt (by decide)))).eqTrans
+    ((sel_zero (eqb_zero_of_gt (num_lt (by decide)))).eqTrans
+    ((sel_zero (eqb_zero_of_gt (num_lt (by decide)))).eqTrans (sel_one (eqb_of_eq (.eqRefl _)))))
 theorem bases_4 (x : PTm n) : Γ ⊢[PRAAx] inst2 bases (num 4) x ≐ num 11 := by
   rw [bases_at]
-  exact (sel_zero (eqb_of_ne (nne (by norm_num)))).eqTrans ((sel_zero (eqb_of_ne (nne (by norm_num)))).eqTrans
-    ((sel_zero (eqb_of_ne (nne (by norm_num)))).eqTrans (sel_zero (eqb_of_ne (nne (by norm_num))))))
+  exact (sel_zero (eqb_zero_of_gt (num_lt (by decide)))).eqTrans
+    ((sel_zero (eqb_zero_of_gt (num_lt (by decide)))).eqTrans
+    ((sel_zero (eqb_zero_of_gt (num_lt (by decide)))).eqTrans (sel_zero (eqb_zero_of_gt (num_lt (by decide))))))
 
 theorem exponents_0 (α β : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] inst2 (exponents α β) (num 0) x ≐ inst1 α x := by
@@ -215,23 +198,24 @@ theorem exponents_0 (α β : PTm 1) (x : PTm n) :
 theorem exponents_1 (α β : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] inst2 (exponents α β) (num 1) x ≐ inst1 β x := by
   rw [exponents_at]
-  exact (sel_zero (eqb_of_ne (nne (by norm_num)))).eqTrans (sel_one (eqb_of_eq (.eqRefl _)))
+  exact (sel_zero (eqb_zero_of_gt (num_lt (by decide)))).eqTrans (sel_one (eqb_of_eq (.eqRefl _)))
 theorem exponents_late (α β : PTm 1) (k : ℕ) (x : PTm n) :
     Γ ⊢[PRAAx] inst2 (exponents α β) (num (k+2)) x ≐ zero := by
   rw [exponents_at]
-  exact (sel_zero (eqb_of_ne (nne (by omega)))).eqTrans (sel_zero (eqb_of_ne (nne (by omega))))
+  exact (sel_zero (eqb_zero_of_gt (num_lt (by omega)))).eqTrans (sel_zero (eqb_zero_of_gt (num_lt (by omega))))
 
-private theorem pick_ge (k c a d : PTm n) (ha : Γ ⊢[PRAAx] le two a) (hd : Γ ⊢[PRAAx] le two d) :
-    Γ ⊢[PRAAx] le two (sel (eqb k c) a d) :=
-  .orE (eq_or_ne k c) (le_congr (.eqRefl _) (sel_one (eqb_of_eq Prf.hyp0)).eqSymm ha.wk)
-    (le_congr (.eqRefl _) (sel_zero (eqb_of_ne Prf.hyp0)).eqSymm hd.wk)
+/-- Each branch of the base table returns a prime. -/
+theorem bases_prime (k x : PTm n) : Γ ⊢[PRAAx] prime (inst2 bases k x) := by
+  have pick {c a d : PTm n} (ha : Γ ⊢[PRAAx] prime a) (hd : Γ ⊢[PRAAx] prime d) :
+      Γ ⊢[PRAAx] prime (sel (eqb k c) a d) :=
+    .orE (sel_cases (a := a) (d := d) (Common.eqb_zero_or_one k c))
+      (Valuation.prime_congr Prf.hyp0.eqSymm ha.wk) (Valuation.prime_congr Prf.hyp0.eqSymm hd.wk)
+  rw [bases_at]
+  exact pick p2 (pick p3 (pick p5 (pick p7 p11)))
 
 /-- Every base is at least two, at every position. -/
-theorem bases_ge_two (k x : PTm n) : Γ ⊢[PRAAx] le two (inst2 bases k x) := by
-  rw [bases_at]
-  exact pick_ge _ _ _ _ (num_le (a := 2) (by norm_num)) (pick_ge _ _ _ _ (num_le (a := 2) (by norm_num))
-    (pick_ge _ _ _ _ (num_le (a := 2) (by norm_num)) (pick_ge _ _ _ _ (num_le (a := 2) (by norm_num))
-      (num_le (a := 2) (by norm_num)))))
+theorem bases_ge_two (k x : PTm n) : Γ ⊢[PRAAx] le two (inst2 bases k x) :=
+  (bases_prime k x).andE₁
 
 /-- The guard in the form used by a bounded scan of the list. -/
 theorem bases_guard (k x : PTm n) :
@@ -319,6 +303,7 @@ theorem power_product (α β : PTm 1) (x : PTm n) :
 #print axioms tower_conductor
 #print axioms tower_totient
 #print axioms base_totient
+#print axioms bases_prime
 #print axioms bases_guard
 #print axioms degree_totient
 #print axioms power_product

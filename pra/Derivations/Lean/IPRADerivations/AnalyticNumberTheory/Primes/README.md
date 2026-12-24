@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **33 Lean modules** across 4 subdirectories. Prime number theorems: elementary infinitude and least prime factors, Bertrand's postulate, Chebyshev counting bounds, and Brun/Vaughan progression identities.
+This directory contains **34 Lean modules** across 4 subdirectories. Prime number theorems: elementary infinitude and least prime factors, Bertrand's postulate, Chebyshev counting bounds, and Brun/Vaughan progression identities.
 
 ## Subdirectories
 
@@ -10,8 +10,13 @@ This directory contains **33 Lean modules** across 4 subdirectories. Prime numbe
 |---|---:|---|
 | `Bertrand/` | 7 | Constructive Bertrand's postulate via central binomial factors, growth bounds, and finite prime certificates. |
 | `Counting/` | 10 | Chebyshev upper/lower bounds on π(x) and θ(x), primorial bounds, and Golomb's theorem. |
-| `Elementary/` | 8 | Least prime factor, Euclid's theorem, Frobenius binomial congruence, Mersenne exponents, and primes mod 4. |
+| `Elementary/` | 9 | Least prime factor, Euclid's theorem, Frobenius binomial congruence, Mersenne exponents, and primes mod 4. |
 | `Progressions/` | 8 | Brun elementary counting, Gram bounds/certificates, [Vaughan’s identity](Progressions/VaughanIdentity.lean), [character sums for gcd weights](Progressions/OneSidedCharacterTransfer.lean), [conductor corrections](Progressions/OneSidedConductorCorrection.lean), and [binary logarithm bounds](Progressions/OneSidedDyadicTransfer.lean). |
+
+## Small prime numerals
+
+[Use primality of 2, 3, 5, 7 and 11](Elementary/PrimeNumerals.lean) and deduce coprimality
+for any two prime numerals from a strict comparison.
 
 ## Small prime divisors of a quotient
 

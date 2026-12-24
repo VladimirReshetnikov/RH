@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,950 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,951 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -540,6 +540,10 @@ For `q.N ≥ 100` under the supply guard its value lies between
 The [conditional RH criterion](OrdinaryQueryRepresentedInputs.lean) uses that computed integer.
 Its required prime divisibilities remain open, as do the represented
 quotients, sampled inequalities and common arithmetic and real witnesses.
+
+[Choose a single field and row generator](OrdinarySplitFamily.lean) for the ordinary
+conductor multiplied by the moving prime and a coefficient prime
+power. Repeated primes and exponent zero are allowed.
 
 ## Conventions
 

@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGoodPrime
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceOrder
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.PrimeNumerals
 
 /-! # Reducedness of the smaller order at each conductor prime
 
@@ -18,8 +19,7 @@ open LeanProofs.IPRA.Foundations.NumeralPrimes (not_dvd_num)
 open RationalMatrixValuation (reducedAt)
 open RationalMetricGraph (TraceOrder)
 open RationalMetricGraph.TraceOrder
-open private p2 p3 p5 p7 p11 from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborOrdinaryConductor
+open PrimeNumerals (p2 p3 p5 p7 p11)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

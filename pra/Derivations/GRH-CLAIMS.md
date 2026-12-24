@@ -3999,6 +3999,17 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalTraceTensorGenerator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorGenerator.lean) | For prime q and coprime positive D,E, `SplitGenerator.tensor` combines two split generators into one at period DE on the tensor trace order, using Kronecker products of the actions and columns and the projected roots for the rows. |
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiGeneratorSolution`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiGeneratorSolution.lean) | For q prime, q−1 = hM, h ≥ 1 and M ≥ 2, take v a unit and j,j+1 nonzero modulo M. Given a split generator on a trace order representing a field of dimension ≤ φ(M), `generator_solution` proves JX = B for X = CB/q and integer B. Integrality of X is equivalent to the image test on the computed split table. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGenerator`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGenerator.lean) | At a model point satisfying the context of a split generator, `SplitAt.of_generator` supplies the computed split table and normalization for the Voronoi graph tests when q is prime, q−1 = hM, h ≥ 1, q > C, M ≥ 2 and the dimension is at most φ(M). |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Totient/CyclotomicDegrees`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/CyclotomicDegrees.lean) | For p = m+1 prime and s = p^e, `odd_degree` gives ms = φ(sp). Theorem `binary_degree` gives 2^(a+1) = φ(2^(a+2)), and `product_degree` combines the degree equalities for coprime positive conductors. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/DescendingPrimeFactors`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/DescendingPrimeFactors.lean) | If no prime below a limit divides M and p is a prime below that limit, `Away.coprime` gives gcd(p^e,M) = 1. Theorem `Away.extend` excludes every prime below p from p^e M. |
+| [`Analysis/LinearAlgebra/Gram/RationalSplitField`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitField.lean) | `SplitField` records a split generator, a field proof, dimension φ(M) for positive M, an integral unit and table entries of absolute value at most one. For prime q, `extend` preserves these bounds at coprime conductors given corresponding generator, degree and height data and a field proof for the tensor product. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/DescendingPrimeChain`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/DescendingPrimeChain.lean) | At a model point, `Chain.insert` inserts a positive power of an odd prime into a descending list, combining exponents at equal primes. Any strict lower bound shared by the current limit and the inserted prime is preserved for the new limit. |
+| [`Analysis/LinearAlgebra/Gram/RationalCyclotomicTower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicTower.lean) | For prime q, `SplitTower` starts at conductor one. Theorem `adjoin` inserts p^(e+1) for an odd prime p below the current limit and lowers the limit to p. When two is below the limit, `finish` adds 2^(a+2). Both steps retain the exact degree, integral unit and entry bound of one. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerConductor`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerConductor.lean) | At a model point `Chain.positive` bounds the odd product below by one. Theorem `Conductor.two_le` bounds the full conductor below by two after including 2^(a+2). Theorem `Conductor.mul_power` preserves this representation under multiplication by any prime power. |
+| [`Foundations/MaximalContexts/FiniteSupport`](Lean/IPRADerivations/Foundations/MaximalContexts/FiniteSupport.lean) | `Supported` means that a property holds in every context containing a fixed finite list of assumptions from S. Theorem `Supported.and` combines two such lists, and `Supported.obtain_context` gives one context using only S in which the property holds. |
+| [`Analysis/LinearAlgebra/Gram/RationalConductorField`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalConductorField.lean) | At a model point `Chain.split_tower` chooses a trace order and row generator for a descending chain. Theorem `Conductor.split_field` adjoins the binary factor, giving dimension at least two. One finite context supports the finite quotient data and the split field proofs at every prime q. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSplitFamily`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSplitFamily.lean) | Given a factored conductor M at a model point, `split_family` supplies one field of degree m = φ(M), one row generator and reduction data at the finite quotient cutoff C = (m·m·1)^m. Every prime q > C with q−1 = hM and h ≥ 1 gives split data at the same cutoff. |
+| [`AnalyticNumberTheory/Primes/Elementary/PrimeNumerals`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/PrimeNumerals.lean) | The numerals 2, 3, 5, 7 and 11 are prime. For arbitrary natural numbers a < b whose numerals are provably prime, `coprime_of_lt` gives gcd(a,b) = 1. |
+| [`GRH/Completion/OrdinarySplitFamily`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinarySplitFamily.lean) | At a model point `factored` gives the ordinary conductor M at base modulus 18480 in prime powers. For primes d,p and any k, `split_family` supplies the common field, generator and cutoff for M·d·p^k. The primes may coincide or divide M, and k may be zero. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -10756,7 +10767,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadNeighborGramDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGramDeterminant.lean) | `SpreadNeighborGramDeterminant.determinant` proves the sign of a rectangular Gram determinant. |
 | [`GRH/Completion/SpreadNeighborReferenceGram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborReferenceGram.lean) | `SpreadNeighborTraceFamily.Family.reference_of_gram` gives the reference discriminant tests from integral Gram entries. |
 | [`GRH/Completion/SpreadNeighborOrdinaryBlock`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborOrdinaryBlock.lean) | The one-summand trace block of discriminant 9239, rows `(2, 1)` and `(1, 4620)`, as a generated table, and an explicit Gaussian integer frame with three rows whose Gram table it is (`block_gram`). A table equality on a two by two square is reduced to its four entries. |
-| [`GRH/Completion/SpreadNeighborOrdinaryConductor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborOrdinaryConductor.lean) | The maximal prime powers of the ordinary conductor `18480 · 3^t · 2^s = 2^(s+4) · 3^(t+1) · 5 · 7 · 11` as two generated programs: the bases 2, 3, 5, 7, 11 and exponents one below the actual ones, with arbitrary terms for the exponents of 2 and 3. Every base is at least two, the product of the five prime powers is the conductor, its totient is `2^a · 3^b · 480`, and the product of `p^e (p − 1)` over the list equals that totient. In the tower form `18480 · (3 · 3^e · 2^s)`, the admissible conductor with its definitions unfolded, the totient is `3840 · (3 · 3^e · 2^s)`; the totient of `18480` is `3840`. |
+| [`GRH/Completion/SpreadNeighborOrdinaryConductor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborOrdinaryConductor.lean) | The ordinary conductor uses the five bases 2, 3, 5, 7, 11 and exponents one below the actual ones. Theorem `bases_prime` uses the [shared prime certificates](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/PrimeNumerals.lean) to prove primality at every index. The five prime powers multiply to `2^(a+1) · 3^(b+1) · 5 · 7 · 11`. The product of `p^e (p − 1)` is the totient `2^a · 3^b · 480`. For `18480 · (3 · 3^e · 2^s)` the totient is `3840 · (3 · 3^e · 2^s)`, and `φ(18480) = 3840`. |
 | [`GRH/Completion/SpreadNeighborDeterminantDivisor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborDeterminantDivisor.lean) | For coded tables `R`, `B` with integer determinants, the determinant of `R` divides the determinant of `R B`. If `R B` is `N` times the identity on the square of size `m`, that determinant is `N^m`, and a prime not dividing `N` does not divide the determinant of `R`. The same conclusion holds from `R B R = N R` when the determinant of `R` is at least one. For signed codes alone: if `(a − b)(c − e) = K`, every common divisor of `a ∸ b` and `b ∸ a` divides `K`. |
 | [`GRH/Completion/SpreadNeighborBasisInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBasisInverse.lean) | `SpreadNeighborBasisVolume.computed` calculates the scaled basis inverse by the adjugate. |
 | [`GRH/Completion/SpreadNeighborBasisFrame`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBasisFrame.lean) | `SpreadNeighborBasisVolume.transport` carries the Gram and dual identities through a scaled change of basis. |
@@ -17571,6 +17582,64 @@ same [split table and normalizing column](Lean/IPRADerivations/AnalyticNumberThe
 for the Voronoi tests when `q` exceeds the bound on the representatives.
 The divisibility argument still needs the field reduction data, pair labels,
 value at zero, additive and period laws, graph bounds and witness.
+
+#### Degrees and descending prime factors
+
+The [degree calculation](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/CyclotomicDegrees.lean) uses `φ(sp) = (p−1)s` for prime
+`p` and `s = p^e`. In particular the degree at `2^(a+2)` is
+`2^(a+1)`. These degrees multiply for coprime conductors.
+
+Suppose no prime below a given limit divides `M`. For
+a prime `p` below that limit, [every power of `p`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/DescendingPrimeFactors.lean) is
+coprime to `M`. After multiplying by this power, all primes
+below `p` remain excluded.
+
+A [split field at conductor `M`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitField.lean) has dimension `φ(M)`,
+an integral unit and table entries of absolute value at most
+one. Tensoring at coprime conductors preserves these bounds
+when the tensor algebra is a field.
+
+The [descending list of odd factors](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/DescendingPrimeChain.lean) is finite in Lean.
+Primes, exponents and comparisons are interpreted at the model
+point. Inserting a prime already on the list adds its exponent
+to the existing one.
+
+The [tower construction](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicTower.lean) adjoins odd prime powers
+in descending prime order. Smaller primes remain good for
+the trace order and coprime to the conductor. The odd steps
+and the final binary factor `2^(a+2)` preserve both bounds
+and the exact degree.
+
+The [conductor representation](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerConductor.lean) multiplies the positive
+odd product by `2^(a+2)` and gives `2 ≤ M`. A further power
+of two increases the binary exponent, while an odd prime
+power enters the descending list.
+
+To combine derivations, [take a common finite context](Lean/IPRADerivations/Foundations/MaximalContexts/FiniteSupport.lean)
+by concatenating their finite lists of assumptions from the
+same set. Each supported property holds in every context
+containing its list.
+
+For a factored conductor, [choose the field and row
+generator](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalConductorField.lean) before choosing `q`. One finite list of
+assumptions at the model point suffices for the construction
+in every context proving `q` prime and containing that list.
+
+The [uniform reduction and split data](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSplitFamily.lean) use the same
+cutoff `C = (m·m·1)^m` for `m = φ(M)` as the [finite quotient construction](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRepresented.lean).
+The binary factor gives `m ≥ 2`, so the cutoff is at least two.
+The field reduction is fixed first. Each prime `q > C` with `q−1 = hM` and `h ≥ 1`
+then supplies the computed split table for the Voronoi tests.
+
+The [small prime certificates](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/PrimeNumerals.lean) give primality of
+2, 3, 5, 7 and 11 and coprimality for any two prime numerals
+in strictly increasing order.
+
+The [ordinary conductor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinarySplitFamily.lean) at base modulus `18480` has
+the required factorization. For its value `M` and primes `d,p`,
+the split family for `M·d·p^k` allows `d = p`, divisors of `M`
+and `k = 0`. The construction is uniform over eligible split
+primes.
 
 #### A prime product for the selected progression
 

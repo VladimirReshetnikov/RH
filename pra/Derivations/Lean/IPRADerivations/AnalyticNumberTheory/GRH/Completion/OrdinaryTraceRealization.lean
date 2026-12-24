@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCyclotomicCycles
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceCycles
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.PrimeNumerals
 
 /-! # The ordinary conductor tables give a field and a marked trace order -/
 
@@ -14,8 +15,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le)
 open PairedDiscriminants (TraceProgram)
 open RationalMetricGraph.TraceOrder
-open private p3 p5 p7 p11 from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborOrdinaryConductor
+open PrimeNumerals (p3 p5 p7 p11)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

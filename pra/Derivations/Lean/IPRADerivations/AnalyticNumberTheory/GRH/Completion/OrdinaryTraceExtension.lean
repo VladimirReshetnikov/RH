@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTensorUnit
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTowerField
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborOrdinaryConductor
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.PrimeNumerals
 
 /-! # The ordinary cyclotomic factors over a variable trace order
 
@@ -21,8 +22,7 @@ open RationalIntegralBlocks (integerRect)
 open RationalMetricGraph (TraceOrder)
 open RationalMetricGraph.TraceOrder
 open SpreadNeighborOrdinaryConductor (conductor conductor_totient)
-open private p2 p3 p5 p7 p11 from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborOrdinaryConductor
+open PrimeNumerals (p2 p3 p5 p7 p11)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A : TraceOrder n} {limit : PTm n}
 
