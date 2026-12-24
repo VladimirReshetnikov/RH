@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **240 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
+This directory contains **241 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
 
 ## Subdirectories
 
@@ -369,3 +369,7 @@ inequalities from the size assumptions.
 ## Index-growing surface lattice label estimates
 
 [Bound the Euler product weight from index-growing surface lattice partitions](PrimeReciprocals/SurfaceScaledLabelEstimate.lean), bridging `SurfaceDilationScaling.scaledThresholdFamily` and `LabelLatticeEstimate.labelLattices` into `productTable.weight_bound_of_counts` at `Z = dyadicCost H e + 3 * C`.
+
+## Complementary and inert Euler subproduct lower bounds
+
+[Lower-bound complementary and inert Euler subproducts](PrimeReciprocals/ComplementarySplitEstimates.lean) on prefixes `[0, N)` and arbitrary windows `[N₀, N₁)` when a family `H` is covered by `S ∪ G` (`factor_cover_le`, `weight_cover_le`, `windowWeight_cover_le`, `window_lower_of_prefix_bounds`, `window_upper_of_prefix_bounds`, `window_upper_of_top_bound`, `complementary_prefix_lower`, `complementary_window_lower`).
