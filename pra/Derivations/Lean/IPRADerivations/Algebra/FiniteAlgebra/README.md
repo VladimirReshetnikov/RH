@@ -46,6 +46,20 @@ Use `Covering.bound` when V(k)G(j)
 covers the kernel of F, then apply
 `Packing.le_cover` with G(F(i)) = e.
 
+[Read the two conditions of the coset test](TranslationTest.lean).
+Use `matches_iff` to obtain F(a) = e
+and an index r below B with aG(r) = b.
+
+[Read the coset equivalence laws](TranslationCosets.lean).
+Use `Subgroup.refl` for the identity,
+`Related.symm` for inverse translations
+and `Related.trans` to compose translations.
+
+[Read a coset label and its row](TranslationRepresentatives.lean).
+Use `Subgroup.label_spec` at an input
+with F(x) = e and `Subgroup.row_unique`
+to compare two rows in the same coset.
+
 ## Rational bases and determinant readings
 
 [Encode the multiplication table of a rational basis](RationalBasisReading.lean).

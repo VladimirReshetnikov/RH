@@ -5137,6 +5137,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteAlgebra/TranslationBoxPrograms`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationBoxPrograms.lean) | Theorems `pack_at` and `cover_at` evaluate the box programs at i, j, k as (U(k)F(i))j and i(V(k)G(j)) respectively. |
 | [`Algebra/FiniteAlgebra/TranslationPacking`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationPacking.lean) | Suppose G sends every value of F to the identity. Given A disjoint translates of the image of F inside the kernel of G, `Packing.bound` bounds A times the two image sizes by the table size. |
 | [`Algebra/FiniteAlgebra/TranslationCover`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationCover.lean) | If B translates of the image of G cover the kernel of F, `Covering.bound` bounds the table size by B times the two image sizes. With G(F(i)) = e, `Packing.le_cover` bounds the packing size by B. |
+| [`Foundations/GeneratedModels/FirstCoverCode`](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverCode.lean) | For a target matching itself, `Laws.code_spec` returns an in-range rank whose retained entry covers the target. By `entry_unique`, two retained entries covering each other have equal ranks. |
+| [`Algebra/FiniteAlgebra/TranslationTest`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationTest.lean) | The equation `translate_at` reads aG(r). Theorem `matches_iff` says that a covers b exactly when F(a) = e and some r below B satisfies aG(r) = b. |
+| [`Algebra/FiniteAlgebra/TranslationCosets`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationCosets.lean) | For an abelian group table and a bounded subgroup list, `Subgroup.refl`, `Related.symm` and `Related.trans` give the coset equivalence laws. The list may contain repetitions. |
+| [`Algebra/FiniteAlgebra/TranslationRepresentatives`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationRepresentatives.lean) | The term `cosetCount` counts subgroup cosets meeting F(x) = e. Theorem `coset_row` puts each representative in that fiber, `Subgroup.label_spec` assigns every member a label and `Subgroup.row_unique` identifies labels of related rows. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26477,6 +26481,34 @@ with the same F value and an element
 of the kernel of F. The cover supplies
 that element. Cancel the two common
 image sizes to compare the row counts.
+
+#### Numbering cosets on a translation table
+
+[Code an address by its first cover](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverCode.lean).
+For a target matching itself, take the
+rank of its first cover. Looking up
+that rank gives a cover of the target.
+Mutual coverage of two retained entries
+forces equality of their ranks.
+
+[Test for a bounded translate](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationTest.lean).
+Check F(a) = e and search the indices
+r below B for aG(r) = b. A zero of
+the test certifies both conditions.
+
+[Use the coset relation on the table](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationCosets.lean).
+A bounded list represents the subgroup
+by containing the identity, products and
+inverses. Each law supplies a list index
+for the corresponding step of the
+equivalence proof.
+
+[Choose one row per coset meeting the fiber](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationRepresentatives.lean).
+The test retains representatives satisfying
+F(x) = e. Each such x receives a label
+whose row lies in its coset. Two retained
+rows from the same coset cover each other
+and therefore have the same label.
 
 #### A prime product for the selected progression
 

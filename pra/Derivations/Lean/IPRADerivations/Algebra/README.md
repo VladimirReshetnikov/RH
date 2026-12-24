@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,363 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,366 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -566,6 +566,19 @@ of two table endomorphisms.
 when G maps every value of F to the
 identity of the translation table.
 
+[Test whether a translate covers a target](FiniteAlgebra/TranslationTest.lean)
+by combining kernel membership with
+a bounded search.
+
+[Compare group elements by cosets](FiniteAlgebra/TranslationCosets.lean)
+using any bounded list of subgroup
+elements closed under products and
+inverses and containing the identity.
+
+[Number cosets meeting the identity fiber](FiniteAlgebra/TranslationRepresentatives.lean)
+by retaining one representative in each
+coset that meets F(x) = e.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 423-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 426-module catalog linking each Lean file to its source packet and proved theorems.

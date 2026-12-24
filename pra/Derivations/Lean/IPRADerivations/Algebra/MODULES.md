@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 423 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 426 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -137,6 +137,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteAlgebra/TranslationBoxPrograms`](FiniteAlgebra/TranslationBoxPrograms.lean) | Translation tables | Theorems `pack_at` and `cover_at` evaluate the box programs at i, j, k as (U(k)F(i))j and i(V(k)G(j)) respectively. |
 | [`Algebra/FiniteAlgebra/TranslationPacking`](FiniteAlgebra/TranslationPacking.lean) | Translation tables | Suppose G sends every value of F to the identity. Given A disjoint translates of the image of F inside the kernel of G, `Packing.bound` bounds A times the two image sizes by the table size. |
 | [`Algebra/FiniteAlgebra/TranslationCover`](FiniteAlgebra/TranslationCover.lean) | Translation tables | If B translates of the image of G cover the kernel of F, `Covering.bound` bounds the table size by B times the two image sizes. With G(F(i)) = e, `Packing.le_cover` bounds the packing size by B. |
+| [`Algebra/FiniteAlgebra/TranslationTest`](FiniteAlgebra/TranslationTest.lean) | Translation tables | The equation `translate_at` reads aG(r). Theorem `matches_iff` says that a covers b exactly when F(a) = e and some r below B satisfies aG(r) = b. |
+| [`Algebra/FiniteAlgebra/TranslationCosets`](FiniteAlgebra/TranslationCosets.lean) | Translation tables | For an abelian group table and a bounded subgroup list, `Subgroup.refl`, `Related.symm` and `Related.trans` give the coset equivalence laws. The list may contain repetitions. |
+| [`Algebra/FiniteAlgebra/TranslationRepresentatives`](FiniteAlgebra/TranslationRepresentatives.lean) | Translation tables | The term `cosetCount` counts subgroup cosets meeting F(x) = e. Theorem `coset_row` puts each representative in that fiber, `Subgroup.label_spec` assigns every member a label and `Subgroup.row_unique` identifies labels of related rows. |
 | [`Algebra/FiniteAlgebra/Packed/UnitScalarReadback`](FiniteAlgebra/Packed/UnitScalarReadback.lean) | Packed finite algebras | Theorem `integral_of_unit_agreement` derives integrality at p from the bounded unit and vector agreement tests in any positive basis width. Multiplying by the first basis vector supplies the primitive coordinate. |
 | [`Algebra/FiniteAlgebra/Monic/MonicWordAgreement`](FiniteAlgebra/Monic/MonicWordAgreement.lean) | Monic quotients | Repacking coefficients at a larger radix preserves them after reduction. Theorem `reduced_product_agreement` compares reduced products at a common working width when one coefficient modulus divides the other. |
 | [`Algebra/FiniteAlgebra/Monic/MonicLiftAgreement`](FiniteAlgebra/Monic/MonicLiftAgreement.lean) | Monic quotients | For positive target base q, `residue_relation_eq_lift` identifies the packed residue relation with the repacked coefficient word. Theorem `residue_relation_eq_prescribed` specializes to the selected word at modulus p^k. |

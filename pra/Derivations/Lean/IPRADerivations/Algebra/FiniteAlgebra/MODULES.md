@@ -93,6 +93,9 @@ Back to [finite algebras](README.md).
 | [`TranslationBoxPrograms`](TranslationBoxPrograms.lean) | Translation tables | Theorems `pack_at` and `cover_at` evaluate the box programs at i, j, k as (U(k)F(i))j and i(V(k)G(j)) respectively. |
 | [`TranslationPacking`](TranslationPacking.lean) | Translation tables | Suppose G sends every value of F to the identity. Given A disjoint translates of the image of F inside the kernel of G, `Packing.bound` bounds A times the two image sizes by the table size. |
 | [`TranslationCover`](TranslationCover.lean) | Translation tables | If B translates of the image of G cover the kernel of F, `Covering.bound` bounds the table size by B times the two image sizes. With G(F(i)) = e, `Packing.le_cover` bounds the packing size by B. |
+| [`TranslationTest`](TranslationTest.lean) | Translation tables | The equation `translate_at` reads aG(r). Theorem `matches_iff` says that a covers b exactly when F(a) = e and some r below B satisfies aG(r) = b. |
+| [`TranslationCosets`](TranslationCosets.lean) | Translation tables | For an abelian group table and a bounded subgroup list, `Subgroup.refl`, `Related.symm` and `Related.trans` give the coset equivalence laws. The list may contain repetitions. |
+| [`TranslationRepresentatives`](TranslationRepresentatives.lean) | Translation tables | The term `cosetCount` counts subgroup cosets meeting F(x) = e. Theorem `coset_row` puts each representative in that fiber, `Subgroup.label_spec` assigns every member a label and `Subgroup.row_unique` identifies labels of related rows. |
 
 ## Cyclic rational algebras
 
