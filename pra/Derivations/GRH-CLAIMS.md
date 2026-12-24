@@ -5113,6 +5113,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalAddressWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAddressWitness.lean) | The evaluation `matchedColumnReader_at` computes the orbit witness at i and a from the reference address J(i), the two scaled multipliers and the factor W(i,a). |
 | [`Analysis/LinearAlgebra/Local/RationalContractedKernelReader`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalContractedKernelReader.lean) | The ternary program `kernelOutput` reads the contracted class of the twisted kernel. Its evaluation `kernelOutput_at` uses the reference address at i and the twisting column at i and a. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitChoices`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitChoices.lean) | The `UnitChoices` hypotheses bound fixed unit tags by h and supply m choices for each pair with equal tags, separated under `UnitRelated`. A fixed unit implies h is positive by `UnitChoices.positive`. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedMatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedMatch.lean) | The term `unitReference` chooses the representative for a fixed unit tag. The equation `matchedUnitReader_at` reads choice a for the unit at i and the unit at that reference. |
+| [`Analysis/LinearAlgebra/Local/RationalMatchedClassWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedClassWitness.lean) | Under maximality and separation, `PeriodicAction.matched_witness` gives an adjusted witness on the computed column from a link between the units of two active fixed classes. |
+| [`Analysis/LinearAlgebra/Local/RationalMatchedClassStability`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedClassStability.lean) | For active fixed classes i and j, `PeriodicAction.matched_stable` uses the adjusted witness for their two scaled multipliers to show that S preserves the twisted kernel. |
+| [`Analysis/LinearAlgebra/Local/RationalMatchedUnitLabel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedUnitLabel.lean) | Given maximality, separation, class presentations and unit choices, `PeriodicAction.matched_class` constructs an active reference, adjusted witness and stable twisted kernel for each active fixed class and label below m. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26281,6 +26285,35 @@ each index below m must give a nonzero
 integral w whose orbit product takes η to θ.
 If a unit v satisfies w′(Sv) = wv for two
 choices, their indices must agree.
+
+#### Matching fixed classes by unit tags
+
+[Compute a choice at a matched pair](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedMatch.lean).
+For a fixed address i, the tag of its unit
+determines the reference address. Read the
+unit at each address and apply the choice
+program to the pair and the index a.
+
+[Verify the computed witness](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedClassWitness.lean).
+Each fixed address gives a homothety
+between its ideal and its image.
+Use the associated unit equations and
+the link between units to check the
+adjusted witness on the computed column.
+
+[Prove stability for the matched classes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedClassStability.lean).
+The fixed classes give two homotheties
+to their action ideals. Apply the kernel
+step using the presentation at j, then
+use the adjusted witness to prove stability
+of the twisted kernel.
+
+[Associate a stable ideal to each label](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatchedUnitLabel.lean).
+The reference has the same fixed unit tag
+as the input. For each label below m the
+choice law therefore supplies a link.
+The resulting witness and stability proof
+form the data needed for contraction.
 
 #### A prime product for the selected progression
 
