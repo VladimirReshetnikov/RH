@@ -4798,6 +4798,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalStabilizerInside`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerInside.lean) | For positive C, `stabilizer_scaled` shows that C times every integral column carries the full ideal A into CA. If Ce belongs to A, `stabilizer_inside` puts every integral T with TA ⊆ CA in A itself. |
 | [`Analysis/LinearAlgebra/Local/RationalStabilizerDescent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerDescent.lean) | For positive C and m with Ce in the full ideal A, `stabilizer_descent` factors any integral T sending A into CmA as mY. The computed integral Y sends A into CA. |
 | [`Analysis/LinearAlgebra/Local/RationalStabilizerProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerProduct.lean) | If integral X and Y both carry the full ideal A into CA and XY = CZ with C positive and Z integral, `stabilizer_product` proves that Z also carries A into CA. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerStages`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerStages.lean) | The primitive recursive program `stage` starts with the identity basis by `stage_zero`. By `stage_succ`, step j imposes divisibility by C on the ideal coordinates of the product with column j of A. |
+| [`Analysis/LinearAlgebra/Local/RationalLatticeColumnPrefix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeColumnPrefix.lean) | Theorem `columnsIn_zero` proves membership for the empty prefix of columns. Theorem `columnsIn_succ` splits the condition on j+1 columns into the condition on the first j and membership of column j. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerFull`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerFull.lean) | For a full ideal A and positive C, `stage_full` proves that the basis at every stage j ≤ d is integral and has positive absolute determinant. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerMembership`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerMembership.lean) | For a full ideal A and positive C, `stage_membership` says an integral X belongs to stage j ≤ d exactly when it sends the first j columns of A into CA. Theorem `stabilizer_membership` identifies the final lattice with the integral multipliers satisfying XA ⊆ CA. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23508,6 +23512,33 @@ Suppose XY = CZ. On each generator a,
 write Ya = Ct and Xt = Cu with t and u
 in the ideal. Cancelling C gives Za = Xt,
 so Za belongs to CA.
+
+#### Constructing a basis of multipliers
+
+[Impose one congruence at each stage](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerStages.lean).
+Start with all integral columns. At step j
+multiply by the jth generator of A and
+require divisibility by C in the basis of A.
+The restriction gives the next basis.
+
+[Extend the prefix of column tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeColumnPrefix.lean).
+The empty prefix has no conditions.
+Passing the first j+1 tests amounts to
+passing the first j and checking membership
+of column j in the lattice.
+
+[Preserve full rank through d restrictions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerFull.lean).
+Each ideal generator acts by an integral
+matrix in ideal coordinates. Bounded
+induction therefore preserves integrality
+and full rank at each step through d.
+
+[Identify the lattice after the last restriction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerMembership.lean).
+For a fixed integral X, the next congruence
+checks the next generator. Induction shows
+that passing the first j tests is equivalent
+to membership at stage j. At j = d this is
+exactly the condition XA ⊆ CA.
 
 #### A prime product for the selected progression
 
