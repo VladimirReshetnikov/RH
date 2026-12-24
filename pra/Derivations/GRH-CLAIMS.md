@@ -5283,6 +5283,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalTableRatio`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableRatio.lean) | Theorem `SeedUnits.table_ratio` gives a unit carrying the orbit monomial of B to that of A. Theorem `SeedUnits.balanced_ratio` puts it in the balanced subgroup when the exponent totals agree. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakMultiplier.lean) | Theorem `SeedUnits.peak` gives a balanced unit by concentrating the full exponent weight at a chosen in-range cell. Theorem `SeedUnits.peak_product` identifies its product with the full rectangle monomial as the cell monomial raised to nq. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakShortening`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakShortening.lean) | Theorem `UnitColumn.quotient_height` bounds the effect of a unit ratio on height. Theorem `SeedUnits.peak_shortening` gives shortening by the balanced subgroup if each unit above L admits a cell power giving a strict decrease after accounting for the basis factor and inverse full product height. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitSize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitSize.lean) | The term `unitSize` multiplies column height by the basis factor. Theorems `UnitColumn.size_congr`, `UnitColumn.size_pos` and `UnitColumn.size_mul` give invariance under matrix equality, positivity and submultiplicativity on units. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitSizeProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitSizeProduct.lean) | Theorems `UnitColumn.size_power_zero` and `UnitColumn.size_power_succ` unfold sizes of powers. Theorem `UnitColumn.size_triple` bounds the size of v(wz) by the size of vw times the size of z. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitPowerHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitPowerHeight.lean) | Theorem `UnitColumn.power_upper` bounds the size of v^k by the size of v raised to k times the size of the identity, for any natural k. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitExpansion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitExpansion.lean) | The condition `UnitExpansion` allows a second expanding unit with small mixed product. Theorem `UnitExpansion.step` forces expansion by the original unit after any step that preserves or increases size. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitGrowth`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitGrowth.lean) | For T ≥ 1, theorem `UnitExpansion.power_lower` bounds the size of v^k below by T^k times the identity size, assuming expansion and the first step at the identity. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27690,6 +27695,41 @@ factor and the height of the inverse full
 product. A strict decrease after those
 factors yields a shorter unit in the
 same balanced coset.
+
+#### Growth of integral units
+
+[Absorb the basis factor into the height](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitSize.lean).
+Multiply column height by the factor
+in the product estimate. The size of
+a product is then at most the product
+of the two sizes. Positivity follows
+by applying the height estimate to the
+square of a unit.
+
+[Group factors before applying the size bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitSizeProduct.lean).
+Matrix equality preserves size. Apply
+this to the recursion for powers and
+to associativity, keeping the first two
+units together in the product estimate.
+
+[Bound the size of a power](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitPowerHeight.lean).
+The zeroth power contributes the size
+of the identity. Submultiplicativity
+bounds each successive step by one
+additional factor of the size of v.
+
+[Propagate expansion by a fixed unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitExpansion.lean).
+If the previous step preserved or
+increased size, expansion by a second
+unit with small mixed product would
+contradict the bound for three factors.
+
+[Iterate the growth estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitGrowth.lean).
+Bounded induction carries both the
+accumulated lower bound and expansion
+from the current power to the next.
+An initial factor T ≥ 1 thus gives
+a factor of T^k at exponent k.
 
 #### A prime product for the selected progression
 
