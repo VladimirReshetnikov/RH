@@ -4657,6 +4657,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalSingularCollision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSingularCollision.lean) | In a generated model, if a prime p divides the absolute determinant of an integral square matrix B, `square_collision` gives distinct indices below (p^d)^d whose decoded matrices have equal product keys after left multiplication by B. |
 | [`Analysis/LinearAlgebra/Local/RationalResidueKernelColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueKernelColumn.lean) | At a generated model point, `separating_column` distinguishes two integral square matrices with different residue keys. If their products on the left by B have the same key, `kernel_column` gives integral Z and Y with Z nonzero modulo p and BZ = pY, for positive d and p. |
 | [`Analysis/LinearAlgebra/Local/RationalModularNullVector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalModularNullVector.lean) | For an integral square matrix B of positive dimension and a prime p dividing its absolute determinant, `modular_null_vector` gives integral columns Z and Y at a generated model point with BZ = pY and Z outside the lattice pI. |
+| [`Analysis/LinearAlgebra/Local/RationalCoordinateAnnihilator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoordinateAnnihilator.lean) | For an integral member X of a full ideal A, let B express multiplication by X in the generators of A. From BZ = pY with p positive and Z, Y integral, `coordinate_annihilator` places X in the kernel of Z modulo p on A. |
+| [`Analysis/LinearAlgebra/Local/RationalAnnihilatorWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAnnihilatorWitness.lean) | At a generated model point, if a prime p divides the relative size of an integral member X of a full ideal A, `annihilator_witness` gives an integral Z nonzero modulo p with ZX in pA. |
+| [`Analysis/LinearAlgebra/Local/RationalAnnihilatorMultiple`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAnnihilatorMultiple.lean) | If ZX lies in mA for an ideal member X and a positive modulus m, then TX also lies in mA whenever T = ZU + mW with integral U, W. Theorem `kernel_of_multiple` uses this equation and `kernel_congr_multiple` takes matching residue keys of T and ZU. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealFactor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealFactor.lean) | For an integral member X of a full ideal A with relative size in [2,v], `ideal_factor_witness` gives a prime divisor p ≤ v of that size and an integral Z nonzero modulo p with ZX in pA, at any generated model point. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22354,6 +22358,31 @@ At a model point, a prime divisor p of the
 absolute determinant supplies integral columns
 Z and Y with `BZ = pY` and Z nonzero modulo p,
 provided the dimension is positive.
+
+#### Annihilators of ideal members
+
+[Convert a null vector in ideal coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoordinateAnnihilator.lean).
+Write the multiplication matrix of X as AB.
+If `BZ = pY`, then `ZX = p(AY)`, so the
+quotient belongs to A even when p divides
+the index of A.
+
+[Find an annihilator from a prime divisor of relative size](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAnnihilatorWitness.lean).
+At a model point, the relative size is the
+absolute determinant of B. Each prime divisor
+p supplies an integral Z nonzero modulo p
+such that ZX belongs to pA.
+
+[Pass to multiples of the annihilator modulo m](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAnnihilatorMultiple.lean).
+If `ZX = mY` with X and Y in A and
+`T = ZU + mW`, then `TX = m(UY + WX)`.
+Closure of A under addition and integral
+multiplication keeps the new quotient in A.
+
+[Choose the least prime divisor of relative size](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealFactor.lean).
+If the relative size of X is between two and
+v, this produces a prime p at most v and a
+nonzero residue Z modulo p with ZX in pA.
 
 #### A prime product for the selected progression
 
