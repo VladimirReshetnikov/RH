@@ -5196,6 +5196,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalUnitCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCongruence.lean) | The structure `UnitCongruence` specifies a multiplicative equivalence containing matrix equality on units. The predicates `UnitComparison`, `UnitReduction` and `StableCongruence` describe a comparison test, representatives of bounded height and preservation by the action. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitClassList`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassList.lean) | With a comparison test and representatives of height at most H, `UnitCongruence.cover` proves that the list `unitClasses` covers every unit. Theorem `UnitCongruence.label_iff` identifies label equality with the given congruence. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitClassLabels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassLabels.lean) | Theorem `UnitCongruence.labels` turns the bounded list into multiplicative unit labels with a representative for every label. Theorem `UnitCongruence.stable_labels` transfers stability under a periodic action to these labels. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitClassLifts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassLifts.lean) | Theorems `UnitCongruence.kernel_lift` and `UnitCongruence.power_gap` transfer an identity class norm lift and the exclusion of fixed units from classes of nonempty proper orbit prefixes to the computed labels. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitClasses`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitClasses.lean) | Under separation and SI = I, `CyclicInclusion.index_of_unit_classes` bounds the cyclic norm index below by n from a stable unit congruence with a test and bounded representatives, a kernel norm lift and one unit with fixed class and the orbit gap. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitSubgroup`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitSubgroup.lean) | The predicate `UnitCoset` expresses w = uv for a unit u in the subgroup. By `UnitSubgroup.coset_iff`, this is equivalent to membership of w/v. Theorem `UnitSubgroup.coset_one` identifies the coset of the identity with the subgroup. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitCosetCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCosetCongruence.lean) | Theorem `UnitSubgroup.congruence` makes the coset relation a multiplicative congruence. Theorem `stable_cosets` proves that a periodic action preserving membership also preserves the coset relation. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26964,6 +26968,37 @@ and the congruence. Each label has
 a retained representative. If the
 action respects the congruence, it
 also preserves equality of labels.
+
+[Express the lift and gap before labeling](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassLifts.lean).
+Lift each fixed unit in the identity
+class to a unit in that class with the
+prescribed orbit product. Exclude fixed
+units from the classes of nonempty proper
+orbit prefixes. Equality of labels then
+gives both conditions on the finite table.
+
+[Derive the index bound from bounded reduction](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitClasses.lean).
+Construct stable labels for the unit
+classes of the enlarged order. Transfer
+the norm lift, the fixed class and the
+orbit gap to the finite table. The
+label criterion gives index at least n.
+
+#### Cosets of integral units
+
+[Compare two units by their quotient](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitSubgroup.lean).
+A subgroup element taking v to w
+must be w/v by cancellation. Conversely,
+when w/v belongs to the subgroup,
+it supplies the required multiplier.
+
+[Transfer the subgroup laws to cosets](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCosetCongruence.lean).
+The identity handles equal columns.
+Invert the multiplier for symmetry and
+multiply witnesses for transitivity and
+the product law. Applying the action
+to a witness gives stability whenever
+membership is preserved.
 
 #### A prime product for the selected progression
 
