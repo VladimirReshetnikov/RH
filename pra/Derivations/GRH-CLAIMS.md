@@ -5483,6 +5483,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalStackedResidual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStackedResidual.lean) | Suppose the real row sum of G approximates Q τ within A per entry, the basis bound is D and the Gaussian row error is at most Q B. With d = 2 n q and q positive, `PlaceRows.stacked.residual` bounds the entries of Q² F(τ) − Y G by Q (d A D + n q B) for the signed transpose Y. |
 | [`Analysis/LinearAlgebra/Local/RationalRealReconstruction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRealReconstruction.lean) | For the computed evaluation matrix G, `PlaceRows.tests.reconstruct` constructs Y and E with Q² F(τ) = Y G + E. Gaussian tests with bounds L and Q B and a real row sum error A give entry bounds L on Y and Q (d A D + n q B) on E. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRealIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRealIndex.lean) | For a separated cyclic inclusion with S I = I, d = 2 n m, n m ≥ 2 and positive B and J, `CyclicInclusion.index_of_real_sum` proves the norm index is at least n from Gaussian basis tests at the chosen precision and a bound F on the difference between the real row sum and Q τ for nonzero τ. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedOrbitSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitSum.lean) | For any rectangular X with S X = X, `RationalCyclicProduct.power_fixed` shows every natural power of S fixes X. Theorem `scaledOrbit_fixed` gives n X when the sum of the first n powers acts on X. |
+| [`Analysis/LinearAlgebra/Local/RationalTraceRetraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceRetraction.lean) | Let H express the sum of the transported cyclic action in the original basis. Theorem `CyclicInclusion.trace_retract` proves I P H = H for projection P and inclusion I by applying the retraction to each integral fixed column. |
+| [`Analysis/LinearAlgebra/Local/RationalRelativeTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeTrace.lean) | The map `relativeTrace` projects the orbit sum to the original lower basis. Theorem `CyclicInclusion.trace_factor` recovers the orbit sum through the inclusion in upper coordinates. Theorem `CyclicInclusion.trace_unit` sends the enlarged upper unit to n times the upper denominator times the lower unit. |
+| [`Analysis/LinearAlgebra/Local/RationalTraceFunctional`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceFunctional.lean) | If the row β has nonzero value on the lower unit, `CyclicInclusion.trace_live` proves that composing β with the relative trace gives a nonzero functional on the enlarged upper order. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29424,6 +29428,38 @@ d F D + n m B. The Gaussian tests
 and the sum estimate reconstruct the
 pairing, giving a norm index of at
 least n.
+
+#### Relative trace and a nonzero functional
+
+[Evaluate the orbit sum on a fixed matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitSum.lean).
+Every power of S fixes X if S X = X.
+Consequently each of the n summands
+acts on X in the same way, giving
+n X even when X has several columns.
+
+[Recover each trace column after projection](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceRetraction.lean).
+Apply the orbit sum to each standard
+column and return to the original
+basis. These columns are integral
+and fixed, so projecting with P and
+then including with I leaves the
+entire matrix unchanged.
+
+[Compute the relative trace and its value on the unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeTrace.lean).
+Project the trace into the original
+lower basis. Composing this map with
+the inclusion in upper coordinates
+recovers the orbit sum. The upper
+basis change contributes one factor
+of its denominator on the unit,
+and the orbit sum contributes n.
+
+[Pull a functional back through the relative trace](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceFunctional.lean).
+Evaluate the composite on the upper
+unit. If the composite vanished,
+cancelling the positive orbit length
+and upper denominator would force
+β to vanish on the lower unit.
 
 #### A prime product for the selected progression
 
