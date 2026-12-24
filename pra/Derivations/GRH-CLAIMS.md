@@ -4097,6 +4097,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedSumBound`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedSumBound.lean) | For q ≥ 1, `row.bounds` puts both contributions in [0,wᵢ] for each damped row. Given ∑wᵢ ≤ e, `rows.bounds` puts the truncated sum and the sum of products in [0,e]. |
 | [`Analysis/LinearAlgebra/Gram/RationalDampedComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDampedComparison.lean) | Given a row representation `reindexed` with m ≥ 2, q ≥ 1, ∑Hᵢ ≤ U and ∑Wᵢ ≤ K, `reindexed.compare` bounds both updated entry magnitudes by K and their absolute difference by U/(2^V q). |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicEulerApproximation`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicEulerApproximation.lean) | For m ≥ 2 and q ≥ 1, `sieveStep.local_factor` supplies a local Euler step from a bounded selector, cellwise reindexings, common reciprocal and damped sum bounds, and the chosen multiplier. The exact multiplier requires the selector to fix every label. |
+| [`Foundations/GeneratedModels/PrefixSelection`](Lean/IPRADerivations/Foundations/GeneratedModels/PrefixSelection.lean) | At a model point, `choose_yes` and `choose_no` show that `chooseFactor` returns the code of fᵢ when i < N and Wᵢ = 0, and the code of gᵢ otherwise. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DampedFixedFactor`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DampedFixedFactor.lean) | For q = gᵢ+2 and u/v = (mD/(mD+1))^β(q), `fixed_at` reads the factor ((qv−u)/(qv))^r. Theorem `fixed_adjusted` verifies the adjusted factor condition for base q−1. |
+| [`Foundations/ShiftedHistogram`](Lean/IPRADerivations/Foundations/ShiftedHistogram.lean) | For a list with entries below X and each value below X occurring at most d times, `count_le_all` bounds every multiplicity by d at a model point. Theorem `shifted_count_le` gives the same bound after taking any prefix and adding two to every entry. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SieveMultipliers`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SieveMultipliers.lean) | Theorem `selected_adjustment` verifies the exact factor on selected prefix rows. For m ≥ 2, `multiplier_step` supplies the local Euler factor from the sieve step, the two sum bounds and a selector fixing every label on selected prefix rows. Other rows use (1+1/q²)^r. |
+| [`Analysis/LinearAlgebra/Determinants/RationalTerminalIdentity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalTerminalIdentity.lean) | Entrywise agreement with the identity implies determinant magnitude at least one by `one_le_abs_det_of_identity`. For rank and K at least one, `initial_column` bounds initial column zero by K from the terminal identity and an initial entry bound required only for nonempty chains. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SievePrimePrefix`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SievePrimePrefix.lean) | For N ≤ J, `prime_prefix` constructs the prime family when gᵢ+2 is prime and at most Y for i < N, the full list of labels gᵢ lies below X, and each label occurs at most d times. The prime prefix inherits the bound d. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/SieveInitialBound`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/SieveInitialBound.lean) | Theorem `sieveStep.start` bounds all entries of the input matrix by K from the row reindexings and an upper bound K on the total damped weight. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SievedEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SievedEulerWeight.lean) | For d,L,r,Z ≥ 1 and d ≤ C, `sieved_weight` bounds the normalized selected weight raised to r by coefficient d r Z · L given the prime prefix, label bounds, two sum bounds, sieve steps fixing all labels on selected prefix rows, initial column differences and terminal identity. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18149,6 +18157,50 @@ and `q ≥ 1`, these data and the two sum bounds supply the matrix
 approximation with error `U/(2^V q)`. The bounded selector and
 reindexings remain inputs. The multiplier can be `(1+1/q²)^r`
 or, if every label is fixed, the exact `(1−w(q))^r`.
+
+#### Choosing Euler multipliers on a prime prefix
+
+At a model point, [select the first of two codes](Lean/IPRADerivations/Foundations/GeneratedModels/PrefixSelection.lean)
+exactly when `i < N` and the test `Wᵢ` is zero. This leaves
+the second code in every row outside the prefix.
+
+Store `q−2` in a row. The [exact damped multiplier](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DampedFixedFactor.lean)
+`(1−w(q))^r` satisfies the adjusted factor condition with
+base `q−1`, scale `v` and removed amount `v−u`, where
+`w(q) = u/(qv)`.
+
+For a list bounded by `X`, a multiplicity bound `d` on labels
+below `X` holds for every label.
+[Restricting to a prefix and adding two](Lean/IPRADerivations/Foundations/ShiftedHistogram.lean) preserves this bound, so the same `d`
+works for the row values `q = gᵢ + 2`.
+
+Use the [exact multiplier on selected prefix rows](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SieveMultipliers.lean),
+where the selector must fix every label. All remaining rows
+use `(1+1/q²)^r`. For `m ≥ 2` this choice gives the local
+Euler factor from the sieve step and the two sum bounds.
+
+[Entrywise agreement with the identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalTerminalIdentity.lean) gives
+the terminal determinant lower bound of one. For an empty chain
+the same hypothesis bounds the initial column by any `K ≥ 1`
+when the rank is positive.
+
+A [prime prefix](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SievePrimePrefix.lean) only requires primality and the
+size bound `gᵢ+2 ≤ Y` for `i < N`. The range and multiplicity
+bounds on the full list of length `J ≥ N` supply the remaining
+count estimate.
+
+For a nonempty chain the [initial entry bound](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/SieveInitialBound.lean) follows
+from the first reindexing and the total damped weight bound `K`.
+
+The [finite sieve estimate](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SievedEulerWeight.lean) takes `N ≤ J`, positive
+`d,L,r,Z`, `d ≤ C` and `m = 12dL`. The prefix values are primes
+at most `2^L`, and the labels over all `J` rows lie below
+`2^(mV)` with multiplicity at most `d`. Supply the scheduled sum
+bounds `∑Hᵢ ≤ mass C m V` and `∑Bᵢ ≤ mZ`, a reindexing for each
+step with every label fixed on selected prefix rows, initial column
+differences bounded by `Z` and the terminal identity. Under these
+conditions `sieved_weight` gives the cleared form of
+`w^r ≤ coefficient d r Z · L` for the normalized selected weight `w`.
 
 #### A prime product for the selected progression
 
