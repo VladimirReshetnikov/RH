@@ -5089,6 +5089,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalFixedAddressUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedAddressUnit.lean) | With class presentations, `PeriodicAction.fixed_class_basis` shows that an active fixed address decodes to a full ideal in the same class as its image. Under maximality, `PeriodicAction.fixed_address_unit` certifies the reader output as a fixed unit. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedTagRepresentative`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedTagRepresentative.lean) | Theorem `fixedTagRep_spec` recovers an active fixed representative with the same tag as the active fixed input. Theorem `fixedTagRep_eq` gives equal representatives for equal tags. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedUnitTag`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedUnitTag.lean) | Theorem `fixedUnitTag_at` applies a tag program to the computed unit. Under maximality and class presentations, `PeriodicAction.fixed_tag_bound` transfers a tag bound to active fixed addresses and `PeriodicAction.fixed_tag_pair` gives fixed units with matching tags at an input and its representative. |
+| [`Analysis/LinearAlgebra/Local/RationalIncludedFixed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIncludedFixed.lean) | Theorem `CyclicInclusion.included_fixed` carries SI = I for the original inclusion I and generator S to the transported matrices on the enlarged orders. |
+| [`Analysis/LinearAlgebra/Local/RationalFilteredOrbitSolution`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilteredOrbitSolution.lean) | Given a separating filter and positive r, `PeriodicAction.nonzero_orbit` proves that every scaled twisted orbit sum over the period is nonzero. For integral U with orbit product r^n times the unit, `PeriodicAction.orbit_solution` gives a nonzero integral γ with U(Sγ) = rγ. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitRatio`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRatio.lean) | For integral C and D with positive absolute norm r of D, `ratio_clear` computes an integral numerator T with DT = rC. If C and D have equal orbit products for a unital action preserving multiplication, `orbit_ratio` gives orbit product r^n times the unit for T. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitHilbert90`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitHilbert90.lean) | For a periodic action with a separating filter, `PeriodicAction.equal_orbits` gives an explicit nonzero integral γ satisfying C(Sγ) = Dγ when C and D are integral with equal orbit products and D is nonzero. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26079,6 +26083,40 @@ fixed units applies to active fixed
 classes. At such an address the search
 returns an active fixed representative
 whose computed unit has the same tag.
+
+#### Fixed inclusions and twisted equations
+
+[Keep the image of the inclusion fixed](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIncludedFixed.lean).
+Move the generator through the enlarged
+basis and use the transport identity
+for the inclusion. Apply SI = I in the
+original coordinates. Cancelling the
+positive scale and the basis gives the
+same identity after transport.
+
+[Solve the twisted equation from a scalar orbit product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilteredOrbitSolution.lean).
+A single filter for the periodic action
+detects a nonzero sum for each twist.
+The scalar product condition supplies
+the required matrix equation. A nonzero
+column of the sum solves the equation
+in the given order.
+
+[Clear a ratio of elements with equal orbit products](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRatio.lean).
+Use the adjugate for D to obtain an
+integral numerator T satisfying DT = rC,
+where r is the absolute norm of D.
+In the orbit product of T, replace the
+product of C by that of D. The adjugate
+equation now gives r^n times the unit.
+
+[Construct a witness for equal orbit products](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitHilbert90.lean).
+Take the numerator T of the cleared
+ratio and solve T(Sγ) = rγ using the
+separating filter. Multiplying by D and
+using DT = rC lets us cancel the positive
+scale r. This gives C(Sγ) = Dγ with
+γ integral and nonzero.
 
 #### A prime product for the selected progression
 
