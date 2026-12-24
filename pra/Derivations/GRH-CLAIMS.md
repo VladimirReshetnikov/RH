@@ -4884,6 +4884,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassImageGraph`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassImageGraph.lean) | Theorem `Occurs.hasPair` locates the two tags of any active class on the fixed table. When the image has size at most n and active classes realize all (V(i),i) for i below n and an extra pair (y,r), `graph_covered` supplies a bounded graph cover. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderImageBound`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderImageBound.lean) | Theorem `tag_card_le` bounds the distinct tag pairs of the enlarged base order by n using two order presentations, the tag laws and an `EulerProjection` of multiplicity at most n at `comparisonCut`. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderGraphCover`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderGraphCover.lean) | Given the two order data, tag laws and Euler projection, `tag_cover` supplies a bounded graph cover whenever active base classes realize every graph point and the extra pair. The orders and projection may depend on the extra pair. |
+| [`Analysis/LinearAlgebra/Local/RationalPairedKernelQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernelQuotient.lean) | For a kernel pair T and S with SY = mV, `paired_kernel_member` takes an integral member Z of the T kernel on a full ideal A into the Y kernel. Theorem `paired_kernel_quotient` gives an integral W in A with YZ = mW. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelProductResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelProductResidue.lean) | The predicate `kernelGenerators` records TX = mU and SY = mV together with XY = mG and G = e + kW. Theorem `generator_patch` constructs these witnesses from two complementary links at modulus m and the relation Z(e − Z) = kF at independent precision k. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelGenerators`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelGenerators.lean) | For every kernel pair at modulus m and every positive k, `kernel_generators` computes integral X and Y satisfying TX = mU, SY = mV and XY = m(e + kW) with integral U, V and W. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelGeneratorProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelGeneratorProduct.lean) | Theorem `product_residue_mul` combines two `productResidue` certificates at precision k for moduli m and m′. The new modulus is mm′, the quotient is RR′ and the error column is W + RW′. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24209,6 +24213,36 @@ tag pairs by n. Active classes witnessing the
 n graph points and the extra pair therefore
 give a bounded cover. The two order programs
 and the projection may vary with that pair.
+
+#### Generators for paired kernels at a chosen precision
+
+[Divide a product from complementary kernels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernelQuotient.lean).
+Take Z in the kernel of T on A and
+suppose SY = mV. The product YZ belongs
+to the two successive kernels, which give
+mA. The computed quotient W is integral
+and belongs to A.
+
+[Separate the kernel modulus from the product precision](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelProductResidue.lean).
+The two kernel equations use m. The product
+condition asks that XY = mG with G equal to
+the unit modulo k. Two complementary links
+and a splitting modulo k give the four
+equations with integral witnesses.
+
+[Produce generators at any positive precision](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelGenerators.lean).
+The Bézout data of the kernel pair supply
+two links. A bounded power search produces
+an idempotent modulo k. Its complementary
+parts yield explicit integral generators
+whose product divided by m equals the unit
+modulo k.
+
+[Multiply two product certificates at the same precision](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelGeneratorProduct.lean).
+If R = e + kW and R′ = e + kW′, then
+RR′ = e + k(W + RW′). This explicit error
+keeps the precision k fixed while the two
+kernel moduli multiply.
 
 #### A prime product for the selected progression
 
