@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 611 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 612 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -442,6 +442,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalAnnihilatorWitness`](Local/RationalAnnihilatorWitness.lean) | Modular kernels | At a generated model point, if a prime p divides the relative size of an integral member X of a full ideal A, `annihilator_witness` gives an integral Z nonzero modulo p with ZX in pA. |
 | [`Analysis/LinearAlgebra/Local/RationalAnnihilatorMultiple`](Local/RationalAnnihilatorMultiple.lean) | Modular kernels | If ZX lies in mA for an ideal member X and a positive modulus m, then TX also lies in mA whenever T = ZU + mW with integral U, W. Theorem `kernel_of_multiple` uses this equation and `kernel_congr_multiple` takes matching residue keys of T and ZU. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealFactor`](Local/RationalIdealFactor.lean) | Modular kernels | For an integral member X of a full ideal A with relative size in [2,v], `ideal_factor_witness` gives a prime divisor p ≤ v of that size and an integral Z nonzero modulo p with ZX in pA, at any generated model point. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelNonunit`](Local/RationalKernelNonunit.lean) | Modular kernels | For any positive modulus p and an integral T nonzero modulo p, `kernel_nonunit` gives index at least two for the kernel of T on the order. Theorem `kernel_nonunit_at` gives the same estimate at a generated model point. |
 | [`Analysis/LinearAlgebra/Local/RationalDeterminantTransfer`](Local/RationalDeterminantTransfer.lean) | Absolute determinants | For integral m×m matrices L,X,Y with LY = uX, `weight_product` gives abs(det L) abs(det Y) = u^m abs(det X). Theorems `absolute_weight` and `scaled_weight` identify the rational absolute determinants before and after scaling. |
 | [`Analysis/LinearAlgebra/Local/RationalIntegralRow`](Local/RationalIntegralRow.lean) | Integral adjugate | For a nonsingular integral matrix, `signed_entry` reads the scaled inverse as signed integers. Theorem `signed_row_of_products` sums any signed representatives of row and column products to the absolute determinant on the diagonal and zero elsewhere. |
 | [`Analysis/LinearAlgebra/Local/RationalIndexReduction`](Local/RationalIndexReduction.lean) | Index reduction | For integral m×m matrices with LB = uA, abs(det L) = tu, t,u,m ≥ 1, gcd(t,u) = gcd(u,C!) = 1 and 1 ≤ abs(det A) ≤ C ⌊t^(1/m)⌋^m, `reduce_index` gives 1 ≤ s ≤ C with abs(det A) = ts, abs(det B) = s u^(m−1) and gcd(s,u^(m−1)) = 1. |

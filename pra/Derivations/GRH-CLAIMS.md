@@ -4662,6 +4662,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalAnnihilatorMultiple`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAnnihilatorMultiple.lean) | If ZX lies in mA for an ideal member X and a positive modulus m, then TX also lies in mA whenever T = ZU + mW with integral U, W. Theorem `kernel_of_multiple` uses this equation and `kernel_congr_multiple` takes matching residue keys of T and ZU. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealFactor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealFactor.lean) | For an integral member X of a full ideal A with relative size in [2,v], `ideal_factor_witness` gives a prime divisor p ≤ v of that size and an integral Z nonzero modulo p with ZX in pA, at any generated model point. |
 | [`AnalyticNumberTheory/Primes/Elementary/PrimeDivisibility`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/PrimeDivisibility.lean) | Theorem `strip_prime` removes a factor indivisible by a given prime. Distinct primes cannot divide one another by `source_prime`, so `joint_divisor` combines two distinct prime divisors of c into a divisor pq of c. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableResidues`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableResidues.lean) | For each prime p up to the cutoff and each nonzero residue Z modulo p, `ResidueCover` asks for a listed factor of modulus p whose left entry is a multiple of Z modulo p. Theorem `Valid.covers` deduces coverage of members in all full ideals. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeCut`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeCut.lean) | In a valid table the degree of any factor whose kernel contains X divides the relative size of X by `Valid.degree_dvd`. Thus `Covers.cut` preserves coverage when the prefix keeps every factor of degree at most the cutoff. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBoundedSieve`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBoundedSieve.lean) | For a positive cutoff v, `Valid.boundedSieve` builds the reciprocal sieve table from a residue cover of the full list, a prefix preserving all degrees at most v, a label action on that prefix and a lower bound of two on each retained degree. The program `degreeTail` stores each degree minus two. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelNonunit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelNonunit.lean) | For any positive modulus p and an integral T nonzero modulo p, `kernel_nonunit` gives index at least two for the kernel of T on the order. Theorem `kernel_nonunit_at` gives the same estimate at a generated model point. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22389,6 +22393,38 @@ nonzero residue Z modulo p with ZX in pA.
 If distinct primes p and q divide c, write
 `c = pa`. Since q does not divide p, it
 must divide a. Thus pq divides c.
+
+#### Coverage by residue multiples
+
+[Check coverage using multiplication in the order](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableResidues.lean).
+At each prime p up to the cutoff, require that
+every nonzero residue Z have a multiple among
+the left entries of modulus p. Applying this
+test to the annihilator of each ideal member
+of relative size from two through the cutoff
+gives coverage for all full ideals.
+
+[Restrict the list by degree](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeCut.lean).
+A factor whose kernel contains X has degree
+dividing the relative size of X. When this
+size lies between two and v, the factor has
+degree at most v. Any prefix retaining all
+such factors still covers the eligible members.
+
+[Build the sieve on the retained prefix](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBoundedSieve.lean).
+Supply a valid full list with residue coverage,
+a positive cutoff and a prefix keeping every
+degree up to the cutoff. The label action and
+the lower bound of two on degrees are needed
+only on the prefix. The program `degreeTail`
+subtracts two from each retained degree.
+
+[Check the lower bound on kernel degree](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelNonunit.lean).
+An index-one kernel contains every member
+of the original ideal. For the order, this
+includes the multiplicative identity and
+would force T to vanish modulo p. Thus a
+nonzero residue gives degree at least two.
 
 #### A prime product for the selected progression
 
