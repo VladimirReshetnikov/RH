@@ -4730,6 +4730,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalKernelIterationBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationBound.lean) | At any positive modulus p in a valid table, `Valid.layer_scaled_unit` keeps pe in the ideal after each prefix. By `Valid.layer_weight_dvd`, each such ideal has index dividing p^d. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelIterationIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIterationIndex.lean) | At a matching address of a valid table, `Valid.layer_weight_take` multiplies the ideal index by the degree measured on the reference ideal. At a different modulus, `layer_weight_skip` leaves the index unchanged. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimeDegreeProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeDegreeProduct.lean) | For any positive modulus p, `Valid.degree_product` identifies the product of degrees at p in each prefix with the index of the corresponding iterated kernel. Theorem `Valid.degree_product_dvd` proves that the product divides p^d. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeKernelDegreePower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelDegreePower.lean) | For a full ideal and an integral multiplier at a prime p, `kernel_degree_power` identifies the kernel degree as p raised to its p-adic valuation. Theorem `kernel_degree_val_le` bounds the exponent by d and `kernel_degree_val_pos` gives positivity when the degree is at least two. |
+| [`Foundations/HistogramPrefixCount`](Lean/IPRADerivations/Foundations/HistogramPrefixCount.lean) | The histogram count starts at zero by `count_zero` and increases by the indicator of a match at each step by `count_succ`. Theorems `count_take` and `count_skip` distinguish the two cases. |
+| [`Foundations/GeneratedModels/HistogramFiberBound`](Lean/IPRADerivations/Foundations/GeneratedModels/HistogramFiberBound.lean) | If all weights on a fiber of size c are at least B, `fiber_power_le` gives B^c as a lower bound on their product. For B ≥ 2, `count_of_fiber_dvd` gives c ≤ d when this product divides B^d. Weights outside the fiber are unrestricted. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelMultiplicity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelMultiplicity.lean) | In a valid table, `Valid.degree_ge_modulus` bounds every nontrivial degree at a prime p from below by p. Thus `Valid.modulus_count` gives at most d occurrences of p in any prefix in which all entries at p have degree at least two. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22952,6 +22956,34 @@ successor rules. Bounded induction proves
 equality at every prefix. The product over
 the entries of modulus p therefore divides
 `p^d` for every positive p.
+
+#### Counting factors with a common prime modulus
+
+[Express each degree as a power of the prime](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelDegreePower.lean).
+For a full ideal, the kernel degree divides
+`p^d`. When p is prime, the degree therefore
+equals `p^k` for its valuation k, with k at
+most d. If the degree is at least two, k is
+positive.
+
+[Track the number of matching addresses](Lean/IPRADerivations/Foundations/HistogramPrefixCount.lean).
+For a fixed key u, start the count at zero
+and increment it at address i exactly when
+g(i) equals u. These are the same tests used
+in the product over the fiber of u.
+
+[Bound a fiber count by a product of weights](Lean/IPRADerivations/Foundations/GeneratedModels/HistogramFiberBound.lean).
+If each matching address has weight at least B,
+the product over c matches is at least `B^c`.
+When this product divides `B^d` and B is at
+least two, comparison of exponents gives
+`c ≤ d`.
+
+[Limit the number of factors over each prime](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelMultiplicity.lean).
+In a prefix where every degree at p is at
+least two, each such degree is at least p.
+Their product divides `p^d`, so at most d
+addresses in the prefix have modulus p.
 
 #### A prime product for the selected progression
 
