@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.DyadicLogLower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchBranchReserve
 
 /-! The source's actual row slack sums fit in the other half of the
@@ -17,8 +18,7 @@ open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderPlaceWeights (offWeight)
 open TerminalGainCofinalSource (data)
-open private log_lower from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchLoss
+open LeanProofs.IPRA.AnalyticNumberTheory.DyadicLogLower (log_lower)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

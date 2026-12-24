@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.DyadicLogLower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchLevelUpper
 
 /-! The class counts, restriction and exceptional-prime loss fit
@@ -17,8 +18,7 @@ open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open TerminalGainArchLevelReadback (log_mono)
 open TerminalGainCofinalSource (data)
-open private log_lower from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchLoss
+open LeanProofs.IPRA.AnalyticNumberTheory.DyadicLogLower (log_lower)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

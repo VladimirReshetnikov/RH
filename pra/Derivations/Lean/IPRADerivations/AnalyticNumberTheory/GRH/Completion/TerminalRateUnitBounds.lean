@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.DyadicBounds
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.DyadicLogLower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateUnitColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateSelected
 
@@ -22,29 +24,13 @@ open PrimeRemainderCofinalPrincipalLevel (cofinal_cutoff_bounds)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open TerminalGainArchActualPrice (rowDemand)
-open TerminalGainArchLevelReadback (log_mono)
 open TerminalGainCofinalSource (cofinal_ready data)
 open TerminalGainWeight (column)
 open TerminalOriginalGainTranspose (allUnits)
-open private log_lower from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchLoss
+open LeanProofs.IPRA.AnalyticNumberTheory.DyadicLogLower (log_lower)
 open TerminalRateSelected (far_le_base)
 
 variable {Γ : List (Fm PTm 1)}
-
-private theorem chebyshev (b N : PTm 1)
-    (hN : Γ ⊢[PRAAx] le (num 4) N) (cap : Γ ⊢[PRAAx] le N b) :
-    Γ ⊢[PRAAx] le b (rowDemand b) ⋏ le (pw two (two*(two*N))) (rowDemand b) := by
-  let H := pw b two
-  have h4 := le_trans hN cap
-  have hb : Γ ⊢[PRAAx] le b H := le_base_pw Common.one_le_two
-  have h2 : Γ ⊢[PRAAx] le two H := le_trans (by ipra_le!) (le_trans h4 hb)
-  have size : Γ ⊢[PRAAx] le (two*(two*N)) H :=
-    le_congr (by ipra_ring) (Common.pw_two b).eqSymm (Common.mul_le_mul h4 cap)
-  have late : Γ ⊢[PRAAx] le (pw H H) (rowDemand b) :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ (factorial_positive H))
-  exact .andI (le_trans hb (le_trans (le_base_pw (le_trans Common.one_le_two h2)) late))
-    (le_trans (pw_le_pw_exp Common.one_le_two size) (le_trans (pw_le_pw H h2) late))
 
 theorem cofinal (s : Inputs) (x t B P M L : PTm 1)
     (left : s.leftModulus = num 18480)
@@ -77,11 +63,15 @@ theorem cofinal (s : Inputs) (x t B P M L : PTm 1)
   have cap : Γ ⊢[PRAAx] le N b := far_le_base s x t srcF srcG large
   have h4 : Γ ⊢[PRAAx] le (num 4) N :=
     le_trans (le_congr (pw_numeral 2 2) (.eqRefl _) (pw_le_pw_exp Common.one_le_two (by ipra_le!))) wide
-  have price := chebyshev b N h4 cap
+  have hb := le_trans h4 cap
+  have price := LeanProofs.IPRA.Analysis.DyadicBounds.square_power b (two*(two*N)) (fact (pw b two))
+    (le_trans (by ipra_le!) hb) (le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul hb cap))
+    (factorial_positive _)
   have mb := le_trans (mul_le_mul_left M price.andE₁) paid
   have mbF := le_trans mb (LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus.le_fact L)
   have lower : Γ ⊢[PRAAx] le (num 16*F) A := log_lower M F b hM (le_trans wide cap) mbF
-  have hN := log_mono M F N b (le_trans (pw_one_le Common.one_le_two _) (le_trans wide cap)) cap
+  have hN : Γ ⊢[PRAAx] le (logNum M F N) A :=
+    HarmonicDyadic.harmonic_log_numerator_mono (M := M) (F := F) cap
   have logs : Γ ⊢[PRAAx] le (logNum M F N+num 4*F) (two*A) := by ipra_le! with [hN,lower]
   have amount := TerminalRateUnitColumn.upper z (totalPlaceCount x) M L ready hM
     (le_trans (mul_le_mul_left M cap) mb) (le_trans (mul_le_mul_left M price.andE₂) paid)

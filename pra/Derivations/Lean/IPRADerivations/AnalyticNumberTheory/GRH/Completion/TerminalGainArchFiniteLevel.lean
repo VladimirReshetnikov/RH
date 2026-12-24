@@ -1,3 +1,5 @@
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.HarmonicMeshPower
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.DyadicLogLower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchLevelUpper
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainLogMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalOriginalPrimeLossCharge
@@ -22,44 +24,12 @@ open PrimeRemainderCofinalPrincipalLevel (cofinal_cutoff_bounds)
 open PrimeRemainderCofinalWeightBase (selected_weight_base)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open TerminalGainArchLevelReadback (log_mono)
 open TerminalGainCofinalSource (data)
-open TerminalGainLogMesh (integer_log_le)
 open TerminalOriginalPrimeLoss (level denominator)
 open TerminalOriginalPrimeLossCharge (unitCharge)
-open private log_lower from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchLoss
+open LeanProofs.IPRA.AnalyticNumberTheory.DyadicLogLower (log_lower)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem log_budget (b p m M L B L₀ : PTm n)
-    (hb : Γ ⊢[PRAAx] le one b) (hm : Γ ⊢[PRAAx] le one m)
-    (hM : Γ ⊢[PRAAx] le one M) (hB : Γ ⊢[PRAAx] le one B)
-    (cap : Γ ⊢[PRAAx] le p (pw b (num 25*m)))
-    (paid : Γ ⊢[PRAAx] le (M*pw b (num 25*m)) L)
-    (base : Γ ⊢[PRAAx] le (b*B) (fact L₀))
-    (large : Γ ⊢[PRAAx] le (num 16*fact L₀) (logNum B (fact L₀) b)) :
-    let F := fact L
-    let F₀ := fact L₀
-    Γ ⊢[PRAAx] le (F₀*logNum M F p) (num 50*m*F*logNum B F₀ b) := by
-  intro F F₀
-  let H := pw b (num 25*m)
-  have exp : Γ ⊢[PRAAx] le one (num 25*m) := by ipra_pos [hm]
-  have move := le_trans (le_trans (mul_le_mul_left M (le_base_pw exp)) paid)
-    (LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus.le_fact L)
-  have dist := integer_log_le b M B L L₀ one hb hM hB hB
-    (le_congr ((Common.mul_one_right _).eqTrans (mul_comm _ _)).eqSymm (.eqRefl _) move)
-    (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) base)
-  have step : Γ ⊢[PRAAx] le (quo F M) F :=
-    le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (quo F M) hM))
-      (Division.mul_quo_le (Common.pos_of_one_le hM))
-  have mesh : Γ ⊢[PRAAx] le (F₀*(logNum M F b+quo F M)) (two*F*logNum B F₀ b) := by
-    ipra_le! with [dist,mul_le_mul_left F₀ step,mul_le_mul_left F large] using [F,F₀]
-  have pLog := le_trans (log_mono M F p H (pw_one_le hb _) cap)
-    (harmonic_log_numerator_pow_bounds hM hb paid).andE₂
-  change Γ ⊢[PRAAx] le (logNum M F p) (num 25*m*(logNum M F b+quo F M)) at pLog
-  exact le_trans (mul_le_mul_left F₀ pLog)
-    (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (num 25*m) mesh))
 
 private theorem level_budget (N m f x b B D P C F : PTm n)
     (hm : Γ ⊢[PRAAx] le (m*m) (num 4*x))
@@ -131,8 +101,11 @@ theorem cofinal (s : Inputs) (x t B P M L : PTm 1)
     le_trans (mul_le_mul_left M (le_trans Nb (le_base_pw (show Δ ⊢[PRAAx] le one (num 25*m) by ipra_pos [hm]))))
       (le_trans paid (LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus.le_fact L))
   have largeN := log_lower M F N hM Nwide Mfar
-  have logP := log_budget b P m M L B H hb hm hM hB cap paid
-    (le_congr (mul_comm _ _) (.eqRefl _) base) largeB
+  have logP : Δ ⊢[PRAAx] le (fact H*logNum M F P) (num 50*m*F*logNum B (fact H) b) := by
+    have power := HarmonicMeshPower.power_log_le b P (num 25*m) M L B H hb
+      (by ipra_pos [hm]) hM hB cap paid base (le_trans (by ipra_le!) largeB)
+    change Δ ⊢[PRAAx] le (fact H*logNum M F P) (two*(num 25*m)*F*logNum B (fact H) b) at power
+    exact le_congr (.eqRefl _) (by ipra_ring) power
   exact level_budget N m z.placeCount x b z.baseLogNum z.baseLogDen (logNum M F P) (logNum M F N) F
     rank.andE₂.andE₁ logP largeB largeN
 

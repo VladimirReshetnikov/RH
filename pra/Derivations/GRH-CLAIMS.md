@@ -2092,7 +2092,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Primes/Windows/PrimeRemainderZerothCenteredReadback`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderZerothCenteredReadback.lean) | Reads the original two cleared centered geometric columns exactly as the normalized prime mass minus the actual harmonic slope and stored center charges. |
 | [`GRH/Primes/Windows/PrimeRemainderZerothCenterComparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderZerothCenterComparison.lean) | Reads the exact stored factorial-rounded center in the original real coordinate and pays the finite geometric constant mass. |
 | [`GRH/Primes/Windows/PrimeRemainderZerothCenteredEuler`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderZerothCenteredEuler.lean) | Combines the original normalized signed geometric prime mass, harmonic pole, and center with the exact inverse rate and a computed dyadic payment. |
-| [`GRH/Primes/Windows/PrimeRemainderZerothProjection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderZerothProjection.lean) | Connects the original finite zeroth transform to the real projection of the charged Euler sample without assigning reality to Gaussian samples. |
+| [`GRH/Primes/Windows/PrimeRemainderZerothProjection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderZerothProjection.lean) | Connect the finite zeroth transform to the real projection of the charged Euler sample and re-export `projection_readback` from the observation comparison. |
 | [`GRH/Primes/Windows/PrimeRemainderZerothProjectedEulerName`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderZerothProjectedEulerName.lean) | Compares the original finite zeroth centered geometric transform against the explicitly projected complete centered Euler name at the paid first cubic node, with independently timed exact finite columns and stored center. |
 | [`GRH/Primes/Windows/PrimeRemainderZerothCofinal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderZerothCofinal.lean) | Computes an original common finite first-node grid and all actual observation clocks at any dyadic error with independent lower bounds for the clipped cutoff, grid denominator, and projected centered Euler name index. |
 | [`GRH/Primes/Windows/PrimeRemainderZerothFiniteName`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderZerothFiniteName.lean) | Compiles the computed original finite zeroth grid into one primitive-recursive sampler and proves its pointwise dyadic comparison to the real-axis centered Euler name. |
@@ -2167,7 +2167,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/Riemann/BinaryLogarithmBounds`](Lean/IPRADerivations/AnalyticNumberTheory/Riemann/BinaryLogarithmBounds.lean) | Compare terms with powers of two, including zero, and derive product and bit-length inequalities for binary logarithms. |
 | [`AnalyticNumberTheory/Riemann/BinaryLogarithmSquare`](Lean/IPRADerivations/AnalyticNumberTheory/Riemann/BinaryLogarithmSquare.lean) | For positive `N`, `succ_blog_le_self` bounds the binary length by `N`. Under the binary length and scale hypotheses, `square_lt_of_window` gives `b² < p^(N^(e+k))` for any base `p ≥ 2`. |
 | [`AnalyticNumberTheory/PrimeNumberTheorem/Moduli/DyadicCutoffBounds`](Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/DyadicCutoffBounds.lean) | Relate the near and far cutoffs to the level and bound the harmonic logarithm in a dyadic window. |
-| [`AnalyticNumberTheory/PrimeNumberTheorem/Moduli/DyadicLogLower`](Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/DyadicLogLower.lean) | For mesh `M ≥ 1`, cutoff `b ≥ 2^j` and denominator `D ≥ M 2^j`, `cutoff_log_lower` gives `r D ≤ logNum(M,D,b)` when `2r+2 ≤ j`. For the least multiple of a positive integer at least `2^j`, `rounded_log_lower` uses `D = (1 + M 2^(j+1))!`. |
+| [`AnalyticNumberTheory/PrimeNumberTheorem/Moduli/DyadicLogLower`](Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/DyadicLogLower.lean) | For mesh `M ≥ 1`, cutoff `b ≥ 2^j` and denominator `D ≥ M 2^j`, `cutoff_log_lower` gives `r D ≤ logNum(M,D,b)` when `2r+2 ≤ j`. For the least multiple of a positive integer at least `2^j`, `rounded_log_lower` uses `D = (1 + M 2^(j+1))!`. For M ≥ 1, b ≥ 2^34 and Mb ≤ F, `log_lower` gives 16F ≤ logNum(M,F,b). |
 | [`GRH/Primes/Windows/PrimeRemainderAdmissibleMultiple`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleMultiple.lean) | Computes the divisible weight base and pays the lower sixth-power logarithm condition and its upper scale bound on a single factorial. |
 | [`GRH/Primes/Windows/PrimeRemainderAdmissibleConductor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleConductor.lean) | Computes the original conductor multiplier from the field exponent and place period and pays its size at the selected far cutoff. |
 | [`GRH/Primes/Windows/PrimeRemainderAdmissibleRanks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleRanks.lean) | Computes the literal admissible ranks and pays the smaller fixed-place scale and extra-modulus weight. |
@@ -3160,10 +3160,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalGramDiagonal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramDiagonal.lean) | Constructs the diagonal metric `D` of a table of natural weights, computes its determinant and proves it nonsingular for positive weights. Shows that `Lᵀ D L` has the frame `L` and applies the bounds to both metrics. |
 | [`Analysis/LinearAlgebra/Gram/RationalGramFrame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramFrame.lean) | Proves the same identification and both bounds for a metric presented by a weighted frame of rows, with caps on the weighted squared norms of the framed columns. |
 | [`Analysis/LinearAlgebra/Gram/RationalGramCertificate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCertificate.lean) | Shows that tables with equal rational cells have the same determinant, and applies the bounds to a metric whose cells equal those of `Lᵀ D L`, leaving its code unchanged. |
-| [`GRH/Completion/TerminalDeterminantGramCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCap.lean) | Prices the logarithm of the Gram determinant by the prices of two column caps with their column counts, allows every larger exponent, and proves the determinant nonzero for the metric `Lᵀ D L`. |
+| [`GRH/Completion/TerminalDeterminantGramCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCap.lean) | Re-exports `under_weaken` and `rational_under` from `RationalLogarithmRate` and the two-group Gram bounds `framed_under`, `gram_under` and `certified_under` from `RationalGramLogBound`. |
 | [`Analysis/RationalArithmetic/Embeddings/RationalEmbeddedBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalEmbeddedBound.lean) | Clears a bound for an embedded rational to `V·|num q| ≤ U·den q`, and shows that such a rational passes every product test that the fraction `U/V` passes. General; outside `GRH`. |
 | [`Analysis/LinearAlgebra/Gram/RationalGramCeiling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCeiling.lean) | Applies the product test to the Gram determinant with the product of two column caps, for the metric `Lᵀ D L` and for a metric given by its own table with a cellwise certificate: one inequality between natural numbers gives the comparison of `ceilingNorms`. General; outside `GRH`. |
-| [`GRH/Completion/TerminalDeterminantGramFactored`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramFactored.lean) | States the logarithmic bound `under` for the Gram determinant of a metric given by its own table, from a cellwise certificate against `Lᵀ D L`; the code of the metric is unchanged. |
+| [`GRH/Completion/TerminalDeterminantGramFactored`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramFactored.lean) | Re-exports `factored_under` from `RationalGramLogBound`. A cellwise certificate against Lᵀ D L gives nonvanishing and a logarithmic bound for the Gram determinant of the original metric. |
+| [`GRH/Completion/TerminalDeterminantGramColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramColumn.lean) | Re-exports `framed_column_under`, `certified_column_under` and `factored_column_under` from `RationalGramLogBound`. Each uses an upper bound on the logarithm of the product of individual column caps. |
 | [`GRH/Completion/OrdinaryQueryColumnNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnNorms.lean) | Reduces both ordinary queries to caps on the columns of one frame: `columnNorms` gives `gramNorms` through the logarithmic prices of the two caps, and `columnCeilings` gives `ceilingNorms y true` through one comparison of natural numbers. The frame, the basis, the caps and the stack estimates are inputs; neither query is discharged. |
 | [`GRH/Completion/OrdinaryQueryPerColumnNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPerColumnNorms.lean) | The same two reductions with a cap for each column instead of two: the price, or the comparison, is that of the single fraction formed by the products of the numerators and of the denominators of the caps. |
 | [`GRH/Completion/OrdinaryQueryDefiniteNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDefiniteNorms.lean) | The same two reductions with no frame and no weights: a symmetric metric with positive Schur pivots, a nonsingular basis, and a cap on each diagonal cell of `Yᵀ H Y`, which is a squared column length. Nothing is discharged. |
@@ -3395,6 +3396,48 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalRateJetMargin`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetMargin.lean) | Given both source conditions, a left modulus divisible by six, the cutoff with places, positive precision and a mesh M above or at the floor, `jet_mesh_room` gives 1 ≤ x⁶ ≤ M and 128TkS ≤ x⁶W for rank k, total jet order S and archimedean allowance W. |
 | [`GRH/Completion/OrdinaryQueryCompensatedVolume`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCompensatedVolume.lean) | For N ≥ 100, the supply guard, positive degree and dimension and a nonzero lift norm, `volume_of_compensated` obtains the volume test at the harmonic ceiling from a logarithmic bound on one rational product. |
 | [`GRH/Completion/OrdinaryQueryPricedNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPricedNorms.lean) | `cleared_of_unrounded` derives the cleared norm tests from the same arithmetic data, a Gram estimate before rounding and the compensated volume bound. `rh_of_unrounded_at_cutoff` gives RHDerivable conditional on these common witnesses and estimates at the cutoff. |
+| [`GRH/Completion/TerminalRateCyclicSourceFit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCyclicSourceFit.lean) | At the principal cutoff with both source tests and positive precision, `source_fit` places the basis constant between 1 and the base b and bounds the rank by xb. For M ≥ 1 and L ≥ M(b+1), `cofinal` proves 16·L! ≤ A and bounds the logarithm of the cyclic source cap by 13EfaA at denominator E·L!. |
+| [`GRH/Completion/TerminalRateJetCenter`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetCenter.lean) | At the cutoff with places, `clocks` gives enough precision for the right center and `horizon_lower` gives a harmonic horizon of at least x^6. For the right source, `at_sample` bounds the difference between the signed center at any later horizon and a sufficiently precise rounded sample by 1/x^6. |
+| [`Analysis/LinearAlgebra/Gram/RationalGramFloorPrice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramFloorPrice.lean) | For a positive diagonal metric in a nonsingular frame and two groups of column caps, `certified_floor` gives a nonzero Gram determinant, a common logarithmic price and one unit of reserve for each short column. The two cap prices may be signed and use different positive denominators. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmEquality`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmEquality.lean) | `under_rationalEq` transports an upper logarithmic bound on an absolute rational value to any equal rational code, preserving both the scale and the signed bound. |
+| [`GRH/Completion/OrdinaryQueryFramedGram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedGram.lean) | Under the supply guard, positive degree and dimension, and rank at most the dimension, `estimate_of_frame` gives nonvanishing and the original Gram estimate from an equal certified Gram determinant, the two column caps and their price bounds. |
+| [`GRH/Completion/TerminalRateCyclicColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCyclicColumn.lean) | Under the two source conditions, divisibility of the left modulus by six, the principal cutoff, positive precision and mesh, and L ≥ M(b+1), `column_budget` prices the cyclic cap and leaves six units for the remaining short column bound after both rounding charges. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/WeightedPowerSum`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/WeightedPowerSum.lean) | For u ≤ pv, F ≤ A and e(p+j)F ≤ A, `absorb` bounds e(uF^(d+1) + jvA^d F) by vA^(d+1) for every natural d. |
+| [`AnalyticNumberTheory/PrimeNumberTheorem/Moduli/HarmonicWeightedFactorial`](Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/HarmonicWeightedFactorial.lean) | With 1 ≤ x ≤ b, b ≥ 2^34, m² ≤ 4x, a = xb, M ≥ a and L ≥ M·a!, `weighted_upper` pays for the factorial logarithm of a and one unit per factor using the harmonic logarithms of a and b. |
+| [`GRH/Completion/OrdinaryQuerySourceColumns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourceColumns.lean) | For q.N ≥ 100, the supply guard, positive degree and dimension and rank at most the dimension, `estimate_of_columns` gives a nonzero Gram norm and its logarithmic estimate from a rational frame and two column bounds. Only the factor beyond the cyclic cap needs a short column price. |
+| [`GRH/Completion/TerminalRateSampledLift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateSampledLift.lean) | Assume 1 ≤ r ≤ min(p,M), the size and positivity conditions, a center sample with one-sided error at most 1/r, a bound on the p-th power of the reciprocal jet ratio and the sampled product bound. Then `cancel_sampled` gives the same lift ceiling inequality with 109 units. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmReprice`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmReprice.lean) | Given positive C and scale T, the cross product identity for C/D = (A/B)(X/Y)^k and logarithmic bounds a/T for A/B and b/T for (X/Y)^p, `under_ratio_power` bounds the logarithm of (C/D)^p by (pa + kb)/T. |
+| [`GRH/Completion/TerminalRateJetPi`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetPi.lean) | For M ≥ 1 and a grid at or beyond the prescribed precision, `at_sample` transfers the jet bound to the powered ratio at the later sample of twice π. At the cutoff with places and left modulus 18480, `exponent_lower` gives 1 ≤ x^6 ≤ p. |
+| [`AnalyticNumberTheory/PrimeNumberTheorem/Moduli/HarmonicMeshPower`](Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/HarmonicMeshPower.lean) | For two positive meshes with sufficient factorial denominators, `integer_log_le` bounds the weighted difference of the two harmonic logarithms by three. When p ≤ b^k and the second base logarithm is at least four, `power_log_le` gives an upper bound with multiplier 2k under the mesh and horizon conditions. |
+| [`GRH/Completion/OrdinaryQuerySampledVolume`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampledVolume.lean) | `volume_of_sampled` gives the original lift volume test at the harmonic ceiling from the sampled product estimate, the sample thresholds, the ordinary supply guard, q.N ≥ 100, positive degree and dimension and a nonzero lift norm. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/CubicLogarithmBudget`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/CubicLogarithmBudget.lean) | For mesh B ≥ 72, `endpoint_bound` gives 18U ≤ 13dV and `endpoint_square` gives 192U² ≤ 101d²V². With F,m,k ≥ 1, `paid_at` fits the square, cube and six reserve units into the bound using the integer upper quotient at scale TK. |
+| [`GRH/Completion/TerminalRateSampledCost`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateSampledCost.lean) | For X,F,G,R ≥ 1, `sampled_of_cost` converts the logarithmic product estimate at scale 64GR to the sampled bound at 64GXF when XEF Q ≤ R(107W + 192kγ). The signed center term rescales exactly. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/CubicLogarithmComparison`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/CubicLogarithmComparison.lean) | For d ≥ 1, K ≤ mC and 18U ≤ 13dV, `compare_upper` permits a new endpoint up to 1/192 above the old one. The square uses at most two units of reserve and the cube at most three. `allowance_of_endpoint` applies this to mesh B ≥ 72. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicMeshes`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicMeshes.lean) | `under_compare_scales` combines logarithmic estimates with independent positive denominators. For b,M,B ≥ 1, L ≥ M(b+1) and K ≥ B(b+1), `compare_meshes` places the harmonic upper endpoint at (M,L) at most 1/M above the one at (B,K). |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/CubicLogarithmMeshes`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/CubicLogarithmMeshes.lean) | For independent meshes M ≥ 192 and B ≥ 72, `compare_cost` fits the quadratic and cubic cost at M with one reserve unit inside the allowance at B when b ≥ 1, L ≥ B(b+1) and K ≤ mC. For m,k ≥ 1 and A = TK, `paid_on_mesh` gives a positive denominator and the scaled integer bound. |
+| [`GRH/Completion/OrdinaryQuerySourceVolume`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourceVolume.lean) | Under the supply guard, `source_positive` derives nonvanishing of the lift norm from the product bound. With M ≥ 192 and a positive center denominator, `sampled_of_source` supplies the sampled bound. Theorem `volume_of_source` gives the volume test under the sample thresholds and ordinary size conditions. |
+| [`GRH/Completion/OrdinaryQueryDeterminantInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantInputs.lean) | `cleared_of_determinants` obtains the cleared norm tests from common local, frame and source product inputs in each dominating generated model. Theorem `rh_of_determinants_at_cutoff` gives RHDerivable conditional on those data at the cutoff. Constructing them remains open. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmPowerReflection`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmPowerReflection.lean) | For p,D ≥ 1, `under_of_power` recovers log(A/B) ≤ a/D from the bound p a/D on the logarithm of the pth power. `under_cancel_power` also removes a rational factor with a separate logarithm bound. |
+| [`Analysis/FiniteOperations/PeriodicGrids/Observations/GaussianSignedObservationComparison`](Lean/IPRADerivations/Analysis/FiniteOperations/PeriodicGrids/Observations/GaussianSignedObservationComparison.lean) | `projection_readback` identifies the real projection and `signed` compares observations rounded at two different denominators. A displacement and two rounding errors cost at most 3/D. |
+| [`GRH/Completion/TerminalRateDiagramRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramRows.lean) | Under the rank and weight guards, `row_guard` bounds each row by b² for j ≤ m. Theorem `length_at` reads the length at weights (0,1), and `block` bounds the sum for H copies by m H (a + k b + b). |
+| [`GRH/Completion/TerminalRateDiagramSize`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramSize.lean) | For both source tests, left modulus divisible by six, B ≥ 1 and x at the cutoff with places, `cofinal` bounds total length by x⁶ f (x b) and bounds both rank multiplicities by f (x b). |
+| [`GRH/Completion/TerminalRateDiagramBalance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramBalance.lean) | Given the corrected quotient bound, a logarithmic price for U/Y, the center comparison and the size and mesh inequalities, `under_of_corrected` bounds log(u/v) at scale E F. The negative level exponent contributes no rounding cost. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicRatio`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicRatio.lean) | For a,b,M ≥ 1 and L covering M(a+1) and M(b+1), `under_harmonic_powers` bounds log(a^u/b^v) at scale M L! with rounding only on the numerator. Theorem `under_harmonic_ratio` takes both exponents equal to one. |
+| [`GRH/Completion/TerminalRateDiagramPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramPrice.lean) | Given the row product estimate, the cost split, the period identity and the horizon bounds, `at_price` supplies the diagram price for any sample of twice π at or beyond the prescribed precision. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmAffineProduct`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmAffineProduct.lean) | For D ≥ 1, `under_affine_product` turns D log fᵢ ≤ M gᵢ + a for i < N into D log(∏ fᵢ) ≤ M ∑ gᵢ + N a. The two tables may have different parameters. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmProductCost`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmProductCost.lean) | At positive scale M F, `product_cost` sums R = E J + S V while multiplying factors with M F log Z ≤ M J + F t. The common allowance t becomes N t for N factors. Theorem `productCost_mul` adds independent allowances for two products. |
+| [`GRH/Completion/TerminalRateDiagramProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramProduct.lean) | Under the row guards and M ≥ 1 with L ≥ M((b²)! + 1), `block_cost` prices all row factorials in one block. Theorem `lengths_independent` removes the mesh and horizon from the total row length. |
+| [`GRH/Completion/TerminalRateDiagramFactors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramFactors.lean) | Theorem `factors` combines the three diagram blocks under the place count, row and horizon guards. It gives the exact factorial and period split and a bound on the logarithm of the whole factorial product. |
+| [`GRH/Completion/TerminalRateShortRatio`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateShortRatio.lean) | Given the principal cutoff and source conditions, the sample thresholds, the mesh and horizon bounds and `diagramClocks`, `under_short` converts the compensated short ratio into the logarithmic estimate at `afterSource`. |
+| [`GRH/Completion/OrdinaryQueryIndependentColumns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIndependentColumns.lean) | Under the supply and size hypotheses, `auxiliary_of_ratio` pays the projected allowance. Theorem `frame_of_ratios` converts frame bounds, sample thresholds and the paired column estimates into the determinant frame inputs. |
+| [`GRH/Completion/OrdinaryQuerySourceInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourceInputs.lean) | Theorem `determinants_of_source` uses common samples for the short columns and lift norm and a separate source mesh. Theorem `rh_of_source_inputs_at_cutoff` gives RHDerivable conditional on the local and real witnesses in `sourceInputs cutoff`. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicLowerMesh`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicLowerMesh.lean) | For b,M ≥ 1 and B ≥ 72, `lower_mesh_le` bounds the harmonic interval at mesh B from below by the positive part of the interval at M minus 1/72. Theorem `lowerMeshDen_positive` gives a positive denominator. |
+| [`Analysis/Exponential/FiniteSeries/Graded/ThresholdComparison`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/ThresholdComparison.lean) | For Z/K ≤ Y/H, `halfThreshold_antitone` gives a weakly lower signed threshold at Y/H. With U ≤ V, `loss_allowance_mono` gives a weakly larger unsigned allowance at V copies of Y/H. |
+| [`GRH/Completion/TerminalDyadicLogComparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicLogComparison.lean) | Replacing the base logarithm by a lower estimate cannot increase normalized loss (`loss_at_lower_log`), copy count (`steps_at_lower_log`) or index allowance for no more copies (`index_at_lower_log`). The signed threshold can only rise (`threshold_at_lower_log`). |
+| [`GRH/Completion/OrdinaryQuerySampledPrime`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampledPrime.lean) | Under the supply guard, with M ≥ 1, `value_of_sampled` transfers the local inequality from the sampled lower logarithm to the precision determined by the norms. This can raise the allowance and lower the threshold. |
+| [`GRH/Completion/OrdinaryQueryFixedProjector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFixedProjector.lean) | Under the supply guard, `fixed_projector_fits` proves the size test for a projection integer computed from the request, degree and two bounded class inputs independently of the norms. |
+| [`GRH/Completion/OrdinaryQueryClassInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClassInputs.lean) | Theorem `source_of_classes` restricts the sampled tests at every prime to the required finite range. Theorem `rh_of_class_inputs_at_cutoff` gives RHDerivable conditional on the common class, arithmetic and real witnesses. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionOrbit`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionOrbit.lean) | For `m = φ(D)`, `action_orbit_at_of_lt` reads the companion coordinates from reduction column `j + m − 1 − b` whenever it is below `D`. Under `2m ≤ D`, `action_orbit_at` covers all `i,j,b < m`. |
@@ -6708,7 +6751,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalPlaceCeiling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPlaceCeiling.lean) | Compute the logarithmic mesh and horizon and prove the ceiling reading from the signed integer balance. |
 | [`GRH/Completion/TerminalPlaceTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPlaceTransfer.lean) | Transfer a signed price from a prior harmonic mesh to the precision determined by the norm, with an explicit reserve. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeTable`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeTable.lean) | Construct the signed cap table from reversed gain rows, padding the unused norm support by zero. Compute signed logarithms and exponent mass on the original support by removing the zero suffix. |
-| [`GRH/Completion/TerminalGainLogMesh`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainLogMesh.lean) | Bound the difference between the literal prime logarithm columns at independently enlarged meshes. |
+| [`GRH/Completion/TerminalGainLogMesh`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainLogMesh.lean) | Use `integer_log_le` on each prime logarithm entry and carry the error through the prime indicator column to compare the two meshes. |
 | [`GRH/Completion/TerminalSmoothedMesh`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSmoothedMesh.lean) | Bound the change in the three smoothed prime sums under separate harmonic clocks. |
 | [`GRH/Completion/TerminalGainCofinalReadback`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainCofinalReadback.lean) | Read the class-one balance for the actual cofinal source and gain weight program. |
 | [`GRH/Completion/TerminalGainCofinalObservations`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainCofinalObservations.lean) | Identify all three smoothed sums at the selected cutoffs after changing only the logarithm mesh and horizon. |
@@ -6724,15 +6767,15 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalGainScalarCofinalClock`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarCofinalClock.lean) | `selected_bounds` places the selected cutoff between the near input and the last scanned cutoff. `single_budget` gives `128(Y+1)² ≤ M` and `M(Y+1) ≤ H` for weights one and zero under both source guards and the cutoff floor. |
 | [`GRH/Completion/TerminalGainScalarCofinalBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarCofinalBudget.lean) | Pay the change of precision with one third of a scalar error unit for the cofinal ordinary source. |
 | [`GRH/Completion/TerminalGainScalarChosenGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarChosenGain.lean) | Obtain the signed prime gain and mesh allowance together on a computed grid above both requested floors. |
-| [`GRH/Completion/TerminalGainArchLoss`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchLoss.lean) | Bound the projection, jet and rounding costs by half of the shortness allowance on the original cofinal data. |
+| [`GRH/Completion/TerminalGainArchLoss`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchLoss.lean) | Use the weighted power comparison and a lower bound on the base logarithm to fit the projection, jet and rounding costs in half the shortness allowance at the cofinal source. |
 | [`GRH/Completion/TerminalGainArchFactorial`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchFactorial.lean) | Establish the upper factorial logarithm bound by induction on the finite harmonic mesh. |
 | [`GRH/Completion/TerminalGainArchLevelReadback`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchLevelReadback.lean) | Read the powered exceptional prime bound at a common logarithm precision with a controlled quotient error. |
-| [`GRH/Completion/TerminalGainArchJetBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchJetBudget.lean) | Use the actual cofinal weight base and near rank to pay for the factorial logarithm error. |
+| [`GRH/Completion/TerminalGainArchJetBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchJetBudget.lean) | Apply the weighted factorial estimate to the actual cofinal weight base and near rank to pay the factorial logarithm error. |
 | [`GRH/Completion/TerminalGainArchCompensation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchCompensation.lean) | Prove the marked jet compensation with the prescribed allowance of 32 times the base logarithm. |
 | [`GRH/Completion/TerminalGainArchMean`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchMean.lean) | Compare the actual place weights with the logarithmic centre at one mesh error per place. |
 | [`GRH/Completion/TerminalGainArchCofinal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchCofinal.lean) | Apply the marked jet compensation at the original selected exceptional prime and a common later precision. |
 | [`GRH/Completion/TerminalGainArchLevelUpper`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchLevelUpper.lean) | Bound the selected exceptional prime by the 25m-th power of the original weight base. |
-| [`GRH/Completion/TerminalGainArchFiniteLevel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchFiniteLevel.lean) | Bound the exceptional prime contribution by half the finite level allowance using the cofinal bound on its size. |
+| [`GRH/Completion/TerminalGainArchFiniteLevel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchFiniteLevel.lean) | The harmonic power estimate transfers the exceptional prime logarithm to the base mesh and bounds the contribution by half the finite level allowance. |
 | [`GRH/Completion/TerminalGainArchRounding`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchRounding.lean) | Bound the flooring cost of the ordinary prefix and exceptional prime together by one weight base. |
 | [`GRH/Completion/TerminalGainArchBranchReserve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchBranchReserve.lean) | Pay the restriction, class and exceptional losses within half the cubic logarithm allowance at the source cutoffs. `cofinal_bounds` also supplies the scale and logarithm estimates for the projection term. |
 | [`GRH/Completion/TerminalGainArchRowReserve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchRowReserve.lean) | Bound the sum over the actual row slack by the remaining half of the cubic logarithm allowance. |
@@ -8248,7 +8291,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalRateExactFees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateExactFees.lean) | Rounds each of the three signed finite charges on the chosen mesh, producing the two budget decompositions and all three local fee bounds. |
 | [`GRH/Completion/TerminalRateUnitRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateUnitRow.lean) | Bound a unit direction row by the original selected place bit and harmonic Mangoldt mass. |
 | [`GRH/Completion/TerminalRateUnitColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateUnitColumn.lean) | Bound the full unit column using the number of selected places on the actual harmonic mesh. |
-| [`GRH/Completion/TerminalRateUnitBounds`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateUnitBounds.lean) | Pay the full unit column estimate from the diagram horizon with the selected place count. |
+| [`GRH/Completion/TerminalRateUnitBounds`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateUnitBounds.lean) | Use the square power comparison at the diagram horizon to cover the base and the dyadic factor in the unit column estimate for the selected place count. |
 | [`GRH/Completion/TerminalRateJetGap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetGap.lean) | Bound the exact difference between the two weighted jets and the unit column charge. |
 | [`GRH/Completion/TerminalRateDirection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDirection.lean) | Prove both bounds on the difference of weighted jets and unit charges at the actual prime and shared precision. |
 | [`GRH/Completion/TerminalRateMainAmount`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateMainAmount.lean) | Derive the lower bound for the rank-weighted main term from the place capacity and rank. |
@@ -8549,7 +8592,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/RHContourAnchorPayment`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RHContourAnchorPayment.lean) | Choose the Taylor padding to bound the real projection error by the inverse precision unit. |
 | [`GRH/Completion/RHContourUpperAnchor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RHContourUpperAnchor.lean) | Shift the projected anchor upward by half a precision unit, preserving the required accuracy with a prior norm cap enlarged by one. |
 | [`GRH/Completion/RHContourAnchorCenter`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RHContourAnchorCenter.lean) | Use a shared secant to compare the early anchor and the prime centre at two independent precisions. |
-| [`GRH/Completion/RHContourCenterSlack`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RHContourCenterSlack.lean) | Use the upward bias of the real anchor to pay a one-sided centre comparison. |
+| [`GRH/Completion/RHContourCenterSlack`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RHContourCenterSlack.lean) | Apply the upward bias of the real anchor and the signed observation comparison to bound the center from above. Re-export `signed`. |
 | [`GRH/Completion/RHContourCenterRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RHContourCenterRow.lean) | Convert the centre bound to the signed integer row at each allowed cutoff. |
 | [`GRH/Completion/NearRowsCenterClock`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NearRowsCenterClock.lean) | Cover the centre clock and factorial for the moving source by its fine mesh and signed moment order. |
 | [`GRH/Completion/NearRowsCenterReadback`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NearRowsCenterReadback.lean) | Evaluate the moving centre comparison at a packed cutoff and datum. |
@@ -11904,13 +11947,13 @@ and the general Gram logarithmic determinant bounds (`framed_under`, `gram_under
 [`RationalLogarithmRate`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmRate.lean)
 and
 [`RationalGramLogBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramLogBound.lean).
-The ten `GRH` modules (`TerminalCompletionCeilingLogarithm`,
+The `GRH` modules `TerminalCompletionCeilingLogarithm`,
 `TerminalCompletionHeightLogarithm`, `TerminalCompletionExponential`,
-`TerminalCompletionCeilingHeight`, `TerminalCrossCeiling`, `TerminalRateCeiling`,
-`TerminalRateProduct`, `TerminalDeterminantGramCap`,
-`TerminalDeterminantGramFactored`, and `TerminalDeterminantGramColumn`) retain
-`@[reducible] abbrev` wrappers for downstream `.olean` compatibility and
-delegate all general theorems there cleanly.
+`TerminalCompletionCeilingHeight`, `TerminalCrossCeiling`, `TerminalRateCeiling`
+and `TerminalRateProduct` use the general logarithm results.
+`TerminalDeterminantGramCap`, `TerminalDeterminantGramFactored` and
+`TerminalDeterminantGramColumn` re-export nine theorems from the two
+analysis modules under their existing names.
 
 **Reports merged (14 December 2026).** The directories
 `pra/docs/reports/rh_ipra_last_mile` and `pra/docs/reports/rh_ipra_frontier`
@@ -14053,6 +14096,411 @@ price. The signed price in `unroundedNorms` belongs to the Gram
 estimate. The theorem `rh_of_unrounded_at_cutoff` gives `RHDerivable`
 if `unroundedNorms cutoff` holds. Constructing common witnesses
 and proving these arithmetic and real bounds remain open.
+
+#### Fit the cyclic source at the cofinal conductor
+
+Assume both source tests, positive precision and the cutoff
+with principal level. Let `b` be the base, `k` the rank, `f`
+the place count, `h` the conductor times the twist and `N`
+the far cutoff. The [cofinal estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCyclicSourceFit.lean) give
+`1 ≤ k ≤ xb` and `1 ≤ 6h(fk)² ≤ N^7 ≤ b`.
+
+For a positive mesh `M` and `L ≥ M(b+1)`, put `a = xb` and
+`A = logNum(M,L!,b)`. The same hypotheses give `16·L! ≤ A`.
+The [cyclic source bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCyclicSourceCap.lean) with box count `a`
+now costs at most `13EfaA` at denominator
+`E·L!` for the level power `E`. This bounds the cap itself.
+The application must still compare the chosen source to that cap.
+
+#### Bound the right center in the jet price
+
+At the cutoff with places, set `r = bits(x^6) + 2`.
+The [observation and rounding bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetCenter.lean) use the
+[near scale](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NearRowsCenterClock.lean) to give `3x^6 ≤ unit(r) ≤ H`
+for the harmonic horizon `H` and to cover the right observation
+clock at precision `r`.
+
+Assume the right source test. For `L ≥ H`, `j ≥ r` and
+`G ≥ unit(r)`, let `w` be the signed integer obtained by
+rounding the right center sample at stage `j` to denominator
+`G`. The [jet center terms](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetPrice.lean) satisfy
+
+    |(centerPos − centerNeg) / L! − w/G| ≤ 1/x^6.
+
+This bound includes both roundings. The theorem
+uses the two inequalities after clearing the denominators.
+
+#### Two column prices at different scales
+
+Consider a Gram determinant with positive weights and nonsingular
+matrices `L,Y` of size `ev`. Assume `e,v ≥ 1` and `r ≤ v`.
+For the columns of `LY`, bound the first `er` by a cap with
+logarithm at most `α/W` and the other `e(v − r)` by a cap
+with logarithm at most `β/D`. Both denominators must be positive.
+The signed numerators can have either sign.
+
+For signed `N` and natural `K` suppose `D(α + 2W) ≤ N + WK`.
+The [two-scale estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramFloorPrice.lean) uses the
+[Gram bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramLogBound.lean) with the common price numerator
+
+    γ = er(floor(N/W) + K − 1) + e(v − r)β.
+
+The determinant is nonzero and its absolute value has logarithm
+at most `γ/D`. The reserve for the short columns gives
+
+    W(γ + er) ≤ erN + We(rK + (v − r)β).
+
+#### Obtain the original Gram estimate from a rational frame
+
+At the ordinary request assume the supply guard, positive degree
+`e`, positive dimension `v` and rank `r ≤ v`. The
+[denominator bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramEstimate.lean) give `D,W ≥ 1` for
+the clearing denominator and column weight. Use the column
+numerator `N` at the principal price and `K = D x^99` at
+the cutoff `x` in the [two-scale estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramFloorPrice.lean).
+
+Supply positive weights and nonsingular rational matrices `L,Y`
+of size `ev`. Their certified Gram determinant must equal the
+original norm as a rational value. The [transfer lemma](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmEquality.lean)
+allows different codes for that value. Give caps on the `er`
+short columns and the remaining columns of `LY`, with logarithmic
+upper bounds `α/W` and `auxiliary/D`, and prove
+`D(α + 2W) ≤ N + WK`.
+
+The [frame criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedGram.lean) then supplies nonvanishing
+and the Gram estimate at the computed signed price. The actual
+frame, its identification with the original norm and the column
+bounds remain to be supplied.
+
+#### Deduct the cyclic cap from the short column price
+
+Assume both source conditions, a left modulus divisible by six,
+the principal cutoff, positive precision and mesh `M` and
+`M(b+1) ≤ L`. This last bound holds at the [scheduled and
+principal prices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetPrice.lean) under their supply hypotheses.
+For the ordinary query, [`principal_bounds`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCompensatedVolume.lean)
+gives this inequality and the harmonic horizon bound from
+`q.N ≥ 100` in the empty context and the supply guard.
+
+Set `F = L!`, `a = xb` and `A = logNum(M,F,b)`. For `f` places
+and level power `E`, the [cyclic cap](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCyclicSourceFit.lean) costs
+`α = 13EfaA` at denominator `W = EF`. The [column budget](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCyclicColumn.lean)
+uses `16F ≤ A` to pay `2W` from one more unit `EfaA`. Six
+of the twenty units remain. With diagram sum `R`, branch
+term `O` and the same debit as in the [column numerator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartColumn.lean),
+the residual signed allowance is
+
+    J = R + E(O + 6faA) + W x^99 − debit.
+
+For clearing denominator `D` and column numerator `N` this gives
+`D(α + J + 2W) ≤ N + W D x^99`. To use the
+[frame estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedGram.lean), the short column cap still
+needs a logarithmic upper bound of `(α + J)/W`.
+
+#### A common harmonic logarithm lower bound
+
+When `M ≥ 1`, `b ≥ 2^34` and `Mb ≤ F`, the
+[dyadic estimate](Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/DyadicLogLower.lean) gives `16F ≤ logNum(M,F,b)`.
+It applies to the [cyclic source](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCyclicSourceFit.lean) as well as to
+the [factorial estimate](Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/HarmonicWeightedFactorial.lean).
+
+For `1 ≤ x ≤ b`, `m² ≤ 4x`, `a = xb`, `M ≥ a` and `L ≥ M·a!`,
+put `F = L!` and write `A(t) = logNum(M,F,t)`. With `b ≥ 2^34`,
+the [jet estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchJetBudget.lean) uses
+
+    m(A(a!) + aF) ≤ ma A(a) + a A(b).
+
+The [projection and rounding estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchLoss.lean) uses a
+separate [comparison of weighted powers](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/WeightedPowerSum.lean).
+For `u ≤ pv` and `F ≤ A`, the single condition `e(p+j)F ≤ A`
+suffices for `e(uF^(d+1) + jvA^d F) ≤ vA^(d+1)` at every
+natural degree `d`.
+
+#### Price the short columns after removing the cyclic cap
+
+Assume `q.N ≥ 100` in the empty context, the supply guard,
+positive degree `e` and dimension `v`, and `r ≤ v`. The
+[principal bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCompensatedVolume.lean) at the field discriminant
+supply the mesh and horizon for the [cyclic cap](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCyclicColumn.lean).
+
+In the [frame inputs](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourceColumns.lean), require positive weights,
+nonsingular matrices `L,Y` and rational equality of the original
+Gram norm with the certified determinant. For the `er` short
+columns of `LY`, use the absolute cyclic cap times `a/b`.
+Bound the remaining columns by a second rational ratio.
+Price `a/b` against `afterSource` at the column weight and
+the auxiliary ratio against `auxiliary` at the clearing denominator.
+
+Adding the cyclic cap price to the price of `a/b` gives the short column rate for the [frame criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedGram.lean).
+This yields nonvanishing and the Gram estimate at `framePrice`.
+The frame, column bounds and the two remaining logarithmic
+estimates are inputs.
+
+#### Cancel a powered jet ratio with a sampled center
+
+In the notation of the [lift bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCompensatedLift.lean), let `H = dv`
+and take `A,B,D,X,F,G ≥ 1` and `1 ≤ r ≤ min(p,M)`. Assume
+`384XEF ≤ DHW`, `128XEFkS ≤ rW` and the one-sided
+[center estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetCenter.lean) `(cp − cn)/F ≤ c/G + 1/r`.
+
+For `(V/U)^p`, take an upper logarithmic bound with numerator
+`p·jetPrice + ES·MF` at scale `MF`. The [sampled test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateSampledLift.lean)
+for `(A/B)^E (U/V)^(Hk)` uses scale `64GXF` and signed numerator
+
+    H(G(107W + 192kγ) − 64XkESF(G+c)).
+
+The [powered comparison](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalWeightedCancellation.lean) charges both sampling
+errors to one unit of `W`. The theorem `cancel_charge` then
+covers the mesh and ceiling costs and gives the original bound
+with `109W`. The sampled product estimate is still required.
+
+#### Change the sample of twice π in the reciprocal jet bound
+
+For `C/D = (A/B)(X/Y)^k` given by cross multiplication, assume
+`C,T ≥ 1` and logarithmic upper bounds `a/T` for `A/B` and
+`b/T` for `(X/Y)^p`. The [power estimate](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmReprice.lean)
+gives `(pa + kb)/T` as an upper bound on the logarithm of
+`(C/D)^p`.
+
+Let `p` be the level power times the predecessor of the near
+rank. At the cutoff with places and left modulus `18480`,
+`1 ≤ x^6 ≤ p`. Use any grid index at least `piPrecision`.
+The [new sample of twice π](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetPi.lean) divided by the original
+lower endpoint has `p`-th power at most two. Its logarithmic
+cost is therefore at most one.
+
+For `M ≥ 1` this changes the [original jet price](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetPrice.lean)
+at `T = M·L!` to a bound on the powered reciprocal ratio with
+numerator `p·jetPrice + ES·T`, where `E` is the level power
+and `S` the total jet order. This is the reciprocal bound for
+[sampled cancellation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateSampledLift.lean).
+
+#### Compare harmonic logarithms across meshes
+
+Write `h(M,L,a) = logNum(M,L!,a)/L!`. With `a,M,B ≥ 1`,
+`V ≤ B`, `aMV ≤ L!` and `aBV ≤ H!`, the
+[mesh comparison](Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/HarmonicMeshPower.lean) gives
+
+    V h(M,L,a) ≤ V h(B,H,a) + 3.
+
+The [prime column comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainLogMesh.lean) uses this at each
+retained prime. Suppose `b,k,M,B ≥ 1`, `p ≤ b^k`, `M b^k ≤ L`,
+`Bb ≤ H!` and `h(B,H,b) ≥ 4`. Then `h(M,L,p) ≤ 2k h(B,H,b)`.
+The [finite level bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchFiniteLevel.lean) applies this to the
+exceptional prime.
+
+For the [unit columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateUnitBounds.lean), a separate
+[power comparison](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) bounds both `b` and `2^e`
+by `c·(b²)^(b²)` for `b ≥ 2`, `e ≤ b²` and `c ≥ 1`.
+
+#### Independent samples and the ordinary volume bound
+
+At cutoff `x` put `r = bits(x^6) + 2`. Choose the [twice π sample](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetPi.lean)
+at any `i ≥ piPrecision` and the [right center sample](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetCenter.lean)
+at any `j ≥ r` with denominator `G ≥ unit(r)`. These three
+choices are independent. Under the ordinary size, supply,
+positivity and nonvanishing conditions, the [sampled estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampledVolume.lean)
+uses [cancellation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateSampledLift.lean) to recover the
+[original volume test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCompensatedVolume.lean) at the same lift ceiling.
+
+For mesh `B ≥ 72` and `Z,m,k ≥ 1`, let `d` be the strict binary
+length of `b` and `y` its [upper harmonic endpoint](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDyadicEndpoint.lean)
+with denominator `BZ`, including `1/B`. The [cubic estimate](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/CubicLogarithmBudget.lean)
+uses `192y² ≤ 101d²`. Put `W₀ = Cd²` and `P(y) = 192(Cy² + Ky³/m)`.
+With [`γ = ⌊TKy³/(mk)⌋ + 1`](Lean/IPRADerivations/Foundations/CubicQuotientBounds.lean),
+
+    T(P(y) + 6W₀) ≤ 107TW₀ + 192kγ.
+
+For `T = XEF` and `W = TW₀`, the [change of scale](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateSampledCost.lean)
+allows a chosen nonnegative ratio `Q/R` with `R ≥ 1` and
+`TQ ≤ R(107W + 192kγ)`. The [product estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateSampledLift.lean)
+can then be supplied at scale `64GR`. The signed center term
+needs no extra allowance.
+
+For `K ≤ mC` a [new endpoint](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/CubicLogarithmComparison.lean) `z ≤ y + 1/192`
+satisfies `P(z) + W₀ ≤ P(y) + 6W₀`. Thus the
+[original allowance](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/CubicLogarithmBudget.lean) covers the new price
+and still leaves one unit of reserve.
+
+The [two-mesh comparison](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicMeshes.lean) supplies this gap for
+`b ≥ 1`. Take the original endpoint at `(B,H)` with `Z = H!` and `H ≥ B(b+1)`
+and the new one independently at `(M,L)` with `L ≥ M(b+1)`.
+Then `z ≤ y + 1/M`, so any `M ≥ 192` meets the
+[required tolerance](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/CubicLogarithmComparison.lean). The sampled product
+bound itself remains an input.
+
+#### Sufficient determinant data at the ordinary cutoff
+
+Fix a base `b ≥ 1`. The [source cost](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/CubicLogarithmMeshes.lean) can use
+any mesh `M ≥ 192` at horizon `M(b+1)` independently of the
+principal mesh `B ≥ 72` and horizon `L ≥ B(b+1)`. For `K ≤ mC`,
+the [mesh comparison](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicMeshes.lean) and [cubic bound](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/CubicLogarithmComparison.lean)
+leave one unit of reserve on the source side.
+
+The [source product estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourceVolume.lean) uses this
+[common cost bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateSampledCost.lean) and the [sample thresholds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampledVolume.lean).
+The π stage, center stage, center denominator and source mesh
+may each be chosen independently at or above the corresponding
+lower bound. Under the supply guard, [positivity of the weighted
+product](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalWeightedCancellation.lean) gives a nonzero lift norm.
+
+The [determinant criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantInputs.lean) asks for a rank,
+dimension, degree, two rational norms and a clearing integer in
+each dominating generated model. These same witnesses must
+satisfy the [local conditions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClearedValues.lean), including the
+inequalities at every required prime, the [frame and column
+tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourceColumns.lean) and the [source product estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourceVolume.lean).
+The latter two tests establish nonvanishing of the Gram and
+lift norms. Theorem `rh_of_determinants_at_cutoff` gives
+`RHDerivable` conditional on `determinantInputs cutoff`.
+Existence of these common witnesses remains open.
+
+#### Cancel a positive power in a logarithmic estimate
+
+Suppose the logarithms of `(A/B)^p · V/U` and `U/V`
+are bounded above by `a/G` and `b/T` respectively.
+With positive `p,G,T,D` and `D(Ta + Gb) ≤ p c G T`,
+[order reflection](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmPowerReflection.lean) gives `log(A/B) ≤ c/D`
+without rounding the intermediate sum.
+
+#### Compare signed observations at two denominators
+
+Suppose `y` lies within `1/D` of `z` and `Re z ≤ Re a`.
+For `F,G ≥ D ≥ 1` and `3B ≤ D` the [rounded observations](Lean/IPRADerivations/Analysis/FiniteOperations/PeriodicGrids/Observations/GaussianSignedObservationComparison.lean)
+`x = round(y,F)` and `w = round(a,G)` satisfy
+`B(Gx − Fw) ≤ FG`. The [center estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RHContourCenterSlack.lean)
+uses the upper anchor. The [zeroth transform](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderZerothProjection.lean)
+uses the same real projection.
+
+#### Bound the short diagram product
+
+At the cutoff with places, assume both source tests,
+`6` divides the left modulus and `B ≥ 1`. Sum the
+[row lengths](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramRows.lean) with the three [place multiplicities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramSize.lean).
+For full count `f` and base `b` the total is at most `x⁶ f (x b)`.
+The two rank contributions each cost at most `f (x b)`.
+
+With `1 ≤ r ≤ M`, `S ≤ r f a` and `n,h ≤ f a`, the
+[balance estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramBalance.lean) combines a bound on
+`(u/v)^E · Y/U` with the price of `U/Y`. It uses
+`C/G ≤ (cp − cn)/F + 1/r` and [cancels the positive
+exponent](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmPowerReflection.lean) to bound `log(u/v)` at scale `E F`.
+
+For the [short diagram](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramPrice.lean), suppose `F = L!`,
+`R = E J + S V` and `M F log Z ≤ M J + F n` for the row product `Z`.
+With the period identity and horizon bounds, the reciprocal
+factor permits any later sample of twice π. In the
+[harmonic estimate](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicRatio.lean) for `p^(E h) / p^(E d)`
+only the numerator incurs rounding.
+
+The [finite product estimate](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmAffineProduct.lean) sums affine
+logarithm bounds on a common scale. A fixed allowance `a`
+per factor contributes `N a` for `N` factors.
+
+With `M F ≥ 1` and fixed `E,V`, the [product rule](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmProductCost.lean)
+also preserves `R = E J + S V` by summing `R,J,S` separately.
+It gives the row estimate above from the corresponding factor
+bounds. The corrected quotient bound remains a separate input.
+
+#### Source estimates for the ordinary determinant criterion
+
+At the cutoff coordinate `x`, let `b` be the base, `m` the lift
+count, `k` the principal rank and `R` the auxiliary rank.
+Write `f = fullCount`, `E = 2f`, `c = totalPlaceCount`, and
+`u` for the number of fixed places. For a block of `B` places,
+the [product of row factorials](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramProduct.lean) uses a rounding
+allowance of `m B finalRank(k,m,R)`. Its total row length
+is independent of the logarithm mesh.
+
+Use the [three blocks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramFactors.lean) of sizes `c`, `u` and
+`f ∸ (c+u)`. Let `Z = factorialProduct` and `S = boxes`,
+the product of all row factorials and the sum of row lengths.
+The diagram cost is exactly `E · factorialSum + S · periodAt`.
+
+Use the principal prime product `I`, field discriminant `Δ`
+and level prime `p`. Put `P = 2 piNum(i)`, `Q = piDen(i)`,
+`θ = sample(s,j,G)/G`, `h = f m R⁸` and `dₚ = c x b`.
+For the short column factor `α/β` beyond the absolute cyclic
+cap, the [compensated short estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateShortRatio.lean) is
+
+    Uₛ = Z^E (I Q)^(E S) Δ^S p^(E h)
+    Yₛ = P^(E S) p^(E dₚ)
+    log((α/β)^E Yₛ/Uₛ) ≤ E (S (1+θ) + overhead(x,m) + x^99).
+
+The [principal price](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetPrice.lean) supplies the horizon
+bounds and period identity. The [center estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetCenter.lean)
+here uses the upper bound on the sample relative to the center.
+
+For the [weighted frame](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourceColumns.lean) require positive weights,
+nonsingular matrices and equality of the Gram determinant with
+`g`. Of `e v` columns, `e r` use the short bound, and the rest
+use a ratio `λ/μ`. For the latter, [it suffices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIndependentColumns.lean)
+that `log(λ/μ) ≤ 2 far² b²`. Use [sample indices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampledVolume.lean)
+`i ≥ piPrecision`, `j ≥ precision(x)` and `G ≥ unit(precision(x))`.
+
+For the [lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourceVolume.lean) use the same `P,Q,θ`.
+Let `w` be the off weight, `u′ = f ∸ u`, `T = u b + u′ w`,
+`H = e m v`, `C = f m b`, `K = f x b` and `d₀ = strictBinaryLength(b)`.
+Here `placeCount = f` by `full_count_eq` for the ordinary
+left modulus. Choose any [mesh](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/CubicLogarithmMeshes.lean)
+`J ≥ 192` and put `ℓ = A(Jb) − A(J) + 1/J`, where `A(n)` is
+the nth harmonic number. The lift norm `y` must satisfy
+
+    Uₗ = ((b!)^u (w!)^u′)^E (I Q)^(E T) Δ^T
+    Yₗ = P^(E T)
+    log(|y|^E (Uₗ/Yₗ)^(H k)) ≤ H E (3 C ℓ² + 3 K ℓ³/m + C d₀²/64 − k T (1+θ)).
+
+In each dominating generated model the [source criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourceInputs.lean)
+requires the same rank `r`, dimension `v`, degree `e` and norms
+`g,y` for these real estimates and the [local tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClearedValues.lean).
+The latter include the rank fraction, projector size and
+primewise bounds with one clearing integer. Theorem
+`determinants_of_source` supplies the [determinant inputs](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantInputs.lean).
+Thus `rh_of_source_inputs_at_cutoff` gives `RHDerivable`
+conditional on `sourceInputs cutoff`. The construction of these
+common witnesses and the proofs of the bounds remain open.
+
+#### Compare local thresholds across meshes
+
+Write `A(n)` for the nth harmonic number and `h(M) = A(Mb) − A(M)`.
+For `b,M ≥ 1`, `B ≥ 72` and `K ≥ B(b+1)`, the
+[lower estimate](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicLowerMesh.lean) gives `max(0, h(M) − 1/72) ≤ h(B)`.
+The two factorial horizons are `M(b+1)` and `K`.
+
+For `Z/K ≤ Y/H` and positive scales, increasing the loss
+from `Z/K` to `Y/H` [can only lower the signed threshold](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/ThresholdComparison.lean).
+For `U ≤ V` the unsigned floors satisfy
+`⌊P U Z/(F K)⌋ ≤ ⌊P V Y/(F H)⌋`.
+
+For the [local rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicLogComparison.lean), lowering the base logarithm
+reduces or preserves the normalized ordinary loss and leaves the
+normalized exceptional loss unchanged. With positive denominators
+the copy count cannot increase. With at most the original number
+of copies the index allowance cannot increase either. For positive
+lift count the new signed threshold is at least the original one.
+
+#### A sufficient test at every prime
+
+Choose one [lower logarithm estimate](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicLowerMesh.lean) at any mesh
+`M ≥ 1`. Use it for both the copy count and the threshold in
+[`sampledValue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampledPrime.lean). Under the supply guard,
+[`localAt_mono`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalValue.lean) transfers the inequality
+to the precision determined by the norms, where the threshold
+is no higher and the index allowance is no smaller.
+
+For degree `e` and `1 ≤ O,J ≤ 2^(x^2001)` at the cutoff `x`,
+the [fixed projection integer](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFixedProjector.lean) passes the size
+test under the supply guard. It uses the [common power](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClearingPair.lean)
+and is independent of both norms and the mesh.
+
+The [class criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClassInputs.lean) asks for the sampled test
+at **every prime** in each dominating generated model. This
+stronger hypothesis covers the [finite range](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClearedValues.lean)
+below the cutoff determined by the norms. The same rank,
+dimension, degree and norms must satisfy the rank conditions
+and the [real estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourceInputs.lean). The implication
+`classInputs cutoff → RHDerivable` leaves the construction
+of these common witnesses open.
 
 #### A prime product for the selected progression
 

@@ -57,6 +57,22 @@ theorem precision_covers {d q m : PTm n} (h : Γ ⊢[PRAAx] le (d*q) m) :
     Γ ⊢[PRAAx] le (d*q) (unit (succ m+two)) := by
   ipra_le! with [h, le_unit_self (Γ := Γ) (succ m+two)]
 
+/-- Up to exponent `b²`, both `b` and `2^e` are bounded by any
+positive multiple of `(b²)^(b²)`. -/
+theorem square_power (b e c : PTm n) (hb : Γ ⊢[PRAAx] le two b)
+    (he : Γ ⊢[PRAAx] le e (b*b)) (hc : Γ ⊢[PRAAx] le one c) :
+    let H := pw b two
+    Γ ⊢[PRAAx] le b (c*pw H H) ⋏ le (pw two e) (c*pw H H) := by
+  intro H
+  have lower : Γ ⊢[PRAAx] le b H := le_base_pw Common.one_le_two
+  have hH := le_trans hb lower
+  have size := le_congr (.eqRefl _) (Common.pw_two b).eqSymm he
+  have late : Γ ⊢[PRAAx] le (pw H H) (c*pw H H) :=
+    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ hc)
+  exact .andI (le_trans lower (le_trans (le_base_pw (le_trans Common.one_le_two hH)) late))
+    (le_trans (pw_le_pw_exp Common.one_le_two size) (le_trans (pw_le_pw H hH) late))
+
+#print axioms square_power
 #print axioms base_le
 #print axioms precision_covers
 

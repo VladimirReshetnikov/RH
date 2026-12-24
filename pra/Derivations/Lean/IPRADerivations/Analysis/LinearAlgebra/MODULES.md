@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 127 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 128 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -99,6 +99,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RowGramPivotBlock`](Gram/RowGramPivotBlock.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S0–S2) | Identifies the first scalar block and the remaining weighted Gram cells of the actual determinant-scaled pivot table. |
 | [`Analysis/LinearAlgebra/Gram/RowGramPivot`](Gram/RowGramPivot.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S0–S2) | Compiles the first-pivot column change from the original Gram cells and verifies its exact determinant multiplier. Reads the determinant-scaled table cellwise as the actual cleared residual columns and the canonically recoded first column. |
 | [`Analysis/LinearAlgebra/Gram/RowGramMixedHadamard`](Gram/RowGramMixedHadamard.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S0–S2) | Proves the mixed Hadamard bound for separate original and auxiliary column cohorts using the exact fraction-free Gram table. |
+| [`Analysis/LinearAlgebra/Gram/RationalGramFloorPrice`](Gram/RationalGramFloorPrice.lean) | Gram determinant bounds | For a positive diagonal metric in a nonsingular frame and two groups of column caps, `certified_floor` gives a nonzero Gram determinant, a common logarithmic price and one unit of reserve for each short column. The two cap prices may be signed and use different positive denominators. |
 | [`Analysis/LinearAlgebra/Gram/CrossGramCauchySchwarz`](Gram/CrossGramCauchySchwarz.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S0–S2) | Bounds the original cross Gram determinant by the two self Gram determinants through the once-counted exterior minors. |
 | [`Analysis/LinearAlgebra/Gram/RowGramChange`](Gram/RowGramChange.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S0–S2) | Derives exact weighted Gram determinant transport for the original row table under the actual square column map. |
 | [`Analysis/LinearAlgebra/Gram/RowGramProjection`](Gram/RowGramProjection.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S0–S2) | Derives the exact division-free orthogonal projection and weighted norm additivity for the actual selected terminal Gram columns. Computes the exact squared-norm loss of the cleared residual in terms of the two original diagonal cells and the original mixed cell. |

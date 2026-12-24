@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,914 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,938 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -393,6 +393,108 @@ In each dominating generated model the same arithmetic witnesses
 must satisfy all local inequalities, the Gram estimate at a signed
 price and the compensated volume bound. Their existence at the
 cutoff suffices for `RHDerivable`.
+
+[Fit the basis constant at the cofinal conductor](TerminalRateCyclicSourceFit.lean).
+With both sources, the principal cutoff and positive precision,
+the basis constant fits below the base `b`. For `M ≥ 1` and
+`L ≥ M(b+1)` the cyclic cap with `xb` boxes has logarithmic
+numerator at most `13EfaA` at denominator `E·L!`.
+
+[Bound the right center by a rounded sample](TerminalRateJetCenter.lean).
+At the cutoff with places, the right source test and a sufficiently
+precise sample give an absolute error at most `1/x^6` at every
+price horizon at least as large as the stored harmonic horizon.
+
+[Price the original Gram norm with a rational frame](OrdinaryQueryFramedGram.lean).
+Use the original degree and two groups of columns, with prices
+at the column weight and clearing denominator. Rational equality
+with the certified determinant suffices for the norm comparison.
+
+[Deduct the cyclic cap from the short column price](TerminalRateCyclicColumn.lean).
+Of twenty units, thirteen cover the source, one covers both
+rounding charges and six remain in the allowance for the short
+column bound.
+
+[Pay the factorial error at the near rank](TerminalGainArchJetBudget.lean)
+using the weighted harmonic bound. The [projection and rounding costs](TerminalGainArchLoss.lean)
+use a comparison of weighted powers valid in every degree.
+
+[Split out the cyclic cap in the original Gram estimate](OrdinaryQuerySourceColumns.lean).
+The short columns must fit the cap times a rational factor. Only
+that factor uses the residual allowance. The remaining columns
+use the auxiliary bound at the clearing denominator.
+
+[Use a center sample and a powered reciprocal bound](TerminalRateSampledLift.lean).
+When `1 ≤ r ≤ min(p,M)` and `128XEFkS ≤ rW`, one unit
+of `W` pays for both sample corrections. The sampled product
+bound starts with `107W` and the lift ceiling bound uses `109W`.
+
+[Use a later sample of twice π](TerminalRateJetPi.lean).
+The original precision bounds the powered correction by two.
+At scale `T = M·L!` the new reciprocal numerator is
+`p·jetPrice + ES·T`, with `p ≥ x^6` under the ordinary
+left modulus and cutoff conditions.
+
+The [prime column comparison](TerminalGainLogMesh.lean) and
+[finite level estimate](TerminalGainArchFiniteLevel.lean) use
+harmonic logarithms on two meshes. The [unit column bound](TerminalRateUnitBounds.lean)
+uses the dyadic estimate with exponent at most the square of the base.
+
+[Choose the two sample stages and the center denominator independently](OrdinaryQuerySampledVolume.lean).
+Above their respective thresholds, a single product estimate
+suffices for the ordinary volume test under its supply and size conditions.
+
+[Use a chosen ratio in the sampled product estimate](TerminalRateSampledCost.lean).
+Only its nonnegative cost requires comparison with the principal allowance.
+
+[Use an independent mesh for the lift norm](OrdinaryQuerySourceVolume.lean).
+The product bound at any mesh of at least 192 supplies the
+volume estimate under the ordinary size, supply and sample conditions.
+
+[Combine the determinant tests](OrdinaryQueryDeterminantInputs.lean).
+The same choices must pass the local, frame and source volume
+tests. Their existence at the cutoff suffices for `RHDerivable`.
+
+[Bound the rows](TerminalRateDiagramRows.lean)
+and [count all three types](TerminalRateDiagramSize.lean)
+of the short diagram at the cutoff with places.
+
+[Recover the short column estimate](TerminalRateDiagramBalance.lean)
+from the corrected quotient, center comparison and product price.
+
+[Price the short diagram](TerminalRateDiagramPrice.lean)
+using the row product estimate, period identity and horizon bounds.
+
+[Multiply the row factorials in a block](TerminalRateDiagramProduct.lean)
+while keeping the total length independent of the mesh.
+
+[Combine the three diagram blocks](TerminalRateDiagramFactors.lean)
+to separate the factorial sum from the total length times the period.
+
+[Remove the row factorials and period from the short column estimate](TerminalRateShortRatio.lean).
+The compensated ratio uses the chosen samples and the level prime.
+
+[Recover the frame inputs](OrdinaryQueryIndependentColumns.lean)
+from the weighted frame and the short and auxiliary ratio bounds.
+
+[Reduce the ordinary determinant criterion to source estimates](OrdinaryQuerySourceInputs.lean).
+The frame, compensated ratios, lift estimate and local tests must
+hold for the same witnesses. The short and lift estimates share
+the center and π samples and permit an independent source mesh.
+
+[Lower the base logarithm](TerminalDyadicLogComparison.lean)
+to obtain a threshold at least as high and a copy count and
+index allowance no larger than the originals.
+
+[Test both prime charges at a single mesh](OrdinaryQuerySampledPrime.lean)
+before computing the precision from the norms.
+
+[Compute the projection integer](OrdinaryQueryFixedProjector.lean)
+from the degree and two bounded class inputs.
+
+[Use a sufficient test at every prime](OrdinaryQueryClassInputs.lean).
+This stronger condition supplies the previous finite tests.
+The rank conditions and real estimates remain required.
 
 ## Conventions
 

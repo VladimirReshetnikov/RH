@@ -30,6 +30,16 @@ theorem cutoff_log_lower (M F X K r : PTm n) (hM : Γ ⊢[PRAAx] le one M)
   apply Common.mul_cancel_le Common.one_le_two
   ipra_le sl h + 2*sl paid + 𝔞 F*sl room
 
+/-- On a mesh covering the full argument, a dyadic floor of 34
+gives a harmonic logarithm of at least 16. -/
+theorem log_lower (M F b : PTm n)
+    (hM : Γ ⊢[PRAAx] le one M)
+    (wide : Γ ⊢[PRAAx] le (pw two (num 34)) b)
+    (paid : Γ ⊢[PRAAx] le (M*b) F) :
+    Γ ⊢[PRAAx] le (num 16*F) (logNum M F b) :=
+  cutoff_log_lower M F b (num 34) (num 16) hM wide
+    (le_trans (mul_le_mul_left M wide) paid) (by ipra_le!)
+
 theorem rounded_log_lower (M D K r : PTm n) (hM : Γ ⊢[PRAAx] le one M)
     (hD : Γ ⊢[PRAAx] le one D) (room : Γ ⊢[PRAAx] le (two*r+two) K) :
     let X := leastCutoffMultiple (pw two K) D
@@ -43,6 +53,7 @@ theorem rounded_log_lower (M D K r : PTm n) (hM : Γ ⊢[PRAAx] le one M)
   exact .andI (le_trans (Common.one_le_succ _) den) (cutoff_log_lower M F X K r hM low paid room)
 
 #print axioms cutoff_log_lower
+#print axioms log_lower
 #print axioms rounded_log_lower
 
 end LeanProofs.IPRA.AnalyticNumberTheory.DyadicLogLower

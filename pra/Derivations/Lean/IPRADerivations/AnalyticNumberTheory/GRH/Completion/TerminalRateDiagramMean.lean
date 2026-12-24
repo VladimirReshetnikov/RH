@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.DyadicLogLower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateDiagramUpper
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchMean
 
@@ -24,11 +25,10 @@ open PrimeRemainderCofinalPlaces (cutoffWithPlaces totalPlaceCount)
 open PrimeRemainderCofinalPrincipalLevel (cofinal_cutoff_bounds)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open TerminalGainArchBranchReserve (overhead)
 open TerminalGainCofinalSource (data cofinal_ready)
 open TerminalRateDirectionBalance (branch)
 open TerminalRateSchedule (window)
-open private log_lower from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchLoss
+open LeanProofs.IPRA.AnalyticNumberTheory.DyadicLogLower (log_lower)
 
 variable {Γ : List (Fm PTm 1)}
 

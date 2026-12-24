@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.DyadicLogLower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchPeriod
 
 /-! The original center and principal level define the normalized
@@ -30,8 +31,7 @@ open TerminalGainArchCompensation (scaled_log)
 open TerminalGainArchPeriod (period scaled_lower paid)
 open private floors from
   IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchCofinal
-open private log_lower from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchLoss
+open LeanProofs.IPRA.AnalyticNumberTheory.DyadicLogLower (log_lower)
 
 variable {Γ : List (Fm PTm 1)}
 
