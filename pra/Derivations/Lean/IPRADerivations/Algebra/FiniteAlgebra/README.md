@@ -406,3 +406,17 @@ short-arc overlap (`fan_wall_off_sector_two_D0`, `fan_wall_off_sector_D0`,
 horizontal fraction bounds (`seed_slope_weighted_average_identity`,
 `seed_horizontal_fraction_lower`, `seed_horizontal_fraction_upper`,
 `seed_anchor_share_lower`).
+
+[FilteredPowerGatesAndRetention](FilteredPowerGatesAndRetention.lean)
+formalizes in embedded iPRA (zero `GRH/` imports) the two-products gate
+identity (`two_products_add_identity`, `two_products_monus_identity`), the
+input holding support `K_in` and gap-split support bounds
+(`inputHoldingSupport`, `inputHoldingSupport_zero_on_sector`,
+`inputHoldingSupport_ge_W0_above_sector`, `gap_up_support_lower`,
+`gap_smaller_support_cap`), the uniform `2 χ` retention bin-variation bound and
+high-seed `[1/(2q), 2/q]` verification (`retention_ratio_bin_variation`,
+`high_seed_last_stage_lower`, `high_seed_last_stage_upper`), and low-digit
+scaled output integrality, free lower-degree factor witness, residue recovery,
+and stage log-width growth (`low_digit_multiplier_exponent`,
+`low_digit_lower_degree_factor_witness`, `low_digit_residue_recovers_A`,
+`stage_log_width_growth`).

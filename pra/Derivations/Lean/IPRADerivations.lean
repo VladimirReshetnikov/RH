@@ -25454,3 +25454,4 @@ import IPRADerivations.Algebra.FiniteAlgebra.PadSplitClockAndKeepElimination
 import IPRADerivations.Algebra.FiniteAlgebra.CellQuotientAndPadDisplacement
 import IPRADerivations.Algebra.FiniteAlgebra.AngularDisplacementFactorization
 import IPRADerivations.Algebra.FiniteAlgebra.LatticeSplitAndFanWalls
+import IPRADerivations.Algebra.FiniteAlgebra.FilteredPowerGatesAndRetention
