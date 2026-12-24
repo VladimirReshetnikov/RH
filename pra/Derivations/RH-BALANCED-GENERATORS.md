@@ -855,13 +855,50 @@ at primes through $v$.
   gives $k+2\le 2C(b+2)^d P$. Here $C$ is the density constant,
   independent of the table capacity.
 
+## Obtaining the lower density from the order
+
+The [principal density theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalDensity.lean)
+proves the counting hypothesis of the lower estimate for every
+order in this construction. For $y\ge 1$ put $m=\lfloor y^{1/d}\rfloor$.
+Reading the first $y$ codes in radix $m+1$ gives distinct
+[integral columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalDigits.lean)
+$Z_i$ of height at most $m$. Write $F=d^2D$ for the multiplication
+bound and $e$ for the unit. Translate every column by the same amount,
+
+$$X_i=Z_i+(F+3)m e.$$
+
+If $X_i V=X_j$ for integral $V$, then $X_i(V-e)=Z_j-Z_i$ has height
+at most $2m$. For any nonzero integral $U$, however,
+
+$$
+h(X_i U)\ge (F+3)m h(U)-h(Z_i U)\ge 3m h(U)>2m.
+$$
+
+Thus $V=e$ and $i=j$. This
+[separation argument](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTranslateRigidity.lean)
+also rules out zero generators by taking $U=e$ in the height bound.
+The [norm estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalSampleBound.lean)
+uses $m^d\le y$ and gives $|N(X_i)|\le Cy$ with
+
+$$C=1+\bigl(F((F+3)h(e)+1)\bigr)^d.$$
+
+[Looking up a generator](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalRowIndex.lean)
+preserves its norm as the row size. The chosen representative of
+the principal class need not be the order itself. Reading its word
+and transporting the generator back shows that
+[equal indices imply equal principal ideals](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalReflection.lean).
+The lookup therefore injects the $y$ codes into the occupied rows.
+
+[euler_weight_lower](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerLower.lean)
+takes the order itself as the reference ideal. Given $C2^k\le v$,
+it requires local maximality through $v$ and selection of the
+degree-one entries above the exceptional range. It derives the
+density and capacity bounds internally.
+
 ## Lean work remaining
 
 1. Obtain an order satisfying the local maximality condition.
-2. Prove the lower bound on the number of occupied rows. One
-   possible construction counts distinct principal ideals from
-   a box of integral vectors translated along the unit.
-3. Construct the label action for ordinary RH and prove the
-   scaled lattice bounds for the label counts. Relate the selected
-   factors in the upper and lower estimates to the required
-   arithmetic products.
+2. Construct the label action for ordinary RH and prove the
+   scaled lattice bounds for the label counts.
+3. Relate the selected factors in the upper and lower estimates
+   to the required arithmetic products.
