@@ -4928,6 +4928,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalNormTag`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormTag.lean) | On arguments coprime to r, `NormTag` assigns the tag of one to integral norms and requires multiplication to preserve and reflect tag equality. Theorem `NormTag.compare` cancels a common factor in two norms. Theorem `NormTag.product` equates the tag of the output cofactor with the tag of the product of the input cofactors when r divides the presentation modulus. |
 | [`Analysis/LinearAlgebra/Local/RationalClassResidueTag`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassResidueTag.lean) | The binary program `classResidueTag` evaluates a tag at the computed class cofactor by `classResidueTag_at`. Given class presentations and a norm tag with r dividing the presentation modulus, `NormTag.congruence` proves that multiplication by an active class preserves equality of these tags. |
 | [`Analysis/LinearAlgebra/Local/RationalClassResidueIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassResidueIndex.lean) | For presentations at a modulus divisible by r, `NormTag.index` reads the residue tag of a class from the index of any full ideal in that class whose index is coprime to r. Theorem `NormTag.kernel` evaluates the tag after a kernel shift from the principal class using its degree on the order. |
+| [`Analysis/LinearAlgebra/Local/RationalCoprimeNormSplit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeNormSplit.lean) | At a generated model point, `coprime_norm_split` finds integral P and Q satisfying γP + mQ = e when γ is integral and its norm is coprime to the positive modulus m. This includes m = 1. |
+| [`Analysis/LinearAlgebra/Local/RationalHomothetyByMembers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyByMembers.lean) | Given full ideals A and B, nonzero integral u and positive r, `class_of_member_maps` proves equality of the class indices when every member of either ideal has a partner in the other satisfying uZ = rZ′ for Z in B and Z′ in A. |
+| [`Analysis/LinearAlgebra/Local/RationalRelativeNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeNorm.lean) | The `RelativeNorm` interface requires a map on integral elements of two orders preserving the unit, absolute norms and scaled product equations. Theorems `RelativeNorm.mul` and `RelativeNorm.scale_unit` give multiplicativity and the image of each positive multiple of the unit. |
+| [`Analysis/LinearAlgebra/Local/RationalNormImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImage.lean) | A `NormImage` contains the norms of all members of the source ideal. Every test tZ ∈ sL holding on those norms extends to the whole image ideal. Theorem `RelativeNorm.order` realizes the target order as an image of the source order. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24594,6 +24598,37 @@ gives two integral norms. If the index is
 coprime to r, cancellation identifies the two
 tags. For the kernel of a multiplier on the
 order this reads the tag from its degree.
+
+#### Relative norm maps and ideal images
+
+[Split the unit at a coprime modulus](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeNormSplit.lean).
+For m greater than one, the integral adjugate
+converts the scalar Bézout relation for the
+norm of γ and m into γP + mQ = e.
+For m equal to one take P = 0 and Q = e.
+
+[Prove homothety by pairing individual members](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyByMembers.lean).
+Fix nonzero u and positive r. A partner for
+every member in both directions of uZ = rZ′
+shows that uB and rA span the same lattice.
+Factoring the images of the basis columns
+then gives equality of the two class indices.
+
+[Specify an element norm between orders](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeNorm.lean).
+The map preserves integral columns, the unit
+and absolute norms. For a positive m, it takes
+XY = mZ to ν(X)ν(Y) = m^n ν(Z). Setting m
+to one gives multiplicativity. Evaluating at
+the unit gives ν(me) = m^n times the target
+unit. Neither step requires additivity.
+
+[Specify the ideal image by multiplier tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImage.lean).
+A full target ideal J contains the norms of
+members of B and inherits each test tZ ∈ sL
+satisfied by those norms. For the orders
+themselves, evaluating the test at the source
+unit and multiplying the resulting equation
+by any target member proves the transfer.
 
 #### A prime product for the selected progression
 
