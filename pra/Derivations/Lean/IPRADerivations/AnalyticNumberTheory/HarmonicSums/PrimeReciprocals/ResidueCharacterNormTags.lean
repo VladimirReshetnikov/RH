@@ -1047,7 +1047,7 @@ private theorem rationalEq_neg_scalarOne :
       (rationalEq_multiply_one_right RationalAlgebra.minusOne)
       (rationalEq_of_eq (normalize_one_congr (by ipra_lc))))
 
-private theorem quadratic_conj_e0 :
+theorem quadratic_conj_e0 :
     Γ ⊢[PRAAx] matEq (algStar (RationalQuadratic.conjugation : PTm n) two (stdCol two zero))
       (stdCol two zero) two one := by
   let C : PTm n := RationalQuadratic.conjugation
