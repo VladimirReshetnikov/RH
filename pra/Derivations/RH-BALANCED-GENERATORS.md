@@ -504,11 +504,72 @@ the test succeeds. Two features let us use this operation on rows.
   the intermediate lattice. Starting at [either endpoint](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSource.lean)
   gives the homothety certificate needed by the row map.
 
+## Why the kernel index is constant
+
+With the same pairing hypotheses $ST=mR$ and $mH+TI+SJ+RL=e$,
+put $q_A=[A:K_{T,m}(A)]$. The iPRA theorem
+[kernel_degree_uniform](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUniformKernelDegree.lean)
+proves $q_A=q_B$ for **any** two full ideals. Here is the calculation
+behind the stronger formula $q_A=\gcd(m^d,h(X))$, where $h$ is the
+absolute determinant of multiplication and $X$ is independent of $A$.
+
+First let $r$ be the index of the $S$ kernel inside $K_{T,m}(A)$.
+The [two successive indices](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernelDegree.lean)
+satisfy $q_A r=m^d$ since the double restriction gives $mA$.
+For any integral solutions of $TX=mU'$ and $SY=mV'$ we have
+[$q_A\mid h(X)$ and $r\mid h(Y)$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelNormDivisor.lean).
+We will arrange $XY=mG$ with $G\equiv e\bmod m$. Then
+
+$$
+ h(X)h(Y)=m^d h(G),\qquad \gcd(m^d,h(G))=1.
+$$
+
+Thus $h(X)/q_A$ divides $h(G)$ and is coprime to $m^d$.
+The [paired divisor lemma](Lean/IPRADerivations/DiophantineNumberTheory/Divisibility/PairedDivisors.lean)
+gives the desired gcd. This argument uses $r$ on the intermediate
+ideal and proves constancy before [changing that ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalComplementaryDegrees.lean).
+
+### Constructing the two multipliers
+
+Put $U=mH+TI$. Search the powers $U^i$ modulo $m$ until the same
+column key occurs at $i<j\le m^d$. The
+[exponent](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentExponent.lean)
+$k=(j-i)(i+1)$ is a positive multiple of the gap with $k>i$,
+so $U^k$ and $U^{2k}$ have the same key. The
+[power and geometric sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentSplit.lean)
+give integral columns $P,Q,F$ with
+
+$$
+ Z=U^k=UP,\qquad W=e-Z=(e-U)Q,\qquad ZW=mF.
+$$
+
+Since $SU=m(SH+RI)$ and $S(mJ+TL)=m(e-U)$, we get
+$SZ=mC$ and $SB=mW$ for $C=(SH+RI)P$ and $B=(mJ+TL)Q$.
+Take
+
+$$
+ X=mZ+SW,\qquad Y=Z^2+BW,\qquad V=CZ+W^2.
+$$
+
+Then $TX=m(TZ+RW)$, $SY=mV$ and $XY=m(ZY+WV)$.
+The [polynomial identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentPatch.lean)
+
+$$
+ ZY+WV=e+ZW(B+C-3e)
+$$
+
+supplies $G\equiv e\bmod m$. The
+[construction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelNormConstruction.lean)
+works for composite moduli as well. The tactic
+[ipra_alg_expr](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAlgebraExpressions.lean)
+checks the polynomial step in the ring of columns modulo derivable
+equality, returning an iPRA proof of matrix equality.
+
 ## Lean work remaining
 
-1. Prove that the index of a paired kernel is the same across
-   different classes. Construct the prime multipliers, the pairing
-   and separation witnesses, and identify their indices.
+1. Construct the prime multipliers, the pairing and separation
+   witnesses, and identify the index for each prime. It suffices
+   to compute each index on a single full ideal.
 2. Combine the rows across classes. Verify prime coverage and the
    label counts for the ordinary RH argument, then supply the
    [scaled lattice estimates](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SurfaceScaledLabelEstimate.lean)

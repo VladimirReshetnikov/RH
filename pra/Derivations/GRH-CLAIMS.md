@@ -4581,6 +4581,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalKernelPencil`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPencil.lean) | Given ST = mR, `pencil_link` sends the integral combination mX + TY to m(SX + RY) under multiplication by S. Given SX = mY, `pencil_product` factors (mZ + SW)X as m(XZ + YW). |
 | [`Analysis/LinearAlgebra/Local/RationalKernelLinkFactors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelLinkFactors.lean) | For an integral solution SX = mY and an integral multiplier P, `link_first` gives SZ = m(YP) when XP = Z. Theorem `link_second` gives S(XP) = mW when YP = W. The prescribed integral endpoint need only agree entrywise with its product. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelLinkPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelLinkPatch.lean) | Under the integral algebra hypotheses, given ST = mR, SZ = mC, SB = mW, W = e − Z and ZW = mF, `link_patch` constructs a `kernelNormPair` for T and S. Its two kernel inputs are mZ + SW and Z² + BW. |
+| [`Analysis/LinearAlgebra/Local/RationalBezoutLinks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBezoutLinks.lean) | From the four Bézout coefficients of a `kernelPair`, `bezout_links` produces two solutions of SX = mY. The first starts at U = mH + TI and the second ends at e − U = SJ + RL. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelNormConstruction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelNormConstruction.lean) | For positive m with ST = mR, `norm_pair_of_links` constructs a `kernelNormPair` from integral solutions SU = mC and SB = m(e − U) in a commutative algebra with integral basis and unit. A bounded power search gives an idempotent modulo m. |
+| [`Analysis/LinearAlgebra/Local/RationalUniformKernelDegree`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUniformKernelDegree.lean) | For any `kernelPair`, `kernel_degree_formula` computes the degree on each full ideal as the gcd of m^d and the norm of `kernelMultiplier`. Theorem `kernel_degree_uniform` proves equality of the indices on any two full ideals of the order. |
+| [`Analysis/LinearAlgebra/Local/RationalComplementaryDegrees`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalComplementaryDegrees.lean) | For a kernel pair T and S, `complementary_degrees` proves that the index for T on A times the index for S on B equals m^d for any full ideals A and B, including A = B. Theorem `degree_at_class` evaluates the degree at any accepted class representative. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21772,6 +21776,33 @@ with weights Z and `W = e − Z`. If `ZW = mF`,
 the product of the two resulting kernel inputs
 equals m times a column congruent to the unit
 modulo m. This supplies `kernelNormPair` directly.
+
+#### Determining the kernel degree from the pair alone
+
+[Extract two solutions from the Bézout identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBezoutLinks.lean).
+Write `U = mH + TI`. One solution of `SX = mY`
+has input U and quotient `SH + RI`. The second
+has input `mJ + TL` and quotient `SJ + RL = e − U`.
+
+[Construct the norm certificate by a bounded search](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelNormConstruction.lean).
+A power Z of U is idempotent modulo m. Factor Z
+through U and `e − Z` through `e − U`. The two
+factors rescale the solutions to give endpoints
+whose product is divisible by m, as required
+for the patching identity.
+
+[Compute an index common to all full ideals](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUniformKernelDegree.lean).
+The Bézout data determine a single multiplier X.
+The index of the kernel for T on each full ideal
+is `gcd(m^d, norm(X))`. This proves independence
+of the ideal without an invertibility assumption.
+
+[Compute complementary degrees on independent ideals](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalComplementaryDegrees.lean).
+The product of the degree for T on A and the degree
+for S on B is `m^d` for arbitrary full ideals A and B.
+Both degrees may therefore use the same basis.
+Each accepted class representative also gives the
+common degree for T.
 
 #### A prime product for the selected progression
 
