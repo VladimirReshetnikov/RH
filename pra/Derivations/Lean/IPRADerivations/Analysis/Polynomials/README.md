@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **860 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **862 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 ## Cyclotomic polynomials
 
@@ -287,6 +287,19 @@ bounds signed valuations of a monic norm. An [index bound](CompanionMatrices/Rat
 allows a fixed loss in the power basis by testing a higher power and
 using [integer rounding](../../Foundations/SignedRounding.lean).
 
+[Evaluate a monic power difference](Horner/GaussianRationalPowerDifferencePolynomial.lean).
+For X^(k+1) − y, `evaluation` gives
+the exact Horner result and
+`coefficient_bounds` controls the
+coefficients.
+
+[Compute a canonical approximate Nth root](RootFinding/Descent/Monic/GaussianApproximateNthRoot.lean).
+For positive N and Q,
+`radical_distance` bounds the error
+in the Nth power by 1/Q.
+The radius bound `radical_bounded`
+also covers zero input radius.
+
 The [binomial weights](Translation/ChartWeights.lean) for the substitution
 `z = (4 + v)/8` give [monomial coefficients](Translation/ChartRecentringBinomial.lean)
 and [translated exponential coefficients](Translation/KernelNodesTerm.lean).
@@ -316,11 +329,11 @@ give [overlap estimates](Translation/ChartOverlap.lean) at a half step and
 | `Evaluation/` | 43 | [Reorder weighted means](Evaluation/Circle/GaussianWeightedKernel.lean) and [bound coefficients from a circle estimate](Evaluation/Circle/GaussianCauchyCoefficientBound.lean). [Compute the radius of a rectangular rational polynomial matrix](Evaluation/RationalPolynomialTableRadius.lean). [Bound a polynomial table uniformly on a disk](Evaluation/GaussianPolynomialTableBounds.lean). Named polynomial evaluations, majorants, Lipschitz bounds and [search for a nonzero coefficient](Evaluation/RationalCoefficientSearch.lean) from [a nonzero evaluation](Evaluation/RationalCoefficientEvaluation.lean). |
 | `FiniteDifferences/` | 12 | Forward differences of polynomials on grids. |
 | `GridSums/` | 5 | Polynomial sums over finite grids. |
-| `Horner/` | 86 | [Translate every ordered matrix variable](Horner/MultivariateMatrices/Translation/Evaluation.lean). [Translate one matrix variable by the identity](Horner/MultivariateMatrices/Translation/Coordinate.lean). [Evaluate a character sum at matrix increments](Horner/MultivariateMatrices/Increment.lean). [Recover coordinates from products of commuting matrices](Horner/MultivariateMatrices/CharacterExtraction.lean). [Commute substitutions through matrix evaluation](Horner/MultivariateMatrices/Commutation.lean). [Reduce a polynomial substitution and preserve constants](Horner/MonicDivision/RationalReducedComposition.lean). [Transport multivariate matrix evaluation by equal entries](Horner/MultivariateMatrices/Congruence.lean). [Isolate one variable in a sparse matrix polynomial](Horner/MultivariateMatrices/Slices.lean). [Collect sparse matrix monomials](Horner/SparseMatrices/Evaluation.lean). [Transfer matrix evaluations at a prescribed point](Horner/MatrixTables/PointTransfer.lean). [Preserve commutation through matrix evaluation](Horner/MatrixTables/Commutation.lean). [Control a matrix evaluation by the lattice gauge](Horner/MatrixTables/Lattice.lean). [Evaluate a synthetic quotient at a second commuting matrix](Horner/MatrixTables/TwoPoints.lean). [Compute successive quotients and divided differences for commuting matrix nodes](Horner/MatrixTables/Slices.lean). [Read rational remainder coordinates](Horner/MonicDivision/RationalResidueCoordinates.lean) and [update one input coefficient](Horner/MonicDivision/RationalResidueUpdate.lean). [Evaluate polynomial matrices congruent to the identity](Horner/MonicDivision/GaussianIdentityRemainder.lean). Monic division, perturbation, and Lipschitz bounds via Horner evaluation. |
+| `Horner/` | 87 | [Translate every ordered matrix variable](Horner/MultivariateMatrices/Translation/Evaluation.lean). [Translate one matrix variable by the identity](Horner/MultivariateMatrices/Translation/Coordinate.lean). [Evaluate a character sum at matrix increments](Horner/MultivariateMatrices/Increment.lean). [Recover coordinates from products of commuting matrices](Horner/MultivariateMatrices/CharacterExtraction.lean). [Commute substitutions through matrix evaluation](Horner/MultivariateMatrices/Commutation.lean). [Reduce a polynomial substitution and preserve constants](Horner/MonicDivision/RationalReducedComposition.lean). [Transport multivariate matrix evaluation by equal entries](Horner/MultivariateMatrices/Congruence.lean). [Isolate one variable in a sparse matrix polynomial](Horner/MultivariateMatrices/Slices.lean). [Collect sparse matrix monomials](Horner/SparseMatrices/Evaluation.lean). [Transfer matrix evaluations at a prescribed point](Horner/MatrixTables/PointTransfer.lean). [Preserve commutation through matrix evaluation](Horner/MatrixTables/Commutation.lean). [Control a matrix evaluation by the lattice gauge](Horner/MatrixTables/Lattice.lean). [Evaluate a synthetic quotient at a second commuting matrix](Horner/MatrixTables/TwoPoints.lean). [Compute successive quotients and divided differences for commuting matrix nodes](Horner/MatrixTables/Slices.lean). [Read rational remainder coordinates](Horner/MonicDivision/RationalResidueCoordinates.lean) and [update one input coefficient](Horner/MonicDivision/RationalResidueUpdate.lean). [Evaluate polynomial matrices congruent to the identity](Horner/MonicDivision/GaussianIdentityRemainder.lean). Monic division, perturbation, and Lipschitz bounds via Horner evaluation. |
 | `Interpolation/` | 6 | Lagrange cardinal polynomials and [interpolation at roots of unity](Interpolation/RootsOfUnitySampling.lean). |
 | `Products/` | 122 | [Apply a rational matrix to addressed polynomials](Products/RationalAddressFilling.lean) with [separate local weights](Products/RationalWeightedChange.lean). [Solve for polynomial duals by rational elimination](Products/RationalPolynomialDualSolver.lean). [Form the rational coefficient system](Products/RationalPolynomialSystem.lean) and [assemble weighted monomials](Products/RationalPolynomialAssembly.lean). [Bound a rectangular polynomial dual at approximate roots](Products/RationalPolynomialDual.lean). Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
 | `Representation/` | 21 | Polynomial representations and Gaussian embeddings. |
-| `RootFinding/` | 158 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
+| `RootFinding/` | 159 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
 | `SpecialPolynomials/` | 44 | Chebyshev, cyclotomic and other classical special polynomials. |
 | `Taylor/` | 12 | Gaussian-rational Taylor bounds and weighted tails. |
 | `Translation/` | 18 | Polynomial shift/translation identities. |

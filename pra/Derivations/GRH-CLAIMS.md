@@ -5568,6 +5568,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalProductApproximation`](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalProductApproximation.lean) | For Q ≥ 1, `distance_mul_right_one` scales a distance by the radius of a right factor. Given distances at most A/Q from x to u, B/Q from y to v and C/Q from u v to z, `distance_product_approximation` bounds the distance from x y to z by (N A + M B + C)/Q when y and u have bounds N and M. |
 | [`Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalPowerReduction`](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalPowerReduction.lean) | Theorem `scaled_product` adds exponents in (w^u x)(w^v y). For u + v = s + N, `reduce_power_product` compares the result to w^s z. With errors A/Q, B/Q and C/Q for approximating w^N by a, x y by b and a b by z, and bounds R, L and M on w^s, x y and a, the distance is at most R (L A + M B + C)/Q. |
 | [`Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalPowerProducts`](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalPowerProducts.lean) | Theorem `power_bound_below` bounds all powers below degree N by a common radius. With remaining power bound R, factor bound C, replacement bound M and individual errors at most 1/Q, `product_below_degree` and `product_past_degree` give the same product error bound R (C² + M + 1)/Q. |
+| [`Analysis/Polynomials/Horner/GaussianRationalPowerDifferencePolynomial`](Lean/IPRADerivations/Analysis/Polynomials/Horner/GaussianRationalPowerDifferencePolynomial.lean) | Append −y to the monomial X^k to construct X^(k+1) − y. Theorems `polynomial_length` and `monic` give the shape, `evaluation` gives the exact Horner code at any z, and `coefficient_bounds` bounds every coefficient by any radius M ≥ 1 bounding y. |
+| [`Analysis/Polynomials/RootFinding/Descent/Monic/GaussianApproximateNthRoot`](Lean/IPRADerivations/Analysis/Polynomials/RootFinding/Descent/Monic/GaussianApproximateNthRoot.lean) | The term `radical` uses monic descent on X^N − y. Theorem `radical_canonical` gives a canonical output. For N,Q ≥ 1, `radical_distance` puts its Nth power within 1/Q of y and `radical_bounded` bounds the output by M + 2 if y has radius at most M, including M = 0. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30183,6 +30185,21 @@ at most 1/Q gives the same bound
 R (C² + M + 1)/Q below the degree
 and after one reduction. Here R
 bounds the power that remains.
+
+[Construct the polynomial X^(k+1) − y](Lean/IPRADerivations/Analysis/Polynomials/Horner/GaussianRationalPowerDifferencePolynomial.lean).
+Appending −y to the coefficients
+of X^k makes the last Horner step
+multiply by z and subtract y.
+All coefficients stay within any
+radius at least one bounding y.
+
+[Approximate an Nth root of a Gaussian rational](Lean/IPRADerivations/Analysis/Polynomials/RootFinding/Descent/Monic/GaussianApproximateNthRoot.lean).
+For positive N and Q, apply monic
+descent to X^N − y. The resulting
+canonical value has Nth power
+within 1/Q of y. If y has radius
+at most M, the output has radius
+at most M + 2.
 
 #### A prime product for the selected progression
 
