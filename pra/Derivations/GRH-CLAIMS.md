@@ -5570,6 +5570,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalPowerProducts`](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalPowerProducts.lean) | Theorem `power_bound_below` bounds all powers below degree N by a common radius. With remaining power bound R, factor bound C, replacement bound M and individual errors at most 1/Q, `product_below_degree` and `product_past_degree` give the same product error bound R (C² + M + 1)/Q. |
 | [`Analysis/Polynomials/Horner/GaussianRationalPowerDifferencePolynomial`](Lean/IPRADerivations/Analysis/Polynomials/Horner/GaussianRationalPowerDifferencePolynomial.lean) | Append −y to the monomial X^k to construct X^(k+1) − y. Theorems `polynomial_length` and `monic` give the shape, `evaluation` gives the exact Horner code at any z, and `coefficient_bounds` bounds every coefficient by any radius M ≥ 1 bounding y. |
 | [`Analysis/Polynomials/RootFinding/Descent/Monic/GaussianApproximateNthRoot`](Lean/IPRADerivations/Analysis/Polynomials/RootFinding/Descent/Monic/GaussianApproximateNthRoot.lean) | The term `radical` uses monic descent on X^N − y. Theorem `radical_canonical` gives a canonical output. For N,Q ≥ 1, `radical_distance` puts its Nth power within 1/Q of y and `radical_bounded` bounds the output by M + 2 if y has radius at most M, including M = 0. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/SampledPowerColumn`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/SampledPowerColumn.lean) | The term `phase` tabulates observed powers by `phase_at`. For positive h, `observation_sum` evaluates a descending coefficient column by a sample sum on the reversed column. Theorem `observation_standard` recovers the observed power at degree b from the standard column in slot h − 1 − b. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/BlockPowerObservation`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/BlockPowerObservation.lean) | When the samples in block s are a common Gaussian multiple of the observed powers, `block_observation` computes the sample sum on that block as the same multiple of the polynomial observation. Theorem `product_observation` applies this identity when the block column represents a product of basis vectors. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedPowerProduct`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedPowerProduct.lean) | At the precision given by `paidClock` with the binary length of Q, `unit_product` and `observation_product` bound the distance from the product of two observations to the observation of their cyclotomic remainder by 1/Q. Theorems `observation_basis` and `basis_product` give the corresponding result for compact power samples. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30200,6 +30203,33 @@ canonical value has Nth power
 within 1/Q of y. If y has radius
 at most M, the output has radius
 at most M + 2.
+
+#### Sampling products in cyclotomic power blocks
+
+[Read a coefficient column at a sampled cyclotomic generator](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/SampledPowerColumn.lean).
+Reverse its coefficients and pair
+them with the observed powers in
+ascending order. The standard
+column in slot h − 1 − b then
+recovers the observed power of
+degree b.
+
+[Factor the scale out of a sampled block](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/BlockPowerObservation.lean).
+If one block contains a common
+multiple of the observed powers,
+its sum against the coefficient
+column is that multiple of the
+observation. This also evaluates
+a basis product represented by
+the block column.
+
+[Compare a product of power samples with its reduced observation](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedPowerProduct.lean).
+Use the same primitive label for
+both factors and the remainder.
+Taking the binary length of Q in
+the precision formula gives a
+distance bound of 1/Q for every
+positive Q.
 
 #### A prime product for the selected progression
 
