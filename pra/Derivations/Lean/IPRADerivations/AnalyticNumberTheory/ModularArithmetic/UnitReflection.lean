@@ -24,16 +24,21 @@ theorem reflected (hN : Γ ⊢[PRAAx] le two N) (hs : Γ ⊢[PRAAx] lt s N)
   let pos := Euler.pos_of_cop hN us
   .andI (Totatives.monus_lt pos hs) ((Totatives.gcd_reflect pos hs).eqTrans us)
 
+/-- Multiplication respects reflection even if the product reduces to zero. -/
+theorem rem_reflect_mul (v : PTm n) (hN : Γ ⊢[PRAAx] le two N) (hs : Γ ⊢[PRAAx] lt s N) :
+    Γ ⊢[PRAAx] rem (monus N s * v) N ≐ rem (monus N (rem (s*v) N)) N := by
+  have hr := Euler.rem_lt hN (s*v)
+  refine Division.rem_eq_of_add_mul_eq (i := one + quo (s*v) N) (j := v) ?_
+  ipra_lc -𝔞 v * natEq (eq_add_of_le (le_of_lt hs)) - natEq (div_mod_eq (s*v) N) +
+    natEq (eq_add_of_le (le_of_lt hr))
+
 /-- The second factor need not be reduced. Coprimality excludes a zero residue. -/
 theorem product (hN : Γ ⊢[PRAAx] le two N) (hs : Γ ⊢[PRAAx] lt s N)
     (us : Γ ⊢[PRAAx] gcd s N ≐ one) (uv : Γ ⊢[PRAAx] gcd v N ≐ one) :
     Γ ⊢[PRAAx] rem (monus N s * v) N ≐ monus N (rem (s*v) N) := by
   have hr := Euler.rem_lt hN (s*v)
   have ur := Euler.cop_rem hN (Euler.cop_mul hN us uv)
-  refine Prf.eqTrans ?_ (Totatives.sigma_pos hN (Euler.pos_of_cop hN ur) hr)
-  refine Division.rem_eq_of_add_mul_eq (i := one + quo (s*v) N) (j := v) ?_
-  ipra_lc -𝔞 v * natEq (eq_add_of_le (le_of_lt hs)) - natEq (div_mod_eq (s*v) N) +
-    natEq (eq_add_of_le (le_of_lt hr))
+  exact (rem_reflect_mul v hN hs).eqTrans (Totatives.sigma_pos hN (Euler.pos_of_cop hN ur) hr)
 
 theorem inverse_row (hN : Γ ⊢[PRAAx] le two N) (uv : Γ ⊢[PRAAx] gcd v N ≐ one) :
     Γ ⊢[PRAAx] lt (inverseResidue v N) N ⋏ (gcd (inverseResidue v N) N ≐ one) ⋏
@@ -66,6 +71,7 @@ theorem inverse_tests (hN : Γ ⊢[PRAAx] le two N)
     (test hN pair.andE₁ hi (reflected hN hv uv).andE₁ hit)
 
 #print axioms reflected
+#print axioms rem_reflect_mul
 #print axioms product
 #print axioms inverse_row
 #print axioms test
