@@ -5539,6 +5539,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalEntryPullback`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEntryPullback.lean) | For a form X of dimension d and Y = Lᵀ X L, `entries_pullback` bounds entries of s Y by d² J² H when the entries of L and s X have magnitudes at most J and H respectively. |
 | [`Analysis/LinearAlgebra/Gram/RationalSampleBounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSampleBounds.lean) | In a generated model, `SampleBounds` gives a bound A for each coordinate row and a bound H for each error matrix after scaling by Q. Given the two pairing identities and an entry bound J for a rectangular substitution, `SampleBounds.pullback` keeps Q fixed and gives bounds d A J and d² J² H. |
 | [`Analysis/LinearAlgebra/Local/RationalBasisMapSamples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisMapSamples.lean) | Theorem `OrderProgram.enlarged_samples` transfers sample bounds to the enlarged order at the same precision. With J = `OrderProgram.mapBound` equal to one plus the height of the normalized basis map, the new row and scaled error bounds are d A J and d² J² H. |
+| [`Analysis/LinearAlgebra/Gram/RationalEntryPerturbation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEntryPerturbation.lean) | Theorems `entries_sub` and `entries_scale_nat` control subtraction and natural scaling of rational matrices. For Q ≥ 1 and entry bounds A on X and c on Q X − U, `entries_perturb` gives the bound Q (A + c) on U. |
+| [`Analysis/LinearAlgebra/Gram/RationalOuterPerturbation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOuterPerturbation.lean) | For Q ≥ 1, let U and V approximate Q X and Q Y with entry errors at most c, where X and Y have entry bound A. Theorem `outer_error` bounds the change in the outer product by Q times `outerCost`, with coefficient c A + (A + c) c. |
+| [`Analysis/LinearAlgebra/Gram/RationalRoundedProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRoundedProduct.lean) | With table bound D, row bound A, scaled error bound H and rounding error c, `real_rounded` and `imag_rounded` bound each residual by Q times `productCost`. This coefficient is H + d c D + 2 outerCost(A,c). |
+| [`Analysis/LinearAlgebra/Gram/RationalRoundedSampleBounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRoundedSampleBounds.lean) | In a generated model, `SampleBounds.rounded` gives `RoundedSampleBounds` at positive precision Q from the sample bounds, a multiplication table bound and entry errors at most c in both scaled rows. The row bound is Q (A + c), and the residual bound is Q times `productCost`. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29932,6 +29936,36 @@ bound. The resulting bounds depend
 only on the original bounds and the
 order program, uniformly over rows
 and precision.
+
+#### Rounding complex samples
+
+[Bound a perturbation of a scaled matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEntryPerturbation.lean).
+If the entries of X have magnitude
+at most A and those of Q X − U have
+magnitude at most c, then U has
+entry bound Q (A + c) for Q ≥ 1.
+
+[Round both rows of an outer product](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOuterPerturbation.lean).
+Change one factor at a time and
+add the two error bounds. With
+initial row bound A and rounding
+error c, the entry error in the
+product is at most
+Q (c A + (A + c) c).
+
+[Estimate both residuals after rounding](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRoundedProduct.lean).
+The coefficient of Q combines the
+original scaled error with the
+cost d c D of rounding a functional
+on the multiplication table and two
+outer product costs. This works
+for both real and imaginary parts.
+
+[Collect the four estimates for the rounded rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRoundedSampleBounds.lean).
+Both row bounds and both product
+residual bounds grow linearly with
+Q at fixed table, sample and
+rounding bounds.
 
 #### A prime product for the selected progression
 
