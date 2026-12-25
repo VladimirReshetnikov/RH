@@ -2503,9 +2503,34 @@ on the quotient cardinality for conductor at least three. It assumes
 a cyclic inclusion for these orders, separation in the enlarged order
 and a generator fixing the original first block.
 
+## Algebra of the computed tables
+
+For $h=\varphi(P)$ write $M(G)$ for the
+[coefficient operator](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalPowerColumnAction.lean)
+of multiplication by $G$ modulo $\Phi_P$. These operators commute.
+Let $I_u$ include block $u$ and let $E_i$ be multiplication by the
+basis monomial $Y^s X^b$ with $i=sh+b$. If $s+u=qN+r$ with $r<N$,
+the [action on a block](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalShift.lean) is
+
+$$E_i I_u=I_r M(A)^q M(B_b).$$
+
+For two successive shifts,
+[uniqueness of division with remainder](Lean/IPRADerivations/Core/DoubleCarry.lean)
+gives the same last block and the same sum of the two quotients in
+either order. Thus the [full matrices commute](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockShiftCommutation.lean).
+The first basis vector is a right unit. Together these facts give
+[associativity and both unit laws](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalAlgebra.lean)
+for every positive $P,N$, including reducible cases.
+
+For an integral column $A$, the
+[structure constants](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalIntegral.lean)
+are integral as well. The [order criteria](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RadicalIntegralOrder.lean)
+then require the field property. For each regular representation
+matrix this means proving that it is zero or has nonzero determinant.
+
 ## Lean work remaining
 
-1. Verify the order and field laws for the chosen tables and
+1. Prove the field property for the chosen tables and
    construct their cyclic actions. Verify the fixed-axis hypotheses
    or supply the more general fixed-element laws. Supply integral
    separating coefficients.

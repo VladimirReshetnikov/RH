@@ -5594,6 +5594,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Core/DoubleCarry`](Lean/IPRADerivations/Core/DoubleCarry.lean) | Theorems `no_carry` and `single_carry` give the two cases for adding residues. For positive modulus N, `div_mod_add_rem` records the quotient from reducing a summand first and `double_carry` proves that swapping two successive additions preserves both the total carry and the final remainder. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalPowerColumnAction`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalPowerColumnAction.lean) | The matrix `operator` acts on ascending coefficient columns in a monic quotient. Theorems `operator_lift` and `operator_first` recover the Gaussian action and first column. Theorems `operator_product`, `operator_commute` and `operator_mul` give multiplication of operators, commutation and the column of the product remainder. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockCarry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockCarry.lean) | For `factor` equal to B^a X, `factor_zero` and `factor_one` give X and B X. When X commutes with B, `compose` adds the two exponents. If X, Y and B commute pairwise, `swap` exchanges X and Y while preserving any fixed total exponent. |
+| [`Analysis/LinearAlgebra/Local/RationalBlockShift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockShift.lean) | The formula `shifts` describes a shift by s on N blocks. On block u, `step_at` gives the destination (s + u) mod N and the matrix B^a X for quotient a. For N ≥ 1, `two_steps` computes the destination and ordered matrix factors after two shifts. |
+| [`Analysis/LinearAlgebra/Local/RationalBlockShiftCommutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockShiftCommutation.lean) | When the two coefficient matrices and the carry matrix commute pairwise, `swap_block` exchanges two shifts on a chosen block. Theorem `standard` recovers each standard column by quotient and remainder. For positive N and h with d = N h, `commute` gives commutation of the full matrices. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalFactors`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalFactors.lean) | For positive conductor P, `op_commute` gives commutation of cyclotomic multiplication operators. Applied to a standard column, `factor_reduced` gives the ascending coefficients of the reduced product at carry zero and `factor_wrapped` includes the radicand at carry one. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalShift`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalShift.lean) | For positive conductor P and dimension N φ(P), `basis_shift` describes each radical basis multiplication matrix as a block shift. Division of its index by φ(P) supplies the shift and the base power, with multiplication by A at each carry. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalAlgebra`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalAlgebra.lean) | For positive N and P in dimension N φ(P), `multiplication_comm` proves commutation of the radical basis matrices. Combining this with the right unit, `algebra` gives a commutative rational algebra for any radicand A. Theorem `cyclotomic_algebra` gives the one-block case. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30424,6 +30429,49 @@ matrices and B commute pairwise,
 exchanging their order gives the
 same action whenever the total
 carry agrees.
+
+#### Commutation of radical multiplication matrices
+
+[Describe a matrix by its action on each block](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockShift.lean).
+A shift by s sends block u to the
+remainder of s + u modulo N.
+The quotient counts how many times
+to apply the carry matrix after
+the coefficient matrix. Two shifts
+retain the order of these factors.
+
+[Exchange two shifts on every block](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockShiftCommutation.lean).
+The destination and total carry
+agree in either order. If the
+coefficient and carry matrices
+commute pairwise, both composites
+agree on the block. Every standard
+column belongs to such a block,
+so the two full matrices commute.
+
+[Identify the coefficient operators for a radical product](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalFactors.lean).
+The cyclotomic multiplication
+operators commute. With no carry,
+the output contains the reduced
+basis product. A carry of one
+also applies multiplication by
+the radicand.
+
+[Identify each basis action with a block shift](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalShift.lean).
+Divide the basis index by φ(P).
+The quotient gives the shift, and
+the remainder specifies the base
+power. Crossing the radical degree
+also multiplies by A.
+
+[Prove the algebra laws for the radical table](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalAlgebra.lean).
+The block shifts commute because
+the cyclotomic coefficient operators
+commute. Together with the right
+unit this yields a commutative
+rational algebra for every radicand,
+including the base construction
+with one block.
 
 #### A prime product for the selected progression
 
