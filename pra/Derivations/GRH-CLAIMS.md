@@ -5561,6 +5561,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalComplexDot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalComplexDot.lean) | The term `complexDot` pairs the dot products of two rational rows with one column. Theorem `complexDot_sum` identifies it with any Gaussian sum whose terms multiply the paired row entries by the respective embedded column entries. |
 | [`Analysis/LinearAlgebra/Gram/RationalSampleSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSampleSum.lean) | Theorem `sampleTerm_at` reads a term of `sampleSum` as a sample multiplied by its embedded column entry. Theorem `sample_sum` evaluates the two sample rows on any column by this sum. Theorem `sample_product_sum` applies it to the algebra product of two standard columns. |
 | [`Analysis/LinearAlgebra/Gram/RationalSingleSample`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSingleSample.lean) | On standard column k with k below the dimension, `sample_single` gives the exact code of the sample at k when that sample is canonical. Theorems `complexDot_congr` and `sample_congr` preserve the output codes under rational matrix equality of the input columns. |
+| [`Analysis/LinearAlgebra/Local/RationalBlockRead`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockRead.lean) | For d = n h, s < n and k < h, `block_bound` places s h + k below d. Theorems `block_standard` and `read_block` identify the image of standard column k under the block inclusion and the corresponding entry of a restricted row. |
+| [`Analysis/LinearAlgebra/Gram/RationalComplexRead`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalComplexRead.lean) | Theorem `complexDot_matrix` moves a matrix factor from the input column to both rows of a complex dot product. Theorem `product_read` allows rationally equal representatives of both coordinates without changing the product code after multiplication by an embedded rational. |
+| [`Analysis/LinearAlgebra/Gram/RationalBlockSampleSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBlockSampleSum.lean) | For a column included in block s of width h, `sample_block_sum` expresses the full sample sum as an h-term Gaussian sum. Term k uses sample s h + k and the embedded entry k of the original column. Theorem `sample_block_scaled` factors a common Gaussian scalar out of the block sum. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalPowerColumn`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalPowerColumn.lean) | The term `ascending` uses `rows (read G h) h` to reverse a column of descending coefficients. For b < h, `ascending_at` reads the entry at degree b from slot h − 1 − b. Theorem `ascending_standard` sends the standard column at that slot to the standard column at b. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30123,6 +30127,37 @@ vanish. At that index multiplication
 by one preserves the canonical code.
 Replacing the column by a rationally
 equal one preserves the result.
+
+#### Restricting a sampled functional to one block
+
+[Read a row on any block of equal width](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockRead.lean).
+In a decomposition into n blocks
+of width h, including column k of
+block s gives column s h + k of the
+full space. A reading through that
+inclusion gives the row entry at
+the same index.
+
+[Move the matrix factor into the two coordinate rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalComplexRead.lean).
+The complex dot product retains its
+exact code. When multiplying a value
+by an embedded rational, either
+coordinate can also be replaced by
+a rationally equal representative.
+
+[Evaluate a sample sum on a column in one block](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBlockSampleSum.lean).
+For block s of width h, sum only
+the h products formed with samples
+at indices s h + k, keeping their
+original order. When these samples
+share a scalar factor, pull it
+out of the sum exactly.
+
+[Put a coefficient column in ascending power order](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalPowerColumn.lean).
+Read degree b at the reversed slot
+h − 1 − b for b below h. Reversing
+the standard column at this slot
+puts its single nonzero entry at b.
 
 #### A prime product for the selected progression
 
