@@ -5565,6 +5565,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalComplexRead`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalComplexRead.lean) | Theorem `complexDot_matrix` moves a matrix factor from the input column to both rows of a complex dot product. Theorem `product_read` allows rationally equal representatives of both coordinates without changing the product code after multiplication by an embedded rational. |
 | [`Analysis/LinearAlgebra/Gram/RationalBlockSampleSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBlockSampleSum.lean) | For a column included in block s of width h, `sample_block_sum` expresses the full sample sum as an h-term Gaussian sum. Term k uses sample s h + k and the embedded entry k of the original column. Theorem `sample_block_scaled` factors a common Gaussian scalar out of the block sum. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalPowerColumn`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalPowerColumn.lean) | The term `ascending` uses `rows (read G h) h` to reverse a column of descending coefficients. For b < h, `ascending_at` reads the entry at degree b from slot h − 1 − b. Theorem `ascending_standard` sends the standard column at that slot to the standard column at b. |
+| [`Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalProductApproximation`](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalProductApproximation.lean) | For Q ≥ 1, `distance_mul_right_one` scales a distance by the radius of a right factor. Given distances at most A/Q from x to u, B/Q from y to v and C/Q from u v to z, `distance_product_approximation` bounds the distance from x y to z by (N A + M B + C)/Q when y and u have bounds N and M. |
+| [`Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalPowerReduction`](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalPowerReduction.lean) | Theorem `scaled_product` adds exponents in (w^u x)(w^v y). For u + v = s + N, `reduce_power_product` compares the result to w^s z. With errors A/Q, B/Q and C/Q for approximating w^N by a, x y by b and a b by z, and bounds R, L and M on w^s, x y and a, the distance is at most R (L A + M B + C)/Q. |
+| [`Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalPowerProducts`](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalPowerProducts.lean) | Theorem `power_bound_below` bounds all powers below degree N by a common radius. With remaining power bound R, factor bound C, replacement bound M and individual errors at most 1/Q, `product_below_degree` and `product_past_degree` give the same product error bound R (C² + M + 1)/Q. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30158,6 +30161,28 @@ Read degree b at the reversed slot
 h − 1 − b for b below h. Reversing
 the standard column at this slot
 puts its single nonzero entry at b.
+
+#### Power products and approximate roots
+
+[Estimate a product after two changes of factor](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalProductApproximation.lean).
+Compare x y with u y, then with
+u v and finally with z. Only y
+and u need magnitude bounds to
+control the first two changes.
+
+[Reduce one power in a product](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalPowerReduction.lean).
+For u + v = s + N, combine
+approximations to w^N and x y,
+then approximate the product of
+the two replacements. The bound
+on w^s scales the total error.
+
+[Give both degree ranges a common error bound](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianRationalPowerProducts.lean).
+Taking each approximation error
+at most 1/Q gives the same bound
+R (C² + M + 1)/Q below the degree
+and after one reduction. Here R
+bounds the power that remains.
 
 #### A prime product for the selected progression
 
