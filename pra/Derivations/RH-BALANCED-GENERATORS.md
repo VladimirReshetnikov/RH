@@ -2554,10 +2554,29 @@ requires the last-column identity and nonsingularity of $J$ for
 the chosen comparison. The same file proves the field property
 directly in dimension one.
 
+### A single split prime suffices
+
+Fix $T,v,w$ before choosing $q$. Take a prime $q=1+bP$ larger
+than the [numerator bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLargePrimeEquality.lean)
+for $T^h v-Jw$. Suppose $H$ is a split table for $T$ at $q$ with
+each unit row normalized to take value one on $v$. If these rows
+give the same value modulo $q$ on both columns, the
+[row inverse](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiRowDetection.lean)
+gives agreement on each coordinate. The bound then forces
+$T^h v=Jw$ over the rationals.
+
+It follows that $HJ$ is itself a
+[normalized split table](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSplitTransport.lean)
+for $E_1$ with starting vector $e_0$. A left inverse of $HJ$,
+multiplied on the right by $H$, gives a
+[left inverse of $J$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiTransportInverse.lean).
+Thus [the split-row test](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseComparison.lean)
+also supplies nonsingularity.
+
 ## Lean work remaining
 
-1. For the base, identify the comparison field and verify the
-   last-column identity and nonsingularity. Prove the field property
+1. For the base, choose a comparison field and verify the unit-row
+   congruences at a sufficiently large split prime. Prove the field property
    for the radical table and construct the cyclic action.
    Verify the fixed-axis hypotheses
    or supply the more general fixed-element laws. Supply integral

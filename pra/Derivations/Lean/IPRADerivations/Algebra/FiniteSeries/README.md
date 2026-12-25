@@ -2113,6 +2113,12 @@ replacement of weights by congruent representatives. To combine
 columns with a common eigenvalue for the row of powers use
 [PowerCombination](PowerCombination.lean).
 
+[ScalarPowerReading](ScalarPowerReading.lean) derives separated
+powers at precision one from exact period
+modulo a prime. Use `scalar_power_read` to
+evaluate a power sum at a scalar, then
+`coeff_scalar_at_zero` to read its residue.
+
 [PackedScalarPower](PackedScalarPower.lean) reads the coefficient
 sequence of a scalar power sum in ascending degree order.
 [MonicScalarPower](MonicScalarPower.lean) uses the equation for the

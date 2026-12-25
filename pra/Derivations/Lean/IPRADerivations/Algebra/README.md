@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,383 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,384 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -228,6 +228,10 @@ directly as a scalar multiple of the corresponding power.
 [Add and scale power sums](FiniteSeries/ScalarPowerCalculus.lean)
 and [test a combination of columns](FiniteSeries/PowerCombination.lean)
 against a row of powers.
+
+[Read a scalar power relation modulo the base](FiniteSeries/ScalarPowerReading.lean).
+Apply `scalar_relation_rem` to a
+power sum in a monic quotient.
 
 [Store a scalar power sum](FiniteSeries/PackedScalarPower.lean)
 in ascending order. A [relation for the top power](FiniteSeries/MonicScalarPower.lean)
@@ -639,4 +643,4 @@ for an endomorphism A.
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 443-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 444-module catalog linking each Lean file to its source packet and proved theorems.

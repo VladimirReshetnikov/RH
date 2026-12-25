@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,313 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,314 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -888,6 +888,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalKrylovTransport`](Local/RationalKrylovTransport.lean) | Lattice index bounds | In a power basis, `krylov_intertwine` gives T J = J E₁ for the Krylov matrix J from the single relation `lastColumn`. For a commutative source of dimension above one and regular T in a target field, `field_of_lastColumn` gives the source field laws when J is nonsingular and the relation holds. |
 | [`Analysis/LinearAlgebra/Local/RationalKrylovIntegral`](Local/RationalKrylovIntegral.lean) | Lattice index bounds | Theorem `krylov_cell` identifies the code at (i,j) with the entry in row i of T^j X. For prime p, `krylov_integral` gives a p-integral Krylov matrix when T and X are p-integral. |
 | [`Analysis/LinearAlgebra/Local/RationalEigenrowTransport`](Local/RationalEigenrowTransport.lean) | Lattice index bounds | For prime q, q-integral J, T J = J C and J u = X, `unitEigenrow_mul` carries a normalized eigenrow L for T on X to L J for C on u at the same precision. Theorem `wellFormed_nextRow` preserves row codes and `unitEigenrow_product_row` gives the result on each row of H J. |
+| [`Analysis/LinearAlgebra/Local/RationalLargePrimeEquality`](Local/RationalLargePrimeEquality.lean) | Lattice index bounds | Theorems `zero_of_small_numerator` and `zero_of_large_prime` deduce vanishing from valuation at least one at a prime above the numerator or matrix height. For q above `differenceHeight`, `exact_of_modAt` turns agreement modulo q into rational matrix equality. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockRead`](Local/RationalBlockRead.lean) | Lattice index bounds | For d = n h, s < n and k < h, `block_bound` places s h + k below d. Theorems `block_standard` and `read_block` identify the image of standard column k under the block inclusion and the corresponding entry of a restricted row. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaceRows`](Local/RationalPlaceRows.lean) | Lattice index bounds | The structure `PlaceRows` gives real and imaginary row programs indexed by a rectangle. Theorem `PlaceRows.read_at` evaluates their common reader. The predicates `tests` and `detects` record the basis tests and a lower bound at some place for each unit. |
 | [`Analysis/LinearAlgebra/Local/RationalRowComparison`](Local/RationalRowComparison.lean) | Lattice index bounds | With positive scales and 2 L ≤ U, theorem `PlaceRows.comparison` derives `PlaceComparison` for Gaussian row evaluations with error coefficient 4 Δ from the basis tests and a lower evaluation bound for every unit. |

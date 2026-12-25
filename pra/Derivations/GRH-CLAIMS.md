@@ -5616,6 +5616,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiSplitTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSplitTransport.lean) | Theorem `normalized_unit` extracts a normalized eigenrow at each unit label. Given prime q, q-integral J, T J = J C and J v = X, `transport_rows` sends split rows H for T normalized on X to split rows H J for C normalized on v. |
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiTransportInverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiTransportInverse.lean) | For prime q, q−1 = hM, h ≥ 1 and m ≤ φ(M), `transport_nonzero` proves a square q-integral J nonsingular from T J = J C, J v = X and normalized split rows for T on X, with C integral and v q-integral. |
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiKrylovField`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiKrylovField.lean) | For prime q with q−1 = hM, h ≥ 1 and 1 < m ≤ φ(M), `field_of_split_rows` proves the field laws for a commutative power basis algebra with integral generator. It uses a regular operator T in a field, q-integral T and X, normalized split rows on X and the last column relation. |
+| [`Analysis/LinearAlgebra/Local/RationalLargePrimeEquality`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLargePrimeEquality.lean) | Theorems `zero_of_small_numerator` and `zero_of_large_prime` deduce vanishing from valuation at least one at a prime above the numerator or matrix height. For q above `differenceHeight`, `exact_of_modAt` turns agreement modulo q into rational matrix equality. |
+| [`Algebra/FiniteSeries/ScalarPowerReading`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerReading.lean) | For prime p, `scalar_separated_powers` gives separated scalar powers at precision one from exact period modulo p. Theorems `scalar_terms_at` and `scalar_power_read` evaluate a scalar power sum. In a monic quotient, `coeff_scalar_at_zero` reads the residue at coordinate zero and `scalar_relation_rem` extracts the resulting congruence. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiRowDetection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiRowDetection.lean) | Theorem `unitAgreement_at` reads a congruence at one unit label. For prime q, q−1 = hM, h ≥ 1 and m ≤ φ(M), `detect_rows` recovers congruence of two q-integral matrices from their agreement on all unit rows of a normalized split table for an integral operator and q-integral column. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiFinalRelation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiFinalRelation.lean) | For prime q, q−1 = hM, h ≥ 1 and m ≤ φ(M), `exact_relation` proves T^m X = J w for the Krylov matrix J from `relationRows` on normalized split rows and q above `relationHeight`. It assumes integral T and q-integral X,w. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseComparison`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseComparison.lean) | For P ≥ 1 and φ(P) > 1, `base_generator_integer` and `lastPower_integer` give the integral generator and last column. Theorem `base_field_of_split` transfers the field laws from a regular integral operator in a field of that dimension using normalized split rows, q-integral X and agreement at a prime q = 1 + hP above the computed height with h ≥ 1. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30625,6 +30630,46 @@ columns. Transport of the split rows
 then proves this matrix nonsingular,
 so the field laws pass to the
 algebra with the given power basis.
+
+#### Recovering a power relation from split rows
+
+[Recover exact equality at one large prime](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLargePrimeEquality.lean).
+Compute the height of the rectangular
+difference. If the prime exceeds it,
+no nonzero numerator in the difference
+can have positive valuation. Agreement
+modulo this prime therefore suffices.
+
+[Read a scalar power relation in the residue ring](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerReading.lean).
+Exact period modulo a prime gives
+separated scalar powers at precision
+one. The constant coordinate of a
+scalar in the monic quotient recovers
+its residue, so the power relation
+becomes a congruence of natural sums.
+
+[Detect matrix agreement on the unit rows alone](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiRowDetection.lean).
+For a normalized split table, all
+nonunit rows vanish modulo the
+prime. Agreement on unit rows
+therefore extends to the full table.
+Its integral left inverse recovers
+the matrix congruence.
+
+[Certify the final power relation at one split prime](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiFinalRelation.lean).
+The difference between T^m X and
+J w depends only on the rational
+inputs. Above its height bound,
+testing the two columns on all unit
+rows suffices for equality.
+
+[Check the field laws of the cyclotomic table at one split prime](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseComparison.lean).
+The generator and its final column
+are integral. Agreement on the unit
+rows above the height bound proves
+the last power relation. The same
+split rows give the nonsingular
+Krylov matrix for field transfer.
 
 #### A prime product for the selected progression
 

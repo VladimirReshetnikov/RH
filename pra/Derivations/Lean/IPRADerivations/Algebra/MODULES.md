@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 443 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 444 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -412,6 +412,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteSeries/MonicScalarPower`](FiniteSeries/MonicScalarPower.lean) | Finite series | Given `W^k = Σ_{i < k} r(i) W^i`, `monic_eval_hom_of_scalar_power` proves that evaluation is a homomorphism from the monic algebra defined by the stored coefficients. `monic_eval_mul_of_scalar_power` gives the product identity directly. |
 | [`Algebra/FiniteSeries/ScalarPowerDelta`](FiniteSeries/ScalarPowerDelta.lean) | Finite series | Evaluate a weighted sum on a single slot. If `c(i) = a [i = j]` for `i < m` and `j < m`, `scalar_power_delta` gives `a W^j`. The identically zero case is `scalar_power_sum_zero`. |
 | [`Algebra/FiniteSeries/ScalarPowerCalculus`](FiniteSeries/ScalarPowerCalculus.lean) | Finite series | Add and scale scalar power sums. `scalar_power_sum_congr` replaces weights by congruent ones and `cancel_unit_scale` cancels a scalar with a modular inverse on normalized values. |
+| [`Algebra/FiniteSeries/ScalarPowerReading`](FiniteSeries/ScalarPowerReading.lean) | Finite series | For prime p, `scalar_separated_powers` gives separated scalar powers at precision one from exact period modulo p. Theorems `scalar_terms_at` and `scalar_power_read` evaluate a scalar power sum. In a monic quotient, `coeff_scalar_at_zero` reads the residue at coordinate zero and `scalar_relation_rem` extracts the resulting congruence. |
 | [`Algebra/FiniteSeries/BinomialSquareTerms`](FiniteSeries/BinomialSquareTerms.lean) | Finite series | In any commutative ring, the binomial square recurrence determines the first five terms after q₀ by subtraction. Theorems `q_one` through `q_five` give their polynomials in D = q₀ − q₀² and J = 2q₀ − 1. |
 | [`Algebra/FiniteSeries/ScalarPowerAffine`](FiniteSeries/ScalarPowerAffine.lean) | Finite series | For `q ≥ 1`, `scalar_power_affine` maps a pointwise congruence `hᵢ ≡ fᵢ + a gᵢ` to the same affine identity between finite power sums in a modular coefficient algebra. |
 | [`Algebra/FiniteSeries/ScalarPowerSupport`](FiniteSeries/ScalarPowerSupport.lean) | Finite series | For `q ≥ 1` and `j < m`, `scalar_power_delta_mod` evaluates a sum with coefficient `a` at `j` and zeros elsewhere modulo `q` as `a` times the `j`th power. |
