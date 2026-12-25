@@ -5491,6 +5491,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrbitRowSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRowSum.lean) | For a stacked orbit with d = 2 n q, `PlaceRows.stacked.orbit_step` extends the even prefix at i q + j by Uⱼ Sⁱ. In the first block, `PlaceRows.stacked.orbit_first` adds Uⱼ itself. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitBlockSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitBlockSum.lean) | For a stacked orbit with d = 2 n q and i < n, `PlaceRows.stacked.orbit_block` shows that block i adds the sum of the first q real rows multiplied on the right by Sⁱ. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitRealSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRealSum.lean) | For a stacked orbit with d = 2 n q, `PlaceRows.stacked.orbit_sum` factors the sum of all real rows as the first q real rows summed and multiplied on the right by `scaledOrbit` at scale one and length n. |
+| [`Analysis/LinearAlgebra/Local/RationalShiftedHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShiftedHeight.lean) | The term `orbitHeightBound` adds one to the maximum height of a standard column after a power of S. For every i < n and j < d, `shifted_height` bounds the height of Sⁱ applied to the j-th standard column by this common value. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerProduct.lean) | If S preserves multiplication in a commutative rational algebra, `RationalCyclicProduct.power_product` gives equality of the output codes for Sⁱ(XY) and (Sⁱ X)(Sⁱ Y) at every natural exponent i. |
+| [`Analysis/LinearAlgebra/Local/RationalRowPrecomposition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowPrecomposition.lean) | For a rectangular map T, `precompose` identifies the evaluation code of the rows U T and V T on X with that of U and V on T X. If T preserves the particular product X Y, `precompose_defect` also identifies the two multiplication error codes. |
+| [`Analysis/LinearAlgebra/Local/RationalShiftedTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShiftedTest.lean) | For a periodic action S and i < n, `GaussianRowTest.shift` transfers tests with bounds J Q and Q B to the rows multiplied by Sⁱ. Writing T for d times `orbitHeightBound`, the new bounds are 2 J T Q and 2 Q B T². |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29495,6 +29499,40 @@ powers by Sⁱ. Thus the sum of all
 n q real rows is the first block
 sum applied to the orbit sum of
 the input.
+
+#### Gaussian tests after a shift
+
+[Choose a common height bound for shifted columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShiftedHeight.lean).
+For each power Sⁱ with i < n, take
+the largest height of the images of
+the d standard columns. Add one to
+the maximum over i to obtain a
+positive bound for every shift.
+
+[Preserve products through powers of the action](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerProduct.lean).
+Induct on the power to prove the
+matrix identity on products of
+arbitrary columns. The canonical
+matrix product codes then coincide,
+so one expression can replace the
+other inside a term.
+
+[Precompose the row pair with a rectangular map](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowPrecomposition.lean).
+Move T from each row to the input
+column by associativity of matrix
+product codes. To do the same for
+the multiplication error, it suffices
+to verify T(XY) = (TX)(TY) on the
+two columns being tested.
+
+[Transfer the Gaussian tests to every shift](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShiftedTest.lean).
+Use precomposition to test the
+original rows on shifted basis
+columns. Let T be the dimension
+times the common height bound.
+The new size coefficient is 2 J T
+and the error coefficient is
+2 B T², independent of Q and i.
 
 #### A prime product for the selected progression
 
