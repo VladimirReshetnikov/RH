@@ -5543,6 +5543,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalOuterPerturbation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOuterPerturbation.lean) | For Q ≥ 1, let U and V approximate Q X and Q Y with entry errors at most c, where X and Y have entry bound A. Theorem `outer_error` bounds the change in the outer product by Q times `outerCost`, with coefficient c A + (A + c) c. |
 | [`Analysis/LinearAlgebra/Gram/RationalRoundedProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRoundedProduct.lean) | With table bound D, row bound A, scaled error bound H and rounding error c, `real_rounded` and `imag_rounded` bound each residual by Q times `productCost`. This coefficient is H + d c D + 2 outerCost(A,c). |
 | [`Analysis/LinearAlgebra/Gram/RationalRoundedSampleBounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRoundedSampleBounds.lean) | In a generated model, `SampleBounds.rounded` gives `RoundedSampleBounds` at positive precision Q from the sample bounds, a multiplication table bound and entry errors at most c in both scaled rows. The row bound is Q (A + c), and the residual bound is Q times `productCost`. |
+| [`Analysis/LinearAlgebra/Gram/RationalEvaluationRadius`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationRadius.lean) | Theorem `standard_dot` reads a row entry by evaluating the row on a standard column. For two integral rows with entry bound A, `norm_standard` bounds the Gaussian evaluation on each standard column by 2 A in the ℓ¹ norm. |
+| [`Analysis/LinearAlgebra/Gram/RationalStandardPairingCells`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalStandardPairingCells.lean) | Theorems `standard_form` and `standard_outer` identify the entry at i,j of a functional pairing with the row applied to the algebra product of the corresponding standard columns, and the outer product entry with the product of the two individual row evaluations. |
+| [`Analysis/LinearAlgebra/Gram/RationalResidualCoordinates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalResidualCoordinates.lean) | For integral rows and an integral basis, `real_coordinate` and `imag_coordinate` identify the two residual entries as coordinates of the Gaussian multiplication error with denominator one. Given entry bound Δ on both matrices, `norm_defect` gives an ℓ¹ bound of 2 Δ on every pair of standard columns. |
+| [`Analysis/LinearAlgebra/Local/RationalSampleRowTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSampleRowTest.lean) | For an integral basis and integral rows in a generated model, `GaussianRowTest.of_bounds` turns `RoundedSampleBounds` with row bound L and residual bound Δ into a Gaussian test at any size bound J ≥ 2 L and error bound B ≥ 2 Δ. |
+| [`Analysis/LinearAlgebra/Local/RationalOrderSampleTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderSampleTest.lean) | For Q ≥ 1, `OrderProgram.sample_test` converts rational sample bounds on the original order into a `RoundedPlaceTest` on the enlarged basis. The size and error bounds are Q times the positive coefficients `OrderProgram.sampleSize` and `OrderProgram.sampleCost`, both fixed independently of Q. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSampleIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSampleIndex.lean) | For every sufficiently large positive Q, `PowerSamples` requires rational rows in the original basis with fixed coordinate bound J, multiplication error at most H/Q and exact readings of the real power samples. Theorem `PowerSamples.original` supplies the rounded tests. Under the separation, fixed inclusion, unit and dimension hypotheses, `CyclicInclusion.index_of_samples` gives norm index at least n. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29966,6 +29972,55 @@ Both row bounds and both product
 residual bounds grow linearly with
 Q at fixed table, sample and
 rounding bounds.
+
+#### Gaussian tests from rational sample bounds
+
+[Read a row on a standard column](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationRadius.lean).
+The dot product gives the chosen
+coordinate. Two integral rows with
+entry bound A therefore give a
+Gaussian value of ℓ¹ norm at most
+2 A on each standard column.
+
+[Read pairing and outer product entries](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalStandardPairingCells.lean).
+Evaluate a functional on a product
+of two standard columns to read a
+pairing entry. Multiply individual
+row evaluations on the same columns
+to read an outer product entry.
+
+[Recover the coordinates of the Gaussian multiplication error](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalResidualCoordinates.lean).
+On integral inputs both residual
+entries represent signed integers
+with denominator one. Adding their
+bounds gives an ℓ¹ bound of 2 Δ
+on every pair of standard columns.
+
+[Derive Gaussian tests from rounded sample bounds](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSampleRowTest.lean).
+For integral rows on an integral
+basis, allow twice the row bound
+for each evaluation and twice
+the residual bound for each
+multiplication error.
+
+[Test samples after changing basis and rounding](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderSampleTest.lean).
+Transfer the rational bounds to
+the enlarged order and round each
+entry with error at most one.
+The resulting size and error bounds
+are linear in Q with positive
+coefficients fixed before Q is chosen.
+
+[Deduce the cyclic index bound from rational power samples](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSampleIndex.lean).
+At each sufficiently large scale Q,
+choose the precision together with
+the rational rows. Check their bounds
+on the original basis and the exact
+readings of the real power samples.
+The change of basis, rounding and
+observation estimates then give the
+index bound under the algebraic and
+dimension hypotheses.
 
 #### A prime product for the selected progression
 

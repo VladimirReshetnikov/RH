@@ -2409,6 +2409,43 @@ requires only exact agreement on the lower powers before rounding
 and the [size and multiplication tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRoundedPlace.lean)
 after rounding, in addition to the arithmetic hypotheses.
 
+## Testing the original rational samples
+
+The [sample criterion](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSampleIndex.lean)
+`CyclicInclusion.index_of_samples` derives both rounded tests from
+estimates on the rational samples alone. At every sufficiently large
+$Q$, choose the rows $R,S$ of real and imaginary coordinates at a common
+precision meeting the trace requirement. The real row must still agree
+with the prescribed lower powers. Write $z=R+iS$ and let $e_i$ denote
+the original basis elements. The additional
+[sample bounds](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSampleBounds.lean)
+are the following, separately for each coordinate.
+
+- Each $z(e_i)$ has absolute real and imaginary parts at most $A$.
+- Each $Q(z(e_i e_j)-z(e_i)z(e_j))$ has absolute real and imaginary
+  parts at most $H$.
+
+Both $A$ and $H$ must be fixed before $Q$ is chosen. The argument uses
+three steps.
+
+1. Write $L_0=D/c_0$ and $J_0=1+\mathrm{height}(L_0)$. For each
+   coordinate the [error matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalComplexFormError.lean)
+   transforms as $M\mapsto L_0^{\mathsf T}M L_0$. This gives
+   [bounds on the enlarged basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisMapSamples.lean)
+   $A'=d A J_0$ and $H'=d^2 J_0^2 H$.
+2. Each rounded coordinate differs from the scaled coordinate by at most
+   one. For two coordinates $x,y$ with rounded values $u,v$, expand
+   $(Qx)(Qy)-uv=(Qx-u)(Qy)+u(Qy-v)$.
+   With $D'$ the multiplication table bound in the enlarged basis,
+   the [rounded residual](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRoundedProduct.lean)
+   in each coordinate is bounded by $Q Z$ where
+   $Z=H'+d D'+2(2A'+1)$.
+3. The [integer coordinate identities](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalResidualCoordinates.lean)
+   identify these residuals with the two signed components in the
+   Gaussian tests. Adding absolute values and allowing positive
+   constants gives the [row test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderSampleTest.lean)
+   with size bound $(1+2(A'+1))Q$ and product bound $Q(1+2Z)$.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -2423,4 +2460,4 @@ after rounding, in addition to the arithmetic hypotheses.
 3. Supply the arithmetic witnesses for the graph and the extra
    point. For the unit bound, construct the original evaluation rows
    at the chosen precision. Prove exact agreement on the lower powers
-   and verify the size and multiplication estimates for the rounded rows.
+   and the coordinate and product estimates for the unrounded samples.
