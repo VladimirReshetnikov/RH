@@ -5584,6 +5584,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalMultiplication`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalMultiplication.lean) | The term `multiplication` constructs matrices for the basis Y^u X^b. Theorem `basis_multiplication` recovers the prescribed column for any two basis indices. Theorem `multiplication_entry` verifies both cases of `tableEntry` by comparing the sum of the radical exponents with N. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRadicalIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRadicalIndex.lean) | Theorem `PowerSamples.change_width` transfers samples across equal block widths. For a separated cyclic inclusion fixing the first block, conductor L ≥ 3 and lower basis of width φ(L) with first vector the unit, `CyclicInclusion.index_of_radical` gives norm index at least N from the two radical table rules. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RadicalOrderProgram`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RadicalOrderProgram.lean) | The program `powerOrder` uses the computed multiplication table, the constant monomial as unit and a bound derived from the table. For `radicalOrder` over `cyclotomicOrder`, `CyclicInclusion.index_of_computed_radical` gives norm index at least N given a cyclic inclusion, separation, a fixed first block and L ≥ 3. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalColumns`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalColumns.lean) | Theorems `RationalPowerColumn.integerRows_eq` and `RationalPowerColumn.integer_ascending` transfer integrality of a polynomial column to ascending coefficient order. Theorem `RationalFirstBlock.block_integer` gives an integral inclusion. Theorems `integer_basis` and `integer_intoBlock` cover power columns and insertion of integral coefficients into a block. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalOutput`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalOutput.lean) | For a positive conductor P, `integer_product` preserves integral coefficients when reducing a product modulo the cyclotomic polynomial. With integral radicand A and dimension N φ(P), `integer_output` gives an integral output column for every pair of basis indices. |
+| [`Analysis/LinearAlgebra/Local/RationalIntegerStructureTable`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegerStructureTable.lean) | The formula `integerColumns` tests the product columns of a structure table program. Theorem `integer_column_at` extracts the test for a given pair of basis indices, and `table_integer` gives integrality of all the resulting multiplication matrices. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalIntegral`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalIntegral.lean) | For P ≥ 1, integral radicand A and dimension N φ(P), `integer_multiplication` proves integrality of the radical multiplication matrices. Theorem `integer_empty` supplies the unused radicand for the single block in `integer_cyclotomic`. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RadicalIntegralOrder`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RadicalIntegralOrder.lean) | Given the field laws, an integral radicand, a positive conductor L and positive dimension N φ(L), `powerOrder_data` verifies the remaining order conditions. Theorems `radicalOrder_data` and `cyclotomicOrder_data` give the corresponding order data for the computed extension and base. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30335,6 +30340,45 @@ dimensions and basis product rules.
 For L ≥ 3, a cyclic inclusion with
 separation and fixed first block
 then gives norm index at least N.
+
+#### Integrality of radical multiplication tables
+
+[Insert integral coefficients into a power block](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalColumns.lean).
+The polynomial and matrix tests
+for integrality agree on a single
+column. Reversing the coefficient
+order and applying the block
+inclusion both preserve integrality.
+
+[Verify integrality of each radical product column](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalOutput.lean).
+Reduction modulo the monic
+cyclotomic polynomial preserves
+integral coefficients. If the sum
+of the radical exponents reaches N,
+multiply by the integral radicand
+and reduce once more.
+
+[Pass from integral product columns to integral matrices](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegerStructureTable.lean).
+Test the output column for each
+pair of basis indices. Every entry
+of the stored multiplication table
+comes from one of these columns
+and has denominator one.
+
+[Certify both power tables](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalIntegral.lean).
+Apply the column test to the radical
+multiplication program. The base
+table has a single block, so the
+empty coefficient list suffices
+for its unused radicand.
+
+[Verify the arithmetic data of both computed orders](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RadicalIntegralOrder.lean).
+Assume the field laws and positive
+parameters. The integral radicand
+gives integral multiplication
+matrices. The first standard column
+supplies an integral unit, and the
+table itself supplies the basis bound.
 
 #### A prime product for the selected progression
 
