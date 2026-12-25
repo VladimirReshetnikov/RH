@@ -5531,6 +5531,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrderRestriction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderRestriction.lean) | Given an exact reading w on column k of I in the original basis, `OrderProgram.read_bound` compares Q w with the rounded reading on column k of K = B⁻¹ I multiplied by the order denominator c. The bound `OrderProgram.restrictionBudget` is d c (1 + height K), independent of Q and the row. |
 | [`Analysis/LinearAlgebra/Local/RationalRoundedPlace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRoundedPlace.lean) | The structure `RoundedPlaceTest` checks evaluation size on standard columns and multiplication error on pairs after rounding both rows with `OrderProgram.roundAt`. Theorem `RoundedPlaceTest.test` supplies the Gaussian row test on the enlarged order using integrality from rounding. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderOriginalIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderOriginalIndex.lean) | Theorem `OriginalSamples.observations` converts exact readings on the original basis and tests on the rounded rows to `TraceSamples` with a uniform restriction bound. For a separated cyclic inclusion satisfying the unit, dimension and size conditions, `CyclicInclusion.index_of_original` deduces norm index at least n. |
+| [`Analysis/LinearAlgebra/Gram/RationalEntryCancellation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEntryCancellation.lean) | For a positive integer c, `entries_cancel_unit` deduces an entry bound of one on A from an entry bound of c on c A. Theorem `entries_transpose` transfers an arbitrary entry bound to the transpose. |
+| [`Analysis/LinearAlgebra/Local/RationalOrderBasisMap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderBasisMap.lean) | Divide the basis matrix by the common denominator to obtain `OrderProgram.basisMap`. Theorems `OrderProgram.basisMap_scale` and `OrderProgram.basisMap_action` recover the numerator and show that the map intertwines multiplication in the two orders. The entry error in `OrderProgram.roundAt_error` is at most one. |
+| [`Analysis/LinearAlgebra/Gram/RationalFunctionalPullback`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalPullback.lean) | For commutative rational algebras F and E, let L intertwine multiplication by X in F and by L X in E. Theorem `apply_pullback` gives the pairing for R L applied to X as Lᵀ times the pairing for R applied to L X. |
+| [`Analysis/LinearAlgebra/Local/RationalBasisMapPairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisMapPairing.lean) | In a generated model, `form_of_action` derives the matrix identity for a pulled back pairing by checking multiplication on the standard columns. For the normalized basis map L, `OrderProgram.basisMap_form` identifies the pairing on the enlarged order for R L with Lᵀ times the original pairing for R times L. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29860,6 +29864,38 @@ basis. Test both rows after rounding.
 The restriction bound gives the
 observation estimates and hence the
 norm index bound.
+
+#### Pairings under a normalized basis map
+
+[Cancel a common scale in a matrix bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEntryCancellation.lean).
+If entries of c A have magnitude
+at most c with c positive, the
+entries of A have magnitude at most
+one. Transposing the matrix preserves
+any common entry bound.
+
+[Normalize the map from the enlarged order](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderBasisMap.lean).
+Dividing the basis matrix by the
+common denominator gives a map L
+that intertwines multiplication.
+Each entry of the rounded row
+differs from the corresponding entry
+of Q R L by at most one.
+
+[Pull a functional pairing back through a rectangular map](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalPullback.lean).
+For a given column X, check that L
+intertwines multiplication by X
+and its image. Apply the pairing
+for R to L X and multiply the
+result by Lᵀ to obtain the pairing
+for R L on X.
+
+[Transport the entire pairing matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisMapPairing.lean).
+Check the multiplication identity
+on each standard column. For the
+normalized basis map L this gives
+the matrix Lᵀ form(R) L for the
+functional R L on the enlarged order.
 
 #### A prime product for the selected progression
 
