@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicEvaluation
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Evaluation
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsProductDecomposition
 
 /-! The computed monic product remainder has the same value as the

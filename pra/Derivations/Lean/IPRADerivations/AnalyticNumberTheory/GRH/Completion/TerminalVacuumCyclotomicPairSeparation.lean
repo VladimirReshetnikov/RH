@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.CyclicRootMultiplication
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.CyclicRootSeparation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicPowers
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Powers
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianBoundedInverseApartness
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 import IPRADerivations.Core.OrderTactics

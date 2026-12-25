@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.CoefficientTrace
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicPowers
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Powers
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.GaussianBivariatePowerExpansion
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianUniformFiniteSumBound

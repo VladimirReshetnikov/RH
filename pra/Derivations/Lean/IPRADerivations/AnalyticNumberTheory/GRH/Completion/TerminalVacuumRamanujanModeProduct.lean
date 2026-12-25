@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanModeArithmetic
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicPowers
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Powers
 import IPRADerivations.AnalyticNumberTheory.Sieve.QuadraticForms.SievePairSum
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 import IPRADerivations.Analysis.Names.Scaling.GaussianNamedNaturalScale

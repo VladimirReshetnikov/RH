@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.Unit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicPowers
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Powers
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianBoundedInverseApartness
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 

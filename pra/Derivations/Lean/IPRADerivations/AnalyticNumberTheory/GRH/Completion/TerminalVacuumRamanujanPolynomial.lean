@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanSynthesis
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicEvaluation
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Evaluation
 
 /-! The Ramanujan synthesis coefficients are stored in the same descending
 Horner order as the native monic reduction. -/

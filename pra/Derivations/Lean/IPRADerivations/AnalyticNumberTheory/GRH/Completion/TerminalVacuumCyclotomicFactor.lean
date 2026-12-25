@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicSeparation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicMultiplication
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Multiplication
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicExactDivides
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicBinomialValue
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order

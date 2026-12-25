@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicCofactorCap
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CofactorCap
 
 /-! The denominator budget for the complete divisor product gives
 an explicit cofinal clock for the actual monic residual. -/

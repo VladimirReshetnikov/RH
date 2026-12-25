@@ -1,5 +1,4 @@
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.CyclicRootMultiplication
-import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimeIdentity
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSchedule
 import IPRADerivations.Core.InductTactics
@@ -17,11 +16,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumCyclotomicPower
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_congr)
-open CharacterCyclicRootMultiplication (cyclicProductBudget cyclic_root_product)
+open CharacterCyclicRootMultiplication (cyclicProductBudget cyclic_root_product root_at_zero)
 open CharacterRootObservation (rootSample subst_rootSample)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
 open CharacterRootWrappedProduct (root_sample_bounded)
-open ChangedLevelPrimeIdentity (root_at_zero)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_same distance_triangle_same)
 open GaussianRationalHorner (qmul)

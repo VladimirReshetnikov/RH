@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanPolynomial
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicCofactorCap
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CofactorCap
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
 import IPRADerivations.Analysis.Names.Scaling.GaussianNamedNaturalScale
 

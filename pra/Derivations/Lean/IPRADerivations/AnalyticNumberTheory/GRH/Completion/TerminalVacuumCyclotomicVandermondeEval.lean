@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarCramerBound
 import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianRationalFiberVandermonde
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.GaussianBivariatePowerExpansion
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicEvaluation
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Evaluation
 
 /-! The native Vandermonde row dot product reads the stored Horner
 polynomial at each observation node. The original Cramer bound then
