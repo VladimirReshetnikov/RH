@@ -5611,6 +5611,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasePowers`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasePowers.lean) | The term `baseTable` specializes the cyclotomic multiplication table to one block. For P ≥ 1, `base_power` verifies the power basis condition in dimension φ(P). |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseLastColumn`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseLastColumn.lean) | When φ(P) > 1, `lastPower_at` identifies each embedded entry of the last column of multiplication by X with the corresponding entry of column φ(P) of the reduction table. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseField`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseField.lean) | For positive P, `base_field_one` proves the field laws directly when φ(P) = 1. In higher dimension, `base_field_of_lastPower` transfers them from a field of dimension φ(P) using a regular operator, a nonsingular Krylov matrix and the last column relation. |
+| [`Analysis/LinearAlgebra/Local/RationalKrylovIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKrylovIntegral.lean) | Theorem `krylov_cell` identifies the code at (i,j) with the entry in row i of T^j X. For prime p, `krylov_integral` gives a p-integral Krylov matrix when T and X are p-integral. |
+| [`Analysis/LinearAlgebra/Local/RationalEigenrowTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEigenrowTransport.lean) | For prime q, q-integral J, T J = J C and J u = X, `unitEigenrow_mul` carries a normalized eigenrow L for T on X to L J for C on u at the same precision. Theorem `wellFormed_nextRow` preserves row codes and `unitEigenrow_product_row` gives the result on each row of H J. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiSplitTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSplitTransport.lean) | Theorem `normalized_unit` extracts a normalized eigenrow at each unit label. Given prime q, q-integral J, T J = J C and J v = X, `transport_rows` sends split rows H for T normalized on X to split rows H J for C normalized on v. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiTransportInverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiTransportInverse.lean) | For prime q, q−1 = hM, h ≥ 1 and m ≤ φ(M), `transport_nonzero` proves a square q-integral J nonsingular from T J = J C, J v = X and normalized split rows for T on X, with C integral and v q-integral. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiKrylovField`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiKrylovField.lean) | For prime q with q−1 = hM, h ≥ 1 and 1 < m ≤ φ(M), `field_of_split_rows` proves the field laws for a commutative power basis algebra with integral generator. It uses a regular operator T in a field, q-integral T and X, normalized split rows on X and the last column relation. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30579,6 +30584,47 @@ and a vector v suffice when the
 Krylov matrix J is nonsingular
 and T^h v equals J times the
 last column of multiplication by X.
+
+#### Transporting split rows through a Krylov matrix
+
+[Verify integrality of the Krylov matrix at a prime](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKrylovIntegral.lean).
+The stored cell in column j has
+the same code as the corresponding
+entry of T^j X. Its denominator
+therefore passes the local test
+when T and X do.
+
+[Transport a normalized eigenrow through a rectangular matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEigenrowTransport.lean).
+When T J = J C and J u = X,
+right multiplication by J preserves
+the eigenvalue and changes the
+normalizing column from X to u.
+The same law holds for each
+row of a matrix product.
+
+[Carry the full table of split rows to another operator](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSplitTransport.lean).
+At unit labels the product H J
+retains the eigenvalue and takes
+value one on v modulo q. At
+other labels multiplication by
+a q-integral matrix preserves
+divisibility of the row by q.
+
+[Deduce nonsingularity from transported split rows](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiTransportInverse.lean).
+At dimension at most φ(M), the
+transported rows H J admit an
+exact rational left inverse R.
+Associativity makes R H a left
+inverse of J, so its determinant
+is nonzero.
+
+[Transfer the field laws using normalized split rows](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiKrylovField.lean).
+The last power relation gives the
+matrix identity for the Krylov
+columns. Transport of the split rows
+then proves this matrix nonsingular,
+so the field laws pass to the
+algebra with the given power basis.
 
 #### A prime product for the selected progression
 
