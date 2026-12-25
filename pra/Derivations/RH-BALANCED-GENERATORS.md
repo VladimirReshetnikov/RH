@@ -2446,6 +2446,45 @@ three steps.
    constants gives the [row test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderSampleTest.lean)
    with size bound $(1+2(A'+1))Q$ and product bound $Q(1+2Z)$.
 
+## Sampling a power basis
+
+Fix a positive conductor $P$ and an error denominator $Q\ge1$.
+For $h=\varphi(P)$ and $j<h$, write $O_j(G)$ for the observation of a
+column of $h$ rational coefficients at primitive label $j$. The column
+stores coefficients from highest to lowest power. The
+[column evaluation identity](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/SampledPowerColumn.lean)
+reads it in the opposite order to pair it with the basis $1,X,\ldots,X^{h-1}$.
+For the column $B_b$ of $X^b$ this recovers the prescribed sample
+$\lambda_{jb}$ exactly. Write $G\star H$ for the product reduced
+modulo $\Phi_P$.
+
+Consider the formal relation $Y^N=A$ with $N\ge1$ and $A$ a fixed
+base column. Choose a [Gaussian rational root approximation](Lean/IPRADerivations/Analysis/Polynomials/RootFinding/Descent/Monic/GaussianApproximateNthRoot.lean)
+$w_j$ with $|w_j^N-O_j(A)|\le 1/Q$. Define the sample of $Y^u X^b$
+to be $w_j^u\lambda_{jb}$ for $u<N$. The coefficient bound
+$M$ computed by `radius P A` bounds $|O_j(A)|$ uniformly. Hence
+$|w_j|\le M+2$. The [power bound](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadical.lean)
+uses $B=(M+2)^N$ for all the required powers. With $C$ the common
+bound for $\lambda_{jb}$, the samples are bounded by $BC$.
+
+Set $D=B_b\star B_c$. The [common precision](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicProductClock.lean)
+covers the reductions for both $D$ and $A\star D$ for every $b,c<h$.
+For two samples with exponents $u,v<N$ and indices $b,c<h$, the
+[product estimates](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalProduct.lean)
+give error at most $B(C^2+M+1)/Q$ against the following values.
+
+| Exponent sum | Comparison value |
+| --- | --- |
+| $u+v<N$ | $w_j^{u+v}O_j(D)$ |
+| $u+v=N+s$, $s<N$ | $w_j^s O_j(A\star D)$ |
+
+In the second case the three contributions before scaling are the
+root error times $C^2$, the first reduction error times $M$, and
+the second reduction error. The [block calculation](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/BlockPowerObservation.lean)
+connects such a comparison value to the actual matrix product when
+its column has the indicated block form. The formal relation by itself
+does not imply the algebra is a field.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -2458,6 +2497,7 @@ three steps.
    primes. For larger indices, justify the required norm class
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
-   point. For the unit bound, construct the original evaluation rows
-   at the chosen precision. Prove exact agreement on the lower powers
-   and the coordinate and product estimates for the unrounded samples.
+   point. For the unit bound, combine the power samples with
+   the actual multiplication table. Identify the block of each basis
+   product, verify the lower inclusion and supply the resulting row
+   programs to the sample criterion.

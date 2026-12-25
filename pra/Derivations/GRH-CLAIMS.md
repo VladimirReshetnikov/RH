@@ -5573,6 +5573,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/SampledPowerColumn`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/SampledPowerColumn.lean) | The term `phase` tabulates observed powers by `phase_at`. For positive h, `observation_sum` evaluates a descending coefficient column by a sample sum on the reversed column. Theorem `observation_standard` recovers the observed power at degree b from the standard column in slot h − 1 − b. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/BlockPowerObservation`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/BlockPowerObservation.lean) | When the samples in block s are a common Gaussian multiple of the observed powers, `block_observation` computes the sample sum on that block as the same multiple of the polynomial observation. Theorem `product_observation` applies this identity when the block column represents a product of basis vectors. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedPowerProduct`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedPowerProduct.lean) | At the precision given by `paidClock` with the binary length of Q, `unit_product` and `observation_product` bound the distance from the product of two observations to the observation of their cyclotomic remainder by 1/Q. Theorems `observation_basis` and `basis_product` give the corresponding result for compact power samples. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicProductClock`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicProductClock.lean) | The term `productClock` sums precision requirements over all pairs of exponents below φ(P). For every pair, `product_clock` bounds both the precision for the cyclotomic reduction of the product and the precision for multiplying the remainder by a fixed column A. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadical`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadical.lean) | Theorems `compact_bound` and `observation_radius` bound the power samples and the observation of A. For positive N and Q, `root_residual` gives an approximate root whose Nth power is within 1/Q of that observation. At each primitive label, `root_power` bounds every lower power by `powerCap`, independently of the precision. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalProduct`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalProduct.lean) | Theorem `sample_bounded` bounds each sampled power below degree N multiplied by a compact power sample. At precision at least `productClock`, `reduced_product` for u + v < N and `wrapped_product` for u + v = s + N with s < N give the same distance bound `errorCap`/Q. In the latter case the remainder also includes the factor A. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30230,6 +30233,32 @@ Taking the binary length of Q in
 the precision formula gives a
 distance bound of 1/Q for every
 positive Q.
+
+#### Products of sampled radical powers
+
+[Choose one precision for all pairs of power columns](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicProductClock.lean).
+For each pair of exponents below φ(P),
+include both the cost of reducing
+their product and the cost of
+multiplying the remainder by A.
+The sum bounds either cost for
+every pair.
+
+[Take an approximate root of the observed column](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadical.lean).
+At a primitive label, the Nth
+power of the root is within 1/Q
+of the observation of A. The bound
+on all powers below degree N depends
+only on N, the conductor and A.
+
+[Estimate products of two samples of radical powers](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalProduct.lean).
+When the exponents add to less
+than N, keep their sum and use
+the reduced cyclotomic product.
+At s + N with s below N, use
+exponent s and multiply the base
+remainder by A. Both cases have
+the same error bound.
 
 #### A prime product for the selected progression
 
