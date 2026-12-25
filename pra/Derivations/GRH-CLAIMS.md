@@ -5576,6 +5576,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicProductClock`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicProductClock.lean) | The term `productClock` sums precision requirements over all pairs of exponents below φ(P). For every pair, `product_clock` bounds both the precision for the cyclotomic reduction of the product and the precision for multiplying the remainder by a fixed column A. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadical`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadical.lean) | Theorems `compact_bound` and `observation_radius` bound the power samples and the observation of A. For positive N and Q, `root_residual` gives an approximate root whose Nth power is within 1/Q of that observation. At each primitive label, `root_power` bounds every lower power by `powerCap`, independently of the precision. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalProduct`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalProduct.lean) | Theorem `sample_bounded` bounds each sampled power below degree N multiplied by a compact power sample. At precision at least `productClock`, `reduced_product` for u + v < N and `wrapped_product` for u + v = s + N with s < N give the same distance bound `errorCap`/Q. In the latter case the remainder also includes the factor A. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalProgram`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalProgram.lean) | Theorems `program_inst` and `program_at` read the two exponents from quotient and remainder on division by φ(P). Theorem `program_block` evaluates position s φ(P) + b for b < φ(P), and `program_scaled` identifies block s with the observed cyclotomic powers multiplied by the approximate root raised to s. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalBounds`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalBounds.lean) | For dimension N φ(P), a primitive label and positive precision Q, `program_bounded` gives the uniform sample bound `powerCap` times the cyclotomic bound. Theorem `program_lower` recovers the exact compact power sample at every position below φ(P). |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalTable`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalTable.lean) | The condition `tableEntry` prescribes the output block and coefficient column according to whether the sum of the radical exponents reaches N. Theorem `program_readout` evaluates one such block. At precision at least `productClock`, `program_product` gives the common product error bound `errorCap`/Q in both cases. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRadicalSamples`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRadicalSamples.lean) | For P ≥ 3, N ≥ 1 and dimension N φ(P), `PowerSamples.of_radical` constructs power samples for the first block inclusion from the two multiplication rules at each pair of basis indices. The precision is the sum of `realPrecision` and `productClock`, and the construction works for every Q ≥ 1. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30259,6 +30263,40 @@ At s + N with s below N, use
 exponent s and multiply the base
 remainder by A. Both cases have
 the same error bound.
+
+#### Power samples from a radical multiplication table
+
+[Compute all sampled powers in one program](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalProgram.lean).
+Divide the basis index by φ(P).
+The quotient gives the exponent of
+the approximate root and the
+remainder gives the exponent of the
+cyclotomic generator. Each block
+therefore has a common scale.
+
+[Bound the samples and read the first block](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalBounds.lean).
+The product of the radical power
+bound and the cyclotomic bound
+controls every entry. In block zero
+the radical factor is one, so the
+original power samples are recovered
+exactly.
+
+[Check the two cases of the radical multiplication table](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalTable.lean).
+The sum of the radical exponents
+determines the output block and
+whether the base product requires
+a factor of the radicand. Reading
+that block gives the same error
+bound in both cases.
+
+[Construct power samples from the radical table](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRadicalSamples.lean).
+Add the precision required for the
+real trace to that required for all
+products. For every Q ≥ 1 the same
+program provides bounded samples,
+product estimates and the exact
+first block readings.
 
 #### A prime product for the selected progression
 
