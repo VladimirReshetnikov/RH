@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicNativeResidual
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.NativeResidual
 
 /-! At primitive phases of the current divisor, the quotient of the
 ambient binomial by the earlier divisor-stage product is cofinally

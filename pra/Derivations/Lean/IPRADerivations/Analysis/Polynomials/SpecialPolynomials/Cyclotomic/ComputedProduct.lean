@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicNativeProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicExactness
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.NativeProduct
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Exactness
 
 /-! All error costs for multiplication in the cyclotomic phase chart
 are computed from the stored operands and their original monic

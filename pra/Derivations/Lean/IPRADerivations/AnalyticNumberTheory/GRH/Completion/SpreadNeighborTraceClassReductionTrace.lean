@@ -1,5 +1,7 @@
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SlackRemoval.GaussianCanonicalEquality
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionNodes
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.ReductionNodes
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassOrderWitness
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicIntegralTrace
 
 /-! Eliminate the numerical phase error by the rational code separation theorem.
 The result is an exact Ramanujan trace identity for every shifted column. -/

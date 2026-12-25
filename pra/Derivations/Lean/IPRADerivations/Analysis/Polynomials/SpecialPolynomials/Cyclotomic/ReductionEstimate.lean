@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.PowerReduction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassOrderWitness
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicIntegralTrace
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.NativeResidual
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Exactness
 
 /-! Quantitative evaluation of the reduced monomials at the actual primitive
 samples. The error numerator uses only the companion orbit and the radius cap. -/
@@ -19,7 +19,6 @@ open GaussianPolynomialMonicCompanion (monicValues)
 open RationalMonicVandermondeResidual (coefficientRows subst_coefficientRows)
 open RationalGaussianEmbedding (embed scalarZero subst_embed subst_scalarZero)
 open CyclotomicProgramTable (cyclotomicRow cyclotomicDegree subst_cyclotomicRow)
-open CenteredGeometricPrimeModelGuard (totient_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -79,7 +78,7 @@ theorem at_generator (k j p a t : PTm n) (cop : Γ ⊢[PRAAx] gcd (succ k) a ≐
   let m := phi P
   let C := leading P j
   have hp := Common.one_le_succ (Γ := Γ) k
-  have hm := totient_positive P hp
+  have hm := LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_positive hp
   have u := unit_positive (Γ := Γ) t
   have hr := approximate_stage_evaluation (modulus P) (unitRows m)
     m zero zero (embed scalarZero) z j j cap one (unit t) hm (shape _) (unit_shape _)

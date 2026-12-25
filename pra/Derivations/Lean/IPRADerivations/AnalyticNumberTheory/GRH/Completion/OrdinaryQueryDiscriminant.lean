@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryLevel
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicExactness
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Exactness
 
 /-! Use the computed cyclotomic row and its Euler derivative at the moving conductor. Exact division gives both the bounds for prime selection and divisibility of the norm. -/
 

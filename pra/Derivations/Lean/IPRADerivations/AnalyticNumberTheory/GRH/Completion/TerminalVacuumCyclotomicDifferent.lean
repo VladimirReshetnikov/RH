@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicExactness
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Exactness
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicProgramCofactor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SelectedLevelDiscriminant
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PlusPower

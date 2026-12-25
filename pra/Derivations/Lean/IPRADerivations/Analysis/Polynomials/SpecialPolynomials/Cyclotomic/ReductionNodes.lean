@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.PowerTrace
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionEstimate
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.ReductionEstimate
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicHornerTrace
 
 /-! Shift the reduced polynomial by any nonnegative exponent. On each primitive node
 it agrees with the corresponding single monomial to a common explicit precision. -/

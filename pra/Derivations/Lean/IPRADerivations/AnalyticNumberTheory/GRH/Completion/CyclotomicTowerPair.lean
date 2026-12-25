@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CoprimeStagesPairwise
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicExactness
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Exactness
 
 /-! For j < d the polynomial Φ_(rd) is coprime to Φ_j(X^r). Use the shorter binomial X^(rj) − 1 in the existing Bézout identity. -/
 

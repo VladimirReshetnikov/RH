@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,934 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,928 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1124,7 +1124,7 @@ The arithmetic modules retain their original namespaces.
 
 The [metric calculation](SpreadNeighborTraceClassReductionMeasure.lean)
 uses [integrality of the power matrix](../../../Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionIntegral.lean).
-The [generator estimate](SpreadNeighborTraceClassReductionEstimate.lean)
+The [generator estimate](../../../Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ReductionEstimate.lean)
 uses the [companion recurrence](../../../Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReduction.lean).
 
 ## From the shifted estimate to the trace product

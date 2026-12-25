@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Representation.RationalAffineRows
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalScalarCompression
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicComputedProduct
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.ComputedProduct
 import IPRADerivations.Analysis.Polynomials.Division.GaussianRationalSyntheticCoefficientValues
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 

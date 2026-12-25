@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicNativeResidual
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.NativeResidual
 
 /-! The finite phase-sum comparison for computed cyclotomic
 multiplication uses the computed residual clock. -/

@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.QuadraticProductRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumQuadraticSpecialization
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicComputedProduct
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.ComputedProduct
 import IPRADerivations.Analysis.Names.Scaling.GaussianNamedNaturalScale
 
 /-! Native multiplication in the relative cyclotomic chart uses four

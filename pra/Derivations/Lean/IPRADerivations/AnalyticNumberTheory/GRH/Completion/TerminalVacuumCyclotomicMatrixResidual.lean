@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicPrimitiveInverse
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicExactness
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Exactness
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicEmbeddingDiagonal
 
 /-! The closed cyclotomic residual gives a uniform cofinal matrix

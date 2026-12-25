@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.CoefficientTrace
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.CompactTrace
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicComputedProduct
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.ComputedProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicPrimitiveNodes
 
 /-! Compare the actual Horner values on the primitive node list with
