@@ -5631,6 +5631,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PeriodicPowers`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PeriodicPowers.lean) | Theorem `powers_at` evaluates the power program at exponent i. For a proper positive divisor F of P and M ≥ 2, `PowerTest.periodic` proves that the positive and negative Ramanujan sums weighted by B^i agree modulo M whenever B^F ≡ 1 modulo M. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PowerSeparation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PowerSeparation.lean) | For P ≥ 1 and B ≥ `threshold P`, `large` and `modulus_large` give B ≥ 3 and B^P − 1 ≥ 2. Theorem `small_value` bounds each weighted sum strictly below B^P − 1 using the corresponding budget. Theorem `different` distinguishes the two sums by their constant coefficients modulo B. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PowerDiscrepancy`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PowerDiscrepancy.lean) | For positive P and B ≥ `threshold P`, `misses` shows that B^P − 1 does not divide `discrepancy B P`. Theorem `split` factors B^P − 1 for P = dF, and `hits` gives divisibility of the discrepancy by B^F − 1 for every proper positive divisor F of P. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitiveDivisor`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitiveDivisor.lean) | For P ≥ 1 and B ≥ `threshold P`, divide B^P − 1 by its gcd with the discrepancy. Theorem `excludes` rules out proper divisor periods modulo any divisor q ≥ 2 of the quotient with q ∤ P. If P divides B, `primitive_prime` gives a prime q not dividing B for which B has order P. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/SplittingPrime`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/SplittingPrime.lean) | For P ≥ 1 and any F, `splitting_prime` proves that `splittingPrime P F` is a prime q > F with q ∤ P and q−1 = hP for the positive quotient h = (q−1)/P. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFieldFamily`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFieldFamily.lean) | Theorem `base_field_at_prime` proves the field laws for the cyclotomic table from split trace data at a suitable prime above the relation height. Theorem `base_field_of_family` selects such a prime for a fixed trace order and generator giving split data at every prime. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorField`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorField.lean) | In a generated model, `Chain.base_field` and `Conductor.base_field` give the field laws for the computed cyclotomic table at a conductor supplied by descending prime factors. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclotomicConductorOrder`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclotomicConductorOrder.lean) | In a generated model, `Chain.cyclotomic_order` and `Conductor.cyclotomic_order` verify the full order data for the computed cyclotomic base of dimension φ(M) from a descending prime factorization of M. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30758,6 +30763,41 @@ sum. The resulting discrepancy is
 divisible by B^F − 1 for every
 proper divisor F, while B^P − 1
 does not divide it.
+
+#### Choosing a splitting prime for the cyclotomic table
+
+[Find a prime divisor with the prescribed period](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitiveDivisor.lean).
+Divide B^P − 1 by its gcd with
+the discrepancy. For a sufficiently
+large multiple B of P, the least
+prime divisor of the quotient
+gives B exact order P.
+
+[Choose a splitting prime above a given bound](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/SplittingPrime.lean).
+The base includes F! as a factor,
+so the chosen prime exceeds F.
+The exact order P then divides
+q−1, giving a positive stride.
+
+[Apply the field comparison to a uniform family](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFieldFamily.lean).
+Fix the trace order and generator
+before choosing the prime above
+their relation height. The resulting
+field test covers dimension one
+as well as higher dimensions.
+
+[Obtain the cyclotomic field from a conductor factorization](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorField.lean).
+One finite context gives the same
+trace order and generator at every
+prime. Applying the family theorem
+in that context gives the field laws
+at the model point.
+
+[Complete the order data at the cyclotomic base](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclotomicConductorOrder.lean).
+The field theorem for the factored
+conductor supplies the remaining
+condition for the computed integral
+order in the first block.
 
 #### A prime product for the selected progression
 

@@ -2573,11 +2573,50 @@ multiplied on the right by $H$, gives a
 Thus [the split-row test](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseComparison.lean)
 also supplies nonsingularity.
 
+### The field law for factored conductors
+
+Write $P$ for the conductor and $h=\varphi(P)$. At a generated
+model point the [factor construction](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalConductorField.lean)
+provides a trace order with a generator $T$ and a starting vector
+$v$. They work at every prime. This uniformity lets us compute the
+numerator bound before we choose a prime.
+
+For a prime $q=1+bP$, let $g$ generate the nonzero residues modulo
+$q$. Each unit label $u$ gives a primitive $P$th root $W=g^{bu}$ modulo $q$. Its normalized eigenrow
+[reads the columns of $J$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiKrylovReading.lean)
+as $1,W,\ldots,W^{h-1}$. When $h>1$, the
+[Ramanujan reconstruction](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPower.lean)
+of the reduced column $w$ gives
+[$\sum_{i<h}w_iW^i=W^h$ modulo $q$](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootReadings.lean).
+This is exactly the unit-row test for $T^hv=Jw$.
+
+Here is how to [choose $q$ above a bound $F$](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/SplittingPrime.lean).
+Take a sufficiently large multiple $B$ of $P F!$, set $M=B^P-1$
+and form $S=\sum_{i<P}c_P(i)B^i$ using the Ramanujan sums $c_P$.
+Write $S=S_+-S_-$ using natural sums. Both are less than $M$ and
+their difference modulo $B$ is $\varphi(P)$, so $M$ does not divide $S$. For every proper
+positive divisor $e$ of $P$, [grouping exponents modulo $e$](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PeriodicPowers.lean)
+shows that $B^e-1$ divides $S$.
+
+Choose a [prime factor](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitiveDivisor.lean)
+$q$ of $M/\gcd(M,M+S)$. It cannot divide $B$, so $q>F$ and
+$q\nmid P$. If $B$ had proper order $e$ modulo $q$, the gcd would
+contain $B^e-1$. Thus $q$ would divide the geometric quotient
+$M/(B^e-1)$, which is congruent to $P/e$ modulo $q$. This
+contradicts $q\nmid P$. Hence the order is $P$, and $P\mid q-1$.
+
+The [comparison theorem](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFieldFamily.lean)
+now gives the field law, with a separate rank-one argument.
+Both [the field](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorField.lean)
+and [the integral order](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclotomicConductorOrder.lean)
+are established at generated points for a descending odd prime chain
+or a conductor with the additional binary factor. This uses the given
+finite factor construction. The exponents may vary with the point.
+
 ## Lean work remaining
 
-1. For the base, choose a comparison field and verify the unit-row
-   congruences at a sufficiently large split prime. Prove the field property
-   for the radical table and construct the cyclic action.
+1. Prove the field property for the radical table and construct
+   the cyclic action.
    Verify the fixed-axis hypotheses
    or supply the more general fixed-element laws. Supply integral
    separating coefficients.
