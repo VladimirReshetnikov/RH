@@ -5487,6 +5487,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalTraceRetraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceRetraction.lean) | Let H express the sum of the transported cyclic action in the original basis. Theorem `CyclicInclusion.trace_retract` proves I P H = H for projection P and inclusion I by applying the retraction to each integral fixed column. |
 | [`Analysis/LinearAlgebra/Local/RationalRelativeTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeTrace.lean) | The map `relativeTrace` projects the orbit sum to the original lower basis. Theorem `CyclicInclusion.trace_factor` recovers the orbit sum through the inclusion in upper coordinates. Theorem `CyclicInclusion.trace_unit` sends the enlarged upper unit to n times the upper denominator times the lower unit. |
 | [`Analysis/LinearAlgebra/Local/RationalTraceFunctional`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceFunctional.lean) | If the row β has nonzero value on the lower unit, `CyclicInclusion.trace_live` proves that composing β with the relative trace gives a nonzero functional on the enlarged upper order. |
+| [`Analysis/LinearAlgebra/Matrices/RationalEvenPrefix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEvenPrefix.lean) | The term `RationalSignedTranspose.evenPrefix` sums the even rows among the first 2b rows of G. Theorem `prefix_zero` gives the zero row at b = 0. When both rows of the next pair exist, `prefix_succ` adds row 2b to the prefix. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitRowSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRowSum.lean) | For a stacked orbit with d = 2 n q, `PlaceRows.stacked.orbit_step` extends the even prefix at i q + j by Uⱼ Sⁱ. In the first block, `PlaceRows.stacked.orbit_first` adds Uⱼ itself. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitBlockSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitBlockSum.lean) | For a stacked orbit with d = 2 n q and i < n, `PlaceRows.stacked.orbit_block` shows that block i adds the sum of the first q real rows multiplied on the right by Sⁱ. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitRealSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRealSum.lean) | For a stacked orbit with d = 2 n q, `PlaceRows.stacked.orbit_sum` factors the sum of all real rows as the first q real rows summed and multiplied on the right by `scaledOrbit` at scale one and length n. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29460,6 +29464,37 @@ unit. If the composite vanished,
 cancelling the positive orbit length
 and upper denominator would force
 β to vanish on the lower unit.
+
+#### Summing the real rows of an orbit
+
+[Accumulate the even rows by prefixes](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEvenPrefix.lean).
+Start with zero inner dimension in
+the product of the even selector
+with G. Extending that dimension by
+two adds the even row of the next
+pair and skips the odd row.
+
+[Identify each term in a real row prefix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRowSum.lean).
+At position i q + j the even row
+is Uⱼ multiplied by the i-th power
+of S. In block zero this power is
+the identity, so the first q terms
+are the original real rows.
+
+[Sum one block of translated real rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitBlockSum.lean).
+Induct on the number of rows used
+within block i. Each partial sum in
+this block is the corresponding
+first block sum multiplied by Sⁱ,
+so the same holds for all q rows.
+
+[Factor the real row sum through the orbit sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRealSum.lean).
+Induct on the number of blocks.
+Adding block i extends the sum of
+powers by Sⁱ. Thus the sum of all
+n q real rows is the first block
+sum applied to the orbit sum of
+the input.
 
 #### A prime product for the selected progression
 
