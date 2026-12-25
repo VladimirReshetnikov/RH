@@ -2384,6 +2384,31 @@ Gaussian basis tests and the displayed scalar estimate must hold
 for the same rows. This criterion still requires the arithmetic
 hypotheses on the extension and the separating coefficients.
 
+## Rounding after the basis change
+
+Let $D/c_0$ be the upper basis change and $K=D^{-1}I$ for the
+original inclusion $I$. Take rational real and imaginary evaluation
+rows on the original upper basis. For the real row $X_j$ assume
+$(X_j I)_k=w_{jk}$ as rational values. At scale $Q$, form $U_j$
+by [rounding each entry](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixRounding.lean)
+of $Q X_j D/c_0$ to an integer. Round the imaginary row in the same way.
+The [signed rounding estimate](Lean/IPRADerivations/Analysis/RationalArithmetic/Grids/RationalIntegerRounding.lean)
+bounds the entries of $Q X_j D-c_0 U_j$ by $c_0/2$.
+Using the looser bound $c_0$ and $DK=I$ gives
+
+$$
+   |Q w_{jk}-c_0(U_j K)_k|
+      \le d\,c_0(1+\mathrm{height}(K)) = E.
+$$
+
+The [restriction proof](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderRestriction.lean)
+uses the same $E$ for every scale and precision. Thus
+`CyclicInclusion.index_of_original` in the
+[original sample criterion](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderOriginalIndex.lean)
+requires only exact agreement on the lower powers before rounding
+and the [size and multiplication tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRoundedPlace.lean)
+after rounding, in addition to the arithmetic hypotheses.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -2397,5 +2422,5 @@ hypotheses on the extension and the separating coefficients.
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
    point. For the unit bound, construct the original evaluation rows
-   at the chosen precision. Verify their Gaussian basis tests and
-   the individual primitive power estimates after the basis change.
+   at the chosen precision. Prove exact agreement on the lower powers
+   and verify the size and multiplication estimates for the rounded rows.

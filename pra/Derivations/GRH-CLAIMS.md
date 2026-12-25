@@ -5527,6 +5527,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalMatrixRounding`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixRounding.lean) | The term `RationalIntegerRounding.matrix` rounds each entry of Z at spacing c and stores its integral coefficient. Theorem `integer_matrix` certifies integrality and `matrix_error` bounds every entry of Z − c U by c for positive c and the resulting table U. |
 | [`Analysis/LinearAlgebra/Gram/RationalRestrictionError`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRestrictionError.lean) | Given B K = I and an entry bound a on Q (R B) − c U, `restriction_error` bounds the entries of Q (R I) − c (U K) by d a (1 + height K), where d is the number of rows of K. |
 | [`Analysis/LinearAlgebra/Gram/RationalRoundedRestriction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRoundedRestriction.lean) | For positive c and B K = I, `rounded_read` compares Q times the reading of R on a column of I with c times the reading of `roundedRow` on the corresponding column of K. The error is at most d c (1 + height K) when K has d rows. |
+| [`Analysis/LinearAlgebra/Local/RationalRoundedRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRoundedRows.lean) | The program `roundedRows` rounds an indexed family of rows using a common basis, dimension, scale and grid spacing. Theorem `RationalIntegerRounding.roundedRows_at` identifies its value at j with the rounded original row at j. |
+| [`Analysis/LinearAlgebra/Local/RationalOrderRestriction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderRestriction.lean) | Given an exact reading w on column k of I in the original basis, `OrderProgram.read_bound` compares Q w with the rounded reading on column k of K = B⁻¹ I multiplied by the order denominator c. The bound `OrderProgram.restrictionBudget` is d c (1 + height K), independent of Q and the row. |
+| [`Analysis/LinearAlgebra/Local/RationalRoundedPlace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRoundedPlace.lean) | The structure `RoundedPlaceTest` checks evaluation size on standard columns and multiplication error on pairs after rounding both rows with `OrderProgram.roundAt`. Theorem `RoundedPlaceTest.test` supplies the Gaussian row test on the enlarged order using integrality from rounding. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderOriginalIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderOriginalIndex.lean) | Theorem `OriginalSamples.observations` converts exact readings on the original basis and tests on the rounded rows to `TraceSamples` with a uniform restriction bound. For a separated cyclic inclusion satisfying the unit, dimension and size conditions, `CyclicInclusion.index_of_original` deduces norm index at least n. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29822,6 +29826,40 @@ chosen column, the resulting error
 is at most d c (1 + height K),
 independent of the observation
 scale Q.
+
+#### Observations on the original basis
+
+[Round a family of rows on one grid](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRoundedRows.lean).
+Leave the row index free in the
+program and supply the same basis,
+dimension, scale and grid spacing
+to every row. Evaluating at j gives
+the result of rounding that row
+directly.
+
+[Bound the cost of rounding after a basis change](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderRestriction.lean).
+Set K = B⁻¹ I using the chosen basis
+matrix B. Since B K = I, an exact
+reading on the original column gives
+a bound on the scaled reading after
+rounding. The cost depends only on
+the order data and the restriction.
+
+[Verify the two estimates for a rounded place](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRoundedPlace.lean).
+Use the common basis and scale for
+the real and imaginary rows. Rounding
+provides their integrality, leaving
+the size bound on basis vectors and
+the error bound on basis products.
+
+[Prove the cyclic index bound from the original basis](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderOriginalIndex.lean).
+For every sufficiently large Q, check
+that the real rows read the prescribed
+primitive power samples on the lower
+basis. Test both rows after rounding.
+The restriction bound gives the
+observation estimates and hence the
+norm index bound.
 
 #### A prime product for the selected progression
 
