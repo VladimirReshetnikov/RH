@@ -5499,6 +5499,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalPullbackError`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPullbackError.lean) | If K W = A, Y = R A and W has h rows, `RationalEmbeddedLength.pullback_error` turns an entry bound H on c β − R K into a bound h H (1 + height W) on c β W − Y. |
 | [`Analysis/LinearAlgebra/Local/RationalLowerTraceTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLowerTraceTest.lean) | If the sum of the first m real rows on the included lower basis approximates Q β within H, `CyclicInclusion.trace_error` bounds the full real row sum error against Q β W by h H (1 + height W), where W is the relative trace and h is the lower dimension. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBaseIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBaseIndex.lean) | For a separated cyclic inclusion with S I = I, d = 2 n m, n m ≥ 2 and positive B and J, `CyclicInclusion.index_of_base_rows` gives norm index at least n from tests on the m original row pairs and a real sum approximating Q β on the lower basis, where β is nonzero on the lower unit. |
+| [`AnalyticNumberTheory/ModularArithmetic/ReducedResidueRank`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ReducedResidueRank.lean) | For P ≥ 2 and a unit a < P, `rank_reflection` gives φ(P) = unitRank(P, P − a) + unitRank(P, a) + 1. The ranks start at zero. |
+| [`AnalyticNumberTheory/ModularArithmetic/ReducedResidueReflection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ReducedResidueReflection.lean) | For P ≥ 2 and i < φ(P), `label_reflection` shows that the reduced residue at position φ(P) − 1 − i is P minus the residue at i. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConjugateSample`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConjugateSample.lean) | For P ≥ 2, s < P and p ≥ `phasePrecisionFloor t`, `power_sample_conjugate` places the k-th power sample at P − s within `conjugateBudget` / `unit t` of the conjugate of the sample at s, including k = 0. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConjugateLabel`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConjugateLabel.lean) | For P ≥ 2, i < φ(P) and p ≥ `phasePrecisionFloor t`, `conjugate_label` places the compact k-th power sample at φ(P) − 1 − i within `conjugateBudget` / `unit t` of the conjugate of the sample at i. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29570,6 +29574,38 @@ Test the original row pairs and their
 real sum on the included lower basis.
 The orbit and trace estimates then
 give a norm index of at least n.
+
+#### Conjugate pairs among reduced residue labels
+
+[Compute the rank of a complementary residue](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ReducedResidueRank.lean).
+The units from P − a through P − 1
+correspond in reverse order to
+the units from 1 through a.
+This count includes a itself, so it
+exceeds the rank of a by one.
+
+[Identify the reduced residue at the reverse index](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ReducedResidueReflection.lean).
+Apply the rank identity to the label
+at i. The complementary residue is a
+unit, and its rank is φ(P) − 1 − i.
+Reading that position gives the
+complementary label.
+
+[Conjugate the sample at a complementary residue](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConjugateSample.lean).
+Reduce the complementary multiple
+modulo P once more so a multiple of
+P maps to zero. The complementary
+root estimate then gives the same
+error bound for every k, including
+zero.
+
+[Pair the samples in the compact trace](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConjugateLabel.lean).
+The label at the reversed index
+is the complement of the original
+label. Apply the sample estimate
+at this residue to control the
+distance to the conjugate, with
+the same bound for every k.
 
 #### A prime product for the selected progression
 
