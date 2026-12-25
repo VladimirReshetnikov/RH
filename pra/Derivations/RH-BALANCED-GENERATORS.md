@@ -2347,6 +2347,43 @@ To apply this to $Q\beta-RK$, we still need to relate the actual
 rows restricted along $K$ to these samples, including the change
 of basis, denominator and rounding errors.
 
+## From primitive powers to the cyclic index
+
+For the power basis starting at the unit, use the
+[trace row](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceRow.lean)
+$\beta_k=c_L(k)/(2c_0)$, where $c_0$ is the upper basis denominator.
+Its first coordinate is $\varphi(L)/(2c_0)$, so it
+[detects the unit](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceLive.lean).
+Write $w_{jk}$ for the real coordinate of the sample of
+$\zeta_L^{k a_j}$ and $U_j$ for the original integral real row.
+Assume the following scalar estimate for $j<m$ and $k<h$ at a
+common precision $p\ge\mathrm{realPrecision}(L,Q)$.
+
+$$
+   |Q w_{jk}-c_0(U_j K)_k|\le E.
+$$
+
+The [running sum estimate](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalRunningError.lean)
+works even when a matrix operation changes the code of a rational
+total. It gives error at most $mE$ after
+[adding the first block](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitObservation.lean).
+The [scaled trace estimate](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ScaledTrace.lean)
+bounds $|Q(c_L(k)-2\sum_{j<m} w_{jk})|$ by one. Adding the
+errors and using $2c_0\ge1$ now gives the
+[required entry bound](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceObservation.lean)
+
+$$
+   |(Q\beta-RK)_k|\le 1+2mE.
+$$
+
+The [cyclic index theorem for these samples](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderTraceIndex.lean)
+`CyclicInclusion.index_of_observations` uses $H=1+2mE$ to choose
+$Q$ internally. The hypothesis `TraceSamples` asks for the original
+rows at every sufficiently large $Q$, with fixed $J,B,E$. The
+Gaussian basis tests and the displayed scalar estimate must hold
+for the same rows. This criterion still requires the arithmetic
+hypotheses on the extension and the separating coefficients.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -2361,4 +2398,4 @@ of basis, denominator and rounding errors.
 3. Supply the arithmetic witnesses for the graph and the extra
    point. For the unit bound, construct the original evaluation rows
    at the chosen precision. Verify their Gaussian basis tests and
-   transfer the real cyclotomic trace estimate to the lower basis.
+   the individual primitive power estimates after the basis change.

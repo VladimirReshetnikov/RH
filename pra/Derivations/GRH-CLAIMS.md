@@ -5519,6 +5519,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceLive`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceLive.lean) | For positive P, c and h, `traceRow_live` proves the trace row is nonzero on the first standard column. Theorem `traceRow_live_at` specializes this to length φ(P) at a model point. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceRowBound`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceRowBound.lean) | For P ≥ 3, positive c and Q and p ≥ `realPrecision P Q`, `traceRow_bound` bounds every entry of Q · `traceRow` − Y by 1 + 2 B in magnitude if Q · `realSum` differs from the matching entry of c Y by at most B at each frequency k < h. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowObservation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowObservation.lean) | For a row X and a fixed matrix K, `RationalRowObservation.read` returns entry j of X K. At any in-range column, `read_zero` and `read_add` carry matrix equalities for zero and row addition to rational equalities for that entry. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalRunningError`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalRunningError.lean) | For a rational running total U starting at zero with increments Vⱼ, `running_error` bounds the magnitude of Q ∑Tⱼ − c U(N) by N H if each Q Tⱼ − c Vⱼ has magnitude at most H. The recurrence needs only equality of rational values. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitObservation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitObservation.lean) | For the first q real rows of a stacked orbit and a fixed column k of K, `PlaceRows.stacked.observation_bound` compares Q times the sum of reference terms with c times the reading of the real row sum at k. An error bound H per row gives q H in total. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceObservation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceObservation.lean) | For P ≥ 3, positive c and Q and p ≥ `realPrecision P Q`, `Ramanujan.observation_bound` uses an error H between each scaled primitive power sample and the corresponding real row reading. It bounds the entries of Q · `traceRow` minus the first block sum times K by 1 + 2 · `halfDegree P` · H. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderTraceIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderTraceIndex.lean) | For a separated cyclic inclusion with S I = I, lower unit the first standard column, L ≥ 3, m = φ(L)/2, d = 2 n m and n m ≥ 2, `CyclicInclusion.index_of_observations` gives norm index at least n from `TraceSamples` with positive J and B. It uses Gaussian tests and primitive power estimates available at every sufficiently large scale. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29746,6 +29750,42 @@ Read entry j after right multiplication
 by K. A row equal to zero gives zero
 and a row equal to a sum gives the
 sum of the two readings at j.
+
+#### From observations of individual powers to the trace row
+
+[Accumulate a bound on scaled increments](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalRunningError.lean).
+The running total starts at zero.
+A bound H for each difference of
+scaled increments gives N H after
+N steps. The code of the total
+may change at each step as long as
+it represents the required value.
+
+[Sum errors for one column of the first orbit block](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitObservation.lean).
+Read each successive real prefix
+against the same column of K.
+The zero and addition rules for
+readings give a running total,
+so the error after q rows is at
+most q H.
+
+[Compare individual primitive powers with real row readings](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceObservation.lean).
+At each frequency k, sum the errors
+over the first half of the reduced
+residue labels. Apply the trace row
+bound with the resulting total
+`halfDegree P` · H to get an error
+of at most 1 + 2 · `halfDegree P` · H
+in every column.
+
+[Verify the cyclic index bound with individual power samples](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderTraceIndex.lean).
+Take the normalized trace row as
+the lower functional. Its value on
+the lower unit is nonzero. Choose
+a scale above the threshold in
+`TraceSamples`. The individual errors
+then give the real sum estimate
+needed for the cyclic index bound.
 
 #### A prime product for the selected progression
 

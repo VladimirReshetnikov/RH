@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,264 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,265 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -863,6 +863,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalShiftedTest`](Local/RationalShiftedTest.lean) | Lattice index bounds | For a periodic action S and i < n, `GaussianRowTest.shift` transfers tests with bounds J Q and Q B to the rows multiplied by Sⁱ. Writing T for d times `orbitHeightBound`, the new bounds are 2 J T Q and 2 Q B T². |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitBasisTests`](Local/RationalOrbitBasisTests.lean) | Lattice index bounds | For a periodic action, `PeriodicAction.orbit_tests` extends Gaussian row tests on q original pairs to all n q pairs in the orbit. With T equal to d times the common orbit height bound, J Q and Q B become 2 J T Q and 2 Q B T². |
 | [`Analysis/LinearAlgebra/Local/RationalLowerTraceTest`](Local/RationalLowerTraceTest.lean) | Lattice index bounds | If the sum of the first m real rows on the included lower basis approximates Q β within H, `CyclicInclusion.trace_error` bounds the full real row sum error against Q β W by h H (1 + height W), where W is the relative trace and h is the lower dimension. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitObservation`](Local/RationalOrbitObservation.lean) | Lattice index bounds | For the first q real rows of a stacked orbit and a fixed column k of K, `PlaceRows.stacked.observation_bound` compares Q times the sum of reference terms with c times the reading of the real row sum at k. An error bound H per row gives q H in total. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaceRows`](Local/RationalPlaceRows.lean) | Lattice index bounds | The structure `PlaceRows` gives real and imaginary row programs indexed by a rectangle. Theorem `PlaceRows.read_at` evaluates their common reader. The predicates `tests` and `detects` record the basis tests and a lower bound at some place for each unit. |
 | [`Analysis/LinearAlgebra/Local/RationalRowComparison`](Local/RationalRowComparison.lean) | Lattice index bounds | With positive scales and 2 L ≤ U, theorem `PlaceRows.comparison` derives `PlaceComparison` for Gaussian row evaluations with error coefficient 4 Δ from the basis tests and a lower evaluation bound for every unit. |
 | [`Analysis/LinearAlgebra/Local/RationalRowPrecision`](Local/RationalRowPrecision.lean) | Lattice index bounds | The term `rowPrecision` chooses the precision for a basis error at most Q B. Theorem `PlaceRows.at_precision` proves both `PlaceComparison` and `PlaceBudget` from the row tests, detection of unit size and the numerical bounds. |
