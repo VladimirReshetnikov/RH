@@ -5626,6 +5626,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/PrimeDivisibility/GaussianResidueAgreement`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/GaussianResidueAgreement.lean) | For prime p, `agrees_of_holds` converts a Gaussian residue reading r of an embedded rational a modulo p^k into agreement of a and the natural code of r at precision k. Theorem `agrees_one_of_holds` specializes to modulus p. |
 | [`Analysis/LinearAlgebra/Gram/RationalPowerRowResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerRowResidue.lean) | Theorem `scalar_identity_modAt` converts scalar agreement to a one by one matrix congruence. Given integer readings of a column, `evaluation_holds` computes a residue of its product with a row of powers, and `evaluation_modAt` transfers a natural sum congruence to that product modulo a prime. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseWrap`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseWrap.lean) | For φ(P) > 1, `lastPower_read` reads the last column of multiplication by X from the reduction table. At a prime p not dividing P, `lastPower_modAt_of_reproduces` evaluates that column at a root W of order P to W^φ(P) modulo p, given reproduction of Ramanujan column φ(P) by the first φ(P) columns with these residues. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseTrace`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseTrace.lean) | For φ(P) > 1 and prime q = 1 + hP with h ≥ 1, `base_field_of_trace` proves the field laws for the cyclotomic power basis using a split trace order of dimension φ(P), a prime above the relation height and the final power readings on the unit labels. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootReadings`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootReadings.lean) | For φ(P) > 1 and a prime p not dividing P, `lastPower_modAt` evaluates the final column at every root W of order P as W^φ(P) modulo p. When p−1 = hP with h ≥ 1, `lastPower_readings` supplies this congruence at all unit labels. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PeriodicPowers`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PeriodicPowers.lean) | Theorem `powers_at` evaluates the power program at exponent i. For a proper positive divisor F of P and M ≥ 2, `PowerTest.periodic` proves that the positive and negative Ramanujan sums weighted by B^i agree modulo M whenever B^F ≡ 1 modulo M. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PowerSeparation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PowerSeparation.lean) | For P ≥ 1 and B ≥ `threshold P`, `large` and `modulus_large` give B ≥ 3 and B^P − 1 ≥ 2. Theorem `small_value` bounds each weighted sum strictly below B^P − 1 using the corresponding budget. Theorem `different` distinguishes the two sums by their constant coefficients modulo B. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PowerDiscrepancy`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PowerDiscrepancy.lean) | For positive P and B ≥ `threshold P`, `misses` shows that B^P − 1 does not divide `discrepancy B P`. Theorem `split` factors B^P − 1 for P = dF, and `hits` gives divisibility of the discrepancy by B^F − 1 for every proper positive divisor F of P. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30712,6 +30717,47 @@ integer readings. If they reproduce
 Ramanujan column φ(P), the power
 row at W sends the final column
 to W^φ(P) modulo the prime.
+
+#### Recovering the cyclotomic field laws from a trace order
+
+[Compare the power basis with a split trace order](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseTrace.lean).
+The trace generator and starting
+column determine the height bound.
+At a split prime above that bound,
+the final power readings supply
+agreement on every unit row.
+
+[Verify the final column at the primitive roots](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootReadings.lean).
+Ramanujan column reconstruction
+gives the desired value at each
+root of order P. At a split prime
+the powers indexed by unit labels
+have precisely this order.
+
+#### Separating the full period by powers of an integer
+
+[Group exponents modulo a proper divisor](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PeriodicPowers.lean).
+If B^F is one modulo M, then B^i
+depends only on the residue of i
+modulo F. For a proper divisor F
+of P the two Ramanujan weights
+have equal totals on each such
+residue class.
+
+[Distinguish the two sums at a large base](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PowerSeparation.lean).
+The threshold puts both sums
+below B^P − 1. Modulo B the
+constant coefficients differ by
+φ(P), which is positive and
+strictly smaller than B.
+
+[Detect the full period with one natural number](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PowerDiscrepancy.lean).
+Add B^P − 1 to the positive sum
+before subtracting the negative
+sum. The resulting discrepancy is
+divisible by B^F − 1 for every
+proper divisor F, while B^P − 1
+does not divide it.
 
 #### A prime product for the selected progression
 
