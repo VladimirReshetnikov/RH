@@ -5600,7 +5600,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalShift`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalShift.lean) | For positive conductor P and dimension N φ(P), `basis_shift` describes each radical basis multiplication matrix as a block shift. Division of its index by φ(P) supplies the shift and the base power, with multiplication by A at each carry. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalAlgebra`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalAlgebra.lean) | For positive N and P in dimension N φ(P), `multiplication_comm` proves commutation of the radical basis matrices. Combining this with the right unit, `algebra` gives a commutative rational algebra for any radicand A. Theorem `cyclotomic_algebra` gives the one-block case. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRegularTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularTransport.lean) | Let J intertwine multiplication by the basis vector vᵢ with U between commutative rational algebras. If U commutes with multiplication by J e and J x in the target, `scaled_column` gives (J e) J(x vᵢ) = (J x)(J vᵢ), where e is the source unit. |
-| [`Analysis/LinearAlgebra/Local/RationalScaledFieldTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledFieldTest.lean) | Given a target field, a nonsingular matrix J and the scaled regular action identity at x, `scaled_field_test` proves that the source multiplication matrix for x is zero or the algebra norm of x is nonzero. |
+| [`Analysis/LinearAlgebra/Local/RationalScaledFieldTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledFieldTest.lean) | Given a target field, a nonsingular matrix J and the scaled regular action identity at x, `scaled_field_test` proves that the source multiplication matrix for x is zero or the algebra norm of x is nonzero. The proof applies `rectangular_field_test` with the inverse of J. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTransport.lean) | The formula `powerTransport` requires J Eᵢ = T^i J on all basis indices. Theorem `powerTransport_at` recovers each instance. For commutative rational algebras with T in the target regular algebra, `scaled_identity` gives the full multiplication identity with scale J e, allowing singular J. |
 | [`Analysis/LinearAlgebra/Local/RationalPowerTransportField`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerTransportField.lean) | Theorem `field_of_powerTransport` proves the field laws for a commutative rational algebra when a nonsingular J intertwines its basis actions with powers of a single regular multiplication operator in a target field of the same dimension. |
 | [`Analysis/LinearAlgebra/Local/RationalGeneratorTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGeneratorTransport.lean) | In a power basis of dimension d > 1 with first column the unit, `entry_power` identifies each basis matrix with a power of the generator. Theorem `powerTransport_of_generator` reduces transport to T J = J E₁. For a commutative source, nonsingular J and regular T in a target field, `field_of_generator` transfers the field laws. |
@@ -30534,12 +30534,11 @@ J sends the source unit e to a
 different element from the target unit.
 
 [Transfer the field dichotomy through a nonsingular matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledFieldTest.lean).
-If multiplication by J x is zero,
-evaluate at the target unit and
-cancel J. Otherwise the determinant
-on the target side is nonzero,
-forcing the source multiplication
-matrix to have nonzero determinant.
+Apply the [rectangular field test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubfieldCriterion.lean)
+with the inverse of J as a left
+inverse and multiplication by the
+image of the source unit as the
+additional scale.
 
 [Assemble the scaled identity from powers of one operator](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTransport.lean).
 Assume J carries each basis action
