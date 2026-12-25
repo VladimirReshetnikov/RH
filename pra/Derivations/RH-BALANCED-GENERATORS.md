@@ -2613,11 +2613,40 @@ are established at generated points for a descending odd prime chain
 or a conductor with the additional binary factor. This uses the given
 finite factor construction. The exponents may vary with the point.
 
+### Primitive roots acting on the base
+
+Suppose $h=\varphi(P)>1$ and put $C=E_1$. The [same comparison](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasePeriod.lean)
+transfers $T^P=I$ to $C^P=I$, and it transports normalized rows
+at every split prime. To test a return $C^j=I$, use the row at
+label one. It reads $W^j=1$ for a primitive root of order $P$,
+so $P\mid j$. This [order test](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseOrder.lean)
+quantifies over $j$ inside iPRA.
+
+For $N\mid P$ the [matrix $U=C^{P/N}$](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPrimitiveAction.lean)
+therefore has order $N$. It is integral and acts by multiplication in
+the base field. If $0<j<N$, then $U^j-I$ represents multiplication
+by a nonzero element, so its determinant is nonzero. The
+[conductor theorem](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorAction.lean)
+packages these properties at the generated point. They apply to the
+base blocks of the proposed action on the radical extension.
+
+### A field test using a larger ambient field
+
+Let $R(x)$ denote multiplication in a candidate commutative algebra
+of dimension $d$, and $S(y)$ multiplication in a field of dimension
+$r$. Suppose an $r\times d$ matrix $J$ has a left inverse $L$ and
+$K R(x)=S(Jx)J$ holds for every $x$. The matrix $K$ need not equal
+$J$. If $S(Jx)=0$, evaluation on the unit gives $Jx=0$, hence $x=0$.
+Otherwise $L S(Jx)^{-1} K$ is a left inverse of $R(x)$.
+This proves [the field test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubfieldCriterion.lean).
+A [computed left inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInjectiveRetraction.lean)
+is available once the kernel of $J$ is trivial. For the radical
+table the embedding and multiplication identity still need proof.
+
 ## Lean work remaining
 
-1. Prove the field property for the radical table and construct
-   the cyclic action.
-   Verify the fixed-axis hypotheses
+1. Prove the field property for the radical table. Assemble the
+   cyclic action from the base blocks and verify the fixed-axis hypotheses
    or supply the more general fixed-element laws. Supply integral
    separating coefficients.
    Construct the residue character and prove

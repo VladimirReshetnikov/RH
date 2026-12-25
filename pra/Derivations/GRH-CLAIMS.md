@@ -5643,6 +5643,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalOrderStride`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrderStride.lean) | For s ≥ 1 and P = N s, `order_stride` transfers the equivalence between U^(j s) = I and P ∣ j s to the equivalence between (U^s)^j = I and N ∣ j. |
 | [`Analysis/LinearAlgebra/Local/RationalFieldPeriod`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFieldPeriod.lean) | For a regular field operator U and 0 < j < N, `field_nonfixed` deduces that U^j − I is nonsingular from the equivalence of U^j = I with N ∣ j. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPrimitiveAction`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPrimitiveAction.lean) | For N dividing P, `primitiveAction` takes the power P/N of the generator. With φ(P) > 1 and a uniform split field family, `primitive_regular`, `primitive_order` and `primitive_period` give a regular action of exact order N. Theorem `primitive_nonfixed` gives a nonzero determinant for each intermediate power minus the identity. |
+| [`Analysis/LinearAlgebra/Matrices/RationalExactOrder`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExactOrder.lean) | The formula `exactOrder` tests all exponents in iPRA. Theorem `exactOrder_at` gives U^j = I exactly when P divides j, and `exact_stride` gives order N for U^s when P = N s and s ≥ 1. |
+| [`Analysis/LinearAlgebra/Local/RationalFieldCycle`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFieldCycle.lean) | For a regular integral operator U of exact order N in a field, `cycle_of_field` proves `integralCycle`, combining regularity, integrality, U^N = I and nonsingularity of U^j − I for 0 < j < N. Theorem `freePowers_at` retrieves the determinant test at j. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorAction`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorAction.lean) | For φ(P) > 1, a uniform split field family and N dividing P, `primitive_cycle` gives an integral cycle of period N on the computed cyclotomic basis. Theorem `Conductor.primitive_cycle` supplies this at a factored conductor in a generated model. |
+| [`Analysis/LinearAlgebra/Local/RationalSubfieldCriterion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubfieldCriterion.lean) | Given L J = I and K R(x) = R(Jx) J for a map into a field, `rectangular_field_test` gives R(x) = 0 or nonzero norm. Theorem `field_of_transport` derives the field laws for a commutative source when the identity holds for every x. |
+| [`Analysis/LinearAlgebra/Local/RationalInjectiveRetraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInjectiveRetraction.lean) | If every vector in the kernel of a rectangular rational matrix J vanishes, `left_inverse_of_injective` proves that its computed inner inverse is a left inverse. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30857,6 +30862,44 @@ P/N. The stride test gives exact
 order N. For 0 < j < N, subtracting
 the identity from the jth power
 gives a nonsingular matrix.
+
+#### Integral cycles and rectangular field embeddings
+
+[Keep every return test in one formula](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExactOrder.lean).
+The quantified tests
+`split_order_all` and `base_order_all`
+give the order condition at all
+exponents. For P = N s with s
+positive, taking the power s gives
+the condition at order N.
+
+[Use the order test in the regular representation of a field](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFieldCycle.lean).
+For an integral operator U the
+formula includes the period N
+and excludes fixed nonzero
+vectors at every intermediate
+positive exponent.
+
+[Build an integral cycle at each divisor of the conductor](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorAction.lean).
+Apply the stride theorem to the
+order of the generator. Its power
+P/N gives an integral regular action
+whose intermediate powers have
+no nonzero fixed vectors.
+
+[Transfer the field laws through a rectangular matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubfieldCriterion.lean).
+In the target field the action
+of Jx is zero or invertible.
+The left inverse of J recovers
+x in the zero case and gives a
+left inverse for the source action
+in the other case.
+
+[Compute the required left inverse from injectivity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInjectiveRetraction.lean).
+If L is the inner inverse, each
+column of I − L J lies in the
+kernel of J. Injectivity forces
+the difference to vanish.
 
 #### A prime product for the selected progression
 
