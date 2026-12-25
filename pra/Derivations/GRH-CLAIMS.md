@@ -5557,6 +5557,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalSamplePrograms`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSamplePrograms.lean) | The binary terms `realProgram` and `imagProgram` return the two sample rows at any place. At positive precision Q, `samples_bound` gives `SampleBounds` from a magnitude bound A on the samples and a distance bound H/Q between `sampleProduct` and the product of individual samples. |
 | [`Analysis/LinearAlgebra/Local/RationalFirstBlockRead`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFirstBlockRead.lean) | For d = n h with n ≥ 1, `inclusion_column` identifies each column k < h of the first block inclusion with standard column k in dimension d. Theorem `read_inclusion` gives rational equality between a reading along that column and the corresponding row entry. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBlockSamples`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBlockSamples.lean) | For dimension n h with n ≥ 1, `PowerSamples.of_block` constructs `PowerSamples` for the first block inclusion. At each sufficiently large scale Q choose one Gaussian sample program with magnitude bound A, product distance bound H/Q and real entries agreeing with the prescribed primitive power samples on the first h columns. |
+| [`Analysis/RationalArithmetic/Embeddings/RationalGaussianCoordinates`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalGaussianCoordinates.lean) | Theorem `imag_product` computes the imaginary coordinate after multiplying by an embedded rational. Theorem `imag_sum` reads the imaginary sum, and `pair_sum` identifies the Gaussian sum code with the pair of rational coordinate sums. |
+| [`Analysis/LinearAlgebra/Gram/RationalComplexDot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalComplexDot.lean) | The term `complexDot` pairs the dot products of two rational rows with one column. Theorem `complexDot_sum` identifies it with any Gaussian sum whose terms multiply the paired row entries by the respective embedded column entries. |
+| [`Analysis/LinearAlgebra/Gram/RationalSampleSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSampleSum.lean) | Theorem `sampleTerm_at` reads a term of `sampleSum` as a sample multiplied by its embedded column entry. Theorem `sample_sum` evaluates the two sample rows on any column by this sum. Theorem `sample_product_sum` applies it to the algebra product of two standard columns. |
+| [`Analysis/LinearAlgebra/Gram/RationalSingleSample`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSingleSample.lean) | On standard column k with k below the dimension, `sample_single` gives the exact code of the sample at k when that sample is canonical. Theorems `complexDot_congr` and `sample_congr` preserve the output codes under rational matrix equality of the input columns. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30089,6 +30093,36 @@ size and product distance bounds
 on the whole basis. It suffices to
 verify the real power readings on
 the initial block of h entries.
+
+#### Evaluating a sample by a Gaussian sum
+
+[Compute both coordinates of a finite Gaussian sum](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalGaussianCoordinates.lean).
+Multiplication by an embedded rational
+scales the imaginary coordinate.
+The real and imaginary rational sums
+together give the exact code of the
+Gaussian sum.
+
+[Combine two rational dot products into one Gaussian sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalComplexDot.lean).
+At each index pair the two row
+entries and multiply by the column
+entry embedded on the real axis.
+Any program computing these terms
+has the prescribed sum.
+
+[Sum samples against a rational column](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSampleSum.lean).
+The program multiplies each sample
+by its column entry and adds the
+results. Taking the column to be
+a product of two basis vectors
+gives the sample on that product.
+
+[Recover one canonical sample on a standard column](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSingleSample.lean).
+All terms off the chosen index
+vanish. At that index multiplication
+by one preserves the canonical code.
+Replacing the column by a rationally
+equal one preserves the result.
 
 #### A prime product for the selected progression
 
