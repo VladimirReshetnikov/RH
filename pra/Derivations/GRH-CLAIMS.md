@@ -5599,6 +5599,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalFactors`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalFactors.lean) | For positive conductor P, `op_commute` gives commutation of cyclotomic multiplication operators. Applied to a standard column, `factor_reduced` gives the ascending coefficients of the reduced product at carry zero and `factor_wrapped` includes the radicand at carry one. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalShift`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalShift.lean) | For positive conductor P and dimension N φ(P), `basis_shift` describes each radical basis multiplication matrix as a block shift. Division of its index by φ(P) supplies the shift and the base power, with multiplication by A at each carry. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalAlgebra`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalAlgebra.lean) | For positive N and P in dimension N φ(P), `multiplication_comm` proves commutation of the radical basis matrices. Combining this with the right unit, `algebra` gives a commutative rational algebra for any radicand A. Theorem `cyclotomic_algebra` gives the one-block case. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRegularTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularTransport.lean) | Let J intertwine multiplication by the basis vector vᵢ with U between commutative rational algebras. If U commutes with multiplication by J e and J x in the target, `scaled_column` gives (J e) J(x vᵢ) = (J x)(J vᵢ), where e is the source unit. |
+| [`Analysis/LinearAlgebra/Local/RationalScaledFieldTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledFieldTest.lean) | Given a target field, a nonsingular matrix J and the scaled regular action identity at x, `scaled_field_test` proves that the source multiplication matrix for x is zero or the algebra norm of x is nonzero. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPowerTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTransport.lean) | The formula `powerTransport` requires J Eᵢ = T^i J on all basis indices. Theorem `powerTransport_at` recovers each instance. For commutative rational algebras with T in the target regular algebra, `scaled_identity` gives the full multiplication identity with scale J e, allowing singular J. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerTransportField`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerTransportField.lean) | Theorem `field_of_powerTransport` proves the field laws for a commutative rational algebra when a nonsingular J intertwines its basis actions with powers of a single regular multiplication operator in a target field of the same dimension. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30472,6 +30476,40 @@ unit this yields a commutative
 rational algebra for every radicand,
 including the base construction
 with one block.
+
+#### Transferring field laws through a regular action
+
+[Transport one column of a regular representation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularTransport.lean).
+Suppose J carries multiplication by
+a basis element to a commuting target
+operator. Multiplying the transported
+product by J e gives the product
+of the transported factors, even if
+J sends the source unit e to a
+different element from the target unit.
+
+[Transfer the field dichotomy through a nonsingular matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledFieldTest.lean).
+If multiplication by J x is zero,
+evaluate at the target unit and
+cancel J. Otherwise the determinant
+on the target side is nonzero,
+forcing the source multiplication
+matrix to have nonzero determinant.
+
+[Assemble the scaled identity from powers of one operator](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTransport.lean).
+Assume J carries each basis action
+to the corresponding power of T.
+The powers commute with the target
+regular actions, so the column
+identities give a matrix identity
+for every source element.
+
+[Prove the field criterion for a power basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerTransportField.lean).
+With J nonsingular and the target
+a field, apply the scaled matrix
+identity to each source element.
+The determinant alternative then
+supplies the remaining field law.
 
 #### A prime product for the selected progression
 
