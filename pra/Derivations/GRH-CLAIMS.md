@@ -5549,6 +5549,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalSampleRowTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSampleRowTest.lean) | For an integral basis and integral rows in a generated model, `GaussianRowTest.of_bounds` turns `RoundedSampleBounds` with row bound L and residual bound Δ into a Gaussian test at any size bound J ≥ 2 L and error bound B ≥ 2 Δ. |
 | [`Analysis/LinearAlgebra/Local/RationalOrderSampleTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderSampleTest.lean) | For Q ≥ 1, `OrderProgram.sample_test` converts rational sample bounds on the original order into a `RoundedPlaceTest` on the enlarged basis. The size and error bounds are Q times the positive coefficients `OrderProgram.sampleSize` and `OrderProgram.sampleCost`, both fixed independently of Q. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSampleIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSampleIndex.lean) | For every sufficiently large positive Q, `PowerSamples` requires rational rows in the original basis with fixed coordinate bound J, multiplication error at most H/Q and exact readings of the real power samples. Theorem `PowerSamples.original` supplies the rounded tests. Under the separation, fixed inclusion, unit and dimension hypotheses, `CyclicInclusion.index_of_samples` gives norm index at least n. |
+| [`Analysis/RationalArithmetic/OrderBounds/GaussianCoordinateBounds`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianCoordinateBounds.lean) | For B ≥ 1, `coordinates_bound` transfers a radius bound A/B on a Gaussian rational to the embeddings of its real and imaginary coordinates separately. |
+| [`Analysis/RationalArithmetic/OrderBounds/GaussianCoordinateDifferences`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianCoordinateDifferences.lean) | For Q ≥ 1, `scaled_coordinates` converts a Gaussian rational distance bound A/Q between z and w into a bound A on both Q times the real difference and Q times the imaginary difference. |
+| [`Analysis/LinearAlgebra/Gram/RationalComplexEvaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalComplexEvaluation.lean) | Let `atPoint` identify the row values at i and j with Gaussian rationals a and b. Theorems `real_cell` and `imag_cell` read the two error entries as coordinate differences between `productValue` on the algebra product of the basis vectors and the Gaussian product a b. |
+| [`Analysis/LinearAlgebra/Gram/RationalSampleValues`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSampleValues.lean) | For Q ≥ 1, `SampleBounds.of_values` in a generated model takes Gaussian values of radius at most A representing the two rows and a product distance bound H/Q on each basis pair. It gives row bound A and scaled error bound H, allowing different codes for equal coordinates. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30021,6 +30025,35 @@ The change of basis, rounding and
 observation estimates then give the
 index bound under the algebraic and
 dimension hypotheses.
+
+#### Rational sample bounds from Gaussian values
+
+[Bound both coordinates of a Gaussian rational](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianCoordinateBounds.lean).
+Given a radius bound A/B with
+positive B, each coordinate
+embedded on the real axis has the
+same bound.
+
+[Clear the denominator in each coordinate difference](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianCoordinateDifferences.lean).
+A distance bound A/Q with Q positive
+gives a bound A on each coordinate
+of Q times the difference.
+
+[Read the error from values at two basis vectors](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalComplexEvaluation.lean).
+The two rational rows define a
+complex functional. Each error
+entry compares one coordinate of
+the value on the algebra product
+with the same coordinate of the
+product of the two values.
+
+[Derive rational sample bounds from complex values](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSampleValues.lean).
+Choose values representing the two
+rows at each basis vector. A radius
+bound A on each value and a product
+distance bound H/Q on each pair give
+all four rational bounds, even when
+equal coordinates use different codes.
 
 #### A prime product for the selected progression
 
