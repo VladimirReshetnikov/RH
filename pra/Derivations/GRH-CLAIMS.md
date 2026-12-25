@@ -5553,6 +5553,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/OrderBounds/GaussianCoordinateDifferences`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianCoordinateDifferences.lean) | For Q ≥ 1, `scaled_coordinates` converts a Gaussian rational distance bound A/Q between z and w into a bound A on both Q times the real difference and Q times the imaginary difference. |
 | [`Analysis/LinearAlgebra/Gram/RationalComplexEvaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalComplexEvaluation.lean) | Let `atPoint` identify the row values at i and j with Gaussian rationals a and b. Theorems `real_cell` and `imag_cell` read the two error entries as coordinate differences between `productValue` on the algebra product of the basis vectors and the Gaussian product a b. |
 | [`Analysis/LinearAlgebra/Gram/RationalSampleValues`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSampleValues.lean) | For Q ≥ 1, `SampleBounds.of_values` in a generated model takes Gaussian values of radius at most A representing the two rows and a product distance bound H/Q on each basis pair. It gives row bound A and scaled error bound H, allowing different codes for equal coordinates. |
+| [`Analysis/LinearAlgebra/Gram/RationalSampleRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSampleRows.lean) | For a program Z on a basis index, place and parameter, `realSamples` and `imagSamples` tabulate its coordinates. Theorems `realSamples_at` and `imagSamples_at` read the entries exactly, and `samples_at` gives `atPoint` at every index below the dimension. |
+| [`Analysis/LinearAlgebra/Gram/RationalSamplePrograms`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSamplePrograms.lean) | The binary terms `realProgram` and `imagProgram` return the two sample rows at any place. At positive precision Q, `samples_bound` gives `SampleBounds` from a magnitude bound A on the samples and a distance bound H/Q between `sampleProduct` and the product of individual samples. |
+| [`Analysis/LinearAlgebra/Local/RationalFirstBlockRead`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFirstBlockRead.lean) | For d = n h with n ≥ 1, `inclusion_column` identifies each column k < h of the first block inclusion with standard column k in dimension d. Theorem `read_inclusion` gives rational equality between a reading along that column and the corresponding row entry. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBlockSamples`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBlockSamples.lean) | For dimension n h with n ≥ 1, `PowerSamples.of_block` constructs `PowerSamples` for the first block inclusion. At each sufficiently large scale Q choose one Gaussian sample program with magnitude bound A, product distance bound H/Q and real entries agreeing with the prescribed primitive power samples on the first h columns. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30054,6 +30058,37 @@ bound A on each value and a product
 distance bound H/Q on each pair give
 all four rational bounds, even when
 equal coordinates use different codes.
+
+#### Sampling a power basis by a common program
+
+[Tabulate the two coordinates of one sample program](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSampleRows.lean).
+Fix a place and a common parameter.
+At each basis index, the real and
+imaginary rows recover the two
+coordinates of the same value.
+
+[Compute the rows for a family of places](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSamplePrograms.lean).
+At each place, compare the sample
+on an algebra product with the
+product of the individual samples.
+This distance estimate and the
+sample magnitudes suffice to bound
+the two computed rows and errors.
+
+[Read a row along the first block inclusion](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFirstBlockRead.lean).
+Each inclusion column is the
+corresponding standard column in
+the full space. Reading a row at
+that column therefore returns its
+entry at the same index.
+
+[Check power samples on the first block](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBlockSamples.lean).
+Choose one complex program at each
+sufficiently large scale. Check the
+size and product distance bounds
+on the whole basis. It suffices to
+verify the real power readings on
+the initial block of h entries.
 
 #### A prime product for the selected progression
 
