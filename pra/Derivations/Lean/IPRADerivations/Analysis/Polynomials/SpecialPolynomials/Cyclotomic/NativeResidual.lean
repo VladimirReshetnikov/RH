@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicDivisorFloor
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicResidualClock
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.TerminalVacuumCyclotomicDivisorFloor
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.TerminalVacuumCyclotomicResidualClock
 
 /-! The stored cyclotomic polynomial has cofinally small residual
 at the actual unit-labelled phase, assuming exact division through

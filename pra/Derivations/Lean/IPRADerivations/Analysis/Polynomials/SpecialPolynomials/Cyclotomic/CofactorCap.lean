@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicFactor
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.TerminalVacuumCyclotomicFactor
 import IPRADerivations.Analysis.Polynomials.Horner.GaussianRationalHornerGeometricBound
 import IPRADerivations.Analysis.Polynomials.Coefficients.Norms.GaussianCoefficientNormEntries
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalL1Algebra

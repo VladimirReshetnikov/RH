@@ -1,30 +1,11 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicCompositeStage
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicCompositeExactness
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicFactorPrimeExact
 
 /-!
-# Exactness of every cyclotomic division, and the final level at the actual conductor
+# Final level at the actual cyclotomic conductor
 
-Notation as in `CyclotomicExactDivides`: `exactAt k` says that the monic division of
-`X^(k+1) − 1` by `P_(k+1) = ∏_{d ∣ k+1, d < k+1} Φ_d` (the computed lists) leaves remainder zero,
-and `cyclotomicExact N` says `exactAt k` for every `k < N`. `coprimeStages` is the coprimality step
-of `CyclotomicCompositeStage`: for every `m = k+1` and every divisor `2 ≤ d < m` of `m`, if all
-divisions below `m` are exact and `S_d = ∏_{e ∣ m, e < d} Φ_e` divides `X^m − 1`, then
-`Φ_d ∣ (X^m − 1)/S_d`.
-
-Proved, for arbitrary terms:
-
-* `cyclotomic_exact`: **from `coprimeStages`, `cyclotomicExact N` for every `N`** (bounded
-  induction on `N`; the step is `CyclotomicCompositeStage.exact_step`);
-* `exact_at`: **from `coprimeStages`, `exactAt k` for every `k`**, i.e. `P_m ∣ X^m − 1` for every
-  `m ≥ 1`, prime, prime power or composite;
-* `selected_level_at_cyclotomic`: the final level at the discriminant of the computed `Φ_(q₁)` of
-  `CyclotomicFactorPrimeExact.selected_level_at_exact_conductor`, with `exactAt (q₁ − 1)` replaced
-  by `coprimeStages`.
-
-Hypotheses that remain in `selected_level_at_cyclotomic`, besides the public guards of
-`selected_level_at_pi_bracket` (`source` twice, `18480 ∣ q`, `q ∣ 2·(d+1)`, the cutoff floor and
-the grid index): `hCop : coprimeStages`, the coprimality of each computed `Φ_d` with the product
-of the computed `Φ_e`, `e < d`, `e ∣ m`, inside `X^m − 1`, stated as the divisibility
-`Φ_d ∣ (X^m − 1)/S_d`. It is not proved here.
+Re-exports `CyclotomicCompositeExactness` (moved outside `GRH/`) and supplies
+the GRH-specific corollary `selected_level_at_cyclotomic`.
 -/
 
 set_option autoImplicit false
@@ -34,13 +15,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicCompositeLevel
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalMonicReduction (reducedRemainder)
 open CyclotomicRowsEulerRows (differentRows)
 open CyclotomicProgramTable (cyclotomicRow)
-open CyclotomicExactDivides (exactAt cyclotomicExact divisorMonic divisorDegree exact_at_of)
 open CyclotomicFactorPrimeExact (selected_level_at_exact_conductor)
-open CyclotomicCompositeStage (coprimeStages exact_step)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
+open CyclotomicCompositeStage (coprimeStages)
 open FinalLevelCofinalPower (piBracketConclusion piPrecision)
 open FinalLevelDifferentNorm (discriminant)
 open FinalLevelPlaceCount (fullCount)
@@ -49,53 +27,6 @@ open PrimeRemainderCenterName (source)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeWindowSupplyCofinal (cutoffWithSupply)
 open PrimeWindowTowerFinalSubstitution (supplyThreshold)
-
-local notation "binomial" => GaussianRationalPowerMinusOne.polynomial
-
-section Exactness
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-- `cyclotomicExact N` as a bounded formula. -/
-def exactSyntax (N : PTm n) : BFm n :=
-  .all N (.eq (reducedRemainder (divisorMonic (var 0)) (binomial (succ (var 0))) (divisorDegree (var 0))
-    (succ (var 0))) (GaussianRationalPolynomialBuffers.zeros (divisorDegree (var 0))))
-
-theorem exact_formula (N : PTm n) : formula (exactSyntax N) = cyclotomicExact N := rfl
-
-theorem exact_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) (ha : Γ ⊢[PRAAx] exactAt a) :
-    Γ ⊢[PRAAx] exactAt b := by
-  ipra_eqSubst (exactAt (var 0)) using h, ha
-
-theorem exact_base : Γ ⊢[PRAAx] cyclotomicExact (zero : PTm n) := by
-  unfold cyclotomicExact
-  ipra_enter [hd]
-  exact lt_zero_absurd _ hd
-
-theorem exact_succ (N : PTm n) (hCop : Γ ⊢[PRAAx] coprimeStages) (ih : Γ ⊢[PRAAx] cyclotomicExact N) :
-    Γ ⊢[PRAAx] cyclotomicExact (succ N) := by
-  have top := exact_step N ih hCop
-  unfold cyclotomicExact
-  ipra_enter [hd] with [ih, top]
-  ipra_cases lt_or_le (var 0) (Syn.shift N) as [hlt, hge] with [ih, top, hd]
-  · exact exact_at_of _ _ ih hlt
-  · exact exact_congr (le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hd) hge).eqSymm top
-
-/-- **Every division up to `N` is exact**, from the coprimality step. -/
-theorem cyclotomic_exact (N : PTm n) (hCop : Γ ⊢[PRAAx] coprimeStages) :
-    Γ ⊢[PRAAx] cyclotomicExact N := by
-  ipra_binduct N
-  · exact exact_base
-  · ipra_step [ih] with [hCop]
-    exact exact_succ _ hCop ih
-
-/-- **Exactness at every `m = k+1`**: `∏_{d ∣ m, d < m} Φ_d` divides `X^m − 1`. -/
-theorem exact_at (k : PTm n) (hCop : Γ ⊢[PRAAx] coprimeStages) : Γ ⊢[PRAAx] exactAt k :=
-  exact_at_of (succ k) k (cyclotomic_exact (succ k) hCop) (le_refl _)
-
-end Exactness
-
-/-! ### The final level -/
 
 variable {Γ : List (Fm PTm 1)}
 

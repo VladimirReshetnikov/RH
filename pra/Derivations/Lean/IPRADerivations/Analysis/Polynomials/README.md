@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **896 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **917 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 ## Cyclotomic polynomials
 
@@ -34,7 +34,7 @@ polynomial, [bound the reduction error](SpecialPolynomials/Cyclotomic/Multiplica
 by the residual times a bound on the quotient. For a fixed conductor,
 a [single cofactor bound](SpecialPolynomials/Cyclotomic/CofactorCap.lean)
 works for all smaller indices and all sampled labels. The cofactor
-estimate uses the [factorization](../../AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicFactor.lean)
+estimate uses the [factorization](SpecialPolynomials/Cyclotomic/TerminalVacuumCyclotomicFactor.lean)
 at the computed cyclotomic rows.
 
 [Exact division](SpecialPolynomials/Cyclotomic/Exactness.lean) follows by

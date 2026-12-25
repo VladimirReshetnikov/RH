@@ -165,7 +165,7 @@ theorem stage_step (N z j : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact N)
         ((product_value _ _ z hS (phi_positive j) prev.andE₁ leadP).eqTrans
           ((qmul_congr prev.andE₂ (.eqRefl _)).eqTrans
             ((mul_value _ _ z).eqSymm.eqTrans (evaluate_congr (gauss_take a j hjs hrem).eqSymm (.eqRefl z)))))
-    · exact stage_keep prev ((stage_succ T a j).eqTrans (CyclotomicFactorPrimeDivisor.step_keep _ _ _ _
+    · exact stage_keep prev ((stage_succ T a j).eqTrans (CyclotomicCompositeDivides.step_keep _ _ _ _
         ((Common.congrSg hjs).eqTrans (Signum.sg_succ _)) ((Common.congrSg hrem).eqTrans (Signum.sg_succ _))))
         (gauss_keep a j hjs hrem)
 

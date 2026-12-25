@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicBinomialValue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CoprimeStagesLists
 
 /-!
@@ -34,7 +35,7 @@ open GaussianRationalReciprocal (power power_zero power_canonical)
 open GaussianRationalPowerAlgebra (qmul_commutative power_add)
 open CoprimeStagesLists (mul plus unit nil mul_value plus_value unit_value nil_value geometric_step
   peel_identity subst_nil)
-open CyclotomicFactorPrimeExact (monomial_value binomial_value)
+open CyclotomicBinomialValue (monomial_value binomial_value)
 
 local notation "binomial" => GaussianRationalPowerMinusOne.polynomial
 local notation "monomial" => GaussianRationalPowerMinusOne.monomial

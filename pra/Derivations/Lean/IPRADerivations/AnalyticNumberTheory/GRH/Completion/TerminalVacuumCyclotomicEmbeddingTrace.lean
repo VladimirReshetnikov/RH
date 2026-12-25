@@ -78,7 +78,7 @@ theorem observed_trace (G p P t : PTm n) (hP : Γ ⊢[PRAAx] le one P)
   let s := reserve G P t
   have mPositive := AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hP)
   have degreeEq := AnalyticNumberTheory.Primes.eq_succ_pred
-    (GaussianCompactRiemannName.positive_as_successor (phi P) (Common.one_le_of_pos mPositive))
+    ((eq_add_of_le (Common.one_le_of_pos mPositive)).eqTrans (by ipra_ring))
   have len := (values_length (Γ := Γ) (coefficientRows G (phi P)) (phi P) (embed scalarZero)).eqTrans degreeEq
   have caps := TerminalVacuumCyclotomicComputedProduct.coefficient_rows C N (coefficientCap C) len (le_refl _)
   have near := TerminalVacuumCyclotomicHornerTrace.sampled_trace C N p P (coefficientCap C) s len hP
