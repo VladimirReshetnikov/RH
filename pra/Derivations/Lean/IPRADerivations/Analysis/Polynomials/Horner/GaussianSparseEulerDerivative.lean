@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerSubstitutionSupport
+import IPRADerivations.Analysis.Polynomials.Division.GaussianRationalSyntheticCoefficientValues
+import IPRADerivations.Analysis.Polynomials.Horner.GaussianRationalEulerDerivative
 
 /-! Extract r from the Euler derivative of a polynomial of degree rf
 supported at multiples of r. At a supported index i the weight rf−i

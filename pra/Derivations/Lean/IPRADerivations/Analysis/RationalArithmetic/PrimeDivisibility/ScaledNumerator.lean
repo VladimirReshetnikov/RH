@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerSubstitutionRows
+import IPRADerivations.Analysis.Polynomials.Products.RationalIntegerCoefficients
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.GaussianProjectedSum
 import IPRADerivations.DiophantineNumberTheory.Coprime
 
 /-! A divisibility test at the absolute numerator. If the Gaussian
@@ -17,12 +18,10 @@ open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat)
 open GaussianRationalHorner (scalar_congr)
 open GaussianRationalSyntheticBounds (natCode natCode_represents)
-open GaussianRationalNaturalScale (natScale natScale_as_product)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianExponentialRealPartMajorant (embed_natural)
+open GaussianRationalNaturalScale (natScale)
 open RationalArithmetic (multiply represents)
 open RationalNormalForm (absolute_scale_right)
-open RationalGaussianEmbedding (embed embed_multiply rational_equal_of_embed rational_cross)
+open RationalGaussianEmbedding (embed rational_equal_of_embed rational_cross)
 open RationalRepresentations (represents_self represents_multiply)
 open RationalSupMetric (denominatorOf numeratorOf)
 open CyclotomicRowsIntegerScalars (integer_natCode integer_multiply)
@@ -31,8 +30,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem embed_scale (t y : PTm n) :
     Γ ⊢[PRAAx] embed (multiply (natCode t) y) ≐ natScale t (embed y) :=
-  (embed_multiply _ _).eqTrans ((qmul_congr (embed_natural _) (.eqRefl _)).eqTrans
-    (natScale_as_product _ _).eqSymm)
+  GaussianProjectedSum.embed_scale t y
 
 private theorem product_numerator (r y : PTm n) (hy : Γ ⊢[PRAAx] denominatorOf y ≐ one) :
     Γ ⊢[PRAAx] zabs (numeratorOf (multiply (natCode r) y)) ≐ r * zabs (numeratorOf y) := by

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerSubstitutionRows
+import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.SparseEulerRows
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerSubstitutionSupport
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CoprimeStagesProducts
 
 /-! For the actual cyclotomic program, a tower factorization and the

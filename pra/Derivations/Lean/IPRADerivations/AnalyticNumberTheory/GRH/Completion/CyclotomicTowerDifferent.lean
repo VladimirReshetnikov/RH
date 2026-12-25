@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerConductor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerCoefficient
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerSubstitutionDifferent
+import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.SparseDifferentRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerSubstitutionPhi
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerNormDifferent
 

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerSubstitutionEuler
+import IPRADerivations.Analysis.Polynomials.Horner.GaussianSparseEulerDerivative
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.GaussianProjectedSum
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsEulerRows
 
 /-! An explicit integer quotient for every rational Euler row of a
@@ -15,15 +16,13 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qzero)
 open GaussianTranslatedNonconstant (recode)
 open GaussianRationalSyntheticBounds (natCode)
-open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianPolynomialMonicCompanion (rowShape)
-open GaussianRationalNaturalScale (natScale natScale_as_product natScale_congr)
+open GaussianRationalNaturalScale (natScale_congr)
 open RationalSupMetric (denominatorOf)
 open RationalArithmetic (multiply multiply_guard)
 open RationalNormalForm (normalize_fixed_point)
-open RationalGaussianEmbedding (embed scalarZero embed_multiply scalar_recode_equal rational_equal_of_embed)
+open RationalGaussianEmbedding (embed scalarZero scalar_recode_equal rational_equal_of_embed)
 open RationalBivariateGaussianEmbedding (monicValues monic_value_at)
-open GaussianExponentialRealPartMajorant (embed_natural)
 open CyclotomicRowsConstantBridge (monicList)
 open CyclotomicRowsEulerRows (eulerRows euler_row_entry monic_rational_integer)
 open CyclotomicRowsIntegerCompanion (integerRows)
@@ -43,11 +42,6 @@ theorem row_quotient_integer (P e f r i : PTm n)
     Γ ⊢[PRAAx] denominatorOf (rowQuotient P e f r i) ≐ one :=
   integer_multiply _ _ (integer_natCode _) (monic_rational_integer _ _ _ shape ints (Common.lt_succ_of_le hi))
 
-private theorem scale_embed (k x : PTm n) :
-    Γ ⊢[PRAAx] embed (multiply (natCode k) x) ≐ natScale k (embed x) :=
-  (embed_multiply _ _).eqTrans ((qmul_congr (embed_natural k) (.eqRefl _)).eqTrans
-    (natScale_as_product _ _).eqSymm)
-
 private theorem scalar_products {a b c d : PTm n}
     (h : Γ ⊢[PRAAx] embed (multiply a b) ≐ embed (multiply c d)) :
     Γ ⊢[PRAAx] multiply a b ≐ multiply c d :=
@@ -64,10 +58,10 @@ theorem row_multiple (P e f r i : PTm n)
   have j := Common.lt_succ_of_le hi
   have a := monic_value_at P e zero scalarZero i shape j
   refine (euler_row_entry _ _ _ _ j (.eqRefl _)).eqTrans (scalar_products ?_)
-  refine (scale_embed _ _).eqTrans (Prf.eqTrans ?_ (scale_embed _ _).eqSymm)
+  refine (GaussianProjectedSum.embed_scale _ _).eqTrans (Prf.eqTrans ?_ (GaussianProjectedSum.embed_scale _ _).eqSymm)
   refine (natScale_congr (.eqRefl _) a).eqTrans ((euler_scale _ _ _ _ _ hd hr hi support).eqTrans ?_)
   exact natScale_congr (.eqRefl _) ((natScale_congr (.eqRefl _) a.eqSymm).eqTrans
-    (scale_embed _ _).eqSymm)
+    (GaussianProjectedSum.embed_scale _ _).eqSymm)
 
 #print axioms row_quotient_integer
 #print axioms row_multiple

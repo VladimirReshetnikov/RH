@@ -4,6 +4,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 
 | Module | Packet | Theorems |
 |---|---|---|
+| [`Analysis/RationalArithmetic/PrimeDivisibility/ScaledNumerator`](PrimeDivisibility/ScaledNumerator.lean) | Numerator divisibility | For r ≥ 1 and integral y, `numerator_dvd` shows that r divides the absolute numerator of any rational x whose Gaussian embedding equals r times that of y. |
 | [`Analysis/RationalArithmetic/PrimeDivisibility/DenominatorLoss`](PrimeDivisibility/DenominatorLoss.lean) | Prime-power divisibility | `lose_denominator` applies [`ValuationMul.cancel_factor`](../../AnalyticNumberTheory/ArithmeticFunctions/Factorization/ValuationMul.lean) to bound the precision lost to a denominator. |
 | [`Analysis/RationalArithmetic/PrimeDivisibility/FractionPrecision`](PrimeDivisibility/FractionPrecision.lean) | Prime-power divisibility | `precision_cancel` removes a common denominator at a cost of exactly its valuation in the input precision. `precision_natural_fraction` transfers the resulting congruence to normalized fractions. |
 | [`Analysis/RationalArithmetic/PrimeDivisibility/ScalarResidueValuation`](PrimeDivisibility/ScalarResidueValuation.lean) | Prime-power divisibility | For `p` prime and `p^δ y` integral at `p`, `cleared_value_of_scalar_residue` recovers valuation `r−δ` from residue order `r < k`. A zero residue certifies any natural lower bound `s` with `s+δ ≤ k`. |

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerSubstitutionNumerator
+import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.SparseEulerRows
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ScaledNumerator
 
 /-! Divisibility of a rational different coefficient. The Euler term
 and the term removed by monic division each carry the factor r.
