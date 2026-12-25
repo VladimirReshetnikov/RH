@@ -5603,6 +5603,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalScaledFieldTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledFieldTest.lean) | Given a target field, a nonsingular matrix J and the scaled regular action identity at x, `scaled_field_test` proves that the source multiplication matrix for x is zero or the algebra norm of x is nonzero. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTransport.lean) | The formula `powerTransport` requires J Eᵢ = T^i J on all basis indices. Theorem `powerTransport_at` recovers each instance. For commutative rational algebras with T in the target regular algebra, `scaled_identity` gives the full multiplication identity with scale J e, allowing singular J. |
 | [`Analysis/LinearAlgebra/Local/RationalPowerTransportField`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerTransportField.lean) | Theorem `field_of_powerTransport` proves the field laws for a commutative rational algebra when a nonsingular J intertwines its basis actions with powers of a single regular multiplication operator in a target field of the same dimension. |
+| [`Analysis/LinearAlgebra/Local/RationalGeneratorTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGeneratorTransport.lean) | In a power basis of dimension d > 1 with first column the unit, `entry_power` identifies each basis matrix with a power of the generator. Theorem `powerTransport_of_generator` reduces transport to T J = J E₁. For a commutative source, nonsingular J and regular T in a target field, `field_of_generator` transfers the field laws. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKrylovMatrix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKrylovMatrix.lean) | The term `krylov` packs d columns into a square matrix. Theorem `krylov_at` gives column i as T^i X. Theorems `krylov_zero` and `krylov_succ` identify the first column with X and each subsequent column with T applied to its predecessor. |
+| [`Analysis/LinearAlgebra/Local/RationalKrylovTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKrylovTransport.lean) | In a power basis, `krylov_intertwine` gives T J = J E₁ for the Krylov matrix J from the single relation `lastColumn`. For a commutative source of dimension above one and regular T in a target field, `field_of_lastColumn` gives the source field laws when J is nonsingular and the relation holds. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseOperator`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseOperator.lean) | Theorem `RationalFirstBlock.single_block` identifies the unique block inclusion with the identity matrix. For P ≥ 1 and i < φ(P), `base_operator` gives the basis matrix at i of the cyclotomic table as the multiplication operator for X^i. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30510,6 +30514,36 @@ a field, apply the scaled matrix
 identity to each source element.
 The determinant alternative then
 supplies the remaining field law.
+
+#### Testing a power basis through its generator
+
+[Reduce field transport to one matrix identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGeneratorTransport.lean).
+In dimension above one, each
+basis action is a power of the
+generator action. An intertwining
+identity for the generator then
+extends to the whole basis.
+
+[Construct a Krylov matrix from T and X](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKrylovMatrix.lean).
+The first column is X. Each
+subsequent column applies T once
+more, giving T^i X in column i.
+
+[Check only the final column of the generator identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKrylovTransport.lean).
+The Krylov recurrence verifies
+every earlier column. The remaining
+relation compares T^d X with the
+image of the final generator
+column. Together with nonsingularity
+this gives the field criterion.
+
+[Read the generator powers in the cyclotomic base table](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseOperator.lean).
+The single block inclusion acts as
+the identity and the shift has
+zero carry. Each basis matrix is
+therefore the ordinary cyclotomic
+multiplication operator for the
+corresponding power.
 
 #### A prime product for the selected progression
 
