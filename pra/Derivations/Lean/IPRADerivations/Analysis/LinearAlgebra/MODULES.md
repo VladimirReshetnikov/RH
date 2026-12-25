@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,301 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,302 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -17,6 +17,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalScalingDifference`](Matrices/RationalScalingDifference.lean) | Matrix scaling | For any rectangular rational matrix A and rational scalar z, `sub_scaled` proves the matrix identity A − zA = (1−z)A. |
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedOrbit`](Matrices/RationalWeightedOrbit.lean) | Weighted matrix orbits | Form U₀ = 0 and Uᵢ₊₁ = TUᵢ + W^(i+1)X. Theorem `weighted_geometric` gives TUᵢ + W^(i+1)X = W(Uᵢ + T^iX), and `weighted_orbit_integer` preserves integer entries for integer T,X. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKroneckerPower`](Matrices/RationalKroneckerPower.lean) | Matrix products | Theorem `power_matKron` gives (U ⊗ V)^i = U^i ⊗ V^i for square rational matrices. Theorems `period_matKron_same` and `period_matKron` preserve a common period and give period DE from U^D = I and V^E = I. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockCarry`](Matrices/RationalBlockCarry.lean) | Matrix products | For `factor` equal to B^a X, `factor_zero` and `factor_one` give X and B X. When X commutes with B, `compose` adds the two exponents. If X, Y and B commute pairwise, `swap` exchanges X and Y while preserving any fixed total exponent. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAssembleRows`](Matrices/RationalAssembleRows.lean) | Matrix rows | Theorem `assembleRows_at` identifies the cell at i,j of an r × m table with the j-th cell of the row returned by the program at i. Theorem `assembleRows_row` recovers the whole row as a rational matrix for every i < r. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowEvaluation`](Matrices/RationalRowEvaluation.lean) | Matrix rows | The term `dot` reads the single entry of a row times a column. Theorem `represents_dot` shows that for integral inputs the signed numerator `value` represents this entry with denominator one. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSignedTranspose`](Matrices/RationalSignedTranspose.lean) | Matrix rows | The signed transpose `RationalSignedTranspose.dual` of a square matrix keeps the even columns of the transpose and negates its odd columns. Theorems `dual_even` and `dual_odd` identify their entries. Theorem `entries_dual` preserves the entry bound. |

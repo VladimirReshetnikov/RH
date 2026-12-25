@@ -5589,6 +5589,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalIntegerStructureTable`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegerStructureTable.lean) | The formula `integerColumns` tests the product columns of a structure table program. Theorem `integer_column_at` extracts the test for a given pair of basis indices, and `table_integer` gives integrality of all the resulting multiplication matrices. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalIntegral`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalIntegral.lean) | For P ≥ 1, integral radicand A and dimension N φ(P), `integer_multiplication` proves integrality of the radical multiplication matrices. Theorem `integer_empty` supplies the unused radicand for the single block in `integer_cyclotomic`. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RadicalIntegralOrder`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RadicalIntegralOrder.lean) | Given the field laws, an integral radicand, a positive conductor L and positive dimension N φ(L), `powerOrder_data` verifies the remaining order conditions. Theorems `radicalOrder_data` and `cyclotomicOrder_data` give the corresponding order data for the computed extension and base. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalPowerColumnProduct`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalPowerColumnProduct.lean) | In a monic quotient, `ascending_congr` preserves column equality on reversal and `standard_column` describes the action of X^k on one. Theorem `product_standard_at` identifies column zero for G X^k with column k for G. Theorem `product_unit` recovers G when k = 0. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalUnit`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalUnit.lean) | For positive conductor P, `modulus_data` gives the cyclotomic length and shape. Theorem `reduced_swap` exchanges the two basis powers, and `reduced_zero_right` and `reduced_zero_left` give the constant cases. In dimension N φ(P), `right_unit` proves that the first standard column is a right unit for the radical table. |
+| [`Core/DoubleCarry`](Lean/IPRADerivations/Core/DoubleCarry.lean) | Theorems `no_carry` and `single_carry` give the two cases for adding residues. For positive modulus N, `div_mod_add_rem` records the quotient from reducing a summand first and `double_carry` proves that swapping two successive additions preserves both the total carry and the final remainder. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalPowerColumnAction`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalPowerColumnAction.lean) | The matrix `operator` acts on ascending coefficient columns in a monic quotient. Theorems `operator_lift` and `operator_first` recover the Gaussian action and first column. Theorems `operator_product`, `operator_commute` and `operator_mul` give multiplication of operators, commutation and the column of the product remainder. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockCarry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockCarry.lean) | For `factor` equal to B^a X, `factor_zero` and `factor_one` give X and B X. When X commutes with B, `compose` adds the two exponents. If X, Y and B commute pairwise, `swap` exchanges X and Y while preserving any fixed total exponent. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30379,6 +30384,46 @@ gives integral multiplication
 matrices. The first standard column
 supplies an integral unit, and the
 table itself supplies the basis bound.
+
+#### Multiplication by powers and the constant column
+
+[Multiply a polynomial column by a basis power](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalPowerColumnProduct.lean).
+The first column of the action for
+G X^k is column k of the action
+for G. Taking k = 0 and reversing
+the coefficient order recovers
+the original column.
+
+[Verify the right unit of the radical table](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalUnit.lean).
+Multiplication by the constant
+column preserves each block.
+Inside the block the power X^0
+preserves the coefficients, so
+each basis vector remains fixed.
+
+[Exchange two successive additions modulo N](Lean/IPRADerivations/Core/DoubleCarry.lean).
+When reducing a sum in stages,
+retain the quotient at each step.
+For positive N, reversing the two
+additions gives the same total
+quotient and final remainder.
+
+[Represent monic multiplication on ascending columns](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalPowerColumnAction.lean).
+The first column recovers the
+coefficients. Multiplying the
+operators represents multiplication
+in the quotient, so the operators
+commute and their action gives
+the coefficients of the remainder.
+
+[Compose actions with a common carry matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockCarry.lean).
+A carry of a multiplies the
+coefficient matrix X by B^a
+on the left. If the coefficient
+matrices and B commute pairwise,
+exchanging their order gives the
+same action whenever the total
+carry agrees.
 
 #### A prime product for the selected progression
 
