@@ -5511,6 +5511,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/OrderBounds/RationalEmbeddedScaling`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalEmbeddedScaling.lean) | For any rational code x and Q ≥ 1, `scale_iff` identifies the magnitude bound A/Q on x with the bound A on Q x. Theorem `clear_scale` gives the forward implication, and `drop_scale` deduces the bound A on x from the same bound on Q x. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RationalTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RationalTrace.lean) | The term `realSum` sums the rational first coordinates of the first half of the compact samples. For P ≥ 3, Q ≥ 1 and p ≥ `realPrecision P Q`, `rational_trace` bounds the magnitude of the signed arithmetic trace minus twice `realSum` by 1/Q. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ScaledTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ScaledTrace.lean) | For P ≥ 3, Q ≥ 1 and p ≥ `realPrecision P Q`, `scaled_trace` bounds the magnitude of Q times the difference between the signed trace and twice `realSum` by one, uniformly in the frequency. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalEmbeddedTriangle`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalEmbeddedTriangle.lean) | For embedded rational codes, `embed_triangle` adds bounds A and B on the magnitudes of x − y and y − z to bound x − z by A + B. Theorem `scale_bound` multiplies a magnitude bound by any natural factor d. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalScaledComparison`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalScaledComparison.lean) | For positive d and c with d c β = t, `transfer_error` gives a magnitude bound A + d B on Q β − Y from bounds A on Q(t − d S) and B on Q S − c Y. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceCoordinate`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceCoordinate.lean) | The code `coordinate P c k` normalizes the signed arithmetic trace at frequency k by 2c. For c ≥ 1, `clear_coordinate` shows that multiplication by 2c recovers the integer code of the signed trace. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceCoordinateBound`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceCoordinateBound.lean) | For P ≥ 3, positive c and Q, and p ≥ `realPrecision P Q`, `coordinate_bound` turns a magnitude bound B on Q · `realSum` − c Y into the bound 1 + 2 B on Q · `coordinate` − Y. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29679,6 +29683,37 @@ Q to clear the radius denominator.
 The resulting error bound is one
 for every frequency at the same
 precision.
+
+#### Error bounds for normalized trace coordinates
+
+[Combine two rational error estimates](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalEmbeddedTriangle.lean).
+Pass through an intermediate code y
+to add the bounds on x − y and y − z.
+Multiplying a rational difference by
+a natural d multiplies its error
+bound by d.
+
+[Compare observations made at different scales](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalScaledComparison.lean).
+Multiply the second error by d so
+the terms involving d Q S cancel.
+The two bounds give A + d B for
+d c (Q β − Y). Since d c is positive,
+this also bounds Q β − Y.
+
+[Normalize the signed trace by 2c](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceCoordinate.lean).
+The factor two accounts for using
+one sample per conjugate pair and c
+allows a change of basis. Multiplying
+by 2c recovers the signed trace code
+for every positive c.
+
+[Bound the normalized trace coordinate error](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceCoordinateBound.lean).
+The scaled approximation to the signed
+trace has error at most one. Apply
+the comparison with d = 2 to include
+the bound B on the real sum error.
+This gives 1 + 2 B for the scaled
+coordinate error.
 
 #### A prime product for the selected progression
 

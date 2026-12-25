@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,116 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,118 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1023,6 +1023,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RealPrecision`](ArithmeticFunctions/Ramanujan/RealPrecision.lean) | Ramanujan sums | For P ≥ 3 and Q ≥ 1, `real_trace_at` gives error at most 1/Q for twice the real part of the first half sum against the signed arithmetic trace whenever p ≥ `realPrecision P Q`. The threshold uses the binary length of the error numerator times Q and works for every k. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RationalTrace`](ArithmeticFunctions/Ramanujan/RationalTrace.lean) | Ramanujan sums | The term `realSum` sums the rational first coordinates of the first half of the compact samples. For P ≥ 3, Q ≥ 1 and p ≥ `realPrecision P Q`, `rational_trace` bounds the magnitude of the signed arithmetic trace minus twice `realSum` by 1/Q. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ScaledTrace`](ArithmeticFunctions/Ramanujan/ScaledTrace.lean) | Ramanujan sums | For P ≥ 3, Q ≥ 1 and p ≥ `realPrecision P Q`, `scaled_trace` bounds the magnitude of Q times the difference between the signed trace and twice `realSum` by one, uniformly in the frequency. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceCoordinate`](ArithmeticFunctions/Ramanujan/TraceCoordinate.lean) | Ramanujan sums | The code `coordinate P c k` normalizes the signed arithmetic trace at frequency k by 2c. For c ≥ 1, `clear_coordinate` shows that multiplication by 2c recovers the integer code of the signed trace. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceCoordinateBound`](ArithmeticFunctions/Ramanujan/TraceCoordinateBound.lean) | Ramanujan sums | For P ≥ 3, positive c and Q, and p ≥ `realPrecision P Q`, `coordinate_bound` turns a magnitude bound B on Q · `realSum` − c Y into the bound 1 + 2 B on Q · `coordinate` − Y. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/CoefficientTrace`](ArithmeticFunctions/Ramanujan/CoefficientTrace.lean) | Ramanujan sums | Read each coefficient of the exact Ramanujan trace. `exact_term_at` identifies the weighted term and `arithmetic_signed` gives its Ramanujan factor as a signed pair. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/CoordinateNumerator`](ArithmeticFunctions/Ramanujan/CoordinateNumerator.lean) | Ramanujan sums | `coefficient_product` reads a term of the coordinate numerator. For `k ≤ P`, `arithmetic_shift` identifies its factor at index `i` with the Ramanujan value at `i + (P − k)`. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ShiftedTrace`](ArithmeticFunctions/Ramanujan/ShiftedTrace.lean) | Ramanujan sums | `trace_shift` identifies the trace of the polynomial padded by `P − k` places with its shifted coordinate numerator. The extra zero terms make no contribution. |
