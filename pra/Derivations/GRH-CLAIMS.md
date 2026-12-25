@@ -5636,6 +5636,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFieldFamily`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFieldFamily.lean) | Theorem `base_field_at_prime` proves the field laws for the cyclotomic table from split trace data at a suitable prime above the relation height. Theorem `base_field_of_family` selects such a prime for a fixed trace order and generator giving split data at every prime. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorField`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorField.lean) | In a generated model, `Chain.base_field` and `Conductor.base_field` give the field laws for the computed cyclotomic table at a conductor supplied by descending prime factors. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclotomicConductorOrder`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclotomicConductorOrder.lean) | In a generated model, `Chain.cyclotomic_order` and `Conductor.cyclotomic_order` verify the full order data for the computed cyclotomic base of dimension φ(M) from a descending prime factorization of M. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasePeriod`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasePeriod.lean) | For φ(P) > 1, `base_transport_of_family` obtains a fixed change of basis and `base_power_transport` transfers the basis actions. Theorems `base_period_of_transport` and `base_period_of_family` give the identity at exponent P. Theorem `base_rows_of_transport` carries normalized rows at each splitting prime. |
+| [`Analysis/LinearAlgebra/Local/RationalNaturalReading`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNaturalReading.lean) | Theorem `sDivisible_of_atLeast` gives scalar divisibility from integrality and a valuation bound. For a prime p and matrices congruent at precision k, `natural_reading` gives equal remainders modulo p^k at any position where both entries are natural codes. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiSplitOrder`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSplitOrder.lean) | For prime q, q−1 = hM, h ≥ 1 and M ≥ 2, `split_order_dvd` gives M ∣ j from T^j X = X using normalized split rows and q-integral T and X. If T^M = I, `split_order` gives T^j = I exactly when M divides j. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseOrder`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseOrder.lean) | For φ(P) > 1 and a uniform family of split fields, `base_order_of_family` shows that the jth power of the computed cyclotomic generator is the identity exactly when P divides j. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOrderStride`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrderStride.lean) | For s ≥ 1 and P = N s, `order_stride` transfers the equivalence between U^(j s) = I and P ∣ j s to the equivalence between (U^s)^j = I and N ∣ j. |
+| [`Analysis/LinearAlgebra/Local/RationalFieldPeriod`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFieldPeriod.lean) | For a regular field operator U and 0 < j < N, `field_nonfixed` deduces that U^j − I is nonsingular from the equivalence of U^j = I with N ∣ j. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPrimitiveAction`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPrimitiveAction.lean) | For N dividing P, `primitiveAction` takes the power P/N of the generator. With φ(P) > 1 and a uniform split field family, `primitive_regular`, `primitive_order` and `primitive_period` give a regular action of exact order N. Theorem `primitive_nonfixed` gives a nonzero determinant for each intermediate power minus the identity. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30798,6 +30805,58 @@ The field theorem for the factored
 conductor supplies the remaining
 condition for the computed integral
 order in the first block.
+
+#### Exact order of the cyclotomic generator
+
+[Transport the period and the split rows](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasePeriod.lean).
+One sufficiently large splitting
+prime gives the change of basis.
+It transfers the identity at
+exponent P and works again at
+any splitting prime to carry
+the normalized rows.
+
+[Read a natural congruence in a rational matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNaturalReading.lean).
+At a position containing natural
+codes, the valuation bound on the
+difference gives equality of the
+two natural remainders modulo
+the prescribed prime power.
+
+[Detect returns on the row at label one](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSplitOrder.lean).
+At this unit label the eigenvalue
+has exact order M. If a power
+of T fixes the normalizing column,
+the same power of the eigenvalue
+is one, so M divides the exponent.
+
+[Verify the exact order of the generator](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseOrder.lean).
+The transferred period gives a
+return at exponent P. A normalized
+row at one splitting prime forces
+every return exponent to be a
+multiple of P.
+
+[Take a stride in the matrix powers](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrderStride.lean).
+If P = N s and s is positive,
+test U at exponent j s. Cancelling
+s in the divisibility condition
+gives the order test for U^s
+at exponent j.
+
+[Rule out fixed vectors at intermediate powers](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFieldPeriod.lean).
+In the regular representation of
+a field the difference U^j − I
+is either zero or invertible.
+The order test excludes zero
+for 0 < j < N.
+
+[Build a regular action for every divisor of the conductor](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPrimitiveAction.lean).
+Take the generator to the power
+P/N. The stride test gives exact
+order N. For 0 < j < N, subtracting
+the identity from the jth power
+gives a nonsingular matrix.
 
 #### A prime product for the selected progression
 

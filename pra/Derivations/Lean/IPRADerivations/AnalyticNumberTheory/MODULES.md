@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,149 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,150 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -123,6 +123,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiRowDetection`](ModularArithmetic/JacobiRowDetection.lean) | Jacobi image tests | Theorem `unitAgreement_at` reads a congruence at one unit label. For prime q, q−1 = hM, h ≥ 1 and m ≤ φ(M), `detect_rows` recovers congruence of two q-integral matrices from their agreement on all unit rows of a normalized split table for an integral operator and q-integral column. |
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiFinalRelation`](ModularArithmetic/JacobiFinalRelation.lean) | Jacobi image tests | For prime q, q−1 = hM, h ≥ 1 and m ≤ φ(M), `exact_relation` proves T^m X = J w for the Krylov matrix J from `relationRows` on normalized split rows and q above `relationHeight`. It assumes integral T and q-integral X,w. |
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiKrylovReading`](ModularArithmetic/JacobiKrylovReading.lean) | Jacobi image tests | For normalized split rows and q-integral T,X, `read_power` evaluates T^j X at a unit label modulo the prime q and `read_krylov` gives the row of powers. For q-integral w, `wrapReadings_at` reads the relation on one unit label and `wrap_agreement` deduces agreement between T^m X and the Krylov matrix times w on every unit row. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiSplitOrder`](ModularArithmetic/JacobiSplitOrder.lean) | Jacobi image tests | For prime q, q−1 = hM, h ≥ 1 and M ≥ 2, `split_order_dvd` gives M ∣ j from T^j X = X using normalized split rows and q-integral T and X. If T^M = I, `split_order` gives T^j = I exactly when M divides j. |
 | [`AnalyticNumberTheory/ModularArithmetic/SignedLabelRepresentative`](ModularArithmetic/SignedLabelRepresentative.lean) | Signed residues | For n ≥ 1 and a signed code x = a−b, `dvd_representative` proves that x and the natural number a+(n−1)b are congruent modulo n. |
 | [`AnalyticNumberTheory/ModularArithmetic/RootPowerSum`](ModularArithmetic/RootPowerSum.lean) | Roots of unity | For prime q, `dvd_gd_of_power_eq` gives q ∣ gd(x,y,l) when x,y are distinct modulo q but their l-th powers agree. Theorem `dvd_root_power_sum` applies this to the geometric sum of a nontrivial l-th root w^s. |
 | [`AnalyticNumberTheory/ModularArithmetic/CoprimePowerProjections`](ModularArithmetic/CoprimePowerProjections.lean) | Roots of unity | For coprime D,E ≥ 1, q ≥ 2 and W^(DE) ≡ 1 modulo q, `project_period` and `project_product` split W into roots of periods D and E whose product is W modulo q. Theorem `project_detect` transfers an order test on W to either projected root. |
