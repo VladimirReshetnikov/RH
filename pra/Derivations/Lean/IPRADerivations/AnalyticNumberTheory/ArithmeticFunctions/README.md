@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **344 Lean modules** across 7 subdirectories. Classical arithmetic functions in iPRA: Dirichlet convolution algebra, divisor sums, prime-power factorization and valuations, von Mangoldt's function, Möbius/Mertens/Liouville identities, Ramanujan sums and cyclic projector, and Euler's totient.
+This directory contains **348 Lean modules** across 7 subdirectories. Classical arithmetic functions in iPRA: Dirichlet convolution algebra, divisor sums, prime-power factorization and valuations, von Mangoldt's function, Möbius/Mertens/Liouville identities, Ramanujan sums and cyclic projector, and Euler's totient.
 
 ## Subdirectories
 
@@ -13,7 +13,7 @@ This directory contains **344 Lean modules** across 7 subdirectories. Classical 
 | `Factorization/` | 55 | [Cancel a common factor](Factorization/ResidueCancellation.lean) modulo prime powers. [Split a factor trace](Factorization/FactorTraceSplit.lean) into processed and remaining parts. [Track shifted residues](Factorization/ShiftedResidue.lean). [Bound the sum of p-parts](Factorization/PrimePartSum.lean). [Remove LCM factors from a factorial](Factorization/FactorialLcm.lean). [Factorial prime support](Factorization/FactorialSupport.lean), [prime support of a ratio](Factorization/FactorialPrimeRange.lean), [maxima over prime powers](Factorization/PrimePowerMaximum.lean), [extract a divisor with prescribed power](Factorization/PrimePowerRoot.lean), [finite products of prime powers](Factorization/PrimePowerProduct.lean), prime-power valuations, [cancellation modulo a prime power](Factorization/PrimePowerCancellation.lean), gcd/lcm valuation laws, radical, binomial lcm, factor traces, [scaling a gcd](Factorization/ScaledGcd.lean), [counting simultaneous multiples](Factorization/ComplementaryDivisors.lean) and [shifted simultaneous multiples](Factorization/ShiftedDivisors.lean). |
 | `Mangoldt/` | 11 | Von Mangoldt Λ identities, factorial/harmonic Λ sums, and Möbius–Mangoldt relations. |
 | `Mobius/` | 18 | [Expand coprimality masks](Mobius/CoprimePrefix.lean) in finite signed sums. Möbius cancellation and inversion, multiplicativity, Mertens recursions/bounds, Liouville λ and the [coprimality mask](Mobius/CoprimeMask.lean) on [all residues](Mobius/ResidueMask.lean). |
-| `Ramanujan/` | 204 | [Cancel the Ramanujan weights in each norm fiber](Ramanujan/NormFibers.lean). [Cancel on each residue class of a proper divisor](Ramanujan/ResidueSum.lean). [Divisor coefficients](Ramanujan/Trace.lean), [column pairings](Ramanujan/DivisorGram.lean), [signed transform](Ramanujan/Transform.lean) and [the exact square sum](Ramanujan/Norm.lean). [Unit invariance](Ramanujan/Invariance.lean) and [rational samples](Ramanujan/Rational.lean) give the same budget in rational arithmetic, and [the cyclic Ramanujan projector](Ramanujan/CyclicProjector.lean) proves subgroup annihilation, Hölder's formula, scaled idempotence and unit-invariant scalar readout, and [the normalized rational projector](Ramanujan/RationalProjector.lean) lifts `E_P` and its unit-invariant readout to `rationalProduct (cyclicTensor P) P`. |
+| `Ramanujan/` | 208 | [Cancel the Ramanujan weights in each norm fiber](Ramanujan/NormFibers.lean). [Cancel on each residue class of a proper divisor](Ramanujan/ResidueSum.lean). [Divisor coefficients](Ramanujan/Trace.lean), [column pairings](Ramanujan/DivisorGram.lean), [signed transform](Ramanujan/Transform.lean) and [the exact square sum](Ramanujan/Norm.lean). [Unit invariance](Ramanujan/Invariance.lean) and [rational samples](Ramanujan/Rational.lean) give the same budget in rational arithmetic, and [the cyclic Ramanujan projector](Ramanujan/CyclicProjector.lean) proves subgroup annihilation, Hölder's formula, scaled idempotence and unit-invariant scalar readout, and [the normalized rational projector](Ramanujan/RationalProjector.lean) lifts `E_P` and its unit-invariant readout to `rationalProduct (cyclicTensor P) P`. |
 | `Totient/` | 31 | Euler's totient φ: Euler product, divisor sum ∑ φ(d) = n, totatives, and gcd-fiber sums. |
 
 ## A bounded product for the Voronoi estimate
@@ -643,6 +643,28 @@ using `conjugate_label`. For i < φ(P),
 the sample at φ(P) − 1 − i is within
 `conjugateBudget` / `unit t` of the
 conjugate at i.
+
+[Compare the sums of complementary blocks](Ramanujan/ConjugateBlock.lean)
+with `conjugate_block` when φ(P) = 2q.
+The error bound is q · `conjugateBudget`
+divided by `unit t`, uniformly in k.
+
+[Use twice the real part of the first block sum](Ramanujan/HalfTrace.lean)
+with `half_trace`. The distance to
+the full compact trace has the same
+bound as the conjugate block error.
+
+[Estimate the arithmetic trace from half the samples](Ramanujan/RealTrace.lean)
+using `real_trace`. Theorem `half_degree`
+gives the required split for P ≥ 3.
+The error numerator is `halfDegree P`
+times `conjugateBudget` plus one.
+
+[Choose a common precision for every frequency](Ramanujan/RealPrecision.lean)
+with `realPrecision P Q`. For P ≥ 3
+and positive Q, `real_trace_at` bounds
+the error by 1/Q at any precision
+at least this large.
 
 ## Reading companion products
 

@@ -2307,6 +2307,46 @@ $F=hH(1+\mathrm{height}(W))$ for the previous test. The constants
 $D_*,J',B',F$ are fixed before choosing $Q$. The remaining
 approximation concerns the original rows and the lower functional.
 
+## The real cyclotomic trace at one precision
+
+Let $L\ge 3$ be the conductor, $m=\varphi(L)/2$, and $a_i$ the
+increasing list of unit residues. The
+[rank identity](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ReducedResidueRank.lean)
+counts the units in the suffix starting at $L-a_i$ by reflecting
+it onto $1,\ldots,a_i$. Hence
+[$a_{2m-1-i}=L-a_i$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ReducedResidueReflection.lean).
+This works for a variable conductor inside iPRA.
+
+Write $S_k$ for the sum of the first $m$ samples of the powers
+$\zeta_L^{ka_i}$ at precision $p$ and $c_L(k)$ for the signed
+integer Ramanujan sum. At the original full trace precision
+$p\ge\mathrm{phase}(L,t)$, the
+[real trace estimate](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RealTrace.lean)
+gives
+
+$$
+  |2\operatorname{Re} S_k-c_L(k)|\le (mC+1)/2^t,
+$$
+
+where $C$ is `conjugateBudget`. The
+[reversed second block](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConjugateBlock.lean)
+costs $mC/2^t$, even for $k=0$. The remaining $1/2^t$ comes from
+the [full trace](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ObservedTrace.lean).
+Its [Möbius expansion](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Mobius.lean)
+uses [finite Fubini](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianRationalFubini.lean)
+to sum first over residues for each divisor.
+This exchange is exact.
+
+For $Q\ge 1$, take $t$ to be the binary length bound for
+$(mC+1)Q$. Then
+[`Ramanujan.real_trace_at`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RealPrecision.lean)
+gives error at most $1/Q$ simultaneously for every $k$ at any
+$p\ge\mathrm{realPrecision}(L,Q)$. The arithmetic target at
+$k=0$ is [exactly the degree](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Degree.lean).
+To apply this to $Q\beta-RK$, we still need to relate the actual
+rows restricted along $K$ to these samples, including the change
+of basis, denominator and rounding errors.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -2321,4 +2361,4 @@ approximation concerns the original rows and the lower functional.
 3. Supply the arithmetic witnesses for the graph and the extra
    point. For the unit bound, construct the original evaluation rows
    at the chosen precision. Verify their Gaussian basis tests and
-   bound the error of the real sum on the original lower basis.
+   transfer the real cyclotomic trace estimate to the lower basis.

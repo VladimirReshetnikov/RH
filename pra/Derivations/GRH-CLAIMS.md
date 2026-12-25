@@ -5503,6 +5503,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/ReducedResidueReflection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ReducedResidueReflection.lean) | For P ≥ 2 and i < φ(P), `label_reflection` shows that the reduced residue at position φ(P) − 1 − i is P minus the residue at i. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConjugateSample`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConjugateSample.lean) | For P ≥ 2, s < P and p ≥ `phasePrecisionFloor t`, `power_sample_conjugate` places the k-th power sample at P − s within `conjugateBudget` / `unit t` of the conjugate of the sample at s, including k = 0. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConjugateLabel`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConjugateLabel.lean) | For P ≥ 2, i < φ(P) and p ≥ `phasePrecisionFloor t`, `conjugate_label` places the compact k-th power sample at φ(P) − 1 − i within `conjugateBudget` / `unit t` of the conjugate of the sample at i. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConjugateBlock`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConjugateBlock.lean) | For P ≥ 2, φ(P) = 2q and p ≥ `phasePrecisionFloor t`, `conjugate_block` shows that the sum of the second q samples differs from the conjugate of the first block sum by at most q · `conjugateBudget` / `unit t` for every frequency k. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/HalfTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/HalfTrace.lean) | For P ≥ 2, φ(P) = 2q and p ≥ `phasePrecisionFloor t`, `half_trace` bounds the distance between twice the real part of the first block sum and the full compact trace by q · `conjugateBudget` / `unit t`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RealTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RealTrace.lean) | For P ≥ 3, `half_degree` shows that q = `halfDegree P` satisfies 2q = φ(P). At p ≥ `phase P t`, `real_trace` bounds the distance between twice the real part of the first block sum and the signed arithmetic trace by (q · `conjugateBudget` + 1) / `unit t`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RealPrecision`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RealPrecision.lean) | For P ≥ 3 and Q ≥ 1, `real_trace_at` gives error at most 1/Q for twice the real part of the first half sum against the signed arithmetic trace whenever p ≥ `realPrecision P Q`. The threshold uses the binary length of the error numerator times Q and works for every k. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29606,6 +29610,39 @@ label. Apply the sample estimate
 at this residue to control the
 distance to the conjugate, with
 the same bound for every k.
+
+#### Real approximations from half the reduced residues
+
+[Compare the two halves of the compact trace](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConjugateBlock.lean).
+Reverse the second block so that
+each label pairs with its complement
+in the first block. The error of the
+second sum against the conjugate of
+the first is at most q times the
+individual sample error.
+
+[Recover the compact trace from the real part of the first block](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/HalfTrace.lean).
+Add the first block sum to its
+conjugate to obtain twice its real
+part. Cancelling the common first
+block leaves only the error from
+replacing the second block.
+
+[Approximate the signed arithmetic trace](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RealTrace.lean).
+For P ≥ 3, count the reduced residues
+smaller than their complements to
+obtain q = φ(P)/2. Combine the error
+from the conjugate block with the
+full trace sampling error, adding
+one to the numerator at the same
+precision.
+
+[Choose one precision for a target error of 1/Q](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RealPrecision.lean).
+Multiply the error numerator by Q.
+Use its binary length as the input
+to the phase schedule. The resulting
+precision works for every frequency
+at the same conductor.
 
 #### A prime product for the selected progression
 
