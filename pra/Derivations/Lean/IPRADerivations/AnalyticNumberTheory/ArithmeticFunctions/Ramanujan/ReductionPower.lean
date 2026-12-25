@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.GaussianReconstruction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionProduct
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ReductionReadout
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ReductionTrace
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.PowerReductionIntegral
 
 /-! # Evaluating reduced cyclotomic powers at a separated root
@@ -18,7 +19,9 @@ open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.FiniteSeries.Coefficients
 open LeanProofs.IPRA.Analysis.GaussianResidueDot (matrixResidueColumn)
+open LeanProofs.IPRA.Foundations.Table (table subst_table table_lookup)
 open TerminalVacuumCyclotomicHornerTrace (arithmetic_signed)
+open TerminalVacuumZetaCoordinate (arithmetic_shift subst_arithmetic)
 open Totient (phi)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q D j p h F R S W : PTm n}
@@ -29,16 +32,24 @@ theorem reduction_reproduces (hq : Γ ⊢[PRAAx] le one q)
       (pairT q (pairT (reduction D) j)) := by
   unfold Ramanujan.reproduces
   ipra_enter [hi] with [hq,hD,hj] using [subst_pairT,subst_reduction,phi]
-  refine Ramanujan.reproduces_row (full (Syn.shift D)) _ hq hi hj ?_ ?_ ?_
-  · ipra_enter [hb] with [hq,hD,hi] using [subst_pairT,subst_full,phi]
-    exact Ramanujan.residue_column_holds hq hD hi
-      ((full_at hD hi (in_period hD hb)).eqTrans
-        ((period_trace _ hD (le_of_lt hi)).eqSymm.eqTrans (arithmetic_signed _ _)))
+  ipra_scope i sh Δ
+  -- Take the first φ(D) translated arithmetic columns as the input table.
+  let f : PTm 3 := TerminalVacuumZetaCoordinate.arithmetic (var 2) (var 0) (var 1)
+  have row : Δ ⊢[PRAAx] arithmeticRow (table f (sh D) (phi (sh D)) (sh D)) (sh D) i := by
+    unfold arithmeticRow
+    ipra_enter [hb] with [hi] using [subst_table,phi]
+    refine (table_lookup f _ _ _ _ _ hi hb).eqTrans ?_
+    simp only [f,subst_arithmetic,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
+    exact .eqRefl _
+  refine Ramanujan.reproduces_row (table f (sh D) (phi (sh D)) (sh D)) _ hq hi hj ?_ ?_ ?_
+  · ipra_enter [hb] with [hq,hD,hi] using [subst_pairT,subst_table,phi]
+    refine Ramanujan.residue_column_holds hq hD hi ((table_lookup f _ _ _ _ _ hi hb).eqTrans ?_)
+    simp only [f,subst_arithmetic,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
+    exact (arithmetic_shift _ _ _ (le_of_lt hi)).eqTrans (arithmetic_signed _ _)
   · ipra_enter [hb] with [hD,hj] using [subst_reduction,phi]
     exact matrix_integer hD hb hj
   · exact Ramanujan.residue_column_holds hq hD hi
-      ((reconstruct hD hi hj).eqTrans
-        ((period_trace _ hD (le_of_lt hi)).eqSymm.eqTrans (arithmetic_signed _ _)))
+      (reconstruct_signed hD hi hj (le_of_lt hi) row (exact_at _ _ hD))
 
 variable [Coefficients] [ModularCoefficients]
 

@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionTrace
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ReductionTrace
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassOrderWitness
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicIntegralTrace
 
 /-! The shifted trace of a reduced monomial is exactly a residue-difference
 entry of the full periodic table. This applies at every positive conductor. -/
@@ -15,16 +17,11 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open GaussianPolynomialDeterminantTerms (subst_cell)
 open SpreadNeighborCyclotomic (traceProduct unit_parts read_scan translated_product exchanged_product)
-open TerminalVacuumCyclotomicHornerTrace (arithmetic arithmetic_signed subst_arithmetic)
+open TerminalVacuumCyclotomicHornerTrace (arithmetic arithmetic_signed)
 open TerminalVacuumCyclotomicEvaluation (coeffBody)
 open TerminalVacuumZetaCoordinate (numerator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q i : PTm n}
-
-theorem exact_at (j b : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] actual q j b ≐ arithmetic q (j+b) := by
-  ipra_rw [Common.pos_of_one_le hq] using [subst_actual,subst_arithmetic]
-  exact exact_shift _ _ _
 
 theorem period_trace (j : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hi : Γ ⊢[PRAAx] le i q) :

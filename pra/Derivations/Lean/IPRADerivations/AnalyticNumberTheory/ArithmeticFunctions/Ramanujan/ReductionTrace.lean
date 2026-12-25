@@ -1,7 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SlackRemoval.GaussianCanonicalEquality
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.ReductionNodes
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassOrderWitness
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicIntegralTrace
 
 /-! Eliminate the numerical phase error by the rational code separation theorem.
 The result is an exact Ramanujan trace identity for every shifted column. -/
@@ -18,7 +16,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_symmetric)
 open GaussianRationalMetric (distanceBounded qsub qsub_canonical)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open TerminalVacuumCyclotomicHornerTrace (arithmetic)
+open TerminalVacuumCyclotomicHornerTrace (arithmetic subst_arithmetic)
 open TerminalVacuumCyclotomicCompactTrace (power_trace_eq)
 open GaussianRationalFiniteSum (sum_canonical)
 open TerminalVacuumCyclotomicCofactorCap (coefficientCap)
@@ -65,6 +63,14 @@ theorem exact_shift (k j b : PTm n) :
   exact remove (sum_canonical _ _ _) (qsub_canonical _ _)
     (approximation k j b (phaseClock P j b t) t (le_refl _))
 
+variable {q : PTm n}
+
+theorem exact_at (j b : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+    Γ ⊢[PRAAx] actual q j b ≐ arithmetic q (j+b) := by
+  ipra_rw [Common.pos_of_one_le hq] using [subst_actual,subst_arithmetic]
+  exact exact_shift _ _ _
+
 #print axioms exact_shift
+#print axioms exact_at
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborTraceReduction

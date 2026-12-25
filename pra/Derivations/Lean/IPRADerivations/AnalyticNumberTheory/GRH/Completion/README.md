@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,924 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,922 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1129,15 +1129,15 @@ uses the [companion recurrence](../../../Analysis/Polynomials/SpecialPolynomials
 
 ## From the shifted estimate to the trace product
 
-The [exact shifted trace](SpreadNeighborTraceClassReductionTrace.lean)
+The [exact shifted trace](../../ArithmeticFunctions/Ramanujan/ReductionTrace.lean)
 uses a [canonical equality test](../../../Analysis/RationalArithmetic/OrderBounds/SlackRemoval/GaussianCanonicalEquality.lean).
 The [matrix product](SpreadNeighborTraceClassReductionProduct.lean)
 uses the [arithmetic reconstruction](../../ArithmeticFunctions/Ramanujan/ReductionReadout.lean).
 
 ## Evaluating the reduced power columns
 
-The [column calculation](SpreadNeighborTraceClassReductionPower.lean)
-combines [exact reconstruction](SpreadNeighborTraceClassReductionProduct.lean)
+The [column calculation](../../ArithmeticFunctions/Ramanujan/ReductionPower.lean)
+combines [signed reconstruction](../../ArithmeticFunctions/Ramanujan/ReductionReadout.lean)
 with the [power test](../../ArithmeticFunctions/Ramanujan/PowerRelation.lean).
 It recovers `W^j` for every `j < D` at positive prime-power precision
 when the powers are separated and the prime does not divide `D`.

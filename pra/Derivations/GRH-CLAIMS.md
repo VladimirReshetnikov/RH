@@ -12736,10 +12736,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/CompanionMatrices/GaussianMonicCyclicBasis`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicCyclicBasis.lean) | The initial cyclic vector evaluates to one at any Gaussian input, independently of the companion parameter. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ReductionEstimate`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ReductionEstimate.lean) | Estimate evaluations of the monic recurrence after multiplying by an arbitrary phase power. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ReductionNodes`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ReductionNodes.lean) | Specialize the shifted evaluation estimate to the literal primitive labels. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionTrace.lean) | Identify every shifted trace of a reduction column with the corresponding Ramanujan value. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionTrace.lean) | For every positive conductor, `exact_at` identifies the shifted trace of a reduction column with the corresponding Ramanujan value. Theorem `exact_shift` gives the identity at a successor conductor. |
 | [`GRH/Completion/SpreadNeighborTraceClassReductionRead`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionRead.lean) | Identify the shifted Ramanujan weight and the coordinate numerator of a reduced power with the corresponding trace entries. |
 | [`GRH/Completion/SpreadNeighborTraceClassReductionProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionProduct.lean) | `full_row` identifies each row on the first `φ(q)` columns, and `reconstruct` recovers each shifted trace entry by multiplying those columns by the power reduction. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionPower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean) | For positive conductor `D` and `j < D`, `reduction_reproduces` reconstructs column `j` of the Ramanujan table modulo every positive integer. At modulus `p^h` with prime `p ∤ D`, `h ≥ 1` and separated powers of period `D`, `reduced_power` evaluates the reduction column as `W^j`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPower`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPower.lean) | For positive conductor `D` and `j < D`, `reduction_reproduces` reconstructs column `j` of the Ramanujan table modulo every positive integer. At modulus `p^h` with prime `p ∤ D`, `h ≥ 1` and separated powers of period `D`, `reduced_power` evaluates the reduction column as `W^j`. |
 | [`GRH/Completion/SpreadNeighborTraceClassRootEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean) | For a separated root modulo `p^h` with `p ∤ D`, `reads_reduced_powers` evaluates every reduction column. For even `D ≥ 2`, `even_product_value` gives multiplicativity for integral rows. For every `D ≥ 3`, `wrap_evaluation_hom` gives the evaluation homomorphism for the packed source. |
 | [`GRH/Completion/SpreadNeighborTraceClassBlockProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassBlockProduct.lean) | For prime `p ∤ D` under the dyadic hypotheses, `opposite_reads_powers` gives the column readings at every reduced residue label. If `X² + δ` has no root modulo `p`, `opposite_block_mul` preserves the quadratic product of integral pairs in every selected block modulo `p^k` for `k ≥ 1`. |
 | [`GRH/Completion/SpreadNeighborTraceClassConjugateProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassConjugateProduct.lean) | Under the prime, coprimality and dyadic hypotheses, `conjugate_reads_powers` supplies the inverse power readings for every `i < φ(D)`. When `X² + δ` has no root modulo `p`, `conjugate_value_mul` proves multiplicativity for integral pairs modulo `p^k` at each such label. |
@@ -32276,7 +32276,7 @@ in descending order, so row `i` uses `slot (φ(q)) i`.
 across equality of row counts. The [coefficient and recurrence
 lemmas](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionInteger.lean) then prove [integrality at every exponent](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionIntegral.lean).
 This supplies integer entries to the [metric calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionMeasure.lean).
-The [column calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean) also recovers the corresponding
+The [column calculation](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPower.lean) also recovers the corresponding
 Ramanujan column modulo every positive integer.
 
 #### Testing a Ramanujan column relation at a root
@@ -32335,14 +32335,14 @@ every exponent.
 
 [`ReductionReadout`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionReadout.lean) needs only the first `φ(q)`
 entries of one row or column. Its signed reconstruction takes the
-shifted trace equality as a hypothesis. The [application](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionTrace.lean)
+shifted trace equality as a hypothesis. The [application](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionTrace.lean)
 uses the estimate at a computed precision and the
 [canonical equality criterion](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/SlackRemoval/GaussianCanonicalEquality.lean) to supply that identity.
 
 #### Evaluating every reduced power at a separated root
 
-For `D ≥ 1` and `j < D`, [`reduction_reproduces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean)
-combines [exact trace reconstruction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionProduct.lean) and the
+For `D ≥ 1` and `j < D`, [`reduction_reproduces`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPower.lean)
+combines [`reconstruct_signed`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionReadout.lean) and the
 [integer entries of the companion matrix of powers](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionIntegral.lean)
 with the [row congruence](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/GaussianReconstruction.lean). The coefficients
 of column `j` in the reduction matrix reproduce Ramanujan column `j`
@@ -32350,7 +32350,7 @@ from the first `φ(D)` columns at any positive modulus.
 
 Now let `q = p^h` for prime `p ∤ D` and `h ≥ 1`. With `F ≥ 1`,
 `R < q^F` and powers of `W` separated over period `D`,
-[`reduced_power`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean) evaluates each such column as `W^j`.
+[`reduced_power`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPower.lean) evaluates each such column as `W^j`.
 The argument cancels `D`, so it also works when `p` divides `φ(D)`.
 For `D ≥ 2` this includes the column at `j = φ(D)` giving the
 companion relation.
@@ -32364,7 +32364,7 @@ the value prescribed for the generator's `k`th power. With `q ≥ 2`,
 is a homomorphism from the monic algebra of width `k` into the target
 of width `F`. It preserves products even when the widths differ.
 
-At `k = φ(D)` the [companion column](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean) supplies the
+At `k = φ(D)` the [companion column](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPower.lean) supplies the
 power relation under its separation and prime-power hypotheses for
 `D ≥ 2`. The homomorphism requires `φ(D) ≥ 2` as well. For even
 `D ≥ 2`, [`even_product_value`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean) evaluates the product
@@ -32374,7 +32374,7 @@ remainder of two integral rows directly.
 
 [`phi_add_phi_le`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiRange.lean) proves `2φ(D) ≤ D` for even
 `D ≥ 2`. Thus if `i,j < φ(D)`, then `i+j < D` and the
-[reduced power formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean) applies at their sum.
+[reduced power formula](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPower.lean) applies at their sum.
 [`two_le_phi`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiRange.lean) gives `2 ≤ φ(D)` for all `D ≥ 3`,
 as required for the [monic evaluation map](Lean/IPRADerivations/Algebra/FiniteSeries/MonicScalarPower.lean)
 at width `φ(D)`. The upper bound also covers `D = 2`, where the
@@ -32423,7 +32423,7 @@ For the cyclotomic polynomial of degree `m = φ(D)`, the
 provided the shifted exponent is below `D`. The bound `2m ≤ D`
 suffices for all `j,b < m`. One source of this bound is
 [`phi_add_phi_le`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiRange.lean) for even `D ≥ 2`. Evaluating the
-column by [`reduced_power`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean) still requires its
+column by [`reduced_power`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPower.lean) still requires its
 prime power and separation hypotheses.
 
 #### Residue programs for the two coefficient orders
@@ -32466,7 +32466,7 @@ At a prime power, [`reads_reduced_powers`](Lean/IPRADerivations/AnalyticNumberTh
 Assume `D ≥ 1`, `q = p^h` with `p` prime, `h ≥ 1` and `p ∤ D`.
 Take `F ≥ 1`, `R < q^F` and a root `W` whose powers are separated
 over period `D`. [`reads_reduced_powers`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean) collects
-the [individual column evaluations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean) for `t < D`.
+the [individual column evaluations](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPower.lean) for `t < D`.
 
 * For even `D ≥ 2`, [`even_product_value`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean) uses
   [`2φ(D) ≤ D`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiRange.lean) to apply the [cyclotomic product
@@ -38584,7 +38584,7 @@ determinant argument.
   with a single factor of the conductor. The
   [integral companion calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicIntegralTrace.lean)
   proves integrality of the moments for integral input. In the
-  conductor basis the [shifted traces](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionTrace.lean)
+  conductor basis the [shifted traces](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionTrace.lean)
   identify the full Ramanujan table `P` with
   [`Rᵀ C R`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionFactor.lean), where `R` reduces
   the first `q` powers and `C` is the trace pairing on the
