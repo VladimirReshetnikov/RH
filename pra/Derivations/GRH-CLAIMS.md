@@ -5607,6 +5607,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalKrylovMatrix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKrylovMatrix.lean) | The term `krylov` packs d columns into a square matrix. Theorem `krylov_at` gives column i as T^i X. Theorems `krylov_zero` and `krylov_succ` identify the first column with X and each subsequent column with T applied to its predecessor. |
 | [`Analysis/LinearAlgebra/Local/RationalKrylovTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKrylovTransport.lean) | In a power basis, `krylov_intertwine` gives T J = J E₁ for the Krylov matrix J from the single relation `lastColumn`. For a commutative source of dimension above one and regular T in a target field, `field_of_lastColumn` gives the source field laws when J is nonsingular and the relation holds. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseOperator`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseOperator.lean) | Theorem `RationalFirstBlock.single_block` identifies the unique block inclusion with the identity matrix. For P ≥ 1 and i < φ(P), `base_operator` gives the basis matrix at i of the cyclotomic table as the multiplication operator for X^i. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasisReduction`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasisReduction.lean) | For P ≥ 1 and i,j < φ(P), `op_basis_reduction` reads the embedded entries of the product X^i X^j from column i+j of the reduction table when i+j < P. If i+j < φ(P), `op_basis_low` identifies the result with the standard column at i+j. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasePowers`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasePowers.lean) | The term `baseTable` specializes the cyclotomic multiplication table to one block. For P ≥ 1, `base_power` verifies the power basis condition in dimension φ(P). |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseLastColumn`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseLastColumn.lean) | When φ(P) > 1, `lastPower_at` identifies each embedded entry of the last column of multiplication by X with the corresponding entry of column φ(P) of the reduction table. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseField`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseField.lean) | For positive P, `base_field_one` proves the field laws directly when φ(P) = 1. In higher dimension, `base_field_of_lastPower` transfers them from a field of dimension φ(P) using a regular operator, a nonsingular Krylov matrix and the last column relation. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30544,6 +30548,37 @@ zero carry. Each basis matrix is
 therefore the ordinary cyclotomic
 multiplication operator for the
 corresponding power.
+
+#### The power basis of the cyclotomic table
+
+[Read products in the first period of the reduction table](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasisReduction.lean).
+Multiplication by X^i on the column
+for X^j reads column i+j while
+the sum of exponents is below P.
+Below φ(P) this gives a standard
+column directly.
+
+[Verify the power basis of the cyclotomic table](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasePowers.lean).
+For a positive modulus, the basis
+products below the degree give the
+power basis condition for the
+single block table.
+
+[Read the final column of multiplication by X](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseLastColumn.lean).
+If h = φ(P) exceeds one, multiplying
+X^(h−1) by X reaches degree h.
+Since h < P, the first period
+of the table still gives the
+reduction of X^h.
+
+[Transfer the field laws to the cyclotomic table](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseField.lean).
+Dimension one follows from the
+algebra laws. For h = φ(P) > 1,
+a regular operator T in a field
+and a vector v suffice when the
+Krylov matrix J is nonsingular
+and T^h v equals J times the
+last column of multiplication by X.
 
 #### A prime product for the selected progression
 

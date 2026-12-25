@@ -2528,10 +2528,38 @@ are integral as well. The [order criteria](Lean/IPRADerivations/AnalyticNumberTh
 then require the field property. For each regular representation
 matrix this means proving that it is zero or has nonzero determinant.
 
+## Comparing the base table with a known field
+
+The [power-basis calculation](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasePowers.lean)
+gives $E_i e_j=e_{i+j}$ when $i+j<h=\varphi(P)$. If $h>1$, the
+[last column](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseLastColumn.lean)
+$w=E_1 e_{h-1}$ has the coefficients of $X^h$ reduced modulo $\Phi_P$.
+
+Suppose a known field of dimension $h$ contains a multiplication
+operator $T$. From a starting vector $v$ form the
+[Krylov matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKrylovMatrix.lean)
+$J=[v,Tv,\ldots,T^{h-1}v]$. The identity $T^h v=Jw$ gives
+$TJ=JE_1$ by [checking the last column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKrylovTransport.lean).
+Taking powers yields $JE_i=T^iJ$ for every $i<h$.
+
+Write $R(x)$ for multiplication by $x$ in the base table and $S(y)$
+for multiplication in the known field. The
+[scaled identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTransport.lean)
+is $S(Je_0)J R(x)=S(Jx)J$. It allows arbitrary $v$.
+Assume $J$ is invertible. If $S(Jx)=0$, evaluation on the field unit
+gives $Jx=0$, hence $x=0$. If $S(Jx)$ has nonzero determinant, the
+right side does too, so $R(x)$ has nonzero determinant. Thus
+[`base_field_of_lastPower`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseField.lean)
+requires the last-column identity and nonsingularity of $J$ for
+the chosen comparison. The same file proves the field property
+directly in dimension one.
+
 ## Lean work remaining
 
-1. Prove the field property for the chosen tables and
-   construct their cyclic actions. Verify the fixed-axis hypotheses
+1. For the base, identify the comparison field and verify the
+   last-column identity and nonsingularity. Prove the field property
+   for the radical table and construct the cyclic action.
+   Verify the fixed-axis hypotheses
    or supply the more general fixed-element laws. Supply integral
    separating coefficients.
    Construct the residue character and prove
