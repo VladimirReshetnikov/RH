@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootOffset
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicCompactTrace
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.CompactTrace
 
 /-! Specialize the cyclic difference estimate to a primitive embedding. -/
 

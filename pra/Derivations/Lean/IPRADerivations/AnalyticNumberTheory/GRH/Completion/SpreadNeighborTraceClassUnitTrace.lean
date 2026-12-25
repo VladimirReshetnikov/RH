@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalDifference
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootOffset
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicCompactTrace
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.CompactTrace
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassUnitSieve
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassTranslate
 

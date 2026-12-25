@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanUnit
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.Unit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicPowers
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianBoundedInverseApartness
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics

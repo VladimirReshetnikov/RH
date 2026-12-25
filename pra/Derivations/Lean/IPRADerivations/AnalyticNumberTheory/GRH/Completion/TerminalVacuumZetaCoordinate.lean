@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.CoordinateNumerator
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianUniformFiniteSumBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanUnit
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.Unit
 
 /-! The numerator of the original coordinate along the power of
 zeta uses the relative cyclotomic trace of the shifted polynomial.

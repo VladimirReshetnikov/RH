@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanColumn
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanSchedule
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.Column
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.Schedule
 import IPRADerivations.Analysis.Names.Order.GaussianFastValueCut
 import IPRADerivations.Analysis.Names.Scaling.GaussianNamedNaturalScale
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower

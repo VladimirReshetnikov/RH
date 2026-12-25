@@ -1,7 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.Trace
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.AdditiveCycleCancellation
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootPhaseArithmetic
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCyclicCharacter
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalMultiplesRange
 
 /-! The cycle on the multiples of a divisor in the rank-one
@@ -22,7 +21,6 @@ open CharacterAdditiveCycleCancellation (additiveCycle identity_additive_cycle n
 open CharacterCyclicRootMultiplication (cyclicProductBudget)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open CharacterRootSeparation (separationDenominator separationPrecision)
-open RetainedCyclicCharacter (scaled_remainder)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 open GaussianRationalFiniteSum (sum)
@@ -99,7 +97,7 @@ theorem readback (p P F d k : PTm n) (hF : Γ ⊢[PRAAx] le one F)
   have size' : Δ ⊢[PRAAx] S P ≐ S d*S F := size
   have addr : Δ ⊢[PRAAx] rem (S k*(S d*i)) (S P) ≐ S d*rem (S k*i) (S F) :=
     (congrAp2 remF (by ipra_ring : Δ ⊢[PRAAx] S k*(S d*i) ≐ S d*(S k*i))
-      (size'.eqTrans (mul_comm _ _))).eqTrans (scaled_remainder (S F) (S d) (S k*i) hF hd)
+      size').eqTrans (Division.rem_scale (S d) (S k*i) (S F))
   have phase : Δ ⊢[PRAAx] rootSample (S p) (S P) (rem (S k*(S d*i)) (S P)) ≐
       rootSample (S p) (S d*S F) (S d*rem (S k*i) (S F)) :=
     root_congr size' addr

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitGeometric
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanCycle
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.Trace
 
 /-! Evaluate every divisor cycle of the split root. The output is the same exact natural amount used in the Möbius formula for the integral trace. -/
 
@@ -14,7 +14,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {p q i j k x y : PTm n}
 
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_congr)
 open TerminalVacuumRamanujanCycle (amount)
-open RetainedCyclicCharacter (scaled_remainder)
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_congr_both)
 variable {d F : PTm n}
 
@@ -73,7 +72,7 @@ theorem divisor_cycle (hp : Γ ⊢[PRAAx] Primes.prime p) (hq : Γ ⊢[PRAAx] le
     Γ ⊢[PRAAx] rem (series (wave p q (d*k)) F) (p*p) ≐ rem (amount F k) (p*p) := by
   have u := le_trans Common.one_le_two hp.andE₁
   have v := Common.pos_of_one_le (Common.one_le_mul p p u u)
-  have e := (congrAp2 remF (.eqRefl (d*k)) (h.eqTrans (mul_comm _ _))).eqTrans (scaled_remainder F d k hF hd)
+  have e := (congrAp2 remF (.eqRefl (d*k)) h).eqTrans (Division.rem_scale d k F)
   have w := periodic hp hq ap (d*k)
   ipra_rw [e] at w using [subst_wave]
   refine (series_same v w F).eqTrans ?_

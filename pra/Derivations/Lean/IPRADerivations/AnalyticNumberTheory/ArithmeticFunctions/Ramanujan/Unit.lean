@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.GcdSubstitution
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanTrace
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ObservedTrace
 import IPRADerivations.DiophantineNumberTheory.Coprime
 
 /-! The signed cyclotomic trace is independent of the choice of

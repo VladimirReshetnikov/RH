@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitCycle
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanTrace
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ObservedTrace
 import IPRADerivations.Core.Fubini
 
 /-! A natural, two-channel Möbius sieve for the split roots. Shift the mask test by the conductor to include the residue zero without a positive-index hypothesis. -/

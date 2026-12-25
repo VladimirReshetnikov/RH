@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ReducedResidues
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanTrace
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ObservedTrace
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicExactDegree
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
 

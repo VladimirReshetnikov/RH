@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanCycle
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanMobius
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.Cycle
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.Mobius
 
 /-! Read each transposed divisor column of the original finite trace
 as a single cycle with its exact constant Möbius coefficient. -/

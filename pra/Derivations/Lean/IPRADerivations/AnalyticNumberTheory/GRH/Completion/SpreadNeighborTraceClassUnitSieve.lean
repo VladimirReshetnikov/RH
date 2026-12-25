@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ConvolutionPrefix
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.PrimePowerValue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassRamanujanCells
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanTrace
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ObservedTrace
 
 /-! Factor the arithmetic unit trace by the same ascending sieve
 used in the metric. The convolution runs at the original cutoff q

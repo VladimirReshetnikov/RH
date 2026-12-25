@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanTrace
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ObservedTrace
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.MobiusInversion
 
 /-! The computed cyclotomic trace of the identity equals the totient
