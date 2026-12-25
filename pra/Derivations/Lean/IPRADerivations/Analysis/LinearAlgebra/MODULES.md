@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,263 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,264 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -25,6 +25,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalSignedPairs`](Matrices/RationalSignedPairs.lean) | Matrix rows | On one consecutive row pair, `selector_pair` reads the even entry of a column. In the product of the signed transpose of G with G, `dual_pair` gives the even row product minus the odd row product for the chosen columns. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSliceProducts`](Matrices/RationalSliceProducts.lean) | Matrix rows | For a row U matching row a of G, `slice_standard` reads the entry at a,j as U applied to the j-th basis vector. Theorem `slice_product` reads the same position after right multiplication by the i-th basis action as U applied to the product of the two basis vectors. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEvenPrefix`](Matrices/RationalEvenPrefix.lean) | Matrix rows | The term `RationalSignedTranspose.evenPrefix` sums the even rows among the first 2b rows of G. Theorem `prefix_zero` gives the zero row at b = 0. When both rows of the next pair exist, `prefix_succ` adds row 2b to the prefix. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowObservation`](Matrices/RationalRowObservation.lean) | Matrix rows | For a row X and a fixed matrix K, `RationalRowObservation.read` returns entry j of X K. At any in-range column, `read_zero` and `read_add` carry matrix equalities for zero and row addition to rational equalities for that entry. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSumTable`](Matrices/RationalSumTable.lean) | Matrix entries | One binary term B specifies a sequence of rectangular matrices. Theorem `terms_at` unpacks the summand at a given stage and cell. For i < r and j < s, `cell_sum` identifies the cell code with the sum of its N terms. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTableMask`](Matrices/RationalTableMask.lean) | Matrix entries | If a program outputs one when P holds and zero otherwise, `tests.pick_term` proves that each masked summand selects the shared weight under P. The test may use row, column, stage and position. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTableLabel`](Matrices/RationalTableLabel.lean) | Matrix entries | Theorem `label_at` evaluates the selection program from its packed inputs. Theorem `label_test` shows that position l contributes to cell (i,j) at stage t precisely when t < stop(l) and A(l,j) = i. |

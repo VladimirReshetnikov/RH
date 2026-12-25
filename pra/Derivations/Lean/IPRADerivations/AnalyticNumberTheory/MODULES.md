@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,118 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,121 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1025,6 +1025,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ScaledTrace`](ArithmeticFunctions/Ramanujan/ScaledTrace.lean) | Ramanujan sums | For P ≥ 3, Q ≥ 1 and p ≥ `realPrecision P Q`, `scaled_trace` bounds the magnitude of Q times the difference between the signed trace and twice `realSum` by one, uniformly in the frequency. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceCoordinate`](ArithmeticFunctions/Ramanujan/TraceCoordinate.lean) | Ramanujan sums | The code `coordinate P c k` normalizes the signed arithmetic trace at frequency k by 2c. For c ≥ 1, `clear_coordinate` shows that multiplication by 2c recovers the integer code of the signed trace. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceCoordinateBound`](ArithmeticFunctions/Ramanujan/TraceCoordinateBound.lean) | Ramanujan sums | For P ≥ 3, positive c and Q, and p ≥ `realPrecision P Q`, `coordinate_bound` turns a magnitude bound B on Q · `realSum` − c Y into the bound 1 + 2 B on Q · `coordinate` − Y. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceRow`](ArithmeticFunctions/Ramanujan/TraceRow.lean) | Ramanujan sums | The matrix `traceRow P c h` holds the first h normalized trace coordinates. For j < h, `traceRow_at` reads coordinate j and `traceRow_clear` recovers the signed arithmetic trace at j after multiplication by 2c when c is positive. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceLive`](ArithmeticFunctions/Ramanujan/TraceLive.lean) | Ramanujan sums | For positive P, c and h, `traceRow_live` proves the trace row is nonzero on the first standard column. Theorem `traceRow_live_at` specializes this to length φ(P) at a model point. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceRowBound`](ArithmeticFunctions/Ramanujan/TraceRowBound.lean) | Ramanujan sums | For P ≥ 3, positive c and Q and p ≥ `realPrecision P Q`, `traceRow_bound` bounds every entry of Q · `traceRow` − Y by 1 + 2 B in magnitude if Q · `realSum` differs from the matching entry of c Y by at most B at each frequency k < h. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/CoefficientTrace`](ArithmeticFunctions/Ramanujan/CoefficientTrace.lean) | Ramanujan sums | Read each coefficient of the exact Ramanujan trace. `exact_term_at` identifies the weighted term and `arithmetic_signed` gives its Ramanujan factor as a signed pair. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/CoordinateNumerator`](ArithmeticFunctions/Ramanujan/CoordinateNumerator.lean) | Ramanujan sums | `coefficient_product` reads a term of the coordinate numerator. For `k ≤ P`, `arithmetic_shift` identifies its factor at index `i` with the Ramanujan value at `i + (P − k)`. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ShiftedTrace`](ArithmeticFunctions/Ramanujan/ShiftedTrace.lean) | Ramanujan sums | `trace_shift` identifies the trace of the polynomial padded by `P − k` places with its shifted coordinate numerator. The extra zero terms make no contribution. |

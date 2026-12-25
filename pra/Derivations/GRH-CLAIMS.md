@@ -5515,6 +5515,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/OrderBounds/RationalScaledComparison`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalScaledComparison.lean) | For positive d and c with d c β = t, `transfer_error` gives a magnitude bound A + d B on Q β − Y from bounds A on Q(t − d S) and B on Q S − c Y. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceCoordinate`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceCoordinate.lean) | The code `coordinate P c k` normalizes the signed arithmetic trace at frequency k by 2c. For c ≥ 1, `clear_coordinate` shows that multiplication by 2c recovers the integer code of the signed trace. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceCoordinateBound`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceCoordinateBound.lean) | For P ≥ 3, positive c and Q, and p ≥ `realPrecision P Q`, `coordinate_bound` turns a magnitude bound B on Q · `realSum` − c Y into the bound 1 + 2 B on Q · `coordinate` − Y. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceRow`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceRow.lean) | The matrix `traceRow P c h` holds the first h normalized trace coordinates. For j < h, `traceRow_at` reads coordinate j and `traceRow_clear` recovers the signed arithmetic trace at j after multiplication by 2c when c is positive. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceLive`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceLive.lean) | For positive P, c and h, `traceRow_live` proves the trace row is nonzero on the first standard column. Theorem `traceRow_live_at` specializes this to length φ(P) at a model point. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceRowBound`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceRowBound.lean) | For P ≥ 3, positive c and Q and p ≥ `realPrecision P Q`, `traceRow_bound` bounds every entry of Q · `traceRow` − Y by 1 + 2 B in magnitude if Q · `realSum` differs from the matching entry of c Y by at most B at each frequency k < h. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowObservation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowObservation.lean) | For a row X and a fixed matrix K, `RationalRowObservation.read` returns entry j of X K. At any in-range column, `read_zero` and `read_add` carry matrix equalities for zero and row addition to rational equalities for that entry. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29714,6 +29718,34 @@ the comparison with d = 2 to include
 the bound B on the real sum error.
 This gives 1 + 2 B for the scaled
 coordinate error.
+
+#### A row of normalized trace coordinates
+
+[Assemble the arithmetic trace row](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceRow.lean).
+Fill column j with the rational
+coordinate at frequency j. Reading
+the entry and multiplying it by 2c
+for positive c recovers the signed
+trace code.
+
+[Check the trace row on the first basis vector](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceLive.lean).
+Clearing its denominator gives the
+trace at frequency zero, which is
+φ(P). Positivity of φ(P) for positive
+P makes the original value nonzero.
+
+[Transfer observation errors one column at a time](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceRowBound.lean).
+Apply the coordinate estimate at
+every frequency below h. The common
+bound B on the observed differences
+gives an entry bound of 1 + 2 B on
+the whole scaled trace row minus Y.
+
+[Evaluate a row against a fixed column](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowObservation.lean).
+Read entry j after right multiplication
+by K. A row equal to zero gives zero
+and a row equal to a sum gives the
+sum of the two readings at j.
 
 #### A prime product for the selected progression
 
