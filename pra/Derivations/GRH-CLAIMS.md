@@ -5621,6 +5621,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiRowDetection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiRowDetection.lean) | Theorem `unitAgreement_at` reads a congruence at one unit label. For prime q, q−1 = hM, h ≥ 1 and m ≤ φ(M), `detect_rows` recovers congruence of two q-integral matrices from their agreement on all unit rows of a normalized split table for an integral operator and q-integral column. |
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiFinalRelation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiFinalRelation.lean) | For prime q, q−1 = hM, h ≥ 1 and m ≤ φ(M), `exact_relation` proves T^m X = J w for the Krylov matrix J from `relationRows` on normalized split rows and q above `relationHeight`. It assumes integral T and q-integral X,w. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseComparison`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseComparison.lean) | For P ≥ 1 and φ(P) > 1, `base_generator_integer` and `lastPower_integer` give the integral generator and last column. Theorem `base_field_of_split` transfers the field laws from a regular integral operator in a field of that dimension using normalized split rows, q-integral X and agreement at a prime q = 1 + hP above the computed height with h ≥ 1. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiKrylovReading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiKrylovReading.lean) | For normalized split rows and q-integral T,X, `read_power` evaluates T^j X at a unit label modulo the prime q and `read_krylov` gives the row of powers. For q-integral w, `wrapReadings_at` reads the relation on one unit label and `wrap_agreement` deduces agreement between T^m X and the Krylov matrix times w on every unit row. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitivePowerReading`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitivePowerReading.lean) | For prime p not dividing positive D and W of order D modulo p, `primitive_power_relation` turns reproduction of column j < D by the first k ≤ D Ramanujan columns into the same congruence for W^j as a weighted sum of the first k powers of W. |
+| [`Analysis/RationalArithmetic/PrimeDivisibility/GaussianResidueAgreement`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/GaussianResidueAgreement.lean) | For prime p, `agrees_of_holds` converts a Gaussian residue reading r of an embedded rational a modulo p^k into agreement of a and the natural code of r at precision k. Theorem `agrees_one_of_holds` specializes to modulus p. |
+| [`Analysis/LinearAlgebra/Gram/RationalPowerRowResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerRowResidue.lean) | Theorem `scalar_identity_modAt` converts scalar agreement to a one by one matrix congruence. Given integer readings of a column, `evaluation_holds` computes a residue of its product with a row of powers, and `evaluation_modAt` transfers a natural sum congruence to that product modulo a prime. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseWrap`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseWrap.lean) | For φ(P) > 1, `lastPower_read` reads the last column of multiplication by X from the reduction table. At a prime p not dividing P, `lastPower_modAt_of_reproduces` evaluates that column at a root W of order P to W^φ(P) modulo p, given reproduction of Ramanujan column φ(P) by the first φ(P) columns with these residues. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30670,6 +30675,43 @@ rows above the height bound proves
 the last power relation. The same
 split rows give the nonsingular
 Krylov matrix for field transfer.
+
+#### Reading the last power on split rows
+
+[Evaluate the Krylov columns on each unit row](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiKrylovReading.lean).
+For eigenvalue W, the first m
+columns give the powers of W
+starting at one. If the row of
+these powers sends w to W^m,
+the two sides of the final column
+relation agree on this row.
+
+[Evaluate a Ramanujan relation at a primitive scalar root](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitivePowerReading.lean).
+Apply the power relation in a
+monic quotient of degree one.
+Its constant coordinate gives
+a congruence of natural numbers
+modulo the original prime.
+
+[Use a Gaussian residue to test rational agreement](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/GaussianResidueAgreement.lean).
+A residue for the embedded rational
+gives agreement on the real axis
+with the natural code of that
+residue at the same precision.
+
+[Read the product of a power row and a rational column](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerRowResidue.lean).
+Use the integer readings of the
+column to form a natural power
+sum. Agreement of that sum with
+a natural number gives the same
+matrix congruence for the product.
+
+[Evaluate the final cyclotomic column at a primitive root](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBaseWrap.lean).
+The reduction table supplies the
+integer readings. If they reproduce
+Ramanujan column φ(P), the power
+row at W sends the final column
+to W^φ(P) modulo the prime.
 
 #### A prime product for the selected progression
 

@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,314 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,315 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1216,6 +1216,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalTraceTowerField`](Gram/RationalTraceTowerField.lean) | Trace orders | For prime d the valid quadratic order starts a tower. Theorem `adjoin_odd` adds a factor of conductor p^(a+1) for any smaller odd prime p. Theorem `binary_field` handles a final factor at 2 below the current limit. |
 | [`Analysis/LinearAlgebra/Gram/RationalTraceTowerSeed`](Gram/RationalTraceTowerSeed.lean) | Trace orders | Theorem `rank_one_field` proves the field criterion for any one-dimensional commutative rational algebra. Theorem `Tower.seed` starts a tower at any upper limit using the order for X+1, with identity frame and scale one. |
 | [`Analysis/LinearAlgebra/Gram/RationalPowerEvaluation`](Gram/RationalPowerEvaluation.lean) | Trace orders | The integer row L = (1,w,…,w^(m−1)) sends each standard column eⱼ to w^j for j < m. Theorem `evaluation_unit` gives Le₀ = 1 for m ≥ 1 and `evaluation_cyclic` gives LU^j e₀ = w^j when U has cyclic columns. |
+| [`Analysis/LinearAlgebra/Gram/RationalPowerRowResidue`](Gram/RationalPowerRowResidue.lean) | Trace orders | Theorem `scalar_identity_modAt` converts scalar agreement to a one by one matrix congruence. Given integer readings of a column, `evaluation_holds` computes a residue of its product with a row of powers, and `evaluation_modAt` transfers a natural sum congruence to that product modulo a prime. |
 | [`Analysis/LinearAlgebra/Gram/RationalEvaluationOrbit`](Gram/RationalEvaluationOrbit.lean) | Trace orders | For cyclic columns of U, s ≥ 1 and m = bs, `read_orbit_prefix` evaluates L applied to the first column of Σ_{i<b} U^(is) as the geometric sum of b terms with ratio w^s. |
 | [`Analysis/LinearAlgebra/Gram/RationalEvaluationLast`](Gram/RationalEvaluationLast.lean) | Trace orders | For cyclic columns of U, m = bs and s ≥ 1, `evaluation_last` gives LU^m e₀ ≡ w^m modulo prime q when the first b+1 powers of U^s sum to zero and w^s is a nontrivial (b+1)-st root of unity modulo q. |
 | [`Analysis/LinearAlgebra/Gram/RationalEvaluationAction`](Gram/RationalEvaluationAction.lean) | Trace orders | For cyclic columns of U, `evaluation_action_of_last` gives LU ≡ wL modulo prime q from LU^m e₀ ≡ w^m. Theorem `evaluation_action` supplies the last value from the vanishing orbit of U^s and a nontrivial (b+1)-st root w^s, with m = bs and s ≥ 1. |
