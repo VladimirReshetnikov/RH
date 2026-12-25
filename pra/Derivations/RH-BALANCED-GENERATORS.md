@@ -2485,11 +2485,30 @@ connects such a comparison value to the actual matrix product when
 its column has the indicated block form. The formal relation by itself
 does not imply the algebra is a field.
 
+## From products to the cyclic index
+
+The [structure table](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalStructureTable.lean)
+builds each multiplication matrix one column at a time. For basis indices
+$i,k<N h$, divide both indices by $h$. The quotients give $u,v$ and
+the remainders give $b,c$. The [product program](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalMultiplication.lean)
+inserts $D$ into block $u+v$ below the degree and $A\star D$ into
+block $u+v-N$ otherwise. For the lower table take $N=1$, so every
+product stays in block zero.
+
+The [sample construction](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRadicalSamples.lean)
+gives the two rational rows for every positive scale. The first block
+recovers the lower samples exactly. Applying the [cyclic index criterion](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RadicalOrderProgram.lean),
+`CyclicInclusion.index_of_computed_radical` gives the lower bound $N$
+on the quotient cardinality for conductor at least three. It assumes
+a cyclic inclusion for these orders, separation in the enlarged order
+and a generator fixing the original first block.
+
 ## Lean work remaining
 
-1. Construct the specific extension tables and their cyclic actions.
-   Verify the fixed-axis hypotheses or supply the more general
-   fixed-element laws. Supply integral separating coefficients.
+1. Verify the order and field laws for the chosen tables and
+   construct their cyclic actions. Verify the fixed-axis hypotheses
+   or supply the more general fixed-element laws. Supply integral
+   separating coefficients.
    Construct the residue character and prove
    its principal norm law.
 2. Verify splitting, the class and character tests on selected
@@ -2497,7 +2516,4 @@ does not imply the algebra is a field.
    primes. For larger indices, justify the required norm class
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
-   point. For the unit bound, combine the power samples with
-   the actual multiplication table. Identify the block of each basis
-   product, verify the lower inclusion and supply the resulting row
-   programs to the sample criterion.
+   point.

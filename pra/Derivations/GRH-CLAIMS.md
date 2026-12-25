@@ -5580,6 +5580,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalBounds`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalBounds.lean) | For dimension N φ(P), a primitive label and positive precision Q, `program_bounded` gives the uniform sample bound `powerCap` times the cyclotomic bound. Theorem `program_lower` recovers the exact compact power sample at every position below φ(P). |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalTable`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ObservedRadicalTable.lean) | The condition `tableEntry` prescribes the output block and coefficient column according to whether the sum of the radical exponents reaches N. Theorem `program_readout` evaluates one such block. At precision at least `productClock`, `program_product` gives the common product error bound `errorCap`/Q in both cases. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRadicalSamples`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRadicalSamples.lean) | For P ≥ 3, N ≥ 1 and dimension N φ(P), `PowerSamples.of_radical` constructs power samples for the first block inclusion from the two multiplication rules at each pair of basis indices. The precision is the sum of `realPrecision` and `productClock`, and the construction works for every Q ≥ 1. |
+| [`Analysis/LinearAlgebra/Matrices/RationalStructureTable`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalStructureTable.lean) | The term `RationalStructureTable.table` stores one matrix for each left basis index i. Theorems `table_at` and `column` recover the entries and the prescribed column at k. Theorem `algMul_stdCol` recovers the product specified by the program at i,k without assuming associativity or a unit. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalMultiplication`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalMultiplication.lean) | The term `multiplication` constructs matrices for the basis Y^u X^b. Theorem `basis_multiplication` recovers the prescribed column for any two basis indices. Theorem `multiplication_entry` verifies both cases of `tableEntry` by comparing the sum of the radical exponents with N. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRadicalIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRadicalIndex.lean) | Theorem `PowerSamples.change_width` transfers samples across equal block widths. For a separated cyclic inclusion fixing the first block, conductor L ≥ 3 and lower basis of width φ(L) with first vector the unit, `CyclicInclusion.index_of_radical` gives norm index at least N from the two radical table rules. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RadicalOrderProgram`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RadicalOrderProgram.lean) | The program `powerOrder` uses the computed multiplication table, the constant monomial as unit and a bound derived from the table. For `radicalOrder` over `cyclotomicOrder`, `CyclicInclusion.index_of_computed_radical` gives norm index at least N given a cyclic inclusion, separation, a fixed first block and L ≥ 3. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -30297,6 +30301,40 @@ products. For every Q ≥ 1 the same
 program provides bounded samples,
 product estimates and the exact
 first block readings.
+
+[Construct a multiplication table from prescribed basis products](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalStructureTable.lean).
+For each left index i, store the
+product for i,k in column k of
+matrix i. Multiplication of standard
+columns then gives the prescribed
+column without any algebra laws.
+
+#### The cyclic index for computed radical tables
+
+[Construct the multiplication matrices for a radical extension](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRadicalMultiplication.lean).
+Add the two radical exponents to
+select an output block. If their sum
+reaches N, subtract N and include
+the radicand in the base product.
+The resulting table satisfies both
+rules for each pair of basis indices.
+
+[Deduce the cyclic index bound from the radical table rules](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRadicalIndex.lean).
+For degree above one, obtain the
+ambient dimension from the cyclic
+inclusion and transfer the samples
+to the lower basis width. In degree
+one, positivity of the quotient size
+already gives the bound.
+
+[Apply the index bound to the computed orders](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RadicalOrderProgram.lean).
+Use one block for the cyclotomic
+base and N blocks for the extension.
+The computed tables supply the unit,
+dimensions and basis product rules.
+For L ≥ 3, a cyclic inclusion with
+separation and fixed first block
+then gives norm index at least N.
 
 #### A prime product for the selected progression
 
