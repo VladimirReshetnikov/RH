@@ -2271,6 +2271,42 @@ costs $rQB$, giving $Z_0=dFD+rB$. The
 the precision before testing the rows. The proof constructs both the
 dual and the error matrix.
 
+## Reducing to the original rows
+
+The [base row criterion](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBaseIndex.lean)
+`CyclicInclusion.index_of_base_rows` only tests the first block
+of $m$ places. Write $S'$ for the action on the enlarged upper
+basis. For each $i<n$ the translated rows are obtained by multiplying
+the original rows on the right by $(S')^i$. Let $D_*$ be $d$ times
+[one plus the maximum height](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShiftedHeight.lean)
+of $(S')^i e_j$ over $i<n$ and $j<d$. If the original tests use
+$JQ$ and $QB$, the
+[translated tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShiftedTest.lean)
+use $J'Q$ and $QB'$ with $J'=2JD_*$ and $B'=2BD_*^2$.
+
+Let $R$ be the sum of the real rows in the first block, $h$ the
+lower degree, $B_0$ the upper basis numerator and $c_0$ its
+denominator. With the original projection $P$ and inclusion $I$, put
+
+$$
+ A=\sum_{i<n}(S')^i,\qquad W=P B_0 A,\qquad K=B_0^{-1} I.
+$$
+
+The [two block inductions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRealSum.lean)
+give $bG=RA$. The [relative trace](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeTrace.lean)
+satisfies $KW=A$ and maps the upper unit to $nc_0$ times the lower
+unit. Take a lower functional $\beta$ nonzero on that unit. Then
+$\tau=\beta W$ is nonzero, and
+
+$$
+ Q\tau-bG=(Q\beta-RK)W.
+$$
+
+Thus an entry bound $H$ on the **lower** row $Q\beta-RK$ supplies
+$F=hH(1+\mathrm{height}(W))$ for the previous test. The constants
+$D_*,J',B',F$ are fixed before choosing $Q$. The remaining
+approximation concerns the original rows and the lower functional.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -2283,7 +2319,6 @@ dual and the error matrix.
    primes. For larger indices, justify the required norm class
    without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
-   point. For the unit bound, construct the scaled evaluation rows
-   for the required orders. Verify the basis tests and bound the
-   difference between the real row sum and a scaled nonzero
-   functional at the chosen precision.
+   point. For the unit bound, construct the original evaluation rows
+   at the chosen precision. Verify their Gaussian basis tests and
+   bound the error of the real sum on the original lower basis.

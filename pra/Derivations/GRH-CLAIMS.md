@@ -5495,6 +5495,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPowerProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerProduct.lean) | If S preserves multiplication in a commutative rational algebra, `RationalCyclicProduct.power_product` gives equality of the output codes for Sⁱ(XY) and (Sⁱ X)(Sⁱ Y) at every natural exponent i. |
 | [`Analysis/LinearAlgebra/Local/RationalRowPrecomposition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowPrecomposition.lean) | For a rectangular map T, `precompose` identifies the evaluation code of the rows U T and V T on X with that of U and V on T X. If T preserves the particular product X Y, `precompose_defect` also identifies the two multiplication error codes. |
 | [`Analysis/LinearAlgebra/Local/RationalShiftedTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShiftedTest.lean) | For a periodic action S and i < n, `GaussianRowTest.shift` transfers tests with bounds J Q and Q B to the rows multiplied by Sⁱ. Writing T for d times `orbitHeightBound`, the new bounds are 2 J T Q and 2 Q B T². |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitBasisTests`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitBasisTests.lean) | For a periodic action, `PeriodicAction.orbit_tests` extends Gaussian row tests on q original pairs to all n q pairs in the orbit. With T equal to d times the common orbit height bound, J Q and Q B become 2 J T Q and 2 Q B T². |
+| [`Analysis/LinearAlgebra/Gram/RationalPullbackError`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPullbackError.lean) | If K W = A, Y = R A and W has h rows, `RationalEmbeddedLength.pullback_error` turns an entry bound H on c β − R K into a bound h H (1 + height W) on c β W − Y. |
+| [`Analysis/LinearAlgebra/Local/RationalLowerTraceTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLowerTraceTest.lean) | If the sum of the first m real rows on the included lower basis approximates Q β within H, `CyclicInclusion.trace_error` bounds the full real row sum error against Q β W by h H (1 + height W), where W is the relative trace and h is the lower dimension. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBaseIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBaseIndex.lean) | For a separated cyclic inclusion with S I = I, d = 2 n m, n m ≥ 2 and positive B and J, `CyclicInclusion.index_of_base_rows` gives norm index at least n from tests on the m original row pairs and a real sum approximating Q β on the lower basis, where β is nonzero on the lower unit. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29533,6 +29537,39 @@ times the common height bound.
 The new size coefficient is 2 J T
 and the error coefficient is
 2 B T², independent of Q and i.
+
+#### Cyclic index from the original rows
+
+[Extend one block of Gaussian tests to the orbit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitBasisTests.lean).
+Test the q original row pairs once.
+At each power of the action, apply
+the shift bound with the same T to
+obtain uniform estimates on every
+one of the n q pairs.
+
+[Transfer an error bound through a fixed rectangular map](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPullbackError.lean).
+From K W = A and Y = R A,
+factor the difference c β W − Y as
+(c β − R K) W. Multiply the input
+bound by the number of rows of W
+and one plus its entry height.
+
+[Lift the real row sum test from the lower basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLowerTraceTest.lean).
+Factor the orbit sum through the
+relative trace W. The first block
+sum on the included lower basis
+then gives the whole real row sum
+after composition with W. Apply the
+rectangular error estimate.
+
+[Prove the cyclic index bound using the original rows](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBaseIndex.lean).
+Choose β nonzero on the lower unit.
+The action and relative trace fix
+the bounds before choosing Q.
+Test the original row pairs and their
+real sum on the included lower basis.
+The orbit and trace estimates then
+give a norm index of at least n.
 
 #### A prime product for the selected progression
 
