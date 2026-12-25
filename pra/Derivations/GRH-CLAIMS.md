@@ -5535,6 +5535,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrderBasisMap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderBasisMap.lean) | Divide the basis matrix by the common denominator to obtain `OrderProgram.basisMap`. Theorems `OrderProgram.basisMap_scale` and `OrderProgram.basisMap_action` recover the numerator and show that the map intertwines multiplication in the two orders. The entry error in `OrderProgram.roundAt_error` is at most one. |
 | [`Analysis/LinearAlgebra/Gram/RationalFunctionalPullback`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFunctionalPullback.lean) | For commutative rational algebras F and E, let L intertwine multiplication by X in F and by L X in E. Theorem `apply_pullback` gives the pairing for R L applied to X as Lᵀ times the pairing for R applied to L X. |
 | [`Analysis/LinearAlgebra/Local/RationalBasisMapPairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisMapPairing.lean) | In a generated model, `form_of_action` derives the matrix identity for a pulled back pairing by checking multiplication on the standard columns. For the normalized basis map L, `OrderProgram.basisMap_form` identifies the pairing on the enlarged order for R L with Lᵀ times the original pairing for R times L. |
+| [`Analysis/LinearAlgebra/Gram/RationalComplexFormError`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalComplexFormError.lean) | Using the row product `outer`, define `realError` and `imagError` for the multiplicativity defect of R + i S. Theorems `real_pullback` and `imag_pullback` show that each error matrix transforms as Lᵀ A L whenever its corresponding functional pairing does. |
+| [`Analysis/LinearAlgebra/Gram/RationalEntryPullback`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEntryPullback.lean) | For a form X of dimension d and Y = Lᵀ X L, `entries_pullback` bounds entries of s Y by d² J² H when the entries of L and s X have magnitudes at most J and H respectively. |
+| [`Analysis/LinearAlgebra/Gram/RationalSampleBounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSampleBounds.lean) | In a generated model, `SampleBounds` gives a bound A for each coordinate row and a bound H for each error matrix after scaling by Q. Given the two pairing identities and an entry bound J for a rectangular substitution, `SampleBounds.pullback` keeps Q fixed and gives bounds d A J and d² J² H. |
+| [`Analysis/LinearAlgebra/Local/RationalBasisMapSamples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisMapSamples.lean) | Theorem `OrderProgram.enlarged_samples` transfers sample bounds to the enlarged order at the same precision. With J = `OrderProgram.mapBound` equal to one plus the height of the normalized basis map, the new row and scaled error bounds are d A J and d² J² H. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29896,6 +29900,38 @@ on each standard column. For the
 normalized basis map L this gives
 the matrix Lᵀ form(R) L for the
 functional R L on the enlarged order.
+
+#### Pulling back complex sample bounds
+
+[Express both components of the multiplicativity error](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalComplexFormError.lean)
+as differences between functional
+pairings and sums or differences
+of outer products. Each component
+obeys the same change of basis
+law as its pairing.
+
+[Bound the entries of a transformed form](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEntryPullback.lean).
+If s X has entries bounded by H and
+the substitution matrix L has entries
+bounded by J, then s times Lᵀ X L has
+entries bounded by d² J² H for a
+form of dimension d.
+
+[Collect bounds for the two rows of a complex sample](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSampleBounds.lean).
+For a substitution with entry bound J,
+the row bound A grows to d A J.
+The error bound H grows to d² J² H
+at the same precision Q when both
+functional pairings transform by
+congruence.
+
+[Transfer the samples to the enlarged order](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisMapSamples.lean).
+Use one plus the height of the
+normalized basis map as the entry
+bound. The resulting bounds depend
+only on the original bounds and the
+order program, uniformly over rows
+and precision.
 
 #### A prime product for the selected progression
 
