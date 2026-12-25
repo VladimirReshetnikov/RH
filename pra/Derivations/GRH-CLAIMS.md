@@ -5507,6 +5507,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/HalfTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/HalfTrace.lean) | For P ≥ 2, φ(P) = 2q and p ≥ `phasePrecisionFloor t`, `half_trace` bounds the distance between twice the real part of the first block sum and the full compact trace by q · `conjugateBudget` / `unit t`. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RealTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RealTrace.lean) | For P ≥ 3, `half_degree` shows that q = `halfDegree P` satisfies 2q = φ(P). At p ≥ `phase P t`, `real_trace` bounds the distance between twice the real part of the first block sum and the signed arithmetic trace by (q · `conjugateBudget` + 1) / `unit t`. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RealPrecision`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RealPrecision.lean) | For P ≥ 3 and Q ≥ 1, `real_trace_at` gives error at most 1/Q for twice the real part of the first half sum against the signed arithmetic trace whenever p ≥ `realPrecision P Q`. The threshold uses the binary length of the error numerator times Q and works for every k. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/GaussianProjectedSum`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/GaussianProjectedSum.lean) | For a natural d, `embed_scale` commutes scaling by d with the Gaussian embedding of a rational code. Theorem `scaled_sum` identifies the scaled real projection of any finite Gaussian sum with the embedding of d times the rational sum of its first coordinates. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalEmbeddedScaling`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalEmbeddedScaling.lean) | For any rational code x and Q ≥ 1, `scale_iff` identifies the magnitude bound A/Q on x with the bound A on Q x. Theorem `clear_scale` gives the forward implication, and `drop_scale` deduces the bound A on x from the same bound on Q x. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RationalTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RationalTrace.lean) | The term `realSum` sums the rational first coordinates of the first half of the compact samples. For P ≥ 3, Q ≥ 1 and p ≥ `realPrecision P Q`, `rational_trace` bounds the magnitude of the signed arithmetic trace minus twice `realSum` by 1/Q. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ScaledTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ScaledTrace.lean) | For P ≥ 3, Q ≥ 1 and p ≥ `realPrecision P Q`, `scaled_trace` bounds the magnitude of Q times the difference between the signed trace and twice `realSum` by one, uniformly in the frequency. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29643,6 +29647,38 @@ Use its binary length as the input
 to the phase schedule. The resulting
 precision works for every frequency
 at the same conductor.
+
+#### Rational errors for the real trace
+
+[Read the scaled real projection as a rational sum](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/GaussianProjectedSum.lean).
+Take the first coordinate of each
+summand, sum these rational codes,
+multiply by d and embed. The result
+has the same code as projecting and
+scaling the original Gaussian sum,
+including the empty sum.
+
+[Clear the denominator in a rational error bound](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalEmbeddedScaling.lean).
+Multiply x by Q to pass from an
+error bound A/Q to A. The same
+calculation works in reverse for
+any positive Q, even if the code
+of x is unreduced.
+
+[Write the sampled trace error in rational coordinates](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/RationalTrace.lean).
+Represent the signed arithmetic
+trace by its integer code. Subtract
+twice the sum of the first coordinates
+of the half sample. The embedded
+difference has magnitude at most
+1/Q at the chosen precision.
+
+[Obtain a unit bound on the scaled trace error](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ScaledTrace.lean).
+Multiply the rational difference by
+Q to clear the radius denominator.
+The resulting error bound is one
+for every frequency at the same
+precision.
 
 #### A prime product for the selected progression
 
