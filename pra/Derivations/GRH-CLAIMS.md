@@ -5523,6 +5523,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrbitObservation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitObservation.lean) | For the first q real rows of a stacked orbit and a fixed column k of K, `PlaceRows.stacked.observation_bound` compares Q times the sum of reference terms with c times the reading of the real row sum at k. An error bound H per row gives q H in total. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceObservation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceObservation.lean) | For P ≥ 3, positive c and Q and p ≥ `realPrecision P Q`, `Ramanujan.observation_bound` uses an error H between each scaled primitive power sample and the corresponding real row reading. It bounds the entries of Q · `traceRow` minus the first block sum times K by 1 + 2 · `halfDegree P` · H. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderTraceIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderTraceIndex.lean) | For a separated cyclic inclusion with S I = I, lower unit the first standard column, L ≥ 3, m = φ(L)/2, d = 2 n m and n m ≥ 2, `CyclicInclusion.index_of_observations` gives norm index at least n from `TraceSamples` with positive J and B. It uses Gaussian tests and primitive power estimates available at every sufficiently large scale. |
+| [`Analysis/RationalArithmetic/Grids/RationalIntegerRounding`](Lean/IPRADerivations/Analysis/RationalArithmetic/Grids/RationalIntegerRounding.lean) | The term `nearest c z` has denominator one by `integer`. For positive c, `half_error` bounds the magnitude of z − c · `nearest c z` by c/2, and `error` gives the bound c. These hold for signed, unreduced rational inputs. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMatrixRounding`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixRounding.lean) | The term `RationalIntegerRounding.matrix` rounds each entry of Z at spacing c and stores its integral coefficient. Theorem `integer_matrix` certifies integrality and `matrix_error` bounds every entry of Z − c U by c for positive c and the resulting table U. |
+| [`Analysis/LinearAlgebra/Gram/RationalRestrictionError`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRestrictionError.lean) | Given B K = I and an entry bound a on Q (R B) − c U, `restriction_error` bounds the entries of Q (R I) − c (U K) by d a (1 + height K), where d is the number of rows of K. |
+| [`Analysis/LinearAlgebra/Gram/RationalRoundedRestriction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRoundedRestriction.lean) | For positive c and B K = I, `rounded_read` compares Q times the reading of R on a column of I with c times the reading of `roundedRow` on the corresponding column of K. The error is at most d c (1 + height K) when K has d rows. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -29786,6 +29790,38 @@ a scale above the threshold in
 `TraceSamples`. The individual errors
 then give the real sum estimate
 needed for the cyclic index bound.
+
+#### Rounding rational rows before restriction
+
+[Round a rational value to an integral multiple of c](Lean/IPRADerivations/Analysis/RationalArithmetic/Grids/RationalIntegerRounding.lean).
+Round its signed numerator using c
+times its denominator as the step.
+This yields an integer whose product
+with c is within c/2 of the original
+value for positive c.
+
+[Round all entries of a rectangular matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixRounding.lean).
+Read each entry of Z, round at the
+same spacing c, and store the integer
+coefficient in U. The resulting
+table is integral, and scaling it
+back by c gives error at most c
+in each entry.
+
+[Restrict the approximation through a fixed matrix K](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRestrictionError.lean).
+Use B K = I to express the new
+error as the original error times K.
+The bound grows by the number of
+rows of K times one plus its
+entry height.
+
+[Control each reading of the rounded row](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRoundedRestriction.lean).
+Use the entry bound c from rounding
+and transfer it across K. For each
+chosen column, the resulting error
+is at most d c (1 + height K),
+independent of the observation
+scale Q.
 
 #### A prime product for the selected progression
 
