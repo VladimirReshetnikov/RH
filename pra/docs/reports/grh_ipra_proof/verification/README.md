@@ -8,3 +8,15 @@ This directory provides a reproducible Lean inspection recipe for printing the e
 - [`reproduce_lean_checks.sh`](reproduce_lean_checks.sh) — shell helper to run the root Lake checks and standalone reference checks in a provisioned Lean environment.
 
 This is a recipe, not a record of a full-library build or kernel replay.
+
+## Checking the current single-cutoff RH endpoints (Lean 4.36.0 / Leap 4.36-0.14)
+
+As of commit `d839a1135` (25 December 2026), the repository uses Lean and Mathlib `4.36.0` built with **Leap `4.36-0.14`** from the repository root (`export PATH="$HOME/.leap/bin:$PATH"`). Do not build the full `IPRADerivations` umbrella or create `pra/.lake`; instead target individual endpoint modules with `leap build`:
+
+- `IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryRepresentedInputs` (`rh_of_represented_inputs_at_cutoff`)
+- `IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQuerySourceInputs` (`rh_of_source_inputs_at_cutoff`)
+- `IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryLiftNorms` (`rh_of_lift_norms_at_cutoff`)
+- `IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryUnitTwist` (`rh_of_unit_twists_at_cutoff`)
+- `IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQuerySingleWindow` (`rh_of_prime_product_at_cutoff`)
+
+Each endpoint module prints its axiom dependencies via `#print axioms`, which should be strictly contained in `{propext, Classical.choice, Quot.sound}` (and contain no `sorryAx` or custom axioms). Use `--log-level warning` during normal compile checks, and omit it when inspecting `#print axioms` output.
