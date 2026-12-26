@@ -9,6 +9,7 @@ each such module is a file of the checkout and that each such declaration occurs
 """
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 REPORT = Path(__file__).resolve().parents[1]
@@ -23,12 +24,41 @@ def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
         return 2
-    root = Path(sys.argv[1]) / COMPLETION
-    modules = {p.stem: p.read_text(encoding="utf-8") for p in root.glob("*.lean")}
-    if not modules:
-        print(f"no completion modules under {root}")
+    repo = Path(sys.argv[1])
+    report_tex = (REPORT / "report.tex").read_text(encoding="utf-8")
+    m = re.search(r"\\newcommand\{\\RepoPin\}\{([0-9a-f]{40})\}", report_tex)
+    if not m:
+        print("Could not find \\RepoPin in report.tex")
         return 2
-    sources = sorted((REPORT / "sections").glob("*.tex"))
+    pin = m.group(1)
+    ls = subprocess.run(
+        ["git", "-C", str(repo), "ls-tree", "--name-only", f"{pin}:{COMPLETION}"],
+        capture_output=True,
+        text=True,
+    )
+    if ls.returncode != 0:
+        print(f"no completion modules under {pin}:{COMPLETION}")
+        return 2
+    names = [n for n in ls.stdout.splitlines() if n.endswith(".lean")]
+    modules: dict[str, str | None] = {n[:-5]: None for n in names}
+
+    def read_module(stem: str) -> str:
+        text = modules[stem]
+        if text is None:
+            blob = subprocess.run(
+                ["git", "-C", str(repo), "cat-file", "-p", f"{pin}:{COMPLETION}/{stem}.lean"],
+                capture_output=True,
+                text=True,
+                errors="replace",
+            )
+            text = blob.stdout if blob.returncode == 0 else ""
+            modules[stem] = text
+        return text
+
+    sources = [
+        p for p in sorted((REPORT / "sections").glob("*.tex"))
+        if p.name != "addendum.tex" and not p.name.startswith("rh_")
+    ]
     sources += sorted((REPORT / "generated").glob("*.tex")) if (REPORT / "generated").is_dir() else []
     sources.append(REPORT / "report.tex")
     mods, decls = set(), set()
@@ -43,11 +73,11 @@ def main() -> int:
     for mod, name in sorted(decls):
         if mod not in modules:
             bad.append(f"module {mod} (for {name})")
-        elif not re.search(DECL.replace("{name}", re.escape(name)), modules[mod], re.M):
+        elif not re.search(DECL.replace("{name}", re.escape(name)), read_module(mod), re.M):
             bad.append(f"declaration {mod}.{name}")
     referenced = mods | {m for m, _ in decls}
     print(
-        f"{len(modules)} completion modules; {len(referenced)} referenced; "
+        f"{len(modules)} completion modules at {pin[:9]}; {len(referenced)} referenced; "
         f"{len(decls)} declarations referenced; {len(bad)} unresolved"
     )
     for b in bad:

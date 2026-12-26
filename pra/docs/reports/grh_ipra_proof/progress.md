@@ -4,9 +4,9 @@ Back to [`README.md`](README.md).
 
 The plan for the ordinary Riemann hypothesis and the state of the library on each
 of its steps are the last thirteen sections of [`report.pdf`](report.pdf). This
-file takes what is done after a rebuild of the report: one section per result,
-newest last, with links to the Lean modules. At the next rebuild the sections
-here are folded into the report and removed from this file.
+file is a cumulative chronological log of work done on the plan: one section
+per result, newest last, with links to the Lean modules. Newer entries beyond
+the report's pinned revision are summarized in [`report.pdf`](report.pdf) on rebuild while the historical log remains here.
 
 How to write an entry:
 
@@ -456,7 +456,7 @@ the prescribed global source and the determinant estimates at N and
 now carries the rational source through all the linear substitutions
 and an arbitrary power of their product. The input forms must be
 supported on the packed words and homogeneous of degree one. The
-[program comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveProductRescale.lean)
+[program comparison](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedCurveProduct.lean)
 uses the actual curve program from the factor computation.
 
 Let P be the product of these curves and Q the product obtained by
@@ -11166,5 +11166,5 @@ All modules below live under `AnalyticNumberTheory/HarmonicSums/PrimeReciprocals
 3. **R3 — Primewise sampled projector-charge inequality (`w.sampledValue`).** For every prime `p ∈ theory D x`, prove `w.sampledValue q M (pw p (projectorCharge q e p a b c)) (e * z.lifts * z.rank) p ∈ theory D x` for the chosen `(g, y)` and `(a, b, c)` from R1 across active, ramified, and inactive primes.
 4. **R4 — Joint archimedean frame, column-ratio, and source-volume bounds (`realInputs`).** On the **same** `w := clearingPair q r v e g y`, supply `weights, L, Y, p, a, b, c, h, i, j, G, J` with `192 ≤ J` proving `w.frameBounds`, `NormPair.sampleClocks`, `NormPair.columnRatios` (`shortRatio` and `auxiliaryRatio`), and `w.sourceVolume`, then invoke `rh_of_represented_inputs_at_cutoff` and audit `#print axioms` (`{propext, Classical.choice, Quot.sound}`).
 
-Parallel single-cutoff endpoints requiring only their own open premise are [`rh_of_lift_norms_at_cutoff`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftNorms.lean), [`rh_of_unit_twists_at_cutoff`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitTwist.lean), [`rh_of_prime_product_at_cutoff`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingleWindow.lean), and the analytic-continuation pair [`rh_of_high_root_exclusion`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerHighOrdinate.lean) / [`rh_of_chart_frontier_principal`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/WeightedContourChartPrincipal.lean).
+Parallel single-cutoff endpoints requiring only their own open premise are [`rh_of_lift_norms_at_cutoff`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftNorms.lean), [`rh_of_unit_twists_at_cutoff`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitTwist.lean), [`rh_of_scale_free_at_cutoff`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScaleFree.lean), [`rh_of_unreserved_ceilings`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean), [`rh_of_prime_product_at_cutoff`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingleWindow.lean), and the analytic-continuation pair [`rh_of_high_root_exclusion`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerHighOrdinate.lean) / [`rh_of_chart_frontier_principal`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/WeightedContourChartPrincipal.lean). See [`RH-BALANCED-GENERATORS.md`](../../../Derivations/RH-BALANCED-GENERATORS.md) for live progress beyond commit `d839a1135`.
 

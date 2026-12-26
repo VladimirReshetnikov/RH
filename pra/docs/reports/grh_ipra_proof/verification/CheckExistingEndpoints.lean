@@ -21,15 +21,19 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalScalarReducti
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerFinalSupply
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueSource
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsDivisorLevel
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicProgramCyclotomicLevel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.BlockCoverPole
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.BlockGridPole
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartRecentringGuard
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartRecentringCoefficients
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapAssembly
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SemanticForward
 
 /-!
 Inspection commands for key declarations at
-VladimirReshetnikov/RH@1a695e29f7581c7c845a57098698dd6c35c78c0a.
+VladimirReshetnikov/RH@22f696fb31ca5f396fe728952001dacb638a5bd5.
 
-Run in the REPOSITORY ROOT Lake project (Lean 4.32.0) after building these
+Run in the REPOSITORY ROOT Lake project (Lean 4.36.0) after building these
 imports. This file introduces no new theorem and discharges no residual premise.
 -/
 
@@ -46,21 +50,29 @@ imports. This file introduces no new theorem and discharges no residual premise.
 #check LeanProofs.IPRA.AnalyticNumberTheory.GRH.grh_of_sieve_window
 #print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.exact_sieve_window_equiv
 
--- Uniform source basis, prime supply, and monic-divisor discriminant level.
+-- Uniform source basis, prime supply, and cyclotomic/monic-divisor discriminant level.
 #check LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUniqueSource.source_search_result_closed
 #print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUniqueSource.source_search_result_closed
 #check LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerFinalSupply.tower_supply
 #print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerFinalSupply.tower_supply
 #check LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicRowsDivisorLevel.selected_level_at_integer_divisor
 #print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicRowsDivisorLevel.selected_level_at_integer_divisor
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicProgramCyclotomicLevel.selected_level_at_cyclotomic_program
+#print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicProgramCyclotomicLevel.selected_level_at_cyclotomic_program
 
 -- Determinant/cofinal scalar frontier and zero-exclusion continuation.
 #check LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalScalarReduction.near_bound_of_scalar
 #print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalScalarReduction.near_bound_of_scalar
 #check LeanProofs.IPRA.AnalyticNumberTheory.GRH.BlockCoverPole.block_pole_contradiction
 #print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.BlockCoverPole.block_pole_contradiction
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.BlockGridPole.chosen_pole_contradiction
+#print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.BlockGridPole.chosen_pole_contradiction
 #check LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideCapAssembly.wide_pole_contradiction
 #print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideCapAssembly.wide_pole_contradiction
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartRecentringGuard.truncation_on_schedule
+#print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartRecentringGuard.truncation_on_schedule
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartRecentringCoefficients.coefficient_pole_contradiction
+#print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartRecentringCoefficients.coefficient_pole_contradiction
 
 -- Standard-model semantic biconditional.
 #check LeanProofs.IPRA.AnalyticNumberTheory.GRH.SemanticForward.literal_grh_iff_dirichlet_grh

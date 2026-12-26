@@ -16,7 +16,7 @@ The root Lake workspace pins Lean \code{v4.32.0} and Mathlib \code{81a5d257c8e41
 
 Most object derivations live in namespaces under \code{LeanProofs.IPRA}, while Lean module import paths begin with \code{IPRADerivations}. A declaration's namespace and its file path are related conventions, not identical strings: for example, \code{GRH.RetainedCharacterPerronGRHEndpoint} lives in \code{GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}.
 
-\paragraph{Citation convention.} Every inline code badge of the form \code{[Module:a--b]} and every hyperlinked completion module or declaration name in this document points to the repository commit pinned on the title page ({\small\ttfamily\RepoShortPin}).
+\paragraph{Citation convention.} Every inline code badge of the form \code{[Module:a--b]} and every hyperlinked completion module or declaration name in Sections~1--10 and Appendices~A--B points to the repository commit pinned on the title page ({\small\ttfamily\RepoShortPin}); Section~\ref{sec:addendum} links to {\small\ttfamily\AmendShortPin} and Sections~\ref{sec:rh-endpoint}--\ref{sec:rh-checks} link to {\small\ttfamily\SectionsShortPin}.
 
 \subsection{Source census and the thirteen GRH families}
 \label{sec:atlas}
@@ -92,7 +92,7 @@ Figure~\ref{fig:status} summarizes the status of the 37 work packages across all
   arr/.style={-{Stealth[length=5pt]}, draw=muted, line width=0.55pt},
   node distance=0.52cm and 0.45cm]
  \node[done] (basis) {Uniform source basis\\F2--F4: done};
- \node[done, right=of basis] (supply) {Prime supply, places, level\\P1--P3: done (monic divisor rows)};
+ \node[done, right=of basis] (supply) {Prime supply, places, level\\P1--P3: done (cyclotomic program rows)};
  \node[done, right=of supply] (sem) {Semantic biconditional\\S1--S4: done};
  \node[reduced, below=of basis] (short) {Short columns, local index\\A1, A2: reduced};
  \node[reduced, right=of short] (family) {Selected family: rank, count\\B1, B2: reduced};
@@ -121,7 +121,7 @@ Figure~\ref{fig:status} summarizes the status of the 37 work packages across all
 
 \subsection{Status of every work package}
 
-Table~\ref{tab:wp-status} records the checked result and remaining open obligations for all 37 work packages (module names without a prefix belong to \code{GRH/Completion}). Full acceptance criteria appear in Appendix~\ref{sec:appendix-registry}.
+The status table below records the checked result and remaining open obligations for all 37 work packages (module names without a prefix belong to \code{GRH/Completion}). Full acceptance criteria appear in Appendix~\ref{sec:appendix-registry}.
 
 \label{tab:wp-status}
 \input{generated/work_package_status}

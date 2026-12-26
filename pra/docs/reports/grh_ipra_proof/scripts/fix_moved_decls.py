@@ -51,7 +51,7 @@ def main() -> int:
         there, and the files that declare them now are collected; if they agree on one file, the
         content moved there.
         """
-        pin = re.search(r"\\newcommand\{\\AmendPin\}\{([0-9a-f]{40})\}",
+        pin = re.search(r"\\newcommand\{\\SectionsPin\}\{([0-9a-f]{40})\}",
                         (Path(__file__).resolve().parent.parent / "report.tex").read_text(encoding="utf-8"))
         if not pin:
             return []
@@ -98,7 +98,7 @@ def main() -> int:
 
     here = Path(__file__).resolve().parent.parent / "sections"
     fixed = problems = kept = 0
-    for tex in [here / "addendum.tex"] + sorted(here.glob("rh_*.tex")):
+    for tex in sorted(here.glob("rh_*.tex")):
         text = tex.read_text(encoding="utf-8")
         out = []
         last = 0
