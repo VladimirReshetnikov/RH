@@ -44,19 +44,16 @@ def representedInputs (u : PTm 1) :=
     ∃ (r v e g y M : PTm 1), representedTests q r v e g y M D x ∧
       realInputs q (clearingPair q r v e g y) (theory D x)
 
-theorem classes_of_represented (u : PTm 1) (inputs : representedInputs u) : classInputs u := by
-  intro D x gen dom
-  let q := (ordinary u).actual cutoff u
-  have hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N := le_add_left _ _
-  have guard : q.supplyGuard q.tailOrder ∈ theory D x := dom.ordinary_supply u
-  obtain ⟨r,v,e,g,y,M,tests,cap⟩ := inputs D x gen dom
+theorem class_tests_of_represented {D : PRAModel} {x : D.V} (q : Request)
+    {r v e g y M : PTm 1} (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
+    (guard : q.supplyGuard q.tailOrder ∈ theory D x)
+    (tests : representedTests q r v e g y M D x) :
+    classTests q r v e g y (traceIndex q*twistInteger q) (traceIndex q*levelGroup q q.tailOrder)
+      M (theory D x) := by
   obtain ⟨hr,rv,rank,he,hm,values⟩ := tests
-  let U := twistInteger q
   have bounds := of_derivation (ipra_uses [guard]) (twist_integer_bounds q q.tailOrder hN)
-  let H := traceIndex q
-  let G := levelGroup q q.tailOrder
   have level := of_derivation (ipra_uses [guard]) (trace_level_fits q q.tailOrder hN)
-  refine ⟨r,v,e,g,y,H*U,H*G,M,⟨hr,rv,rank,he,?_,level,hm,?_⟩,cap⟩
+  refine ⟨hr,rv,rank,he,?_,level,hm,?_⟩
   · ipra_derive [guard,bounds]
     exact trace_product_fits q q.tailOrder hN guard (b := num 2000)
       (by ipra_le 1971) (le_refl _) bounds
@@ -64,9 +61,18 @@ theorem classes_of_represented (u : PTm 1) (inputs : representedInputs u) : clas
     obtain ⟨a,b,c,classes,test⟩ := values p hp
     exact NormPair.sampled_of_classes q (clearingPair q r v e g y) M e _ hN guard hp bounds.1 classes test
 
+theorem classes_of_represented (u : PTm 1) (inputs : representedInputs u) : classInputs u := by
+  intro D x gen dom
+  let q := (ordinary u).actual cutoff u
+  have hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N := le_add_left _ _
+  have guard : q.supplyGuard q.tailOrder ∈ theory D x := dom.ordinary_supply u
+  obtain ⟨r,v,e,g,y,M,tests,cap⟩ := inputs D x gen dom
+  exact ⟨r,v,e,g,y,_,_,M,class_tests_of_represented q hN guard tests,cap⟩
+
 theorem rh_of_represented_inputs_at_cutoff (inputs : representedInputs cutoff) : RHDerivable :=
   rh_of_class_inputs_at_cutoff (classes_of_represented cutoff inputs)
 
+#print axioms class_tests_of_represented
 #print axioms classes_of_represented
 #print axioms rh_of_represented_inputs_at_cutoff
 

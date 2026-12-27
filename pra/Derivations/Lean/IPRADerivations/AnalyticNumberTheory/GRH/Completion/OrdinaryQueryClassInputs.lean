@@ -43,15 +43,14 @@ def classInputs (u : PTm 1) :=
     ∃ (r v e g y O J M : PTm 1), classTests q r v e g y O J M (theory D x) ∧
       realInputs q (clearingPair q r v e g y) (theory D x)
 
-theorem source_of_classes (u : PTm 1) (inputs : classInputs u) : sourceInputs u := by
-  intro D x gen dom
-  let q := (ordinary u).actual cutoff u
-  obtain ⟨r,v,e,g,y,O,J,M,tests,cap⟩ := inputs D x gen dom
+theorem local_of_class_tests {D : PRAModel} {x : D.V} (q : Request)
+    {r v e g y O J M : PTm 1} (guard : q.supplyGuard q.tailOrder ∈ theory D x)
+    (tests : classTests q r v e g y O J M (theory D x)) :
+    localInputs q r v e g y (fixedProjector q e O J) (theory D x) := by
   obtain ⟨hr,rv,rank,he,odd,classes,hm,values⟩ := tests
-  have guard : q.supplyGuard q.tailOrder ∈ theory D x := dom.ordinary_supply u
   let w := clearingPair q r v e g y
   let d := fixedProjector q e O J
-  refine ⟨r,v,e,g,y,d,⟨hr,rv,rank,he,?_,?_⟩,cap⟩
+  refine ⟨hr,rv,rank,he,?_,?_⟩
   · ipra_derive [guard,odd,classes]
     exact fixed_projector_fits q r v e g y O J guard odd classes
   · intro p _ hp
@@ -59,9 +58,17 @@ theorem source_of_classes (u : PTm 1) (inputs : classInputs u) : sourceInputs u 
     ipra_derive [guard,hm,h]
     exact w.value_of_sampled q M d _ p guard hm h
 
+theorem source_of_classes (u : PTm 1) (inputs : classInputs u) : sourceInputs u := by
+  intro D x gen dom
+  let q := (ordinary u).actual cutoff u
+  obtain ⟨r,v,e,g,y,O,J,M,tests,cap⟩ := inputs D x gen dom
+  have guard : q.supplyGuard q.tailOrder ∈ theory D x := dom.ordinary_supply u
+  exact ⟨r,v,e,g,y,_,local_of_class_tests q guard tests,cap⟩
+
 theorem rh_of_class_inputs_at_cutoff (inputs : classInputs cutoff) : RHDerivable :=
   rh_of_source_inputs_at_cutoff (source_of_classes cutoff inputs)
 
+#print axioms local_of_class_tests
 #print axioms source_of_classes
 #print axioms rh_of_class_inputs_at_cutoff
 
