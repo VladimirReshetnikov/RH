@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,922 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,937 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -533,13 +533,102 @@ under the supply guard to bound the projector valuation from below.
 for the ordinary and level contributions at each prime. Both
 sizes divide the same trace index for `q.N ≥ 100`.
 
+[Use the enlarged class number in both contributions](OrdinaryQueryEnlargedClasses.lean).
+For `q.N ≥ 100`, `enlarged_primeClasses`
+computes the exponents from the class number,
+twist integer and level group size.
+The sampled tests must hold for the same exponents.
+
+[Discharge the sampled test at an inactive prime](OrdinaryQueryInactiveSample.lean)
+when the Gram factor and lift product are integral there.
+Use `NormPair.sampled_after` if the prime reaches
+the far cutoff and exceeds both denominators.
+
+[Identify the primes requiring a sample](OrdinaryQuerySampleSupport.lean)
+with `sampleSupport` and use `enlargedCharge`
+for the exponent. At `q.N ≥ 100`,
+`represented_of_support` combines those tests
+with the rank and positivity hypotheses.
+
+[Use the bounded sample criterion](OrdinaryQueryFiniteSamples.lean).
+The strict bound `sampleLimit` is one plus the far cutoff
+and both denominators before taking powers.
+The hypothesis `finiteSampleInputs cutoff` requires tests
+only on the support below this bound, together with
+rank, positivity and real estimates on the same data.
+
+[Test one nonzero product before choosing its factors](OrdinaryQueryProductSamples.lean).
+Theorem `represented_of_product` transfers the finite tests
+on `(Q,1)` to any factorization of `Q`.
+The hypothesis `productSampleInputs cutoff` pairs these
+tests with real estimates for the chosen Gram and lift factors.
+
+[Read the local charge and signed ceiling](OrdinaryQuerySampleOrders.lean).
+Fix the rank data and the logarithm sample.
+Then `charge_at` and `orders_at` evaluate the two programs
+at an arbitrary prime before any factors are chosen.
+
+[Choose a product meeting all prime tests](OrdinaryQuerySampleProduct.lean).
+Take `N` at least the far cutoff. Below `N`,
+`sample_product_minimal` compares against any admissible pair.
+At all later primes the two valuations vanish and
+`sample_product_above` proves the sampled inequality.
+
+[Supply the sampled inequalities with a computed product](OrdinaryQuerySampleSelection.lean).
+For `q.N ≥ 100`, `unit_sample_product` gives
+one choice meeting the represented tests.
+Use `represented_of_sample_split` to take other
+admissible parameters and split the product.
+
+[Realize the sampled cost with a rational lift](TerminalRateSampledWitness.lean).
+Theorem `sampled_witness` verifies the cost and bounds
+the reciprocal at scale `64GR`, allowing four units
+for rounding.
+
+[Build a nonzero lift at the first sampling stages](OrdinaryQuerySourceLift.lean).
+For `q.N ≥ 100`, apply `sourceLift_test` under the supply
+guard with positive degree and dimension. The result
+passes the volume test for any Gram factor.
+
+[Check the Gram factor by cross multiplication](OrdinaryQueryGramCross.lean).
+Use `estimate_of_fraction_cross` before normalizing a
+positive fraction or `NormPair.estimate_of_gram_cross`
+on a nonzero rational code of either sign.
+Both tests use the computed frame price.
+
+[Divide the prescribed product by the computed lift](OrdinaryQueryPrescribedPair.lean).
+For `q.N ≥ 100` under the supply guard with admissible
+parameters, `chosen_arithmetic` verifies the arithmetic
+conditions and the lift volume estimate for this pair.
+
+[Use one scalar comparison as a sufficient condition](OrdinaryQueryScalarInputs.lean).
+For `scalarInputs cutoff`, choose admissible rank,
+dimension, degree, sampling stage and prime cutoff
+at each dominating generated point. Proving that
+such choices satisfy `sampleComparison` remains open.
+
+[Reduce the Gram comparison to a signed prime sum](OrdinaryQuerySampleRate.lean).
+For `B ≥ 1` under the supply guard, `sample_comparison_of_budget`
+combines the signed prime prices with the chosen lift order.
+Finding admissible parameters and proving `sampleBudget`
+remain open.
+
+[Bound one sampled order after cancelling the unit term](OrdinaryQueryUnitCredit.lean).
+Theorem `sample_order_credit` applies only to small nonsplit
+primes below the far cutoff with rank and dimension both
+one and positive source rank. The signed budget over all
+primes still requires proof.
+
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
 `1` and `2^(x^2000)` at cutoff `x`.
 
 The [conditional RH criterion](OrdinaryQueryRepresentedInputs.lean) uses that computed integer.
-Its required prime divisibilities remain open, as do the represented
-quotients, sampled inequalities and common arithmetic and real witnesses.
+The enlarged class number and full twist valuation supply the primewise
+quotient and divisibility certificates. The chosen pair meets the sampled
+inequalities and the lift volume test. It remains to choose admissible
+parameters and prove the scalar Gram comparison at every dominating
+generated point.
 
 [Choose a single field and row generator](OrdinarySplitFamily.lean) for the ordinary
 conductor multiplied by the moving prime and a coefficient prime

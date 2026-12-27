@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **184 Lean modules** (mostly in `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
+This directory contains **185 Lean modules** (mostly in `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
 
 [Gaussian rational exponentials](StandardGaussianExponential.lean) interpret the finite scalar sum and its cutoff in the standard model. [Moving Taylor sums](ComplexExponentialTaylor.lean) converge as the inputs converge and the cutoff grows.
 
@@ -43,6 +43,11 @@ rational upper bound on a correction before taking the signed ceiling.
 For positive `L,A` and `L D U ≤ V`, this replaces `⌈(B − D U)/A⌉`
 by the lower bound `⌈(L B − V)/(L A)⌉`. The numerator may be negative.
 
+[Cancel the part common to the gain and the row allowance](FiniteSeries/Graded/HalfThresholdCredit.lean).
+Use `half_threshold_credit` to keep the full loss after
+rounding the threshold. Theorem `repeated_half_credit`
+accounts for the second rounding in the least row entry.
+
 [ShiftReserve](FiniteSeries/Graded/ShiftReserve.lean) keeps the unused part of the
 degree available. [OrderBudget](FiniteSeries/Graded/OrderBudget.lean) and
 [OrderMultiplier](FiniteSeries/Graded/OrderMultiplier.lean) account for the
@@ -76,7 +81,7 @@ affine substitution to evaluate the same moment table at every displaced argumen
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Estimates/` | 20 | [Bound each sample of an exponential on a larger disk](Estimates/Magnitude/GaussianExponentialSampleBounds.lean). Lipschitz and magnitude bounds for the exponential function. |
-| `FiniteSeries/` | 67 | Scalar terms, majorants, tails, binomial comparisons, and diagonal products. |
+| `FiniteSeries/` | 68 | Scalar terms, majorants, tails, binomial comparisons, and diagonal products. |
 | `IntegerPowers/` | 7 | Integer-power identities and estimates. |
 | `RationalPowers/` | 5 | [Dyadic weights](RationalPowers/RootWeight.lean) for reciprocal rational powers. [Compare adjacent weights](RationalPowers/RootWeightAdjacent.lean) for exponents up to one. |
 | `Names/` | 35 | [Sample a complex Dirichlet phase](Names/Phases/ComplexPhase.lean), [bound its variation](Names/Phases/ComplexPhaseVariation.lean) and [interpret the samples in the standard model](Names/Phases/ComplexPhaseReading.lean). Disk/radius/rational evaluators, addition/inversion identities, local perturbations, and Taylor/derivative transport. |

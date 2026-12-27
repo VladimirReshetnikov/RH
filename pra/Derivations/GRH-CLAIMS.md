@@ -5648,6 +5648,31 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorAction`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorAction.lean) | For φ(P) > 1, a uniform split field family and N dividing P, `primitive_cycle` gives an integral cycle of period N on the computed cyclotomic basis. Theorem `Conductor.primitive_cycle` supplies this at a factored conductor in a generated model. |
 | [`Analysis/LinearAlgebra/Local/RationalSubfieldCriterion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubfieldCriterion.lean) | Given L J = I and K R(x) = R(Jx) J for a map into a field, `rectangular_field_test` gives R(x) = 0 or nonzero norm. Theorem `field_of_transport` derives the field laws for a commutative source when the identity holds for every x. |
 | [`Analysis/LinearAlgebra/Local/RationalInjectiveRetraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInjectiveRetraction.lean) | If every vector in the kernel of a rectangular rational matrix J vanishes, `left_inverse_of_injective` proves that its computed inner inverse is a left inverse. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/EnlargedClassQuotients`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/EnlargedClassQuotients.lean) | Under supported trace index data, `TraceOrder.represented_enlarged` realizes the enlarged class group and `TraceOrder.enlarged_classNumber_dvd` proves its order divides the trace index. The same construction realizes congruent tag images and residue tags for positive moduli. |
+| [`GRH/Completion/OrdinaryQueryEnlargedClasses`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryEnlargedClasses.lean) | For q.N ≥ 100, `enlarged_class_quotient` realizes the enlarged class number as a quotient and `enlarged_class_dvd` proves it divides the trace index. Theorem `enlarged_primeClasses` uses this number for both class contributions, taking valuations separately at each prime. |
+| [`GRH/Completion/OrdinaryQueryInactiveSample`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryInactiveSample.lean) | With a nonpositive threshold and nonnegative Gram and lift valuations, `NormPair.localAt_nonpositive` proves the local inequality. Theorem `sampled_of_inactive` treats inactive primes where both factors are integral, and `sampled_after` treats primes at or above the far cutoff that exceed both denominators. |
+| [`GRH/Completion/OrdinaryQuerySampleSupport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampleSupport.lean) | Theorem `sample_of_support` reduces the sampled test to small nonsplit primes and primes dividing either denominator. With q.N ≥ 100, rank and positivity data, `represented_of_support` supplies `representedTests` using the enlarged class number and full twist valuation. |
+| [`GRH/Completion/OrdinaryQueryFiniteSamples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFiniteSamples.lean) | Theorem `sample_until` bounds the prime range by the far cutoff plus the two unpowered denominators. Theorem `represented_of_finite` uses the restricted support in that range. Theorem `rh_of_finite_samples_at_cutoff` implies RHDerivable under `finiteSampleInputs cutoff`, including real estimates for the same clearing pair. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclicCharacterReader`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclicCharacterReader.lean) | Given a character sending the inverse of each realized label product to the negative sum modulo R, `CyclicCharacter.pairLabels` verifies the projected pair reader. Theorem `preserves` supplies the residue addition law for positive R. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclicCharacterTests`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclicCharacterTests.lean) | For a split family with M ≥ 2 and a prime p, `primeZeros_of_character` derives `primeZeros` modulo p^(k+1) from normalized pair labels, a compatible character taking zero to zero, and agreement with the signed coefficients at each unit place. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclicClassCharacter`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclicClassCharacter.lean) | The structure `OnClasses` requires a zero value at zero, reduced values on active classes and additivity under class multiplication. Given order data and class presentations, `OnClasses.enlarged` proves compatibility with the pair relation of the enlarged order. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclicCharacterPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclicCharacterPlaces.lean) | Given a cyclic character on the enlarged class image, class presentations, product congruence and a split family, `OnClasses.primeZeros` proves the prime zero tests modulo p^(k+1) for the signed coefficients read at the canonical split prime. |
+| [`GRH/Completion/OrdinaryQueryProductSamples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProductSamples.lean) | Theorem `sampled_of_product` transfers the sampled inequality from (Q,1) to any factors of nonzero Q. For q.N ≥ 100, `represented_of_product` extends the finite tests before factoring. Theorem `rh_of_product_samples_at_cutoff` requires those tests and real estimates for a factorization of the same Q. |
+| [`GRH/Completion/OrdinaryQuerySampleOrders`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampleOrders.lean) | Theorem `charge_at` reads the enlarged class charge at a variable prime. Theorem `orders_at` evaluates `sampleOrders` as the signed ceiling for the sampled inequality, with the rank data and logarithm sample fixed before choosing any rational factors. |
+| [`Analysis/RationalArithmetic/PrimeDivisibility/PrescribedMinimum`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/PrescribedMinimum.lean) | At primes below the cutoff, if the exponent program reads a signed ceiling with positive scales, `prescribed_fits` proves the scaled inequality for the prescribed rational paired with one. Theorem `prescribed_minimal` bounds its valuation by every admissible signed exponent. |
+| [`GRH/Completion/OrdinaryQuerySampleProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampleProduct.lean) | The nonzero `sampleProduct` paired with one satisfies the sampled inequality below N. Theorem `sample_product_minimal` compares its valuation with the sum for any admissible pair there. Theorem `sample_product_above` proves the inequality at every remaining prime when N covers the far cutoff. |
+| [`GRH/Completion/OrdinaryQuerySampleSelection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampleSelection.lean) | For N covering the far cutoff, `sample_product_at` verifies every sampled prime inequality. With admissible parameters and q.N ≥ 100, `represented_of_sample_split` gives represented tests for any split of the product. Theorem `unit_sample_product` supplies a nonzero example with unit parameters. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalWeightedWitness`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalWeightedWitness.lean) | For positive E, K, U and V, `weighted_witness` chooses A/B so that the logarithmic upper bounds at scale K for (A/B)^E·U/V and its reciprocal are β and 4−β. Theorem `weighted_witness_code` gives the same bounds after normalization. |
+| [`GRH/Completion/TerminalRateSampledWitness`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateSampledWitness.lean) | For positive U, V, E, G and R, `sampled_witness` computes a rational lift meeting `sampledCost`. Its reverse logarithm bound at scale 64GR is four minus the signed charge. |
+| [`GRH/Completion/OrdinaryQuerySourceLift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourceLift.lean) | For q.N ≥ 100 under the supply guard, `sourceLift_volume` verifies the source volume bound at admissible sample clocks and J ≥ 192. With positive degree and dimension, `sourceLift_test` gives a nonzero lift passing the volume test at the initial clocks. |
+| [`GRH/Completion/OrdinaryQueryGramCross`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramCross.lean) | Under the supply guard, `NormPair.estimate_of_gram_cross` gives the Gram estimate at the frame price from one cross multiplication for a nonzero rational of either sign. Theorem `estimate_of_fraction_cross` accepts a positive numerator and denominator before normalization. |
+| [`GRH/Completion/OrdinaryQueryPrescribedPair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrescribedPair.lean) | For q.N ≥ 100 under the supply guard, `chosen_pair` splits the prescribed product into nonzero Gram and lift factors and proves the lift volume test for positive degree and dimension. Given admissible parameters, `chosen_arithmetic` supplies the cleared arithmetic for that same pair. |
+| [`GRH/Completion/OrdinaryQueryScalarInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScalarInputs.lean) | Theorem `cleared_of_scalar` reduces the cleared norm criterion to `scalarInputs`. Theorem `rh_of_scalar_inputs_at_cutoff` proves that `scalarInputs cutoff` suffices for RHDerivable. Finding admissible parameters that satisfy the Gram comparison remains open. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalSignedPrimeRate`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalSignedPrimeRate.lean) | For B ≥ 1 and L ≥ B·N, `under_signed_product` bounds the logarithm of a prime product ratio at scale B·L! by a sum of signed harmonic prices. Theorem `under_signed_prescribed` gives the same bound for the normalized rational. Only positive net exponents incur the endpoint error. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalReciprocalCeilingRate`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalReciprocalCeilingRate.lean) | For positive numerator and denominator, `reciprocal_fraction` inverts a normalized fraction exactly. Given a logarithm bound for X, `under_divide_ceiling` bounds the quotient by a reciprocal exponential ceiling, allowing one rounding unit at the ceiling scale before changing to the target scale. |
+| [`GRH/Completion/OrdinaryQuerySampleRate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampleRate.lean) | Under the supply guard with positive B, `sample_comparison_of_budget` derives the scalar Gram comparison from `sampleBudget`. This sufficient bound combines the net signed prime sum with the chosen lift order and one rounding unit. Finding admissible parameters satisfying it remains open. |
+| [`Analysis/Exponential/FiniteSeries/Graded/HalfThresholdCredit`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/HalfThresholdCredit.lean) | For a gain G = A + B, `half_threshold_credit` cancels the repeated component B in the rounded half threshold and retains the full loss Y. Theorem `repeated_half_credit` carries this cancellation through the second signed ceiling defining the least row entry. |
+| [`GRH/Completion/OrdinaryQueryUnitCredit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitCredit.lean) | At rank and dimension one, for a small nonsplit prime below the far cutoff and positive source rank, `sample_order_credit` cancels the unit contribution in the sampled order bound while retaining the principal term, loss, index allowance and projector credit. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -17143,11 +17168,11 @@ Under the supply guard and `q.N ≥ 100`, the resulting integer
 The [sufficient criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRepresentedInputs.lean)
 `representedInputs cutoff → RHDerivable` uses this computed `U`.
 The [Newton determinants](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonDeterminantNonzero.lean) are nonzero for `N ≥ 6`
-and `e ≥ 1`. The required prime powers dividing `U` remain to be
-proved. In each dominating generated
-model the criterion still needs represented quotients and sampled
-tests at every prime, with common rank and clearing data and real
-estimates for the same clearing pair.
+and `e ≥ 1`. Using the full twist valuation and the enlarged class number
+gives the required primewise certificates. The prescribed pair also
+passes the sampled tests and the lift volume test. For the
+[scalar criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScalarInputs.lean), it remains to find admissible
+parameters satisfying the Gram comparison at every dominating generated point.
 
 #### Linear coefficients and primitive moments
 
@@ -30899,6 +30924,192 @@ If L is the inner inverse, each
 column of I − L J lies in the
 kernel of J. Injectivity forces
 the difference to vanish.
+
+#### Enlarged classes and represented quotients
+
+[Represent the enlarged class group](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/EnlargedClassQuotients.lean)
+using the supported trace index data.
+Its class number divides the trace index.
+The construction also realizes the
+image of a tag respecting multiplication,
+including the residue tag of a norm character.
+
+[Choose the enlarged class number for the ordinary query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryEnlargedClasses.lean).
+For `q.N ≥ 100`, write `H` for this number,
+`U` for the twist integer and `G` for the level group size.
+The valuations of `H`, `U` and `H·G` give a
+`primeClasses` certificate at each prime.
+The sampled product below meets the inequalities at these exponents.
+
+[Remove inactive primes from the sampled test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryInactiveSample.lean).
+When the small nonsplit indicator vanishes,
+the threshold is nonpositive.
+At primes where both rational factors are integral,
+their valuations are nonnegative and the local
+inequality holds for every projector charge.
+
+[Restrict the concrete tests to their prime support](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampleSupport.lean).
+The support includes small nonsplit primes and
+all prime divisors of the Gram and lift denominators.
+The rank and positivity hypotheses together with
+the tests on this support yield `representedTests`
+for the same clearing pair.
+
+[Bound the primes in the sampled criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFiniteSamples.lean).
+Test supported primes strictly below one plus
+the far cutoff and the two unpowered denominators.
+In each dominating generated model, the rank and
+positivity data, these tests and the real estimates
+must use common witnesses. The implication from
+`finiteSampleInputs cutoff` remains conditional.
+
+#### Cyclic characters at split places
+
+[Project the pair reader through a supplied character](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclicCharacterReader.lean).
+The compatibility equation concerns only labels
+realized in the source relation. Packing the modulus
+with the original parameter lets the new reader
+use cyclic completion at every place.
+
+[Test signed coefficients at the unit places](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclicCharacterTests.lean).
+With the unit label and its character value both zero,
+the cyclic map separates `p^k` from zero modulo `p^(k+1)`.
+Agreement at the unit places then gives `primeZeros`
+for the canonical split prime.
+
+[Derive compatibility from the class product law](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclicClassCharacter.lean).
+For a supplied character on the enlarged class image,
+decode the labels of two active classes.
+A product followed by its inverse has principal label,
+so the inverse receives the negative sum of the values.
+
+[Read the coefficients directly from the enlarged class image](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/CyclicCharacterPlaces.lean).
+The projected values are already reduced, so their signed
+representatives give the required residues.
+This supplies `primeZeros` for a given character.
+A nontrivial character and any additional symmetry
+requirements remain separate inputs.
+
+#### Sampling the product before choosing its factors
+
+[Use a single nonzero rational for the prime tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProductSamples.lean).
+First extend the finite tests on `(Q,1)` to all primes.
+When `g·y = Q`, the sum of the two valuations is unchanged,
+so the same tests apply to `(g,y)` without checking any new
+denominator primes. The conditional criterion still requires
+real estimates for a factorization of this product.
+
+[Compute the requested valuation at each prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampleOrders.lean).
+The program `sampleOrders` combines the sampled threshold
+with the index, class, unit and error allowances
+before taking a single signed ceiling.
+It needs no Gram or lift factor as input.
+
+[Realize the least exponents by a single rational](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/PrescribedMinimum.lean).
+At each prime below the cutoff, use the equality
+with the signed ceiling to verify the inequality
+and compare the valuation with any admissible exponent.
+
+[Construct the nonzero product for the sampled inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampleProduct.lean).
+Below `N` its valuation is minimal among admissible pairs.
+At and above `N` both valuations vanish.
+Once `N` reaches the far cutoff, `NormPair.off_threshold`
+makes the threshold nonpositive there. This gives
+the sampled inequalities at every prime, leaving
+the real estimates for a factorization to be supplied.
+
+[Meet all prime tests with a single computed product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampleSelection.lean).
+For `q.N ≥ 100`, setting the rank, dimension,
+degree and logarithm parameter to one already yields
+a nonzero product with represented tests.
+More generally, the tests transfer to any split
+of a product computed with admissible parameters.
+The real estimates may require other parameters.
+
+#### A lift from the source samples and a test for the Gram factor
+
+[Choose a rational factor for a weighted logarithm bound](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalWeightedWitness.lean).
+Taking the reciprocal exponential ceiling at scale
+`K·E` accounts for the power `E`.
+At scale `K` the weighted ratio costs at most `β`
+and its reciprocal costs at most `4−β`.
+
+[Choose the lift for the sampled cost](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateSampledWitness.lean).
+Use the signed center and cubic allowance
+to set the charge. The same calculation bounds
+the reciprocal of the weighted ratio for use
+when dividing a total product by the lift.
+
+[Construct the ordinary lift from the source samples](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourceLift.lean).
+Take the initial admissible clocks and `J = 192`.
+For `q.N ≥ 100`, the supply guard and positivity
+of the degree and dimension suffice to obtain a
+nonzero lift passing the volume test for any Gram factor.
+
+[Reduce the Gram estimate to a cross multiplication](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramCross.lean).
+The signed floor pays the reserve at the computed frame price.
+Under the supply guard, compare the absolute Gram ratio
+with the exponential ceiling using its numerator and
+denominator. Establishing that comparison for the
+chosen product and lift remains a separate step.
+
+[Use one pair for the arithmetic and lift volume estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrescribedPair.lean).
+Take the lift at the initial sampling stages and divide
+the prescribed product by it to obtain the Gram factor.
+Both factors are nonzero. The product identity transfers
+the prime tests even at primes dividing their denominators.
+The same pair passes the lift volume test.
+
+#### A sufficient scalar comparison for the ordinary query
+
+[Compare the chosen Gram factor with the frame ceiling](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScalarInputs.lean).
+The rank, dimension, degree, sampling stage and prime cutoff
+determine both factors. The test `sampleComparison`
+compares the absolute numerator and denominator of
+the Gram factor with the ceiling by cross multiplication.
+
+The theorem `rh_of_scalar_inputs_at_cutoff` proves
+`scalarInputs cutoff → RHDerivable`.
+**The scalar premise remains open.** At each dominating generated
+point one must choose parameters satisfying the rank,
+positivity and cutoff conditions and prove the comparison
+for that same choice.
+
+#### A signed prime sum for the scalar comparison
+
+[Cancel common prime powers before estimating the logarithm](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalSignedPrimeRate.lean).
+The sum uses the upper harmonic endpoint for positive net
+exponents and subtracts the lower endpoint for negative ones.
+Normalization preserves the bound at scale `B·L!` when
+`B ≥ 1` and `L ≥ B·N`.
+
+[Divide by the reciprocal exponential ceiling](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalReciprocalCeilingRate.lean).
+Inverting the normalized fraction recovers the ceiling.
+The numerator of its logarithmic bound increases by one
+at the original scale. A single scaled comparison then
+bounds the quotient at the requested scale.
+
+[Pay for the computed Gram factor by a signed prime sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampleRate.lean).
+Take `L = B·N` for the prime sum and add the chosen
+lift order with one rounding unit at its own scale.
+Under the supply guard with `B ≥ 1`, the inequality
+`sampleBudget` suffices for `sampleComparison`.
+**The budget remains open.** One must still find
+admissible parameters and prove the signed estimate.
+
+[Cancel a repeated term before estimating the rounded row](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/HalfThresholdCredit.lean).
+Separate the gain into two components and subtract
+the one that also appears in the row allowance.
+The bound retains the loss term and accounts for
+both the half threshold and the least integer row entry.
+
+[Cancel the unit contribution at a small nonsplit prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitCredit.lean).
+For rank and dimension both equal to one and positive
+source rank, the unit allowance cancels its contribution
+to the gain. The estimate retains the principal term,
+loss, index allowance and projector credit.
+It applies only at small nonsplit primes below the far
+cutoff. The full signed budget remains open.
 
 #### A prime product for the selected progression
 
