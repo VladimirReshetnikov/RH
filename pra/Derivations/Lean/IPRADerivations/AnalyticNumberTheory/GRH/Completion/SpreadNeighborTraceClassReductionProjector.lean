@@ -107,7 +107,7 @@ theorem transfer_node (P x b p r t : PTm n) (hp : Γ ⊢[PRAAx] le two P)
   have e := nonzero P a hp u
   have ha := lt_of_lt_of_le (lt_congr (.eqRefl A) e.eqSymm (Order.lt_succ_of_le (le_refl A)))
     (le_of_lt (below P r hr))
-  have cop := (DiophantineNumberTheory.GcdNormalize.congrGcd e.eqSymm (.eqRefl P)).eqTrans
+  have cop := (Gcd.congrGcd e.eqSymm (.eqRefl P)).eqTrans
     (gcd_comm_one e u)
   have node : Γ ⊢[PRAAx] y ≐ z := by
     refine (generator_at p P r h hr).eqTrans ?_

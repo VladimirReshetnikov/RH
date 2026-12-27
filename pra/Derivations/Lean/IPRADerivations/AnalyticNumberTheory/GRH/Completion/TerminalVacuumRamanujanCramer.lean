@@ -91,7 +91,7 @@ theorem values_at (f : PTm 2) (k N x p t : PTm n)
   have hA := lt_of_lt_of_le (lt_congr (.eqRefl A) positive.eqSymm (Order.lt_succ_of_le (le_refl A)))
     (le_of_lt (below P i hi))
   have cop : Δ ⊢[PRAAx] gcd (succ A) P ≐ one :=
-    (DiophantineNumberTheory.GcdNormalize.congrGcd positive.eqSymm (.eqRefl P)).eqTrans
+    (Gcd.congrGcd positive.eqSymm (.eqRefl P)).eqTrans
       (DiophantineNumberTheory.Coprime.gcd_comm_one positive unitAct)
   have phase : Δ ⊢[PRAAx] TerminalVacuumCyclotomicPowers.generator p' P (succ A) ≐
       TerminalVacuumCyclotomicPowers.generator p' P a := by
