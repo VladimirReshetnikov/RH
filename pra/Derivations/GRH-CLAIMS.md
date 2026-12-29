@@ -6664,6 +6664,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalCompanionProjectorAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionProjectorAt.lean) | For prime p, take p-integral A and polynomials F, G with p-integral coefficients. Let F be monic of positive degree with companion C and F(A) ≡ 0 modulo pᵏ. If G(C)² = cG(C) for a natural c, `scaledProjector.of_companionAt` gives G(A)² ≡ cG(A) modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalStableProjectorAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableProjectorAt.lean) | Let the characteristic polynomial of a d × d matrix U, d ≥ 1, have p-integral coefficients and annihilate a p-integral A modulo pᵏ at prime p. Once a reaches the coefficient clearing depth, `stable_projectorAt` gives R² ≡ pᵃR modulo pᵏ for the scaled stable polynomial from U evaluated at A. The size of A may differ from d. |
 | [`Analysis/RationalArithmetic/PrimeDivisibility/RationalResidueTriangle`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalResidueTriangle.lean) | For prime p, `subtract_trans_at` combines lower bounds k on the valuations of x − y and y − z into the same bound for x − z, even for negative k. For p-integral x and y with equal residues modulo pˢ, `subtract_of_residue_eq` gives a valuation of at least s for x − y. |
+| [`Analysis/LinearAlgebra/Matrices/RationalNestedTraceAgreement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNestedTraceAgreement.lean) | At prime p, let A and B be p-integral m × m matrices with matching power traces modulo pᵏ through D. For p-integral polynomials F and G of degrees at most d and e, take D ≥ (d + 1)(e + 1) and m ≤ D + 1. Then `nestedHorner_traceResidue` and `nestedHorner_traceAt` give equal residues of the traces of F(G(A)) and F(G(B)) and valuation at least k for their difference. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36318,6 +36319,14 @@ may be negative. For p-integral numbers, [`atLeast_of_sDivisible`](Lean/IPRADeri
 turns divisibility by pˢ into a valuation bound. Thus equal
 residues of p-integral x and y modulo pˢ give a valuation of
 at least s for x − y by [`subtract_of_residue_eq`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalResidueTriangle.lean).
+
+For prime p, let A and B be p-integral m × m matrices. Take
+polynomials F and G with p-integral coefficients and degrees at
+most d and e. Suppose the first D power traces of A and B match
+modulo pᵏ, with D ≥ (d + 1)(e + 1) and m ≤ D + 1. Then
+[`nestedHorner_traceResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNestedTraceAgreement.lean) gives equal residues of the
+traces of F(G(A)) and F(G(B)), and [`nestedHorner_traceAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNestedTraceAgreement.lean)
+gives valuation at least k for the difference of these traces.
 
 #### Evaluating products and intertwining equations
 
