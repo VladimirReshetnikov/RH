@@ -6298,6 +6298,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalShearFlagUniqueness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagUniqueness.lean) | For two strengthened planes of A, `strongPlane.pairing` gives UX ≡ 0 at precision n = 2e + k, with U from the first frame and X from the second. The proof allows different block sizes. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibre`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibre.lean) | Fix a frame and both packed diagonal blocks of K modulo pᵃ⁺¹. Under constant shear counts, `shearFibre.forward` uses the same solution of rank zero for each pair (A, K) in the fibre at a given label. Conjugation stays in the fibre and acts on K modulo p by a right shear. |
 | [`Analysis/LinearAlgebra/Local/RationalShearFlagTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagTransfer.lean) | Suppose one frame gives a strengthened plane for both A and p-integral A′. Then `strongPlane.change` transfers every strengthened plane of A to A′, including its corner estimate at precision 3e + k. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibreInverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibreInverse.lean) | For the chosen fractional move M, `shearFibre.inverse` gives both inverse identities for I ± M. With constant shear counts, `shearFibre.backward` preserves the fibre under conjugation by I − M and gives the inverse right shear on K modulo p. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33532,6 +33533,13 @@ only the fixed data and R. Write Z for its rational lift.
 Conjugation by I + p⁻ᵃBZU sends every pair (A, K) in this
 fibre back into it by [`shearFibre.forward`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibre.lean). The new action
 is congruent to K(I + B lift(R) U) modulo p.
+
+Write M = p⁻ᵃBZU for the chosen lift. Since UB = 0,
+[`shearFibre.inverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibreInverse.lean) gives (I − M)(I + M) = (I + M)(I − M) = I.
+Thus the inverse conjugation uses the negative of this same
+lift. Under the same count and label hypotheses,
+[`shearFibre.backward`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibreInverse.lean) keeps both matrices in the fibre and
+sends K to K(I − B lift(R) U) modulo p.
 
 #### Comparing diagonal blocks in different frames
 
