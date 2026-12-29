@@ -6622,6 +6622,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellSamples`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellSamples.lean) | Fix a scaled lattice. Give zero weight to samples that fail to preserve it, then group the remaining weights by the matrix code in those coordinates. The sum for code j is `cellMass`. For prime p, `sampleCode_covers` places all codes in the finite range for the chosen modulus. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartCells`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartCells.lean) | A chart tests a matrix code without inspecting the individual samples in that cell. By `cellTerms_at`, a code contributes the total weight of its cell if the chart accepts it, and zero otherwise. |
 | [`Analysis/LinearAlgebra/Local/RationalMaskedError`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedError.lean) | For T ≥ 1, `near_mask` preserves an error bound of 1/T when both values use the same selection bit. The bound is needed only when the bit is one. By `natCode_band_weight`, a bit multiplying a natural count can instead select the whole weighted term. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleCells`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleCells.lean) | For prime p, `chartMass_cells` computes the total weight of samples detected by a chart at X by adding the weights of the cells that pass its test. Each cell groups all samples with the same code in the scaled coordinates. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36033,6 +36034,13 @@ both selected values are zero. Thus for T ≥ 1, [`near_mask`](Lean/IPRADerivati
 requires an error bound of 1/T only when the bit is one. By
 [`natCode_band_weight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedError.lean), a bit multiplying a natural count
 can also select the product of that count and a rational weight.
+
+For prime p, a sample contributes its weight to a chart at X
+when it preserves the scaled lattice and its code passes the
+chart test. By [`chartMass_cells`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleCells.lean), adding these contributions
+over the samples gives exactly the sum of the accepted cell
+weights. The sample list and the list of cells can have different
+lengths.
 
 #### Evaluating products and intertwining equations
 
