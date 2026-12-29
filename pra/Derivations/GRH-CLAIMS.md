@@ -6615,6 +6615,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIntegral`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIntegral.lean) | Give each matrix in a finite sample a signed rational weight. For prime p and p-integral selected coefficients, if each matrix is well formed and counted once, `chartIntegral_eq` says the sum over charts at X equals the sum of the weights of the matrices that reduce to X modulo p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchingSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchingSupport.lean) | Match each p-integral sample matrix with a p-integral right inverse to a member of a resolved family by comparing the first mh block power traces. If p splits at every precision and mh ≥ 1, `matchingSupport.chartSupport` shows that the charts count each evaluated sample once at any a at least the shared depth and row precision at least 2(4a + 1). |
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformError`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformError.lean) | For D, T ≥ 1 and NT ≤ D, `uniformError.bound_of_le` shows that N errors of at most 1/D each give a total error of at most 1/T. The choice D = (N + 1)T in `uniformError.bound` includes the empty sum. By `near.join`, two successive errors of at most 1/(2T) also give an error of at most 1/T. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartError.lean) | At a point X, compare each chart’s sample weight with its sum over matrix codes. For M charts and T ≥ 1, `chartError.sum` turns errors at most 1/((M + 1)T) per chart into a total error at most 1/T. With each sample counted once and the selected coefficients p-integral at prime p, `chartError.bound` compares the sample weight at X with the split sum. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35971,6 +35972,16 @@ differ by at most 1/T by [`uniformError.bound_of_le`](Lean/IPRADerivations/Analy
 Taking D = (N + 1)T works even for N = 0. To compare two values
 through an intermediate one, [`near.join`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformError.lean) allows an
 error of 1/(2T) in each step.
+
+At a point X, compute each chart’s total in two ways. One sum
+uses weighted samples and the other uses matrix codes at the
+chart modulus. The two lists may have different lengths. For M
+charts and T ≥ 1, if the two totals for each chart differ by at
+most 1/((M + 1)T), [`chartError.sum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartError.lean) bounds the error
+over all charts by 1/T. For prime p, p-integral selected coefficients
+and well-formed samples counted once, [`chartError.bound`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartError.lean)
+gives the same bound between the total sample weight at X and
+the split sum.
 
 #### Evaluating products and intertwining equations
 
