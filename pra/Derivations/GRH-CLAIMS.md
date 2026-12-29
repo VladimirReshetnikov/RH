@@ -6558,6 +6558,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerMonomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerMonomial.lean) | The coefficient list consisting of one followed by zeros is p-integral at every prime p. For j ≤ d, `scalarHorner_monomial_prefix` gives Aʲ after the first j + 1 steps of the degree d evaluation. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPolynomialSignature`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPolynomialSignature.lean) | For p-integral m × m matrices with equal signatures of length N modulo pᵏ, `polynomial_signature` gives equal signatures of length r after applying a p-integral polynomial of degree at most d when m ≤ N + 1 and (r + 1)(d + 1) ≤ N. Theorem `polynomial_signature_at` allows p-integral outputs known modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalResolvedTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalResolvedTransfer.lean) | Fix a monic block polynomial and a positive natural multiplier. If the two scaled values have matching traces of powers 1 through mh, then `summand_trace_of_sameTraces` gives equal summand traces and `resolved_of_sameTraces` transfers a resolved splitting to the second block matrix over the same field of block size h. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRelationTraces`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRelationTraces.lean) | For p-integral block matrices A and B over a field, `sameTraces_of_relation` recovers equal traces of powers 1 through mh of the cleared values of a fixed monic block polynomial of degree d from matching evaluated signatures modulo pᵏ. The length N must satisfy m ≤ N + 1 and (mh + 1)(d + 1) ≤ N, with k at least the computed pair depth and row precision at least k and one. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35636,6 +35637,14 @@ scaled values agree, [`summand_trace_of_sameTraces`](Lean/IPRADerivations/Analys
 gives equal traces of the summands. Over a field, [`resolved_of_sameTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalResolvedTransfer.lean)
 then transfers the splitting to the second block matrix using
 the same polynomial data.
+
+For a pair of p-integral block matrices over a field, fix a monic
+block polynomial of degree d. Compute [`relationDepth`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRelationTraces.lean)
+from its two cleared values. At a unit basis eigenrow of positive
+precision at least k, suppose the evaluated input signatures agree
+modulo pᵏ with k at least that depth. For signature length N with
+m ≤ N + 1 and (mh + 1)(d + 1) ≤ N, [`sameTraces_of_relation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRelationTraces.lean)
+gives exact agreement of the first mh power traces of the cleared values.
 
 #### Evaluating products and intertwining equations
 
