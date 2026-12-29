@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,617 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,618 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -162,6 +162,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalShearEffect`](Local/RationalShearEffect.lean) | Local coordinates and evaluation | The formula `shearEffect` combines p-integrality of X and Y, X² = 0 and the linear and quadratic tests at depths a + k and 2a + k. For integer K, p ∤ D and k ≥ 1, `shearEffect.realize` produces an integer patched action congruent to K(I + Y) modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalShearEffectSum`](Local/RationalShearEffectSum.lean) | Local coordinates and evaluation | In disjoint p-integral charts intertwining K with J and L at depth 2a + k, `shearEffect.combine` combines the tests for J, Y, R and L, Z, S into one for K with numerator BYC + FZD and prescribed change BRC + FSD. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaneEffect`](Local/RationalPlaneEffect.lean) | Local coordinates and evaluation | On a split plane let W = CKB and T = UKD. If UKB vanishes modulo p²ᵃ⁺ᵏ and p-integral Z and R satisfy ZT ≡ WZ + pᵃWR modulo pᵃ⁺ᵏ, `shearEffect.of_plane` gives the test for K with numerator BZU and prescribed change BRU. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaneDualEffect`](Local/RationalPlaneDualEffect.lean) | Local coordinates and evaluation | For p-integral K, L and Z on a plane at depth a + k with k ≥ 1, assume UKB ≡ 0 and KᵀL ≡ I modulo p²ᵃ⁺ᵏ. Then `shearEffect.plane_dual` transfers the test for K, X = BZU and Y to L, −Xᵀ and −Yᵀ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDetectingBlock`](Matrices/RationalDetectingBlock.lean) | Nonvanishing under local evaluation | For a nonzero square matrix P over a field in its rational block representation, `detects` selects an invertible block of P and gives a right inverse computed from P and its dimensions. |
 | [`Analysis/LinearAlgebra/Local/RationalSectionVisibility`](Local/RationalSectionVisibility.lean) | Nonvanishing under local evaluation | If p-integral L and U satisfy LU ≡ I modulo pᵏ in positive dimension with k ≥ 1, `section_visible` shows that UL is nonzero modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockDetection`](Local/RationalBlockDetection.lean) | Nonvanishing under local evaluation | If pᵉ clears the inverse of the selected block of a nonzero field matrix P, `recover_tensor_factor` takes vanishing of (I ⊗ D)(pᵉP) at precision 2e + k to vanishing of D at precision k. |
