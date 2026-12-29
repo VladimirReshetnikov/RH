@@ -31774,6 +31774,14 @@ gives the homogeneous count at every target `hX`. This works modulo
 any integer at least two, including composite moduli and nonunit h.
 Applying the count to the trace weights still requires compatible
 finite specializations and a choice of polynomial.
+Outside `GRH/`, [triangular Horner evaluation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTriangularHorner.lean)
+evaluates Horner polynomials on block upper-triangular packed matrices and
+tracks line-preserving cofactors (`horner_triangular`, `keepsLineZero_cofactor_kills`),
+and [block affine incidence](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockIncidence.lean)
+proves general block affine fiber counts (`blockFiberCount_mul_size`,
+`blockFiberCount_eq_size`) together with prime-field line-hyperplane incidence
+(`nonzero_column_section`, `lineIncidenceCount_on_line`,
+`lineIncidenceCount_off_line`, `lineIncidence_weighted_sum`).
 
 #### Radical sums with shear multiplicities
 
@@ -31970,6 +31978,15 @@ The [mixed tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalT
 give [B(eP,V) = B(eQ,V)](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorComparison.lean) with V fixed, first at eP
 and then at eQ. Subtraction gives [B(eP − eQ,eP − eQ) = 0](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSeparation.lean),
 which forces the power trace equalities.
+
+Outside `GRH/`, [adjoint-pair trace transport](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointTraces.lean)
+proves closure properties of metric-adjoint pairs plus `commutes_of_adjointPair`
+and `matTrace_of_adjointPair`; [scaled projected traces](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScaledProjectedTraces.lean)
+transports projected traces and equalizer mixed tests across nonzero rational
+scalings and adjoint pairs; and [line-relation cut comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLineRelationCut.lean)
+reduces the cut comparison (`line_moment_mean_of_raising`,
+`line_cut_determinants_of_raising`, `line_cut_determinants_of_raising_default`)
+to a raising relation `T⁺ T⁻ = q I + c e` with `e` self-adjoint and idempotent.
 
 The arithmetic application still needs operators and marks realizing
 these relations, proofs of the mixed tests, and an identification of
