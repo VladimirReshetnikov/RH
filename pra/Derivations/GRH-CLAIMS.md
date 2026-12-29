@@ -6618,6 +6618,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartError.lean) | At a point X, compare each chart’s sample weight with its sum over matrix codes. For M charts and T ≥ 1, `chartError.sum` turns errors at most 1/((M + 1)T) per chart into a total error at most 1/T. With each sample counted once and the selected coefficients p-integral at prime p, `chartError.bound` compares the sample weight at X with the split sum. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleErrors`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleErrors.lean) | For M charts and T ≥ 1, `sampleErrors.split` bounds the trace error by 1/T if the sample weight at each residue is within 1/(2T) of the fixed trace and each chart error is at most 1/(2(M + 1)T). Given coverage and integral coefficients, `traceApproximation_of_samples` uses these bounds at the prescribed scale and a weight central on the units. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResolvedSamples`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResolvedSamples.lean) | For a resolved family at a prime splitting at every precision, `traceApproximation_of_matching` uses the first dh block power traces to match samples. Reading an arbitrary table at the least conjugate gives the central weight. The trace approximation follows under the shared depth, row precision and sample error bounds. |
+| [`Analysis/LinearAlgebra/Local/RationalMaskedFiber`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedFiber.lean) | Give each item a rational weight and a label below M. If a yes-or-no test depends only on the label, `maskedFiber_sum` gives the same total whether one filters the items first or adds the weights by label and then filters the groups. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36004,6 +36005,13 @@ at the least conjugate of each matrix code to make the weight
 central on the units. Given the two sample error bounds at the
 prescribed scale, [`traceApproximation_of_matching`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResolvedSamples.lean)
 then gives the trace approximation.
+
+Give each item a label below M and a rational weight. A test on
+the label either keeps or discards every item with that label.
+By [`maskedFiber_group`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedFiber.lean), testing each item gives the same
+group total as testing the label once after adding the weights.
+By [`maskedFiber_sum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedFiber.lean), both methods give the same total
+over the entire list.
 
 #### Evaluating products and intertwining equations
 
