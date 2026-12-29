@@ -1,12 +1,15 @@
 # One local trace filter for the ordinary RH determinant argument
 
-For a tested prime $q$, the finite iPRA result is
-[`traceApproximation_of_listed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnListedTrace.lean).
-It takes one table of signed rational weights and two estimates on
-sums of those weights. **Constructing this table for the actual
-operators and proving both estimates remain open.** This note records
-why a single height cutoff may suffice and what a proof would have to
-supply.
+For a tested prime $q$,
+[`traceApproximation_of_listed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnListedTrace.lean)
+takes one table of signed rational weights and two estimates on
+sums of those weights. A second criterion,
+[`traceApproximation_of_signatureEstimates`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureTrace.lean),
+computes the weights from two actions. Level extensions give the
+cell identities, and a finite expansion with explicit error bounds
+gives the coarse comparison. **Constructing these actions, extensions
+and estimates for the actual operators remains open.** This note
+records why a single height cutoff may suffice.
 
 ## What the filter proves
 
@@ -319,6 +322,46 @@ the packed proofs already give [closure under multiplication](Lean/IPRADerivatio
 and show that each factor of an invertible product is invertible,
 both on the [left](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSingularRight.lean)
 and on the [right](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameFactor.lean).
+
+## Comparing the two expansions by signature
+
+Take the [difference](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDifferenceTable.lean)
+of the two normalized trace tables supplied by the actions. For each
+tested tuple $v$, apply the coarse selector at `tupleDual` of $v$ to
+the raw signed weights. Compare these terms with a finite expansion
+$F_i(v)$ for $0\le i<N$. Give each expansion term a local matrix
+representative independent of $v$.
+
+On both sides assign each listed unit [one index](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureIndex.lean)
+$j<L$ by looking up its signature. Assign index $L$ to every other
+matrix. Write $A_j(v)$ for the sum of the selected raw weights at
+index $j$ and $B_j(v)$ for the sum of the $F_i(v)$ there. By
+[truncating the grouping](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalTruncatedGrouping.lean)
+to $j<L$, the [first total](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedCoarseSums.lean) is the
+filtered coarse integral and the [second](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureGrouping.lean)
+is the retained expansion. Repeated signatures do not duplicate terms.
+Both identities also hold for $L=0$.
+
+Require that for $i<\min(N,L)$ the representative is a unit
+matching the signature of row $i$. Then [every omitted term](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureTail.lean)
+has $i\ge L$. A tail term may still match a listed signature.
+For the fixed trace $H(v)$, the [sufficient estimates](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureEstimate.lean)
+at scale $2T$ are
+
+$$
+\begin{aligned}
+\left|H(v)-\sum_{i<N}F_i(v)\right| &\le \frac{1}{4T},\\
+\sum_{i<N}E_i(v) &\le \frac{1}{8T},\\
+|A_j(v)-B_j(v)| &\le \frac{1}{8(L+1)T} \qquad (j<L).
+\end{aligned}
+$$
+
+Here $E_i(v)$ is nonnegative for all $i<N$ and bounds $|F_i(v)|$ for $L\le i<N$.
+The [sum of these errors](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureError.lean) is at most
+$1/(2T)$. The number of deep residue classes does not enter the
+accuracy required per signature. The remaining arithmetic comparison
+must justify the grouped differences even when several polynomials
+share a signature.
 
 ## Proposed construction of the weights
 
