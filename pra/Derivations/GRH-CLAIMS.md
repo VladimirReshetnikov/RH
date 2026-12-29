@@ -6888,6 +6888,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionTotals`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionTotals.lean) | For a family with characteristic classes at prime p, `characteristicClasses.totals` equates the unfiltered total of the class weights with that of the residue weights. Theorem `signatureMask.bits` verifies that each signature test is a binary mask without any required prefix. |
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalOmissionError`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalOmissionError.lean) | For T ≥ 1, suppose filtering an auxiliary sum changes its value by at most 1/(2T). On omitted indices bound the absolute differences from the original terms by a nonnegative envelope of total at most 1/(2T). Then `selectedError.retain` bounds the change in the original sum by 1/T. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOmissionEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOmissionEstimate.lean) | For p prime, m ≥ 1 and T ≥ 1, assume characteristic classes whose representatives in the prefix match the listed unit signatures. Theorem `omissionEstimate.retain` bounds the filtering loss by 1/T if the absolute class tail and the absolute comparison errors on omitted residue codes each total at most 1/(2T). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOmissionComparison`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOmissionComparison.lean) | Under the class and prefix hypotheses for p prime, m ≥ 1 and T ≥ 1, `omissionEstimate.coarse` gives filtered coarse error at most 1/T from raw coarse error at most 1/(2T) and two aggregate omission bounds of 1/(4T) each. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37821,6 +37822,14 @@ by 1/T. It requires two nonnegative envelopes.
 
 Terms in a class can cancel before the absolute value is
 taken. The comparison on codes is needed only for omissions.
+
+At a prescribed residue X modulo p, compare the unfiltered
+coarse integral first with the target B and then with its
+filtered value. For T ≥ 1, [`omissionEstimate.coarse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOmissionComparison.lean)
+allows error 1/(2T) in the first comparison and applies the
+omission estimate at scale 2T for the second. Thus bounds of
+1/(4T) on each envelope total suffice for filtered coarse
+error at most 1/T.
 
 #### Evaluating products and intertwining equations
 
