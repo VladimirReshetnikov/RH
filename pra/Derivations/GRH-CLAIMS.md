@@ -6789,6 +6789,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameAdjoint`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameAdjoint.lean) | For prime p and k ≥ 1, `localPack_frame_adjoint` gives inverse Gram matrices modulo pᵏ whose adjoint fixes the codes of the frame scale P and the cleared inverse R. Theorem `localPack_adjoint` also transfers an adjoint identity for any p-integral matrix and p-integral inverse pair. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAdjointPermutation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAdjointPermutation.lean) | For q ≥ 2 and an inverse pair J and H modulo q, `adjoint_permutation` shows that Z ↦ JZᵀH permutes all square matrix codes, including singular ones. The inverse first undoes conjugation and then transposes. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAdjointIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAdjointIndex.lean) | Modulo q ≥ 2, for an inverse pair J and H the adjoint Z⁎ = JZᵀH reverses products by `adjoint_product`. If it fixes P and R, `adjoint_index_eqb` equates the source test PZ = P and ZR = R with the target test Z⁎P = P and RZ⁎ = R. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAdjointTests`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAdjointTests.lean) | For prime p, k ≥ 1 and p-integral P and R, suppose an adjoint from an inverse pair modulo pᵏ fixes the codes of P and R. Theorem `adjoint_key_eqb` equates the forward identity test on the lift of each code X with the reverse identity test on the lift of its adjoint. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37176,6 +37177,13 @@ and R⁎ = R, [`adjoint_index_eqb`](Lean/IPRADerivations/AnalyticNumberTheory/Mo
 test PZ = P and ZR = R with the target test Z⁎P = P and
 RZ⁎ = R. The adjoint therefore sends the source identity
 fiber onto the target identity fiber.
+
+For prime p and k ≥ 1, suppose the adjoint from an inverse
+pair modulo pᵏ fixes the reductions of p-integral P and R.
+Theorem [`adjoint_key_eqb`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAdjointTests.lean) compares the keys of canonical
+lifts. Testing the forward key of X against the forward key of I
+gives the same bit as testing the reverse key of X⁎ against the
+reverse key of I, for every in-range X.
 
 #### Evaluating products and intertwining equations
 
