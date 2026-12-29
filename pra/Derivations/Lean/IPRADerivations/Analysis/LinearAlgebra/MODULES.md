@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,357 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,358 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -44,6 +44,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalRowSpaceSums`](Matrices/RationalRowSpaceSums.lean) | Gram sums and row spaces | Row containment is transitive by `inRows_trans` and preserved by left multiplication and addition. Theorem `inRows_matSum_rect` gives closure under finite sums of rectangular matrices within the chosen square size. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotRowSums`](Matrices/RationalSlotRowSums.lean) | Gram sums and row spaces | Theorem `tensorSlot_rows` lifts row containment to a single tensor position. Theorem `slot_of_sum` combines terms that factor through possibly different matrices at that position, each with rows in a common space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTranslatedGramRows`](Matrices/RationalTranslatedGramRows.lean) | Gram sums and row spaces | Theorem `translatedGram_le` bounds the energy of each translated Gram matrix by that of the orbit sum. Theorem `translated_rows` puts the translated rows in the row space of that sum. |
+| [`Analysis/LinearAlgebra/Matrices/RationalConstantWeight`](Matrices/RationalConstantWeight.lean) | Weighted matrix sums | Theorem `weighted_constant` factors a common rational weight out of a finite sum of square matrices. The weights may have different codes for the same rational number. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdentityDot`](Matrices/RationalIdentityDot.lean) | Identity matrices | For `i < N` and arbitrary column `j`, `identity_dot_recode` computes the dot product of row `i` of the embedded rational identity with column `j` of `Z` as the canonical recoding of `Z[i,j]`. Theorem `identity_dot` gives the entry itself when it is canonical. |
 | [`Analysis/LinearAlgebra/Matrices/RationalUnitTest`](Matrices/RationalUnitTest.lean) | Identity matrices | At a model point, `matEq_of_cells` turns rational equality on each in-range cell into equality of rectangular matrices. For a square matrix, `identity_of_cells` recognizes the identity when cells select one exactly on the diagonal. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMatrixMagnitude`](Matrices/RationalMatrixMagnitude.lean) | Matrix perturbations | Theorem `error_at` reads a uniform absolute error at any entry of a rectangular rational matrix. For square matrices and Q ≥ 1, `matrix_distances` transfers the bound P/Q to the Gaussian embeddings. |

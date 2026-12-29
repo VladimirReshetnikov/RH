@@ -1599,6 +1599,24 @@ coefficient row $v_i$. Theorem [`rows_of_radical_contributions`](Lean/IPRADeriva
 gives membership in the rows of $[S(q,d)]_j$. Constructing these
 decompositions for the ordinary trace differences remains open.
 
+### Entries and weights of the translated rows
+
+For radical parameter $U$, write $u(U)$ for the radical element.
+The [entry formula](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTranslateEntries.lean) for the ordinary translate is
+
+$$
+(R_bL_g)_{xy}=\sum_U \mathbf{1}_{u(U)^{-1}x=gy}.
+$$
+
+Suppose $P(W)=0$ and $DP(T)=hI$ at the chosen modulus. The shear
+multiplicities are constant, so the [weighted matrix sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMatrixSum.lean)
+is the ordinary sum times the number of intertwiners. Right
+multiplication by $L_g$ preserves this factorization.
+Consequently [`shearTranslate_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTestRows.lean) puts the
+weighted rows in the same space of $S(q,d)$ at each proper width.
+The test matrix stays independent of the polynomial and precision.
+The decomposition of the ordinary trace differences remains open.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.

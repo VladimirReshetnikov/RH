@@ -5791,6 +5791,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalTranslatedGramRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTranslatedGramRows.lean) | Theorem `translatedGram_le` bounds the energy of each translated Gram matrix by that of the orbit sum. Theorem `translated_rows` puts the translated rows in the row space of that sum. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTestRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTestRows.lean) | For every proper width and in-range translate, `radicalTranslate_rows` proves that the rows of the translated radical sum belong to the row space of `radicalGram`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalContributions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalContributions.lean) | At a fixed position j, `rows_of_radical_contributions` proves row membership for a finite sum in the inserted `radicalGram`. Each summand can use its own proper width, translate and coefficients. |
+| [`Analysis/LinearAlgebra/Matrices/RationalConstantWeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstantWeight.lean) | Theorem `weighted_constant` factors a common rational weight out of a finite sum of square matrices. The weights may have different codes for the same rational number. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMatrixSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMatrixSum.lean) | Under P(W) = 0 and DP(T) = hI, `shearWeights_constant` identifies all weights with the intertwiner count, and `shearMatrixSum_eq` factors that count out of a matrix sum. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTranslateEntries`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTranslateEntries.lean) | Under the field and index bounds with b ≤ d, `radicalTranslate_at` expresses entry (x,y) of the translated radical sum as a sum of indicators for u(U)⁻¹x = gy over the radical parameters U. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTestRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTestRows.lean) | Under P(W) = 0 and DP(T) = hI, `shearTranslate_factor` expresses the weighted translate as the intertwiner count times the ordinary translate. For proper widths and in-range translates, `shearTranslate_rows` gives row membership in `radicalGram`. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31699,6 +31703,22 @@ and coefficients may all vary with i.
 
 The ordinary trace differences still need such a decomposition
 at every required power and position.
+
+#### Shear weights in the radical row test
+
+For a translate g and a proper width b, [entry (x,y)](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTranslateEntries.lean)
+of the translated radical sum counts parameters U satisfying
+`u(U)⁻¹ x = g y`, under the field and index bounds.
+
+Suppose `P(W) = 0` and `DP(T) = hI` modulo an integer at least two.
+The shear counts give [constant rational weights](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstantWeight.lean).
+Their common value, the number of intertwiners, [factors out of
+the matrix sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMatrixSum.lean). Hence the [weighted translate](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTestRows.lean)
+is a scalar multiple of the ordinary translate. Its rows lie in
+`radicalGram` for the same prime and dimension, even for nonunit h.
+
+The step from ordinary trace differences to sums of these contributions
+still requires a decomposition and compatible finite specializations.
 
 #### A prime product for the selected progression
 
