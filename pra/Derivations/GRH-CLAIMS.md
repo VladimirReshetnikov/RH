@@ -6935,6 +6935,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotOrbit.lean) | For prime q, d ≥ 1 and a multiplicative action A with commuting test U, let O(w) = UJ F(w), where F(w) acts by the forward lift of tuple rank w. Theorem `slotOrbit.move` gives A(gᵢ)O(w) = O(i⁻¹·w) for in-range ranks i,w and the lifted inverse gᵢ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTranslate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTranslate.lean) | For q,p ≥ 2, j < f and in-range indices, `slotTranspose_at` reads the column of HMᵢᵀ at marked rank w as the column of H at i⁻¹·w, where Mᵢ acts only at j. The copy, prefix and tail stay fixed. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCoverage.lean) | For q,p ≥ 2 and j < f, `slotColumn.cases` decomposes every in-range column into copy, prefix, tail and marked rank. Theorem `slotColumn.cells` reduces equality at an arbitrary column to equality for all such indices in range. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotDecode`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotDecode.lean) | For q,p ≥ 2, j < f and in-range prefix, tail and marked rank, `slotRead_at` recovers w from the column index. Theorem `slotSeed_at` resets w to zero while keeping the copy, prefix and tail unchanged. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38147,6 +38148,12 @@ This indexing covers all columns. Theorem [`slotColumn.cases`](Lean/IPRADerivati
 computes b, r, t and w for any column in range. Thus
 [`slotColumn.cells`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCoverage.lean) lets us compare entries at an
 arbitrary column by checking the formula on these indices.
+
+Two explicit functions recover the data needed to build
+a matrix column by column. On the index (b,r,t,w),
+[`slotRead_at`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotDecode.lean) returns the marked rank w, and
+[`slotSeed_at`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotDecode.lean) returns the column index (b,r,t,0).
+Only the marked coordinate is reset to the identity.
 
 #### Evaluating products and intertwining equations
 
