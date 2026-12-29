@@ -6784,6 +6784,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedCommutation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedCommutation.lean) | For a chart hit at j in an in-range row at prime p with p-integral selected coefficients, let X be a code above j and Y its computed partner. For any multiplicative action A, `chartHit.actionCommutes` gives commutation of A(X) with the source identity sum and A(Y) with the target identity sum. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSelectedCommutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedCommutation.lean) | If F commutes with every matrix in a finite family, `preserves_kept` gives commutation after selection by a tag. Theorem `commutes_sum_kept` gives commutation of F with the sum on any fiber of the tag map. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCommutingTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCommutingTest.lean) | If the test matrix F commutes with every action matrix in the table, `commutingTest.actionSum` gives commutation with the sum over the identity fiber of any tag map. The result applies to the source and target sums without multiplicativity. |
+| [`Analysis/LinearAlgebra/Local/RationalFrameAdjoint`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameAdjoint.lean) | In a split local frame at prime p, `frameGram_unimodular` gives p-integral inverse matrices J = BBᵀ + DDᵀ and H = CᵀC + UᵀU. Theorems `frameScale_adjoint` and `returnScale_adjoint` show that Z ↦ JZᵀH fixes the frame scale and its cleared inverse. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37141,6 +37142,12 @@ In particular, [`commutingTest.actionSum`](Lean/IPRADerivations/AnalyticNumberTh
 matrix commuting with all actions commutes with both identity
 sums. The argument works for any tag and does not require a
 multiplicative action.
+
+To relate the two identity fibers, take a split local frame
+at prime p and form J = BBᵀ + DDᵀ and H = CᵀC + UᵀU.
+Theorem [`frameGram_unimodular`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameAdjoint.lean) proves these matrices
+are p-integral inverses. The map Z ↦ JZᵀH fixes every frame
+scale BC + sDU and the cleared inverse pᵃBC + DU.
 
 #### Evaluating products and intertwining equations
 
