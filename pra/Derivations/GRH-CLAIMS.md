@@ -6091,6 +6091,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalRadicalSolution`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRadicalSolution.lean) | For a fixed monic polynomial let P(K) be the Fitting projector of its value at K. Given an algebra-linear radical element Y, `solve` gives H = P(K) − P(K + Y) with KH + Y = HK. Theorem `homogeneous` kills every algebra-linear radical element commuting with K. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSplitSylvester`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSplitSylvester.lean) | Given a nonzero proper Fitting projector and compatible coordinate maps, `rectangular_solution` solves WZ + X = ZT over the algebra. With the reverse intertwining equations, `rectangular_kernel` shows that WX = XT implies X = 0. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRadicalLinear`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRadicalLinear.lean) | Theorem `solution_unique` proves uniqueness of the algebra-linear solution in the radical. Theorems `solution_congr`, `solution_add` and `solution_scale` show that the inverse respects matrix equality, addition and rational scaling. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAffineSolution`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAffineSolution.lean) | For p-integral W, T, Y and a rational solution Z of WZ + Y = ZT, `cleared_affine_count` gives the homogeneous count modulo every pᵏ for the target pᵉY when e is at least the clearing exponent of Z. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedAffine`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedAffine.lean) | For p-integral square tables W, Z, Y, T with W and Z block matrices over the algebra, `evaluated_affine_count_modAt` transfers WZ + Y ≡ ZT modulo pᵏ through a normalized eigenrow at k ≥ 1 and gives the homogeneous count for the evaluated target. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32845,6 +32847,23 @@ so X = 0.
 These results take the coordinate maps as inputs. The application
 still needs to construct them and bound denominators for the local
 averaging argument.
+
+#### Counting solutions after clearing denominators and evaluating
+
+Let p be prime and W, T, Y be p-integral. Suppose a rational rectangle
+Z solves WZ + Y = ZT. For any e at least the clearing exponent of Z,
+the integral rectangle pᵉZ solves the equation with target pᵉY. Thus
+[`cleared_affine_count`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAffineSolution.lean) gives as many
+solutions of WX + pᵉY = XT as of WX = XT modulo every pᵏ. This works
+even when pᵉ has no inverse modulo pᵏ.
+
+For p-integral square tables W, Z, Y, T of size mh, assume W and Z
+have blocks in the algebra. A normalized eigenrow at precision k ≥ 1
+[preserves WZ + Y ≡ ZT modulo pᵏ](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedAffine.lean)
+under evaluation. The resulting affine count equals the homogeneous
+count for the evaluated m by m matrices. The clearing exponent above
+depends on the solution Z. A common exponent for a family of targets
+requires a separate bound.
 
 #### A prime product for the selected progression
 
