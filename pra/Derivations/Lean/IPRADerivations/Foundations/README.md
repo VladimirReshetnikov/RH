@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **771 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **772 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -739,3 +739,4 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 - [Bézout schedule, coprime budget, and separation-denominator bounds](BezoutScheduleAndSeparationBounds.lean) extracts and generalizes `TerminalCorrectedSamples.bezout` index identity and `TerminalCrossCoprime.{positive,enough}` to arbitrary arity `n` (`succ_pred_of_one_le`, `coprime_budget_pos`, `coprime_enough_of_pow`, `separable_budget_split`, `mesh_covers_pair`, `mesh_covers_pair_pos`, `coprime_margin_mono`; 7 theorems, zero `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports; 6/7 `[propext, Quot.sound]`, 1/7 `[propext, Classical.choice, Quot.sound]`).
 - [Single-query slack, tolerance scaling, and height payment monotonicity](SingleQuerySlackAndRankBounds.lean) collects pure `Foundations/` helpers for the single-query root-product/determinant bridge and row-Gram metric chaining at arbitrary arity `n` (`slack_succ_eq_add_one`, `le_strip_outer_zeros`, `triple_pos_mul`, `root_tolerance_scale_le`, `single_cap_pay_mono`, `gram_row_block_pos`, `signedArchimedean_pow_pos`; 7 theorems, zero `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports; 6/7 `[propext, Quot.sound]`, 1/7 `[propext, Classical.choice, Quot.sound]`).
 - [Stacked row block indexing and Gram-rate amount bounds](StackedRowBlockIndexing.lean) collects pure `Foundations/` indexing identities for stacked row blocks and monotonicity/positivity bounds for paired Gram-rate product amounts at arbitrary arity `n` (`block_row_index_lt`, `block_row_div_mod`, `unit_row_index`, `unit_block_mul`, `gram_amount_pos`, `gram_amount_mono`, `stage_base_allowance_le`; 7 theorems, zero `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports; 4/7 `[propext, Quot.sound]`, 3/7 `[propext, Classical.choice, Quot.sound]`).
+- [Power-remainder payment budgets and quantitative lower-floor arithmetic](PowerRemainderAndFloorBudgets.lean) collects pure `Foundations/` payment, allowance-splitting, and floor-margin bounds for modular power-remainder cell tests and sample-floor nonvanishing at arbitrary arity `n` (`strict_remainder_paid`, `strict_allowance_split`, `strict_cost_room_mono`, `double_floor_lt_den`, `query_margin_split`, `floor_product_den_pos`, `floor_mul_two_le`; 7 theorems, zero `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports; 6/7 `[propext, Quot.sound]`, 1/7 `[propext, Classical.choice, Quot.sound]`).
