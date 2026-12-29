@@ -6865,6 +6865,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureError.lean) | For T ≥ 1 and a matching prefix of units, `signatureEstimate.coarse` bounds the filtered coarse error by 1/T from unfiltered error at most 1/(2T), a nonnegative absolute tail envelope of total at most 1/(4T) and error at most 1/(4T(L+1)) per signature group below L. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureEstimate.lean) | For T ≥ 1, use a common signature list and a common prefix of matching unit representatives. Theorem `signatureEstimates.coarse` deduces the coarse comparisons at scale T from the three estimates for each tuple index. The expansion weights and envelope may vary with that index. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDifferenceTable`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDifferenceTable.lean) | Given two rational tables P and Q with independent parameters x and y, `differenceTable_at` evaluates their difference at i as P(i,x) − Q(i,y). Theorem `traceDifferenceWeights.canonical` certifies this table on any initial range. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureTrace.lean) | For prime q, d ≥ 1, dh ≥ 1 and a resolved family over a field, take a at least the shared depth and a unit basis eigenrow at signature precision or better. Theorem `traceApproximation_of_signatureEstimates` uses two multiplicative actions with commuting tests and level extensions, a matching prefix of units and signature estimates at twice the trace scale for their signed trace difference. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37679,6 +37680,21 @@ For any two rational tables P and Q with parameters x and y,
 paired parameter (x,y) at index i as P(i,x) − Q(i,y).
 Theorem [`traceDifferenceWeights.canonical`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDifferenceTable.lean) verifies the
 signed weight condition for every table length.
+
+Theorem [`traceApproximation_of_signatureEstimates`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureTrace.lean)
+takes the difference of the two actual trace tables, so a
+separate signed weight table is unnecessary. Keep q prime,
+d ≥ 1, dh ≥ 1, a resolved family over a field, a at least
+the shared depth and a unit basis eigenrow of precision
+at least 2(4a + 1) + (dh)². Each multiplicative action must
+have its commuting test and level extension.
+
+At trace scale T, apply the estimates at scale 2T. With a
+common matching prefix of units, the required bounds for
+every tuple are 1/(4T) on the unfiltered error, 1/(8T) on
+the total tail envelope and 1/(8T(L+1)) on each of the first
+L grouped differences. These yield the coarse comparison
+with error at most 1/(2T), hence trace approximation.
 
 #### Evaluating products and intertwining equations
 
