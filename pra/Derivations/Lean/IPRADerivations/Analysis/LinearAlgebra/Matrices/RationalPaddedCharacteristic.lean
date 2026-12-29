@@ -58,7 +58,7 @@ private theorem padded_prefix (A : PTm n) (hd : Γ ⊢[PRAAx] le m D)
     using [subst_matEq,subst_matAdd,subst_scalarMat]
   exact matAdd_congr_matEq (matEq_refl _ _ _) (matMul_congr_left A' m' m' m' ih)
 
-private theorem scalarMat_zero (m : PTm n) :
+theorem scalarMat_zero (m : PTm n) :
     Γ ⊢[PRAAx] matEq (scalarMat scalarZero m) (zeroMat m m) m m :=
   ipra_chain matEq_trans with matEq_symm [
     ← matMul_id_right (scalarMat scalarZero m) m m,
@@ -91,6 +91,7 @@ theorem padded_annihilator (A : PTm n) (hd : Γ ⊢[PRAAx] le m D) :
 
 #print axioms paddedCharacteristic_at
 #print axioms paddedCharacteristic_eq
+#print axioms scalarMat_zero
 #print axioms paddedCharacteristic_zero
 #print axioms padded_annihilator
 
