@@ -6115,6 +6115,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPlaneResponses`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneResponses.lean) | At fixed p, e, k and multiplier H, `allResponses` requires a p-integral Z for every p-integral square input Y, satisfying the radical congruences at precision e + k and the scaled equation at precision 2e + k. |
 | [`Analysis/LinearAlgebra/Local/RationalSmithFrame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithFrame.lean) | Let c = pᵉ and n = 2e + k. For p-integral A with A² ≡ cA modulo p²ⁿ and A distinct from both zero and cI modulo pⁿ, `smith_plane` gives complementary p-integral frames of positive dimensions with AB ≡ cB and UA ≡ 0 modulo pⁿ. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaneSurjectivity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneSurjectivity.lean) | For p-integral A, K with a frame and an ambient response for every p-integral square input, `scaled_onto` gives a p-integral z solving (CKB)z + HX ≡ z(UKD) modulo pᵏ for each p-integral rectangle X, with the same H throughout. |
+| [`Analysis/LinearAlgebra/Local/RationalActionPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionPrecision.lean) | For a p-integral Z, `cancel_action` replaces W by (p^ℓ)K on both sides of Z and cancels p^ℓ at a cost of ℓ digits. With the radical congruences and the cleared equation at precision ℓ + 2(2e + k), `response_of_cleared` recovers a local response for K and multiplier H. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalShear.lean) | Lift the base-p digits of a shear label to a p-integral matrix X. For p-integral W and T at k ≥ 1, `shearCount_lift_modAt` uses one p-integral solution of WZ + HWX ≡ ZT modulo pᵏ to identify the shear count with the homogeneous count. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResponseCounts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResponseCounts.lean) | At k ≥ 1, `constantShearCounts_of_onto` gives the homogeneous count for every shear label from solvability for all scaled rectangular targets. Theorem `plane_shear_counts` applies it to the two compressed actions given a frame and responses for all p-integral square inputs. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSmithShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSmithShear.lean) | Given a scaled projector at the required precision, distinct from zero and the scaled identity, and a common multiplier for all ambient responses, `smith_shear_counts` gives a proper Smith cut and constant shear counts. Theorem `smith_shear_rows` puts the weighted rows for each in-range translate in the radical Gram row space. |
@@ -32975,6 +32976,17 @@ applies the response hypothesis to Y = BXU for each p-integral
 b by (m − b) matrix X. The resulting p-integral z = CZD solves
 (CKB)z + HX ≡ z(UKD) modulo pᵏ. The frame and H are independent
 of X. This gives solvability for targets HX even when p divides H.
+
+#### Recovering the action after clearing denominators
+
+Put c = pᵉ, d = p^ℓ, n = 2e + k and Y = AX(cI − A). Suppose Z
+is p-integral. At precision ℓ + 2n assume W ≡ dK, ZA ≡ 0, AZ ≡ cZ
+and c²WZ + dHY ≡ c²ZW. Multiplying W ≡ dK on either side by Z
+preserves precision. Thus [`response_of_cleared`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionPrecision.lean)
+can use ℓ + n digits of the equation and cancel d to give
+c²KZ + HY ≡ c²ZK modulo pⁿ. The same input precision covers the
+radical congruences at e + k and the Smith square test at 2n.
+The multiplier for the recovered action is H.
 
 #### The shear row test on a Smith plane
 
