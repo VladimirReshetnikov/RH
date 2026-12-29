@@ -5893,6 +5893,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Combinatorics/RepeatedSupportMatch`](Lean/IPRADerivations/Combinatorics/RepeatedSupportMatch.lean) | Given a bijection between active labelled choices, `matching_sum` equates the two support sizes times their respective label counts. Theorem `matching_fibers` specializes this to fibers with indicator weights. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEdgeMatch`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEdgeMatch.lean) | Given a bijection from return choices j → k with labels at k to forward choices k → j with labels at j for each vertex pair, `reversed_counts` gives R(j,k)s(k) = T(k,j)s(j). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameStabilizerCut`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameStabilizerCut.lean) | With positive stabilizer sizes, `lineBalance_of_reversal` derives GR = TᵀG from a labelled reversal. For prime p and t ≥ 2, compatible paths and charts yield an orthogonal mean by `stabilizer_line_mean`. A G-self-adjoint operator commuting with T then gives `stabilizer_line_cut`. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowSection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowSection.lean) | For a finite class map q with section a, `pullback_at` reads a row at q(i) and `rows_section` proves that selecting the representative rows undoes pullback. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartClasses.lean) | Suppose the nonzero chart vectors stay in the starting class and each vertex reaches its representative. With chart transport modulo p ≥ 2, `chart_representative_count` identifies the destination counts at a vertex and its representative. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMeanRetraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanRetraction.lean) | For positive natural c, set e = C/c and L = We. From WV = I and CV = cV, `mean_retract` gives LV = I. From VWC = C, `mean_project` gives VL = e. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMeanPowerLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanPowerLift.lean) | Let Q be the symmetrized coarse power. Given LV = I, XV = VP, Xe = eX and AV = VQ, `powerLift_of_mean` gives the lift for eX when VL = e. Theorem `powerLift_of_marked_mean` only needs XVL = Xe in place of VL = e. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartRetraction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartRetraction.lean) | For p, t ≥ 2 and compatible charts with moves confined to each class and its representative reachable from every member, let V pull back by the class map and L read the line mean e at representatives. Then `coarseMean_pullback` gives LV = I and `pullback_coarseMean` gives VL = e. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32091,6 +32096,24 @@ implies GR = TᵀG. With compatible paths and charts this makes the
 [line mean orthogonal](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameStabilizerCut.lean). A commuting G-self-adjoint
 operator then gives the cut. Constructing the global arithmetic
 family and its reversal maps remains open.
+
+#### Recovering coarse coordinates from a chart
+
+For p, t ≥ 2, let V pull functions back by a bounded class map q and
+let W [read one representative per class](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowSection.lean), so WV = I.
+Assume compatible charts in which each nonzero vector stays in the
+starting class and every vertex reaches its representative. Then
+[the representative has the same counts](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartClasses.lean), giving
+VWC = C. The row total c = p^t−1 gives CV = cV because each row
+is supported in its own class. For the mean e = C/c, the
+[retraction identities](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanRetraction.lean) give [LV = I and VL = e](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartRetraction.lean)
+with L = We.
+
+At degree i write Q for the sum of the coarse power and its adjoint.
+If AV = VQ, XV = VP and Xe = eX, the [power lift](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanPowerLift.lean)
+follows for the mark eX = VPL. For an inclusion in one summand,
+`powerLift_of_marked_mean` allows XVL = Xe in place of VL = e.
+The arithmetic class data and intertwining identities remain open.
 
 #### A prime product for the selected progression
 

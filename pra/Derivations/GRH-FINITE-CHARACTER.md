@@ -1727,6 +1727,21 @@ at $j$. Counting gives $R(j,k)s(k)=T(k,j)s(j)$, hence
 [metric balance](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameStabilizerCut.lean) $GR=T^\top G$. The arithmetic instance
 still needs these reversal maps.
 
+### Recovering the coarse space
+
+For compatible charts, assume a bounded class map with chosen
+representatives. Each nonzero vector must stay in its starting class,
+and every vertex must reach its representative. Let $V$ pull back
+class functions and let $L$ read the line mean $e$ at representatives.
+Then the [chart retraction](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartRetraction.lean) gives $LV=I$ and $VL=e$.
+
+At degree $i$ put $Q_i=B^i+(B^i)^{\dagger_H}$. Given
+$AV=VQ_i$, $XV=VP$ and $Xe=eX$, [`powerLift_of_mean`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanPowerLift.lean)
+gives `powerLift` for $eX=VPL$. In a larger direct sum the weaker
+condition $XVL=Xe$ suffices in place of $VL=e$. The class data and
+these operator identities still need to be supplied for the arithmetic
+family.
+
 Realizing the full line action, including the change of lattice, and
 proving the required mixed trace rows remain open.
 

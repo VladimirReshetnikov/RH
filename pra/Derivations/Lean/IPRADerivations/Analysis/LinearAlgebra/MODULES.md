@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,422 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,425 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -109,6 +109,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalCountAverage`](Matrices/RationalCountAverage.lean) | Natural counts in matrices | From C² = cC and c nonzero, `idempotent_of_scaled_square` proves that C/c is idempotent. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCountShift`](Matrices/RationalCountShift.lean) | Natural counts in matrices | For positive natural c and d, `normalize_count_shift` rewrites TR = d(I + C) as T(R/d) = I + c(C/c). |
 | [`Analysis/LinearAlgebra/Matrices/RationalStabilizerMetric`](Matrices/RationalStabilizerMetric.lean) | Weighted adjoints | For positive sizes s(j), `stabilizerMetric_pivots` gives positive pivots for G = diag(1/s(j)). Theorem `stabilizer_balance_cell` converts R(j,k)s(k) = T(k,j)s(j) into equality of the (j,k) entries of GR and TᵀG. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowSection`](Matrices/RationalRowSection.lean) | Retractions and power tests | For a finite class map q with section a, `pullback_at` reads a row at q(i) and `rows_section` proves that selecting the representative rows undoes pullback. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMeanRetraction`](Matrices/RationalMeanRetraction.lean) | Retractions and power tests | For positive natural c, set e = C/c and L = We. From WV = I and CV = cV, `mean_retract` gives LV = I. From VWC = C, `mean_project` gives VL = e. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMeanPowerLift`](Matrices/RationalMeanPowerLift.lean) | Retractions and power tests | Let Q be the symmetrized coarse power. Given LV = I, XV = VP, Xe = eX and AV = VQ, `powerLift_of_mean` gives the lift for eX when VL = e. Theorem `powerLift_of_marked_mean` only needs XVL = Xe in place of VL = e. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdentityDot`](Matrices/RationalIdentityDot.lean) | Identity matrices | For `i < N` and arbitrary column `j`, `identity_dot_recode` computes the dot product of row `i` of the embedded rational identity with column `j` of `Z` as the canonical recoding of `Z[i,j]`. Theorem `identity_dot` gives the entry itself when it is canonical. |
 | [`Analysis/LinearAlgebra/Matrices/RationalUnitTest`](Matrices/RationalUnitTest.lean) | Identity matrices | At a model point, `matEq_of_cells` turns rational equality on each in-range cell into equality of rectangular matrices. For a square matrix, `identity_of_cells` recognizes the identity when cells select one exactly on the diagonal. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMatrixMagnitude`](Matrices/RationalMatrixMagnitude.lean) | Matrix perturbations | Theorem `error_at` reads a uniform absolute error at any entry of a rectangular rational matrix. For square matrices and Q ≥ 1, `matrix_distances` transfers the bound P/Q to the Gaussian embeddings. |
