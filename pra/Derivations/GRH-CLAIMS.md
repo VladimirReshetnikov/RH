@@ -6292,6 +6292,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedTurns`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedTurns.lean) | For prime p and e ≥ 2a, take shear frames at both ends. For each retained decoration of an in-range move, `turn` gives an accepted reverse pair in range, with the original move and decoration recovered on return. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedReversal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedReversal.lean) | For prime p and e ≥ 2a, shear frames at every vertex give reversal for the marked counts by `reversals`. The frame degrees are positive. From a nonzero count, `first` supplies a retained decoration and `same_degree` gives equal endpoint degrees. |
 | [`Analysis/LinearAlgebra/Local/RationalInverseMotion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInverseMotion.lean) | Under the shear reduction hypotheses with UB = 0, CB = I, UD = I and UKB vanishing at precision 2a + k, `inverse_motion` makes L = (I − M)K(I + M) p-integral and congruent to K(I − BRU) modulo pᵏ. Its diagonal blocks agree with those of K at precision a + k and ULB = UKB. |
+| [`Analysis/LinearAlgebra/Local/RationalShearNeighborhood`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearNeighborhood.lean) | Require X, MX, XM and MXM to vanish at precision k. If M² = 0, `neighborhood.move` and `neighborhood.unmove` preserve this condition under conjugation by I ± M. If pᵃM is p-integral, precision 2a + k on X suffices by `neighborhood.of_bound`. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33393,6 +33394,14 @@ the equation. By [`inverse_action_code`](Lean/IPRADerivations/Analysis/LinearAlg
 [`inverse_motion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInverseMotion.lean) makes L p-integral with L ≡ K(I − BRU)
 modulo pᵏ. Its diagonal blocks agree with those of K at
 precision a + k and ULB = UKB exactly.
+
+For any square matrix M with M² = 0, require X, MX, XM
+and MXM to vanish at precision k. Conjugating X by I + M
+or I − M preserves all four bounds by [`neighborhood.move`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearNeighborhood.lean)
+and [`neighborhood.unmove`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearNeighborhood.lean). Each new matrix is an integer
+linear combination of the original four. If pᵃM is p-integral,
+[`neighborhood.of_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearNeighborhood.lean) gives all four bounds from vanishing
+of X at precision 2a + k.
 
 Fix a local plane and a p-integral action K with F vanishing at
 precision 2a + 1. Take a valid label R modulo p and a packed
