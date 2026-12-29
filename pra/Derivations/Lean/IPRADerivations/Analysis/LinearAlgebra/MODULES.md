@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,798 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,799 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -266,6 +266,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalTraceCompression`](Matrices/RationalTraceCompression.lean) | Trace pairings | For rectangular H and D with DUH = X and UB = UHLD, `test_compression` gives tr(UB) = tr(LX). Theorem `test_compression_of_factor` covers the special case B = HLD. Neither map needs to be invertible. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFiberTrace`](Matrices/RationalFiberTrace.lean) | Trace pairings | For a label j, `fiberOperator` multiplies the sum of the matrices Aᵢ with tag j by a scalar c. Theorem `fiberOperator.sum_eq` gives the sum of their weights c·tr(F Aᵢ) as one trace pairing with F. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDualTraceTransfer`](Matrices/RationalDualTraceTransfer.lean) | Trace pairings | Given rectangular maps H, D and T with J = HD, DT = X and FH = TL, `test_factor_transfer` gives tr(FJ) = tr(LX). By `test_factor_dual` the same conclusion holds with DT = Xᵀ and FH = TLᵀ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRegularCoisometry`](Matrices/RationalRegularCoisometry.lean) | Regular representations | For a permutation of N ≥ 1 indices, let U act by the same permutation on each of m copies. Then `action_mul_transpose` gives UUᵀ = I of size mN, including m = 0. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPartialTraceSimilarity`](Matrices/RationalPartialTraceSimilarity.lean) | Trace pairings | For similar field-linear matrices A and B with field-linear intertwiner V, `partialTrace_similar_pair` equates the trace pairings of their diagonal block sums with each field scalar. Theorem `partialTrace_similar` gives T(A) = T(B). |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockTraceSimilarity`](Matrices/RationalBlockTraceSimilarity.lean) | Trace pairings | For similar field-linear matrices, `blockSimilarity.power_trace` gives T(Aʲ) = T(Bʲ) for all j. Applying a monic block polynomial and scaling preserves the first mh ordinary power traces by `blockSimilarity.monic_traces`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockPowerTraces`](Matrices/RationalBlockPowerTraces.lean) | Trace pairings | For powers j from 1 to N, `sameBlockTraces` states T(Aʲ) = T(Bʲ). Field-linear similarity gives this for every N by `sameBlockTraces.of_similarity`. For N ≥ mh, `sameBlockTraces.rational` recovers equality of the first mh ordinary power traces. |
