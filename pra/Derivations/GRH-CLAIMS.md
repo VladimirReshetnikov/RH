@@ -6857,6 +6857,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientTransfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientTransfers.lean) | For prime p, p-integral selected coefficients, an in-range row, a multiplicative action and a commuting test, a level extension gives a transfer at each hit by `chartHit.transfer_of_extension`. Theorem `chartTransfers_of_extension` supplies every transfer in the chart. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAmbientTransfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAmbientTransfers.lean) | For prime p with p-integral selected coefficients, a multiplicative action and a commuting test, `tableTransfers.of_extension` supplies transfers across the split table from one level extension shared by all rows and charts. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAmbientTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAmbientTrace.lean) | For a resolved family over a field, take q prime, d ≥ 1, dh ≥ 1, a at least the shared depth and a unit basis eigenrow at signature precision or better. Given a signed difference of trace weights from two multiplicative actions with commuting tests, a level extension for each sign and the filtered coarse error bound 1/(2T) at trace scale T, `traceApproximation_of_extensions` gives trace approximation. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalTruncatedGrouping`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalTruncatedGrouping.lean) | Give each of N rational weights a natural number tag. Theorem `total_of_selection` sums the groups with tags below K. The result equals the sum of any list giving the same rational weights there and zero elsewhere, regardless of the chosen encodings. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37614,6 +37615,12 @@ trace scale T, the filtered mass at tupleDual(q,d,v) modulo q
 must differ from the fixed trace at v by at most 1/(2T)
 for every in-range tuple index v. Given this bound and the
 two extensions, the theorem derives trace approximation.
+
+To estimate the coarse error, group a finite list by its
+tags and keep just the groups with tags below a cutoff K.
+Theorem [`total_of_selection`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalTruncatedGrouping.lean) gives the same sum as
+keeping each weight whose tag is below K and replacing the
+rest by zero. Only the rational values matter.
 
 #### Evaluating products and intertwining equations
 
