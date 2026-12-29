@@ -36571,7 +36571,8 @@ M = L·pieceLimit(q,a,d) and S = (q^(5a + 1))^(d²).
 
 These bounds remain hypotheses. The filter supplies coverage
 and [`listedMasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnListedTrace.lean) uses the original coordinates to
-obtain central weights from the same table.
+obtain central weights from the same table. See the [one-cutoff proposal](RH-LOCAL-SIGNATURES.md)
+for the intended construction of these weights.
 
 One can [test the filter on any integral representative](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedResidue.lean)
 at the full signature precision. For prime p, two p-integral
