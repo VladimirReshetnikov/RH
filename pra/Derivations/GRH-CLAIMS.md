@@ -6397,6 +6397,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointError.lean) | For prime p and m ≥ 1, compute T = `pointScale` from the target D and the radical Gram matrix. If one valid list gives absolute error at most 1/T at every column, `inRows_of_pointError` puts D in the radical Gram row space. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFixedTraceError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFixedTraceError.lean) | For q, p ≥ 2, j < f and in-range outer indices, `fixedTraceError_point` transfers a pointwise error bound on the simultaneous trace difference to the corresponding section of the reordered row. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceApproximation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceApproximation.lean) | For prime q, d ≥ 1, p ≥ 2, j < f and in-range outer indices, `traceApproximation_rows` puts the target section in the radical Gram row space if one valid list meets the tolerance 1/T at every local index. The denominator T is the positive `traceScale` computed before choosing the list. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnApproximateSections`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnApproximateSections.lean) | For prime q, d ≥ 1, p ≥ 2 and j < f, `traceSections_slot` gives exact radical row inclusion at j if each pair of outer indices admits a valid list meeting the computed tolerance throughout its section. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34608,6 +34609,12 @@ approximates the trace difference within 1/T at every local
 index, [`traceApproximation_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceApproximation.lean) gives the exact radical
 Gram row condition for D. The list length, residue levels
 and coefficient denominators may depend on T.
+
+Fix q prime, d ≥ 1, p ≥ 2 and j < f. Assume [a trace approximation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnApproximateSections.lean)
+for every pair of outer indices at j. Each pair may use its own
+list, with the same list throughout the varying coordinate.
+Then [`traceSections_slot`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnApproximateSections.lean) puts the full reordered difference
+row in the row space of the radical Gram matrix inserted at j.
 
 #### Evaluating products and intertwining equations
 
