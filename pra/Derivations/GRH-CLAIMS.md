@@ -6300,6 +6300,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalShearFlagTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagTransfer.lean) | Suppose one frame gives a strengthened plane for both A and p-integral A′. Then `strongPlane.change` transfers every strengthened plane of A to A′, including its corner estimate at precision 3e + k. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibreInverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibreInverse.lean) | For the chosen fractional move M, `shearFibre.inverse` gives both inverse identities for I ± M. With constant shear counts, `shearFibre.backward` preserves the fibre under conjugation by I − M and gives the inverse right shear on K modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalShearFlagChoice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagChoice.lean) | The strengthened plane condition depends on A only to precision 3e + k by `strongPlane.congr`. If two p-integral matrices share a strengthened plane, `strongPlane.same_frames` makes every candidate frame test equivalent for them. |
+| [`Analysis/LinearAlgebra/Matrices/RationalHornerTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerTransport.lean) | Each partial scalar Horner evaluation respects rectangular intertwining by `scalarHorner_intertwines` and conjugation by `scalarHorner_conjugate`. For p-integral arguments and coefficients, `scalarHorner_intertwinesAt` preserves precision even for a rational intertwiner with denominators. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32711,6 +32712,16 @@ The determinant of the rational pencil XI − A gives
 [p-integrality of all characteristic coefficients](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicIntegral.lean),
 including when p ≤ m. Hence all the [partial Horner values](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarHornerIntegral.lean)
 are p-integral.
+
+Let H be any partial Horner evaluation through step d + 1
+with scalar coefficients. For a rectangular matrix S,
+AS = SB yields H(A)S = SH(B) by [`scalarHorner_intertwines`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerTransport.lean).
+If S and T are two-sided inverses, [`scalarHorner_conjugate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerTransport.lean)
+gives H(SAT) = SH(A)T. For p-integral A, B and coefficients,
+[`scalarHorner_intertwinesAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerTransport.lean) carries AS ≡ SB to
+H(A)S ≡ SH(B) at the same precision, even if S has
+denominators divisible by p. Taking S = I gives
+[`scalarHorner_modAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerTransport.lean).
 
 For k ≥ 1, [pack the entries modulo pᵏ](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalEntries.lean).
 Equal rational matrices give equal packed codes when both presentations
