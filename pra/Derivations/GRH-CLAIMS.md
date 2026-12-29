@@ -6534,6 +6534,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalFinalRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFinalRows.lean) | For rational m × m matrices, `rowsFrom` requires agreement in rows k ≤ i < m. This condition is preserved by addition and scalar multiplication and holds vacuously for k ≥ m. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowPropagation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowPropagation.lean) | The relation `propagatesRows` sends agreement of X and Y from row k to agreement of AX and BY from row k + d. For any two Horner companions A and B of the same size, `propagatesRows.companions` gives d = 1. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerPropagation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerPropagation.lean) | Suppose left multiplication by A and B increases the cutoff for row agreement by at most t. Then `horner_rows` bounds the increase by i·t after i Horner steps, and `horner_propagates` gives the bound (d + 1)·t for evaluation at degree d. |
+| [`Analysis/LinearAlgebra/Matrices/RationalNestedHorner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNestedHorner.lean) | For any two Horner companions of equal size, `nestedHorner_rows` gives agreement of F(G(A)) and F(G(B)) from row (d + 1)(e + 1) onward, where d and e bound the degrees of F and G. If the last row is in this range, `nestedHorner_of_companion` uses it to recover the evaluation on either companion. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35458,6 +35459,12 @@ of AX and BY from row k + t for all X, Y and k. After i Horner steps
 with the same coefficients, [`horner_rows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerPropagation.lean) gives agreement
 of Hᵢ(A)X and Hᵢ(B)Y from row k + i·t. For a full evaluation of
 degree d, [`horner_propagates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerPropagation.lean) gives the increase (d + 1)·t.
+
+For two Horner companions A and B of size D + 1, let d and e bound
+the degrees of F and G. The matrices F(G(A)) and F(G(B))
+[agree from row (d + 1)(e + 1) onward](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNestedHorner.lean). If D ≥ (d + 1)(e + 1),
+[`nestedHorner_of_companion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNestedHorner.lean) gives a polynomial taking A to F(G(A))
+by reading the coefficients from the last row of F(G(B)).
 
 #### Evaluating products and intertwining equations
 
