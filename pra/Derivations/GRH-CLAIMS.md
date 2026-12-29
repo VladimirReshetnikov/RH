@@ -6764,6 +6764,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedActionBalance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedActionBalance.lean) | For a multiplicative action A and in-range X and Y, assume FE = EF, A(X)E = E A(Y) and that ED and DE are the sums of the retained actions on the source and target identity fibers, respectively. Theorem `transfersAction.identityMass_eq` gives equal translated trace sums. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellTransfer.lean) | For prime p and a multiplicative action, `transfersCell` requires the same pair E and D to satisfy the four matrix identities for every source code above j and its computed partner. Theorem `transfersCell.balance` then gives equality of the translated trace sums throughout that cell. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedBalance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedBalance.lean) | For prime p, assume two tables satisfy identity balance at the same cell. By `identityBalance.subtract`, any table agreeing in rational value with their difference at every code at signature precision also satisfies identity balance there. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedCentral`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedCentral.lean) | For modulus q ≥ 1, `traceDifferenceWeights.central` preserves centrality on units under pointwise rational differences. Theorem `traceDifferenceWeights.centralActions` applies this to two multiplicative actions with commuting tests. The dimensions, tests and rational factors may differ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37019,6 +37020,14 @@ At a prime p, suppose two weight tables satisfy identity
 balance at the same cell. Then [`identityBalance.subtract`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedBalance.lean)
 gives identity balance for any signed table agreeing with their
 difference in rational value at every code.
+
+For any modulus q ≥ 1, [`traceDifferenceWeights.central`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedCentral.lean)
+gives centrality on units for the difference of two tables
+central on units. In particular,
+[`traceDifferenceWeights.centralActions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedCentral.lean) applies to two
+multiplicative actions when each test commutes with its own
+action. Their dimensions, test matrices and normalization
+factors may differ.
 
 #### Evaluating products and intertwining equations
 
