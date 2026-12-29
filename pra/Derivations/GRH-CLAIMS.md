@@ -6287,6 +6287,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedBit.lean) | For any reader of the two local arrows, `markedBit_iff` identifies acceptance with the marked code predicate. The test checks the canonical pair, the local arrow relations, the decoded move and both marks. |
 | [`Analysis/LinearAlgebra/Matrices/RationalArrowRule`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowRule.lean) | Test a move and a matrix pair separately. If each accepted pair reverses to an accepted pair in range and reversing again returns both coordinates, `reverse_move` gives reversal on the packed indices. The widths may differ and may be zero. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearOrbit.lean) | For P = hq with P, q ≥ 2 and constant shear counts, exactly one indexed translation takes i to j. The opposite move returns to i by `shearMoveIndex_reverse`, and `shearSumIndex_count` gives multiplicity one for each ordered pair of indices. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedList`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedList.lean) | Use one frame per vertex and choose marks and reading parameters for each ordered pair. The rule multiplies the local marked test by two outside tests on the stored matrix codes. Exchanging both endpoints and codes preserves the outside product by `screen_swap`. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33772,6 +33773,15 @@ decoded move and the two marks. Substituting the readings
 of S and T from the stored codes gives [`markedBit_iff`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedBit.lean).
 Thus the same bounded test works for any arithmetic reader
 of the local arrows.
+
+A [`MarkedList`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedList.lean) assigns a frame to each vertex, and marks
+and reading parameters to each ordered pair of vertices.
+On an arrow from i to j, [`MarkedList.test_at`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedList.lean) multiplies
+the local marked bit by two outside tests. Apply the first
+to the original forward code at (i, j) and the second to
+the backward code at (j, i). Swapping endpoints and codes
+preserves this product by [`MarkedList.screen_swap`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedList.lean). The
+local readings can identify several different codes.
 
 #### Normalizing a row of counts
 
