@@ -6265,6 +6265,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalCountNormalizer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountNormalizer.lean) | Assume positive degrees and move masses. At every supported endpoint require its ordinary mass to equal the move mass and its degree and weight row to agree with the source. Divide each weight row by its degree and then its ordinary mass. With this Z and the count matrix E, `balancedCounts.product` gives W = EZ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCountTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountTransport.lean) | For a source of degree kH with balanced moves, assume that every endpoint selected by move pH + a has raw row S(LₚT). Then `transportBlocks.factors` supplies the normalized factors for the label totals using a single list of moves. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEnumeration`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEnumeration.lean) | For k labels with the same homogeneous count H, `shearRead_spec` and `shearEncode_spec` give inverse maps between indices below kH and valid pairs of a label and a solution word. For q, P ≥ 1, `shearDegree_positive` gives kH ≥ 1. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTransport.lean) | For j < f, assume balanced counts, reversible decorated moves, the shear test on raw rows and D = WᵀF with F obtained by dividing the raw rows by ordinary counts. Then `weighted_of_transport` places D in the radical Gram row space at j. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34400,6 +34401,18 @@ normalization W = EZ and outgoing tests to place D in the row
 space of the radical Gram matrix acting at j. The presentations,
 weights and retained arrows can vary with j. With the same D
 throughout, [`TraceReaders.rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTrace.lean) gives all slot tests.
+
+The test can start with the raw values V. At each source
+use a proper width, an in-range frame and k blocks of H moves,
+one block per label, with constant shear counts H. Each endpoint
+selected in a block must have the raw row obtained by applying
+its label shear and then the frame at j to the source row.
+With balanced counts, [`rawTests_moves`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTransport.lean) gives the outgoing
+tests for the computed E and for F obtained by dividing each
+row of V by its ordinary count. Given a bijection reversing
+decorated moves and the trace identity D = WᵀF,
+[`weighted_of_transport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTransport.lean) gives the radical Gram row test
+for D at j < f.
 
 #### A prime product for the selected progression
 
