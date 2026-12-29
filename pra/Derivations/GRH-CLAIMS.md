@@ -6429,6 +6429,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreCommutant`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreCommutant.lean) | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `tuple_trace_of_commutant` gives the fibre trace formula at each valid fine rank with B = SOV if O commutes with all fine tuple translations. Theorem `tuple_table_trace` applies it to any table of translates. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreTerms`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreTerms.lean) | For Q = pᵃ with p ≥ 2 and a, m ≥ 1 and valid fine ranks i, j, `fibreRank_spec` shows that k = i s(j) has the same reduction as i. For arbitrary O, `fibre_trace_term` rewrites summand j as tr(T(Q,k) O). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTuplePieceAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTuplePieceAction.lean) | For prime p and m ≥ 1, `pieceActs_of_tuple_preserves` gives the action and commutation laws on any occupied shear piece for an operator commuting with all tuple translations modulo p⁵ᵃ⁺¹. Theorem `pieceActs_tupleTable` covers every table of translates. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRecord`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRecord.lean) | For prime p and m ≥ 1, `tupleRecord_valid` constructs a valid record with p-integral coefficients and an operator commuting with all refined tuple translations. Theorem `tupleRecord_table_valid` allows any table of translates and scalar, including on empty pieces. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34833,6 +34834,13 @@ tuple translations modulo Q. On an occupied piece,
 `residueProgram` and commutation with O at every label unit.
 In particular, [`pieceActs_tupleTable`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTuplePieceAction.lean) supplies these laws
 for any table of translates at this level.
+
+For p-integral coefficients and such a commuting O,
+[`tupleRecord_valid`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRecord.lean) gives a valid record for any scalar C.
+It uses the number of fine ranks as the action dimension
+and (Q,m) as parameters. The action laws are required only
+on occupied pieces, so [`tupleRecord_table_valid`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRecord.lean) applies
+to arbitrary tables even when the piece is empty.
 
 #### Evaluating products and intertwining equations
 
