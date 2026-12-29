@@ -6863,6 +6863,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedCoarseSums`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedCoarseSums.lean) | For any coarse residue X, `coarseIntegral.grouped` gives the filtered mass by selecting raw weights at residue X modulo p, grouping them by signature index and summing the groups below L. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureTail`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureTail.lean) | For an expansion of length N, suppose each representative at index i below both N and L is a unit modulo p with the signature of row i. Then `signaturePrefix.tail` shows the filter can discard terms only from index L onward, with no restriction on later signatures. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureError.lean) | For T ≥ 1 and a matching prefix of units, `signatureEstimate.coarse` bounds the filtered coarse error by 1/T from unfiltered error at most 1/(2T), a nonnegative absolute tail envelope of total at most 1/(4T) and error at most 1/(4T(L+1)) per signature group below L. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureEstimate.lean) | For T ≥ 1, use a common signature list and a common prefix of matching unit representatives. Theorem `signatureEstimates.coarse` deduces the coarse comparisons at scale T from the three estimates for each tuple index. The expansion weights and envelope may vary with that index. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37664,6 +37665,13 @@ by 1/T for T ≥ 1. It uses three estimates.
 
 The third bound depends on the list length L, independently
 of the number of deep residue codes.
+
+Use the same list of signatures and representatives for
+every tuple index v. Set B to the fixed trace at v and X
+to tupleDual(q,d,v). The expansion weights and error envelope
+may depend on v. Theorem [`signatureEstimates.coarse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureEstimate.lean)
+combines the estimates for all in-range v into the required
+coarse comparison at scale T.
 
 #### Evaluating products and intertwining equations
 
