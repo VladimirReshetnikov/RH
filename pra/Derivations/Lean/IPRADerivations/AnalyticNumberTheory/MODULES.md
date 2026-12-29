@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,828 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,829 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1225,6 +1225,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRestoration`](ModularArithmetic/MatrixTuples/ColumnTupleRestoration.lean) | Shear multiplicities | For p ≥ 2, m ≥ 1 and valid ranks i, j, `tupleMul_restore` gives (ij⁻¹)j = i. Given ij = k, `tupleMove_of_mul` recovers j by inverse left translation of k. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleDisplacement`](ModularArithmetic/MatrixTuples/ColumnTupleDisplacement.lean) | Shear multiplicities | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `tupleRepresentative_spec` gives a valid lift t(i) of the reduction of i. Theorem `tupleDisplacement_reaches` sends i to t(i) by inverse left translation by i t(i)⁻¹. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTuplePrincipal`](ModularArithmetic/MatrixTuples/ColumnTuplePrincipal.lean) | Shear multiplicities | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `tupleDisplacement_zero` reduces each displacement to rank zero, the identity. By `tupleDisplacement_fibre`, left translation by the displacement and its inverse preserves every reduction class. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalClasses`](ModularArithmetic/MatrixTuples/ColumnPrincipalClasses.lean) | Shear multiplicities | For prime p and m ≥ 1 at signature depth, `tupleDisplacement_kernel` puts the packed word of each tuple displacement in the identity fiber modulo p. By `tupleBase_of_kernel`, every code in that fiber has tuple rank reducing to zero. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRepetition`](ModularArithmetic/MatrixTuples/ColumnTupleRepetition.lean) | Shear multiplicities | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `tupleDisplacement_mul` gives s(s(i)j) = s(i)s(j). Theorem `displacement_routes` verifies the selector condition for relabelling by displacements over all fine ranks. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreAction`](ModularArithmetic/MatrixTuples/ColumnTupleFibreAction.lean) | Shear multiplicities | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `fibre_action` makes the point matrices for j ↦ s(i)⁻¹j a left action on all fine ranks. Left multiplication permutes the labels by j ↦ s(i)j. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreClasses`](ModularArithmetic/MatrixTuples/ColumnTupleFibreClasses.lean) | Shear multiplicities | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `fibre_reaches` uses label i to take point i to its representative. Theorem `fibre_preserves` shows every label preserves every reduction class. |
