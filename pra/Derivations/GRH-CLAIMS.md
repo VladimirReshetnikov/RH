@@ -6196,6 +6196,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowBlocks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowBlocks.lean) | When UB = 0, `arrow_blocks` computes the two packed blocks used for reversal directly from Y(p⁻ᵃT)B and U(p⁻ᵃS)Z. For fixed arrows and frames, these blocks are independent of the solution word. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowReversal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowReversal.lean) | For a pair of cleared arrows with e ≥ 2a and actions preserving the chosen columns at precision 2a + 1, `arrowMove_reverse` swaps S and T and constructs a return move. Its basis changes agree with the original ones in reverse order modulo p. Reversing again recovers the original label and solution exactly. |
 | [`Analysis/LinearAlgebra/Matrices/RationalNaturalRowNormalization`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNaturalRowNormalization.lean) | Let A be a row of natural counts with sum c > 0. If each row of B with positive count equals U/c over the rationals, `naturalRow_normalize_matrix` gives AB = U. Rows with zero count are unrestricted. |
+| [`Analysis/LinearAlgebra/Local/RationalFrameScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameScale.lean) | In a local frame, P = BC + pᵃDU fixes B and scales D by pᵃ. Theorem `frameScale_inverse` gives P⁻¹ = BC + p⁻ᵃDU, and `frameScale_shear` gives P⁻¹(I ± p⁻ᵃBzU)P = I ± BzU for either sign. |
+| [`Analysis/LinearAlgebra/Local/RationalFrameScaleTransition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameScaleTransition.lean) | Let P = BC + pᵃDU and Q = XY + pᵃZV in two local frames. For p-integral G with UGX vanishing at precision a + k, `frameScale_transition` makes J = P⁻¹GQ p-integral with UJX vanishing at precision k. Theorem `frameScale_diagonal` gives CJX = CGX and UJZ = UGZ exactly. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33610,6 +33612,21 @@ For c > 0, suppose every row of B selected by a positive count
 equals U/c. Applying the column formula to each entry of U gives
 AB = U by `naturalRow_normalize_matrix`. This includes repeated
 choices of the same row.
+
+#### Scaling the complementary summand of a frame
+
+The map P = BC + pᵃDU fixes the columns B and scales the
+complementary columns D by pᵃ. Its inverse is BC + p⁻ᵃDU.
+Since UP = pᵃU and P⁻¹B = B, [`frameScale_shear`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameScale.lean)
+gives P⁻¹(I ± p⁻ᵃBzU)P = I ± BzU. Both signs therefore give
+p-integral shears in the scaled coordinates when z is p-integral.
+
+For a second frame put Q = XY + pᵃZV. Suppose G is p-integral and
+UGX vanishes at precision a + k. Then UGQ = (UGX)Y + pᵃUGZV
+is divisible by pᵃ, so [`frameScale_transition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameScaleTransition.lean)
+gives a p-integral J = P⁻¹GQ. The lower left block UJX = p⁻ᵃUGX
+vanishes at precision k. The diagonal blocks satisfy CJX = CGX
+and UJZ = UGZ exactly.
 
 #### Weighted row tests by reversible shears
 
