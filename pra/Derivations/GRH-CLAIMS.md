@@ -6285,6 +6285,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveAddition`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveAddition.lean) | For P = hq with P, q ≥ 2 and constant shear counts, `shearSumIndex_spec` encodes addition of labels modulo q and solution words modulo P. Index zero represents the zero pair. By `shearSumIndex_return`, adding the encoded opposite undoes translation. |
 | [`Analysis/LinearAlgebra/Local/RationalArrowBits`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalArrowBits.lean) | The primitive recursive test `arrowPairBit` checks p-integrality and both product, projector and action comparisons at precision 2e + k. Theorem `arrowPairBit_iff` identifies acceptance with the arrow pair predicate. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedBit.lean) | For any reader of the two local arrows, `markedBit_iff` identifies acceptance with the marked code predicate. The test checks the canonical pair, the local arrow relations, the decoded move and both marks. |
+| [`Analysis/LinearAlgebra/Matrices/RationalArrowRule`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowRule.lean) | Test a move and a matrix pair separately. If each accepted pair reverses to an accepted pair in range and reversing again returns both coordinates, `reverse_move` gives reversal on the packed indices. The widths may differ and may be zero. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34505,6 +34506,14 @@ accepted decoration by [`ArrowList.first_spec`](Lean/IPRADerivations/Analysis/Li
 selects rank zero. Given the reversal test on every ordered
 pair, [`ArrowList.reversals`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowLists.lean) gives the decorated reversal
 for the resulting counts.
+
+For a matrix pair decoration, let reversal exchange the
+two matrices and compute the new move. Check for each
+accepted pair that the outputs fit their bounds, pass
+the test at the opposite endpoints and return both
+original coordinates when reversed. Then
+[`ArrowRule.reverse_move`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowRule.lean) gives the reversal test on
+the packed indices. Neither width needs to be positive.
 
 For each slot j < f, supply these count data, the maps reversing
 accepted pairs and the trace identity D = WᵀF. Then
