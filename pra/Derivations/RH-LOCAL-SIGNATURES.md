@@ -116,13 +116,65 @@ In particular, [`traceApproximation_of_balances`](Lean/IPRADerivations/AnalyticN
 requires only the coarse estimate in addition to the field, row, family,
 depth, centrality and raw balance hypotheses.
 
-**Remaining step for an exact cell comparison.** Establish raw balance for
-weights obtained from the actual operators. One sufficient condition is
-the [rectangular trace identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntertwinedTraceSums.lean).
-It requires the two sums of action matrices to factor as $AB$ and $BA$,
-with $A$ intertwining the tests and the actions of the chosen representatives,
-and both sides using the same normalization. These operator identities
-and the application to the actual table still need proof.
+## Comparing the sums by transfer matrices
+
+For a selected $X$, the chart gives an explicit $Y$ at the same
+index. Both are invertible. Left multiplication by $X$ and $Y$
+permutes the full matrix ring. The matching equations give
+
+$$
+s(XZ)=s(X)\iff s(Z)=s(I),\qquad
+t(YZ)=t(Y)\iff t(Z)=t(I).
+$$
+
+For example, $PXZ=PX$ reduces to $PZ=P$ by cancelling $Y$ on the
+left of $YPZ=YP$. The other component reduces to $ZR=R$ by cancelling
+$X$. Thus [raw balance is equivalent](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityBalance.lean)
+to equality of two sums with fixed index tests,
+
+$$
+\sum_{s(Z)=s(I)} W(XZ)=\sum_{t(Z)=t(I)} W(YZ).
+$$
+
+Take $W(g)=c\,\operatorname{tr}(F\rho(g))$ for a multiplicative
+rational matrix action $\rho$ on the packed matrix ring. Commuting
+$F$ with the action gives [centrality](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceAction.lean).
+Write $S$ and $T$ for the sums of $\rho(Z)$ over the two respective
+identity tests. A [sufficient transfer](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedActionBalance.lean)
+consists of matrices $A,B$ satisfying
+
+$$
+AB=S,\qquad BA=T,\qquad FA=AF,\qquad \rho(X)A=A\rho(Y).
+$$
+
+The trace of $F\rho(X)AB$ equals the trace of $F\rho(Y)BA$ by cyclicity.
+The [cell criterion](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartTransfers.lean)
+asks for one pair $A,B$ per selected cell that works for all its
+representatives. The two actions in a signed difference can have
+different dimensions, normalizations and transfers.
+[`traceApproximation_of_transfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTransferTrace.lean)
+derives the fixed trace approximation from these hypotheses and
+the coarse estimate, given the same field, row, family and depth data.
+
+**What remains for actual operators.** One candidate construction at a
+split place uses the principal subgroup $K_b$ at depth $b$. Put
+$M=K_b(P^{-1}K_bP)$ and $M'=PMP^{-1}$. In the frame basis the expected
+identity fibres are $M/K_b$ and $M'/K_b$. Indeed, in coordinates
+$P=\operatorname{diag}(I_u,q^a I_v)$, the equations $PZ=P$ and
+$ZR=R$ modulo $q^b$ leave only the lower left block free. Its entries
+are multiples of $q^{b-a}$, so the expected order is $r=q^{auv}$.
+The other test leaves the upper right block free with the same order.
+If $J,J'$ project onto the corresponding fixed spaces by averaging,
+try $A=\rho(P^{-1})J'$ and $B=r\rho(P)J$ on $K_b$-fixed vectors.
+The ambient local action is needed here because $P$ need not be an
+integral unit. This proposal still needs the fibre identification,
+the intertwining and product identities, the action convention and
+a justification for passing from the actual traces to rational data.
+For an extension of the finite action by zero off the units,
+the packed proofs already give [closure under multiplication](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFrame.lean)
+and show that each factor of an invertible product is invertible,
+both on the [left](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSingularRight.lean)
+and on the [right](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameFactor.lean).
 
 ## Proposed construction of the weights
 
