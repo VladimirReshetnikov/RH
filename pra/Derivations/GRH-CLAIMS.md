@@ -6896,6 +6896,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOmissionTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOmissionTrace.lean) | For q prime, d ≥ 1, dh ≥ 1, a resolved family over a field, a at least the shared depth, a unit basis eigenrow at signature precision or better and two multiplicative actions with commuting tests and level extensions, `traceApproximation_of_omissionEstimates` uses common characteristic classes with a matching unit prefix. At trace scale T each tuple needs raw error at most 1/(4T), total absolute class tail at most 1/(8T) and total absolute comparison error on omitted codes at most 1/(8T). |
 | [`Analysis/LinearAlgebra/Matrices/RationalTraceCompression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceCompression.lean) | For rectangular H and D with DUH = X and UB = UHLD, `test_compression` gives tr(UB) = tr(LX). Theorem `test_compression_of_factor` covers the special case B = HLD. Neither map needs to be invertible. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseDifference`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseDifference.lean) | For two weight tables with independent parameters and a common residue test, `coarseIntegral.difference` gives the coarse integral of their difference as the difference of their coarse integrals. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFiberTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFiberTrace.lean) | For a label j, `fiberOperator` multiplies the sum of the matrices Aᵢ with tag j by a scalar c. Theorem `fiberOperator.sum_eq` gives the sum of their weights c·tr(F Aᵢ) as one trace pairing with F. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37876,6 +37877,11 @@ test selects the terms on each side. Thus
 [`coarseIntegral.difference`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseDifference.lean) identifies the raw signed
 mass at any residue with the difference of the two raw
 masses. This lets us work with one sign at a time.
+
+For each sign, replace a sum of trace tests by a single
+matrix test. Given tags t(i), let Bⱼ = c ∑ Aᵢ over all i
+with t(i) = j. Theorem [`fiberOperator.sum_eq`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFiberTrace.lean) identifies
+the sum of c·tr(F Aᵢ) over those inputs with tr(F Bⱼ).
 
 #### Evaluating products and intertwining equations
 
