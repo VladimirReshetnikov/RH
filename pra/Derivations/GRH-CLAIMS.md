@@ -6508,6 +6508,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalProperIdempotent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProperIdempotent.lean) | For an m × m rational idempotent E distinct from zero and the identity, `proper_rank` gives 1 ≤ rank E < m using the ranks of E and its complement. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerFitting`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerFitting.lean) | Let C be the companion of a monic polynomial F of degree m ≥ 1. If H(C) is the Fitting projector of G(C), `fitting_of_companion` gives the same formula for every m × m matrix annihilated by F. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMatchingRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatchingRows.lean) | If row i of A and row r of B agree as rationals, `matMul_matching_rows` gives identical entry codes in those rows of AX and BX. When B is the identity, `matMul_select_row` recovers row r of X as rationals. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCompanionRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionRows.lean) | For the Horner companion C of size m and i + 1 < m, `hornerCompanion_row` identifies row i + 1 of C with row i of the identity. Thus `hornerCompanion_mul` gives row i of X at row i + 1 of CX. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35320,6 +35321,10 @@ Right multiplication by X gives [identical entry codes](Lean/IPRADerivations/Ana
 on two rows that agree as rationals, even at different indices.
 If row i of A equals row r of the identity, row i of AX therefore
 agrees with row r of X as rationals.
+
+For a Horner companion C of size m and i + 1 < m, row i + 1
+of C agrees with row i of the identity. By [`hornerCompanion_mul`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionRows.lean),
+row i + 1 of CX agrees with row i of X for every right factor X.
 
 #### Evaluating products and intertwining equations
 

@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,703 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,704 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -357,6 +357,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerTraces`](Matrices/RationalHornerTraces.lean) | Horner evaluation and companion matrices | For two m × m rational matrices with matching traces of powers 1 through m, `trace_scalarHorner_of_sameTraces` gives equal traces after Horner evaluation of any scalar polynomial of degree at most m. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCommonCharacteristic`](Matrices/RationalCommonCharacteristic.lean) | Horner evaluation and companion matrices | For m × m rational matrices with matching traces of powers 1 through m, `coeff_of_traces` identifies their characteristic coefficients and `common_characteristic` shows that the characteristic polynomial of the first annihilates the second. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerCompanion`](Matrices/RationalHornerCompanion.lean) | Horner evaluation and companion matrices | For j < d, `hornerCompanion_column` gives column j of the companion matrix in Horner order. Shift the j-th basis vector forward, taking zero in the final column, then subtract coefficient j + 1 times the first basis vector. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCompanionRows`](Matrices/RationalCompanionRows.lean) | Horner evaluation and companion matrices | For the Horner companion C of size m and i + 1 < m, `hornerCompanion_row` identifies row i + 1 of C with row i of the identity. Thus `hornerCompanion_mul` gives row i of X at row i + 1 of CX. |
 | [`Analysis/LinearAlgebra/Matrices/RationalStandardColumns`](Matrices/RationalStandardColumns.lean) | Horner evaluation and companion matrices | For r × m rational matrices, `sameOnAxes.equal` derives matrix equality from agreement on the m standard basis vectors. For a packed list of columns, `apply_axis` recovers the column supplied by its program. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerColumns`](Matrices/RationalHornerColumns.lean) | Horner evaluation and companion matrices | For a monic annihilator of degree d ≥ 1, `prefixMap_column` reads the first d partial Horner values applied to v. Theorem `prefixMap_first` gives v in the first column, and `prefixMap_next` uses zero for the next column at the final step. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerIntertwiner`](Matrices/RationalHornerIntertwiner.lean) | Horner evaluation and companion matrices | For a monic polynomial annihilating A with companion C, `prefixMap_intertwines` gives AX = XC, where the columns of X are the successive partial Horner evaluations applied to any fixed vector. |
