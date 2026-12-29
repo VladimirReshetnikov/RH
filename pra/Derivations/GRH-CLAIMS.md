@@ -6655,6 +6655,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCountedWeights`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCountedWeights.lean) | At prime p with p-integral selected coefficients, set the weight of each uncovered code to zero. By `countedWeights.support`, every lift whose weight differs from the designated zero code is counted once. If each omitted weight has magnitude at most 1/D for D ≥ 1, `smallOutside.changes` bounds each weight change by 1/D. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCoverage.lean) | For prime p, one p-integral matrix of split count one certifies the same count for the canonical lift of its code by `deepWitness.count`. A matching sample can supply the witness by `matchingSample.deepWitness`. Theorem `witnessedWeights.smallOutside` reduces the bound on omitted weights to finding such a witness for every weight above the tolerance in magnitude. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAtomTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAtomTrace.lean) | For prime q, d ≥ 1 and q-integral selected coefficients, `traceApproximation_of_atoms` uses one signed weight on each of N matrix codes modulo q^(6a + 1). At trace scale T, let D = 8T(M + 1)(S + 1) for M records with S codes each. Sufficient bounds are 1/(4T) on the coarse trace error, 1/D on accepted cell comparisons and 1/((N + 1)D) on the magnitude of each uncovered weight. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAxisPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAxisPrecision.lean) | For prime p, if two rectangular matrices give congruent images of each standard basis vector modulo pᵏ, `sameOnAxesAt.equal` proves the matrices congruent modulo pᵏ. The matrices may have denominators divisible by p. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36266,6 +36267,13 @@ Then [`traceApproximation_of_atoms`](Lean/IPRADerivations/AnalyticNumberTheory/M
 approximation. The proof sets uncovered weights to zero and
 reads the resulting standard masses at least conjugates to
 supply the central weight. The coefficient is one.
+
+For prime p, compare the images of the standard basis vectors
+under two rectangular rational matrices. If every pair agrees
+modulo pᵏ, then [`sameOnAxesAt.equal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAxisPrecision.lean) gives the same
+congruence for the matrices. Only the differences need valuation
+at least k. The standard vectors themselves are p-integral by
+[`axis_integral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAxisPrecision.lean).
 
 #### Evaluating products and intertwining equations
 
