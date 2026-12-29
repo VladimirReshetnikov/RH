@@ -6485,6 +6485,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitSum.lean) | For prime p and m ≥ 1, `splitTerms_point` evaluates one record at X as a coefficient times a restricted unit sum. Theorem `splitTerms_sum` gives the sum over all positions for arbitrary table data and weights. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitMember`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitMember.lean) | For prime p and a split table, `match_unitTerms` recovers C and the original unit value at the code of a matrix matching an in-range row. The equality concerns one term of the inner unit sum. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitApproximation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitApproximation.lean) | For prime q, d ≥ 1, p ≥ 2, j < f and valid outer indices, `section_rows_of_split` gives exact row membership for the shifted section from a split table, a central unit weight and a uniform scalar trace error bound at the computed scale. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRecovery`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRecovery.lean) | For prime p and p-integral polynomial coefficients, `shearPiece_of_bit` recovers membership from a passing piece test when K is p-integral in both frames. Theorem `shearPiece_of_normalized` needs only well-formed entries in the original frame and p-integrality in the scaled frame. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35185,6 +35186,12 @@ modulo q⁵ᵃ⁺¹. Assume the scalar split sum at W(v)⁻¹ approximates
 the fixed trace difference at every local rank v within the
 computed tolerance. Then [`section_rows_of_split`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitApproximation.lean) places the
 shifted section in the row space of the radical Gram matrix.
+
+For prime p, suppose K is p-integral in the scaled frame
+and its code passes the piece test. Then [`sample_agrees_of_bit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRecovery.lean)
+gives a sample in the piece agreeing with K modulo p⁴ᵃ⁺¹.
+For p-integral coefficients and well-formed rational entries of K,
+[`shearPiece_of_normalized`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRecovery.lean) gives membership of K itself.
 
 #### Evaluating products and intertwining equations
 
