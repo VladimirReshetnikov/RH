@@ -6348,6 +6348,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalRowAverages`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowAverages.lean) | Scaling preserves row containment by `inRows_scale`. If the sum has its rows in a fixed row space, `inRows_matAvg_of_matSum` puts the average there. Theorem `inRows_matAvg_rect` also handles an upper left block when every summand satisfies the block condition. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalAverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalAverage.lean) | If each term factors as A T(j(R)) T(g) with j(R) the radical tuple index and A, g fixed across labels, `radicalAverage_rows` puts the rows of the label average in the row space of the radical translate at g. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTest.lean) | For prime p and m ≥ 1, `residueTerm_hit` factors the translated test at a selected code through the radical tuple operator for each in-range label. Theorem `residueTerm_miss` gives the zero matrix when the membership bit is zero. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAverage.lean) | For prime p and m ≥ 1, `residue_column_rows` puts every column average of the residue test in the row space of `residueTranslate`. Its width and right factor are fixed across all codes of the piece. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34275,6 +34276,13 @@ prime and m ≥ 1. For a selected code i with sample residue
 ρ(i) and an in-range label R, [`residueTerm_hit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTest.lean) gives
 D(ρ(i)) D(K) T(j(R)) T(g), where g is the tuple index of
 the inverse basis matrix L. Only j(R) varies with R.
+
+For prime p and m ≥ 1, [`residue_factors`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAverage.lean) supplies the
+factorization over all labels at each selected code.
+At a discarded code all terms vanish. Thus [`residue_column_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAverage.lean)
+puts the rows of every column average in the same row space.
+The [radical translate](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAverage.lean) defining that space depends only on
+p, a, m and the chosen index z.
 
 #### Evaluating products and intertwining equations
 
