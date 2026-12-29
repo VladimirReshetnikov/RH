@@ -6825,6 +6825,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExactPartners`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExactPartners.lean) | For a split local frame at prime p, take two in-range codes modulo pᵏ whose canonical lifts have matching keys. Theorem `frameKeys_realize` constructs p-integral lifts L and K with L = P⁻¹KP. Conversely, `realizesPair.keys` recovers the key equality from any such pair. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedConjugateLifts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedConjugateLifts.lean) | For a split local frame at prime p and in-range codes modulo pᵏ, `frameKeys_iff_conjugateLifts` proves in iPRA that equality of the source and target keys on canonical lifts is equivalent to existence of p-integral lifts L and K with L = P⁻¹KP. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftLinks.lean) | For p-integral L = P⁻¹KP and p-integral K with invertible residues U and U′ at signature precision, `linksLifts` requires A(U)EX = E A(U′)X for every target fixed X. Theorem `linksLifts.atPair` applies the condition to one pair of lifts. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftEquivariance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftEquivariance.lean) | For a selected shear cell at prime p, `linksLifts.units` shows that equivariance on exactly conjugate p-integral lifts suffices for every pair of matching units. The corrected lifts retain the original residues and thus both unit tests. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37405,6 +37406,12 @@ whose residues U and U′ at signature precision are invertible,
 [`linksLifts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftLinks.lean) requires A(U)EX = E A(U′)X whenever X is
 fixed by the target identity fiber. The actions read only
 the two residues.
+
+In a selected shear cell at prime p, every matching pair of
+units admits exactly conjugate p-integral lifts. The corrected
+lifts retain both residues, so the same invertibility tests
+apply. Thus [`linksLifts.units`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftEquivariance.lean) yields equivariance for
+all matching units at signature precision.
 
 #### Evaluating products and intertwining equations
 
