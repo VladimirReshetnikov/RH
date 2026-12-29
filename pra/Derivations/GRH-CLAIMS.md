@@ -6364,6 +6364,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedEntry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedEntry.lean) | For in-range i and j, `weighted_entry` computes the (i,j) entry of a weighted matrix sum as a finite scalar sum. In `weighted_entry_of_match`, termwise rational equality suffices for exact equality of the resulting sum codes. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPieceDelta`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPieceDelta.lean) | For prime p, m ≥ 1 and in-range i, j, `pieceDelta_at` reads the unshifted residue test at a scaled code k. The entry is zero on discarded codes and singular residues. Otherwise it tests inverse translation from i to j. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueEntrySum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueEntrySum.lean) | For in-range i and j, `residueSum_at` reads the unshifted sum entry as a scalar sum over scaled codes. At prime p and m ≥ 1, `residueEntry_at` computes the term at each in-range code k as tr(O V(k)) δ(k,i,j). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleEntryProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleEntryProduct.lean) | For prime p, m ≥ 1 and in-range tuples g, i, j, `tupleEntry_product` replaces the inverse translation test by the packed product test W(g)W(j) = W(i). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34391,6 +34392,10 @@ at code k is [tr(O V(k)) δ(k,i,j)](Lean/IPRADerivations/AnalyticNumberTheory/Mo
 uses the values of the operator reader V and the outside
 operator O, so evaluating it requires no action or commutation
 law.
+
+Write W(i) for the packed word of tuple i. For prime p,
+m ≥ 1 and in-range g, i, j, [`tupleEntry_product`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleEntryProduct.lean) tests
+whether g sends j to i by comparing W(g)W(j) with W(i).
 
 #### Evaluating products and intertwining equations
 
