@@ -6611,6 +6611,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIndicator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIndicator.lean) | For prime p, p-integral selected coefficients, an in-range row and well-formed K, `chartIndicator_eq` identifies the chart bit at the piece code guarded by scaled integrality with the split bit for K guarded by equality of its residue modulo p to X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitWeight`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitWeight.lean) | For any modulus p ≥ 2, `orbitMinimum_invariant` shows that conjugation preserves the least packed conjugate of every in-range code. Evaluating any table at that minimum gives a weight central on the units by `orbitWeight_central`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPartition`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPartition.lean) | For prime p, p-integral selected coefficients and well-formed K, `chartPointCount_eq` counts chart hits at X by multiplying the split count of K by the indicator that its residue modulo p equals X. For split count one, `chartPointCount_of_one` gives just the residue indicator. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalNaturalIncidence`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalNaturalIncidence.lean) | Give each row of a finite table a rational weight. Each cell holds a nonnegative integer count. By `total_eq`, adding the weighted counts by column gives the same answer as multiplying each row total by its weight and adding those products. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35936,6 +35937,13 @@ The test that K reduces to X modulo p is common to every summand.
 By [`chartPointCount_eq`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPartition.lean), the count at X is the split
 count of K times this test. When the split count is one,
 [`chartPointCount_of_one`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPartition.lean) gives the residue indicator itself.
+
+Suppose row i of a table has weight Wᵢ, and cell (i,j) records
+how many times item i occurs in group j. An item that occurs
+three times in one group contributes 3Wᵢ there. By
+[`total_eq`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalNaturalIncidence.lean), adding the contributions by group
+gives the same total as multiplying each item’s weight by its
+total number of occurrences. The weights may be negative.
 
 #### Evaluating products and intertwining equations
 
