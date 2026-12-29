@@ -5829,6 +5829,15 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalPositiveTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPositiveTraces.lean) | If TB = I and tr(TʲX) = tr(TʲY) for 1 ≤ j ≤ m² on the same m-dimensional space, `trace_eq_of_square_tests` gives tr(X) = tr(Y). |
 | [`Analysis/LinearAlgebra/Matrices/RationalMixedTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedTraces.lean) | For a common T with a right inverse, `mixedTests_constant` recovers tr(PAⁱ) = tr(QAⁱ) for i < N from equality of tr(TʲPAⁱ) and tr(TʲQAⁱ) for i < N and 1 ≤ j ≤ m². |
 | [`Analysis/LinearAlgebra/Matrices/RationalShiftInverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftInverse.lean) | If TS = I + cM with M idempotent and 1 + c nonzero, `shift_inverse_of_nonzero` gives the right inverse S(I − (c/(1 + c))M) of T. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorPairProducts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorPairProducts.lean) | For the action X ⊗ Yᵀ, `pair_mul` composes the first factors in order and the second factors in reverse order. |
+| [`Analysis/LinearAlgebra/Matrices/RationalLeftAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLeftAction.lean) | Theorems `left_power` and `left_shift` lift powers and the relation TS = I + ce to left multiplication on matrices. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorCentralizer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorCentralizer.lean) | If X and Y commute with A, `pair_commutes_equalizer` shows that X ⊗ Yᵀ commutes with the polynomial in the commutator used for the kernel projector. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorRestriction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorRestriction.lean) | Writing E for the commutator projector, `projected_cutPair` computes the trace of the j-th power of left multiplication by T against (X ⊗ Yᵀ)E as tr(((TʲX) ⊗ Yᵀ)E). |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorMixedTests`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorMixedTests.lean) | Theorem `cutPair_traces` transfers mixed traces to the tensor square with the right factor fixed. By `cutDepth_le`, at most 2m⁴ + 1 powers of A starting at degree zero suffice. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorComparison.lean) | Under the cut and mixed trace hypotheses, `compare_cutTrace` compares eP and eQ against any fixed right factor that is idempotent and commutes with A. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorSeparation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSeparation.lean) | For self-adjoint A in a positive metric, `moment_eq_of_cutTrace` gives tr(XAⁱ) = tr(YAⁱ) for all i from the tensor trace comparisons with right factors X and Y. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMixedTraceCut`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedTraceCut.lean) | Under the cut hypotheses, `cutComparison_of_mixed` takes tests with both T and S for 0 ≤ i ≤ 2m⁴ and 1 ≤ j ≤ m². Theorem `moment_mean_of_mixed` then gives tr(ePAⁱ) = tr(eQAⁱ) for all i ≥ 0. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMixedCutDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedCutDeterminant.lean) | Under the same cut comparison, `cut_determinants_of_mixed` gives equal dimensions and equal determinants for the restrictions of A to the images of eP and eQ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31870,6 +31879,31 @@ of XTᵖ and YTᵖ against powers of B below p. Extending to degree p
 Taking X = PAⁱ and Y = QAⁱ [recovers the missing j = 0 tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedTraces.lean)
 for every tested i. The bound on j uses the original dimension m
 before passing to the tensor square.
+
+#### Comparing two marks on one space
+
+On a single m-dimensional rational space with a positive metric,
+let A be self-adjoint and commute with T and S. Suppose TS = I + ce
+with c positive and e idempotent. Let P and Q be idempotents each
+commuting with A, T and S. Their images may overlap.
+
+Assume tr(RʲPAⁱ) = tr(RʲQAⁱ) for both R = T and R = S,
+with 0 ≤ i ≤ 2m⁴ and 1 ≤ j ≤ m². Then
+[`moment_mean_of_mixed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedTraceCut.lean) gives tr(ePAⁱ) = tr(eQAⁱ) for
+every i ≥ 0. In particular, the images of eP and eQ have equal
+dimensions and [the restrictions of A have equal determinants](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedCutDeterminant.lean).
+
+Write E for the commutator projector. The [tensor actions](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorPairProducts.lean)
+U ⊗ Vᵀ [commute with E](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorCentralizer.lean) when U and V commute with A.
+Use the [pairing](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorRestriction.lean) B(U,V) = tr((U ⊗ Vᵀ)E).
+The [mixed tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorMixedTests.lean) and [lifted shift relation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLeftAction.lean)
+give [B(eP,V) = B(eQ,V)](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorComparison.lean) with V fixed, first at eP
+and then at eQ. Subtraction gives [B(eP − eQ,eP − eQ) = 0](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSeparation.lean),
+which forces the power trace equalities.
+
+The arithmetic application still needs operators and marks realizing
+these relations, proofs of the mixed tests, and an identification of
+the restricted actions with the intended arithmetic ones.
 
 #### A prime product for the selected progression
 
