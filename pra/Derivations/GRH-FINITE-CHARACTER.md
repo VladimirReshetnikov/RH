@@ -1950,6 +1950,18 @@ gives a $p$-integral $a$ with $(A+aI)^m=0$. Applying this test still
 requires identifying the arithmetic path and square and showing that
 the factorization under consideration yields such a power.
 
+### A translated determinant over a field
+
+Let $E/\mathbb{Q}$ have degree $h\ge 1$. Take $A\in M_m(E)$ and $Z\in E$.
+In the regular representation, take $T=tI_h-Z$. Assume
+$\det_E(TI_m-A)=(T+Z)^m$ at the $mh+1$ rational grid points $t$.
+The [rational determinant](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockCharacteristic.lean) of the
+[translated pencil](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTranslation.lean) then equals
+$(t^m)^h=t^{mh}$ there. Interpolation and Cayley–Hamilton yield
+$(A+I_m\otimes Z)^{mh}=0$ by [`fieldPower_nilpotent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldPower.lean).
+It remains to derive the grid identities from the characteristic
+coefficients over the CM field and verify the local projection.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.

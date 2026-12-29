@@ -5997,6 +5997,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicPower.lean) | For a monic power presentation χ_A = Hᵉ, `power_value` gives the identity at rational arguments. For H = X + a and e = m, `linear_constant` gives constant coefficient aᵐ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPrimeCharacteristic`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeCharacteristic.lean) | In prime dimension m, `prime_power_shift` turns a proper monic power presentation for a p-integral matrix into a p-integral scalar a with (A + aI)ᵐ = 0. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameCharacteristicPower`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameCharacteristicPower.lean) | In prime dimension, `liftedPath_no_proper_power` excludes proper monic power presentations when a p-integral rational matrix reduces to the specified lifted path product. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicPencil`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicPencil.lean) | At rational t, `pencilAt_evaluation` identifies the characteristic polynomial value with the embedding of det(tI − A). |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockPencil`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockPencil.lean) | Theorem `block_pencil` keeps tI − A in the block algebra for every rational t. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockCharacteristic`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockCharacteristic.lean) | For m × m matrices over a field of degree h, `blockMonomial_nilpotent` gives A^(mh) = 0 from field determinant values tᵐ on the rational grid of mh + 1 points. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockTranslation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTranslation.lean) | For T = tI − Z, `fieldPencil_translate` identifies I ⊗ T − A with the rational pencil of A + I ⊗ Z at t. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScalarMatrixPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarMatrixPower.lean) | Theorem `power_scalarMat` evaluates powers of scalar matrices. After adding Z back to tI − Z, `pencilAt_shift_power` gives tᵏI at exponent k. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFieldPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldPower.lean) | Theorem `fieldPower_nilpotent` gives (A + I ⊗ Z)^(mh) = 0 from the translated field determinant identity at mh + 1 grid points. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32467,6 +32473,20 @@ forces [p-integrality of the reduced a](Lean/IPRADerivations/Analysis/RationalAr
 [(A + aI)ᵐ = 0](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeCharacteristic.lean), a contradiction.
 The arithmetic maps still need to realize the path and square. This
 exclusion alone does not prove irreducibility.
+
+#### Characteristic values over a field
+
+Let A be an m × m matrix over a field E of degree h ≥ 1 over the
+rationals, and Z a field element. Use the regular representation.
+The hypothesis `fieldPowerGrid` asks for det_E(TI − A) = (T + Z)ᵐ
+at T = tI − Z for the mh + 1 rational grid points t. The [right side](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarMatrixPower.lean)
+is tᵐI. The [translated pencil](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTranslation.lean)
+is a [block matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockPencil.lean) whose
+[rational determinant](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicPencil.lean) is
+[t^(mh)](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockCharacteristic.lean). Thus
+[`fieldPower_nilpotent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldPower.lean) gives
+(A + I ⊗ Z)^(mh) = 0. Comparing coefficients over the CM field
+and projecting to the local representation remain open.
 
 #### A prime product for the selected progression
 
