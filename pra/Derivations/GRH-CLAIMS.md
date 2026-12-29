@@ -6847,6 +6847,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientLinks.lean) | For an ambient action, `ambientAction.links` makes CT intertwine the actions of every exactly conjugate pair of lifts on the target fixed space. If one ambient test induces V on both copies, `ambientAction.test` gives commutation of CT with V there. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientReturn`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientReturn.lean) | For a selected shear cell at prime p with a common ambient action, `ambientAction.carriesBack` sends source fixed Z to target fixed DSZ. Theorem `ambientAction.returnAt` tests each target unit paired with the source identity. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientEquivalence`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientEquivalence.lean) | For a selected shear cell at prime p, assume an ambient action, both level splittings and a single ambient test inducing V on both copies. Then `ambientAction.fixedEquivalence` gives inverse maps CT and DS between the fixed spaces, with CT intertwining the test and every matching pair of units. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLevelExtension`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLevelExtension.lean) | The condition `levelExtension` fixes the ambient space, action H, test J and maps S and C. Each in-range shear candidate must admit T and D satisfying the action, splitting and test equations. Theorem `levelExtension.atPiece` extracts this existence for any selected piece. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37569,6 +37570,14 @@ common test, [`ambientAction.fixedEquivalence`](Lean/IPRADerivations/AnalyticNum
 inverse maps CT from the target fixed space to the source
 fixed space and DS back. CT commutes with V and intertwines
 the actions of all matching units on target fixed columns.
+
+The condition [`levelExtension`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLevelExtension.lean) fixes the ambient space,
+action H, test J and maps S and C. For each in-range shear
+candidate it asks for T and D realizing all the action,
+splitting and test conditions in that frame. This condition
+is independent of the polynomial list. Theorem
+[`levelExtension.atPiece`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLevelExtension.lean) supplies the existence of T and D
+for every selected piece.
 
 #### Evaluating products and intertwining equations
 
