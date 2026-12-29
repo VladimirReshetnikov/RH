@@ -6931,6 +6931,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSeparation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSeparation.lean) | For q,p ≥ 2, j < f and in-range indices, `fixedAction_strip` gives L₀Lᵢᵀ = Mᵢᵀ. Thus `slotLinks.insert` turns the equations A(gᵢ)E = RMᵢᵀ for the marked coordinate alone into A(gᵢ)E = (RL₀)Lᵢᵀ for all complementary coordinates. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotAxis`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotAxis.lean) | For q,p ≥ 2, j < f and in-range prefix and tail, assume UJ = HD, (DH)L₀ = Xᵀ and A(gᵢ)H = HMᵢᵀ for every lifted inverse gᵢ. Theorem `slotDuality.of_axis` obtains the full slot duality with maps H, D and HL₀. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseRepresentative`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseRepresentative.lean) | For prime p and a multiplicative action A, `coarseOperator.of_representative` gives B(x) = A(X)J for any invertible lift X of x at signature depth. By `identityOperator.congr_lifts`, A(X)J = A(Y)J for invertible X ≡ Y modulo p, at any scale for J. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProduct.lean) | For prime p and a multiplicative action A, let F(x) act by the prescribed lift of x and J be the scaled identity sum. If x, z and w are invertible modulo p and xz = w, `identityOperator.liftProduct` gives F(x)F(z)J = F(w)J. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38116,6 +38117,12 @@ X at signature depth with residue x, [`coarseOperator.of_representative`](Lean/I
 gives B(x) = A(X)J with the same scale. Thus whenever
 invertible X and Y agree modulo p, [`identityOperator.congr_lifts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseRepresentative.lean)
 gives A(X)J = A(Y)J.
+
+Let F(x) be the action of the entrywise lift of x. If x,
+z and w are invertible modulo p with xz = w, the product
+of the lifts of x and z has the same reduction as the lift
+of w. Thus [`identityOperator.liftProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProduct.lean) gives
+F(x)F(z)J = F(w)J. This works at every scale for J.
 
 #### Evaluating products and intertwining equations
 
