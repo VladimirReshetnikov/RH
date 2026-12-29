@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,700 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,701 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -93,6 +93,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalStableProjector`](Matrices/RationalStableProjector.lean) | Stable images of matrix powers | Given H = H²R = LH² and H²JH² = H², `stable_of_factors` and `idempotent_of_stable` make P = HJH a projector with PH = HP = H. Theorem `intertwine` transfers intertwiners between the original maps to their projectors. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerStabilization`](Matrices/RationalPowerStabilization.lean) | Stable images of matrix powers | For an m × m matrix A, `consecutive` finds j ≤ m and B with Aʲ = Aʲ⁺¹B. Iterating by `power_tail` gives `power_right`, a factorization H = H²R for H = Aᵐ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFittingProjector`](Matrices/RationalFittingProjector.lean) | Stable images of matrix powers | The projector `fitting` fixes Aᵐ in dimension m. Theorem `fitting_intertwine` preserves intertwiners between actions of equal dimension. Theorem `fitting_block` preserves linearity over a commutative rational algebra in its regular representation. |
+| [`Analysis/LinearAlgebra/Matrices/RationalProperIdempotent`](Matrices/RationalProperIdempotent.lean) | Idempotent matrices | For an m × m rational idempotent E distinct from zero and the identity, `proper_rank` gives 1 ≤ rank E < m using the ranks of E and its complement. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFittingSplit`](Matrices/RationalFittingSplit.lean) | Stable images of matrix powers | For m ≥ 1 and Aᵐ ≠ 0, `fitting_split_of_singular` shows that a singular A has a nonzero proper Fitting projector. Theorem `fitting_split` accepts a nonzero matrix X with AX = 0 as the singularity witness. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockCount`](Matrices/RationalBlockCount.lean) | Block Krylov matrices | For block size h ≥ 1 over a field, `count_dimensions` bounds the pivot count by both block dimensions. Theorem `fixes_of_count_le` reverses a span inclusion given the opposite bound on counts. With full column count, `left_inverse_of_count` gives a left inverse from the scan. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockKrylov`](Matrices/RationalBlockKrylov.lean) | Block Krylov matrices | Starting with the empty prefix, `orbit_succ` appends TⁱV at step i. Theorem `orbit_block` shows that every prefix remains a block matrix over the algebra of T and V. |
