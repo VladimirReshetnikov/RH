@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 385 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 388 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -389,3 +389,6 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/Products/GaussianTwoPoleAlgebra`](Products/GaussianTwoPoleAlgebra.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (E0) | Splits the literal normalized polynomial Perron quotient into its polynomial part and the prescribed simple poles at zero and minus one. |
 | [`Analysis/Polynomials/Evaluation/GaussianRealPolynomial`](Evaluation/GaussianRealPolynomial.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S2) | Project the literal chart coefficients with exact evaluation at the real fine vertices. |
 | [`Analysis/Polynomials/Evaluation/GaussianCauchyPolynomialDifference`](Evaluation/GaussianCauchyPolynomialDifference.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S2) | Reads the exact Horner evaluation and each coefficient of the finite difference of two original polynomial buffers. |
+| [`Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicColumnRecurrence`](CompanionMatrices/GaussianCharacteristicColumnRecurrence.lean) | Companion matrices | Establishes the single-column replacement polynomial recurrence (`replacement_zero`, `replacement_coeff_step`, `replacement_terminal`) and canonical evaluation laws for `det(zI - A)`. |
+| [`Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicCayleyHamilton`](CompanionMatrices/GaussianCharacteristicCayleyHamilton.lean) | Companion matrices | Proves variable-size Cayley–Hamilton over `ℚ(i)` (`cayley_hamilton_cell`, `rightHorner_mul_vanishes`) inside `Prf PRAAx` via the diagonal QF `powMul` induction without trace pairing. |
+| [`Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicInteger`](CompanionMatrices/GaussianCharacteristicInteger.lean) | Companion matrices | Proves integer-cell closure of characteristic coefficients and right-Horner evaluations (`isIntCell_polynomial`, `isIntCell_rightHorner`) for integer-cell Gaussian-rational tables. |
