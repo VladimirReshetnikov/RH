@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,764 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,765 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -348,6 +348,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalPaddedCharacteristic`](Matrices/RationalPaddedCharacteristic.lean) | Rational Cayley–Hamilton | For an m × m rational matrix A and any D ≥ m, `padded_annihilator` appends D − m zeros to the characteristic coefficients in descending degree order, giving a monic annihilator of degree D. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicIntegral`](Matrices/RationalCharacteristicIntegral.lean) | Rational Cayley–Hamilton | For a p-integral rational matrix of size m, `coeff_integral` proves p-integrality of each characteristic coefficient through index m, even for p ≤ m. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicAgreement`](Matrices/RationalCharacteristicAgreement.lean) | Rational Cayley–Hamilton | For prime p and p-integral m × m matrices A and B, `coeff_of_traceSignature` gives matching characteristic coefficients modulo pᵏ if the first m power traces agree modulo p^(k + m²). Each Newton step reserves m digits for cancelling its index. |
+| [`Analysis/LinearAlgebra/Matrices/RationalQuotientAnnihilator`](Matrices/RationalQuotientAnnihilator.lean) | Rational Cayley–Hamilton | For p-integral r × r matrices T and B, match the first r power traces modulo p^(k + r²). Then `monicAnnihilatorAt.of_traceSignature` gives χ_T(B) ≡ 0 modulo pᵏ. For a split quotient of B modulo pᵏ with p-integral maps and action, `monicAnnihilatorAt.quotient` passes any p-integral monic annihilator to that action. |
 | [`Analysis/LinearAlgebra/Matrices/RationalScalarHornerIntegral`](Matrices/RationalScalarHornerIntegral.lean) | Rational Cayley–Hamilton | Given a p-integral matrix and p-integral scalar coefficients, `scalarHorner_integral` gives p-integrality at every partial Horner evaluation. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerTransport`](Matrices/RationalHornerTransport.lean) | Rational Cayley–Hamilton | Each partial scalar Horner evaluation respects rectangular intertwining by `scalarHorner_intertwines` and conjugation by `scalarHorner_conjugate`. For p-integral arguments and coefficients, `scalarHorner_intertwinesAt` preserves precision even for a rational intertwiner with denominators. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerCompression`](Matrices/RationalHornerCompression.lean) | Rational Cayley–Hamilton | Suppose AS ≡ SB and ST ≡ I modulo pᵏ for prime p and p-integral A, B, T. For p-integral coefficients, `scalarHorner_compressAt` gives H(A) ≡ S H(B) T at the same precision for each partial Horner evaluation H. |

@@ -6677,6 +6677,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalQuotientPowers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalQuotientPowers.lean) | For p-integral matrices with QJ ≡ I and QT ≡ WQ modulo pᵏ at prime p, take A = (T + VQ)ⁱ and B = Tⁱ. Then `quotientCorrection.power` gives A − B ≡ (A − B)JQ. Theorem `replaceQuotient.powerAt` applies this to V = JZ − TJ. |
 | [`Analysis/LinearAlgebra/Local/RationalQuotientPowerTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalQuotientPowerTrace.lean) | At prime p, let p-integral matrices satisfy QJ ≡ I and QT ≡ WQ modulo pᵏ. Let T′ = T + (JZ − TJ)Q. If tr(Zⁱ) ≡ tr(Wⁱ), then `replaceQuotient.traceAt` gives tr((T′)ⁱ) ≡ tr(Tⁱ) at the same precision. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicAgreement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicAgreement.lean) | For prime p and p-integral m × m matrices A and B, `coeff_of_traceSignature` gives matching characteristic coefficients modulo pᵏ if the first m power traces agree modulo p^(k + m²). Each Newton step reserves m digits for cancelling its index. |
+| [`Analysis/LinearAlgebra/Matrices/RationalQuotientAnnihilator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuotientAnnihilator.lean) | For p-integral r × r matrices T and B, match the first r power traces modulo p^(k + r²). Then `monicAnnihilatorAt.of_traceSignature` gives χ_T(B) ≡ 0 modulo pᵏ. For a split quotient of B modulo pᵏ with p-integral maps and action, `monicAnnihilatorAt.quotient` passes any p-integral monic annihilator to that action. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36437,6 +36438,15 @@ of Newton’s identity may lose up to m digits when cancelling
 the index, by [`next_coeff_agrees`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicAgreement.lean). Reserving m
 digits at each of the m steps, [`coeff_of_traceSignature`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicAgreement.lean)
 gives agreement modulo pᵏ of every characteristic coefficient.
+
+Let χ_T denote the characteristic polynomial of T. For prime p
+and p-integral r × r matrices T and B, suppose the first r power
+traces agree modulo p^(k + r²). Then
+[`monicAnnihilatorAt.of_traceSignature`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuotientAnnihilator.lean) gives χ_T(B) ≡ 0
+modulo pᵏ. More generally, suppose QJ ≡ I and QB ≡ AQ modulo pᵏ,
+with Q, J, A and B p-integral. If F is monic with p-integral
+coefficients and F(B) ≡ 0, [`monicAnnihilatorAt.quotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuotientAnnihilator.lean)
+gives F(A) ≡ 0 at the same precision.
 
 #### Evaluating products and intertwining equations
 
