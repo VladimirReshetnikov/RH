@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,739 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,740 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -465,6 +465,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalNaturalCongruence`](Local/RationalNaturalCongruence.lean) | Local matrix congruences | For prime p and p-integral X, `natAt` gives aX ≡ bX modulo p^k when the natural coefficients agree modulo p^k. Given A+D = B+C and C ≡ D, `balanceAt` gives A ≡ B at the same precision. |
 | [`Analysis/LinearAlgebra/Local/RationalHornerDenominators`](Local/RationalHornerDenominators.lean) | Local matrix congruences | For prime p, `coefficientDepth` takes the maximum clearing exponent over all d + 1 coefficients. At any exponent a at least this large, `scaled_coefficientsIntegral` makes every coefficient of the polynomial scaled by p^a integral at p. |
 | [`Analysis/LinearAlgebra/Local/RationalIntegralFitting`](Local/RationalIntegralFitting.lean) | Local matrix congruences | If U and bA have matching traces of powers 1 through m with m, b ≥ 1, `scaled_stable_polynomial` evaluates the polynomial from U at bA to obtain p^a times the Fitting projector of A. For prime p and a at least the computed depth, `stable_coefficients` gives p-integral coefficients. |
+| [`Analysis/LinearAlgebra/Local/RationalStableClearing`](Local/RationalStableClearing.lean) | Local matrix congruences | Suppose m, b ≥ 1, bA is p-integral and U matches the first m power traces of bA. For prime p, `stable_cleared` gives p-integrality of pᵃ times the Fitting projector of A whenever a reaches the coefficient depth computed from U. |
 | [`Analysis/LinearAlgebra/Local/RationalWeightedOrbitEigenvector`](Local/RationalWeightedOrbitEigenvector.lean) | Weighted matrix orbits | For prime p and p-integral X, `weighted_eigen` gives TUᵢ ≡ WUᵢ modulo p^k if T^iX = X and W^i ≡ 1 modulo p^k. Nonvanishing requires a separate check. |
 | [`Analysis/LinearAlgebra/Local/RationalEigenCongruence`](Local/RationalEigenCongruence.lean) | Weighted matrix orbits | For a common block U, `acts_add` and `acts_scale` combine congruences AU ≡ aU modulo p^k. Theorem `acts_mul` evaluates a product when the left matrix is p-integral, and `acts_power` handles powers of a p-integral matrix. |
 | [`Analysis/LinearAlgebra/Local/RationalWeightedOrbitDetection`](Local/RationalWeightedOrbitDetection.lean) | Weighted matrix orbits | For p-integral T,X and LT ≡ WL modulo p^e, `weighted_read` gives LUᵢ ≡ iW^i LX at that precision. With p-integral L and e = 1, `weighted_live` detects a block nonzero modulo p when LX is nonzero modulo p and p ∤ iW^i. |
