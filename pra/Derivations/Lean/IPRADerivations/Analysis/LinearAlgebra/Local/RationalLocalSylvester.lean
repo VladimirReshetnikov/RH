@@ -44,7 +44,7 @@ theorem remove_square (hp : Γ ⊢[PRAAx] prime p)
     Γ ⊢[PRAAx] modAt p k (matAdd V (scaleMat (natCode H) X m m) m m) W m m := by
   have s := congrAt hp (scaleAt H hp xy) (matEq_refl _ _ _) (commute_twice _ _ _ _ _)
   have l := addAt hp (eqAt hp (matEq_refl (twice p e V m) m m)) s
-  refine cancelAt (e := e) hp (cancelAt (e := e) hp
+  refine cancelPowerAt (e := e) hp (cancelPowerAt (e := e) hp
     (congrAt hp (transAt hp (symmAt hp l) eq) ?_ (matEq_refl _ _ _)))
   unfold twice
   ipra_mat_expr

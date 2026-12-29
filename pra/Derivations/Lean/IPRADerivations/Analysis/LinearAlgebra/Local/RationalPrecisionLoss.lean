@@ -36,7 +36,7 @@ theorem cancel_power_bound (hp : Γ ⊢[PRAAx] prime p)
   unfold ZT.eq
   ipra_ring
 
-theorem cancelAt (hp : Γ ⊢[PRAAx] prime p)
+theorem cancelPowerAt (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] modAt p (e+k) (scaleMat (natCode (pw p e)) A m r)
       (scaleMat (natCode (pw p e)) B m r) m r) :
     Γ ⊢[PRAAx] modAt p k A B m r :=
@@ -52,7 +52,7 @@ theorem lowerAt (le : Γ ⊢[PRAAx] le k e) (h : Γ ⊢[PRAAx] modAt p e A B m r
   bound_mono (le_congr (add_zero _).eqSymm (add_zero _).eqSymm le) h
 
 #print axioms cancel_power_bound
-#print axioms cancelAt
+#print axioms cancelPowerAt
 #print axioms congrAt
 #print axioms lowerAt
 
