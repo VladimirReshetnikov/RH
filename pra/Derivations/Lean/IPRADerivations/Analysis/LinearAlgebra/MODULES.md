@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,771 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,772 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -375,6 +375,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalTracePrecision`](Local/RationalTracePrecision.lean) | Power trace signatures | For p-integral matrices at prime p, `traceSignature_lower` passes equality of the first N power trace residues modulo pˢ to equality modulo pᵏ for every k ≤ s, keeping all N entries. |
 | [`Analysis/LinearAlgebra/Local/RationalTraceUnit`](Local/RationalTraceUnit.lean) | Power trace signatures | For prime p and p-integral m × m matrices A and B with the same first m rational power traces, `unimodular_of_traces` gives a p-integral Smith inverse for B whenever A has a p-integral inverse. |
 | [`Analysis/LinearAlgebra/Local/RationalCommonSignatures`](Local/RationalCommonSignatures.lean) | Power trace signatures | For m ≥ 1, equality of the first m rational power traces gives equality at every exponent by `sameTraces.power`. Theorem `sameTraces.signature` then gives identical trace signatures at every length and precision. |
+| [`Analysis/LinearAlgebra/Local/RationalCrossTraces`](Local/RationalCrossTraces.lean) | Power trace signatures | For prime p, assume UP + RV = I and PU + VR = I with U and V p-integral. If PX ≡ YP and XR ≡ RY modulo pᵏ, `trace_of_opposite_maps` gives congruent traces for X and Y. For p-integral X and Y of the same size, `signature_of_opposite_maps` gives identical signatures of every length at that precision. |
 | [`Analysis/LinearAlgebra/Local/RationalTraceSeparation`](Local/RationalTraceSeparation.lean) | Power trace signatures | For p-integral matrices at a prime p, `powerTrace_eq_of_traceSignature` recovers equality of the first N power traces from equal signatures modulo pᵏ when k ≥ `traceSeparation`. This bound uses only the numerator magnitudes of the trace differences. |
 | [`Analysis/LinearAlgebra/Local/RationalFamilyTraceSeparation`](Local/RationalFamilyTraceSeparation.lean) | Power trace signatures | For a finite family, `familyTraceSeparation` bounds the required exponent for all pairs independently of the prime. For any two p-integral members, `powerTrace_eq_of_family_signature` recovers equality of the tested power traces from equal signatures at that precision or higher. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerTraces`](Matrices/RationalHornerTraces.lean) | Horner evaluation and companion matrices | For two m × m rational matrices with matching traces of powers 1 through m, `trace_scalarHorner_of_sameTraces` gives equal traces after Horner evaluation of any scalar polynomial of degree at most m. |

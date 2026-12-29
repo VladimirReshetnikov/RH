@@ -6716,6 +6716,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalIntertwinedTraceSums`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntertwinedTraceSums.lean) | Let rectangular matrices A and B satisfy AB = ∑ᵢ Uᵢ and BA = ∑ⱼ Vⱼ. When FA = AG, `test_sums_intertwine` gives ∑ᵢ tr(F Uᵢ) = ∑ⱼ tr(G Vⱼ). If also XA = AY, `actionTraceWeights.sum_intertwine` compares the sums with tests FX and GY and a common rational factor. |
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalCommonFibers`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalCommonFibers.lean) | Give two lists of signed rational weights tags in the same finite range. By `masked_total_eq` the masked totals agree if both masks discard each fiber or both keep it in full and the unmasked sums there agree. Theorem `masked_total_eq_of_selected` needs the second check only at the tag of each retained input on either side. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedOrbit.lean) | For prime p, take each matrix code modulo pˢ once, with s = 2(4a + 1) + (mh)² and input weights central on units. Theorem `standardMass.listedOrbit` equates the filtered masses of a unit modulo p^(5a + 1) and its least conjugate. The bound `signatureDepth_recovery` gives s ≥ 6a + 1. |
+| [`Analysis/LinearAlgebra/Local/RationalCrossTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCrossTraces.lean) | For prime p, assume UP + RV = I and PU + VR = I with U and V p-integral. If PX ≡ YP and XR ≡ RY modulo pᵏ, `trace_of_opposite_maps` gives congruent traces for X and Y. For p-integral X and Y of the same size, `signature_of_opposite_maps` gives identical signatures of every length at that precision. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36686,6 +36687,15 @@ and input weights central on units, take every code modulo pˢ
 once. Theorem [`standardMass.listedOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedOrbit.lean) lets the original
 mass at a unit j modulo p^(5a + 1) replace the mass at its least
 conjugate. This simplifies one side of the lattice comparison.
+
+To compare signatures modulo pᵏ at a prime p, use maps P and R
+in opposite directions. Assume UP + RV = I and PU + VR = I
+with U and V p-integral. From PX ≡ YP and XR ≡ RY modulo pᵏ,
+[`trace_of_opposite_maps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCrossTraces.lean) gives tr(X) ≡ tr(Y) modulo pᵏ by
+splitting the traces using these identities. For p-integral X
+and Y of the same size, [`signature_of_opposite_maps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCrossTraces.lean) extends
+the comparison to every power and hence to any signature length.
+Neither P nor R needs an inverse.
 
 #### Evaluating products and intertwining equations
 
