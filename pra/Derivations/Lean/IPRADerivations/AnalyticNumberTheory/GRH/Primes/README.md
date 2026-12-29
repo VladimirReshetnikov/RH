@@ -28,6 +28,21 @@ The original prime product also has an [exact expression in terms of initial
 segments](Windows/PrimeRemainderWindowPrimeLayers.lean) with allowance
 `m Y a^106`. Both lower bounds remain open.
 
+## Determinant rank and place period
+
+[The rank choices](Windows/PrimeRemainderAdmissibleRanks.lean)
+use `auxiliaryRank x = BertrandRank.primeRank x`. For `x ≥ 1` the
+[bounded prime choice](../../Primes/Bertrand/BertrandRank.lean) gives
+`x^5 < auxiliaryRank x ≤ 3x^5`. Use `auxiliary_rank_prime` and
+`auxiliary_rank_odd` for primality and parity. The earlier least
+power of three covering `x^5` is available as `threePowerRank x`
+for comparison. The place period `placePeriod s` remains the least
+power of three strictly above `27s`.
+
+[The cofinal comparison](Windows/PrimeRemainderCofinalPlaces.lean)
+uses `auxiliary_rank_positive` when the selected column count is
+the prime auxiliary rank.
+
 ## Place weights
 
 [The selected cutoffs](Windows/PrimeRemainderAdmissibleSeparation.lean)

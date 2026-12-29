@@ -19,9 +19,8 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open FinalLevelLogTarget (meanNumerator)
 open FinalLevelPlaceCount (fullCount)
 open FinalLevelTargetPower (levelPower)
-open PrimeRemainderAdmissibleRanks (auxiliaryRank)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces totalPlaceCount)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces totalPlaceCount auxiliary_rank_positive)
 open PrimeRemainderCofinalPrincipalLevel (cofinal_cutoff_bounds)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -93,8 +92,7 @@ theorem cofinal (s : Inputs) (x t B p M L : PTm 1)
   have hp : Γ ⊢[PRAAx] le F P := le_trans (by ipra_le!) log
   have places := TerminalGainArchPlacePartition.cofinal s x t large srcF.andE₁ six
   have hc : Γ ⊢[PRAAx] le (totalPlaceCount x) f := le_trans (le_add_right _ _) places.andE₂
-  have hr : Γ ⊢[PRAAx] le one (auxiliaryRank x) :=
-    pw_one_le (Common.one_le_succ two) _
+  have hr := auxiliary_rank_positive large
   have reserve : Γ ⊢[PRAAx] le (f*z.lifts*P) O := by
     ipra_le! with [mul_le_mul_left (f*z.lifts*P) (pw_one_le hr (num 8))] using [O,branch]
   exact absorb f u W X T Y z.lifts a (totalPlaceCount x) M F P O mean mesh hM hc hp reserve

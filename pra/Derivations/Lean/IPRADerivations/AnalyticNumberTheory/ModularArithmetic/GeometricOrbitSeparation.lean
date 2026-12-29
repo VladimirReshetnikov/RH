@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.GeometricBaseChoice
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimePeriodCollision
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.GeometricFixedPoint
+import IPRADerivations.Core.InductTactics
 
 /-! # Distinct Frobenius exponents after powering
 
@@ -37,6 +38,34 @@ theorem separate_powers (u : PTm n) (hq : Γ ⊢[PRAAx] le two q)
   .impI ((avoidsPowers_at u hp.wk good.andE₂.wk).impE
     (collision_divisor hq.wk hr.wk hij.wk hj.wk .hyp0))
 
+/-- One choice of base works simultaneously for all powers of the exceptional prime. -/
+def poweredOrbits (q r ℓ : PTm n) :=
+  let a := Syn.shift (Syn.shift (Syn.shift q))
+  let d := Syn.shift (Syn.shift (Syn.shift r))
+  let e := Syn.shift (Syn.shift (Syn.shift ℓ))
+  let m := monus (pw a d) one
+  let v := pw e (var 2)
+  Fm.all (Fm.all (Fm.all (lt (var 1) (var 0) ⟶ lt (var 0) d ⟶
+    neg (rem (v*pw a (var 1)) m ≐ rem (v*pw a (var 0)) m))))
+
+ipra_subst poweredOrbits [Syn.shift_subst,Syn.subst_shift]
+
+theorem poweredOrbits_at (u : PTm n) (h : Γ ⊢[PRAAx] poweredOrbits q r ℓ)
+    (hij : Γ ⊢[PRAAx] lt i j) (hj : Γ ⊢[PRAAx] lt j r) :
+    let M := monus (pw q r) one
+    Γ ⊢[PRAAx] neg (rem (pw ℓ u*pw q i) M ≐ rem (pw ℓ u*pw q j) M) := by
+  ipra_elims h at [u,i,j] with [hij,hj] using [poweredOrbits]
+
+theorem powered_orbits (hq : Γ ⊢[PRAAx] le two q) (hr : Γ ⊢[PRAAx] prime r)
+    (hp : Γ ⊢[PRAAx] prime ℓ) (good : Γ ⊢[PRAAx] suitable q r ℓ) :
+    Γ ⊢[PRAAx] neg (q ≐ ℓ) ⋏ poweredOrbits q r ℓ := by
+  refine .andI good.andE₁ ?_
+  unfold poweredOrbits
+  ipra_enter [hij,hj] with [hq,hr,hp,good] using [Fermat.subst_prime,subst_suitable]
+  exact separate_powers (var 2) hq hr hp good hij hj
+
+#print axioms poweredOrbits_at
+#print axioms powered_orbits
 #print axioms collision_divisor
 #print axioms separate_powers
 

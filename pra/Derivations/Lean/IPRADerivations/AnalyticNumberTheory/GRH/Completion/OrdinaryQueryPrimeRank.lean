@@ -3,13 +3,16 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrincipalLevelPrimeRa
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrimes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeFlatSize
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnPrimeRank
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryBesselPlaces
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryRegular
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitCanonicalPacket
 
-/-! # A prime-rank alternative at the ordinary level primes
+/-! # Prime dimension at both ordinary level primes
 
-The progression and the computed norm pair are the original ones.
-For each exceptional prime, one of the two bases separates every
-powered orbit at the alternative rank. This does not change the rank
-in the existing determinant construction. -/
+The matrix dimension in the query is the prime auxiliary rank. Both
+marked packets have vanishing radical sums for every proper width and
+every pair of translates. For each exceptional prime one of these same
+two places separates the powered orbits in that dimension. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
@@ -63,5 +66,70 @@ theorem query_prime_rank (ℓ : PTm 1) (guard : Γ ⊢[PRAAx] q.supplyGuard t)
 
 #print axioms query_base_bits
 #print axioms query_prime_rank
+
+open LeanProofs.IPRA.Analysis
+open ModularArithmetic.ColumnFrames.PrimaryFamily (vanishingRadicals prime_dimension_radicals)
+open ModularArithmetic.GeometricResidues (subst_suitable poweredOrbits powered_orbits)
+open PrimeRemainderAdmissibleRanks (auxiliaryRank auxiliary_rank_prime auxiliary_rank_odd)
+open RationalProjectedEnergy.Regular (Span)
+open SpreadSplit.Bessel (dimension_auxiliary marked markedData)
+
+variable (a : Span 1)
+
+theorem query_span_dimension (guard : Γ ⊢[PRAAx] q.supplyGuard q.tailOrder) :
+    Γ ⊢[PRAAx] (querySpan q a).d ≐ auxiliaryRank cutoffCoordinate := by
+  have h := ((Prf.impI (trace_query_size q q.tailOrder)).ofNil.impE guard).andE₁
+  have hx : Γ ⊢[PRAAx] le (num 32) cutoffCoordinate :=
+    le_trans (le_of_eq_add (d := num 62469) (by ipra_ring)) h
+  exact (add_comm _ _).eqTrans (dimension_auxiliary _ hx)
+
+theorem query_span_dimension_prime (guard : Γ ⊢[PRAAx] q.supplyGuard q.tailOrder) :
+    let d := (querySpan q a).d
+    Γ ⊢[PRAAx] prime d ⋏ rem d two ≐ one := by
+  have h := ((Prf.impI (trace_query_size q q.tailOrder)).ofNil.impE guard).andE₁
+  have hx := le_trans (Common.one_le_succ (num 62500)) h
+  have eq := query_span_dimension q a guard
+  exact .andI (Valuation.prime_congr eq.eqSymm (auxiliary_rank_prime _ hx))
+    ((rem_of_eq eq).eqTrans (auxiliary_rank_odd _ hx))
+
+theorem query_span_prime_rank (ℓ : PTm 1) (guard : Γ ⊢[PRAAx] q.supplyGuard q.tailOrder)
+    (he : Γ ⊢[PRAAx] prime ℓ) :
+    let e := querySpan q a
+    Γ ⊢[PRAAx] (prime e.q ⋏ prime e.p) ⋏ (suitable e.q e.d ℓ ⋎ suitable e.p e.d ℓ) := by
+  intro e
+  have h := query_prime_rank q q.tailOrder ℓ guard he
+  refine .andI h.andE₁ ?_
+  have eq : Γ ⊢[PRAAx] e.d ≐ auxiliaryRank cutoffCoordinate := query_span_dimension q a guard
+  ipra_rw [eq] using [subst_suitable]
+  exact h.andE₂
+
+/-- The choice between the two places precedes all three orbit indices. -/
+theorem query_powered_orbits (ℓ : PTm 1) (guard : Γ ⊢[PRAAx] q.supplyGuard q.tailOrder)
+    (he : Γ ⊢[PRAAx] prime ℓ) :
+    let e := querySpan q a
+    Γ ⊢[PRAAx] (neg (e.q ≐ ℓ) ⋏ poweredOrbits e.q e.d ℓ) ⋎
+      (neg (e.p ≐ ℓ) ⋏ poweredOrbits e.p e.d ℓ) := by
+  have h := query_span_prime_rank q a ℓ guard he
+  have hd := (query_span_dimension_prime q a guard).andE₁
+  ipra_rcases h as ⟨⟨h₁,h₂⟩,good⟩
+  ipra_cases good as [left,right] with [h₁,h₂,hd,he]
+  · exact .orI₁ (powered_orbits h₁.andE₁ hd he left)
+  · exact .orI₂ (powered_orbits h₂.andE₁ hd he right)
+
+theorem query_marked_radicals (guard : Γ ⊢[PRAAx] q.supplyGuard q.tailOrder) :
+    let e := querySpan q a
+    Γ ⊢[PRAAx] vanishingRadicals marked e.q e.d (markedData e.q e.d) ⋏
+      vanishingRadicals marked e.p e.d (markedData e.p e.d) := by
+  have src := (Prf.impI (q.supply_sources q.tailOrder)).ofNil.impE guard
+  have pair := (level_primes q.movingInputs cutoffCoordinate (movingOrder q.tailOrder)
+    (query_modulus q) src guard.andE₂.andE₂ guard.andE₂.andE₁).andE₁
+  have hd := (query_span_dimension_prime q a guard).andE₁
+  exact .andI (prime_dimension_radicals pair.andE₁ hd) (prime_dimension_radicals pair.andE₂ hd)
+
+#print axioms query_span_dimension
+#print axioms query_span_dimension_prime
+#print axioms query_span_prime_rank
+#print axioms query_powered_orbits
+#print axioms query_marked_radicals
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

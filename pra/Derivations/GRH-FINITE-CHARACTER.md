@@ -1423,17 +1423,27 @@ $W\cap gP$ has positive dimension. If its dimension is less than $b$,
 reduces the rank. Otherwise $P$ is invariant. If $P$ is proper,
 [sum over its radical too](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnInvariantCoset.lean).
 Every row has the original sum $S$, and every column has sum zero in
-a basis adapted to $P$. [Finite Fubini](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalConstantRows.lean)
-gives $|U_P| S=0$. The only remaining case has $n=bk$ independent
+a basis adapted to $P$. [Finite Fubini](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalFiniteFubini.lean)
+equates the two totals. Since $U_P$ contains the identity,
+[`constant_rows_zero`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalConstantRows.lean)
+cancels the positive count in $|U_P|S=0$ and gives $S=0$.
+
+The only remaining case has $n=bk$ independent
 columns in $k$ full blocks. Primality forces $b=1$, covered by
 [line cancellation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLineRadical.lean).
 
-**Applicability to the ordinary query.** The determinant construction
-currently uses a power of three. The alternative [bounded prime search](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Bertrand/BertrandRank.lean)
-gives an odd prime $n$ with $x^5<n\le 3x^5$. Under the supply guard,
-[`query_prime_rank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimeRank.lean)
-uses the same two level primes. For each exceptional prime $\ell$,
-one of them, $q\ne\ell$, satisfies
+**Application to the ordinary query.** At cutoff $x$, the
+[determinant construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleRanks.lean)
+uses a [bounded search](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Bertrand/BertrandRank.lean)
+for an odd prime $n$ with $x^5<n\le 3x^5$. The independent period
+used to select the places remains a power of three.
+
+Under the supply guard, [`query_span_dimension`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimeRank.lean)
+identifies the actual matrix dimension with $n$. At **both** level
+primes, `query_marked_radicals` proves the cancellation formula for
+all proper widths and both translates of the marked function.
+For each exceptional prime $\ell$, the two level primes include a
+$q\ne\ell$ satisfying
 
 $$
 1+q+\cdots+q^{n-1}\nmid\ell^u\qquad (u\ge 0).
@@ -1442,10 +1452,11 @@ $$
 The choice works for **all** $u$ at once. A collision among
 $\ell^u q^i$ modulo $q^n-1$ for $0\le i<n$ would give a fixed point
 of multiplication by $q$, contradicting this divisibility test.
-[Both conclusions at the same rank](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimeRank.lean)
-are available independently of the remaining representation and
-determinant estimates. Applying them to the existing determinant
-argument still requires transporting that construction to the prime rank.
+The theorem `query_powered_orbits` makes this quantifier order explicit
+in iPRA. The choice between the two primes is outside the universal
+quantifiers over $u,i,j$. These facts supply cancellation and separation
+at the same dimension. The representation and determinant estimates
+listed below remain open.
 
 ### Open inputs
 

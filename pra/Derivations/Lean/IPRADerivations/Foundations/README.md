@@ -443,7 +443,7 @@ as a power of `p` with exponent `2b binom(i,2)`.
 [Finite label ranges](LabelRange.lean) give the least positive size admitting every label of a table, including the empty table.
 
 - [Row bounds](RowLabelBounds.lean) and [direction labels](DirectionLabels.lean) give disjoint intervals for bounded pairs in different blocks.
-- [Even differences](EvenDifference.lean) and half exponents allow exact squaring of powers.
+- [Even differences](EvenDifference.lean) and half exponents allow exact squaring of powers. Use `odd_sub` for the even truncated difference `(a + 1) ∸ m` when a is odd and m is even.
 - [Exact integer roots](ExactSquare.lean) recover a square from its root. [Weighted sums over positive squares](PositiveSquareSum.lean) and [quadratic smoothing](QuadraticSmoothing.lean) use this equality to isolate square contributions.
 - [Exponent order](ExponentOrder.lean) recovers the order of exponents for any base at least two.
 

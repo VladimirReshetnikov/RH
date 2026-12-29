@@ -17,15 +17,16 @@ open LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers (ninth_power)
 open PrimeRemainderCofinalNearScale (atNear cofinal_guards cutoffFloor)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrimeRemainderAdmissibleRanks (nearRank admissible_rank_bounds)
+open PrimeRemainderAdmissibleRanks (nearRank admissible_rank_bounds auxiliary_rank_odd)
 open SpreadBesselScale (sourceRank)
 open SpreadLinkChosenPrime (rank near_rank)
 
 theorem even_rank {n : ℕ} {Γ : List (Fm PTm n)} {x : PTm n}
     (hx : Γ ⊢[PRAAx] le two x) :
     Γ ⊢[PRAAx] sourceRank x ≐ two * quo (sourceRank x) two := by
-  unfold sourceRank PrimeRemainderAdmissibleRanks.auxiliaryRank
-  exact LeanProofs.IPRA.Foundations.EvenDifference.three_power_sub _ (near_rank x hx)
+  exact LeanProofs.IPRA.Foundations.EvenDifference.odd_sub
+    (auxiliary_rank_odd x (le_trans Common.one_le_two hx))
+    (w := succ (rank (nearRank x))) ((near_rank x hx).eqTrans (by unfold SpreadLinkRatio.lifts; ipra_ring))
 
 theorem floor_square {Γ : List (Fm PTm 1)} (s : Inputs) (x t : PTm 1)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x) :

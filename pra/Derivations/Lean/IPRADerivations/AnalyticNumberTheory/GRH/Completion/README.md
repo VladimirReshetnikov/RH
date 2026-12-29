@@ -733,16 +733,16 @@ Theorem `rh_of_centered_inputs_at_cutoff` takes
 positive `M` satisfying `centeredTest` at each dominating
 generated point.
 
-[Use the original level pair at an auxiliary prime rank](PrincipalLevelPrimeRank.lean).
-Apply `PrincipalLevelPrimeRank.choose` to the norm data after
-fixing ℓ. This tests the pair at a different rank and leaves the
-rank used by the query unchanged.
+[Use the level pair at the prime determinant rank](PrincipalLevelPrimeRank.lean).
+The [auxiliary rank](../Primes/Windows/PrimeRemainderAdmissibleRanks.lean)
+is `BertrandRank.primeRank x`. Apply `PrincipalLevelPrimeRank.choose`
+to the norm data after fixing ℓ.
 
-[Test the auxiliary rank on the actual query](OrdinaryQueryPrimeRank.lean).
-Apply `query_prime_rank` with the supply guard and the exceptional
-prime. It keeps the original level pair. The result gives
-feasibility at the auxiliary rank without changing the existing
-determinant.
+[Apply the choice to the ordinary query](OrdinaryQueryPrimeRank.lean).
+Under the supply guard, `query_span_dimension` identifies the matrix
+dimension with the prime rank. Use `query_marked_radicals` for
+cancellation at both places. Use `query_powered_orbits` to choose one
+place for each exceptional prime ℓ, uniformly in all three exponents.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
@@ -773,6 +773,8 @@ initial columns, local row choices and joint estimates remain open.
 the rows to the identity at every prime and computes the price directly
 from the initial block and the metric.
 [The near cutoff](SpreadPairCofinal.lean) gives the ninth-power rank bound used in the pair count.
+For `x ≥ 2`, `even_rank` combines the odd auxiliary rank and the
+even near rank to prove that `sourceRank x` is even.
 [The ordinary query](OrdinaryQueryPairTests.lean) uses one reference moment for both projections.
 [The upper level estimate](SpreadLinkUpperClock.lean) at the same selected prime
 uses [the ordinary query precision](OrdinaryQueryUpperClock.lean).

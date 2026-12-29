@@ -1,11 +1,13 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeMoment
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.DyadicCutoffBounds
+import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandRank
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Foundations.NumeralPowers
 
-/-! The original rank and field exponent choices are bounded integer
-searches at the ordinary near cutoff. -/
+/-! Bounded choices at the ordinary near cutoff. An odd prime auxiliary
+rank preserves the size and parity bounds and excludes proper radical blocks.
+The place period is still a power of three. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 660000
@@ -69,8 +71,16 @@ private theorem least_power_upper (b x : PTm n)
 /-- The least power of two above the original square-root threshold. -/
 def nearRank (x : PTm n) : PTm n := pw two (leastExponent (num 4) x)
 
-/-- The least power of three covering the fifth power of the near cutoff. -/
-def auxiliaryRank (x : PTm n) : PTm n := pw (num 3) (leastExponent (num 3) (pw x (num 5)))
+/-- The determinant dimension is an odd prime in the admissible interval. -/
+def auxiliaryRank (x : PTm n) : PTm n := BertrandRank.primeRank x
+
+theorem auxiliary_rank_prime (x : PTm n) (hx : Γ ⊢[PRAAx] le one x) :
+    Γ ⊢[PRAAx] Primes.prime (auxiliaryRank x) :=
+  (BertrandRank.primeRank_spec x hx).andE₂.andE₂.andE₁
+
+theorem auxiliary_rank_odd (x : PTm n) (hx : Γ ⊢[PRAAx] le one x) :
+    Γ ⊢[PRAAx] rem (auxiliaryRank x) two ≐ one :=
+  (BertrandRank.primeRank_spec x hx).andE₂.andE₂.andE₂
 
 def fieldExponent (x : PTm n) : PTm n := num 22*leastExponent (num 4) x
 
@@ -84,23 +94,24 @@ theorem admissible_rank_bounds (x : PTm n) (hx : Γ ⊢[PRAAx] le one x) :
       le (pw x (num 5)) r ⋏ le r (num 3*pw x (num 5)) ⋏ pw two s ≐ pw m (num 22) := by
   intro m r s
   have four : Γ ⊢[PRAAx] le two (num 4) := by ipra_le!
-  have three : Γ ⊢[PRAAx] le two (num 3) := le_succ_self two
   have square : Γ ⊢[PRAAx] pw (num 4) (leastExponent (num 4) x) ≐ m*m := pw_square_numeral 2 _
   have hM := le_congr (.eqRefl x) square (least_exponent_found (num 4) x four).andE₁
   have mTop := le_congr square (.eqRefl _) (least_power_upper (num 4) x four hx)
-  have hR := (least_exponent_found (num 3) (pw x (num 5)) three).andE₁
-  have rTop := least_power_upper (num 3) (pw x (num 5)) three (by ipra_pos)
+  ipra_rcases BertrandRank.primeRank_spec x hx as ⟨hR, rTop, _, _⟩
   have sRead : Γ ⊢[PRAAx] pw two s ≐ pw m (num 22) :=
     (congrAp2 powF (mul_comm _ _) (.eqRefl two)).eqTrans (pw_pow two _ (num 22)).eqSymm
-  exact .andI hM (.andI mTop (.andI hR (.andI rTop sRead)))
+  exact .andI hM (.andI mTop (.andI (le_of_lt hR) (.andI rTop sRead)))
 
 theorem near_rank_minimal (x j : PTm n) (cover : Γ ⊢[PRAAx] le x (pw two j*pw two j)) :
     Γ ⊢[PRAAx] le (nearRank x) (pw two j) :=
   pw_le_pw_exp Common.one_le_two
     (least_exponent_le (num 4) x j (le_congr (.eqRefl x) (pw_square_numeral 2 j).eqSymm cover))
 
-theorem auxiliary_rank_minimal (x j : PTm n) (cover : Γ ⊢[PRAAx] le (pw x (num 5)) (pw (num 3) j)) :
-    Γ ⊢[PRAAx] le (auxiliaryRank x) (pw (num 3) j) :=
+/-- The earlier ternary choice, retained for comparison. -/
+def threePowerRank (x : PTm n) : PTm n := pw (num 3) (leastExponent (num 3) (pw x (num 5)))
+
+theorem three_power_rank_minimal (x j : PTm n) (cover : Γ ⊢[PRAAx] le (pw x (num 5)) (pw (num 3) j)) :
+    Γ ⊢[PRAAx] le (threePowerRank x) (pw (num 3) j) :=
   pw_le_pw_exp (Common.one_le_succ two) (least_exponent_le (num 3) (pw x (num 5)) j cover)
 
 /-- The original sixth-power bound on the place ratio at the smaller
@@ -242,5 +253,9 @@ theorem sparsity_order_room (x M F : PTm n)
     ((congrAp2 powF (.eqRefl _) (Common.pw_two m).eqSymm).eqTrans (pw_pow m two (num 11))).eqTrans
       ((congrAp2 powF (by ipra_ring) (.eqRefl m)).eqTrans hSread.eqSymm)
   exact lt_of_lt_of_le room (le_congr (.eqRefl Q) pwRead (pw_le_pw (num 11) hM))
+
+#print axioms auxiliary_rank_prime
+#print axioms auxiliary_rank_odd
+#print axioms admissible_rank_bounds
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderAdmissibleRanks

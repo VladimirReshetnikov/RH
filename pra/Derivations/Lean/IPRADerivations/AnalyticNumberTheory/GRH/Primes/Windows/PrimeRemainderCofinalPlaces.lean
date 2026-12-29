@@ -80,6 +80,13 @@ place list at the original near scale. -/
 def cutoffWithPlaces (s : Inputs) (t : PTm 1) : PTm 1 :=
   cutoffFloor s t+pw two (nearExponent t*DyadicPolynomialBound.threshold (periodCost t) (width t))
 
+theorem auxiliary_rank_positive {s : Inputs} {n t : PTm 1}
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) n) :
+    Γ ⊢[PRAAx] le one (auxiliaryRank n) := by
+  have floor : Γ ⊢[PRAAx] le (cutoffFloor s t) n := le_trans (le_add_right _ _) large
+  have hn := le_trans (pw_one_le Common.one_le_two _) floor
+  exact le_trans Common.one_le_two (PrimeRemainderAdmissibleRanks.auxiliary_rank_prime n hn).andE₁
+
 /-- The fixed-place radix fits at every cutoff beyond the computed
 threshold for the requested near exponent. -/
 theorem radix_room (s : Inputs) (n t : PTm 1) (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) n) :
@@ -169,9 +176,7 @@ theorem near_bound_with_computed_places (s : Inputs)
   exact near_bound_at_original_scales s n t _ _ config.geometry.scale M familyRank dim height vp vm gp gm eu el
     srcF srcG baseLarge r1 (le_refl _) r2 hM hr hrv terminal
 
-/-- The earlier form of the comparison: the number of selected columns is
-the auxiliary rank, the least power of three that covers the fifth power
-of the near cutoff. -/
+/-- The comparison with as many selected columns as the prime auxiliary rank. -/
 theorem near_bound_at_auxiliary_rank (s : Inputs) (n t M dim height vp vm gp gm eu el : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
@@ -193,6 +198,6 @@ theorem near_bound_at_auxiliary_rank (s : Inputs) (n t M dim height vp vm gp gm 
     let E := monus (remainderPos near x (scalarAt f.centerNeg x)) (remainderNeg near x (scalarAt f.centerPos x))
     Γ ⊢[PRAAx] le (pw n t*pw E (two*t)) (pw D (two*t)*n) :=
   near_bound_with_computed_places s n t M (auxiliaryRank n) dim height vp vm gp gm eu el srcF srcG large hM
-    (pw_one_le (Common.one_le_succ two) _) hrv terminal
+    (auxiliary_rank_positive large) hrv terminal
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCofinalPlaces

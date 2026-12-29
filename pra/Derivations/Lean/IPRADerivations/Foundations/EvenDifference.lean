@@ -30,13 +30,17 @@ theorem even_monus {u v : PTm n} (hu : Γ ⊢[PRAAx] u ≐ two * v)
       ((eq_add_of_le large).eqSymm.eqTrans (hu.eqTrans (zero_add _).eqSymm)))
   exact (div_mod _ one).andE₁.eqTrans ((congrAdd (.eqRefl _) h).eqTrans (add_zero _))
 
+theorem odd_sub (ha : Γ ⊢[PRAAx] rem a two ≐ one) (hm : Γ ⊢[PRAAx] m ≐ two * w) :
+    Γ ⊢[PRAAx] monus (succ a) m ≐ two * quo (monus (succ a) m) two := by
+  refine even_monus (v := succ (quo a two)) ?_ hm
+  exact (congrSucc ((div_mod _ one).andE₁.eqTrans (congrAdd (.eqRefl _) ha))).eqTrans (by ipra_ring)
+
 theorem odd_power_sub (e : PTm n) (ha : Γ ⊢[PRAAx] rem a two ≐ one)
     (hm : Γ ⊢[PRAAx] m ≐ two * w) :
     Γ ⊢[PRAAx] monus (succ (pw a e)) m ≐ two * quo (monus (succ (pw a e)) m) two := by
   have odd := (rem_pow_congr (Common.succ_pos one) (ha.eqTrans (rem_self_succ one).eqSymm) e).eqTrans
     ((congrAp2 remF (pw_base_one e) (.eqRefl two)).eqTrans (rem_self_succ one))
-  refine even_monus (v := succ (quo (pw a e) two)) ?_ hm
-  exact (congrSucc ((div_mod _ one).andE₁.eqTrans (congrAdd (.eqRefl _) odd))).eqTrans (by ipra_ring)
+  exact odd_sub odd hm
 
 theorem three_power_sub (e : PTm n) (hm : Γ ⊢[PRAAx] m ≐ two * ρ + two) :
     Γ ⊢[PRAAx] monus (succ (pw (num 3) e)) m ≐
@@ -48,6 +52,7 @@ theorem pow_half_square (d : PTm n) (h : Γ ⊢[PRAAx] k ≐ two * quo k two) :
     Γ ⊢[PRAAx] pw d (quo k two) * pw d (quo k two) ≐ pw d k :=
   (pw_add _ _ _).eqSymm.eqTrans (congrAp2 powF (h.eqTrans (by ipra_ring)).eqSymm (.eqRefl _))
 
+#print axioms odd_sub
 #print axioms odd_power_sub
 #print axioms three_power_sub
 #print axioms pow_half_square
