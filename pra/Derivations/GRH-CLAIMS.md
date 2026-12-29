@@ -6296,6 +6296,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalShearFlag`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlag.lean) | At n = 2e + k, `strongPlane` requires the plane relations at precision n and UAB vanishing at precision n + e. A plane at precision n + e suffices. For p-integral K commuting with A at precision n, `strongPlane.corner` gives UKB vanishing at precision e + k. |
 | [`Analysis/LinearAlgebra/Local/RationalShearFlagMotion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagMotion.lean) | For p-integral Z, `strongPlane.move` and `strongPlane.unmove` preserve the strengthened plane in the same frame when A is conjugated by I ± p⁻ᵉBZU. The lower left block UAB stays fixed. |
 | [`Analysis/LinearAlgebra/Local/RationalShearFlagUniqueness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagUniqueness.lean) | For two strengthened planes of A, `strongPlane.pairing` gives UX ≡ 0 at precision n = 2e + k, with U from the first frame and X from the second. The proof allows different block sizes. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibre`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibre.lean) | Fix a frame and both packed diagonal blocks of K modulo pᵃ⁺¹. Under constant shear counts, `shearFibre.forward` uses the same solution of rank zero for each pair (A, K) in the fibre at a given label. Conjugation stays in the fibre and acts on K modulo p by a right shear. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33507,6 +33508,20 @@ eigenrow and a local reading at the required precision for k = a + 1,
 without changing the modulus. The lower left block vanishes at
 precision e + k ≥ 2a + 1, so the Smith cut supplies all the frame
 conditions.
+
+Fix the frame and the packed diagonal blocks W, T of K
+modulo pᵃ⁺¹. Take a strengthened plane of A with e = a and
+k = a + 1. The fibre requires p-integral K with these blocks
+and UKB ≡ 0 at precision 2a + 1. Commutation of A and K at
+precision 3a + 1 gives this corner bound by
+[`shearFibre.of_commuting`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibre.lean).
+
+Assume constant shear counts. For each label R modulo p,
+[`shearFibre.move`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibre.lean) selects the solution of rank zero using
+only the fixed data and R. Write Z for its rational lift.
+Conjugation by I + p⁻ᵃBZU sends every pair (A, K) in this
+fibre back into it by [`shearFibre.forward`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibre.lean). The new action
+is congruent to K(I + B lift(R) U) modulo p.
 
 #### Comparing diagonal blocks in different frames
 
