@@ -6506,6 +6506,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialDepth`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialDepth.lean) | For a finite table of rational polynomials, `tableDepth` adds the depth for trace separation to the largest coefficient clearing exponent among the rows. Adding a scale parameter leaves the original matrices unchanged. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedProjectorTable`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedProjectorTable.lean) | For prime p, suppose each prefix matrix is p-integral and has a rational polynomial passing the characteristic projector test at scale one with trace r strictly between 0 and m. At any exponent a meeting the depth bound, `projectorTable.scale` multiplies all polynomials by p^a to give a split table. |
 | [`Analysis/LinearAlgebra/Matrices/RationalProperIdempotent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProperIdempotent.lean) | For an m × m rational idempotent E distinct from zero and the identity, `proper_rank` gives 1 ≤ rank E < m using the ranks of E and its complement. |
+| [`Analysis/LinearAlgebra/Matrices/RationalHornerFitting`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerFitting.lean) | Let C be the companion of a monic polynomial F of degree m ≥ 1. If H(C) is the Fitting projector of G(C), `fitting_of_companion` gives the same formula for every m × m matrix annihilated by F. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35307,6 +35308,12 @@ trace p^a r at every representative.
 An m × m rational idempotent E distinct from zero and the
 identity has [rank strictly between 0 and m](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProperIdempotent.lean). Both E
 and I − E have positive rank, and these ranks sum to m.
+
+Let C be the companion of a monic polynomial F of degree m ≥ 1.
+If H(C) is the Fitting projector of G(C), [`fitting_of_companion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerFitting.lean)
+makes H(A) the Fitting projector of G(A) for any m × m matrix A
+annihilated by F. The map from the partial Horner evaluations
+intertwines both polynomial evaluations and the projectors.
 
 #### Evaluating products and intertwining equations
 
