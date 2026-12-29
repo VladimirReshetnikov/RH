@@ -50,32 +50,45 @@ theorem disjoint_rank (hf : Γ ⊢[PRAAx] field p N)
     subst_cosetSum,subst_disjointAt,subst_smallerCosets]
   exact coset_reduce hf hb hl hg v d ih
 
-private theorem smaller_step (hf : Γ ⊢[PRAAx] field p N)
-    (v : Γ ⊢[PRAAx] components D W p N z)
-    (d : Γ ⊢[PRAAx] disjointCosets D W p N z) (ih : Γ ⊢[PRAAx] smallerCosets D W p N k z) :
+/-- All positive ranks up to half the dimension may use cancellation
+at every smaller positive rank. -/
+def rankReduction (D W : PTm 2) (p N z : PTm n) :=
+  Fm.all (le one (var 0) ⟶ le (var 0) (monus (Syn.shift N) (var 0)) ⟶
+    smallerCosets D W (Syn.shift p) (Syn.shift N) (var 0) (Syn.shift z) ⟶
+    allCosetsZero D W (Syn.shift p) (Syn.shift N) (var 0) (Syn.shift z))
+
+ipra_subst rankReduction [Syn.shift_subst,Syn.subst_shift,subst_smallerCosets,subst_allCosetsZero]
+
+private theorem smaller_step (r : Γ ⊢[PRAAx] rankReduction D W p N z)
+    (ih : Γ ⊢[PRAAx] smallerCosets D W p N k z) :
     Γ ⊢[PRAAx] smallerCosets D W p N (succ k) z := by
   unfold smallerCosets
-  ipra_enter [hk,hb,hl] with [hf,v,d,ih] using [subst_field,subst_components,subst_allCosetsZero,
-    subst_disjointCosets,subst_smallerCosets]
-  ipra_cases (Order.lt_succ_cases hk) as [lt,e] with [hf,v,d,ih,hb,hl]
+  ipra_enter [hk,hb,hl] with [r,ih] using [subst_allCosetsZero,subst_rankReduction,subst_smallerCosets]
+  ipra_cases (Order.lt_succ_cases hk) as [lt,e] with [r,ih,hb,hl]
   · exact smallerCosets_at ih lt hb hl
   ipra_rw [e.eqSymm] at ih using [subst_smallerCosets]
-  exact disjoint_rank hf hb hl v (disjointCosets_at d hb hl) ih
+  ipra_elim r at (var 0) with [hb,hl,ih] using [rankReduction,subst_smallerCosets,subst_allCosetsZero]
 
-theorem disjoint_induction (k : PTm n) (hf : Γ ⊢[PRAAx] field p N)
-    (v : Γ ⊢[PRAAx] components D W p N z) (d : Γ ⊢[PRAAx] disjointCosets D W p N z) :
+theorem coset_rank_induction (k : PTm n) (r : Γ ⊢[PRAAx] rankReduction D W p N z) :
     Γ ⊢[PRAAx] smallerCosets D W p N k z := by
   have all : Γ ⊢[PRAAx] Fm.all (formula (smallerSyntax D W (Syn.shift p) (Syn.shift N) (var 0)
       (Syn.shift z))) := by
     refine Foundations.BoundedSyntaxInduction.induction_of_formula _ (smaller_formula _ _ _ _ _ _) ?_ ?_
     · ipra_simpa_inst [subst_smallerCosets] using smaller_zero (Γ := Γ) D W p N z
-    · have h := hf.shift
-      have a := v.shift
-      have r := d.shift
-      simp only [Fm.shift, subst_field, subst_components, subst_disjointCosets] at h a r
+    · have h := r.shift
+      simp only [Fm.shift,subst_rankReduction] at h
       simpa only [subst_smallerCosets,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
-        smaller_step h.wk a.wk r.wk (k := var 0) (p := Syn.shift p) (N := Syn.shift N) (z := Syn.shift z) Prf.hyp0
+        smaller_step h.wk (k := var 0) (p := Syn.shift p) (N := Syn.shift N) (z := Syn.shift z) Prf.hyp0
   ipra_simpa_inst [smaller_formula,subst_smallerCosets] using all.allE k
+
+theorem disjoint_induction (k : PTm n) (hf : Γ ⊢[PRAAx] field p N)
+    (v : Γ ⊢[PRAAx] components D W p N z) (d : Γ ⊢[PRAAx] disjointCosets D W p N z) :
+    Γ ⊢[PRAAx] smallerCosets D W p N k z := by
+  apply coset_rank_induction
+  unfold rankReduction
+  ipra_enter [hb,hl,ih] with [hf,v,d] using [subst_field,subst_components,subst_disjointCosets,
+    subst_smallerCosets,subst_allCosetsZero]
+  exact disjoint_rank hf hb hl v (disjointCosets_at d hb hl) ih
 
 theorem half_coset_zero (hf : Γ ⊢[PRAAx] field p N)
     (hb : Γ ⊢[PRAAx] le one b) (hl : Γ ⊢[PRAAx] le b (monus N b))
@@ -128,5 +141,6 @@ theorem canonical_disjoint_radical (hf : Γ ⊢[PRAAx] field p N)
 #print axioms half_coset_zero
 #print axioms disjoint_rank
 #print axioms disjoint_induction
+#print axioms coset_rank_induction
 
 end LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.ColumnFrames.PrimaryFamily
