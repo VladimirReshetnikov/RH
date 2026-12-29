@@ -6426,6 +6426,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreClasses.lean) | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `fibre_reaches` uses label i to take point i to its representative. Theorem `fibre_preserves` shows every label preserves every reduction class. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreTrace.lean) | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, let V pull back along reduction r and L read at lifts after averaging. Given LOV = B and a valid fine rank i, `tuple_fibre_trace` gives tr(T(p,r(i)) B) = avgⱼ tr(O T(Q,i) Uⱼ) over all fine ranks j. |
 | [`Analysis/LinearAlgebra/Matrices/RationalClassCommutant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassCommutant.lean) | If N ≥ 1, UᵢV = V and OUᵢ = UᵢO for all i, `averageReader_commutant` gives S(avgᵢ Uᵢ)OV = SOV. For a class-preserving left action with reachability and qf = gq, `class_trace_of_commutant` uses B = SOV directly. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreCommutant`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreCommutant.lean) | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `tuple_trace_of_commutant` gives the fibre trace formula at each valid fine rank with B = SOV if O commutes with all fine tuple translations. Theorem `tuple_table_trace` applies it to any table of translates. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34809,6 +34810,12 @@ a(q(j)), take V = R(q) and S = R(a). If qf = gq, then
 [`class_trace_of_commutant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassCommutant.lean) gives
 tr(R(g) SOV) = avgᵢ tr(O R(f) Uᵢ). No section law for a
 or separate intertwining equation OV = VB is assumed.
+
+For the tuple trace at Q = pᵃ, [`fibre_operator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreCommutant.lean) identifies
+Uⱼ with T(Q,s(j)). If O commutes with every fine tuple
+translation then [`tuple_trace_of_commutant`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreCommutant.lean) gives the trace
+formula with B = SOV. By [`tuple_table_trace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreCommutant.lean), this works
+for the table of translates of any function on fine ranks.
 
 #### Evaluating products and intertwining equations
 
