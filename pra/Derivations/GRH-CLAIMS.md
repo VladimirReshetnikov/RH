@@ -6864,6 +6864,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureTail`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureTail.lean) | For an expansion of length N, suppose each representative at index i below both N and L is a unit modulo p with the signature of row i. Then `signaturePrefix.tail` shows the filter can discard terms only from index L onward, with no restriction on later signatures. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureError.lean) | For T ≥ 1 and a matching prefix of units, `signatureEstimate.coarse` bounds the filtered coarse error by 1/T from unfiltered error at most 1/(2T), a nonnegative absolute tail envelope of total at most 1/(4T) and error at most 1/(4T(L+1)) per signature group below L. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureEstimate.lean) | For T ≥ 1, use a common signature list and a common prefix of matching unit representatives. Theorem `signatureEstimates.coarse` deduces the coarse comparisons at scale T from the three estimates for each tuple index. The expansion weights and envelope may vary with that index. |
+| [`Analysis/LinearAlgebra/Matrices/RationalDifferenceTable`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDifferenceTable.lean) | Given two rational tables P and Q with independent parameters x and y, `differenceTable_at` evaluates their difference at i as P(i,x) − Q(i,y). Theorem `traceDifferenceWeights.canonical` certifies this table on any initial range. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37672,6 +37673,12 @@ to tupleDual(q,d,v). The expansion weights and error envelope
 may depend on v. Theorem [`signatureEstimates.coarse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureEstimate.lean)
 combines the estimates for all in-range v into the required
 coarse comparison at scale T.
+
+For any two rational tables P and Q with parameters x and y,
+[`differenceTable_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDifferenceTable.lean) evaluates their difference on the
+paired parameter (x,y) at index i as P(i,x) − Q(i,y).
+Theorem [`traceDifferenceWeights.canonical`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDifferenceTable.lean) verifies the
+signed weight condition for every table length.
 
 #### Evaluating products and intertwining equations
 
