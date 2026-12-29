@@ -6858,6 +6858,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAmbientTransfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAmbientTransfers.lean) | For prime p with p-integral selected coefficients, a multiplicative action and a commuting test, `tableTransfers.of_extension` supplies transfers across the split table from one level extension shared by all rows and charts. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAmbientTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAmbientTrace.lean) | For a resolved family over a field, take q prime, d ≥ 1, dh ≥ 1, a at least the shared depth and a unit basis eigenrow at signature precision or better. Given a signed difference of trace weights from two multiplicative actions with commuting tests, a level extension for each sign and the filtered coarse error bound 1/(2T) at trace scale T, `traceApproximation_of_extensions` gives trace approximation. |
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalTruncatedGrouping`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalTruncatedGrouping.lean) | Give each of N rational weights a natural number tag. Theorem `total_of_selection` sums the groups with tags below K. The result equals the sum of any list giving the same rational weights there and zero elsewhere, regardless of the chosen encodings. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureIndex.lean) | For a list of length L, `signatureIndex.hit` assigns a unit with a listed power trace signature to a single row below L. Theorem `signatureIndex.miss` gives index L for every rejected matrix, including nonunits. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37621,6 +37622,13 @@ tags and keep just the groups with tags below a cutoff K.
 Theorem [`total_of_selection`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalTruncatedGrouping.lean) gives the same sum as
 keeping each weight whose tag is below K and replacing the
 rest by zero. Only the rational values matter.
+
+For a list of length L, use the signature of the first m + a
+power traces at signature depth. A unit modulo p whose
+signature appears in the list receives one index below L by
+[`signatureIndex.hit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureIndex.lean), even if several rows have that
+signature. Every rejected matrix gets the reserved index L
+by [`signatureIndex.miss`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureIndex.lean).
 
 #### Evaluating products and intertwining equations
 
