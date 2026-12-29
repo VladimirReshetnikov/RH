@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,557 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,558 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1262,6 +1262,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitCover`](ModularArithmetic/MatrixTuples/PackedSplitCover.lean) | Power trace signatures | For a split table, a prime p and a at least the family depth bound, `splitTable.cover` supplies an in-range position matching each matrix in the family. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitSum`](ModularArithmetic/MatrixTuples/ColumnSplitSum.lean) | Power trace signatures | For prime p and m ≥ 1, `splitTerms_point` evaluates one record at X as a coefficient times a restricted unit sum. Theorem `splitTerms_sum` gives the sum over all positions for arbitrary table data and weights. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitMember`](ModularArithmetic/MatrixTuples/ColumnSplitMember.lean) | Power trace signatures | For prime p and a split table, `match_unitTerms` recovers C and the original unit value at the code of a matrix matching an in-range row. The equality concerns one term of the inner unit sum. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitApproximation`](ModularArithmetic/MatrixTuples/ColumnSplitApproximation.lean) | Power trace signatures | For prime q, d ≥ 1, p ≥ 2, j < f and valid outer indices, `section_rows_of_split` gives exact row membership for the shifted section from a split table, a central unit weight and a uniform scalar trace error bound at the computed scale. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockTransport`](ModularArithmetic/MatrixTuples/PackedBlockTransport.lean) | Shear multiplicities | For maps preserving the chosen columns modulo pᵏ, `packedBlock_inverse` gives exact packed right inverse identities for k ≥ 1, and `packedBlock_intertwining` gives exact packed intertwining equations for both diagonal blocks. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedThroughMaps`](ModularArithmetic/MatrixTuples/PackedThroughMaps.lean) | Shear multiplicities | The map Z ↦ LZQ preserves addition, respects intertwining equations and commutes with reduction to a divisor of the modulus. For P ≥ 2, `through_retract` recovers each in-range Z using L′L = I and QQ′ = I. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveTransport`](ModularArithmetic/MatrixTuples/PackedShearMoveTransport.lean) | Shear multiplicities | For P = hq with P, q ≥ 2, LW = W′L and TQ = QT′, `shearMove_transport` sends a move (R, Z) to (LRQ modulo q, LZQ modulo P). With one-sided inverses, `through_reverse` recovers an in-range word even when each transport negates its result. |
