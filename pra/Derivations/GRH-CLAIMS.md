@@ -6270,6 +6270,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Combinatorics/DecoratedBijection`](Lean/IPRADerivations/Combinatorics/DecoratedBijection.lean) | Check reversal on the move and its decoration in each direction. If the image fits the target bounds, is accepted and maps back to the original code, `bijection` gives inverse maps on the accepted indices and `count` equates their counts. The two rectangles may differ in shape and may be empty. |
 | [`Analysis/LinearAlgebra/Matrices/RationalShiftedSummands`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedSummands.lean) | For q, p ≥ 2, take two shifted expansions with a common column. If every residual summand passes the row test for S at every slot, `slots_of_expansions` gives all slot tests for the reordered difference. The two lists can have different lengths. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDecoratedReversal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDecoratedReversal.lean) | Check the decoration bound, counts and reversal rule at every ordered pair. The same rule with endpoints exchanged gives the inverse. Then `decoratedReversal.reversible` supplies both directions and `normalizedCounts.symmetric_of_reversal` gives E = Eᵀ for normalized counts. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearPresentation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearPresentation.lean) | Assume a finite presentation exists for each summand and slot, with balanced counts, a reversal rule, raw shear tests and the trace identity. Then `each` gives all radical Gram row tests for each summand. The codes may vary with the summand and slot. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34451,6 +34452,15 @@ row of V by its ordinary count. Given a bijection reversing
 decorated moves and the trace identity D = WᵀF,
 [`weighted_of_transport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTransport.lean) gives the radical Gram row test
 for D at j < f.
+
+Fix the arithmetic readers for a finite presentation.
+For each summand D and each slot j < f, assume there exists
+a code giving balanced counts, a reversal rule, the raw shear
+tests and the identity D = WᵀF with F as above. The code may
+depend on both D and j. From this existence hypothesis,
+[`Presentation.each`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearPresentation.lean) gives the radical Gram row tests
+for every summand at every slot. Constructing the presentations
+for the arithmetic trace terms remains open.
 
 #### A prime product for the selected progression
 

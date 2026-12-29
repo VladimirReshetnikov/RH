@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,421 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,422 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1185,6 +1185,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountRows`](ModularArithmetic/MatrixTuples/ColumnShearCountRows.lean) | Shear weights and radical rows | Use the same count rows for W = EZ and the outgoing tests at j < f. Given the normalized counts and `countedRow` conditions at every source, `moves_of_counted` obtains the tests by grouping each list into blocks indexed by residue labels. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTrace`](ModularArithmetic/MatrixTuples/ColumnShearTrace.lean) | Shear weights and radical rows | For each slot j < f, supply normalized shear counts grouped by label, a bijection reversing decorated moves and D = WᵀF. Then `rows_at` places D in the radical Gram row space at j, and `rows` gives all slot tests. The presentation can vary by slot. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTransport`](ModularArithmetic/MatrixTuples/ColumnShearTransport.lean) | Shear weights and radical rows | For j < f, assume balanced counts, reversible decorated moves, the shear test on raw rows and D = WᵀF with F obtained by dividing the raw rows by ordinary counts. Then `weighted_of_transport` places D in the radical Gram row space at j. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearPresentation`](ModularArithmetic/MatrixTuples/ColumnShearPresentation.lean) | Shear weights and radical rows | Assume a finite presentation exists for each summand and slot, with balanced counts, a reversal rule, raw shear tests and the trace identity. Then `each` gives all radical Gram row tests for each summand. The codes may vary with the summand and slot. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameFiberCount`](ModularArithmetic/MatrixTuples/FrameFiberCount.lean) | Frames and line incidence | For p ≥ 2 and LX = I modulo p, `frame_matrix_fiber_count` shows that the number of solutions of UX = b times the number of targets equals the number of input matrices. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineCounts`](ModularArithmetic/MatrixTuples/FrameLineCounts.lean) | Frames and line incidence | For a t × k matrix X with k ≤ t and a left inverse modulo p ≥ 2, `frame_value_count` counts p^(t−k) rows taking prescribed values on X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineRetraction`](ModularArithmetic/MatrixTuples/FrameLineRetraction.lean) | Frames and line incidence | Over a prime field, `lineRetraction_prime` constructs a left inverse of [eᵢ Z] from a nonzero coordinate of Z outside position i. |
