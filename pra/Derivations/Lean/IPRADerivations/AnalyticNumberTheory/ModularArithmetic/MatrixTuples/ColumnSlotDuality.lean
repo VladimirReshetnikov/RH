@@ -37,19 +37,25 @@ def slotDualRow (A : PTm 2) (q p d f j r t a h m y l H T i : PTm n) :=
   matEq (matMul (inst2 A (slotLift q d a h i) y) H m m k)
     (matMul T (transpose (fixedAction q p d f j r t l i) k k) m k k) m k
 
+ipra_subst slotDualRow [subst_matEq,subst_matMul,subst_inst2,subst_slotLift,subst_transpose,
+  subst_fixedAction,Simultaneous.subst_total]
+
+def slotLinks (A : PTm 2) (q p d f j r t a h m y l E R : PTm n) :=
+  Fm.all (lt (var 0) (Tuple.total (Syn.shift q) (Syn.shift d) one) ⟶
+    slotDualRow A (Syn.shift q) (Syn.shift p) (Syn.shift d) (Syn.shift f)
+      (Syn.shift j) (Syn.shift r) (Syn.shift t) (Syn.shift a) (Syn.shift h)
+      (Syn.shift m) (Syn.shift y) (Syn.shift l) (Syn.shift E) (Syn.shift R) (var 0))
+
+ipra_subst slotLinks [Syn.shift_subst,Syn.subst_shift,Tuple.subst_total,subst_slotDualRow]
+
 def slotDuality (A : PTm 2) (q p d f j r t a h c U m y l X H D T : PTm n) :=
   let k := l*Simultaneous.total q p d f
   matEq (matMul U (identityOperator A q d a h c m y) m m m) (matMul H D m k m) m m ⋏
   matEq (matMul D T k m k) (transpose X k k) k k ⋏
-  Fm.all (lt (var 0) (Tuple.total (Syn.shift q) (Syn.shift d) one) ⟶
-    slotDualRow A (Syn.shift q) (Syn.shift p) (Syn.shift d) (Syn.shift f)
-      (Syn.shift j) (Syn.shift r) (Syn.shift t) (Syn.shift a) (Syn.shift h)
-      (Syn.shift m) (Syn.shift y) (Syn.shift l) (Syn.shift H) (Syn.shift T) (var 0))
+  slotLinks A q p d f j r t a h m y l H T
 
-ipra_subst slotDualRow [subst_matEq,subst_matMul,subst_inst2,subst_slotLift,subst_transpose,
-  subst_fixedAction,Simultaneous.subst_total]
-ipra_subst slotDuality [Syn.shift_subst,Syn.subst_shift,subst_matEq,subst_matMul,
-  subst_identityOperator,subst_transpose,Simultaneous.subst_total,Tuple.subst_total,subst_slotDualRow]
+ipra_subst slotDuality [subst_matEq,subst_matMul,
+  subst_identityOperator,subst_transpose,Simultaneous.subst_total,subst_slotLinks]
 
 theorem slotDuality.traceAt (hf : Γ ⊢[PRAAx] field q d)
     (act : Γ ⊢[PRAAx] multiplicativeAction A (pw q (signatureDepth a d h)) d m y)
@@ -58,7 +64,7 @@ theorem slotDuality.traceAt (hf : Γ ⊢[PRAAx] field q d)
     (hi : Γ ⊢[PRAAx] lt i (Tuple.total q d one)) :
     Γ ⊢[PRAAx] slotTraceAt A q p d f j r t a h c U m y l X i := by
   ipra_obtain ⟨src,tgt,rows⟩ := dual
-  ipra_specialize rows at i as row with [hi] using [subst_slotDualRow]
+  ipra_specialize rows at i as row with [hi] using [slotLinks,subst_slotDualRow]
   have e := matTrace_congr_matEq (slotOperator.tested c hf act comm hi)
   unfold slotTraceAt
   exact (coarseIntegral.trace _ _ _ _ _ _ _ _ _ _ _).eqTrans

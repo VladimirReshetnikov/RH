@@ -508,6 +508,35 @@ The factorization still imposes rank conditions. In particular
 $\operatorname{rank} X\le m$. The proof does not identify $J$
 with a projection or assume a particular normalization of $c$.
 
+### Splitting the fixed space before applying the test
+
+Let $K$ be the set of deep matrices reducing to the identity.
+The identity itself belongs to $K$. Each member is invertible,
+and its action [fixes every column of the sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseInvariants.lean).
+For $c=1/|K|$, [the operator $J$ is a projection](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProjection.lean)
+onto the common fixed space. For any $c$, its columns still lie
+in that space.
+
+The [splitting criterion](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSplitting.lean)
+starts with $m\times k$ maps $E,V$ and a $k\times m$ map $C$.
+Require $EC$ to act as the identity on the common fixed space and
+
+$$
+JV=V,\qquad CUV=X^\top,\qquad A(g_i)E=V L_i^\top\quad\text{for every }i.
+$$
+
+The first requirement implies $J=ECJ$. Since $U$ commutes with
+the deep actions, [it commutes with $J$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseSplitting.lean)
+and $JUV=UV$. Thus $H=UE$, $D=CJ$ and $R=UV$ satisfy the three
+dual transfer identities. For $c=1/|K|$, the condition $JV=V$
+just places the columns of $V$ in the common fixed space.
+For other normalizations this equality needs a separate check.
+
+The splitting requires the common fixed space to have dimension
+at most $k$. Even with that dimension bound, the construction
+must produce the correct regular action and the specified test
+$X$ simultaneously.
+
 ## Proposed construction of the weights
 
 1. **Work at the original level first.** Identify each fixed trace

@@ -39,14 +39,6 @@ theorem slotDualRow.tested (hf : Γ ⊢[PRAAx] field q d)
   dsimp only [slotDualRow,slotLift,coarseLift] at link ⊢
   ipra_mat_mul [sw,link]
 
-def slotLinks (A : PTm 2) (q p d f j r t a h m y l E R : PTm n) :=
-  Fm.all (lt (var 0) (Tuple.total (Syn.shift q) (Syn.shift d) one) ⟶
-    slotDualRow A (Syn.shift q) (Syn.shift p) (Syn.shift d) (Syn.shift f)
-      (Syn.shift j) (Syn.shift r) (Syn.shift t) (Syn.shift a) (Syn.shift h)
-      (Syn.shift m) (Syn.shift y) (Syn.shift l) (Syn.shift E) (Syn.shift R) (var 0))
-
-ipra_subst slotLinks [Syn.shift_subst,Syn.subst_shift,Tuple.subst_total,subst_slotDualRow]
-
 theorem slotDuality.of_split (hf : Γ ⊢[PRAAx] field q d)
     (act : Γ ⊢[PRAAx] multiplicativeAction A (pw q (signatureDepth a d h)) d m y)
     (comm : Γ ⊢[PRAAx] commutingTest A (pw q (signatureDepth a d h)) d m y U)
@@ -66,6 +58,7 @@ theorem slotDuality.of_split (hf : Γ ⊢[PRAAx] field q d)
   refine .andI ?_ (.andI ?_ ?_)
   · exact matEq_trans (matMul_congr_right U m m m src) (matEq_symm (matMul_assoc _ _ _ _ _ _ _))
   · ipra_mat_mul [tgt,low]
+  unfold slotLinks
   ipra_enter [hi] with [hf,comm] using [subst_field,subst_commutingTest,subst_signatureDepth,
     subst_ap2,subst_slotDualRow,subst_matMul,Simultaneous.subst_total]
   exact slotDualRow.tested hf comm hi (links.allOpen.wk.impE hi)
