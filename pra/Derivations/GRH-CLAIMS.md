@@ -6448,6 +6448,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitValue`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitValue.lean) | For p ≥ 2 and m ≥ 1, `tupleMass_density` gives rational equality of the normalized mass and `unitValue` on every in-range code X. The latter equals D(X) on units and zero on singular codes, for arbitrary D. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitSum.lean) | For p ≥ 2, m ≥ 1 and arbitrary weights A and values D, `massSum_density` identifies the normalized mass sum with `unitSum`, the sum of A(X) D(X) over packed units. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitRecord`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitRecord.lean) | For prime p and m ≥ 1, `unitRecord_point` gives C times the sum of D over selected units of residue X. With p-integral coefficients, `unitRecord_valid` uses cyclic symmetry at level p⁵ᵃ⁺¹ and `unitRecord_of_conjugate` uses conjugation invariance there. |
+| [`Analysis/LinearAlgebra/Local/RationalTraceCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceCongruence.lean) | For prime p, `trace_bound` passes a common entry valuation bound to the trace and `trace_modAt` preserves congruence modulo pᵏ. By `trace_nontrivial`, excluding 0 and cm for the trace excludes 0 and cI for an m × m matrix. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34940,6 +34941,15 @@ by the piece with residue X. This identity holds for any D.
 For validity, take p-integral coefficients and require
 [cyclic symmetry](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitRecord.lean) or equivalently [conjugation invariance](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitRecord.lean)
 on units modulo p⁵ᵃ⁺¹.
+
+#### Trace tests for a proper shear frame
+
+For prime p, [`trace_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceCongruence.lean) transfers any common lower
+bound on the valuations of the matrix entries to the trace.
+Thus [`trace_modAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceCongruence.lean) passes congruence modulo pᵏ to traces.
+If tr(A) differs from both 0 and cm modulo pᵏ, then
+[`trace_nontrivial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceCongruence.lean) rules out A ≡ 0 and A ≡ cI at the
+same precision for an m × m matrix A and natural c.
 
 #### Evaluating products and intertwining equations
 
