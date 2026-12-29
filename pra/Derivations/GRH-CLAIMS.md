@@ -6906,6 +6906,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseAction.lean) | At prime p, let B(x) be the scaled coarse operator for a multiplicative action A. For x invertible modulo p, `coarseOperator.translate` gives B(x) = A(X)B(I), where X lifts x to signature depth. The same scalar is used for every fiber. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotLift.lean) | For prime q, d ≥ 1 and an in-range tuple i, let Xᵢ lift tupleDual(q,d,i) to signature depth. For a multiplicative action A, `slotOperator.translate` gives Bᵢ = A(Xᵢ)B(I). With a commuting test U, `slotOperator.tested` gives UBᵢ = A(Xᵢ)UB(I). |
 | [`Analysis/LinearAlgebra/Matrices/RationalDualTraceTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDualTraceTransfer.lean) | Given rectangular maps H, D and T with J = HD, DT = X and FH = TL, `test_factor_transfer` gives tr(FJ) = tr(LX). By `test_factor_dual` the same conclusion holds with DT = Xᵀ and FH = TLᵀ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnExactSlotTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnExactSlotTrace.lean) | For each sign, `exactSlotTrace` requires the raw coarse mass at tupleDual(q,d,i) to equal the corresponding shifted regular trace for every in-range i. Theorem `slotCompression.exactTrace` supplies this from a slot compression. Theorem `exactSlotTrace.difference` combines the two scalar identities into the fixed trace. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37970,6 +37971,14 @@ and FH = TL for rectangular maps H, D and T. Then
 [`test_factor_transfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDualTraceTransfer.lean) gives tr(FJ) = tr(TLD) = tr(LX).
 Since tr(LᵀXᵀ) = tr(LX), [`test_factor_dual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDualTraceTransfer.lean) also gives
 this identity when DT = Xᵀ and FH = TLᵀ.
+
+The condition [`exactSlotTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnExactSlotTrace.lean) asks for the raw coarse
+mass at tupleDual(q,d,i) to equal the shifted regular trace
+at the marked coordinate for every in-range i. A simultaneous
+compression implies this by [`slotCompression.exactTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnExactSlotTrace.lean).
+The two signs can use different proofs of the scalar identity.
+By [`exactSlotTrace.difference`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnExactSlotTrace.lean), subtracting the raw masses
+gives the fixed trace exactly.
 
 #### Evaluating products and intertwining equations
 
