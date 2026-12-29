@@ -6792,6 +6792,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAdjointTests`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAdjointTests.lean) | For prime p, k ≥ 1 and p-integral P and R, suppose an adjoint from an inverse pair modulo pᵏ fixes the codes of P and R. Theorem `adjoint_key_eqb` equates the forward identity test on the lift of each code X with the reverse identity test on the lift of its adjoint. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAdjoint`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAdjoint.lean) | For a selected shear cell at prime p, `pieceClass.adjointBasis` gives inverse Gram matrices at signature precision. Theorem `pieceClass.adjointTest` equates the source identity test on X with the target identity test on its adjoint, allowing separate weight parameters on the two sides. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityOrder`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityOrder.lean) | At a prime p, `identityOrder_pos` bounds the size of the identity fiber of any tag map below by one. For a selected shear cell, `pieceClass.identityOrder_eq` uses the adjoint permutation to prove equal source and target fiber sizes at the identity. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSelectedFixed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedFixed.lean) | If every matrix Aᵢ with the chosen tag satisfies AᵢW = W, `selectedFixed.sum` gives (∑ᵢ Aᵢ)W = rW over that fiber of size r. Matrices outside the fiber are unrestricted, and the fiber may be empty. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37198,6 +37199,11 @@ The identity code belongs to its own fiber for any tag, so
 In a selected shear cell the adjoint permutation proves
 [`pieceClass.identityOrder_eq`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityOrder.lean). The two identity fibers
 therefore have a common size r ≥ 1.
+
+For any finite family of square rational matrices, assume
+AᵢW = W at every index in a chosen fiber of size r. Then
+[`selectedFixed.sum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedFixed.lean) gives (∑ᵢ Aᵢ)W = rW with the sum
+over that fiber. This formula also holds for r = 0.
 
 #### Evaluating products and intertwining equations
 

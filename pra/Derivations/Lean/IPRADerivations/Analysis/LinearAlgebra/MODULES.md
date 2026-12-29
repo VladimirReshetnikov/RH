@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,782 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,783 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -251,6 +251,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalMatrixSumRight`](Matrices/RationalMatrixSumRight.lean) | Trace pairings | Let π permute the first N indices and suppose F(π(i)) = B(i)U for each i in range. Then `sum_corresponds_right` gives ∑ᵢ F(i) = (∑ᵢ B(i))U for square rational matrices, with no invertibility assumption on U. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKeptProducts`](Matrices/RationalKeptProducts.lean) | Trace pairings | If two tag tests give the same bit, `kept_mul_left` and `kept_mul_right` preserve the equations A(k) = X A(i) and A(k) = A(i)X, respectively, when each tested matrix is replaced by zero on a miss. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSelectedCommutation`](Matrices/RationalSelectedCommutation.lean) | Trace pairings | If F commutes with every matrix in a finite family, `preserves_kept` gives commutation after selection by a tag. Theorem `commutes_sum_kept` gives commutation of F with the sum on any fiber of the tag map. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSelectedFixed`](Matrices/RationalSelectedFixed.lean) | Trace pairings | If every matrix Aᵢ with the chosen tag satisfies AᵢW = W, `selectedFixed.sum` gives (∑ᵢ Aᵢ)W = rW over that fiber of size r. Matrices outside the fiber are unrestricted, and the fiber may be empty. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPartialTraceSimilarity`](Matrices/RationalPartialTraceSimilarity.lean) | Trace pairings | For similar field-linear matrices A and B with field-linear intertwiner V, `partialTrace_similar_pair` equates the trace pairings of their diagonal block sums with each field scalar. Theorem `partialTrace_similar` gives T(A) = T(B). |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockTraceSimilarity`](Matrices/RationalBlockTraceSimilarity.lean) | Trace pairings | For similar field-linear matrices, `blockSimilarity.power_trace` gives T(Aʲ) = T(Bʲ) for all j. Applying a monic block polynomial and scaling preserves the first mh ordinary power traces by `blockSimilarity.monic_traces`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockPowerTraces`](Matrices/RationalBlockPowerTraces.lean) | Trace pairings | For powers j from 1 to N, `sameBlockTraces` states T(Aʲ) = T(Bʲ). Field-linear similarity gives this for every N by `sameBlockTraces.of_similarity`. For N ≥ mh, `sameBlockTraces.rational` recovers equality of the first mh ordinary power traces. |
