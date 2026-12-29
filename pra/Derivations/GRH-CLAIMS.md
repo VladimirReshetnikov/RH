@@ -6531,6 +6531,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStableEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStableEvaluation.lean) | Suppose b ≥ 1 clears a block action A at p, and U matches the first mh power traces of bA. At any a at least the coefficient clearing depth, `rationalEvaluation_stable` recovers the evaluation of p^a times the Fitting projector of A modulo pᵏ by applying the polynomial from U to the evaluation of bA at a unit basis eigenrow of precision k ≥ 1. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedEvaluation.lean) | For a resolved field summand, let U match the first mh power traces of the cleared block polynomial value. When a covers both the splitting cost and the coefficient clearing depth, `resolved_polynomialChoice` gives an in-range shear candidate at a unit basis eigenrow of precision at least 2(4a + 1). |
 | [`Analysis/LinearAlgebra/Matrices/RationalPaddedCharacteristic`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPaddedCharacteristic.lean) | For an m × m rational matrix A and any D ≥ m, `padded_annihilator` appends D − m zeros to the characteristic coefficients in descending degree order, giving a monic annihilator of degree D. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFinalRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFinalRows.lean) | For rational m × m matrices, `rowsFrom` requires agreement in rows k ≤ i < m. This condition is preserved by addition and scalar multiplication and holds vacuously for k ≥ m. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35439,6 +35440,11 @@ gives a monic annihilator of degree D. Appending D − m zeros to
 the characteristic coefficients in descending degree order multiplies
 the polynomial by X^(D − m). Every extra Horner step keeps the value
 at A equal to zero.
+
+Write [`rowsFrom`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFinalRows.lean) for entrywise rational equality in rows
+k ≤ i < m of two m × m matrices. Increasing the cutoff k, adding
+pairs with the same cutoff and multiplying by a common scalar
+preserve this agreement. The cutoff may exceed m.
 
 #### Evaluating products and intertwining equations
 

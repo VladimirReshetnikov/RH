@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,715 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,716 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -396,6 +396,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalSignedTranspose`](Matrices/RationalSignedTranspose.lean) | Matrix rows | The signed transpose `RationalSignedTranspose.dual` of a square matrix keeps the even columns of the transpose and negates its odd columns. Theorems `dual_even` and `dual_odd` identify their entries. Theorem `entries_dual` preserves the entry bound. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEvenRow`](Matrices/RationalEvenRow.lean) | Matrix rows | The selector `RationalSignedTranspose.evenRow` has one in every even position and zero in every odd position. Theorems `even_at` and `odd_at` give exact cell codes at in-range indices 2b and 2b+1. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMatchingRows`](Matrices/RationalMatchingRows.lean) | Matrix rows | If row i of A and row r of B agree as rationals, `matMul_matching_rows` gives identical entry codes in those rows of AX and BX. When B is the identity, `matMul_select_row` recovers row r of X as rationals. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFinalRows`](Matrices/RationalFinalRows.lean) | Matrix rows | For rational m × m matrices, `rowsFrom` requires agreement in rows k ≤ i < m. This condition is preserved by addition and scalar multiplication and holds vacuously for k ≥ m. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPairedProducts`](Matrices/RationalPairedProducts.lean) | Matrix rows | For products with inner dimension 2N, `RationalMatrixAlgebra.paired_products` bounds the magnitude of c (A B)ᵢⱼ − (C D)ᵤᵥ by N L given a bound L for each consecutive pair. The outside dimensions and the two observed positions may differ. `RationalMatrixAlgebra.pair_prefix` gives the exact change in a product entry on appending a pair. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSignedPairs`](Matrices/RationalSignedPairs.lean) | Matrix rows | On one consecutive row pair, `selector_pair` reads the even entry of a column. In the product of the signed transpose of G with G, `dual_pair` gives the even row product minus the odd row product for the chosen columns. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSliceProducts`](Matrices/RationalSliceProducts.lean) | Matrix rows | For a row U matching row a of G, `slice_standard` reads the entry at a,j as U applied to the j-th basis vector. Theorem `slice_product` reads the same position after right multiplication by the i-th basis action as U applied to the product of the two basis vectors. |
