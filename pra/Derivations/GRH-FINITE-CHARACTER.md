@@ -1959,8 +1959,20 @@ The [rational determinant](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/
 [translated pencil](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTranslation.lean) then equals
 $(t^m)^h=t^{mh}$ there. Interpolation and Cayley–Hamilton yield
 $(A+I_m\otimes Z)^{mh}=0$ by [`fieldPower_nilpotent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldPower.lean).
-It remains to derive the grid identities from the characteristic
-coefficients over the CM field and verify the local projection.
+
+For $m\ge 2$ put $X=A+I_m\otimes Z$, let $b$ be its clearing exponent
+at a prime $p$, and work modulo $Q=p^{1+\ell+bmh}$.
+The [cleared projection](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedClearedProjection.lean) uses
+$HJ=p^\ell I_m$ and $p^bYH=H(r\,\widehat X)$, where $\widehat X$
+is the reduction of $p^bX$. The matrix $X$ may have denominators
+divisible by $p$. If $X^{mh}=0$ then $Y^{mh}=0$ modulo $p$.
+
+The [path test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePrimitivePath.lean) requires the lifted path
+and closing square above and $Y\equiv rW+sI_m\bmod p$ with
+$(r,s)\not\equiv(0,0)\bmod p$. This precludes a zero power, so
+[`no_fieldPowerGrid`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameProjectedPower.lean) excludes the grid
+identity. The actual field, the projection and its residue conditions,
+and the passage from the identity in $E[X]$ to the grid remain open.
 
 ### Open inputs
 

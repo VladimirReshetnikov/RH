@@ -6003,6 +6003,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockTranslation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTranslation.lean) | For T = tI − Z, `fieldPencil_translate` identifies I ⊗ T − A with the rational pencil of A + I ⊗ Z at t. |
 | [`Analysis/LinearAlgebra/Matrices/RationalScalarMatrixPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarMatrixPower.lean) | Theorem `power_scalarMat` evaluates powers of scalar matrices. After adding Z back to tI − Z, `pencilAt_shift_power` gives tᵏI at exponent k. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFieldPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldPower.lean) | Theorem `fieldPower_nilpotent` gives (A + I ⊗ Z)^(mh) = 0 from the translated field determinant identity at mh + 1 grid points. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePrimitiveShift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePrimitiveShift.lean) | For a raised word W with compatible closing map in dimension m ≥ 2, `raisedWord_primitive_shift_ne_zero` excludes zero powers of rW + sI when r and s are not both zero modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePrimitivePath`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePrimitivePath.lean) | Theorem `primitivePath_nonzero` gives nonvanishing of every power modulo p from the lifted path, closing square and primitive residue identity. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPowerCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPowerCancellation.lean) | If pᵘX vanishes modulo p^(u+1), `cancel_power_scalar` gives X = 0 modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledPower`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledPower.lean) | For any modulus ≥ 2, `matrixPower_scale` gives (aX)ᵏ = aᵏXᵏ without a bound on the input code. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledQuotient`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledQuotient.lean) | For a quotient scaled by pᵇ with section up to p^ℓ, `reduce_scaled_quotient` transfers a zero kth power at precision 1 + ℓ + bk to a zero kth power modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedClearedProjection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedClearedProjection.lean) | Theorem `clearedProjection_nilpotent` transfers a vanishing rational power to the projected action modulo p by clearing the source denominators. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameProjectedPower`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameProjectedPower.lean) | A cleared projection onto a primitive path gives `projected_power_nonzero`. At exponent mh, `no_fieldPowerGrid` excludes the translated determinant grid identity. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32485,8 +32492,20 @@ is a [block matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/Rationa
 [rational determinant](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicPencil.lean) is
 [t^(mh)](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockCharacteristic.lean). Thus
 [`fieldPower_nilpotent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldPower.lean) gives
-(A + I ⊗ Z)^(mh) = 0. Comparing coefficients over the CM field
-and projecting to the local representation remain open.
+(A + I ⊗ Z)^(mh) = 0.
+
+For m ≥ 2, [`no_fieldPowerGrid`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameProjectedPower.lean) rules out
+these values given a [cleared projection](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedClearedProjection.lean)
+of X = A + I ⊗ Z onto a [primitive path](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePrimitivePath.lean).
+At a prime p, use precision 1 + ℓ + bmh, where b is `clearMatExp` for X
+and HJ = p^ℓ I. Clearing makes pᵇX integral at p even when X has poles there.
+[Scaling powers](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledPower.lean),
+[passing to the quotient](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledQuotient.lean) and
+[cancelling the common power of p](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPowerCancellation.lean)
+would give a zero power modulo p, contradicting
+[nonvanishing for rW + sI](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePrimitiveShift.lean).
+The application still needs the field and map, their residue conditions
+and the implication from the polynomial identity in E[X] to the grid.
 
 #### A prime product for the selected progression
 
