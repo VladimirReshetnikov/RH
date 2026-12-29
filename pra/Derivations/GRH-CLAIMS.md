@@ -6757,6 +6757,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedUnits`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedUnits.lean) | For an accepted chart code j at prime p, take in-range X and Y with matching keys at signature precision and X reducing to j modulo p^(5a + 1). Theorem `chartHit.matchedUnits` proves both codes invertible modulo pˢ for s = 2(4a + 1) + (mh)² and gives their computed inverses. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTranslatedMass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTranslatedMass.lean) | For a chart hit at j in an in-range row at prime p with p-integral selected coefficients, take a source code X reducing to j. Theorem `chartHit.identitySums` rewrites both raw sums at its key as sums over the respective identity fibers. The weights are W(XZ) and W(YZ), where `keyPartner` computes Y from X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityBalance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityBalance.lean) | For a chart hit at j in an in-range row at prime p with p-integral selected coefficients, `chartHit.balance_iff` equates raw key balance with equality of the two translated sums on the identity fibers for every source code reducing to j. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceAction.lean) | Suppose A(XZ) = A(X)A(Z) on all in-range codes and F commutes with every A(X). For W(X) = c·tr(F A(X)), `traceTable.swap` gives W(XZ) = W(ZX) including for singular codes. Theorem `traceTable.central` gives centrality on units. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36964,6 +36965,13 @@ Under these chart hypotheses, [`chartHit.balance_iff`](Lean/IPRADerivations/Anal
 makes equality of the translated sums for every X above j
 equivalent to raw balance at j. The two identity tests are
 fixed as X varies. Only the weight arguments change.
+
+One way to obtain central weights is to use a matrix action A
+with A(XZ) = A(X)A(Z) for all in-range codes. Choose F commuting
+with every A(X) and put W(X) = c·tr(F A(X)). Cyclicity gives
+[`traceTable.swap`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceAction.lean), the equality W(XZ) = W(ZX), even for
+singular codes. In particular, [`traceTable.central`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceAction.lean) supplies
+centrality on units.
 
 #### Evaluating products and intertwining equations
 
