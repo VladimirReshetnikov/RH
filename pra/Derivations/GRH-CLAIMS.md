@@ -6155,6 +6155,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearWitness`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearWitness.lean) | For p-integral W and T and k ≥ 1, `solves_of_shearCount_positive` lifts the chosen packed solution from a positive shear count. When all counts equal the homogeneous count, `soluble_of_shear_counts` gives a solution for every in-range label. |
 | [`Analysis/LinearAlgebra/Local/RationalShearChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearChange.lean) | Set X = pᵃM. If KX + pᵃKY ≡ XK at precision a + k and XKX vanishes at precision 2a + k, `shear_change` gives (I + M)K(I − M) ≡ K(I + Y) modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalShearReduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearReduction.lean) | For p-integral K, B, C, D, U, Z, R with BC + DU = I, let W = CKB, T = UKD and pᵃM = BZU. If UKB vanishes at precision 2a + k and WZ + pᵃWR ≡ ZT at precision a + k, `shear_reduction` gives a p-integral (I + M)K(I − M) congruent to K(I + BRU) modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalMovedBlocks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMovedBlocks.lean) | Assume CB = I, UD = I, UB = 0 and p-integral Z. If UKB vanishes at precision a + k, `moved_blocks` shows that conjugation by I + p⁻ᵃBZU preserves CKB and UKD modulo pᵏ and UKB exactly. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMotion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMotion.lean) | For a p-integral action in a fixed plane with UKB vanishing at precision 2a + 1, `frameMove_action` gives a p-integral destination with the prescribed change modulo p and unchanged packed diagonal blocks modulo pᵃ⁺¹. Theorem `frameMove_reverse` makes the negated label and solution a valid pair at the destination. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33230,6 +33232,23 @@ and for the quadratic bound because XKX = BZ(UKB)ZU.
 Thus [`shear_reduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearReduction.lean) gives the
 congruence and proves (I + M)K(I − M) is p-integral even when
 M has denominators at p.
+
+#### Moving the action in a fixed frame
+
+Suppose CB = I, UD = I and UB = 0. Write F = UKB and set
+M = p⁻ᵃBZU for p-integral Z. Under K′ = (I + M)K(I − M), the
+two diagonal blocks change by p⁻ᵃZF and −p⁻ᵃFZ respectively.
+If F vanishes at precision a + k, [`moved_blocks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMovedBlocks.lean)
+gives CK′B ≡ CKB and UK′D ≡ UKD modulo pᵏ, with UK′B = F exactly.
+
+Fix a local plane and a p-integral action K with F vanishing at
+precision 2a + 1. Take a valid label R modulo p and a packed
+solution z modulo pᵃ⁺¹ for the multiplier pᵃ. Use their integer
+lifts for R and Z in the shear formula. Then
+[`frameMove_action`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMotion.lean) makes K′ p-integral
+with K′ ≡ K(I + BRU) modulo p. The diagonal blocks agree modulo
+pᵃ⁺¹, so `frameMove_reverse` gives a valid move (−R, −z) at K′
+in the same frame. Double negation recovers both packed parameters.
 
 #### Weighted row tests by reversible shears
 
