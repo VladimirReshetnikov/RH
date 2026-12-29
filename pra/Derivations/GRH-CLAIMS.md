@@ -6230,6 +6230,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPatchIntertwining`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchIntertwining.lean) | If Y² = 0 and XA ≡ AY modulo p²ᵃ⁺ᵏ, `patch_intertwining_at` gives (I + M)A(I − N) ≡ A modulo pᵏ. Here N = p⁻ᵃℓY is the patch for Y and M = p⁻ᵃℓX uses the same multiplier. A may be rectangular. |
 | [`Analysis/LinearAlgebra/Local/RationalPatchPreservation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchPreservation.lean) | For integer A and X² = 0, test XA ≡ AX or −XᵀA ≡ AX modulo p²ᵃ⁺ᵏ. Respectively, `patchMove_commuting` and `patchMove_skew` give an integer patched action or form agreeing with A modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedSkew`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedSkew.lean) | For p-integral C, D, Y and symmetric G, suppose GB ≡ Dᵀ and GF ≡ Cᵀ modulo pᵏ. Then `paired_chart_skew_symmetric` gives −XᵀG ≡ GX at the same precision for X = BYC − FYᵀD. |
+| [`Analysis/LinearAlgebra/Local/RationalChartCommutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChartCommutation.lean) | For p-integral B, C, Y, `embed_intertwining` takes AB ≡ BS, CK ≡ TC and YT ≡ SY to (BYC)K ≡ A(BYC) modulo pᵏ. With scalar actions, `chartSum_scalar_commuting` allows a different scalar on each chart. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33983,6 +33984,18 @@ Then [`paired_chart_skew`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/Rat
 order. For symmetric G the first two congruences imply the
 other two by transposition. This test works for arbitrary Y
 with p-integral entries.
+
+#### Commutation with scalar actions in two charts
+
+Take p-integral B, C and Y. If AB ≡ BS, CK ≡ TC and YT ≡ SY
+modulo pᵏ, then (BYC)K ≡ A(BYC) at the same precision.
+In particular, AB ≡ tB and CA ≡ tC imply that BYC commutes
+with A modulo pᵏ.
+
+If p-integral F, D and Z satisfy AF ≡ uF and DA ≡ uD,
+[`chartSum_scalar_commuting`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChartCommutation.lean) gives
+(BYC + FZD)A ≡ A(BYC + FZD) modulo pᵏ. The scalars t and u
+may differ because each summand commutes separately.
 
 #### Weighted row tests by reversible shears
 
