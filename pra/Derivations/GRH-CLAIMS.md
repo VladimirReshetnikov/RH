@@ -6360,6 +6360,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueShifted`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueShifted.lean) | For prime q, m ≥ 1 and B ≥ 1, `residueSlots_rows` gives the radical row condition when the same row has a valid residue expansion at each slot. For p ≥ 2, `shiftedRows_of_residueSlots` applies this to the reordered difference of two shifted product columns. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueGenerators`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueGenerators.lean) | Take q prime, d ≥ 1 and p ≥ 2. With m the sum of the cut dimensions, `residueGenerator_rows` gives the shifted generator row tests through degree k from residue expansions at every slot for 0 ≤ i ≤ k, 0 ≤ a ≤ 2m⁴ and 1 ≤ b ≤ m². |
 | [`GRH/Completion/OrdinaryQueryResidueDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryResidueDeterminant.lean) | Under the supply guard, `query_determinants_of_residues` gives equal selected dimensions and equal projected test determinants from two generator cuts with common c and δ, both mean restrictions and residue expansions of every required shifted difference at each tensor slot through the first selected dimension. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueEntries`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueEntries.lean) | For prime p, m ≥ 1 and in-range indices, `residueAction_at` gives zero on singular residues. For a tuple word, `residueAction_tupleWord_at` gives 1 exactly at the inverse translate of the row index and 0 elsewhere. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34361,6 +34362,12 @@ The polynomial, operator and record readers stay fixed.
 The list length and parameter may vary with i, a, b and the
 slot. Then [`residueGenerator_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueGenerators.lean) gives all the shifted
 generator row conditions through k.
+
+To read the contribution of one residue X, take p prime and
+m ≥ 1. For in-range tuple indices i and j, [`residueAction_at`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueEntries.lean)
+computes the (i,j) entry of D(X). If X fails the frame test,
+the entry is zero. If X is the word of tuple g, the entry is
+[the indicator](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueEntries.lean) that j is the inverse translate of i by g.
 
 #### Evaluating products and intertwining equations
 
