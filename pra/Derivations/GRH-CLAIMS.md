@@ -6524,6 +6524,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalFittingScaling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingScaling.lean) | For stable matrices differing by a nonzero scalar, `projector_scale` gives the same projector even for independently chosen sections. In particular, `fitting_nat_scale` shows that multiplying an action by a positive natural number preserves its Fitting projector. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerCompression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerCompression.lean) | Suppose AS ≡ SB and ST ≡ I modulo pᵏ for prime p and p-integral A, B, T. For p-integral coefficients, `scalarHorner_compressAt` gives H(A) ≡ S H(B) T at the same precision for each partial Horner evaluation H. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerEvaluation.lean) | For prime p, a unit basis eigenrow at precision k ≥ 1 and a p-integral block matrix over a commutative rational algebra, `rationalEvaluation_horner` shows that row evaluation commutes modulo pᵏ with Horner evaluation of any polynomial with p-integral coefficients. |
+| [`Analysis/LinearAlgebra/Local/RationalIntegralFitting`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralFitting.lean) | If U and bA have matching traces of powers 1 through m with m, b ≥ 1, `scaled_stable_polynomial` evaluates the polynomial from U at bA to obtain p^a times the Fitting projector of A. For prime p and a at least the computed depth, `stable_coefficients` gives p-integral coefficients. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35403,6 +35404,13 @@ Let A be a p-integral block matrix over a commutative rational algebra.
 For prime p, a unit basis eigenrow at precision k ≥ 1 and a polynomial H
 with p-integral coefficients, [`rationalEvaluation_horner`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerEvaluation.lean)
 gives H(ev(A)) ≡ ev(H(A)) modulo pᵏ.
+
+For m, b ≥ 1, suppose U and bA have matching traces of powers 1 through m.
+Use the characteristic companion of U to form a polynomial of degree
+below m and multiply its coefficients by p^a. By [`scaled_stable_polynomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralFitting.lean),
+its value at bA equals p^a times the Fitting projector of A. For prime p,
+[`stable_coefficients`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralFitting.lean) gives p-integral coefficients whenever a is at
+least the computed depth.
 
 #### Evaluating products and intertwining equations
 
