@@ -6052,6 +6052,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalFieldPowerPresentation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldPowerPresentation.lean) | For prime dimension b = ed with e ≥ 2, `fieldPowerPresentation_linear` reduces a pointwise monic power presentation to degree one and exponent b. Theorem `fieldPowerPresentation_grid` specializes the pointwise determinant equality to the grid shifted by the constant coefficient. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameFieldPowerPresentation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameFieldPowerPresentation.lean) | In prime dimension, `quotient_no_fieldPowerPresentation` excludes the proposed pointwise monic power given an exact field quotient of dimension at least two, a rational section and a normalized row whose evaluation of the quotient is p-integral and satisfies the residue path test. |
 | [`GRH/Completion/OrdinaryTracePowerTest`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTracePowerTest.lean) | Given the prime-dimensional action and an exact field quotient of dimension at least two with a rational section, `level_power_test` supplies a prime above the bound and a normalized row. Exclusion of the proposed pointwise monic power requires integrality and the residue path at that row. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPowerTranspose`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTranspose.lean) | Theorem `transpose_power` commutes transposition with powers. Given Hᵀ = (Hᵀ)²R, `left_square_of_transpose` gives H = RᵀH². |
+| [`Analysis/LinearAlgebra/Matrices/RationalStableProjector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalStableProjector.lean) | Given H = H²R = LH² and H²JH² = H², `stable_of_factors` and `idempotent_of_stable` make P = HJH a projector with PH = HP = H. Theorem `intertwine` transfers intertwiners between the original maps to their projectors. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPowerStabilization`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerStabilization.lean) | For an m × m matrix A, `consecutive` finds j ≤ m and B with Aʲ = Aʲ⁺¹B. Iterating by `power_tail` gives `power_right`, a factorization H = H²R for H = Aᵐ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFittingProjector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingProjector.lean) | The projector `fitting` fixes Aᵐ in dimension m. Theorem `fitting_intertwine` preserves intertwiners between actions of equal dimension. Theorem `fitting_block` preserves linearity over a commutative rational algebra in its regular representation. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFittingSplit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingSplit.lean) | For m ≥ 1 and Aᵐ ≠ 0, `fitting_split_of_singular` shows that a singular A has a nonzero proper Fitting projector. Theorem `fitting_split` accepts a nonzero matrix X with AX = 0 as the singularity witness. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32632,6 +32637,27 @@ match the evaluated action to the local matrices and prove integrality
 and the residue path. Starting with a formal coefficient identity in
 E[X] also requires proving the degree relation and the pointwise
 evaluation identity.
+
+#### A canonical projector for the stable image
+
+For a rational m × m matrix A, set H = Aᵐ. Scan the powers of A from
+exponent m + 1 down to zero. Their column spaces are nested, so two consecutive
+ones have equal rank. [Iterating the resulting factorization](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerStabilization.lean)
+gives H = H²R. Applying the same argument to Aᵀ and
+[transposing back](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTranspose.lean) gives H = LH².
+
+A section on the image of H² gives J with H²JH² = H². Then [P = HJH](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalStableProjector.lean)
+satisfies P² = P and PH = HP = H. Every intertwiner between two
+m-dimensional actions intertwines their [Fitting projectors](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingProjector.lean).
+In particular P commutes with every matrix commuting with A. If A is
+linear over a commutative rational algebra in its regular representation,
+so is P.
+
+For m ≥ 1, if A is singular and H ≠ 0, then
+[P is nonzero and proper](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingSplit.lean).
+To apply this to an action K, one still needs a polynomial D for
+which A = D(K) is singular and Aᵐ ≠ 0. If Aᵐ = 0, the projector
+vanishes and the argument needs another step.
 
 #### A prime product for the selected progression
 
