@@ -6786,6 +6786,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCommutingTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCommutingTest.lean) | If the test matrix F commutes with every action matrix in the table, `commutingTest.actionSum` gives commutation with the sum over the identity fiber of any tag map. The result applies to the source and target sums without multiplicativity. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameAdjoint`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameAdjoint.lean) | In a split local frame at prime p, `frameGram_unimodular` gives p-integral inverse matrices J = BBᵀ + DDᵀ and H = CᵀC + UᵀU. Theorems `frameScale_adjoint` and `returnScale_adjoint` show that Z ↦ JZᵀH fixes the frame scale and its cleared inverse. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalTranspose`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalTranspose.lean) | For prime p and any k, `localPack_transpose` identifies the code of a rectangular rational transpose modulo pᵏ with the transpose of the code. The matrix need not be p-integral. The map `adjoint` sends a square code Z to JZᵀH. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameAdjoint`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameAdjoint.lean) | For prime p and k ≥ 1, `localPack_frame_adjoint` gives inverse Gram matrices modulo pᵏ whose adjoint fixes the codes of the frame scale P and the cleared inverse R. Theorem `localPack_adjoint` also transfers an adjoint identity for any p-integral matrix and p-integral inverse pair. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37155,6 +37156,12 @@ commutes packing with rectangular transposition. Each entry
 is copied before taking its residue, so the code identity
 holds even for nonintegral inputs. On square codes, define
 the adjoint by Z ↦ JZᵀH.
+
+If J and H are p-integral inverses and a p-integral matrix Z
+satisfies JZᵀH = Z, the same identity holds on its packed code.
+For k ≥ 1, [`localPack_frame_adjoint`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameAdjoint.lean) gives an inverse
+pair modulo pᵏ from the two Gram matrices. Their adjoint
+fixes the packed frame scale P and the cleared inverse R.
 
 #### Evaluating products and intertwining equations
 
