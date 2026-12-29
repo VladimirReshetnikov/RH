@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,757 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,758 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -471,6 +471,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalKernelPrecision`](Local/RationalKernelPrecision.lean) | Local matrix congruences | For prime p, `recover_digits` recovers d digits of X given d+c digits of AX, where c clears the denominators of a left inverse. For square A, `singular_of_kernel` gives det A = 0 if AX vanishes at the computed precision and X fails divisibility by p. |
 | [`Analysis/LinearAlgebra/Local/RationalFieldKernel`](Local/RationalFieldKernel.lean) | Local matrix congruences | For a matrix A in the regular representation of a rational field and prime p, `zero_of_kernel` proves A = 0 if AU vanishes at the precision computed from A while U is not divisible by p. |
 | [`Analysis/LinearAlgebra/Local/RationalPrecisionCongruence`](Local/RationalPrecisionCongruence.lean) | Local matrix congruences | For prime p, modAt requires valuation at least k only for the difference of two rational matrices. Theorems `addAt`, `leftAt` and `rightAt` preserve this congruence under addition and multiplication on either side by a p-integral matrix. |
+| [`Analysis/LinearAlgebra/Local/RationalScalarCongruence`](Local/RationalScalarCongruence.lean) | Local matrix congruences | For prime p, `scalarMat_modAt` gives xI ≡ yI modulo pᵏ in every dimension if x − y is p-integral and divisible by pᵏ. The scalars themselves may have denominators divisible by p. |
 | [`Analysis/LinearAlgebra/Local/RationalTraceCongruence`](Local/RationalTraceCongruence.lean) | Local matrix congruences | For prime p, `trace_bound` passes a common entry valuation bound to the trace and `trace_modAt` preserves congruence modulo pᵏ. By `trace_nontrivial`, excluding 0 and cm for the trace excludes 0 and cI for an m × m matrix. |
 | [`Analysis/LinearAlgebra/Local/RationalPowerTraceResidue`](Local/RationalPowerTraceResidue.lean) | Local matrix congruences | For prime p and p-integral square matrices A ≡ B modulo pᵏ, `power_modAt` gives Aⁱ ≡ Bⁱ for every natural i. By `powerTraceResidue_eq_of_modAt` their trace residues agree at the same precision. |
 | [`Analysis/LinearAlgebra/Local/RationalSmallTrace`](Local/RationalSmallTrace.lean) | Local matrix congruences | For prime p, `small_nat_not_atLeast` rules out valuation at least k for a natural r with 1 ≤ r < pᵏ. For naturals r < s with s − r < pᵏ, `small_gap_not_atLeast` rules it out for the rational difference r − s. |
