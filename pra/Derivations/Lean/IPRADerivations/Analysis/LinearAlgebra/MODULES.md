@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,712 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,713 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -335,6 +335,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicIntegral`](Matrices/RationalCharacteristicIntegral.lean) | Rational Cayley–Hamilton | For a p-integral rational matrix of size m, `coeff_integral` proves p-integrality of each characteristic coefficient through index m, even for p ≤ m. |
 | [`Analysis/LinearAlgebra/Matrices/RationalScalarHornerIntegral`](Matrices/RationalScalarHornerIntegral.lean) | Rational Cayley–Hamilton | Given a p-integral matrix and p-integral scalar coefficients, `scalarHorner_integral` gives p-integrality at every partial Horner evaluation. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerTransport`](Matrices/RationalHornerTransport.lean) | Rational Cayley–Hamilton | Each partial scalar Horner evaluation respects rectangular intertwining by `scalarHorner_intertwines` and conjugation by `scalarHorner_conjugate`. For p-integral arguments and coefficients, `scalarHorner_intertwinesAt` preserves precision even for a rational intertwiner with denominators. |
+| [`Analysis/LinearAlgebra/Matrices/RationalHornerCompression`](Matrices/RationalHornerCompression.lean) | Rational Cayley–Hamilton | Suppose AS ≡ SB and ST ≡ I modulo pᵏ for prime p and p-integral A, B, T. For p-integral coefficients, `scalarHorner_compressAt` gives H(A) ≡ S H(B) T at the same precision for each partial Horner evaluation H. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicNilpotent`](Matrices/RationalCharacteristicNilpotent.lean) | Characteristic powers | If the characteristic polynomial agrees with Xᵐ on the interpolation grid, `nilpotent_of_monomial` gives Aᵐ = 0 by Cayley–Hamilton. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicTranslate`](Matrices/RationalCharacteristicTranslate.lean) | Characteristic powers | Theorem `translate_evaluation` evaluates the characteristic polynomial of A + aI at z by evaluating that of A at z − a. |
 | [`Analysis/LinearAlgebra/Matrices/RationalLinearPowerIntegral`](Matrices/RationalLinearPowerIntegral.lean) | Characteristic powers | For a p-integral matrix of size m ≥ 1 with characteristic constant term aᵐ, `integral_of_constant_power` gives p-integrality of the reduced rational a. |
