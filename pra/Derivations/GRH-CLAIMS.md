@@ -6478,6 +6478,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureRecord`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureRecord.lean) | For prime p and m ≥ 1, `signatureRecord_valid` restricts a central weight on units modulo p⁵ᵃ⁺¹ to one signature modulo p⁴ᵃ⁺¹ with p-integral polynomial coefficients. Theorem `signatureRecord_point` gives C times the resulting unit sum at X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceIndex.lean) | For prime p, `shearPiece.index_lt` bounds the index encoding the frame and two diagonal residues by `pieceLimit`, which depends only on p, a and the ambient dimension m. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitTable`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitTable.lean) | For a finite p-integral family, `splitTable` checks the scaled projector test only on the chosen representative of each signature. For prime p and a at least the family depth bound, `splitTable.split` gives a trace split for every row using the representative’s polynomial. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitAddress`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitAddress.lean) | For prime p, `splitAddress_read` recovers the family row and shear piece index by quotient and remainder. Theorems `splitMark_on` and `splitMark_read` select representative rows and piece indices that reproduce their codes on decoding and re-encoding. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35133,6 +35134,13 @@ projector test only at the chosen representatives. For prime
 p and a at least the family depth bound, [`splitTable.split`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitTable.lean)
 gives a trace split at every row with the degree and coefficient
 parameter of its representative.
+
+Give each of the L rows a block of positions of length
+equal to the uniform piece bound. For a shear piece and
+an in-range row, [`splitAddress_read`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitAddress.lean) recovers the
+row and the piece index by quotient and remainder. A
+[marked position](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitAddress.lean) requires a representative row and
+an index that is unchanged by decoding and re-encoding.
 
 #### Evaluating products and intertwining equations
 
