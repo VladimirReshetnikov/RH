@@ -6257,6 +6257,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountFactors`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountFactors.lean) | For j < f, proper width and an in-range frame, `outgoing_of_factors` derives one outgoing shear test from a decomposition of a row of E by residue labels, normalized counts at each label and constant shear counts. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCountBlocks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountBlocks.lean) | Suppose flat index iH + a reads the same data as index a in block i. Then `countBlocks.total` groups the sum of kH natural count rows into k block totals. With normalized counts, `normalizedFactors.total` recovers the decomposition E = ∑ Aᵢ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountRows.lean) | Use the same count rows for W = EZ and the outgoing tests at j < f. Given the normalized counts and `countedRow` conditions at every source, `moves_of_counted` obtains the tests by grouping each list into blocks indexed by residue labels. |
+| [`Analysis/LinearAlgebra/Matrices/RationalDecoratedCounts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDecoratedCounts.lean) | Suppose the normalized count rows of E count accepted pairs of a move and a decoration. If the pairs from i to j correspond bijectively to the pairs from j to i for every i, j, then `normalizedCounts.symmetric` gives E = Eᵀ. The decoration bounds may depend on the ordered pair. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34321,6 +34322,20 @@ the data at offset a in block R. With the conditions above
 on each block and the normalization for the whole list,
 [`moves_of_counted`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountRows.lean)
 gives all the outgoing tests. Both k and H can vary by source.
+
+To prove symmetry, count a move together with a decoration,
+such as a retained arrow. Fix a source i and a target j.
+With L moves and B potential decorations per move, encode
+the pair (a, t) by aB + t. If the count for each move a
+is the number of accepted codes in its block,
+[`decoratedColumn.entry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDecoratedCounts.lean)
+identifies Eᵢⱼ with the number of accepted codes below LB.
+The reverse direction may have different bounds.
+
+For normalized counts, give mutually inverse maps on the
+accepted codes in the two directions for every pair i, j.
+Then [`normalizedCounts.symmetric`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDecoratedCounts.lean)
+yields E = Eᵀ. Individual moves can have different counts.
 
 #### A prime product for the selected progression
 
