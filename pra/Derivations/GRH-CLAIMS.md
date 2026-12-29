@@ -6723,6 +6723,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalFrameIntertwining`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameIntertwining.lean) | For a local frame at prime p with scale P and R = pᵃP⁻¹, `frameScale_links` turns X = P⁻¹YP into PX = YP and XR = RY. It also proves exact equality of the first m rational power traces for matrices of size m. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameKeys`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameKeys.lean) | For prime p and p-integral X and Y in a local frame, `frameKeys_eq` gives matching keys at any precision if X = P⁻¹YP. Conversely, if the keys match at precision k ≥ a + t, `frameKeys_recover` gives p-integral P⁻¹YP with the code of X modulo pᵗ and equal signatures for X and Y modulo pᵏ at any length. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedFrameKeys`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedFrameKeys.lean) | In a local frame at prime p with p-integral X and Y, `frameKeys_unit` gives equal unit tests modulo p if the keys match at precision k ≥ a + 1. At signature precision s = 2(4a + 1) + (mh)², `listedValue.of_frameKeys` gives equal filter outputs for any fixed input weight. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySelection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySelection.lean) | For prime p, a selected shear cell j and p-integral X and Y, `pieceClass.cellSelection_eq` compares the cell test on Y with the code of X modulo p^(5a + 1) when their keys match at precision k ≥ 6a + 1. At signature precision, `pieceClass.listedValue_eq` also gives equal filter outputs for a fixed weight. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36743,6 +36744,14 @@ the same first m + a power traces modulo pˢ. Thus
 [`listedValue.of_frameKeys`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedFrameKeys.lean) gives the same filter decision
 on either side. The input weight is held fixed. Equality of the
 unfiltered sums on matched fibers remains a separate condition.
+
+Fix a shear piece at prime p and a selected cell j. Let X be a
+p-integral matrix in scaled coordinates and Y a p-integral matrix
+in the original coordinates. If their keys match at k ≥ 6a + 1,
+[`pieceClass.cellSelection_eq`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySelection.lean) says the cell accepts Y
+exactly when X has code j modulo p^(5a + 1).
+At k = 2(4a + 1) + (mh)², [`pieceClass.listedValue_eq`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySelection.lean)
+also compares the signature filter on the same input weight.
 
 #### Evaluating products and intertwining equations
 
