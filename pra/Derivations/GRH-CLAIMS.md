@@ -6256,6 +6256,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalCountFactors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountFactors.lean) | For each label i, let Aᵢ sum H count rows. Each has positive total c and selects only rows of F equal to W(VᵢT)/c. For E = ∑ Aᵢ and weights hᵢ equal to H as rationals, `normalizedFactors.weighted_mul` gives EF = W((∑ hᵢVᵢ)T). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountFactors`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountFactors.lean) | For j < f, proper width and an in-range frame, `outgoing_of_factors` derives one outgoing shear test from a decomposition of a row of E by residue labels, normalized counts at each label and constant shear counts. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCountBlocks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountBlocks.lean) | Suppose flat index iH + a reads the same data as index a in block i. Then `countBlocks.total` groups the sum of kH natural count rows into k block totals. With normalized counts, `normalizedFactors.total` recovers the decomposition E = ∑ Aᵢ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountRows.lean) | Use the same count rows for W = EZ and the outgoing tests at j < f. Given the normalized counts and `countedRow` conditions at every source, `moves_of_counted` obtains the tests by grouping each list into blocks indexed by residue labels. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34311,6 +34312,15 @@ total c and select only rows of F equal to the source weight row
 acted on by the shear R and then the frame at j, divided by c.
 If every label has shear count H, summing over R gives exactly
 the shear translate at j with its multiplicities.
+
+The same count rows can serve both the normalization W = EZ
+and these tests at j < f. For each source take a list of length
+kH, where k counts labels and H is the homogeneous count at
+that source. Require that the data at index R·H + a agree with
+the data at offset a in block R. With the conditions above
+on each block and the normalization for the whole list,
+[`moves_of_counted`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountRows.lean)
+gives all the outgoing tests. Both k and H can vary by source.
 
 #### A prime product for the selected progression
 
