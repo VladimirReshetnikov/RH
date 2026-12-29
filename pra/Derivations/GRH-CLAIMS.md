@@ -6553,6 +6553,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalScalarDetection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScalarDetection.lean) | Suppose Z is a p-integral matrix in the regular algebra of a field and e bounds the clearing exponent of the computed inverse. At a unit basis eigenrow of precision at least e + 1, `scalarEvaluation_zero` gives Z = 0 if LZu vanishes modulo p^(e + 1). |
 | [`Analysis/LinearAlgebra/Local/RationalTraceDetection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceDetection.lean) | For p-integral block matrices over a field and a unit basis eigenrow of precision at least k, agreement of evaluated traces modulo pᵏ at k ≥ `traceDepth` implies equality of their diagonal block sums by `partialTrace_of_readings`. Thus their full traces agree exactly. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceDetection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceDetection.lean) | For p-integral block matrices A and B over a field, `readingDepth` maximizes the required precision over powers 1 through mh. With a unit basis eigenrow of positive precision at least k, `sameTraces_of_readings` recovers equality of those power traces from matching evaluated signatures of length at least mh modulo pᵏ at or above this depth. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFittingTraceTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingTraceTransfer.lean) | For m × m matrices A and B with m ≥ 1 and matching traces of powers 1 through m, `trace_fitting_of_sameTraces` gives equal traces of their Fitting projectors. By `fitting_proper_of_sameTraces`, if A has a nonzero proper stable image then so does B. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35599,6 +35600,12 @@ this large and a unit basis eigenrow of positive precision at least k.
 If the evaluated signatures agree modulo pᵏ through at least mh powers,
 [`sameTraces_of_readings`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceDetection.lean) gives exact equality of the first mh
 power traces on the full block space.
+
+Suppose A and B have size m ≥ 1 and matching traces of powers
+1 through m. A single polynomial of degree below m computes both
+Fitting projectors, so [`trace_fitting_of_sameTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingTraceTransfer.lean)
+gives equal traces of the projectors. By [`fitting_proper_of_sameTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingTraceTransfer.lean),
+a nonzero proper stable image for A implies one for B.
 
 #### Evaluating products and intertwining equations
 
