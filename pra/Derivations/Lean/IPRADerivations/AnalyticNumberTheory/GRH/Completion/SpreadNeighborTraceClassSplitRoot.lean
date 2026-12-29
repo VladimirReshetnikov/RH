@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.GeometricResidues
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitGenerator
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totient
 
@@ -40,12 +41,7 @@ theorem stride_pos (hp : Γ ⊢[PRAAx] Primes.prime p) (hq : Γ ⊢[PRAAx] le on
   have d := e.wk.eqTrans ((congrMul (.eqRefl q) Prf.hyp0).eqTrans (mul_zero _))
   exact lt_irrefl one _ (by ipra_le! with [hp.andE₁.wk,h.wk,d])
 
-theorem cop_square (hp : Γ ⊢[PRAAx] Primes.prime p) (hx : Γ ⊢[PRAAx] le one x)
-    (hn : Γ ⊢[PRAAx] neg (rem x p ≐ zero)) :
-    Γ ⊢[PRAAx] gcd x (p*p) ≐ one :=
-  let u := Common.pos_of_one_le hx
-  let c := gcd_comm_one u (gcd_prime hp hn)
-  coprime_mul u c c
+export ModularArithmetic.GeometricResidues (cop_square)
 
 theorem square_phi (hp : Γ ⊢[PRAAx] Primes.prime p) :
     Γ ⊢[PRAAx] phi (p*p) ≐ p*monus p one := by

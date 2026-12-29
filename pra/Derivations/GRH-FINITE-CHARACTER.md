@@ -1403,6 +1403,50 @@ $U_{f_g(i),f_g(j)}=U_{i,j}$. [Simultaneous invariance](Lean/IPRADerivations/Anal
 gives commutation even if the entries use different rational codes.
 The proof still needs the split action law on the ambient rows.
 
+### A prime dimension for the marked packet
+
+For the canonical marked function $f$ on $GL_n(\mathbf F_p)$, let
+$U_b$ be the unipotent radical of the stabilizer of the first $b$
+coordinates. For **prime** $n$, [`prime_dimension_radical`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimeRadical.lean)
+proves in iPRA that for $0<b<n$ and any $i,j$ in the group,
+
+$$
+\sum_{u\in U_b} f(iuj)=0.
+$$
+
+The proof needs no idempotence hypothesis. After duality, it suffices
+to consider $b\le n-b$. For a translate $g$ start with the coordinate
+space $W$ and append $gW,g^2W,\ldots$ until the first dependence.
+Write $P$ for the last independent prefix. The intersection
+$W\cap gP$ has positive dimension. If its dimension is less than $b$,
+[transfer](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMixedTransfer.lean)
+reduces the rank. Otherwise $P$ is invariant. If $P$ is proper,
+[sum over its radical too](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnInvariantCoset.lean).
+Every row has the original sum $S$, and every column has sum zero in
+a basis adapted to $P$. [Finite Fubini](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalConstantRows.lean)
+gives $|U_P| S=0$. The only remaining case has $n=bk$ independent
+columns in $k$ full blocks. Primality forces $b=1$, covered by
+[line cancellation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLineRadical.lean).
+
+**Applicability to the ordinary query.** The determinant construction
+currently uses a power of three. The alternative [bounded prime search](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Bertrand/BertrandRank.lean)
+gives an odd prime $n$ with $x^5<n\le 3x^5$. Under the supply guard,
+[`query_prime_rank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimeRank.lean)
+uses the same two level primes. For each exceptional prime $\ell$,
+one of them, $q\ne\ell$, satisfies
+
+$$
+1+q+\cdots+q^{n-1}\nmid\ell^u\qquad (u\ge 0).
+$$
+
+The choice works for **all** $u$ at once. A collision among
+$\ell^u q^i$ modulo $q^n-1$ for $0\le i<n$ would give a fixed point
+of multiplication by $q$, contradicting this divisibility test.
+[Both conclusions at the same rank](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimeRank.lean)
+are available independently of the remaining representation and
+determinant estimates. Applying them to the existing determinant
+argument still requires transporting that construction to the prime rank.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
