@@ -108,7 +108,7 @@ private theorem phase_before_weight (q J k B p b : PTm n) (hb : Γ ⊢[PRAAx] le
     Γ ⊢[PRAAx] le p (samplingClock q J k B p b) :=
   let o := observationClockAtRadius p B (anchor J) (termCountFor q J k)
   le_trans (le_trans (le_add_right _ _) (le_add_right (meshPrecisionAtRadius p B (anchor J)) _))
-    (le_trans (le_congr (Common.mul_one_right o) (.eqRefl _) (mul_le_mul_left o hb))
+    (le_trans (PowerTactics.pt_mul_le_mul_left_one o hb)
       (le_trans (le_succ_self _) (le_add_right (comparisonBit o b) _)))
 
 /-- `termCountFor q J k = 128·(k + offset q J)·A`. -/
@@ -134,7 +134,7 @@ theorem cutoff_large (q J s k : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     change Γ ⊢[PRAAx] le (binaryLength M) (two*(num 5*(s+binaryLength M)))
     ipra_le 10*sl (zero_le s)+9*sl (zero_le (binaryLength M))
   exact le_trans hM (le_trans (binary_length_correct M).andE₁ (le_trans (unit_monotone bits)
-    (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (two*t)) hq))))
+    (PowerTactics.pt_mul_le_mul_right_one (unit (two*t)) hq)))
 
 /-- **One stage against every later corrected prefix.** -/
 theorem stage_against_later (q J s k steps K p a b u v den : PTm n)

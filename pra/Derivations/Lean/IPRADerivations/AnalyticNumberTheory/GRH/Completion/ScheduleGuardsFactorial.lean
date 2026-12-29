@@ -53,10 +53,6 @@ theorem le_cancel {d a b : PTm n} (hd : Γ ⊢[PRAAx] le one d) (h : Γ ⊢[PRAA
 
 theorem one_le_two : Γ ⊢[PRAAx] le (one : PTm n) two := le_succ_self one
 
-/-- `X ≤ e·X` for `1 ≤ e`. -/
-theorem le_mul_of_one_le (e X : PTm n) (he : Γ ⊢[PRAAx] le one e) : Γ ⊢[PRAAx] le X (e*X) :=
-  le_congr (one_mul X) (.eqRefl _) (mul_le_mul_right X he)
-
 /-- `2^(5m) = 32^m`. -/
 theorem dyadic_fifth (m : PTm n) : Γ ⊢[PRAAx] pw two (num 5*m) ≐ pw (num 32) m := by
   ipra_pow_eq

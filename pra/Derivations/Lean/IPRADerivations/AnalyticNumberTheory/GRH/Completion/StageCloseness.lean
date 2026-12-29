@@ -58,6 +58,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.StageCloseness
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.PowerTactics (pt_mul_le_mul_left_one pt_mul_le_mul_right_one)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
@@ -94,12 +95,6 @@ private theorem length_paid {x b : PTm n} (h : Γ ⊢[PRAAx] le x (unit b)) :
 private theorem strict_bound (x : PTm n) : Γ ⊢[PRAAx] le x (unit (strictBinaryLength x)) :=
   Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength x
 
-private theorem le_mul_left {U V : PTm n} (hU : Γ ⊢[PRAAx] le one U) : Γ ⊢[PRAAx] le V (U*V) :=
-  le_congr (one_mul V) (.eqRefl _) (mul_le_mul_right V hU)
-
-private theorem le_mul_right {U V : PTm n} (hU : Γ ⊢[PRAAx] le one U) : Γ ⊢[PRAAx] le V (V*U) :=
-  le_congr (Common.mul_one_right V) (.eqRefl _) (mul_le_mul_left V hU)
-
 /-- **The offset of the degree is at least the bit lengths of the anchor and of the level, and at
 least `19`.** -/
 theorem offset_lower (q J : PTm n) :
@@ -123,11 +118,13 @@ theorem offset_lower (q J : PTm n) :
     le_congr (Common.mul_one_right _) (.eqRefl _)
       (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono h7 hA)
   have cap : Γ ⊢[PRAAx] le X (unit (offset q J)) := strict_bound X
-  have aX : Γ ⊢[PRAAx] le A X := le_trans (le_mul_left (unit_positive (num 7)))
-    (le_mul_left (Common.one_le_mul _ _ Common.one_le_two (le_trans (Common.one_le_succ (num 2047)) hM)))
+  have aX : Γ ⊢[PRAAx] le A X := le_trans (pt_mul_le_mul_right_one A (unit_positive (num 7)))
+    (pt_mul_le_mul_right_one V
+      (Common.one_le_mul _ _ Common.one_le_two (le_trans (Common.one_le_succ (num 2047)) hM)))
   have qX : Γ ⊢[PRAAx] le q X :=
-    le_trans (le_succ_self q) (le_trans (le_mul_left (unit_positive (num 11))) (le_trans (le_mul_right hS)
-      (le_trans (le_mul_left Common.one_le_two) (le_mul_right (le_trans (Common.one_le_succ (num 127)) hV)))))
+    le_trans (le_succ_self q) (le_trans (pt_mul_le_mul_right_one (succ q) (unit_positive (num 11)))
+      (le_trans (pt_mul_le_mul_left_one _ hS) (le_trans (pt_mul_le_mul_right_one M Common.one_le_two)
+        (pt_mul_le_mul_left_one _ (le_trans (Common.one_le_succ (num 127)) hV)))))
   have big : Γ ⊢[PRAAx] le (unit (num 19)) X :=
     le_congr ((pw_numeral 2 19).eqTrans (by ipra_ring)).eqSymm (.eqRefl _)
       (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono (mul_le_mul_left two hM) hV)

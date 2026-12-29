@@ -41,7 +41,7 @@ open ActualScheduleClock (demand degreeProgram)
 open PoleSumChart (polarApart polarRadius polarCap)
 open PoleSumFactor (polarSide productSide)
 open ScheduleGuardsHorizon (degree_upper degree_floor degree_demand_lower)
-open ScheduleGuardsFactorial (one_le_two le_mul_of_one_le linear_le_dyadic)
+open ScheduleGuardsFactorial (one_le_two linear_le_dyadic)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -67,7 +67,8 @@ theorem polar_low (A Ag e J b k m : PTm n) (hA : Γ ⊢[PRAAx] le A Ag) (he : Γ
   le_trans (by ipra_pow_le with [hA, hk] : Γ ⊢[PRAAx] le _ (pw (num 32) m*(Ag*pw two (b+num 8))))
     (le_trans (mul_le_mul_left _ hC)
       (le_trans (le_congr (pw_mul_bases (num 32) two m) (.eqRefl _)
-        (pw_le_pw m (by ipra_le! with [hJ] : Γ ⊢[PRAAx] le (num 32*two) J))) (le_mul_of_one_le e _ he)))
+        (pw_le_pw m (by ipra_le! with [hJ] : Γ ⊢[PRAAx] le (num 32*two) J)))
+        (PowerTactics.pt_mul_le_mul_right_one _ he)))
 
 /-- **The polar side at one stage**, from the separations and a lower bound of the demand. -/
 theorem polar_side_at_stage (rb r0 Ru Rt : PTm 1) (ctr : PTm 2) (cap : PTm 2) (extra : PTm 3)
