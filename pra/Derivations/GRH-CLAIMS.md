@@ -6327,6 +6327,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedReindex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedReindex.lean) | If a permutation P preserves the weight codes and F(Pj) = G(j) for each j in range, `weighted_reindex` equates the two weighted matrix sums. The families can use different parameters. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceResidue`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceResidue.lean) | For prime p, p-integral coefficients and an in-range label R, `pieceClass.residue_forward` sends conjugation on selected codes to right multiplication of their sample residues by `pieceShift` modulo p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceTest.lean) | For prime p, p-integral coefficients and an in-range label R, `pieceTerm_conjugate` matches the unshifted matrix test on the conjugated code to the shifted test on the original code. Both tests vanish off the selected class. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceSum.lean) | Fix prime p, p-integral coefficients, a selected code and an in-range label R. Let G be its unit modulo p⁵ᵃ⁺¹. If V preserves the identity and multiplication on both sides by G and O commutes with V(G), `pieceSum_shift` equates the sums weighted by tr(O V(j)) for shifts I and the shear of R modulo p. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34126,6 +34127,17 @@ elsewhere. Under the same assumptions on p, the coefficients
 and R, [`pieceTerm_conjugate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceTest.lean) equates the term at GjH
 with shift I to the term at j with shift S. This holds for
 all codes in range because the membership bit is invariant.
+
+Fix a prime p, p-integral polynomial coefficients and a
+selected code i. For frame width b take R in the range of
+b × (m − b) codes modulo p. Let G be its unit modulo p⁵ᵃ⁺¹
+and S its shear modulo p. Assume that the reader V sends the
+identity to the identity and respects multiplication on both
+sides by G for every code in range at the higher precision.
+Suppose also that O commutes with V(G). Weight each term
+by tr(O V(j)). For any matrix test J, [`pieceSum_shift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceSum.lean)
+equates the [finite sums](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceSum.lean) with shifts I and S. The selected
+code i certifies the permutation used to reindex the sum.
 
 #### Evaluating products and intertwining equations
 
