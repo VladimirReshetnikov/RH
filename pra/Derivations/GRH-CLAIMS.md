@@ -6536,6 +6536,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerPropagation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerPropagation.lean) | Suppose left multiplication by A and B increases the cutoff for row agreement by at most t. Then `horner_rows` bounds the increase by i·t after i Horner steps, and `horner_propagates` gives the bound (d + 1)·t for evaluation at degree d. |
 | [`Analysis/LinearAlgebra/Matrices/RationalNestedHorner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNestedHorner.lean) | For any two Horner companions of equal size, `nestedHorner_rows` gives agreement of F(G(A)) and F(G(B)) from row (d + 1)(e + 1) onward, where d and e bound the degrees of F and G. If the last row is in this range, `nestedHorner_of_companion` uses it to recover the evaluation on either companion. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerComposition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerComposition.lean) | For D ≥ (d + 1)(e + 1), read the last row of F(G(S)) on the shift S of size D + 1. Theorem `scalarHorner_composition` proves that these coefficients give F(G(A)) in a single Horner evaluation for every square matrix A of size at most D + 1. |
+| [`Analysis/LinearAlgebra/Matrices/RationalIntegralCompanion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralCompanion.lean) | Horner companions have well-formed entries. For a prime p, `hornerCompanion_integral` gives a p-integral companion from p-integral coefficients and `shift_integral` gives a p-integral shift of every size. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35472,6 +35473,11 @@ By [`scalarHorner_composition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matr
 a polynomial H of degree at most D with H(A) = F(G(A)) for
 every square matrix A of size at most D + 1. Its coefficients
 are independent of A.
+
+The entries of any Horner companion are well formed. For prime p,
+[`hornerCompanion_integral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralCompanion.lean) gives p-integrality of the companion
+when its coefficients are p-integral. In particular the fixed shift S
+is p-integral in every dimension.
 
 #### Evaluating products and intertwining equations
 
