@@ -6561,6 +6561,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRelationTraces`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRelationTraces.lean) | For p-integral block matrices A and B over a field, `sameTraces_of_relation` recovers equal traces of powers 1 through mh of the cleared values of a fixed monic block polynomial of degree d from matching evaluated signatures modulo pᵏ. The length N must satisfy m ≤ N + 1 and (mh + 1)(d + 1) ≤ N, with k at least the computed pair depth and row precision at least k and one. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSharedReading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSharedReading.lean) | Given a resolved relation for A, `resolved_reading_of_signature` uses the p-integral test coefficients from A to select an in-range shear candidate for ev(B). It assumes matching evaluated signatures of length m + a modulo p^(4a + 1), with sufficient length, separation depth, coefficient depth, row precision and splitting cost allowance for B. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSharedDepth`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSharedDepth.lean) | For a finite family, `sharedDepth` takes the maximum over ordered pairs using the first member’s relation on the second. At any exponent a at least that large, `sharedDepth.bounds` supplies the splitting cost, coefficient depth, separation and signature length bounds for every pair. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAcceptedTable`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAcceptedTable.lean) | In each row, `acceptedTable` requires a p-integral matrix and p-integral coefficients for the selected test, with an in-range shear candidate. For prime p, `acceptedTable.coverage` gives a matching position for every matrix in the family. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35661,6 +35662,12 @@ in the family, applying the first member’s relation to the second.
 For every a at least that maximum, [`sharedDepth.bounds`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSharedDepth.lean)
 bounds the splitting cost and coefficient depth by a, the separation
 depth by 4a + 1 and the required signature length by m + a.
+
+Check that each matrix and the coefficients selected by its signature
+are p-integral and that the selected test gives an in-range shear candidate.
+Then [`acceptedTable.integrals`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAcceptedTable.lean) supplies the coefficient checks
+for the records. For prime p, [`acceptedTable.coverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAcceptedTable.lean)
+gives coverage of the whole family.
 
 #### Evaluating products and intertwining equations
 
