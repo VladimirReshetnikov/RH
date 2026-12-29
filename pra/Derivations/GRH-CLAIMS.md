@@ -6546,6 +6546,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalReadingCoefficients`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReadingCoefficients.lean) | The program `blockReading` starts with the leading coefficient s and puts the scalar reading of block j at index d − j for j < d. For prime p and a unit basis eigenrow, `blockReading_integral` gives p-integral coefficients from a p-integral s and block column. |
 | [`Analysis/LinearAlgebra/Local/RationalMonicIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMonicIntegral.lean) | For prime p and p-integral K and sC, `scaled_lower_integral` gives p-integrality of each partial sum of the lower terms after scaling by s. If s is also p-integral, `scaled_monic_integral` extends this to the full scaled monic block polynomial at K. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingStep`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingStep.lean) | For a p-integral block action and scaled coefficient column, `reading_step` transfers one monomial from the weighted Horner prefix to the evaluated sum of lower terms. Their sum is unchanged modulo pᵏ at a unit basis eigenrow of precision k ≥ 1. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMonicReading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMonicReading.lean) | For a p-integral block matrix K over a commutative rational algebra, assume s and the scaled coefficient column sC are p-integral. At a unit basis eigenrow of precision k ≥ 1, `rationalEvaluation_monic` recovers the evaluation of the scaled monic block polynomial modulo pᵏ by scalar Horner evaluation at ev(K). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35542,6 +35543,14 @@ algebra and sC is a p-integral column of coefficients. At a unit basis
 eigenrow of precision k ≥ 1 for prime p, [`reading_step`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingStep.lean) moves
 the term of degree j < d from the weighted Horner prefix to the
 evaluated sum of lower terms. The sum of the two parts stays fixed
+modulo pᵏ.
+
+Let K be a p-integral block matrix over a commutative rational algebra
+and take s and sC p-integral. At a unit basis eigenrow of precision
+k ≥ 1 for prime p, [`reading_prefix`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMonicReading.lean) tracks the sum of the
+evaluated lower terms and the weighted Horner prefix. At the final step,
+[`rationalEvaluation_monic`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMonicReading.lean) identifies scalar Horner evaluation
+at ev(K) with the evaluation of the scaled monic block polynomial
 modulo pᵏ.
 
 #### Evaluating products and intertwining equations
