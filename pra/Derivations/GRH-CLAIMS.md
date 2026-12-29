@@ -6145,6 +6145,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorSplitting`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSplitting.lean) | For square U of full column rank, `resolved_inBasis` transports a resolved splitting to (U ⊗ I)A(U⁻¹ ⊗ I) using the inverse computed from U. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledSectionRank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledSectionRank.lean) | From UV ≡ pʳI modulo pʳ⁺¹, `scaled_section_inverse` gives an exact rational right inverse of U. For square U, `scaled_section_rank` proves full column rank and both inverse identities for the matrix computed from U alone. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReadingShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReadingShear.lean) | For a resolved field action and a local reading at a normalized eigenrow of the required precision, `reading_shear` gives a proper Smith cut, constant shear counts modulo pᵏ and vanishing of the lower left block at precision e + k in the same coordinates. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAffineChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAffineChoice.lean) | Given a positive count of solutions of WZ + Y = ZT, `affineChoice_spec` selects the first packed solution in the filtered enumeration and proves it is in range. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMultiple`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMultiple.lean) | At a fixed modulus of at least two, `shearCounts_multiple` preserves the homogeneous count for every shear label when H is replaced by Hc for any natural c. Theorem `shearCounts_power` raises the exponent of a multiplier that is a power of the label base. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33143,6 +33145,23 @@ proper Smith cut for the evaluated scaled projector. In that basis
 the diagonal blocks of W give constant shear counts modulo pᵏ and
 the lower left block vanishes modulo pᵉ⁺ᵏ. The inverse J may have
 denominators at p.
+
+#### Using a common multiple for the shear weights
+
+Fix the modulus M ≥ 2 and packed actions W, T. Suppose WZ + Y = ZT
+has as many solutions as WZ = ZT. The zero matrix solves the latter,
+so [`affineChoice_spec`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAffineChoice.lean) selects a solution
+of the former. For any natural c, right multiplication by the scalar
+matrix cI gives a solution with target cY. Translation by this
+solution recovers the homogeneous count even when c is a nonunit
+modulo M.
+
+Applying this to every shear label
+[replaces the multiplier H by Hc](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMultiple.lean)
+at the same modulus. In particular, if a label base q gives
+multipliers qʳ for different actions, any common upper bound s
+on the exponents lets each action use qˢ while retaining its
+own homogeneous count.
 
 #### Weighted row tests by reversible shears
 
