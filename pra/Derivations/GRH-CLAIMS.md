@@ -6294,6 +6294,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalInverseMotion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInverseMotion.lean) | Under the shear reduction hypotheses with UB = 0, CB = I, UD = I and UKB vanishing at precision 2a + k, `inverse_motion` makes L = (I − M)K(I + M) p-integral and congruent to K(I − BRU) modulo pᵏ. Its diagonal blocks agree with those of K at precision a + k and ULB = UKB. |
 | [`Analysis/LinearAlgebra/Local/RationalShearNeighborhood`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearNeighborhood.lean) | Require X, MX, XM and MXM to vanish at precision k. If M² = 0, `neighborhood.move` and `neighborhood.unmove` preserve this condition under conjugation by I ± M. If pᵃM is p-integral, precision 2a + k on X suffices by `neighborhood.of_bound`. |
 | [`Analysis/LinearAlgebra/Local/RationalShearFlag`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlag.lean) | At n = 2e + k, `strongPlane` requires the plane relations at precision n and UAB vanishing at precision n + e. A plane at precision n + e suffices. For p-integral K commuting with A at precision n, `strongPlane.corner` gives UKB vanishing at precision e + k. |
+| [`Analysis/LinearAlgebra/Local/RationalShearFlagMotion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagMotion.lean) | For p-integral Z, `strongPlane.move` and `strongPlane.unmove` preserve the strengthened plane in the same frame when A is conjugated by I ± p⁻ᵉBZU. The lower left block UAB stays fixed. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33167,6 +33168,13 @@ at precision n + e gives this condition by
 [`strongPlane.of_deeper`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlag.lean). For p-integral K with AK ≡ KA
 at precision n, [`strongPlane.corner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlag.lean) gives UKB ≡ 0 at
 precision e + k.
+
+Take p-integral Z and M = p⁻ᵉBZU. Conjugating A by I + M
+adds p⁻ᵉBZ(UAB) to AB and subtracts p⁻ᵉ(UAB)ZU from UA.
+Both corrections vanish at precision n. The block UAB itself
+is unchanged because UB = 0. Thus [`strongPlane.move`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagMotion.lean)
+keeps the strengthened plane in the same frame. Negating Z
+gives the reverse conjugation by [`strongPlane.unmove`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagMotion.lean).
 
 #### Recovering the action after clearing denominators
 
