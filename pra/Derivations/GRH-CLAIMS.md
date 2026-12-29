@@ -6694,6 +6694,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/FiniteKeyMembership`](Lean/IPRADerivations/Foundations/FiniteKeyMembership.lean) | The bit `contains` tests whether a key occurs among the first N rows. Any matching row makes it one by `contains_of_hit`. If it is one, `contains_spec` certifies that lookup returns an index below N with the requested key, even if the key occurs more than once. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHighKey`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHighKey.lean) | With s = 2(4a + 1) + (mh)², `highKey` records the first m + a power traces of each evaluation modulo pˢ. Theorems `highKey.hit` and `highKey.spec` relate membership to an actual row, even for repeated signatures. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedWeights`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedWeights.lean) | For each index, `listedWeights` takes the canonical matrix lift modulo pˢ, where s = 2(4a + 1) + (mh)². It keeps the signed input weight once if the lift is invertible modulo p and its signature occurs in the list. Otherwise the output is zero. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedSupport.lean) | For prime p, a resolved family over a field with mh ≥ 1, a at least the shared depth and a unit basis eigenrow of precision at least 2(4a + 1) + (mh)², `listedWeights.support` proves that every nonzero filtered weight has a well-formed lift with split count one. The length and input weights are arbitrary. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36535,6 +36536,14 @@ invertible modulo p and whether its signature occurs in the
 list. It keeps the original signed weight when both tests
 succeed and gives zero otherwise. Several matching rows
 still give the input weight just once.
+
+Take p prime and a resolved family over a field with mh ≥ 1.
+Choose a at least the shared depth and a unit basis eigenrow of
+precision at least s. For any p-integral matrix,
+[`listedValue.cover`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedSupport.lean) gives either zero weight or split
+count one. Canonical lifts are p-integral and well formed, so
+[`listedWeights.support`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedSupport.lean) supplies the support condition for
+the chart integral for any input weights and any list length.
 
 #### Evaluating products and intertwining equations
 
