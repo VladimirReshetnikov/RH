@@ -6541,6 +6541,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedComposedChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedComposedChoice.lean) | For p-integral A, B, F and G with G(A) ≡ B modulo p^(4a + 1), `polynomialChoice_compose` transfers a successful shear test by F on B to a p-integral polynomial test on A under the composition size bounds. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedTest.lean) | For a resolved field summand with the required trace match, depth and precision, suppose G(V) agrees with the evaluated cleared block polynomial modulo p^(4a + 1). Given p-integral V and G and the composition size bounds, `resolved_local_test` yields an in-range shear candidate on V with p-integral test coefficients independent of V. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationPowers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationPowers.lean) | For a p-integral block matrix K over a commutative rational algebra and any p-integral right factor D, `rationalEvaluation_power_product` gives ev(KʲD) ≡ ev(K)ʲ ev(D) modulo pᵏ at a unit basis eigenrow of precision k ≥ 1. If ev(D) ≡ sI, `rationalEvaluation_power_scalar` gives s ev(K)ʲ at the same precision. |
+| [`Analysis/LinearAlgebra/Matrices/RationalWeightedHorner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedHorner.lean) | For coefficients a₀ through a_d in descending degree order, `weightedPrefix_step` separates the term a_{d−j} Aʲ at j < d. The weighted prefix starts at the full polynomial and ends at a₀ Aᵈ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35508,6 +35509,12 @@ a p-integral block matrix over a commutative rational algebra and
 D any p-integral right factor. For every exponent j,
 [`rationalEvaluation_power_product`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationPowers.lean) gives ev(KʲD) ≡ ev(K)ʲ ev(D)
 modulo pᵏ. If ev(D) ≡ sI, the same precision gives s ev(K)ʲ.
+
+Write Wⱼ for the Horner evaluation of the first d − j + 1
+coefficients multiplied on the right by Aʲ. For j < d,
+[`weightedPrefix_step`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedHorner.lean) gives Wⱼ = a_{d−j} Aʲ + W_{j+1}.
+The endpoints are the full polynomial at j = 0 and the leading
+term a₀ Aᵈ at j = d, including when d = 0.
 
 #### Evaluating products and intertwining equations
 

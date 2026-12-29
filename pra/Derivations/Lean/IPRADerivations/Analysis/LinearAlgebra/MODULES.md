@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,722 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,723 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -327,6 +327,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalShiftedTraceEntry`](Matrices/RationalShiftedTraceEntry.lean) | Shifted diagonal sums | For q, p ≥ 2, `shiftedColumn_trace` reads each entry as a trace of the regular action times X. Theorem `leftSlotRows_shifted` subtracts two traces at the same simultaneous index even when the copy counts differ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotSectionLookup`](Matrices/RationalSlotSectionLookup.lean) | Shifted diagonal sums | For q, p ≥ 2 and j < f, `slotSection_total` factors the total size as a(Mb). For fixed outer indices r and t, `shiftedSection_at` gives the trace difference at the simultaneous index corresponding to r(Mb) + vb + t. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerTrace`](Matrices/RationalHornerTrace.lean) | Rational Cayley–Hamilton | The scalar specialization of matrix Horner reads coefficients from the leading end. Theorem `trace_scalarHorner_succ` pairs the next step with any test W by pairing the previous step with AW. |
+| [`Analysis/LinearAlgebra/Matrices/RationalWeightedHorner`](Matrices/RationalWeightedHorner.lean) | Rational Cayley–Hamilton | For coefficients a₀ through a_d in descending degree order, `weightedPrefix_step` separates the term a_{d−j} Aʲ at j < d. The weighted prefix starts at the full polynomial and ends at a₀ Aᵈ. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianCharacteristicBoundary`](Matrices/GaussianCharacteristicBoundary.lean) | Rational Cayley–Hamilton | Evaluating the Gaussian characteristic variation at zero gives `coefficient_end`, the final recurrence involving the constant coefficient. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicVariation`](Matrices/RationalCharacteristicVariation.lean) | Rational Cayley–Hamilton | Taking real parts gives the rational characteristic recurrence `value_succ` and its endpoint `value_end`. The trace multiplier is real and `coeff_zero` gives leading coefficient one. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicHorner`](Matrices/RationalCharacteristicHorner.lean) | Rational Cayley–Hamilton | Theorem `coefficients_monic` reads the leading coefficient of det(XI − Ā) as one. Theorem `partial_succ` pairs each rational Horner prefix with a test matrix. |
