@@ -1,6 +1,6 @@
 # `Analysis/Logarithm` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 68 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 69 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -72,3 +72,4 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Logarithm/FiniteSeries/MercatorEuler`](FiniteSeries/MercatorEuler.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (E0) | Reads the original finite Mercator synthetic slope through its exact alternating geometric Euler residual. |
 | [`Analysis/Logarithm/FiniteSeries/MercatorSum`](FiniteSeries/MercatorSum.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (E0) | Builds a single finite polynomial of the original affine Mercator summands and pays the aggregate tail on the closed disk in iPRA. |
 | [`Analysis/Logarithm/FiniteSeries/MercatorPolynomial`](FiniteSeries/MercatorPolynomial.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (E0) | Proves the closed iPRA tail estimate of the actual dilated finite Mercator polynomial at a computed precision for any strict rational radius. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/HarmonicWeightedValuationBounds`](PositiveAxis/Bounds/HarmonicWeightedValuationBounds.lean) | Rational logarithm bounds | Defines `harmonicLogWeight`, `harmonicValSum`, `harmonicExponentSum`, and `valSum` with `TerminalGainWeight.column` bridges (`column_val_sum_eq`, `column_linear_val_sum_eq`), multiplicativity/monotonicity/stabilization laws, binary-ceiling bounds `harmonicValSum_le_of_le_two_pow` and `harmonicValSum_lower_of_two_pow_le_R` at horizon `L ≥ B·N` (without `L ≥ B·m`), and smooth `RationalLogarithmRate.under` absorption (`under_reciprocal_{R,of_pos}`, `under_R_harmonic`, `under_smooth_{of_below,absorbed_of_below}`) (`0` `GRH/` imports). |
