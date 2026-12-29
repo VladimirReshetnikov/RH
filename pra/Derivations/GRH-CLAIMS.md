@@ -6254,6 +6254,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalCountProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountProduct.lean) | Suppose row i of E sums H > 0 count rows. Each count row must have positive total c and select only rows of G equal to row i of W divided by Hc. Then `normalizedCounts.product` gives W = EG. Both H and the totals may vary. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSumFactors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSumFactors.lean) | Suppose AᵢF = W(BᵢT) for each i < k. Then `matSum_factors` gives (∑ Aᵢ)F = W((∑ Bᵢ)T). Only the first r entries of row zero of each Aᵢ are needed, and r or k may be zero. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCountFactors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountFactors.lean) | For each label i, let Aᵢ sum H count rows. Each has positive total c and selects only rows of F equal to W(VᵢT)/c. For E = ∑ Aᵢ and weights hᵢ equal to H as rationals, `normalizedFactors.weighted_mul` gives EF = W((∑ hᵢVᵢ)T). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountFactors`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountFactors.lean) | For j < f, proper width and an in-range frame, `outgoing_of_factors` derives one outgoing shear test from a decomposition of a row of E by residue labels, normalized counts at each label and constant shear counts. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34290,6 +34291,16 @@ puts the rows of WᵀF in the row space of the radical Gram matrix
 acting at j. Applying this to a trace difference requires the
 symmetric move weights, the outgoing factorizations and the identity
 expressing that difference as WᵀF.
+
+For one source i, [`outgoing_of_factors`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountFactors.lean)
+derives the required factorization at j < f. Take a proper width and
+an in-range frame. Assume row i of E sums the rows A(R) indexed by
+residue labels R. Each A(R) must sum H count rows, where H is the
+homogeneous Sylvester count. Each count row must have positive
+total c and select only rows of F equal to the source weight row
+acted on by the shear R and then the frame at j, divided by c.
+If every label has shear count H, summing over R gives exactly
+the shear translate at j with its multiplicities.
 
 #### A prime product for the selected progression
 
