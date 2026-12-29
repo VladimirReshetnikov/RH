@@ -6441,6 +6441,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassPoints`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassPoints.lean) | For prime p and m ≥ 1, `massList_point` identifies each lifted contribution at X with its scalar value. By `massList_sum` the lifted point sum equals `massPointSum` at every X for the same valid list. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnScalarApproximation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnScalarApproximation.lean) | For prime q, d ≥ 1, p ≥ 2, j < f and valid outer indices, `section_rows_of_mass` gives exact membership of the shifted section in the radical Gram row space if a valid scalar list approximates the fixed trace difference within the computed tolerance at every local rank. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitClass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitClass.lean) | For any modulus p ≥ 2, `centralUnits_of_conjugateUnits` and `conjugateUnits_of_centralUnits` show that D(XY) = D(YX) on pairs of packed units is equivalent to invariance under conjugation on units. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitDensity`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitDensity.lean) | For p ≥ 2 and m ≥ 1, `unitDensity_central` turns cyclic symmetry of D on units into centrality of the normalized tuple function c(i) = D(W(i))/N, where N is the number of ranks. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34912,6 +34913,11 @@ p ≥ 2. On units, [`centralUnits_of_conjugateUnits`](Lean/IPRADerivations/Analy
 D(XY) = D(YX) from invariance under conjugation. The
 [converse](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitClass.lean) uses the same bounded tests on units. Values
 on singular codes are unrestricted.
+
+Let m ≥ 1 and let N count the tuple ranks. Define
+[`unitDensity`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitDensity.lean) by c(i) = D(W(i))/N. If D satisfies the cyclic
+identity on units, [`unitDensity_central`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitDensity.lean) gives c(ij) = c(ji)
+on valid ranks.
 
 #### Evaluating products and intertwining equations
 
