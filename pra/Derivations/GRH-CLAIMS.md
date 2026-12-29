@@ -6657,6 +6657,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAtomTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAtomTrace.lean) | For prime q, d ≥ 1 and q-integral selected coefficients, `traceApproximation_of_atoms` uses one signed weight on each of N matrix codes modulo q^(6a + 1). At trace scale T, let D = 8T(M + 1)(S + 1) for M records with S codes each. Sufficient bounds are 1/(4T) on the coarse trace error, 1/D on accepted cell comparisons and 1/((N + 1)D) on the magnitude of each uncovered weight. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAxisPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAxisPrecision.lean) | For prime p, if two rectangular matrices give congruent images of each standard basis vector modulo pᵏ, `sameOnAxesAt.equal` proves the matrices congruent modulo pᵏ. The matrices may have denominators divisible by p. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerIntertwinerAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerIntertwinerAt.lean) | For a monic polynomial F of degree d ≥ 1 with F(A) ≡ 0 modulo pᵏ at prime p, start the Horner columns at a p-integral vector v. With companion C and column matrix X, `prefixMap_firstAt` identifies the first column of X with v and `prefixMap_intertwinesAt` gives AX ≡ XC modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalProjectorTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectorTransfer.lean) | For prime p, p-integral A and B and a natural number c, suppose AX ≡ XB modulo pᵏ and B² = cB. Then `scaledProjector.on_mapAt` gives A²X ≡ cAX modulo pᵏ. For a p-integral vector w and v = Xw, `scaledProjector.on_vectorAt` gives A²v ≡ cAv. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36282,6 +36283,12 @@ Horner values to a p-integral vector v. Its first column is v
 exactly by [`prefixMap_firstAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerIntertwinerAt.lean). Only the last column
 of AX − XC can have an error, and [`prefixMap_intertwinesAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerIntertwinerAt.lean)
 gives AX ≡ XC modulo pᵏ.
+
+Take p-integral A and B at prime p, with B² = cB for a natural
+number c. If AX ≡ XB modulo pᵏ, [`scaledProjector.on_mapAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectorTransfer.lean)
+gives A²X ≡ cAX modulo pᵏ. For a p-integral vector w, put v = Xw.
+Then [`scaledProjector.on_vectorAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectorTransfer.lean) gives A²v ≡ cAv at
+the same precision. The matrix X can have denominators at p.
 
 #### Evaluating products and intertwining equations
 
