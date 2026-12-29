@@ -576,6 +576,45 @@ $$
 Neither the slot calculation nor the orbit law needs to divide
 by the size of the kernel.
 
+### Computing the two maps from starting vectors
+
+Use one starting vector for each copy $b$ and each pair $u,v$
+of complementary indices. Store it at the column of $Z$ with
+marked rank zero. The [orbit matrix](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitMatrix.lean)
+has columns
+
+$$
+H_{b,u,v,w}=W F_w Z_{b,u,v,0}.
+$$
+
+The [column decomposition](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCoverage.lean)
+covers every column, so the tested orbit law gives
+[$A(g_i)H=H M_i^\top$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitLinks.lean)
+for every choice of starting vectors.
+
+Write $P=HB$ and $Y=X^\top$. The two remaining equations are
+$HD=W$ and $DP=Y$. A
+[general rectangular matrix lemma](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalJointSolution.lean)
+characterizes their simultaneous solvability by three tests.
+
+* Every column of $W$ belongs to the image of $H$.
+* Every row of $Y$ belongs to the row space of $P$.
+* $WP=HY$.
+
+For inner inverses $G$ of $H$ and $S$ of $P$, take
+$D=(I-GH)YS+GW$. Multiplying on the left by $H$ kills the first
+term. Multiplying on the right by $P$ gives
+$(I-GH)Y+GWP=Y$. The
+[orbit criterion](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitCriterion.lean)
+therefore gives the exact slot trace from the three tests with
+no choice of $D$. The tests characterize this particular
+factorization. Equality of traces alone need not imply them.
+
+The application still needs starting vectors that pass the tests
+for the arithmetic actions and the specified $X$, separately
+for the two signs. In particular the image condition only covers
+the tested sum $W$, which can have smaller rank than $J$.
+
 ## Proposed construction of the weights
 
 1. **Work at the original level first.** Identify each fixed trace
