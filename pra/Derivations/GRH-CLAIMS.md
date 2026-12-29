@@ -6351,6 +6351,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAverage.lean) | For prime p and m ≥ 1, `residue_column_rows` puts every column average of the residue test in the row space of `residueTranslate`. Its width and right factor are fixed across all codes of the piece. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSum.lean) | Take prime p, m ≥ 1, p-integral coefficients and a nonempty piece. Assume V preserves the identity and multiplication on both sides by every label unit G throughout the scaled code range, and O commutes with each V(G). Then `residueSum_translate` puts the unshifted trace sum in the rows of a single translate and `residueSum_rows` puts it in the row space of the radical Gram matrix. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceOccupancy`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceOccupancy.lean) | The bounded search `pieceOccupied` returns 0 or 1. On success `pieceOccupied_hit` gives a selected code. On failure `pieceOccupied_miss` gives a zero membership bit at every in-range code. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSlot`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSlot.lean) | On a failed search, `residueSum_empty` puts the sum in any row space. For prime p, m ≥ 1 and p-integral coefficients, `residueSum_slot` gives radical row inclusion at slot j < f if the action and commutation laws hold whenever the piece is occupied. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34304,6 +34305,14 @@ Search all scaled codes using the [occupancy test](Lean/IPRADerivations/Analytic
 result is 1, [`pieceOccupied_hit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceOccupancy.lean) certifies the returned code
 as a member of the piece. If the result is 0,
 [`pieceOccupied_miss`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceOccupancy.lean) makes every in-range membership bit zero.
+
+If the occupancy test returns 0, all terms vanish and
+[`residueSum_empty`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSlot.lean) puts the rows of the sum in any row space.
+For prime p, m ≥ 1 and p-integral coefficients, it therefore
+suffices to require the action and commutation laws when the
+piece is occupied. Under this condition [`residueSum_rows_of_occupied`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSlot.lean)
+gives row inclusion in the radical Gram matrix. Placing both
+matrices in tensor slot j < f [preserves this inclusion](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSlot.lean).
 
 #### Evaluating products and intertwining equations
 
