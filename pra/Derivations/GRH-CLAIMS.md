@@ -6848,6 +6848,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientReturn`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientReturn.lean) | For a selected shear cell at prime p with a common ambient action, `ambientAction.carriesBack` sends source fixed Z to target fixed DSZ. Theorem `ambientAction.returnAt` tests each target unit paired with the source identity. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientEquivalence`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientEquivalence.lean) | For a selected shear cell at prime p, assume an ambient action, both level splittings and a single ambient test inducing V on both copies. Then `ambientAction.fixedEquivalence` gives inverse maps CT and DS between the fixed spaces, with CT intertwining the test and every matching pair of units. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLevelExtension`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLevelExtension.lean) | The condition `levelExtension` fixes the ambient space, action H, test J and maps S and C. Each in-range shear candidate must admit T and D satisfying the action, splitting and test equations. Theorem `levelExtension.atPiece` extracts this existence for any selected piece. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientTransfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientTransfers.lean) | For prime p, p-integral selected coefficients, an in-range row, a multiplicative action and a commuting test, a level extension gives a transfer at each hit by `chartHit.transfer_of_extension`. Theorem `chartTransfers_of_extension` supplies every transfer in the chart. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37578,6 +37579,13 @@ splitting and test conditions in that frame. This condition
 is independent of the polynomial list. Theorem
 [`levelExtension.atPiece`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLevelExtension.lean) supplies the existence of T and D
 for every selected piece.
+
+Assume prime p, p-integral selected coefficients and an
+in-range row. For a multiplicative action and a commuting
+test, [`chartHit.transfer_of_extension`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientTransfers.lean) applies a level
+extension at a hit. The hit supplies a selected shear cell,
+so the fixed space equivalence yields the required transfer.
+Theorem [`chartTransfers_of_extension`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientTransfers.lean) covers the whole chart.
 
 #### Evaluating products and intertwining equations
 
