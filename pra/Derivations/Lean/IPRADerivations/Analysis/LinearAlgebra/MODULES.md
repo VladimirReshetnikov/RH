@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,790 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,791 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -193,6 +193,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalIntertwiningCorrection`](Local/RationalIntertwiningCorrection.lean) | Local coordinates and evaluation | Suppose PR = RP = sI, with s possibly zero. Set X′ = XFP + RYG and Y′ = PXF + YGR. Then `corrected_intertwine` gives PX′ = Y′P and X′R = RY′. At prime p, `corrected_integral` gives p-integral outputs for p-integral inputs. |
 | [`Analysis/LinearAlgebra/Local/RationalCorrectionPrecision`](Local/RationalCorrectionPrecision.lean) | Local coordinates and evaluation | For prime p with p-integral F and G satisfying FP + RG = PF + GR = I, assume PX ≡ YP and XR ≡ RY modulo pᵏ. Then `corrected_precision` gives X′ ≡ X and Y′ ≡ Y modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameCorrection`](Local/RationalFrameCorrection.lean) | Local coordinates and evaluation | For a split local frame at prime p put P = BC + pᵃDU and R = pᵃP⁻¹. For p-integral X and Y with PX ≡ YP and XR ≡ RY modulo pᵏ, `corrected_frame` constructs p-integral X′ ≡ X and Y′ ≡ Y at full precision k with X′ = P⁻¹Y′P exactly. |
+| [`Analysis/LinearAlgebra/Local/RationalPrincipalConjugation`](Local/RationalPrincipalConjugation.lean) | Local coordinates and evaluation | For a split local frame with scale P = BC + pᵃDU at prime p, suppose X ≡ I modulo pᵏ and k ≥ a + t. Then `frameScale_push_principal` and `frameScale_pull_principal` show that PXP⁻¹ and P⁻¹XP are p-integral and agree with I modulo pᵗ. |
 | [`Analysis/LinearAlgebra/Local/RationalLevelMultiple`](Local/RationalLevelMultiple.lean) | Local coordinates and evaluation | For p-integral X, k ≥ 1 and p ∤ D, `patchFactor_residue` gives a natural multiplier ℓ ≡ 1 modulo pᵏ. Theorems `patchFactor_multiple` and `patchQuotient_integer` give ℓX = DY with Y an integer matrix. Thus ℓX is integral at every prime. |
 | [`Analysis/LinearAlgebra/Local/RationalSquareZeroPatch`](Local/RationalSquareZeroPatch.lean) | Local coordinates and evaluation | For p-integral X with X² = 0, take M = p⁻ᵃX and N = p⁻ᵃℓX. If a + k ≥ 1 and ℓ ≡ 1 modulo pᵃ⁺ᵏ, `square_zero_patch` gives (I + M)(I − N) ≡ (I + N)(I − M) ≡ I modulo pᵏ. The factors I + N and I − N are exact inverses. |
 | [`Analysis/LinearAlgebra/Local/RationalAwayLevel`](Local/RationalAwayLevel.lean) | Local coordinates and evaluation | For distinct primes p and q with qˢ dividing D and an integer matrix Z, `undoPower_away` gives q-adic valuation at least s for every entry of p⁻ᵃDZ. By `shear_marking`, I ± p⁻ᵃDZ are q-integral and congruent to I modulo qˢ. |

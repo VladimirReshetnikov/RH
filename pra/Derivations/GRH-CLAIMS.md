@@ -6834,6 +6834,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalFixedPreimages`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFixedPreimages.lean) | Suppose each matrix in a selected fiber fixes D and ED = J. If JX = X, `fixedPreimage.compose` gives a common fixed preimage DX of X under E. If E is injective on the common fixed space, `fixedPreimage.unique` gives DEY = Y for each fixed Y with J(EY) = EY. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedBijection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedBijection.lean) | At prime p, suppose D is fixed by the target identity fiber and ED is the source average. Then `liftsProjection.backward` gives EDX = X for source fixed X. In a selected shear cell, equivariance on matching units and injectivity on the target fixed space give DEY = Y for target fixed Y by `liftsProjection.forward`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftTransfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftTransfers.lean) | At prime p with p-integral selected coefficients, an in-range row, a multiplicative action and a commuting test, `chartTransfers_of_lifts` gives all transfers in a chart from a single map E. Require injectivity on the target fixed space, surjectivity onto the source fixed space, commutation with the test on the target fixed space and equivariance on exact lifts. |
+| [`Analysis/LinearAlgebra/Local/RationalPrincipalConjugation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalConjugation.lean) | For a split local frame with scale P = BC + pᵃDU at prime p, suppose X ≡ I modulo pᵏ and k ≥ a + t. Then `frameScale_push_principal` and `frameScale_pull_principal` show that PXP⁻¹ and P⁻¹XP are p-integral and agree with I modulo pᵗ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37470,6 +37471,12 @@ The proof uses surjectivity once. At each hit,
 [`ontoSource.projection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftTransfers.lean) applies it to the source
 projection J and obtains the needed inverse D. Constructing
 an E satisfying [`liftBijection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftTransfers.lean) remains a separate obligation.
+
+To compare the two fixed spaces, take P = BC + pᵃDU
+in a split local frame at prime p. Suppose X ≡ I modulo
+pᵏ and k ≥ a + t. By [`frameScale_push_principal` and `frameScale_pull_principal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalConjugation.lean),
+both PXP⁻¹ and P⁻¹XP are p-integral and congruent to I
+modulo pᵗ.
 
 #### Evaluating products and intertwining equations
 
