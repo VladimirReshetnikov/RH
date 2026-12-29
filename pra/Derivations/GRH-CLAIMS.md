@@ -6330,6 +6330,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceSum.lean) | Fix prime p, p-integral coefficients, a selected code and an in-range label R. Let G be its unit modulo p⁵ᵃ⁺¹. If V preserves the identity and multiplication on both sides by G and O commutes with V(G), `pieceSum_shift` equates the sums weighted by tr(O V(j)) for shifts I and the shear of R modulo p. |
 | [`Analysis/LinearAlgebra/Matrices/RationalConstantMatrixAverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstantMatrixAverage.lean) | If all N square matrices equal A entrywise over the rationals, `matSum_constant` gives the sum NA, including for N = 0. For N ≥ 1, `matAvg_constant` gives the average A. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAverage.lean) | For prime p, p-integral coefficients and a selected code, assume `pieceActs` for every label. Then `pieceAverage_eq` identifies the average of the shifted trace sums over the labels with the unshifted sum for any matrix test. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAverageWeightedRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAverageWeightedRows.lean) | When the column weights are the same in every row, `avg_weighted` equates the average of the weighted row sums with the weighted sum of the column averages. Either index range may be empty. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34154,6 +34155,13 @@ each translated sum then equals the unshifted sum with weights
 tr(O V(j)). The set of b × (m − b) labels modulo p has
 [positive size](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAverage.lean), so [`pieceAverage_eq`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAverage.lean) gives this same
 unshifted sum as the average over all labels.
+
+Let A(i,j) be an array of square matrices and let c(j) be
+the weight of column j. Since this weight is independent of
+the row, [`avg_weighted`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAverageWeightedRows.lean) gives
+avgᵢ ∑ⱼ c(j) A(i,j) = ∑ⱼ c(j) avgᵢ A(i,j).
+This identity uses the defined matrix average even when one
+of the ranges is empty.
 
 #### Evaluating products and intertwining equations
 
