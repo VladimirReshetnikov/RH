@@ -6215,6 +6215,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBoundedReadings`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBoundedReadings.lean) | For two readings of the same field action at common precision, `commonReading_change_of_le` obtains the pair of evaluated arrows at precision 2e + a + 1 when a bounds both section exponents. The section congruences supply the clearing bounds for both tensor changes of basis. |
 | [`Analysis/LinearAlgebra/Local/RationalLevelMultiple`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelMultiple.lean) | For p-integral X, k ≥ 1 and p ∤ D, `patchFactor_residue` gives a natural multiplier ℓ ≡ 1 modulo pᵏ. Theorems `patchFactor_multiple` and `patchQuotient_integer` give ℓX = DY with Y an integer matrix. Thus ℓX is integral at every prime. |
 | [`Analysis/LinearAlgebra/Local/RationalSquareZeroPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareZeroPatch.lean) | For p-integral X with X² = 0, take M = p⁻ᵃX and N = p⁻ᵃℓX. If a + k ≥ 1 and ℓ ≡ 1 modulo pᵃ⁺ᵏ, `square_zero_patch` gives (I + M)(I − N) ≡ (I + N)(I − M) ≡ I modulo pᵏ. The factors I + N and I − N are exact inverses. |
+| [`Analysis/LinearAlgebra/Local/RationalAwayLevel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAwayLevel.lean) | For distinct primes p and q with qˢ dividing D and an integer matrix Z, `undoPower_away` gives q-adic valuation at least s for every entry of p⁻ᵃDZ. By `shear_marking`, I ± p⁻ᵃDZ are q-integral and congruent to I modulo qˢ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33802,6 +33803,14 @@ and (I + N)(I − M) differ from I by M − N and N − M respectively.
 Since pᵃ⁺ᵏ divides ℓ − 1, the factor p⁻ᵃ(ℓ − 1) is a multiple of pᵏ. Thus
 [`square_zero_patch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareZeroPatch.lean) gives both products
 congruent to I modulo pᵏ.
+
+#### Preserving a level away from p
+
+Let q ≠ p be prime and suppose qˢ divides D. For any integer
+matrix Z, the entries of p⁻ᵃDZ have q-adic valuation at least s
+because p⁻ᵃ is q-integral. Hence
+[both signs of the shear](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAwayLevel.lean)
+I ± p⁻ᵃDZ are q-integral and agree with I modulo qˢ.
 
 #### Weighted row tests by reversible shears
 
