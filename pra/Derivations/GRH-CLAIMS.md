@@ -6499,6 +6499,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalTailMask`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalTailMask.lean) | A Boolean mask keeps all terms before the cutoff. If a nonnegative row bounds absolute values from the cutoff onward, `tailEnvelope.bound` bounds the error from any such deletion by the sum of that row. |
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalTailComparison`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalTailComparison.lean) | For positive T, `tailComparison.bound` proves the distance bound 1/T for two embedded rationals when the errors of their full and masked sums plus the sum of the tail bounds fit within 1/T. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceTail`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceTail.lean) | For a split table at sufficient depth, `traceMask_tail` shows that the table counts give a Boolean mask retaining the entire prefix when the prefix matrices pass the unit test modulo p and the later matrices are well formed. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceExpansion.lean) | Given the split table, depth and matrix conditions, `traceExpansion.error` controls the difference between the fixed trace and split sum through a common finite expansion. With a central weight and the prescribed precision, `traceApproximation_of_expansion` gives the trace approximation for the residue program. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35260,6 +35261,14 @@ For a split table at sufficient depth and prime p, [`traceMask_tail`](Lean/IPRAD
 turns the counts into a Boolean mask. It keeps every term before L
 if the prefix matrices pass the unit test modulo p. At indices
 from L to N − 1 it suffices that the matrices be well formed.
+
+Compare each fixed trace with a finite sum and each split sum
+with the terms retained by the same mask. At sufficient depth,
+[`traceExpansion.error`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceExpansion.lean) combines both errors with
+a bound for the tail. If their total fits the prescribed tolerance
+for each residue and the weight is central on the units,
+[`traceApproximation_of_expansion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceExpansion.lean) gives the trace approximation
+for the residue program.
 
 #### Evaluating products and intertwining equations
 
