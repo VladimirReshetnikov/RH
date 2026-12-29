@@ -6333,6 +6333,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalAverageWeightedRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAverageWeightedRows.lean) | When the column weights are the same in every row, `avg_weighted` equates the average of the weighted row sums with the weighted sum of the column averages. Either index range may be empty. |
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedAgreement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedAgreement.lean) | If two families of square matrices agree entrywise at each index, `avg_agrees` equates their averages and `weighted_agrees` equates their sums for any common weights. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRows.lean) | In `pieceArray`, row R indexes the shift and column j the scaled code. Theorem `pieceArray_row` identifies a weighted row sum with the shifted test sum for the same weights. Theorem `pieceArray_column` reads the test at one code as R varies. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockShearConjugation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockShearConjugation.lean) | Modulo q ≥ 2 with m = b + r, `basisChange_of_partition` obtains inverse block matrices from BC + DU = I and in-range B, D. For a basis of this form and in-range B, U, R, `conjugate_blockShear` gives I + (BR)U. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34176,6 +34177,14 @@ For any common weights, [`pieceArray_row`](Lean/IPRADerivations/AnalyticNumberTh
 weighted sum in row R with the sum of the tests at shift R.
 Fixing j instead, [`pieceArray_column`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRows.lean) reads the term for
 that code at each shift.
+
+Work modulo q ≥ 2 with m = b + r. Form K by joining the
+columns of B and D and L by stacking C over U. If B and D
+are in range and BC + DU = I, [`basisChange_of_partition`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockShearConjugation.lean)
+makes K and L mutual inverses. Given such a basis and in-range
+B and U, [`conjugate_blockShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockShearConjugation.lean) sends the standard block
+shear of parameter R to I + (BR)U by conjugation with K.
+The same K works for every b × r label R in range.
 
 #### Evaluating products and intertwining equations
 
