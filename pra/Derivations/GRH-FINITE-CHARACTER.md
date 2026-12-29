@@ -1993,9 +1993,13 @@ For $h=sd>1$ and $s\ge 1$, a root of exact period $s(d+1)$ modulo $p$
 gives a [normalized cyclotomic row](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerEvaluationFactors.lean)
 at every precision. The negacyclic case uses period $2h$.
 [Tensoring the rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTensorEigenrow.lean) preserves normalization
-for integer multiplication tables. The actual field, compatible roots
-and maps, residue tests and the passage from a polynomial identity
-in $E[X]$ to the grid remain open.
+for integer multiplication tables. Given a factored conductor $M$,
+[`Conductor.split_field_precise`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalConductorField.lean) fixes a field and generator.
+If $q$ is prime and $M \mid q-1$, [`PreciseRows.at_split_prime`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPreciseSplitting.lean)
+supplies a normalized common eigenrow modulo $q^k$ at any precision.
+Identifying the field and maps for the application, verifying the
+residue tests and passing from a polynomial identity in $E[X]$
+to the grid remain open.
 
 ### Open inputs
 
