@@ -1655,6 +1655,22 @@ and both placements, these rows give
 [equal dimensions and restricted determinants](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutDeterminant.lean) on the cut.
 Identification with the coarse arithmetic operators is a separate step.
 
+### Returning to the coarse operators
+
+Let $X$ be a mark on the cut and $P$ the corresponding orthogonal
+projector on the coarse space.
+The placement of a full cut summand requires its projector to commute
+with $T$. The [coarse inclusion](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSphericalTrace.lean) $V$ with retraction $L$
+satisfies $LV=I$ and $VPL=eX$. Commutation of $e$ with $T$ is not assumed.
+
+For a rational coarse test operator $B$, [symmetrize its powers](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceSymmetrization.lean)
+as $U_i=B^i+(B^i)^\dagger$. Given $A_iV=VU_i$, cycling
+gives $\operatorname{tr}(eXA_i)=2\operatorname{tr}(B^iP)$.
+The [ordinary query theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCoarseDeterminant.lean) requires the supply guard
+and a common cut comparison with lifts on both sides for each degree
+through the first marked dimension, including zero. These witnesses
+remain to be constructed for the arithmetic data.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.

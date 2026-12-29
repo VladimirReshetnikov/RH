@@ -5853,6 +5853,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotProductTests`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotProductTests.lean) | Under the slot comparison and intertwining hypotheses, `mixedTests_of_slotProducts` obtains mixed traces for transported marks from tests of products on the two original spaces. |
 | [`GRH/Completion/OrdinaryQueryCutGeometry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutGeometry.lean) | The ordinary supply guard gives `query_marked_orthogonal` on each original span. With a positive target metric, a scaled adjoint pair and a placement, `query_cut_mark` proves the transported mark laws and self-adjointness. |
 | [`GRH/Completion/OrdinaryQueryCutDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutDeterminant.lean) | Given the ordinary guard, cut system, scaled adjoint law, two placements and product rows, `query_cut_determinants_of_product_rows` gives equal dimensions and equal restricted determinants on the cut. |
+| [`Analysis/LinearAlgebra/Matrices/RationalShiftProjector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftProjector.lean) | For a positive metric G with GS = δTᵀG and TS = I + ce, `orthProjector_of_shift` gives orthogonality of the idempotent e when c is positive. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTraceSymmetrization`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceSymmetrization.lean) | For a self-adjoint mark P in a positive rational metric, `trace_adjointSum` gives tr((U + U†)P) = 2 tr(UP). Apply it separately to each power of the generator. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSphericalTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSphericalTrace.lean) | Given a cut comparison and a lift of each symmetrized coarse power at the tested degree, `projectedTrace_of_cut` recovers equality of the original marked power traces for self-adjoint marks in positive metrics. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCoarsePowerTests`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoarsePowerTests.lean) | With positive metrics and self-adjoint marks, `traces_of_coarseTests` obtains equal mark traces and matching projected powers from a cut witness at each degree from zero through k. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCoarseDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoarseDeterminant.lean) | For orthogonal marks commuting with their respective generators in positive metrics, `determinants_of_coarseTests` derives equal ranks and restricted determinants from coarse tests through the first rank. |
+| [`GRH/Completion/OrdinaryQueryCoarseDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCoarseDeterminant.lean) | Given the ordinary supply guard and the coarse tests through the first selected dimension, `query_determinants_of_coarse_tests` compares the selected dimensions and projected test determinants of the original marked query. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31965,6 +31971,25 @@ proofs and `cutProductRows`, [`query_cut_determinants_of_product_rows`](Lean/IPR
 gives equal dimensions and determinants for A on the images of eP and eQ.
 Realizing the line and placements, proving the arithmetic product rows
 and identifying these restrictions with the coarse operators remain open.
+
+#### Returning to the original marked query
+
+For a rational coarse generator B and orthogonal mark P in a positive metric,
+[symmetrize each power](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceSymmetrization.lean) as Uᵢ = Bⁱ + (Bⁱ)† in the coarse
+metric. Then tr(UᵢP) = 2 tr(BⁱP), even for B without a symmetry assumption.
+
+In the scaled adjoint line relation, [e is an orthogonal projector](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftProjector.lean).
+The placement above includes a full cut summand. The [coarse inclusion
+V and retraction L](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSphericalTrace.lean) satisfy LV = I,
+eX = VPL and AᵢV = VUᵢ, where X is the mark on the cut. Use the
+corresponding identities on the second side with the same Aᵢ.
+
+For coarse marks commuting with their generators, a [cut witness for
+each degree](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoarsePowerTests.lean) from zero through the first selected
+dimension gives [equal ranks and restricted determinants](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoarseDeterminant.lean).
+For the original marked query, [`query_determinants_of_coarse_tests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCoarseDeterminant.lean)
+takes the supply guard and `coarseTests`. Constructing the arithmetic
+cut comparisons and the two lifts for each degree remains open.
 
 #### A prime product for the selected progression
 
