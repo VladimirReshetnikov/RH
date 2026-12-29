@@ -6548,6 +6548,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingStep`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingStep.lean) | For a p-integral block action and scaled coefficient column, `reading_step` transfers one monomial from the weighted Horner prefix to the evaluated sum of lower terms. Their sum is unchanged modulo pᵏ at a unit basis eigenrow of precision k ≥ 1. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMonicReading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMonicReading.lean) | For a p-integral block matrix K over a commutative rational algebra, assume s and the scaled coefficient column sC are p-integral. At a unit basis eigenrow of precision k ≥ 1, `rationalEvaluation_monic` recovers the evaluation of the scaled monic block polynomial modulo pᵏ by scalar Horner evaluation at ev(K). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedReading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedReading.lean) | For a resolved field summand of a p-integral K, `relationScale` clears the full coefficient column with one power of p. Under the trace, depth, precision and size bounds, `resolved_reading` builds a p-integral scalar test giving an in-range shear candidate on ev(K). |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockTraceSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTraceSum.lean) | The diagonal block sum T(A) computed by `partialTrace` preserves regular algebra membership and p-integrality. For any block weight D, `trace_blockMetric_mul` gives tr((I ⊗ D)A) = tr(D T(A)). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35561,6 +35562,11 @@ block polynomial value. Under the splitting cost, coefficient depth,
 row precision and composition size bounds, [`resolved_reading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedReading.lean)
 gives a p-integral scalar polynomial selecting an in-range shear
 candidate on ev(K).
+
+Write T(A) for [the sum of the diagonal blocks of A](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTraceSum.lean).
+This sum preserves membership in the regular algebra and
+p-integrality. Given any square weight D of the block size,
+[`trace_blockMetric_mul`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTraceSum.lean) gives tr((I ⊗ D)A) = tr(D T(A)).
 
 #### Evaluating products and intertwining equations
 
