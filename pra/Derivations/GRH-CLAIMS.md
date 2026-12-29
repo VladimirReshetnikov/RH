@@ -6227,6 +6227,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalSplitPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSplitPatch.lean) | For p-integral V and U with VU ≡ I modulo pˢ and s ≥ 1, `corrected_unimodular` gives a p-integral inverse L ≡ U modulo pˢ. In dimension 2b, `split_patch` uses the halves of V and L to patch p-integral square-zero Y and −Yᵀ with exact pairing on both shears. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectedMarking`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedMarking.lean) | Let M = p⁻ᵃX for p-integral X with X² = 0. If p ∤ D and k ≥ 1, `patchMove_action_at` and `patchMove_form_at` transfer p-integrality from each target action or form to its patched counterpart and give agreement modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalIntegralPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralPatch.lean) | For integer A and a patch N at p, `patchMove_action_integer` and `patchMove_form_integer` show that p-integrality of (I + N)A(I − N) or (I − N)ᵀA(I − N) suffices for that matrix to have integer entries. |
+| [`Analysis/LinearAlgebra/Local/RationalPatchIntertwining`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchIntertwining.lean) | If Y² = 0 and XA ≡ AY modulo p²ᵃ⁺ᵏ, `patch_intertwining_at` gives (I + M)A(I − N) ≡ A modulo pᵏ. Here N = p⁻ᵃℓY is the patch for Y and M = p⁻ᵃℓX uses the same multiplier. A may be rectangular. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33945,6 +33946,18 @@ and form (I − N)ᵀA(I − N) are both q-integral.
 For each matrix, [p-integrality alone](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralPatch.lean)
 now supplies the remaining test for integer entries. This
 argument works for any level D.
+
+#### A finite intertwining test
+
+Suppose Y² = 0 and XA ≡ AY modulo p²ᵃ⁺ᵏ for a rectangular
+matrix A. Choose the patch N = p⁻ᵃℓY for Y and set M = p⁻ᵃℓX
+with the same multiplier. Scaling the congruence first gives
+(I + M)A ≡ A(I + N) modulo pᵃ⁺ᵏ.
+
+Since pᵃ(I − N) has integer entries, multiplying on the right
+by I − N leaves precision k. Now (I + N)(I − N) = I, so
+[`patch_intertwining_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchIntertwining.lean) gives
+(I + M)A(I − N) ≡ A modulo pᵏ. The argument allows arbitrary X.
 
 #### Weighted row tests by reversible shears
 
