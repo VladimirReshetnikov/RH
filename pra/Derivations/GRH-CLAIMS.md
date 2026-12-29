@@ -6860,6 +6860,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalTruncatedGrouping`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalTruncatedGrouping.lean) | Give each of N rational weights a natural number tag. Theorem `total_of_selection` sums the groups with tags below K. The result equals the sum of any list giving the same rational weights there and zero elsewhere, regardless of the chosen encodings. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureIndex.lean) | For a list of length L, `signatureIndex.hit` assigns a unit with a listed power trace signature to a single row below L. Theorem `signatureIndex.miss` gives index L for every rejected matrix, including nonunits. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureGrouping`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureGrouping.lean) | Theorem `signatureSums.total` expresses the sum retained by the unit and signature tests as the total of the first L groups of the raw weights. Repeated signatures contribute once per retained input and the list may be empty. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedCoarseSums`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedCoarseSums.lean) | For any coarse residue X, `coarseIntegral.grouped` gives the filtered mass by selecting raw weights at residue X modulo p, grouping them by signature index and summing the groups below L. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37636,6 +37637,11 @@ with index below L. By [`signatureSums.total`](Lean/IPRADerivations/AnalyticNumb
 exactly the sum retained by the unit and signature tests.
 A repeated signature never duplicates an input, and an
 empty list gives zero.
+
+For a prescribed residue X modulo p, first restrict the
+raw weights of the deep lifts to that residue. Then
+[`coarseIntegral.grouped`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedCoarseSums.lean) identifies the sum of the first L
+signature groups with the filtered coarse integral at X.
 
 #### Evaluating products and intertwining equations
 
