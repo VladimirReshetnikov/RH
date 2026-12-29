@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,664 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,665 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -43,6 +43,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotInsertion`](Matrices/RationalSlotInsertion.lean) | Tensor slots and row spaces | For the insertion E = eᵣ ⊗ (I(m) ⊗ eₜ), `slotInsertion_intertwine` gives (I(a) ⊗ (A ⊗ I(b))) E = E A. The two outer coordinates stay fixed. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotInsertionColumn`](Matrices/RationalSlotInsertionColumn.lean) | Tensor slots and row spaces | For r < a, i < m and t < b, `slotInsertion_column` identifies column i of the insertion with the standard column at r(mb) + ib + t. Theorem `slotInsertion_stdCol` gives the same column by multiplication. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotSection`](Matrices/RationalSlotSection.lean) | Tensor slots and row spaces | A section of D fixes the outer coordinates r and t. By `slotSection_at`, column j reads column r(mb) + jb + t of D. By `slotSection_mul`, right multiplication in the middle slot acts on the section by the same matrix. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotSectionEquality`](Matrices/RationalSlotSectionEquality.lean) | Tensor slots and row spaces | If two ℓ × a(mb) matrices agree on all sections for r < a and t < b, `matEq_of_slotSections` gives equality of the matrices, including when a dimension is zero. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotTraceRows`](Matrices/RationalSlotTraceRows.lean) | Tensor slots and row spaces | If S kills a table C, `slotTraces_of_rows` obtains the slot comparisons on C from membership of the reordered trace differences in the rows of S inserted separately in each slot. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowEnergy`](Matrices/RationalRowEnergy.lean) | Gram sums and row spaces | For square X and V, `rowEnergy_gram` identifies the trace of VᵀXᵀXV with the squared Hilbert–Schmidt norm of XV. A nonpositive trace forces XV = 0 by `zero_of_rowEnergy_gram`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowEnergySum`](Matrices/RationalRowEnergySum.lean) | Gram sums and row spaces | For nonnegative energies, `rowEnergy_sum_nonneg` gives nonnegativity for the matrix sum and `rowEnergy_le_sum` bounds each term by the total. |
