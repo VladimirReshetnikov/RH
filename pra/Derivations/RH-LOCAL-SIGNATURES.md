@@ -97,11 +97,28 @@ There can be several lifts with the same index. If the table is central
 on units, [the standard mass](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedOrbit.lean)
 can be read at the given unit code instead of its least conjugate.
 
-**Remaining step for an exact cell comparison.** Show equality of the
-two raw signed sums at each selected index. The
-[finite sum lemma](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalCommonFibers.lean)
-can then combine the masked sums. One sufficient condition for equality
-of the raw sums is the [rectangular trace identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntertwinedTraceSums.lean).
+The [raw balance condition](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyBalance.lean)
+requires, at each index $k$ reached by the source cell,
+
+$$
+\sum_{s(X)=k} W(X)=\sum_{t(Y)=k} W(Y).
+$$
+
+These are sums over **all** matrix codes in each fibre, before applying
+the list or cell tests. The [raw sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySum.lean)
+is independent of the prototype list. A retained lift on either side has
+a partner, and matching indices give the same decision. Using that partner
+shows every lift with the same index is retained on both sides. Hence
+[the two filtered masses agree](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBalancedMass.lean).
+Centrality on units then gives the [lattice comparison at every positive precision](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableBalances.lean).
+
+In particular, [`traceApproximation_of_balances`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnBalancedTrace.lean)
+requires only the coarse estimate in addition to the field, row, family,
+depth, centrality and raw balance hypotheses.
+
+**Remaining step for an exact cell comparison.** Establish raw balance for
+weights obtained from the actual operators. One sufficient condition is
+the [rectangular trace identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntertwinedTraceSums.lean).
 It requires the two sums of action matrices to factor as $AB$ and $BA$,
 with $A$ intertwining the tests and the actions of the chosen representatives,
 and both sides using the same normalization. These operator identities
@@ -151,6 +168,10 @@ and the application to the actual table still need proof.
    at most $N\varepsilon$. A difference of two cell sums changes
    by at most $2N\varepsilon$. This would meet both bounds given
    the preceding tail estimate and an exact cell identity.
+   Independent rounding need not preserve exact raw balances or
+   centrality. Use the two-estimate theorem in that case. The exact
+   balance route needs a rational table satisfying the linear identities
+   simultaneously.
 
 The geometric results linked here are in the ordinary Lean development.
 In particular, qualitative convergence in `hasSum_geometricSide` supplies
