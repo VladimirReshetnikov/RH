@@ -6453,6 +6453,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceSplit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceSplit.lean) | For prime p, k = 4a + 1 and p-integral A with A² ≡ pᵃA modulo p²ᵏ, `traceSplit.choice` gives an in-range shear choice if tr(A) differs from 0 and pᵃm modulo pᵏ. Theorem `traceSplit.polynomial` applies this to A = F(K) for p-integral K and coefficients. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTracePiece`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTracePiece.lean) | For prime p and p-integral K and coefficients, `traceSplit.piece` turns the trace split of F(K) into a shear piece with width 1 ≤ b < m. The selected code gives K modulo p and a decoded sample congruent to K modulo p⁴ᵃ⁺¹. |
 | [`Analysis/LinearAlgebra/Local/RationalSmallTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmallTrace.lean) | For prime p, `small_nat_not_atLeast` rules out valuation at least k for a natural r with 1 ≤ r < pᵏ. For naturals r < s with s − r < pᵏ, `small_gap_not_atLeast` rules it out for the rational difference r − s. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRankSplit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRankSplit.lean) | For prime p, k = 4a + 1 and 0 < r < m < p³ᵃ⁺¹, `traceSplit_of_rank` derives the trace split from tr(A) = pᵃr and A² ≡ pᵃA modulo p²ᵏ. Theorem `traceSplit_of_projector` accepts the exact scaled projector identity. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34979,6 +34980,13 @@ pᵏ for a natural r with 1 ≤ r < pᵏ. For naturals r < s
 with s − r < pᵏ, [`small_gap_not_atLeast`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmallTrace.lean) shows the
 rational difference r − s has valuation below k. Only
 the gap needs to be smaller than the modulus.
+
+Take k = 4a + 1, prime p and 0 < r < m < p³ᵃ⁺¹.
+If tr(A) = pᵃr, both pᵃr and pᵃ(m − r) lie strictly
+between 0 and pᵏ. Thus [`traceSplit_of_rank`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRankSplit.lean) gives
+the two trace tests together with the assumed congruence
+A² ≡ pᵃA modulo p²ᵏ. The [exact projector case](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRankSplit.lean)
+uses A² = pᵃA.
 
 #### Evaluating products and intertwining equations
 
