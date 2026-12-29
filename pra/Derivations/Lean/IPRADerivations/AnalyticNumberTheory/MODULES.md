@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,329 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,330 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -126,6 +126,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiSplitOrder`](ModularArithmetic/JacobiSplitOrder.lean) | Jacobi image tests | For prime q, q−1 = hM, h ≥ 1 and M ≥ 2, `split_order_dvd` gives M ∣ j from T^j X = X using normalized split rows and q-integral T and X. If T^M = I, `split_order` gives T^j = I exactly when M divides j. |
 | [`AnalyticNumberTheory/ModularArithmetic/SignedLabelRepresentative`](ModularArithmetic/SignedLabelRepresentative.lean) | Signed residues | For n ≥ 1 and a signed code x = a−b, `dvd_representative` proves that x and the natural number a+(n−1)b are congruent modulo n. |
 | [`AnalyticNumberTheory/ModularArithmetic/RootPowerSum`](ModularArithmetic/RootPowerSum.lean) | Roots of unity | For prime q, `dvd_gd_of_power_eq` gives q ∣ gd(x,y,l) when x,y are distinct modulo q but their l-th powers agree. Theorem `dvd_root_power_sum` applies this to the geometric sum of a nontrivial l-th root w^s. |
+| [`AnalyticNumberTheory/ModularArithmetic/LiftedRootPowerSum`](ModularArithmetic/LiftedRootPowerSum.lean) | Roots of unity | For w^(sℓ) ≡ 1 and wˢ ≢ 1 modulo p, `dvd_teichmuller_root_sum` gives a vanishing ℓ-term geometric sum modulo pᵏ with ratio vˢ for the Teichmüller lift v of w. |
 | [`AnalyticNumberTheory/ModularArithmetic/CoprimePowerProjections`](ModularArithmetic/CoprimePowerProjections.lean) | Roots of unity | For coprime D,E ≥ 1, q ≥ 2 and W^(DE) ≡ 1 modulo q, `project_period` and `project_product` split W into roots of periods D and E whose product is W modulo q. Theorem `project_detect` transfers an order test on W to either projected root. |
 | [`AnalyticNumberTheory/ModularArithmetic/PrimitivePowerPeriod`](ModularArithmetic/PrimitivePowerPeriod.lean) | Roots of unity | The predicate `primitivePeriod q W M` requires W^M ≡ 1 modulo q and M ∣ s for every s with W^s ≡ 1. For q ≥ 2 and coprime positive D,E, `primitive_period_projections` transfers this condition at M = DE to the two projected roots at D and E. |
 | [`AnalyticNumberTheory/ModularArithmetic/PrimitiveSeedPeriod`](ModularArithmetic/PrimitiveSeedPeriod.lean) | Roots of unity | For prime q with q−1 = hM, h ≥ 1 and gcd(u,M) = 1, `primitive_step_order` proves that W = (primitiveSeed q)^(hu) has exact period M modulo q. The proof separates the stride h from the unit exponent u. |

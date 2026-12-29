@@ -1985,8 +1985,15 @@ $$
 
 to take $H=UF$ and $J=GV$. With the path hypothesis,
 [`evaluation_no_fieldPowerGrid`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEvaluationPower.lean) rules out
-the grid identity. The actual field and maps, the eigenrow and residue
-tests, and the passage from the identity in $E[X]$ to the grid remain open.
+the grid identity.
+
+For $h=sd>1$ and $s\ge 1$, a root of exact period $s(d+1)$ modulo $p$
+gives a [normalized cyclotomic row](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerEvaluationFactors.lean)
+at every precision. The negacyclic case uses period $2h$.
+[Tensoring the rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTensorEigenrow.lean) preserves normalization
+for integer multiplication tables. The actual field, compatible roots
+and maps, residue tests and the passage from a polynomial identity
+in $E[X]$ to the grid remain open.
 
 ### Open inputs
 

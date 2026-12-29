@@ -45,11 +45,11 @@ theorem evaluation_scaled (w : PTm n) (hj : Γ ⊢[PRAAx] lt j m) :
   exact matEq_trans (nat_scale_mul _ _ _ _ _)
     (nat_scale_congr _ _ _ ((mul_comm _ _).eqTrans (pw_succ w j).eqSymm))
 
-theorem evaluation_action_of_last (hq : Γ ⊢[PRAAx] prime q)
+theorem evaluation_action_of_last {k : PTm n} (hq : Γ ⊢[PRAAx] prime q)
     (cols : Γ ⊢[PRAAx] cyclicColumns U m)
-    (last : Γ ⊢[PRAAx] modAt q one (readFirst w m (power U m m))
+    (last : Γ ⊢[PRAAx] modAt q k (readFirst w m (power U m m))
       (scaleMat (natCode (pw w m)) (identityMat one) one one) one one) :
-    Γ ⊢[PRAAx] actsLeft q one U (evaluationRow w m) m one w := by
+    Γ ⊢[PRAAx] actsLeft q k U (evaluationRow w m) m one w := by
   refine of_columns hq ?_
   unfold onColumns
   ipra_enter [hj] with [hq,cols,last] using [subst_prime,subst_cyclicColumns,subst_modAt,

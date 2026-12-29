@@ -6022,6 +6022,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRegularReader`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRegularReader.lean) | Theorems `evaluation_section` and `evaluation_stable` construct a packed section and stable quotient from a normalized common eigenrow. Theorem `evaluated_eq` computes the quotient matrix. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationProjection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationProjection.lean) | Theorem `evaluation_projection` constructs the cleared projection from a normalized common eigenrow and two equations on the outer maps. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEvaluationPower`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEvaluationPower.lean) | Theorem `evaluation_no_fieldPowerGrid` excludes the translated determinant grid under the evaluation and primitive path hypotheses. |
+| [`AnalyticNumberTheory/ModularArithmetic/LiftedRootPowerSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/LiftedRootPowerSum.lean) | For w^(sℓ) ≡ 1 and wˢ ≢ 1 modulo p, `dvd_teichmuller_root_sum` gives a vanishing ℓ-term geometric sum modulo pᵏ with ratio vˢ for the Teichmüller lift v of w. |
+| [`Analysis/LinearAlgebra/Gram/RationalPowerEvaluationLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerEvaluationLift.lean) | Given the vanishing orbit sum and a root of the specified exact period modulo p, `basis_evaluation_lifted` constructs a left eigenrow for the generator modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Gram/RationalPowerEvaluationBasis`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerEvaluationBasis.lean) | In a power basis of dimension h > 1 with p-integral generator, `basisEigenrow_of_generator` extends the generator test to every basis multiplication matrix. |
+| [`Analysis/LinearAlgebra/Gram/RationalPowerEvaluationFactors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerEvaluationFactors.lean) | For h > 1 and roots of the specified periods, `cyclotomic_eigenrow` and `binary_eigenrow` give normalized common eigenrows modulo pᵏ for cyclotomic and negacyclic bases. |
+| [`Analysis/LinearAlgebra/Gram/RationalTensorEigenrow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTensorEigenrow.lean) | Theorem `unitBasisEigenrow_kron` tensors normalized common eigenrows at the same precision when the second multiplication table has integer entries. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32529,9 +32534,14 @@ The [compressed action](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithme
 [transport by U and V](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompressionBasis.lean), two m × m equations
 give the [cleared projection](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationProjection.lean).
 Together with the path test this [excludes the grid identity](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEvaluationPower.lean).
-The application still needs the arithmetic field and maps, the eigenrow
-and residue conditions, and the passage from a polynomial identity
-in E[X] to the grid.
+
+For a power basis, a [lifted root sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/LiftedRootPowerSum.lean)
+and a vanishing orbit sum give a [generator eigenrow](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerEvaluationLift.lean)
+modulo pᵏ. The [basis test](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerEvaluationBasis.lean) extends
+it to all basis multiplication matrices. The [cyclotomic and negacyclic rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerEvaluationFactors.lean)
+are normalized and [combine by tensor product](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTensorEigenrow.lean).
+The application still needs the actual field, compatible roots and maps,
+the residue tests and the passage from a polynomial identity in E[X] to the grid.
 
 #### A prime product for the selected progression
 
