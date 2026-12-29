@@ -6894,6 +6894,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOmissionComparison`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOmissionComparison.lean) | Under the class and prefix hypotheses for p prime, m ≥ 1 and T ≥ 1, `omissionEstimate.coarse` gives filtered coarse error at most 1/T from raw coarse error at most 1/(2T) and two aggregate omission bounds of 1/(4T) each. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOmissionEstimates`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOmissionEstimates.lean) | For q prime, d ≥ 1 and T ≥ 1, `omissionEstimates.coarse` applies the raw comparison and omission bounds to every tuple. The class assignment, representatives and matching unit prefix are shared. Expansion weights and the two error envelopes may depend on the tuple. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOmissionTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOmissionTrace.lean) | For q prime, d ≥ 1, dh ≥ 1, a resolved family over a field, a at least the shared depth, a unit basis eigenrow at signature precision or better and two multiplicative actions with commuting tests and level extensions, `traceApproximation_of_omissionEstimates` uses common characteristic classes with a matching unit prefix. At trace scale T each tuple needs raw error at most 1/(4T), total absolute class tail at most 1/(8T) and total absolute comparison error on omitted codes at most 1/(8T). |
+| [`Analysis/LinearAlgebra/Matrices/RationalTraceCompression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceCompression.lean) | For rectangular H and D with DUH = X and UB = UHLD, `test_compression` gives tr(UB) = tr(LX). Theorem `test_compression_of_factor` covers the special case B = HLD. Neither map needs to be invertible. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37862,6 +37863,12 @@ At trace scale T, the three bounds for each tuple are
 
 These give filtered coarse error at most 1/(2T), hence trace
 approximation. Individual retained codes need no comparison.
+
+A rectangular factorization can make the raw comparison
+exact. Let H have size m × r and D size r × m. If DUH = X
+and UB = UHLD, then [`test_compression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceCompression.lean) gives
+tr(UB) = tr(LDUH) = tr(LX). The factorization is required
+only after applying the test U.
 
 #### Evaluating products and intertwining equations
 

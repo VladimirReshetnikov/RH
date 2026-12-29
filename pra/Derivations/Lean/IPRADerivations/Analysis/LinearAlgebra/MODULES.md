@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,795 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,796 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -263,6 +263,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalAmbientCompression`](Matrices/RationalAmbientCompression.lean) | Trace pairings | Given AC = CH and HT = TB, `compression_link` gives AE = EB for E = CT. If BX = X, `compression_fixes` gives H(TX) = TX. Under DT = I and SC(TX) = TX, `compression_inverse` gives (DS)EX = X. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAmbientPair`](Matrices/RationalAmbientPair.lean) | Trace pairings | Suppose HS = SA, HT = TB, AC = CH and BD = DH. Then `ambientPair.forward` and `ambientPair.backward` give A(CT) = (CT)B and B(DS) = (DS)A. Matrices fixed by A or B lift via S or T to matrices fixed by H. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDifferenceTable`](Matrices/RationalDifferenceTable.lean) | Trace pairings | Given two rational tables P and Q with independent parameters x and y, `differenceTable_at` evaluates their difference at i as P(i,x) − Q(i,y). Theorem `traceDifferenceWeights.canonical` certifies this table on any initial range. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTraceCompression`](Matrices/RationalTraceCompression.lean) | Trace pairings | For rectangular H and D with DUH = X and UB = UHLD, `test_compression` gives tr(UB) = tr(LX). Theorem `test_compression_of_factor` covers the special case B = HLD. Neither map needs to be invertible. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPartialTraceSimilarity`](Matrices/RationalPartialTraceSimilarity.lean) | Trace pairings | For similar field-linear matrices A and B with field-linear intertwiner V, `partialTrace_similar_pair` equates the trace pairings of their diagonal block sums with each field scalar. Theorem `partialTrace_similar` gives T(A) = T(B). |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockTraceSimilarity`](Matrices/RationalBlockTraceSimilarity.lean) | Trace pairings | For similar field-linear matrices, `blockSimilarity.power_trace` gives T(Aʲ) = T(Bʲ) for all j. Applying a monic block polynomial and scaling preserves the first mh ordinary power traces by `blockSimilarity.monic_traces`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockPowerTraces`](Matrices/RationalBlockPowerTraces.lean) | Trace pairings | For powers j from 1 to N, `sameBlockTraces` states T(Aʲ) = T(Bʲ). Field-linear similarity gives this for every N by `sameBlockTraces.of_similarity`. For N ≥ mh, `sameBlockTraces.rational` recovers equality of the first mh ordinary power traces. |
