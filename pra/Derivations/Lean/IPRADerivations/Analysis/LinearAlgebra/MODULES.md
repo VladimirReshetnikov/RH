@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,611 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,612 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -156,6 +156,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalChartCommutation`](Local/RationalChartCommutation.lean) | Local coordinates and evaluation | For p-integral B, C, Y, `embed_intertwining` takes AB ≡ BS, CK ≡ TC and YT ≡ SY to (BYC)K ≡ A(BYC) modulo pᵏ. With scalar actions, `chartSum_scalar_commuting` allows a different scalar on each chart. |
 | [`Analysis/LinearAlgebra/Local/RationalPatchEffect`](Local/RationalPatchEffect.lean) | Local coordinates and evaluation | For integer K, p-integral X and Y, X² = 0, p ∤ D and k ≥ 1, assume XK ≡ KX + pᵃKY modulo pᵃ⁺ᵏ and XKX ≡ 0 modulo p²ᵃ⁺ᵏ. Then `patchMove_action_effect` gives an integer patched action agreeing with K(I + Y) modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalChartQuadratic`](Local/RationalChartQuadratic.lean) | Local coordinates and evaluation | In disjoint p-integral charts let X = BYC + FZD with Y and Z p-integral. If CK ≡ JC and DK ≡ LD modulo pˢ, `chartSum_quadratic` transfers the bounds YJY ≡ 0 and ZLZ ≡ 0 to XKX ≡ 0 at the same precision. |
+| [`Analysis/LinearAlgebra/Local/RationalChartLinear`](Local/RationalChartLinear.lean) | Local coordinates and evaluation | For p-integral chart data intertwining K with J and L modulo pˢ, `chartSum_linear` combines YJ ≡ JY + HJR and ZL ≡ LZ + HLS into XK ≡ KX + HKW for X = BYC + FZD and W = BRC + FSD. The charts may overlap. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDetectingBlock`](Matrices/RationalDetectingBlock.lean) | Nonvanishing under local evaluation | For a nonzero square matrix P over a field in its rational block representation, `detects` selects an invertible block of P and gives a right inverse computed from P and its dimensions. |
 | [`Analysis/LinearAlgebra/Local/RationalSectionVisibility`](Local/RationalSectionVisibility.lean) | Nonvanishing under local evaluation | If p-integral L and U satisfy LU ≡ I modulo pᵏ in positive dimension with k ≥ 1, `section_visible` shows that UL is nonzero modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockDetection`](Local/RationalBlockDetection.lean) | Nonvanishing under local evaluation | If pᵉ clears the inverse of the selected block of a nonzero field matrix P, `recover_tensor_factor` takes vanishing of (I ⊗ D)(pᵉP) at precision 2e + k to vanishing of D at precision k. |
