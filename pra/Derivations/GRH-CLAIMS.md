@@ -6376,6 +6376,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotSection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSection.lean) | A section of D fixes the outer coordinates r and t. By `slotSection_at`, column j reads column r(mb) + jb + t of D. By `slotSection_mul`, right multiplication in the middle slot acts on the section by the same matrix. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotSectionEquality`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSectionEquality.lean) | If two ℓ × a(mb) matrices agree on all sections for r < a and t < b, `matEq_of_slotSections` gives equality of the matrices, including when a dimension is zero. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotSectionRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSectionRows.lean) | If every section of D has its rows in the row space of S, `slotBlock_rows_of_sections` puts the rows of D in the row space of I(a) ⊗ (S ⊗ I(b)). Theorem `tensorSlot_rows_of_sections` applies this at any slot j < f. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSingleRowSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSingleRowSum.lean) | For i < m, `singleRowSum_matEq` identifies D with row i of a weighted matrix sum from a scalar identity at each column. If every summand has its rows in a common space, `inRows_singleRowSum` puts D in that space. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34467,6 +34468,13 @@ with the corresponding [section of D U(H) U(S)](Lean/IPRADerivations/Analysis/Li
 It follows that [the rows of D lie in the row space of U(S)](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSectionRows.lean),
 even for singular S. At [tensor slot j < f](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSectionRows.lean), take a = mʲ
 and b = m^(f − j − 1) B.
+
+For a family of m × m matrices F(k), fix i < m.
+Suppose a row D satisfies D(j) = ∑ₖ c(k) F(k)ᵢⱼ as rationals
+for every j < m. Then [`singleRowSum_matEq`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSingleRowSum.lean) identifies D with
+row i of the weighted matrix sum. If every F(k) has its rows
+in a common space, [`inRows_singleRowSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSingleRowSum.lean) puts D there as well,
+including for an empty family.
 
 #### Evaluating products and intertwining equations
 
