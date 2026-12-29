@@ -6370,6 +6370,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalTraceWeightedMatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceWeightedMatch.lean) | If H(k) agrees rationally with c(k) tr(V(k) O) at each index, `weighted_trace_of_match` gives exact equality of the scalar sum code and the trace code for the weighted matrix sum times O. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPointOperator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPointOperator.lean) | The weight `pointWeight` selects codes in a piece with sample residue X. The matrix `pointOperator` sums V(k) with these indicator weights over the scaled codes. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTrace.lean) | For prime p, m ≥ 1 and in-range indices i and j, `residueSum_trace` gives entry (i,j) as tr(P(X) O) for X = W(i)W(j)⁻¹. Theorem `residueSum_unit_trace` uses X = W(j)⁻¹ in the identity row. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorStandardColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorStandardColumn.lean) | From i < ab, `tensorIndex_parts` gives i = rb + t with r < a and t < b by division by b. Theorem `matKron_stdCol` identifies the tensor product of the corresponding standard columns with column rb + t. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34426,6 +34427,12 @@ for P(X) equals δ(k,i,j). Then [`residueSum_trace`](Lean/IPRADerivations/Analyt
 entry (i,j) of the unshifted sum as tr(P(X) O). In the
 [identity row](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTrace.lean) take X = W(j)⁻¹. These evaluations require
 no action or commutation law.
+
+For i < ab, [`tensorIndex_parts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorStandardColumn.lean) recovers the quotient r
+and remainder t on division by b, with r < a and t < b.
+Conversely, for any such r and t, [`matKron_stdCol`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorStandardColumn.lean) gives
+the standard column at rb + t as the tensor product of
+standard columns r and t in dimensions a and b.
 
 #### Evaluating products and intertwining equations
 
