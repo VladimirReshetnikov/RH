@@ -2026,8 +2026,21 @@ required precision, [`quotient_no_fieldPowerGrid`](Lean/IPRADerivations/Analytic
 excludes the grid for $A$ if the evaluation of $K$ is integral at $p$
 and satisfies the path condition modulo $p$. The matrices $X,Y$ can
 have denominators at $p$.
-Matching the evaluated action to the local matrices, proving the residue
-path and passing from a polynomial identity in $E[X]$ to the grid remain open.
+
+The [pointwise presentation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldPowerPresentation.lean)
+assumes $b=ed$, $e\ge 2$ and $\det(TI-A)=C(T)^e$ at every field
+element $T$, with $C$ monic of degree $d$. For prime $b$ this forces
+$d=1$ and $e=b$. Write $Z=C(0)$. The substitution $T=tI-Z$ gives
+the grid for the [quotient test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameFieldPowerPresentation.lean).
+
+Given such a quotient and section,
+[`level_power_test`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTracePowerTest.lean) supplies a prime above
+the chosen bound and a row at the precision determined by the quotient
+and the proposed factor. The exclusion remains conditional on integrality
+of the evaluated quotient and the path modulo that prime. Constructing
+the quotient, identifying its local action and verifying both conditions
+remain open. A formal coefficient identity in $E[X]$ still needs a proof
+of the degree relation and an evaluation argument to give this presentation.
 
 ### Open inputs
 

@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,498 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,499 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -163,6 +163,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalScalarMatrixPower`](Matrices/RationalScalarMatrixPower.lean) | Block characteristic polynomials | Theorem `power_scalarMat` evaluates powers of scalar matrices. After adding Z back to tI − Z, `pencilAt_shift_power` gives tᵏI at exponent k. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFieldPower`](Matrices/RationalFieldPower.lean) | Block characteristic polynomials | Theorem `fieldPower_nilpotent` gives (A + I ⊗ Z)^(mh) = 0 from the translated field determinant identity at mh + 1 grid points. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockSimilarity`](Matrices/RationalBlockSimilarity.lean) | Block characteristic polynomials | For KX = XA over a commutative rational algebra and a rational right inverse of X, `blockTranslate_nilpotent` transfers a vanishing power from A to K after the same scalar shift. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFieldPowerPresentation`](Matrices/RationalFieldPowerPresentation.lean) | Block characteristic polynomials | For prime dimension b = ed with e ≥ 2, `fieldPowerPresentation_linear` reduces a pointwise monic power presentation to degree one and exponent b. Theorem `fieldPowerPresentation_grid` specializes the pointwise determinant equality to the grid shifted by the constant coefficient. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAdjointTraces`](Matrices/RationalAdjointTraces.lean) | Mixed trace comparison | For metric-adjoint pairs `(T, S)` with respect to a positive metric, proves closure under congruence, self-adjointness, flipping, products, scaling, and powers, plus `commutes_of_adjointPair` and `matTrace_of_adjointPair`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalScaledProjectedTraces`](Matrices/RationalScaledProjectedTraces.lean) | Mixed trace comparison | Transports projected traces and equalizer mixed tests across nonzero rational scalar multiples and adjoint pairs (`projectedTrace_scaleMat`, `sameProjectedTraces_scaleMat`, `projectedTrace_of_adjointPair`, `mixedTests_scaleMat`, `mixedTests_of_adjointPair`). |
 | [`Analysis/LinearAlgebra/Matrices/RationalLineRelationCut`](Matrices/RationalLineRelationCut.lean) | Mixed trace comparison | Reduces the two-operator cut comparison (`cutComparison_of_raising`, `line_moment_mean_of_raising`, `line_restricted_determinants_of_raising`, `line_cut_determinants_of_raising`, `line_cut_determinants_of_raising_default`) to a raising relation `T⁺ T⁻ = q I + c e` with `e` self-adjoint and idempotent. |

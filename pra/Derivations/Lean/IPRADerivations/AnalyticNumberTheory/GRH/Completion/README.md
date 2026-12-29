@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,977 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,978 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -513,6 +513,13 @@ The [closed iPRA theorem](OrdinaryTraceSplitSentence.lean)
 `level_has_split_prime_closed` quantifies over x and the bound F.
 A single prime p > F works for every precision k, with a normalized
 common eigenrow L chosen after k.
+
+For an action A of prime dimension over this field, fix a quotient K
+of dimension at least two with KX = XA and XY = I. The
+[ordinary level test](OrdinaryTracePowerTest.lean) gives a prime
+above the bound and a normalized row for the proposed factor.
+Excluding the proposed pointwise monic power still requires integrality
+of the evaluated quotient and the path modulo this prime.
 
 [Adjoin the five conductor factors](OrdinaryTraceExtension.lean)
 over a tower with limit above `11`. They

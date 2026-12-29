@@ -6049,6 +6049,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLocalRepresentative`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLocalRepresentative.lean) | Given a field quotient K of dimension at least two with a rational section and a normalized row at the required precision, `quotient_no_fieldPowerGrid` excludes the grid for A if the evaluation of K is p-integral and satisfies the residue path test. |
 | [`Analysis/LinearAlgebra/Gram/RationalEvaluationPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationPrecision.lean) | The iPRA formula `hasSplitPrime` asks for one prime above a bound admitting a normalized common eigenrow at every precision. The row may depend on the precision. |
 | [`GRH/Completion/OrdinaryTraceSplitSentence`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceSplitSentence.lean) | Theorem `level_has_split_prime_closed` proves in iPRA that for each level and bound F there is a prime p > F with a normalized common eigenrow modulo pᵏ for every k. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFieldPowerPresentation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldPowerPresentation.lean) | For prime dimension b = ed with e ≥ 2, `fieldPowerPresentation_linear` reduces a pointwise monic power presentation to degree one and exponent b. Theorem `fieldPowerPresentation_grid` specializes the pointwise determinant equality to the grid shifted by the constant coefficient. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameFieldPowerPresentation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameFieldPowerPresentation.lean) | In prime dimension, `quotient_no_fieldPowerPresentation` excludes the proposed pointwise monic power given an exact field quotient of dimension at least two, a rational section and a normalized row whose evaluation of the quotient is p-integral and satisfies the residue path test. |
+| [`GRH/Completion/OrdinaryTracePowerTest`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTracePowerTest.lean) | Given the prime-dimensional action and an exact field quotient of dimension at least two with a rational section, `level_power_test` supplies a prime above the bound and a normalized row. Exclusion of the proposed pointwise monic power requires integrality and the residue path at that row. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32608,9 +32611,27 @@ If the evaluation of K is p-integral and has the required path modulo p,
 the [quotient test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLocalRepresentative.lean) excludes the grid for A.
 For products of p-integral matrices, [evaluation preserves multiplication](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationProduct.lean)
 modulo pᵏ for k ≥ 1 if the left factor is a block matrix over the algebra.
-The application still needs to match the evaluated action to the local
-matrices, verify the residue path and pass from a polynomial identity
-in E[X] to the grid.
+
+A [pointwise power presentation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldPowerPresentation.lean)
+specifies monic C of degree d over the field, e ≥ 2, b = ed and
+det(TI − A) = C(T)ᵉ for every field element T. When the original
+dimension b is prime, d = 1 and e = b. The constant coefficient Z of C
+gives C(T) = T + Z. Substituting T = tI − Z gives the determinant grid.
+
+The [quotient test for this presentation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameFieldPowerPresentation.lean)
+uses the precision for K, Z and exponent bh, where h is the dimension
+of the field over the rationals. On the ordinary level,
+[`level_power_test`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTracePowerTest.lean) takes the exact quotient
+and section above and supplies a prime p above the given bound and a
+normalized row at that precision. It excludes the proposed presentation
+if the evaluation of K at that row is p-integral and satisfies the
+required path modulo p.
+
+The application still needs to construct the quotient and section,
+match the evaluated action to the local matrices and prove integrality
+and the residue path. Starting with a formal coefficient identity in
+E[X] also requires proving the degree relation and the pointwise
+evaluation identity.
 
 #### A prime product for the selected progression
 
