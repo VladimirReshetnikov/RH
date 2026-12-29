@@ -6362,6 +6362,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryResidueDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryResidueDeterminant.lean) | Under the supply guard, `query_determinants_of_residues` gives equal selected dimensions and equal projected test determinants from two generator cuts with common c and δ, both mean restrictions and residue expansions of every required shifted difference at each tensor slot through the first selected dimension. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueEntries`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueEntries.lean) | For prime p, m ≥ 1 and in-range indices, `residueAction_at` gives zero on singular residues. For a tuple word, `residueAction_tupleWord_at` gives 1 exactly at the inverse translate of the row index and 0 elsewhere. |
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedEntry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedEntry.lean) | For in-range i and j, `weighted_entry` computes the (i,j) entry of a weighted matrix sum as a finite scalar sum. In `weighted_entry_of_match`, termwise rational equality suffices for exact equality of the resulting sum codes. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPieceDelta`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPieceDelta.lean) | For prime p, m ≥ 1 and in-range i, j, `pieceDelta_at` reads the unshifted residue test at a scaled code k. The entry is zero on discarded codes and singular residues. Otherwise it tests inverse translation from i to j. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34375,6 +34376,12 @@ reads the (i,j) entry of a weighted sum as the scalar sum of
 the corresponding weighted entries. If another scalar reader
 agrees with each term as a rational, [`weighted_entry_of_match`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedEntry.lean)
 gives the same sum code.
+
+For prime p and m ≥ 1, [`pieceDelta_at`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPieceDelta.lean) reads the (i,j) entry
+of the unshifted residue test for in-range i and j. Its value
+[δ(k,i,j)](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPieceDelta.lean) is zero if the scaled code k is discarded or its
+sample residue is singular. Otherwise it is 1 if the inverse
+translation by that residue sends i to j and 0 if it does not.
 
 #### Evaluating products and intertwining equations
 
