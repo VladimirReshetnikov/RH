@@ -6267,6 +6267,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEnumeration`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEnumeration.lean) | For k labels with the same homogeneous count H, `shearRead_spec` and `shearEncode_spec` give inverse maps between indices below kH and valid pairs of a label and a solution word. For q, P ≥ 1, `shearDegree_positive` gives kH ≥ 1. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTransport.lean) | For j < f, assume balanced counts, reversible decorated moves, the shear test on raw rows and D = WᵀF with F obtained by dividing the raw rows by ordinary counts. Then `weighted_of_transport` places D in the radical Gram row space at j. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEnumeration`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEnumeration.lean) | For prime p, e ≥ 2a, two shear frames and a pair of cleared arrows, `indexedArrow_reverse` sends each valid move index to a valid index with the arrows exchanged. Reversing again recovers the source index. |
+| [`Combinatorics/DecoratedBijection`](Lean/IPRADerivations/Combinatorics/DecoratedBijection.lean) | Check reversal on the move and its decoration in each direction. If the image fits the target bounds, is accepted and maps back to the original code, `bijection` gives inverse maps on the accepted indices and `count` equates their counts. The two rectangles may differ in shape and may be empty. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34397,6 +34398,14 @@ is the number of accepted codes in its block,
 [`decoratedColumn.entry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDecoratedCounts.lean)
 identifies Eᵢⱼ with the number of accepted codes below LB.
 The reverse direction may have different bounds.
+
+To build the bijection, work directly with the move a and
+decoration t. In each direction check that the two output
+coordinates fit their bounds, the new code is accepted and
+the reverse map recovers the original code. With the correct
+width on each side, [`DecoratedBijection.bijection`](Lean/IPRADerivations/Combinatorics/DecoratedBijection.lean)
+gives inverse maps on the accepted indices. The two rectangles
+can have different shapes, including width zero.
 
 For normalized counts, give mutually inverse maps on the
 accepted codes in the two directions for every pair i, j.
