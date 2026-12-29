@@ -6115,6 +6115,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPlaneResponses`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneResponses.lean) | At fixed p, e, k and multiplier H, `allResponses` requires a p-integral Z for every p-integral square input Y, satisfying the radical congruences at precision e + k and the scaled equation at precision 2e + k. |
 | [`Analysis/LinearAlgebra/Local/RationalSmithFrame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithFrame.lean) | Let c = pᵉ and n = 2e + k. For p-integral A with A² ≡ cA modulo p²ⁿ and A distinct from both zero and cI modulo pⁿ, `smith_plane` gives complementary p-integral frames of positive dimensions with AB ≡ cB and UA ≡ 0 modulo pⁿ. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaneSurjectivity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneSurjectivity.lean) | For p-integral A, K with a frame and an ambient response for every p-integral square input, `scaled_onto` gives a p-integral z solving (CKB)z + HX ≡ z(UKD) modulo pᵏ for each p-integral rectangle X, with the same H throughout. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalShear.lean) | Lift the base-p digits of a shear label to a p-integral matrix X. For p-integral W and T at k ≥ 1, `shearCount_lift_modAt` uses one p-integral solution of WZ + HWX ≡ ZT modulo pᵏ to identify the shear count with the homogeneous count. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResponseCounts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResponseCounts.lean) | At k ≥ 1, `constantShearCounts_of_onto` gives the homogeneous count for every shear label from solvability for all scaled rectangular targets. Theorem `plane_shear_counts` applies it to the two compressed actions given a frame and responses for all p-integral square inputs. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSmithShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSmithShear.lean) | Given a scaled projector at the required precision, distinct from zero and the scaled identity, and a common multiplier for all ambient responses, `smith_shear_counts` gives a proper Smith cut and constant shear counts. Theorem `smith_shear_rows` puts the weighted rows for each in-range translate in the radical Gram row space. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32972,6 +32975,26 @@ applies the response hypothesis to Y = BXU for each p-integral
 b by (m − b) matrix X. The resulting p-integral z = CZD solves
 (CKB)z + HX ≡ z(UKD) modulo pᵏ. The frame and H are independent
 of X. This gives solvability for targets HX even when p divides H.
+
+#### The shear row test on a Smith plane
+
+For k ≥ 1, [lift the base-p digits of a shear label R](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalShear.lean)
+to a p-integral matrix X. Packing X modulo pᵏ gives the change of
+base of R. For p-integral actions W and T, apply scaled solvability
+to WX. One p-integral solution of WZ + HWX ≡ ZT modulo pᵏ gives
+a point in the packed shear fiber. Translation gives
+[the same count for every label](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResponseCounts.lean),
+namely the number of solutions of WZ ≡ ZT modulo pᵏ.
+
+Let A, K be p-integral of size d. Put n = 2e + k. Suppose
+A² ≡ pᵉA modulo p²ⁿ, A differs from both zero and pᵉI modulo pⁿ,
+and `allResponses` holds for the multiplier H. Then
+[`smith_shear_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSmithShear.lean) uses the cut at
+precision n and the compressed actions W = CKB and T = UKD.
+For every in-range translate, the rows of the shear sum weighted
+by these counts lie in the row space of `radicalGram p d`.
+The application still needs to express ordinary trace differences
+using these weighted translates.
 
 #### A prime product for the selected progression
 
