@@ -6232,6 +6232,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPairedSkew`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedSkew.lean) | For p-integral C, D, Y and symmetric G, suppose GB ≡ Dᵀ and GF ≡ Cᵀ modulo pᵏ. Then `paired_chart_skew_symmetric` gives −XᵀG ≡ GX at the same precision for X = BYC − FYᵀD. |
 | [`Analysis/LinearAlgebra/Local/RationalChartCommutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChartCommutation.lean) | For p-integral B, C, Y, `embed_intertwining` takes AB ≡ BS, CK ≡ TC and YT ≡ SY to (BYC)K ≡ A(BYC) modulo pᵏ. With scalar actions, `chartSum_scalar_commuting` allows a different scalar on each chart. |
 | [`Analysis/LinearAlgebra/Local/RationalPatchEffect`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchEffect.lean) | For integer K, p-integral X and Y, X² = 0, p ∤ D and k ≥ 1, assume XK ≡ KX + pᵃKY modulo pᵃ⁺ᵏ and XKX ≡ 0 modulo p²ᵃ⁺ᵏ. Then `patchMove_action_effect` gives an integer patched action agreeing with K(I + Y) modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalChartQuadratic`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChartQuadratic.lean) | In disjoint p-integral charts let X = BYC + FZD with Y and Z p-integral. If CK ≡ JC and DK ≡ LD modulo pˢ, `chartSum_quadratic` transfers the bounds YJY ≡ 0 and ZLZ ≡ 0 to XKX ≡ 0 at the same precision. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34011,6 +34012,18 @@ In the expansion K + p⁻ᵃ(XK − KX) − p⁻²ᵃXKX, the linear
 term reduces to KY and the quadratic term vanishes modulo pᵏ.
 Thus [`patchMove_action_effect`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchEffect.lean) realizes
 the prescribed residue even when I + Y differs from I modulo p.
+
+#### Testing the quadratic term in two charts
+
+Take p-integral B, C, F, D, Y and Z with CB = I, DF = I
+and CF = DB = 0. Put X = BYC + FZD. If CK ≡ JC and DK ≡ LD
+modulo pˢ, then XK ≡ BYJC + FZLD modulo pˢ. Multiplication
+by X on the right kills both cross terms and leaves
+XKX ≡ B(YJY)C + F(ZLZ)D.
+
+Thus [`chartSum_quadratic`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChartQuadratic.lean) reduces
+the bound on XKX to vanishing of YJY and ZLZ modulo pˢ.
+For the prescribed change of action, take s = 2a + k.
 
 #### Weighted row tests by reversible shears
 
