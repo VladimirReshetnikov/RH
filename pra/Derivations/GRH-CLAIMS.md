@@ -6168,6 +6168,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockTransport.lean) | For maps preserving the chosen columns modulo pᵏ, `packedBlock_inverse` gives exact packed right inverse identities for k ≥ 1, and `packedBlock_intertwining` gives exact packed intertwining equations for both diagonal blocks. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedThroughMaps`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedThroughMaps.lean) | The map Z ↦ LZQ preserves addition, respects intertwining equations and commutes with reduction to a divisor of the modulus. For P ≥ 2, `through_retract` recovers each in-range Z using L′L = I and QQ′ = I. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveTransport.lean) | For P = hq with P, q ≥ 2, LW = W′L and TQ = QT′, `shearMove_transport` sends a move (R, Z) to (LRQ modulo q, LZQ modulo P). With one-sided inverses, `through_reverse` recovers an in-range word even when each transport negates its result. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHomTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHomTransport.lean) | For any P ≥ 2, if L and Q have two-sided inverses and satisfy LW = W′L and TQ = QT′ modulo P, `homCount_transport` equates the counts of solutions to WZ = ZT and W′X = XT′. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearDegree`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearDegree.lean) | Two-sided inverses modulo P ≥ 2 force matching dimensions, so `size_of_inverse_pairs` gives equal label counts at every base q. With the intertwining equations, `shearDegree_eq` also equates the products of the label counts and the homogeneous counts. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33341,6 +33343,21 @@ If L′L = I and QQ′ = I modulo P, these identities also hold
 modulo q. On either set of in-range words the reverse map
 X ↦ L′XQ′ recovers the input. This still works when both maps
 include a minus sign.
+
+#### Counting indexed moves across frames
+
+Let P ≥ 2 and suppose L and Q have two-sided inverses modulo P,
+with LW = W′L and TQ = QT′. Then [`homCount_transport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHomTransport.lean)
+equates the numbers of solutions of WZ = ZT and W′X = XT′.
+The proof changes the left action first and uses transposition
+to handle the right action.
+
+The inverse identities give dimension bounds in both directions.
+Hence the rectangles have the same shape and the label counts
+agree at every base q. Theorem [`shearDegree_eq`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearDegree.lean)
+equates the products of the label count and the homogeneous count
+without assuming q divides P. When every label has the homogeneous
+count, this product counts all pairs of labels and solution ranks.
 
 #### Weighted row tests by reversible shears
 
