@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,735 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,736 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -237,6 +237,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalSelfAdjointPowers`](Matrices/RationalSelfAdjointPowers.lean) | Trace pairings | For a fixed symmetric form, `selfAdjoint_power` and `selfAdjoint_weighted` preserve self-adjointness under powers and finite rational linear combinations. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTraceFit`](Matrices/RationalTraceFit.lean) | Trace pairings | For a positive metric and a self-adjoint family, `project_agrees` constructs a linear combination with the same trace pairings against the family as a given matrix. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockTraceSum`](Matrices/RationalBlockTraceSum.lean) | Trace pairings | The diagonal block sum T(A) computed by `partialTrace` preserves regular algebra membership and p-integrality. For any block weight D, `trace_blockMetric_mul` gives tr((I ⊗ D)A) = tr(D T(A)). |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockStepTrace`](Matrices/RationalBlockStepTrace.lean) | Trace pairings | For Q = P + ZL with UZ = ZW and LZ = I, `weighted_trace_extend` gives tr(UQ) = tr(UP) + tr(W). In a block rank computation over a field, `advance_weightedCount` preserves the identity between the weighted trace and the pivot count times tr(W). |
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedTraceTests`](Matrices/RationalWeightedTraceTests.lean) | Trace pairings | Theorem `weighted_agreement` extends equality of trace pairings on a finite family to any rational linear combination of its members. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerFit`](Matrices/RationalPowerFit.lean) | Polynomial kernel projectors | For A self-adjoint in a positive metric, `fit_agrees` fits trace tests on N successive powers of A starting at degree zero or one. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerFitKernel`](Matrices/RationalPowerFitKernel.lean) | Polynomial kernel projectors | Theorem `positive_fit_kills` shows that any fit to positive powers of A annihilates every V with AV = 0. |
