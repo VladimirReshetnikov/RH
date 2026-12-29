@@ -6356,6 +6356,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueExpansion.lean) | For prime p, m ≥ 1 and j < f, suppose D is an ℓ × N sum of factors from valid records at that slot with ℓ ≤ N. Then `residueExpansion_rows` puts its rows in the row space of the radical Gram matrix at j. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueShifted`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueShifted.lean) | For prime q, m ≥ 1 and B ≥ 1, `residueSlots_rows` gives the radical row condition when the same row has a valid residue expansion at each slot. For p ≥ 2, `shiftedRows_of_residueSlots` applies this to the reordered difference of two shifted product columns. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueGenerators`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueGenerators.lean) | Take q prime, d ≥ 1 and p ≥ 2. With m the sum of the cut dimensions, `residueGenerator_rows` gives the shifted generator row tests through degree k from residue expansions at every slot for 0 ≤ i ≤ k, 0 ≤ a ≤ 2m⁴ and 1 ≤ b ≤ m². |
+| [`GRH/Completion/OrdinaryQueryResidueDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryResidueDeterminant.lean) | Under the supply guard, `query_determinants_of_residues` gives equal selected dimensions and equal projected test determinants from two generator cuts with common c and δ, both mean restrictions and residue expansions of every required shifted difference at each tensor slot through the first selected dimension. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35156,6 +35157,27 @@ The arithmetic application still has to supply the following.
   term needs a [finite presentation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearPresentation.lean) at each slot,
   including the trace identity, balance, reversal of decorated
   moves and the action of the shear on the raw values.
+
+#### Ordinary query determinants from residue expansions
+
+Let k be the first selected dimension on the coarse side.
+The [residue generator tests](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueGenerators.lean) concern the two
+cut witnesses. For every required pair of shifted products,
+supply a [finite expansion](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueExpansion.lean) of the reordered
+difference row at each slot. Every record must have integral
+coefficients at the residue prime. For occupied pieces, require
+the action and commutation laws for every label.
+The ordinary supply guard gives the field hypotheses for
+[`query_shiftedRows_of_residues`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryResidueDeterminant.lean).
+
+Also supply two [generator cuts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratorDeterminant.lean) with common c and δ,
+including preservation of the actions by K and T on each side.
+For each cut take a mean restriction identifying its restricted
+operator and mark with the corresponding coarse test and mark.
+Under these hypotheses [`query_determinants_of_residues`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryResidueDeterminant.lean)
+gives equal selected dimensions and rationally equal projected
+test determinants. The arithmetic construction of the cuts,
+mean restrictions and required expansions remains open.
 
 #### A prime product for the selected progression
 

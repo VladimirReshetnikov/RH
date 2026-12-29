@@ -1865,6 +1865,31 @@ Constructing the cuts and their restrictions, splitting the actual
 arithmetic traces and realizing every required presentation remain
 open.
 
+### Determinants from residue expansions
+
+For each pair of shifted columns $X,Y$ in the [generator ranges](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueGenerators.lean)
+above, take the row $(X-Y)^\top$ in left slot order. At each
+tensor slot, assume a [finite expansion](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueExpansion.lean) of that
+row into left multiples of trace-weighted residue sums inserted
+at the slot. The length and parameter of the list may depend on
+the slot and the three exponents. The polynomial, operator and
+record readers stay fixed.
+
+Each [record](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueFactor.lean) requires coefficients integral at $q$.
+For an occupied piece, its operator reader $V$ must preserve the
+identity and satisfy $V(GZ)=V(G)V(Z)$ and $V(ZG)=V(Z)V(G)$ for
+every label unit $G$ and every code $Z$ at the scaled precision.
+The outside operator $O$ must commute with each $V(G)$.
+An [empty piece](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSlot.lean) contributes zero.
+
+Assume the ordinary supply guard, two [generator cuts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratorDeterminant.lean)
+with common $c,\delta$ and preservation of the actions by $K,T$,
+and both mean restrictions. Given these expansions through the
+first selected dimension, [`query_determinants_of_residues`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryResidueDeterminant.lean)
+equates the selected dimensions and the projected test determinants.
+It remains to construct the cuts and restrictions and prove the
+expansion identities and record conditions for the arithmetic traces.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix

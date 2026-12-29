@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,980 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,981 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -829,6 +829,16 @@ and δ, their mean restrictions and the shifted expansions through
 the first selected dimension. The arithmetic construction
 of the cuts, restrictions, expansions and finite presentations
 for every residual term and slot remains open.
+
+[`query_determinants_of_residues`](OrdinaryQueryResidueDeterminant.lean)
+compares the selected dimensions and projected test determinants
+under the supply guard, two generator cuts with common c and δ
+and both mean restrictions. It requires residue expansions of
+the shifted difference rows at every slot through the first
+selected dimension. Each record needs integral coefficients at
+the residue prime. Occupied pieces also need the action and
+commutation laws for all labels. Constructing these data for
+the arithmetic traces remains open.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
