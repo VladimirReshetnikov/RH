@@ -5673,6 +5673,44 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQuerySampleRate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampleRate.lean) | Under the supply guard with positive B, `sample_comparison_of_budget` derives the scalar Gram comparison from `sampleBudget`. This sufficient bound combines the net signed prime sum with the chosen lift order and one rounding unit. Finding admissible parameters satisfying it remains open. |
 | [`Analysis/Exponential/FiniteSeries/Graded/HalfThresholdCredit`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/HalfThresholdCredit.lean) | For a gain G = A + B, `half_threshold_credit` cancels the repeated component B in the rounded half threshold and retains the full loss Y. Theorem `repeated_half_credit` carries this cancellation through the second signed ceiling defining the least row entry. |
 | [`GRH/Completion/OrdinaryQueryUnitCredit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitCredit.lean) | At rank and dimension one, for a small nonsplit prime below the far cutoff and positive source rank, `sample_order_credit` cancels the unit contribution in the sampled order bound while retaining the principal term, loss, index allowance and projector credit. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalSignedPrimeMajorant`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalSignedPrimeMajorant.lean) | Given Df + b ≤ a at a prime, `primeSignedPrices_majorant` bounds D times its signed price plus b times the lower harmonic weight by a times the upper weight. Theorem `primeSignedPrices_masked` gives the comparison at every index with a prime indicator. |
+| [`GRH/Completion/TerminalInactiveIndex`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInactiveIndex.lean) | Outside the small nonsplit primes, `inactive_index` gives an exact index quotient of 9PC times the level term for positive base log denominator. With P equal to the rank times the factorial of the far cutoff, `index_lower` charges at most one unit for the floor at each small nonsplit prime. |
+| [`Foundations/GeneratedModels/GeneratedSignedSum`](Lean/IPRADerivations/Foundations/GeneratedModels/GeneratedSignedSum.lean) | At any model point, `sum_zle_model` compares signed sums from inequalities at all terms naming indices below the length. A bounded failure has a named witness. |
+| [`Foundations/SignedCeilingDiscount`](Lean/IPRADerivations/Foundations/SignedCeilingDiscount.lean) | For a repeated threshold −J, nonnegative repeated term and charge P·s, `repeated_negative_credit` bounds the least signed row entry by −(2i + Rs + 2PJ) with no rounding allowance. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalSignedPrimeBudget`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalSignedPrimeBudget.lean) | At any model point, `signed_prime_budget` sums Df + b ≤ a on the primes below N. It bounds the scaled signed price sum by the sum of a at the upper weights less the sum of b at the lower weights. |
+| [`Analysis/Exponential/FiniteSeries/Graded/HalfThresholdComparison`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/HalfThresholdComparison.lean) | For P = kF, `selected_comparison` and `discounted_comparison` put both row estimates on the same scale 2H. Theorem `comparison_of_index` replaces two copies of the index with a multiple of the loss, allowing two extra units on selected rows. |
+| [`GRH/Completion/OrdinaryQueryLevelCredit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLevelCredit.lean) | At rank and dimension one with the degree set to the clearing power, `inactive_order` deducts the index, charge and level terms at every prime outside the small nonsplit set. Theorem `level_order` retains a bound using only the level term. |
+| [`GRH/Completion/OrdinaryQueryOrderBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrderBound.lean) | At rank and dimension one with the prescribed clearing power, positive source rank and far cutoff at most the exceptional prime, `sample_order_bound` bounds the scaled sampled order plus the discount by the allowance at every prime. |
+| [`GRH/Completion/OrdinaryQueryOrderSums`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrderSums.lean) | For positive source rank and far cutoff at most the exceptional prime, `order_row_bound` removes the index floor at each prime. Theorem `order_total_bound` bounds the scaled signed prime sum by `orderTotal`, the upper weighted allowance minus the lower weighted discount. |
+| [`GRH/Completion/OrdinaryQueryOrderBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrderBudget.lean) | For positive mesh B and horizon `L ≥ B·N` at `N = orderLimit q M`, `comparison_of_weighted` derives the scalar Gram comparison from `weightedTest` under the supply guard, positive source rank and the far cutoff bound. |
+| [`GRH/Completion/OrdinaryQueryWeightedInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryWeightedInputs.lean) | The conditional criterion `rh_of_weighted_inputs_at_cutoff` fixes rank and dimension at one, degree at the clearing power and the cutoff just past the exceptional prime. The remaining inputs are positive meshes M and B and a horizon `L ≥ B·orderLimit q M` satisfying `weightedTest`. |
+| [`Core/WeightedRowSums`](Lean/IPRADerivations/Core/WeightedRowSums.lean) | Theorem `weighted_linear` distributes a common weight over two scaled rows. Theorems `transpose_rows` and `transpose_rows_at` sum weighted rows by column, the latter for a supplied row program. |
+| [`Core/WeightedDeltaSum`](Lean/IPRADerivations/Core/WeightedDeltaSum.lean) | Theorem `weighted_delta` evaluates a weighted sum supported at one index below the bound. Theorem `split_weights` separates a linear combination of two weights on the same body. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalPrimeWeightSplit`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalPrimeWeightSplit.lean) | Theorems `prime_upper_split` and `prime_lower_split` extract the common harmonic logarithm sum scaled by B. Only the upper endpoint adds L! times the unweighted sum over primes. |
+| [`GRH/Completion/OrdinaryQueryAllowancePlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAllowancePlaces.lean) | Theorem `principal_fubini` sums the weighted principal term by place. Theorem `place_allowance` separates the resulting class-one sum from the endpoint and rounding costs. The weighted comparison remains open. |
+| [`GRH/Completion/OrdinaryQueryDiscountSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDiscountSum.lean) | When the interval includes the exceptional prime, `discount_sum` separates the projector charge, the contribution at that prime and the original loss. Theorem `lower_discount` extracts B from the lower harmonic weight. |
+| [`GRH/Completion/OrdinaryQueryPlaceComparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPlaceComparison.lean) | For an interval including the exceptional prime, `order_total_le_places` bounds `orderTotal` by B times `placeNet` if one copy of the loss covers the endpoint and rounding terms. |
+| [`GRH/Completion/OrdinaryQueryPlaceBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPlaceBudget.lean) | With `endpointsPaid` and `placeTest` at the prescribed cutoff, `weighted_of_places` derives `weightedTest`. The place comparison remains open. |
+| [`GRH/Completion/OrdinaryQuerySharedClock`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySharedClock.lean) | Under the supply guard, `NormFactors.price_window` bounds the determinant mesh below by one and by the cutoff coordinate times the base. Its horizon covers both the prime interval and the archimedean demand. |
+| [`GRH/Completion/OrdinaryQueryClassPrefix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClassPrefix.lean) | For valid data and any weight, `class_one_prefix` restricts the class-one sum to the far cutoff whenever the interval reaches it. Theorem `sample_class_prefix` specializes the identity to the ordinary query. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/FactorVectorSupport`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/FactorVectorSupport.lean) | For a positive integer m with every prime divisor below N, `reconstruct_of_below` proves `R N m ≐ m` from the factor vector invariant. |
+| [`GRH/Completion/OrdinaryQueryDefectSupport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDefectSupport.lean) | Under the supply guard and a derivation of `100 ≤ q.N`, `level_defect_reconstruct` recovers the entire level defect from the factor vector through the exceptional prime. |
+| [`Foundations/EndpointAbsorption`](Lean/IPRADerivations/Foundations/EndpointAbsorption.lean) | Under the mesh, width and weight bounds, `absorb` pays an endpoint and rounding term from one common weight. After clearing the positive factor p, the two costs use at most 16 and 10 of the 32 available units. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicEndpointFloor`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicEndpointFloor.lean) | For p ≥ 2, B ≥ 4 and F ≥ 4B, `endpoint_floor` gives `F ≤ 4·logNum B F p` and `F ≤ B·logNum B F p`. For M ≥ 1 and b ≥ 2³⁴, `lower_mesh_floor` bounds the lower mesh numerator below by four times its denominator. |
+| [`GRH/Completion/OrdinaryQueryEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryEndpoint.lean) | Under the supply, cutoff and mesh bounds, `endpoint_at` shows that one copy of the local loss pays the principal endpoint and the selection error at every prime. |
+| [`GRH/Completion/OrdinaryQueryEndpointSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryEndpointSum.lean) | Theorem `endpoint_row_paid` extends the prime estimate to every index. Under the supply, cutoff and mesh bounds, `all_endpoints_paid` obtains `endpointsPaid` at a model point. |
+| [`GRH/Completion/OrdinaryQueryPlaceInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPlaceInputs.lean) | The conditional theorem `rh_of_place_inputs_at_cutoff` reduces `RHDerivable` to choosing a positive lower mesh M satisfying `placeTest` at the determinant mesh and horizon at every dominating generated point. This comparison remains open. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicPowerCeiling`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicPowerCeiling.lean) | For positive bases and a common mesh covering both, `under_harmonic_pair` prices `a^u b^v` with `u + v` endpoint terms. From `under a b D z` with positive D and K, `harmonic_ceiling_power_le` gives `D · (harmonicCeiling (a^e) (b^e) K K − 3) ≤ K e z`. |
+| [`GRH/Completion/TerminalRateJetDirect`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetDirect.lean) | Given the count, weight and diagram bounds and a positive mesh, `at_sample` bounds the direct jet ratio at every sample index at least `piPrecision`, with both extra level exponents zero. |
+| [`GRH/Completion/TerminalRateJetCeiling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetCeiling.lean) | Given the direct ratio estimate, sampled center inequality and scale bounds, `ceiling` bounds the powered jet ceiling after deducting the sample charge. It retains the full source credit and allows `5 H K E X + 4` in addition to the leading term. |
+| [`GRH/Completion/OrdinaryQueryLiftOrder`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftOrder.lean) | Under the supply guard and a derivation of `100 ≤ q.N`, `NormPair.lift_order_upper` bounds the signed lift order at the determinant mesh and horizon, retaining the source credit from mesh 192. |
+| [`GRH/Completion/TerminalRateClassUpper`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateClassUpper.lean) | For moduli 18480 and 1 under the source, divisibility, supply, discriminant and mesh bounds, `class_upper` bounds the scaled class-one sum together with the level logarithm, assuming the signed observation inequality `TerminalRateClassTransfer.test`. |
+| [`Analysis/LinearAlgebra/Gram/RationalGramBlockLower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramBlockLower.lean) | For positive e and W, padding Z ≥ 3 and signed `D·C ≤ N`, `block_price_lower` gives `e·D·C ≤ W·(blockPrice e 1 1 W Z N β − 1)` for every auxiliary price β. |
+| [`GRH/Completion/OrdinaryQueryFrameLower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLower.lean) | Under the supply guard, `frame_lower` bounds `framePrice q − 1` from below at the determinant mesh. The estimate includes both jet terms and deducts the exceptional prime logarithm. |
+| [`Analysis/LinearAlgebra/Gram/GramPriceCancellation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GramPriceCancellation.lean) | Under positivity, scale, count and width bounds, `compare` combines an upper estimate for a sum, an upper estimate for a signed lift and a lower estimate for a frame. The result compares the discounted sum and lift with the frame. |
+| [`GRH/Completion/OrdinaryQueryCenteredPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCenteredPrice.lean) | Given `100 ≤ q.N`, the supply guard, the far cutoff bound and `centeredTest q M`, `sample_class_upper` bounds the class-one sum and level logarithm at the chosen mesh. |
+| [`GRH/Completion/OrdinaryQueryPriceCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPriceCancellation.lean) | Given a derivation of `100 ≤ q.N`, the supply guard and the far cutoff bound, `place_of_centered` derives `placeTest` at the determinant mesh and horizon from `centeredTest q M`. |
+| [`GRH/Completion/OrdinaryQueryCenteredInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCenteredInputs.lean) | The conditional theorem `rh_of_centered_inputs_at_cutoff` gives `RHDerivable` from `centeredInputs cutoff`. One must still find a positive mesh M satisfying `centeredTest` at every dominating generated point. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31110,6 +31148,206 @@ to the gain. The estimate retains the principal term,
 loss, index allowance and projector credit.
 It applies only at small nonsplit primes below the far
 cutoff. The full signed budget remains open.
+
+#### Comparing weighted allowances and discounts
+
+[Price a signed inequality at a single prime](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalSignedPrimeMajorant.lean).
+For `Df + b ≤ a`, charge the allowance `a` at the upper harmonic
+endpoint and credit `b` at the lower one. Multiplying by the
+prime indicator makes the inequality valid at every index.
+
+[Compute the index term outside the small nonsplit primes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInactiveIndex.lean).
+With positive base log denominator, the loss contains the
+full scale as a factor. The quotient is exact and only the
+exceptional prime can contribute. At the clearing power,
+`index_lower` bounds the rounding cost by the small
+nonsplit indicator.
+
+[Sum pointwise signed inequalities at a model point](Lean/IPRADerivations/Foundations/GeneratedModels/GeneratedSignedSum.lean).
+A failed bounded comparison has a counterexample named by a term.
+Thus the pointwise hypotheses suffice without a generation hypothesis.
+
+[Deduct an integral credit from the least signed row entry](Lean/IPRADerivations/Foundations/SignedCeilingDiscount.lean).
+For a repeated negative threshold and a charge divisible by
+the clearing power, the trial bound is already integral.
+The ceiling preserves it.
+
+[Sum the signed prime comparisons](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalSignedPrimeBudget.lean).
+The scale passes through the signed sum. The allowance and
+discount give separate natural sums over the same interval
+using `primeWeight` and `primeLowerWeight`.
+
+[Compare two kinds of signed rows on one scale](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/HalfThresholdComparison.lean).
+Both estimates bound the scaled entry plus `rowDiscount`
+by `rowAllowance`. The repeated rounding allowance applies
+only to selected rows. Given a lower bound on the index,
+`comparison_of_index` turns the index contribution into an
+additional multiple of the loss.
+
+[Deduct the inactive terms from a sampled order](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLevelCredit.lean).
+At rank and dimension one, setting the degree to the clearing
+power makes the charge divisible by that power. Inactive
+primes incur no rounding cost, even at denominator primes.
+
+[Use one order estimate at all primes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrderBound.lean).
+Assume positive source rank and a far cutoff at most the
+exceptional prime. Only small nonsplit primes incur rounding
+allowances. The ordinary loss and the level term each
+account for half the exceptional contribution.
+
+[Sum the order estimates at the harmonic weights](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrderSums.lean).
+Theorem `order_row_bound` replaces the index by a multiple
+of the loss before summation. The allowance and discount
+use the same prime cutoff.
+Their weighted difference bounds the scaled sum of signed
+prices at a model point.
+
+[Pass from the two sums to the scalar Gram comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrderBudget.lean).
+Use the interval of length `N` through the exceptional prime. For
+any positive `B` and `L ≥ B·N`, the weighted test suffices under
+the supply, rank and cutoff conditions.
+
+[Reduce the ordinary criterion to two meshes and a horizon](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryWeightedInputs.lean).
+At every dominating generated point, `weightedInputs` asks for
+positive `M` and `B` and some `L ≥ B·orderLimit q M` satisfying
+`weightedTest`. Theorem `scalar_of_weighted` supplies the scalar
+inputs from these witnesses. **The weighted test remains open.**
+
+[Sum weighted rows by column](Lean/IPRADerivations/Core/WeightedRowSums.lean).
+Use `transpose_rows_at` when a program already computes the
+inner sum. A pointwise identity connects it to the rectangular
+array, preserving the parameter of every row.
+
+[Read the weight at one distinguished index](Lean/IPRADerivations/Core/WeightedDeltaSum.lean).
+For `p < N`, an indicator supported at `p` and scaled by `a`
+contributes exactly `a` times the weight at `p`.
+
+[Separate the endpoint cost from the prime logarithms](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalPrimeWeightSplit.lean).
+Both sums use the same logarithm column. The upper weight adds
+one term per prime, scaled by the factorial of the horizon.
+
+[Regroup the principal contribution by place](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAllowancePlaces.lean).
+Theorem `place_allowance` isolates the class-one sum at the
+harmonic logarithm weights. It keeps the endpoint correction
+and the rounding term separate. The latter has coefficient
+`2 · P · lifts + 3` on the small nonsplit primes, where
+`P` is the clearing power.
+The resulting identity leaves the weighted comparison open.
+
+[Separate the three terms of the lower sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDiscountSum.lean).
+A weighted delta evaluates the level term at the exceptional
+prime. The projector charge and the loss remain sums over the
+whole interval.
+
+[Reserve one copy of the loss for the corrections](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPlaceComparison.lean).
+Theorem `endpoint_sum` combines both corrections. Given
+`endpointsPaid`, the place sum retains the full projector and
+level contributions and the remaining copies of the loss.
+
+[Reduce the weighted test to a comparison over places](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPlaceBudget.lean).
+After accounting for the corrections, the common factor `B` drops
+out of the sufficient inequality. The denominator in `placeTest`
+is `L!`.
+
+[Reuse the determinant mesh and horizon](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySharedClock.lean).
+The shared schedule provides a positive mesh. Its horizon covers
+that mesh times the length of the interval through the exceptional
+prime and also the scaled archimedean demand.
+
+[Shorten the class-one sum to the far cutoff](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClassPrefix.lean).
+Transpose to prime order, remove the zero tail of the principal
+row and transpose back. The logarithm weights stay fixed.
+
+[Recover an integer from its prime valuations below a bound](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/FactorVectorSupport.lean).
+If the remaining cofactor exceeded one, its least prime divisor
+would contradict the support bound.
+
+[Keep the original prime interval for the level defect](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDefectSupport.lean).
+The selected prime bounds the two level primes and every factor in
+the centered product and the factorial. Taking powers adds no
+prime divisors.
+
+[Combine the endpoint and rounding inequalities](Lean/IPRADerivations/Foundations/EndpointAbsorption.lean).
+The lower bound `4d ≤ u` gives enough room after squaring to pay
+both terms at the same scale.
+
+[Obtain the two harmonic lower bounds](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicEndpointFloor.lean).
+One doubling controls the endpoint correction. The dyadic estimate
+at the base gives a lower bound of four even after the lower mesh
+correction.
+
+[Cover both corrections at each prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryEndpoint.lean).
+On the small nonsplit support, combine the harmonic lower bounds
+with the principal estimate and the local loss formula. At all
+other primes both corrections vanish.
+
+[Sum the endpoint bounds in the model](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryEndpointSum.lean).
+The prime mask makes both sides zero at nonprimes. Bounded search
+lifts the comparisons at named indices to the whole interval.
+
+[Reduce the ordinary RH criterion to one mesh choice](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPlaceInputs.lean).
+The determinant schedule supplies `B` and `L`, and one copy of the
+loss covers the corrections. At each dominating generated point
+one still needs a positive `M` satisfying `placeTest` for that
+schedule. **The place comparison remains open.**
+
+[Round the logarithm after taking the power](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicPowerCeiling.lean).
+On a common mesh the endpoint terms add with multiplicity.
+Rounding the final logarithm adds at most three units,
+independently of the exponent.
+
+[Price the direct jet product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetDirect.lean).
+The two factorial multiplicities add up to the full place count.
+The reciprocal period can use any sample of twice π at or after
+the prescribed index.
+
+[Cancel the sampled center in the jet estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateJetCeiling.lean).
+The mesh and center errors use at most five scaled units. Three
+integer units cover rounding the power, and one covers the final
+increment.
+
+[Estimate the lift term in the place comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftOrder.lean).
+The leading jet term uses the determinant mesh. The bound
+preserves the credit from the fixed lower mesh. The class-one and
+frame terms still need to be compared.
+
+[Estimate the class-one term under a separate observation bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateClassUpper.lean).
+The two terms involving 32 times the base logarithm cancel. This
+estimate assumes the signed observation test independently of the
+lift bound.
+**The sufficient condition `placeInputs cutoff` remains open.**
+
+[Bound the price of a single Gram block from below](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramBlockLower.lean).
+With one short column and no auxiliary columns, a padding of three
+suffices for a lower bound independent of the auxiliary price.
+
+[Bound the frame price at the chosen mesh](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLower.lean).
+The two jet terms share the mesh and horizon of the chosen pair.
+The lower bound retains an explicit allowance in addition to their
+sum.
+
+[Cancel common terms in a Gram price comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GramPriceCancellation.lean).
+The sum and lift estimates share two terms with the frame
+estimate. The resulting comparison keeps the discount `δ` on the
+sum.
+
+[Specify a signed prime estimate at the determinant mesh](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCenteredPrice.lean).
+The test uses `centeredScale` and the explicit allowance
+`centeredPrice`, including the retained discount. The signed
+estimate is a hypothesis.
+
+[Reduce the place test to the signed prime estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPriceCancellation.lean).
+Theorem `cancellation_bounds` supplies positivity, count and width
+bounds under the supply guard. The signed comparison remains to be
+proved.
+
+[Reduce ordinary RH derivability to a signed prime estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCenteredInputs.lean).
+Theorem `place_of_centered_inputs` recovers `placeInputs` from
+`centeredInputs`.
+**The premise `centeredInputs cutoff` remains open.**
+At every dominating generated point one still needs a positive
+mesh `M` for which the two smoothed prime observations satisfy
+`centeredTest`.
 
 #### A prime product for the selected progression
 

@@ -1,6 +1,6 @@
 # `Analysis/Exponential` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 95 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 96 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -87,6 +87,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Exponential/FiniteSeries/Graded/ScaledCharge`](FiniteSeries/Graded/ScaledCharge.lean) | Graded exponential products | `clear_rate` cancels the positive rate in a scaled charge bound. `scaled_charge` incorporates a rational upper bound on the charge before taking a single signed ceiling. |
 | [`Analysis/Exponential/FiniteSeries/Graded/NetThreshold`](FiniteSeries/Graded/NetThreshold.lean) | Graded exponential products | `net_threshold_le` turns a signed price comparison and the loss identity into a common lower bound for the rounded selector adjusted by a multiplier. |
 | [`Analysis/Exponential/FiniteSeries/Graded/HalfThresholdCredit`](FiniteSeries/Graded/HalfThresholdCredit.lean) | Graded exponential products | For a gain G = A + B, `half_threshold_credit` cancels the repeated component B in the rounded half threshold and retains the full loss Y. Theorem `repeated_half_credit` carries this cancellation through the second signed ceiling defining the least row entry. |
+| [`Analysis/Exponential/FiniteSeries/Graded/HalfThresholdComparison`](FiniteSeries/Graded/HalfThresholdComparison.lean) | Graded exponential products | For P = kF, `selected_comparison` and `discounted_comparison` put both row estimates on the same scale 2H. Theorem `comparison_of_index` replaces two copies of the index with a multiple of the loss, allowing two extra units on selected rows. |
 | [`Analysis/Exponential/FiniteSeries/Graded/NetPriceBudget`](FiniteSeries/Graded/NetPriceBudget.lean) | Graded exponential products | `net_price_of_bounds` combines the adjusted cost, offset, higher columns and remaining surcharge into one bound. `cost_of_credit` splits the adjusted cost into two allowances. |
 | [`Analysis/Exponential/FiniteSeries/Graded/ThresholdStack`](FiniteSeries/Graded/ThresholdStack.lean) | Graded exponential products | `half_threshold_stack` scales the common threshold to the whole product. `stack_credit_of_threshold` retains the unit credit if the remaining costs fit the reserved loss. |
 | [`Analysis/Exponential/FiniteSeries/Graded/ThresholdCarry`](FiniteSeries/Graded/ThresholdCarry.lean) | Graded exponential products | For a carry bounded by half the loss on d columns, `stack_fee_of_carry` retains the signed difference from the number of columns earning the threshold. |

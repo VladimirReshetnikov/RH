@@ -407,6 +407,16 @@ ways of evaluating the array give
   = Σ j<Q, Σ p<N, f(j, data(p,y)) * w(p,y).
 ```
 
+Use [`transpose_rows`](WeightedRowSums.lean) for the weighted
+sum of the row sums in the display above. If a different program
+computes each row sum, give its pointwise identity to
+`transpose_rows_at`. Use `weighted_linear` to distribute a common
+weight over a linear combination of rows.
+
+For `p < N`, [`weighted_delta`](WeightedDeltaSum.lean) evaluates
+`Σ i<N, [i = p] * a * w(i)` as `a * w(p)`. Use `split_weights`
+when the summand stays fixed and the weight is a linear combination.
+
 The [weighted Mangoldt proof](../AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/MangoldtFold.lean)
 uses the row weight to select primes and the column index to run over integers.
 

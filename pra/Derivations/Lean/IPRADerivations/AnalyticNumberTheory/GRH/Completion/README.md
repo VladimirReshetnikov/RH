@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,937 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,961 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -618,6 +618,120 @@ Theorem `sample_order_credit` applies only to small nonsplit
 primes below the far cutoff with rank and dimension both
 one and positive source rank. The signed budget over all
 primes still requires proof.
+
+[Evaluate the inactive index quotient](TerminalInactiveIndex.lean).
+Theorem `inactive_index` gives `9PC` times the level term
+when the small nonsplit indicator vanishes and the base
+log denominator is positive. With the clearing power,
+`index_lower` controls the index at every prime.
+
+[Bound the sampled orders at inactive primes](OrdinaryQueryLevelCredit.lean).
+Use `inactive_order` for the full deduction or `level_order`
+for the bound in terms of the exceptional prime alone.
+
+[Compare every sampled order with the same two rows](OrdinaryQueryOrderBound.lean).
+With positive source rank and far cutoff at most the exceptional
+prime, `sample_order_bound` combines the small nonsplit estimate
+with the inactive deduction at scale `orderScale`.
+
+[Compute the two weighted sums over one interval](OrdinaryQueryOrderSums.lean).
+Theorem `order_row_bound` removes the index floor at a cost
+of two extra units per small nonsplit prime.
+Theorem `order_total_bound` uses the upper harmonic endpoint
+for the allowance and the lower endpoint for the discount.
+
+[Use the weighted difference in the Gram budget](OrdinaryQueryOrderBudget.lean).
+Theorem `sample_budget_of_orders` cancels the common order scale.
+With the supply, rank and cutoff bounds, `comparison_of_weighted`
+needs a positive `B`, a horizon `L ≥ B·orderLimit q M` and the
+open inequality `weightedTest`.
+
+[Choose two meshes and an admissible horizon](OrdinaryQueryWeightedInputs.lean).
+The conditional theorem `rh_of_weighted_inputs_at_cutoff` takes
+`weightedInputs cutoff`. The horizon may exceed `B·orderLimit q M`,
+allowing reuse of the determinant weights.
+
+[Read the allowance as a sum over places](OrdinaryQueryAllowancePlaces.lean).
+Use `principal_fubini` to exchange the prime and place sums.
+Theorem `place_allowance` separates the class-one contribution
+from the two corrections. Proving `weightedTest` remains open.
+
+[Expand the lower weighted sum](OrdinaryQueryDiscountSum.lean).
+Use `lower_discount` to factor out `B` and evaluate the level term
+once. The remaining sums use the same column as the class-one
+contribution.
+
+[Bound the signed total by the net place contribution](OrdinaryQueryPlaceComparison.lean).
+Use `order_total_le_places` once `endpointsPaid` holds. The
+retained loss has coefficient `18 · rank · orderSteps`.
+
+[Use the comparison over places](OrdinaryQueryPlaceBudget.lean).
+Theorem `weighted_of_places` combines `endpointsPaid` with
+`placeTest`. The proof multiplies the place comparison by `B`.
+
+[Choose the determinant mesh for the prime sum](OrdinaryQuerySharedClock.lean).
+Apply `NormFactors.price_window` to the supply guard for the mesh
+and horizon bounds.
+
+[Restrict the principal contribution to the far cutoff](OrdinaryQueryClassPrefix.lean).
+Use `sample_class_prefix` under the supply guard when the
+exceptional prime reaches the far cutoff. The weight is arbitrary.
+
+[Recover the level defect at the existing cutoff](OrdinaryQueryDefectSupport.lean).
+Use `level_defect_below` for any strict upper bound on the
+exceptional prime. Theorem `level_defect_reconstruct` takes its
+successor.
+
+[Control the endpoint error at each prime](OrdinaryQueryEndpoint.lean).
+Use `endpoint_at` for positive `M`, `B` at least the cutoff
+coordinate times the base and `L` covering the scaled prime
+interval, given the supply and far cutoff bounds.
+
+[Pay the endpoint and rounding costs across the interval](OrdinaryQueryEndpointSum.lean).
+Use `all_endpoints_paid` to discharge the endpoint premise of
+`weighted_of_places` at a model point.
+
+[Choose the lower mesh for the place comparison](OrdinaryQueryPlaceInputs.lean).
+Theorem `weighted_of_place_inputs` recovers `weightedInputs` from
+`placeInputs`. To apply `rh_of_place_inputs_at_cutoff`, it remains
+to prove `placeInputs cutoff`.
+
+[Use the direct jet price at a later sample](TerminalRateJetDirect.lean).
+Theorem `TerminalRateJetDirect.at_sample` uses the diagram mesh
+and horizon and charges one factorial endpoint per place.
+
+[Deduct the sample charge from the powered jet price](TerminalRateJetCeiling.lean).
+Use `TerminalRateJetDirect.ceiling` with the direct ratio bound
+and the center estimate. The source credit remains on the left.
+
+[Bound the lift order on the determinant mesh](OrdinaryQueryLiftOrder.lean).
+Use `NormPair.lift_order_upper` for arbitrary `v` and `e` under
+the supply guard and `100 ≤ q.N`. This bounds the lift
+contribution to `placeTest`.
+
+[Estimate the class-one sum at a prescribed mesh](TerminalRateClassUpper.lean).
+Theorem `class_upper` uses `TerminalRateClassTransfer.test` as a
+separate hypothesis. The lift estimate leaves this comparison and
+the full `placeTest` to prove.
+
+[Use the frame estimate at the determinant mesh](OrdinaryQueryFrameLower.lean).
+Theorem `frame_lower` only requires the supply guard. Its
+conclusion keeps the signed contribution of the exceptional prime.
+
+[Apply the signed observation test to the class-one sum](OrdinaryQueryCenteredPrice.lean).
+Use `sample_class_upper` for the sum through the exceptional
+prime. The hypothesis `centeredTest` compares the two observations
+at the same mesh.
+
+[Obtain the place test from the centered comparison](OrdinaryQueryPriceCancellation.lean).
+Use `place_of_centered` with the same lower mesh `M` on both
+sides. The determinant pair supplies the price mesh and horizon.
+
+[Identify the remaining signed prime comparison](OrdinaryQueryCenteredInputs.lean).
+Theorem `rh_of_centered_inputs_at_cutoff` takes
+`centeredInputs cutoff`. The unproved condition asks for a
+positive `M` satisfying `centeredTest` at each dominating
+generated point.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
