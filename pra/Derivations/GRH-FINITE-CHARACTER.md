@@ -1997,7 +1997,17 @@ for integer multiplication tables. Given a factored conductor $M$,
 [`Conductor.split_field_precise`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalConductorField.lean) fixes a field and generator.
 If $q$ is prime and $M \mid q-1$, [`PreciseRows.at_split_prime`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPreciseSplitting.lean)
 supplies a normalized common eigenrow modulo $q^k$ at any precision.
-Identifying the field and maps for the application, verifying the
+
+For the original action $A$, let $T=FAG$. Give $p$-integral $U,V,W$
+satisfying $UV\equiv p^\ell I$ and $WU\equiv UT$ at precision $Q$.
+The matrix $T$ itself can have denominators. If $z=LZu$ is the scalar
+evaluation of the shift, take the least power $r$ of $p$ with $rz$
+integral at $p$. The pair $r,s$ with $s\equiv rz\pmod Q$ is primitive.
+Then [`reading_translate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationReading.lean) constructs the
+comparison for $Y=rW+sI$. A raising path for $W$ modulo $p$, with an
+invertible closing map preserving the distinguished line, suffices for
+[`reading_no_fieldPowerGrid`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPowerGrid.lean).
+The precision may depend on $Z$. Identifying the field and maps for the application, verifying the
 residue tests and passing from a polynomial identity in $E[X]$
 to the grid remain open.
 

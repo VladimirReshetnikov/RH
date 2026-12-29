@@ -6022,6 +6022,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRegularReader`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRegularReader.lean) | Theorems `evaluation_section` and `evaluation_stable` construct a packed section and stable quotient from a normalized common eigenrow. Theorem `evaluated_eq` computes the quotient matrix. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationProjection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationProjection.lean) | Theorem `evaluation_projection` constructs the cleared projection from a normalized common eigenrow and two equations on the outer maps. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEvaluationPower`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEvaluationPower.lean) | Theorem `evaluation_no_fieldPowerGrid` excludes the translated determinant grid under the evaluation and primitive path hypotheses. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameResidualReading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameResidualReading.lean) | Given the path, line and inverse equations modulo p, `pathReduction_nonzero` excludes zero powers of any primitive affine combination after reduction. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalScaling`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalScaling.lean) | Theorem `localPack_linearMatrix` packs a natural multiple of a p-integral matrix plus an integral scalar shift. The multiplier can exceed the modulus. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalIntertwining`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalIntertwining.lean) | Theorems `localPack_scaled_section` and `localPack_scaled_intertwining` transfer the section equation and action comparison to packed matrices. |
+| [`Analysis/LinearAlgebra/Local/RationalAffineIntertwining`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAffineIntertwining.lean) | Theorem `affine_intertwining` transfers WU ≡ UT through a rational translate and independent natural multipliers. The matrices can be rectangular and T can have denominators. |
+| [`Analysis/LinearAlgebra/Gram/RationalEvaluationTranslation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationTranslation.lean) | For repeated row and column blocks, `evaluation_clear_translate` computes the rational compression of a cleared translate. The repeated shift gives a scalar matrix. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimitiveClearing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimitiveClearing.lean) | For rational z, `primitive_clearing` uses the least power r of p clearing z. Then r and the residue of rz cannot both vanish modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationReading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationReading.lean) | Theorem `reading_translate` constructs the two packed basis equations using the rational comparison for the original action at the requested precision. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPowerGrid`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPowerGrid.lean) | Theorem `reading_no_fieldPowerGrid` excludes the determinant grid for a shift Z using a normalized row, a local comparison for A and a residue path. |
 | [`AnalyticNumberTheory/ModularArithmetic/LiftedRootPowerSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/LiftedRootPowerSum.lean) | For w^(sℓ) ≡ 1 and wˢ ≢ 1 modulo p, `dvd_teichmuller_root_sum` gives a vanishing ℓ-term geometric sum modulo pᵏ with ratio vˢ for the Teichmüller lift v of w. |
 | [`Analysis/LinearAlgebra/Gram/RationalPowerEvaluationLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerEvaluationLift.lean) | Given the vanishing orbit sum and a root of the specified exact period modulo p, `basis_evaluation_lifted` constructs a left eigenrow for the generator modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Gram/RationalPowerEvaluationBasis`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerEvaluationBasis.lean) | In a power basis of dimension h > 1 with p-integral generator, `basisEigenrow_of_generator` extends the generator test to every basis multiplication matrix. |
@@ -32549,6 +32557,18 @@ chooses the field and row generator before the prime q. In any supported
 context proving q prime and M ∣ q−1, [`PreciseRows.at_split_prime`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPreciseSplitting.lean)
 gives a normalized common eigenrow modulo qᵏ for any k. Taking powers
 of a single primitive root gives the required periods for all factors.
+
+The [local comparison](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationReading.lean) uses the original
+action A. For T its rational evaluation, give p-integral U, V and W
+with UV ≡ pˡI and WU ≡ UT at the requested precision. A repeated
+[block shift evaluates to a scalar](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationTranslation.lean).
+[Clearing the scalar](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimitiveClearing.lean) gives a primitive
+pair. The [affine comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAffineIntertwining.lean) and
+the packing rules for [scaling](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalScaling.lean) and
+[intertwining](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalIntertwining.lean) produce both equations
+for the translated action. The [path test for W](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameResidualReading.lean)
+only needs residues modulo p. Together they
+[exclude the field power grid](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPowerGrid.lean).
 The application still needs to identify the field and maps, verify the
 residue tests and pass from a polynomial identity in E[X] to the grid.
 
