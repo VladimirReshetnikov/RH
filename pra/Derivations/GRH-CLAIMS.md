@@ -6279,6 +6279,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryShearDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShearDeterminant.lean) | Under the supply guard, `query_determinants_of_shears` gives equal selected dimensions and equal projected test determinants from two generator cuts with common c and δ, both mean restrictions and finite shear expansions through the first selected dimension. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBoundedArrowCode`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBoundedArrowCode.lean) | Left multiplication by the identity gives one matrix code per rational matrix. For a valid pair of canonical codes at most C, `valid.bound` bounds the pair, `swap_swap` recovers it after two exchanges and `valid.ext` gives equality of codes from equality of the two matrices. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIndexedMark`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIndexedMark.lean) | For prime p, e ≥ 2a, two shear frames and a pair of cleared arrows, `markedArrow_reverse` reverses an in-range move and exchanges the prescribed forward and backward basis changes modulo p. Reversal twice returns the original index. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedCode`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedCode.lean) | For prime p and e ≥ 2a, read a pair of cleared arrows from a bounded canonical matrix pair between two shear frames. A marked move gives equal frame degrees by `markedCode_degree`. For an in-range index, `markedCode_reverse` reverses the index and swaps the original pair, recovering both on the return. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33719,6 +33720,15 @@ two shear frames and the cleared arrows above,
 [`markedArrow_reverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIndexedMark.lean) sends a valid marked move to a move
 in the opposite frame with marks F and G. Reversing the new
 move gives back the original index.
+
+Read S and T from the two stored matrix codes with separate
+parameters for the two directions. Require these readings
+to form a pair of cleared arrows and the move to pass the
+marked test. Then [`markedCode_degree`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedCode.lean) gives equal degrees.
+For an in-range move, [`markedCode_reverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedCode.lean) computes the new
+index from S and T and swaps the stored codes. The new index
+and decoration are in range. A second reversal recovers both
+even if several stored codes give the same local readings.
 
 #### Normalizing a row of counts
 
