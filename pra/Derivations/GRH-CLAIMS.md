@@ -6656,6 +6656,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCoverage.lean) | For prime p, one p-integral matrix of split count one certifies the same count for the canonical lift of its code by `deepWitness.count`. A matching sample can supply the witness by `matchingSample.deepWitness`. Theorem `witnessedWeights.smallOutside` reduces the bound on omitted weights to finding such a witness for every weight above the tolerance in magnitude. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAtomTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAtomTrace.lean) | For prime q, d ≥ 1 and q-integral selected coefficients, `traceApproximation_of_atoms` uses one signed weight on each of N matrix codes modulo q^(6a + 1). At trace scale T, let D = 8T(M + 1)(S + 1) for M records with S codes each. Sufficient bounds are 1/(4T) on the coarse trace error, 1/D on accepted cell comparisons and 1/((N + 1)D) on the magnitude of each uncovered weight. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAxisPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAxisPrecision.lean) | For prime p, if two rectangular matrices give congruent images of each standard basis vector modulo pᵏ, `sameOnAxesAt.equal` proves the matrices congruent modulo pᵏ. The matrices may have denominators divisible by p. |
+| [`Analysis/LinearAlgebra/Matrices/RationalHornerIntertwinerAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerIntertwinerAt.lean) | For a monic polynomial F of degree d ≥ 1 with F(A) ≡ 0 modulo pᵏ at prime p, start the Horner columns at a p-integral vector v. With companion C and column matrix X, `prefixMap_firstAt` identifies the first column of X with v and `prefixMap_intertwinesAt` gives AX ≡ XC modulo pᵏ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36274,6 +36275,13 @@ modulo pᵏ, then [`sameOnAxesAt.equal`](Lean/IPRADerivations/Analysis/LinearAlg
 congruence for the matrices. Only the differences need valuation
 at least k. The standard vectors themselves are p-integral by
 [`axis_integral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAxisPrecision.lean).
+
+Let F be monic of degree d ≥ 1, with companion C. Suppose
+F(A) ≡ 0 modulo pᵏ for prime p. Build X by applying the first d
+Horner values to a p-integral vector v. Its first column is v
+exactly by [`prefixMap_firstAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerIntertwinerAt.lean). Only the last column
+of AX − XC can have an error, and [`prefixMap_intertwinesAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerIntertwinerAt.lean)
+gives AX ≡ XC modulo pᵏ.
 
 #### Evaluating products and intertwining equations
 
