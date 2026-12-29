@@ -6728,6 +6728,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedFrameKeys`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedFrameKeys.lean) | In a local frame at prime p with p-integral X and Y, `frameKeys_unit` gives equal unit tests modulo p if the keys match at precision k ≥ a + 1. At signature precision s = 2(4a + 1) + (mh)², `listedValue.of_frameKeys` gives equal filter outputs for any fixed input weight. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySelection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySelection.lean) | For prime p, a selected shear cell j and p-integral X and Y, `pieceClass.cellSelection_eq` compares the cell test on Y with the code of X modulo p^(5a + 1) when their keys match at precision k ≥ 6a + 1. At signature precision, `pieceClass.listedValue_eq` also gives equal filter outputs for a fixed weight. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyPartners`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyPartners.lean) | For a selected shear cell j at prime p, `pieceClass.sourcePartner` takes a p-integral Y passing the cell test to a canonical lift with the same key at any precision k. Given p-integral coefficients, `pieceClass.targetPartner` gives a matching lift in the other direction for a p-integral X with code j modulo p^(5a + 1). |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalMatchedFibers`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalMatchedFibers.lean) | Suppose masks agree across two lists whenever the tags match. Given a retained left index, a matching right index and equal unmasked sums at that tag, `matchingMasks.full` certifies that both fibers are retained in full with equal sums. Theorem `fullFiber.swap` reverses the comparison. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36765,6 +36766,14 @@ Conversely, for p-integral polynomial coefficients and X with
 code j modulo p^(5a + 1), [`pieceClass.targetPartner`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyPartners.lean)
 returns X to the original frame and produces a matching lift
 there. Both codes are below (pᵏ)^(m²).
+
+Suppose masks agree whenever a left index and a right index
+have the same tag. For one retained left index, find a right
+index with its tag. All right entries with this tag are then
+retained, and the right witness gives the same conclusion for
+all left entries. Given equality of the unmasked sums there,
+[`matchingMasks.full`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalMatchedFibers.lean) certifies both full fibers.
+Use [`fullFiber.swap`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalMatchedFibers.lean) to reverse the comparison.
 
 #### Evaluating products and intertwining equations
 
