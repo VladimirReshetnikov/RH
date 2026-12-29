@@ -6819,6 +6819,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitLinks.lean) | The condition `linksUnits` asks E to intertwine the actions of every pair of units with matching source and target keys on the target fixed space. Theorem `linksUnits.atPair` specializes it to any such pair at signature precision. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedLinks.lean) | For a chart hit at prime p in an in-range row with p-integral selected coefficients and a multiplicative action, `chartHit.linksCell` derives the action equation on the target sum for each lift and its partner from the equation on the target fixed space for all matching units. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedEquivalence`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedEquivalence.lean) | Assume prime p, p-integral selected coefficients, an in-range row, a multiplicative action and a commuting test. Given inverse maps of fixed spaces respecting the test and matching unit actions, `chartHit.transfer_of_equivalence` gives a transfer at one hit and `chartTransfers_of_equivalence` gives transfers for the entire chart. |
+| [`Analysis/LinearAlgebra/Local/RationalIntertwiningCorrection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwiningCorrection.lean) | Suppose PR = RP = sI, with s possibly zero. Set X′ = XFP + RYG and Y′ = PXF + YGR. Then `corrected_intertwine` gives PX′ = Y′P and X′R = RY′. At prime p, `corrected_integral` gives p-integral outputs for p-integral inputs. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37359,6 +37360,14 @@ row, a multiplicative action and a commuting test. Then
 at a hit, and [`chartTransfers_of_equivalence`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedEquivalence.lean) covers all hits
 in the chart. It remains to construct E and D satisfying
 these conditions once for the frame.
+
+To study matching units, first take square rational
+matrices P and R with PR = RP = sI. For any F, G, X and Y
+form X′ = XFP + RYG and Y′ = PXF + YGR. Then
+[`corrected_intertwine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwiningCorrection.lean) gives PX′ = Y′P and X′R = RY′.
+The formula uses no division and works even for s = 0.
+At prime p, [`corrected_integral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwiningCorrection.lean) gives p-integral outputs
+whenever all six input matrices are p-integral.
 
 #### Evaluating products and intertwining equations
 

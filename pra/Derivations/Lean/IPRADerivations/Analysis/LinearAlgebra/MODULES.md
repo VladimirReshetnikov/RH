@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,786 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,787 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -190,6 +190,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalFrameRecovery`](Local/RationalFrameRecovery.lean) | Local coordinates and evaluation | For prime p, a local frame with scale P and k ≥ a + t, `frameScale_recover_at` turns PX ≡ YP modulo pᵏ into X ≡ P⁻¹YP modulo pᵗ. If X is p-integral, `inScaledFrame_integral_of_at` gives p-integrality of the recovered matrix. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameIntertwining`](Local/RationalFrameIntertwining.lean) | Local coordinates and evaluation | For a local frame at prime p with scale P and R = pᵃP⁻¹, `frameScale_links` turns X = P⁻¹YP into PX = YP and XR = RY. It also proves exact equality of the first m rational power traces for matrices of size m. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameAdjoint`](Local/RationalFrameAdjoint.lean) | Local coordinates and evaluation | In a split local frame at prime p, `frameGram_unimodular` gives p-integral inverse matrices J = BBᵀ + DDᵀ and H = CᵀC + UᵀU. Theorems `frameScale_adjoint` and `returnScale_adjoint` show that Z ↦ JZᵀH fixes the frame scale and its cleared inverse. |
+| [`Analysis/LinearAlgebra/Local/RationalIntertwiningCorrection`](Local/RationalIntertwiningCorrection.lean) | Local coordinates and evaluation | Suppose PR = RP = sI, with s possibly zero. Set X′ = XFP + RYG and Y′ = PXF + YGR. Then `corrected_intertwine` gives PX′ = Y′P and X′R = RY′. At prime p, `corrected_integral` gives p-integral outputs for p-integral inputs. |
 | [`Analysis/LinearAlgebra/Local/RationalLevelMultiple`](Local/RationalLevelMultiple.lean) | Local coordinates and evaluation | For p-integral X, k ≥ 1 and p ∤ D, `patchFactor_residue` gives a natural multiplier ℓ ≡ 1 modulo pᵏ. Theorems `patchFactor_multiple` and `patchQuotient_integer` give ℓX = DY with Y an integer matrix. Thus ℓX is integral at every prime. |
 | [`Analysis/LinearAlgebra/Local/RationalSquareZeroPatch`](Local/RationalSquareZeroPatch.lean) | Local coordinates and evaluation | For p-integral X with X² = 0, take M = p⁻ᵃX and N = p⁻ᵃℓX. If a + k ≥ 1 and ℓ ≡ 1 modulo pᵃ⁺ᵏ, `square_zero_patch` gives (I + M)(I − N) ≡ (I + N)(I − M) ≡ I modulo pᵏ. The factors I + N and I − N are exact inverses. |
 | [`Analysis/LinearAlgebra/Local/RationalAwayLevel`](Local/RationalAwayLevel.lean) | Local coordinates and evaluation | For distinct primes p and q with qˢ dividing D and an integer matrix Z, `undoPower_away` gives q-adic valuation at least s for every entry of p⁻ᵃDZ. By `shear_marking`, I ± p⁻ᵃDZ are q-integral and congruent to I modulo qˢ. |
