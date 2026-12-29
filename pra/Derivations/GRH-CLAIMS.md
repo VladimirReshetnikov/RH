@@ -5824,6 +5824,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalCommutatorProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommutatorProjection.lean) | For A self-adjoint in a positive metric G, `equalizer_projector` gives a projector E orthogonal for G ⊗ G⁻¹. Theorems `equalizer_agrees` and `equalizer_identity` give (A ⊗ I)E = (I ⊗ Aᵀ)E and E vec(I) = vec(I). |
 | [`Analysis/LinearAlgebra/Matrices/RationalEqualizerFit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualizerFit.lean) | When left and right multiplication by A agree on the image of E, `agrees_power` and `agrees_fit` extend the agreement to powers of A and to a fit on its initial powers. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEqualizerDetection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualizerDetection.lean) | For A self-adjoint in a positive metric and E the computed projector onto its commutant, `moment_zero_of_detector_nonpos` gives tr(XAⁱ) = 0 for every i ≥ 0 if tr((X ⊗ Xᵀ)E) ≤ 0. |
+| [`Analysis/LinearAlgebra/Matrices/RationalInversePowers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInversePowers.lean) | Given TB = I, `power_mul_inverse_of_le` cancels powers on the right, giving TⁱBʲ = Tⁱ⁻ʲ for j ≤ i. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPowerPlateau`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerPlateau.lean) | For an m × m matrix B, `powerPlateau_le` bounds the computed index p by m². Theorem `plateau_moment` extends agreement of traces against powers of B from degrees below p to degree p. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPositiveTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPositiveTraces.lean) | If TB = I and tr(TʲX) = tr(TʲY) for 1 ≤ j ≤ m² on the same m-dimensional space, `trace_eq_of_square_tests` gives tr(X) = tr(Y). |
+| [`Analysis/LinearAlgebra/Matrices/RationalMixedTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedTraces.lean) | For a common T with a right inverse, `mixedTests_constant` recovers tr(PAⁱ) = tr(QAⁱ) for i < N from equality of tr(TʲPAⁱ) and tr(TʲQAⁱ) for i < N and 1 ≤ j ≤ m². |
+| [`Analysis/LinearAlgebra/Matrices/RationalShiftInverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftInverse.lean) | If TS = I + cM with M idempotent and 1 + c nonzero, `shift_inverse_of_nonzero` gives the right inverse S(I − (c/(1 + c))M) of T. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31850,6 +31855,21 @@ where L is the computed length for C. The fit has the same tensor trace
 as X and its [left and right actions agree](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualizerFit.lean) on the image
 of E. The trace test therefore forces the fit to vanish. X itself need
 not commute with A or be self-adjoint.
+
+#### Recovering the constant trace on the original space
+
+Suppose TB = I in dimension m. For TS = I + cM with M idempotent
+and 1 + c nonzero, [take B = S(I − (c/(1 + c))M)](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftInverse.lean).
+
+At the [computed index p ≤ m²](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerPlateau.lean) for powers of B,
+[cancellation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInversePowers.lean) gives XTᵖBʲ = XTᵖ⁻ʲ for 0 ≤ j ≤ p.
+Thus agreement of tr(TʲX) and tr(TʲY) for 1 ≤ j ≤ m² gives agreement
+of XTᵖ and YTᵖ against powers of B below p. Extending to degree p
+[recovers tr(X) = tr(Y)](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPositiveTraces.lean).
+
+Taking X = PAⁱ and Y = QAⁱ [recovers the missing j = 0 tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedTraces.lean)
+for every tested i. The bound on j uses the original dimension m
+before passing to the tensor square.
 
 #### A prime product for the selected progression
 
