@@ -6229,6 +6229,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalIntegralPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralPatch.lean) | For integer A and a patch N at p, `patchMove_action_integer` and `patchMove_form_integer` show that p-integrality of (I + N)A(I − N) or (I − N)ᵀA(I − N) suffices for that matrix to have integer entries. |
 | [`Analysis/LinearAlgebra/Local/RationalPatchIntertwining`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchIntertwining.lean) | If Y² = 0 and XA ≡ AY modulo p²ᵃ⁺ᵏ, `patch_intertwining_at` gives (I + M)A(I − N) ≡ A modulo pᵏ. Here N = p⁻ᵃℓY is the patch for Y and M = p⁻ᵃℓX uses the same multiplier. A may be rectangular. |
 | [`Analysis/LinearAlgebra/Local/RationalPatchPreservation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchPreservation.lean) | For integer A and X² = 0, test XA ≡ AX or −XᵀA ≡ AX modulo p²ᵃ⁺ᵏ. Respectively, `patchMove_commuting` and `patchMove_skew` give an integer patched action or form agreeing with A modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalPairedSkew`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedSkew.lean) | For p-integral C, D, Y and symmetric G, suppose GB ≡ Dᵀ and GF ≡ Cᵀ modulo pᵏ. Then `paired_chart_skew_symmetric` gives −XᵀG ≡ GX at the same precision for X = BYC − FYᵀD. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33972,6 +33973,16 @@ either X or −Xᵀ on the left. At precision 2a + k, the
 
 In each case agreement gives p-integrality, so the changed matrix
 has integer entries by the single-prime test.
+
+#### Skew adjointness from chart pairings
+
+Take p-integral C, D and Y and put X = BYC − FYᵀD. Suppose
+GB ≡ Dᵀ, GF ≡ Cᵀ, BᵀG ≡ D and FᵀG ≡ C modulo pᵏ.
+Then [`paired_chart_skew`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedSkew.lean) gives
+−XᵀG ≡ GX modulo pᵏ by matching the two summands in reverse
+order. For symmetric G the first two congruences imply the
+other two by transposition. This test works for arbitrary Y
+with p-integral entries.
 
 #### Weighted row tests by reversible shears
 

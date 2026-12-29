@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,607 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,608 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -152,6 +152,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalIntegralPatch`](Local/RationalIntegralPatch.lean) | Local coordinates and evaluation | For integer A and a patch N at p, `patchMove_action_integer` and `patchMove_form_integer` show that p-integrality of (I + N)A(I − N) or (I − N)ᵀA(I − N) suffices for that matrix to have integer entries. |
 | [`Analysis/LinearAlgebra/Local/RationalPatchIntertwining`](Local/RationalPatchIntertwining.lean) | Local coordinates and evaluation | If Y² = 0 and XA ≡ AY modulo p²ᵃ⁺ᵏ, `patch_intertwining_at` gives (I + M)A(I − N) ≡ A modulo pᵏ. Here N = p⁻ᵃℓY is the patch for Y and M = p⁻ᵃℓX uses the same multiplier. A may be rectangular. |
 | [`Analysis/LinearAlgebra/Local/RationalPatchPreservation`](Local/RationalPatchPreservation.lean) | Local coordinates and evaluation | For integer A and X² = 0, test XA ≡ AX or −XᵀA ≡ AX modulo p²ᵃ⁺ᵏ. Respectively, `patchMove_commuting` and `patchMove_skew` give an integer patched action or form agreeing with A modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalPairedSkew`](Local/RationalPairedSkew.lean) | Local coordinates and evaluation | For p-integral C, D, Y and symmetric G, suppose GB ≡ Dᵀ and GF ≡ Cᵀ modulo pᵏ. Then `paired_chart_skew_symmetric` gives −XᵀG ≡ GX at the same precision for X = BYC − FYᵀD. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDetectingBlock`](Matrices/RationalDetectingBlock.lean) | Nonvanishing under local evaluation | For a nonzero square matrix P over a field in its rational block representation, `detects` selects an invertible block of P and gives a right inverse computed from P and its dimensions. |
 | [`Analysis/LinearAlgebra/Local/RationalSectionVisibility`](Local/RationalSectionVisibility.lean) | Nonvanishing under local evaluation | If p-integral L and U satisfy LU ≡ I modulo pᵏ in positive dimension with k ≥ 1, `section_visible` shows that UL is nonzero modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockDetection`](Local/RationalBlockDetection.lean) | Nonvanishing under local evaluation | If pᵉ clears the inverse of the selected block of a nonzero field matrix P, `recover_tensor_factor` takes vanishing of (I ⊗ D)(pᵉP) at precision 2e + k to vanishing of D at precision k. |
