@@ -6887,6 +6887,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalComplementMask`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalComplementMask.lean) | For any binary mask, `tailMask.partition` splits a rational sum into the omitted and retained sums. Theorem `tailMask.omitted` gives the exact code of the omitted sum by subtracting the retained sum from the full sum. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionTotals`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionTotals.lean) | For a family with characteristic classes at prime p, `characteristicClasses.totals` equates the unfiltered total of the class weights with that of the residue weights. Theorem `signatureMask.bits` verifies that each signature test is a binary mask without any required prefix. |
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalOmissionError`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalOmissionError.lean) | For T ≥ 1, suppose filtering an auxiliary sum changes its value by at most 1/(2T). On omitted indices bound the absolute differences from the original terms by a nonnegative envelope of total at most 1/(2T). Then `selectedError.retain` bounds the change in the original sum by 1/T. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOmissionEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOmissionEstimate.lean) | For p prime, m ≥ 1 and T ≥ 1, assume characteristic classes whose representatives in the prefix match the listed unit signatures. Theorem `omissionEstimate.retain` bounds the filtering loss by 1/T if the absolute class tail and the absolute comparison errors on omitted residue codes each total at most 1/(2T). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37802,6 +37803,24 @@ in G is at most 1/(2T). Let Eᵢ ≥ 0 at every index with total
 at most 1/(2T), and require Eᵢ ≥ |Fᵢ − Gᵢ| only at omitted
 indices. Then filtering changes F by at most 1/T. The
 retained terms of F and G can differ arbitrarily.
+
+For p prime and m ≥ 1, group a signed expansion by both
+characteristic class and residue code. Every class
+representative at an index below both L and the number
+of classes must be a unit modulo p with the listed signature
+at that index. For T ≥ 1, [`omissionEstimate.retain`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOmissionEstimate.lean)
+bounds the absolute change in the raw sum after filtering
+by 1/T. It requires two nonnegative envelopes.
+
+- For each class at index L or higher, bound the absolute
+  value of its signed expansion total. The envelope summed
+  over all classes must be at most 1/(2T).
+- For each rejected residue code, bound the absolute difference
+  of its raw weight and its expansion total. The envelope
+  summed over all codes must be at most 1/(2T).
+
+Terms in a class can cancel before the absolute value is
+taken. The comparison on codes is needed only for omissions.
 
 #### Evaluating products and intertwining equations
 
