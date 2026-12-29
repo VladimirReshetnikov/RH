@@ -6297,6 +6297,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalShearFlagMotion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagMotion.lean) | For p-integral Z, `strongPlane.move` and `strongPlane.unmove` preserve the strengthened plane in the same frame when A is conjugated by I ± p⁻ᵉBZU. The lower left block UAB stays fixed. |
 | [`Analysis/LinearAlgebra/Local/RationalShearFlagUniqueness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagUniqueness.lean) | For two strengthened planes of A, `strongPlane.pairing` gives UX ≡ 0 at precision n = 2e + k, with U from the first frame and X from the second. The proof allows different block sizes. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibre`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibre.lean) | Fix a frame and both packed diagonal blocks of K modulo pᵃ⁺¹. Under constant shear counts, `shearFibre.forward` uses the same solution of rank zero for each pair (A, K) in the fibre at a given label. Conjugation stays in the fibre and acts on K modulo p by a right shear. |
+| [`Analysis/LinearAlgebra/Local/RationalShearFlagTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagTransfer.lean) | Suppose one frame gives a strengthened plane for both A and p-integral A′. Then `strongPlane.change` transfers every strengthened plane of A to A′, including its corner estimate at precision 3e + k. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33185,6 +33186,15 @@ give UX ≡ 0 at precision e + k. This suffices for
 The second plane gives UAX ≡ pᵉUX at the same precision.
 Cancelling pᵉ yields UX ≡ 0 at full precision n by
 [`strongPlane.pairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagUniqueness.lean), even for rectangular UX.
+
+Suppose the first frame also gives a strengthened plane for
+a p-integral A′. Since UX ≡ 0 at precision n, we have
+A′X ≡ pᵉX by [`strongPlane.columns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagTransfer.lean). In the other direction,
+VB ≡ 0 gives V ≡ VDU and hence VA′ ≡ 0 at precision n.
+The error (V − VDU)A′X vanishes at precision n + e because
+A′X is divisible by pᵉ. Together with the mixed corner bound
+on UA′X this gives the stronger estimate on VA′X. Thus
+[`strongPlane.change`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagTransfer.lean) transfers the entire second frame to A′.
 
 #### Recovering the action after clearing denominators
 
