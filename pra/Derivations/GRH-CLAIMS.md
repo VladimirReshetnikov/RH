@@ -6338,6 +6338,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameLabel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameLabel.lean) | For p-integral B, Z and U at prime p, `localPack_shear_embed` computes I + (BZ)U modulo pᵗ for t ≥ 1. In a local plane with m = b + r, `localPack_frameLabel` identifies the shear of a lifted label modulo p with the conjugate of the standard block shear. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceColumns`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceColumns.lean) | Theorem `pieceAverage_columns` expresses the average of the translated trace sums as the weighted sum of column averages. For prime p, p-integral coefficients, a selected code and the simultaneous action and commutation laws, `pieceSum_columns` gives this expression for the unshifted sum. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceBasis`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceBasis.lean) | A selected code gives 1 ≤ b < m by `pieceClass.width`. For prime p, `pieceClass.frame` gives an inverse pair K, L modulo p determined by the chosen frame index. Theorem `pieceClass.shift` gives K S(R) L for every in-range label R, with S(R) the standard block shear. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleBasisChange`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleBasisChange.lean) | For prime p and m ≥ 1, `basisTuple_read` reads both matrices of a basis change and `tupleReads.radical` reads the standard block shear for b ≤ m. Theorem `frameTuple_mul` identifies the index of a product of two in-range frames with the tuple product of their indices. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34217,6 +34218,14 @@ K and inverse L modulo p. At fixed p, a and m, the chosen
 frame index z determines both matrices. Thus [`pieceClass.shift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceBasis.lean)
 writes every shift as K S(R) L with the same K and L for all
 in-range b × (m − b) labels R and S(R) the standard block shear.
+
+For prime p and m ≥ 1, [`tupleReads`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleBasisChange.lean) records that a tuple
+index is in range and its matrix word is the specified code.
+By [`basisTuple_read`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleBasisChange.lean) both matrices of a basis change have
+such indices. For b ≤ m the radical tuple [reads S(R)](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleBasisChange.lean).
+Multiplying two indices [reads the product](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleBasisChange.lean) of their codes,
+and [`frameTuple_mul`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleBasisChange.lean) recovers the product index for in-range
+codes passing the frame test.
 
 #### Evaluating products and intertwining equations
 
