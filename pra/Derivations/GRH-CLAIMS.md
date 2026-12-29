@@ -6408,6 +6408,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalRefinementTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRefinementTrace.lean) | If VL = E, XV = VY and LOV = B, `compressed_action_trace` gives tr(YB) = tr(OXE). Under the action and row representative hypotheses, `refinement_trace` computes tr(YB) as the finite average of tr(OXUᵢ) using L = SE. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFixedClassFunctions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFixedClassFunctions.lean) | For a class map q, let V pull functions back along q. If each Pᵢ stays in range and preserves q, `class_fixedColumns` gives UᵢV = V for every pullback matrix Uᵢ of Pᵢ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalClassRepresentatives`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRepresentatives.lean) | Suppose q(r) < d for every r < m and some i < N sends r to a(q(r)). The witness may vary with r. Then `class_orbitRepresentatives` supplies the row representative condition for V = R(q) and S = R(a). |
+| [`Analysis/LinearAlgebra/Matrices/RationalClassRefinementTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRefinementTrace.lean) | Assume reachability, a left action and qf = gq. With V = R(q) and L = R(a) avgᵢ Uᵢ, `class_trace_of_compression` gives tr(R(g) B) as the average of tr(O R(f) Uᵢ) from LOV = B. For N ≥ 1, a section a and class preservation, `class_refinement_trace` uses OV = VB. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34668,6 +34669,20 @@ For each r < m assume q(r) < d and choose an i < N with
 Pᵢ(r) = a(q(r)). Then [row r of VS agrees with row r of Uᵢ](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRepresentatives.lean).
 The index may vary with r, so [`class_orbitRepresentatives`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRepresentatives.lean)
 requires no assumption on the relative sizes of the classes.
+
+Let q map m points to d classes and f map the points to
+themselves with q(f(r)) = g(q(r)) for every r < m. Assume
+each r reaches a(q(r)) and left multiplication by each Uᵢ
+permutes the family. Set L = R(a) avgᵢ Uᵢ. Given LOV = B,
+[`class_trace_of_compression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRefinementTrace.lean) gives
+tr(R(g) B) = avgᵢ tr(O R(f) Uᵢ). The defined finite average
+allows N = 0. This calculation requires neither q(a(j)) = j
+nor preservation of q by every Pᵢ.
+
+If N ≥ 1, a is a section of q and every Pᵢ preserves q,
+then LV = I. Under these extra conditions,
+[`class_refinement_trace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRefinementTrace.lean) obtains the same trace formula
+from OV = VB.
 
 #### Evaluating products and intertwining equations
 
