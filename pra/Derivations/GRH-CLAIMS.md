@@ -6955,6 +6955,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalClasses.lean) | For prime p and m ≥ 1 at signature depth, `tupleDisplacement_kernel` puts the packed word of each tuple displacement in the identity fiber modulo p. By `tupleBase_of_kernel`, every code in that fiber has tuple rank reducing to zero. |
 | [`Analysis/LinearAlgebra/Matrices/RationalOrbitRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitRecovery.lean) | Let left multiplication by each Uᵢ permute a nonempty family. If each row of VS agrees with that row of some Uᵢ, `orbitRepresentatives.recover` gives W = V(SW) for every matrix W fixed by all Uᵢ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRecovery`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRecovery.lean) | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `tupleSample` reads rows at the lifted ranks and `tupleCopy` copies them along reduction. Theorem `tupleCopy_recover` recovers every matrix fixed by all fiber translations. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalRetraction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalRetraction.lean) | For prime p and m ≥ 1 at signature depth, `principal_fixes_fibres` shows that the fiber translations fix any matrix fixed by the residue action of the packed identity fiber. Theorem `principal_retraction` supplies the required retraction by copying after sampling. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38273,6 +38274,14 @@ to its full reduction class modulo Q. If all translations
 by the tuple displacements fix the columns of W, then
 [`tupleCopy_recover`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRecovery.lean) gives W = V(SW). The number of columns
 of W is arbitrary.
+
+For prime p and m ≥ 1 at signature depth, suppose the
+residue action of every code in the packed identity fiber
+fixes W. By [`principal_fixes_fibres`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalRetraction.lean), every translation
+by a tuple displacement fixes its columns. Consequently,
+[`principal_retraction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalRetraction.lean) proves `kernelRetraction` for the
+residue action with V = `tupleCopy` and S = `tupleSample`.
+One sample per reduction class suffices.
 
 #### Evaluating products and intertwining equations
 
