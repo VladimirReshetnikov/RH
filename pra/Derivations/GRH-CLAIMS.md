@@ -6510,6 +6510,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalMatchingRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatchingRows.lean) | If row i of A and row r of B agree as rationals, `matMul_matching_rows` gives identical entry codes in those rows of AX and BX. When B is the identity, `matMul_select_row` recovers row r of X as rationals. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCompanionRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionRows.lean) | For the Horner companion C of size m and i + 1 < m, `hornerCompanion_row` identifies row i + 1 of C with row i of the identity. Thus `hornerCompanion_mul` gives row i of X at row i + 1 of CX. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCompanionRead`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionRead.lean) | Let C be a Horner companion of size m. For d < m and j ≤ d, `hornerCompanion_read` recovers coefficient j of a polynomial of degree at most d from entry (d, j) of its evaluation at C, with coefficients ordered from degree d down to zero. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCompanionUniqueness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionUniqueness.lean) | If P and Q both commute with the same Horner companion, `companion_previous_row` propagates agreement from row i + 1 to row i. In positive dimension, `companion_eq_of_last_row` gives P = Q from equality of their last rows. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35330,6 +35331,11 @@ row i + 1 of CX agrees with row i of X for every right factor X.
 For a Horner companion C of size m, write H(t) = a₀t^d + ⋯ + a_d
 with d < m. Then [`hornerCompanion_read`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionRead.lean) reads aⱼ from
 entry (d, j) of H(C) for each j ≤ d.
+
+For two matrices commuting with the same Horner companion C,
+agreement at row i + 1 implies agreement at row i by right
+multiplication of that row by C. Thus [`companion_eq_of_last_row`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionUniqueness.lean)
+proves equality from agreement on the last row in positive dimension.
 
 #### Evaluating products and intertwining equations
 
