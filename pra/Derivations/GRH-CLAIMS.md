@@ -6334,6 +6334,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedAgreement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedAgreement.lean) | If two families of square matrices agree entrywise at each index, `avg_agrees` equates their averages and `weighted_agrees` equates their sums for any common weights. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRows.lean) | In `pieceArray`, row R indexes the shift and column j the scaled code. Theorem `pieceArray_row` identifies a weighted row sum with the shifted test sum for the same weights. Theorem `pieceArray_column` reads the test at one code as R varies. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockShearConjugation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockShearConjugation.lean) | Modulo q ≥ 2 with m = b + r, `basisChange_of_partition` obtains inverse block matrices from BC + DU = I and in-range B, D. For a basis of this form and in-range B, U, R, `conjugate_blockShear` gives I + (BR)U. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPlaneBasis`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPlaneBasis.lean) | For a local plane at prime p, `localPack_plane_partition` preserves BC + DU = I modulo pᵗ for t ≥ 1. When m = b + r, `localPack_plane_basis_at` gives the packed basis and its inverse at that precision. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34185,6 +34186,12 @@ makes K and L mutual inverses. Given such a basis and in-range
 B and U, [`conjugate_blockShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockShearConjugation.lean) sends the standard block
 shear of parameter R to I + (BR)U by conjugation with K.
 The same K works for every b × r label R in range.
+
+For a local plane at a prime p, [`localPack_plane_partition`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPlaneBasis.lean)
+gives BC + DU = I after packing the four blocks modulo pᵗ
+for t ≥ 1. With m = b + r, [`localPack_plane_basis_at`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPlaneBasis.lean) gives
+the basis K and inverse L over the same ring. At t = 1 this
+gives the [basis modulo p](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPlaneBasis.lean).
 
 #### Evaluating products and intertwining equations
 
