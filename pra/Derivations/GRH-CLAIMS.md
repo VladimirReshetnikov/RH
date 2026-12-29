@@ -6927,6 +6927,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Combinatorics/WeightedTests/MatrixTupleSlotProduct`](Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleSlotProduct.lean) | For q ≥ 2, j < f and in-range ranks, `slotRank_lt` bounds the tuple rank. Theorem `slotRank_mul` gives (0,i,0)·(r,h,u) = (r,i·h,u), with the one-place product at j. Taking h = 0 gives the factorization in `slotRank_product`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotIndex.lean) | For q,p ≥ 2 and j < f, `fixedIndex_lt` bounds the simultaneous rank for an in-range prefix, slot entry and tail. Splitting the tail t = uP + v with v below the number P of p-tuples, `fixedIndex_pair` identifies the q-tuple as (r,i,u) and the p-rank as v. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotProduct.lean) | For q,p ≥ 2, j < f and in-range ranks, `fixedIndex_mul` and `fixedIndex_move` change the marked q-rank h to i·h and i⁻¹·h under forward and inverse translation. The remaining coordinates and the p-tuple stay fixed. Theorem `fixedIndex_product` gives the forward case at h = 0. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRegularSlot`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRegularSlot.lean) | For q,p ≥ 2, j < f and in-range indices, let Lᵢ be the regular action with value i at j and Mᵢ the action with only this coordinate varying. Theorems `fixedAction_product` and `fixedAction_orthogonal` give Lᵢ = MᵢL₀ and LᵢLᵢᵀ = I for any number of copies. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38085,6 +38086,13 @@ at j with entry i. The inverse translation changes h to
 i⁻¹·h by [`fixedIndex_move`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotProduct.lean). Both leave the prefix, suffix
 and p-tuple unchanged. Taking h = 0 in the forward formula
 gives the factorization [`fixedIndex_product`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotProduct.lean).
+
+For q,p ≥ 2 and j < f, fix an in-range prefix and tail.
+Let Lᵢ denote the regular action at slot value i and Mᵢ
+the action with every other coordinate set to the identity.
+Then [`fixedAction_product`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRegularSlot.lean) gives Lᵢ = MᵢL₀ for every
+in-range i. By [`fixedAction_orthogonal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRegularSlot.lean), LᵢLᵢᵀ = I for
+any number of copies.
 
 #### Evaluating products and intertwining equations
 
