@@ -6827,6 +6827,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftLinks.lean) | For p-integral L = P⁻¹KP and p-integral K with invertible residues U and U′ at signature precision, `linksLifts` requires A(U)EX = E A(U′)X for every target fixed X. Theorem `linksLifts.atPair` applies the condition to one pair of lifts. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftEquivariance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftEquivariance.lean) | For a selected shear cell at prime p, `linksLifts.units` shows that equivariance on exactly conjugate p-integral lifts suffices for every pair of matching units. The corrected lifts retain the original residues and thus both unit tests. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityLifts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityLifts.lean) | For a selected shear cell at prime p, `pieceClass.sourceIdentity_iff` and `pieceClass.targetIdentity_iff` characterize membership in each identity fiber by existence of exactly conjugate p-integral lifts at signature precision. The opposite residue must be the identity code. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedImage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedImage.lean) | For a selected shear cell at prime p, `linksUnits.carries` shows that equivariance for matching units maps every target fixed X to a source fixed EX. The identity action need only fix the columns of X. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37421,6 +37422,13 @@ U lies in the source identity fiber exactly when (U,I)
 admits conjugate p-integral lifts in the frame. For the
 target fiber, [`pieceClass.targetIdentity_iff`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityLifts.lean) uses (I,U).
 The identity constraint applies only to the residue.
+
+For a target fixed matrix X, [`fixedAtIdentity.atUnit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedImage.lean)
+gives A(I)X = X. Pair each U in the source identity fiber
+with I. Equivariance now implies A(U)EX = E A(I)X = EX.
+Thus [`linksUnits.carries`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedImage.lean) takes the target fixed space
+into the source fixed space. This uses no assumption that
+A(I) is the identity on the whole space.
 
 #### Evaluating products and intertwining equations
 
