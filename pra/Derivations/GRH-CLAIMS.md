@@ -6839,6 +6839,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalPartners`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalPartners.lean) | In a selected shear cell at prime p, let X be p-integral with identity code at signature depth k. By `pieceClass.pushPrincipal` and `pieceClass.pullPrincipal`, PXP⁻¹ and P⁻¹XP are p-integral. At depth k their codes pair with the identity on the source and target sides, respectively. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalFixed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalFixed.lean) | For a selected shear cell at prime p, take in-range codes with exact conjugate lifts at signature depth. By `fixedAtIdentity.sourcePartner` and `fixedAtIdentity.targetPartner`, a code paired with the opposite identity is invertible and its action fixes all fixed columns on its own side. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalAction.lean) | In a selected shear cell at prime p, take any p-integral X reducing to the identity at signature depth. By `fixedAtIdentity.pushed` and `fixedAtIdentity.pulled`, PXP⁻¹ and P⁻¹XP have invertible residues whose actions fix the target and source fixed spaces pointwise, respectively. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAmbientPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmbientPair.lean) | Suppose HS = SA, HT = TB, AC = CH and BD = DH. Then `ambientPair.forward` and `ambientPair.backward` give A(CT) = (CT)B and B(DS) = (DS)A. Matrices fixed by A or B lift via S or T to matrices fixed by H. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37509,6 +37510,13 @@ can be used in both directions. For target fixed Z,
 of PXP⁻¹. For source fixed Z, [`fixedAtIdentity.pulled`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalAction.lean) gives
 A(U)Z = Z with U the residue of P⁻¹XP. Both conjugates are
 p-integral with invertible residues at the same depth.
+
+Use S and T to map two copies of a rational vector space
+into an ambient space, and C and D to map back. For an
+ambient operator H and level operators A and B, the condition
+[`ambientPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmbientPair.lean) comprises HS = SA, HT = TB, AC = CH and
+BD = DH. It gives A(CT) = (CT)B and B(DS) = (DS)A. If AX = X
+then H(SX) = SX, and if BX = X then H(TX) = TX.
 
 #### Evaluating products and intertwining equations
 

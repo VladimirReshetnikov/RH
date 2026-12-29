@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,792 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,793 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -261,6 +261,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalSelectedAverage`](Matrices/RationalSelectedAverage.lean) | Trace pairings | Let S be the sum over a nonempty fiber of r rational matrices. If each fixes S by left multiplication, `selectedAverage.idempotent` proves J = S/r is idempotent. Theorem `selectedAverage.fixed_iff` gives JW = W exactly when every matrix in the fiber fixes W. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFixedPreimages`](Matrices/RationalFixedPreimages.lean) | Trace pairings | Suppose each matrix in a selected fiber fixes D and ED = J. If JX = X, `fixedPreimage.compose` gives a common fixed preimage DX of X under E. If E is injective on the common fixed space, `fixedPreimage.unique` gives DEY = Y for each fixed Y with J(EY) = EY. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAmbientCompression`](Matrices/RationalAmbientCompression.lean) | Trace pairings | Given AC = CH and HT = TB, `compression_link` gives AE = EB for E = CT. If BX = X, `compression_fixes` gives H(TX) = TX. Under DT = I and SC(TX) = TX, `compression_inverse` gives (DS)EX = X. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAmbientPair`](Matrices/RationalAmbientPair.lean) | Trace pairings | Suppose HS = SA, HT = TB, AC = CH and BD = DH. Then `ambientPair.forward` and `ambientPair.backward` give A(CT) = (CT)B and B(DS) = (DS)A. Matrices fixed by A or B lift via S or T to matrices fixed by H. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPartialTraceSimilarity`](Matrices/RationalPartialTraceSimilarity.lean) | Trace pairings | For similar field-linear matrices A and B with field-linear intertwiner V, `partialTrace_similar_pair` equates the trace pairings of their diagonal block sums with each field scalar. Theorem `partialTrace_similar` gives T(A) = T(B). |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockTraceSimilarity`](Matrices/RationalBlockTraceSimilarity.lean) | Trace pairings | For similar field-linear matrices, `blockSimilarity.power_trace` gives T(Aʲ) = T(Bʲ) for all j. Applying a monic block polynomial and scaling preserves the first mh ordinary power traces by `blockSimilarity.monic_traces`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockPowerTraces`](Matrices/RationalBlockPowerTraces.lean) | Trace pairings | For powers j from 1 to N, `sameBlockTraces` states T(Aʲ) = T(Bʲ). Field-linear similarity gives this for every N by `sameBlockTraces.of_similarity`. For N ≥ mh, `sameBlockTraces.rational` recovers equality of the first mh ordinary power traces. |
