@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,839 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,840 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1843,3 +1843,4 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiDyadicFamilyPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiDyadicFamilyPackage.lean) | HarmonicSums | Zero-`GRH` dyadic-normalized folded-family general-rank `(r, v)` Voronoi witness packages directly on untransformed `CorrectedGramData 1` (Wave 53, 6 theorems). |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiAutoRootProductPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiAutoRootProductPackage.lean) | HarmonicSums | Zero-`GRH` automatic dyadic-root product general-rank `(r, v)` Voronoi witness packages directly on untransformed `CorrectedGramData 1` with `shortLongGramChecks` finite-place data (Wave 54, 6 theorems). |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiFamilyPlacesPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiFamilyPlacesPackage.lean) | HarmonicSums | Zero-`GRH` cleared family-place modular-inverse general-rank `(r, v)` Voronoi witness packages directly on untransformed `CorrectedGramData 1` (Wave 55, 6 theorems). |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiNormalizedProductPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiNormalizedProductPackage.lean) | HarmonicSums | Zero-`GRH` cross-field dyadically normalized product general-rank `(r, v)` Voronoi witness packages directly on untransformed `CorrectedGramData 1` (Wave 56, 6 theorems). |

@@ -1,6 +1,6 @@
 # `Analysis/Logarithm` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 111 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 113 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -116,3 +116,4 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`PositiveAxis/Bounds/DyadicCapAndDualRecoveryCertificates`](PositiveAxis/Bounds/DyadicCapAndDualRecoveryCertificates.lean) | Bounds | Zero-`GRH` dyadic factor-cap, local norm lower-bound, and polynomial dual chain-recovery certificates integrating `RationalMonicDyadicProduct`, `RationalMonicNormLower`, `RationalPolynomialDualSolver`, `RationalPolynomialSystemRecovery`, and `RationalPolynomialChainRecovery` (Wave 53, 17 theorems: 11 core + 6 `CorrectedGramData`). |
 | [`PositiveAxis/Bounds/AutoDyadicRootAndFinitePartCertificates`](PositiveAxis/Bounds/AutoDyadicRootAndFinitePartCertificates.lean) | Bounds | Zero-`GRH` automatic dyadic-root product, harmonic root-price, finite-part log-price, and separating-root domain certificates integrated with `CorrectedGramData` (Wave 54, 17 theorems: 11 core + 6 `CorrectedGramData`). |
 | [`PositiveAxis/Bounds/FamilyPlacesAndQuadraticDomainCertificates`](PositiveAxis/Bounds/FamilyPlacesAndQuadraticDomainCertificates.lean) | Bounds | Zero-`GRH` cleared family-place, integral-comparison, `X² + 1` quadratic-domain, Euler/unit-quotient, and cyclic-divisor certificates integrated with `CorrectedGramData` (Wave 55, 17 theorems: 11 core + 6 `CorrectedGramData`). |
+| [`PositiveAxis/Bounds/NormalizedProductAndCyclicLogCertificates`](PositiveAxis/Bounds/NormalizedProductAndCyclicLogCertificates.lean) | Bounds | Zero-`GRH` cross-field normalized-product, finite-part support/row/unit-row, and cyclic/power-majorant logarithm certificates integrated with `CorrectedGramData` (Wave 56, 17 theorems: 11 core + 6 `CorrectedGramData`). |
