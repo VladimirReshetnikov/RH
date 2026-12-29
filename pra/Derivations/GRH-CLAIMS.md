@@ -6912,6 +6912,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnExactSlotTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnExactSlotTrace.lean) | For each sign, `exactSlotTrace` requires the raw coarse mass at tupleDual(q,d,i) to equal the corresponding shifted regular trace for every in-range i. Theorem `slotCompression.exactTrace` supplies this from a slot compression. Theorem `exactSlotTrace.difference` combines the two scalar identities into the fixed trace. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotDuality`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotDuality.lean) | For prime q, d ≥ 1 and a multiplicative action A with commuting test U, write J for the scaled sum over the identity fiber, Xᵢ for the lift of the inverse tuple matrix and Lᵢ for the corresponding regular action. Theorem `slotDuality.exactTrace` gives the exact slot trace from UJ = HD, DT = Xᵀ and A(Xᵢ)H = TLᵢᵀ for all in-range i. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseInvariants`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseInvariants.lean) | For prime p, `coarseTag.kernelUnit` shows that every matrix code at signature depth reducing to I modulo p is invertible. For a multiplicative action A, `coarseTag.fixedSum` shows that each such A(X) fixes all columns of the sum over this fiber. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProjection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProjection.lean) | The identity fiber has positive size r at prime p. For a multiplicative action, `identityOperator.fixed` gives fixed columns at any scale. At scale 1/r, `identityOperator.projection` gives an idempotent J with JW = W exactly when all actions in the fiber fix W. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38002,6 +38003,13 @@ in K is invertible by [`coarseTag.kernelUnit`](Lean/IPRADerivations/AnalyticNumb
 multiplicative action A, left multiplication by X permutes
 K, so A(X) fixes the sum of the actions over K by
 [`coarseTag.fixedSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseInvariants.lean).
+
+Since K contains I, its order r is positive by
+[`kernelOrder_pos`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProjection.lean). For any scale c the columns of
+the scaled sum are fixed by all actions on K by
+[`identityOperator.fixed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProjection.lean). With c = 1/r the resulting
+operator J is idempotent. By [`identityOperator.projection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProjection.lean),
+JW = W exactly when A(X)W = W for all X in K.
 
 #### Evaluating products and intertwining equations
 
