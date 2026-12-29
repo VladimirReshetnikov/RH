@@ -6192,6 +6192,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalShearPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearPrecision.lean) | For p-integral B, z, U with UB = 0, set M = p⁻ᵃBzU, S = pᵃ(I − M)G and T = pᵃF(I + M). From ST ≡ TS ≡ p²ᵃI at precision 4a + k and KS ≡ SL at precision 2a + k, `shear_precision` gives GF ≡ FG ≡ I and (I + M)K(I − M)G ≡ GL modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalArrowPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalArrowPair.lean) | The predicate `arrowPair` records both products and both directions of the projector and action comparisons at precision 2e + k. Theorem `arrowPair_swap` exchanges the endpoints. For two planes with e ≥ 2a and p-integral shear data, `arrowPair_comparison` gives the two corner bounds at precision a + k and the inverse and action equations modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalReadArrows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReadArrows.lean) | For M = p⁻ᵃBzU with UB = 0, read G = (I + M)p⁻ᵃS and F = p⁻ᵃT(I − M). Theorem `read_arrows` recovers S and T exactly. Swapping the inputs and reading with N gives (I + N)F(I + M) and (I − M)G(I − N), with equality of the matrix codes by `read_crossed_code`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowMove`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowMove.lean) | An `arrowMove` is a valid frame move for which the changes of basis read from S and T are p-integral. For two planes with e ≥ 2a and a pair of cleared arrows, `arrowMove_data` gives the corner bounds and the inverse and action congruences. For shear frames, `arrowMove_degree` equates the counts of indexed moves. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowBlocks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowBlocks.lean) | When UB = 0, `arrow_blocks` computes the two packed blocks used for reversal directly from Y(p⁻ᵃT)B and U(p⁻ᵃS)Z. For fixed arrows and frames, these blocks are independent of the solution word. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowReversal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowReversal.lean) | For a pair of cleared arrows with e ≥ 2a and actions preserving the chosen columns at precision 2a + 1, `arrowMove_reverse` swaps S and T and constructs a return move. Its basis changes agree with the original ones in reverse order modulo p. Reversing again recovers the original label and solution exactly. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33573,6 +33576,26 @@ map is (I + N)F(I + M) and the backward map is (I − M)G(I − N).
 Theorem `read_crossed_code` gives equality of the corresponding
 matrix codes, so the crossed products can be substituted directly
 in the packed block formulas.
+
+#### Reversing a move by swapping cleared arrows
+
+Take two planes with e ≥ 2a and a pair of cleared arrows S, T
+at precision 2e + a + 1. For a valid frame move (R, z), the
+[`arrowMove` test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowMove.lean) requires that G and F read
+from S and T using the shear M of z be p-integral. Then G and F
+preserve the chosen columns at precision 2a + 1 and satisfy
+GF ≡ FG ≡ I and K′G ≡ GL modulo pᵃ⁺¹, where K′ is the moved
+action. For shear frames, `arrowMove_degree` gives equal numbers
+of indexed moves.
+
+Since UB = 0, we have MB = 0 and UM = 0. Thus the
+[two packed blocks](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowBlocks.lean) H and J are obtained
+from Y(p⁻ᵃT)B and U(p⁻ᵃS)Z modulo pᵃ⁺¹, independently of z.
+Suppose K and L preserve the chosen columns at precision 2a + 1.
+Then [`arrowMove_reverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowReversal.lean) swaps S and T
+and gives a valid move at L with label −HRJ modulo p and solution
+−HzJ modulo pᵃ⁺¹. The new basis changes agree with F and G
+respectively modulo p. Reversing again recovers R and z exactly.
 
 #### Weighted row tests by reversible shears
 
