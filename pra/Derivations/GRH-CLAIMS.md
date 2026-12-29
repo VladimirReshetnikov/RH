@@ -6456,6 +6456,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRankSplit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRankSplit.lean) | For prime p, k = 4a + 1 and 0 < r < m < p³ᵃ⁺¹, `traceSplit_of_rank` derives the trace split from tr(A) = pᵃr and A² ≡ pᵃA modulo p²ᵏ. Theorem `traceSplit_of_projector` accepts the exact scaled projector identity. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCyclicPowerTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicPowerTrace.lean) | For rational X of size m × k and Y of size k × m, `trace_power_succ_cyclic` proves tr((XY)ⁱ) = tr((YX)ⁱ) for i > 0. For square factors of equal size, `trace_power_cyclic` includes i = 0. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCyclicResidue`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCyclicResidue.lean) | For prime p, `rationalLift_mul_modAt` shows that lifting a packed product agrees with multiplying the lifts modulo pᵏ. For in-range square codes X and Y, `liftedPowerTrace_cyclic` gives identical power trace residues modulo pˢ on XY and YX for every s ≤ k and every natural exponent. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleTrace.lean) | For prime p, `pieceClass.powerTrace` identifies each power trace of a decoded sample with that of the ordinary lift of its code. Given p-integral coefficients, `shearPiece.powerTraceResidue` recovers the original member’s power trace residues modulo p⁴ᵃ⁺¹ from this lift. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34999,6 +35000,13 @@ packed product modulo pᵏ with the product of the two lifts.
 For in-range square codes X and Y, [`liftedPowerTrace_cyclic`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCyclicResidue.lean)
 gives the same power trace residues on XY and YX at every
 precision pˢ with s ≤ k, including when either code is singular.
+
+For prime p, [`pieceClass.powerTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleTrace.lean) identifies the
+power traces of a decoded sample with those of the ordinary
+lift of the code. Given p-integral coefficients, apply
+[`shearPiece.powerTraceResidue`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleTrace.lean) to a member K of the piece.
+Its power trace residues modulo p⁴ᵃ⁺¹ can be read from the
+ordinary lift of its code modulo p⁵ᵃ⁺¹.
 
 #### Evaluating products and intertwining equations
 
