@@ -6921,6 +6921,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProjection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProjection.lean) | The identity fiber has positive size r at prime p. For a multiplicative action, `identityOperator.fixed` gives fixed columns at any scale. At scale 1/r, `identityOperator.projection` gives an idempotent J with JW = W exactly when all actions in the fiber fix W. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseSplitting`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseSplitting.lean) | Suppose EDW = W whenever W is fixed by all actions in the identity fiber. For prime p and a multiplicative action, `kernelRetraction.factor` gives J = E(DJ) for any scaled identity sum J. A commuting test U satisfies UJ = JU by `commutingTest.coarseSum`, so JR = R implies J(UR) = UR. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSplitting`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSplitting.lean) | For q prime, d ≥ 1, a multiplicative action A and commuting test U, take ED equal to the identity on the common fixed space over the identity residue. With J the scaled sum over this fiber, assume JR = R, DUR = Xᵀ and A(gᵢ)E = RLᵢᵀ at every slot. Then `slotDuality.of_split` gives the duality maps UE, DJ and UR. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseRight`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseRight.lean) | For prime p and X invertible modulo pᵏ at signature depth k, `coarseTag.carries_right` shows that ZX ≡ X modulo p exactly when Z ≡ I modulo p. Thus right multiplication by X takes the identity fiber to the fiber of X. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38038,6 +38039,12 @@ If DUR = Xᵀ, [`slotDuality.of_split`](Lean/IPRADerivations/AnalyticNumberTheor
 transfer using UE, DJ and UR. Indeed UJ = (UE)(DJ) and
 (DJ)(UR) = Xᵀ. By [`slotDualRow.tested`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSplitting.lean), the action
 equations become A(gᵢ)(UE) = (UR)Lᵢᵀ.
+
+For prime p, let X be invertible at signature depth k.
+Reduction modulo p preserves multiplication and invertibility.
+Hence ZX ≡ X modulo p exactly when Z ≡ I modulo p.
+By [`coarseTag.carries_right`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseRight.lean), right multiplication by X
+therefore takes the identity fiber to the fiber of X.
 
 #### Evaluating products and intertwining equations
 
