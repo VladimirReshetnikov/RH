@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,658 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,659 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -72,6 +72,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalConstantMatrixAverage`](Matrices/RationalConstantMatrixAverage.lean) | Weighted matrix sums | If all N square matrices equal A entrywise over the rationals, `matSum_constant` gives the sum NA, including for N = 0. For N ≥ 1, `matAvg_constant` gives the average A. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAverageWeightedRows`](Matrices/RationalAverageWeightedRows.lean) | Weighted matrix sums | When the column weights are the same in every row, `avg_weighted` equates the average of the weighted row sums with the weighted sum of the column averages. Either index range may be empty. |
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedAgreement`](Matrices/RationalWeightedAgreement.lean) | Weighted matrix sums | If two families of square matrices agree entrywise at each index, `avg_agrees` equates their averages and `weighted_agrees` equates their sums for any common weights. |
+| [`Analysis/LinearAlgebra/Matrices/RationalWeightedEntry`](Matrices/RationalWeightedEntry.lean) | Weighted matrix sums | For in-range i and j, `weighted_entry` computes the (i,j) entry of a weighted matrix sum as a finite scalar sum. In `weighted_entry_of_match`, termwise rational equality suffices for exact equality of the resulting sum codes. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSylvesterDeterminant`](Matrices/RationalSylvesterDeterminant.lean) | Shifted determinants | For rectangular rational matrices X and Y of compatible sizes, `determinant_identity_add_matMul_comm` proves det(I + XY) = det(I + YX) by multiplying two block matrices in both orders. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdempotentDeterminant`](Matrices/RationalIdempotentDeterminant.lean) | Shifted determinants | For a rational idempotent Q, `determinant_shift` gives det(I + cQ) = (1 + c)^rank(Q). For c > 0, `trace_eq_of_determinant_shift` recovers equality of traces from equality of the shifted determinants. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEqualRankImage`](Matrices/RationalEqualRankImage.lean) | Ranks of nested column spaces | For nested rational idempotents, `eq_of_nested_rank` gives equality from equal ranks. For nested column spaces with a common positive metric, `fixes_of_equal_rank` gives the reverse inclusion even for unequal widths. |
