@@ -6201,6 +6201,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEvaluation.lean) | At a normalized eigenrow of precision s ≥ 1, `rationalEvaluation_scalar_product` takes ST = cI to ev(S)ev(T) ≡ cI modulo pˢ and `rationalEvaluation_intertwine` takes AS = SP to ev(A)ev(S) ≡ ev(S)ev(P). The factors are p-integral and each left factor has blocks in the commutative rational algebra. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedIntertwiners`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedIntertwiners.lean) | At a normalized eigenrow of positive precision s, `scaledEvaluation_intertwine` allows different clearing exponents for the actions and the intertwiner. If the actions have common clearing exponent ℓ and local representatives V and W, `evaluation_action_map` gives VX ≡ XW modulo pᵏ for ℓ + k ≤ s, with X the evaluation of the cleared intertwiner. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedArrowPair`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedArrowPair.lean) | For two resolved actions with the same splitting code, exact inverse maps S, T and KS = SJ, `evaluation_arrowPair` produces the two local arrows at precision 2e + k. It uses a normalized eigenrow of positive precision s ≥ ℓ + 2e + k, common clearing exponents for each pair of maps, projectors and actions, and local representatives for both actions. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingCommon`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingCommon.lean) | For a local reading of ev(A) with section exponent r and K(U ⊗ I) = (U ⊗ I)A, `reading_link_common` gives ev(p^ℓK) ≡ p^ℓW at the original row precision whenever ℓ ≥ c + r, where c clears K. Theorem `reading_link_mono` raises the clearing exponent without changing W. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33663,6 +33664,19 @@ gives both projector comparisons. For s ≥ ℓ + 2e + k,
 [`evaluation_arrowPair`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedArrowPair.lean) combines X and
 Y = ev(pᵃT) into a pair of arrows at precision 2e + k. At that
 precision XY ≡ YX ≡ p²ᵃI, VX ≡ XW and WY ≡ YV.
+
+#### Choosing a common clearing exponent
+
+At a normalized eigenrow of precision s, take a local reading
+of ev(A) with UV ≡ pʳI and WU ≡ U ev(A) modulo pˢ. Suppose
+K(U ⊗ I) = (U ⊗ I)A and let c be the clearing exponent of K.
+The reading gives ev(pᶜ⁺ʳK) ≡ pᶜ⁺ʳW modulo pˢ.
+
+For any ℓ ≥ c + r, multiply both sides by p^(ℓ − c − r).
+Then [`reading_link_common`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingCommon.lean) gives
+ev(p^ℓK) ≡ p^ℓW modulo pˢ with p^ℓK and W both p-integral.
+Thus several readings can use one upper bound on their exponents
+while keeping their local actions and row precision.
 
 #### Weighted row tests by reversible shears
 
