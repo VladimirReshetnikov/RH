@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,724 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,725 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -499,6 +499,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalKroneckerCongruence`](Local/RationalKroneckerCongruence.lean) | Local matrix congruences | For prime p, `kronAt` gives A ⊗ C ≡ B ⊗ D modulo p^k from A ≡ B and C ≡ D at the same precision with B,C integral at p. Theorem `tensor_integral_right` preserves a valuation bound when tensoring on the right with a p-integral matrix. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockPrecision`](Local/RationalBlockPrecision.lean) | Local matrix congruences | Theorems `of_blocksAt` and `blocksAt_of_modAt` characterize rectangular matrix congruence by square blocks. Theorem `integralRect_blk` restricts p-integrality to a block. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockReading`](Local/RationalBlockReading.lean) | Local matrix congruences | Repeating a block Z on the diagonal gives the scalar matrix (LZu)I under `evaluation_blockMetric`. For prime p, a unit basis eigenrow L and a block Z in a p-integral column, `integral_scalarEvaluation_blk` gives p-integrality of LZu. |
+| [`Analysis/LinearAlgebra/Local/RationalReadingCoefficients`](Local/RationalReadingCoefficients.lean) | Local matrix congruences | The program `blockReading` starts with the leading coefficient s and puts the scalar reading of block j at index d − j for j < d. For prime p and a unit basis eigenrow, `blockReading_integral` gives p-integral coefficients from a p-integral s and block column. |
 | [`Analysis/LinearAlgebra/Local/RationalAffineIntertwining`](Local/RationalAffineIntertwining.lean) | Local matrix congruences | Theorem `affine_intertwining` transfers WU ≡ UT through a rational translate and independent natural multipliers. The matrices can be rectangular and T can have denominators. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimitiveClearing`](Local/RationalPrimitiveClearing.lean) | Local matrix congruences | For rational z, `primitive_clearing` uses the least power r of p clearing z. Then r and the residue of rz cannot both vanish modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalKroneckerAction`](Local/RationalKroneckerAction.lean) | Local matrix congruences | For prime q and q-integral L,R,B, `actsLeft_kron` combines LA ≡ aL and RB ≡ bR modulo q^k into a left action of A ⊗ B on L ⊗ R with scalar ab. Theorems `kron_normalized` and `kron_normalizedAt` preserve normalization exactly and modulo q^k under the corresponding integrality hypotheses. |

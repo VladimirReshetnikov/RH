@@ -6543,6 +6543,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationPowers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationPowers.lean) | For a p-integral block matrix K over a commutative rational algebra and any p-integral right factor D, `rationalEvaluation_power_product` gives ev(KʲD) ≡ ev(K)ʲ ev(D) modulo pᵏ at a unit basis eigenrow of precision k ≥ 1. If ev(D) ≡ sI, `rationalEvaluation_power_scalar` gives s ev(K)ʲ at the same precision. |
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedHorner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedHorner.lean) | For coefficients a₀ through a_d in descending degree order, `weightedPrefix_step` separates the term a_{d−j} Aʲ at j < d. The weighted prefix starts at the full polynomial and ends at a₀ Aᵈ. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockReading`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockReading.lean) | Repeating a block Z on the diagonal gives the scalar matrix (LZu)I under `evaluation_blockMetric`. For prime p, a unit basis eigenrow L and a block Z in a p-integral column, `integral_scalarEvaluation_blk` gives p-integrality of LZu. |
+| [`Analysis/LinearAlgebra/Local/RationalReadingCoefficients`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReadingCoefficients.lean) | The program `blockReading` starts with the leading coefficient s and puts the scalar reading of block j at index d − j for j < d. For prime p and a unit basis eigenrow, `blockReading_integral` gives p-integral coefficients from a p-integral s and block column. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35522,6 +35523,12 @@ evaluates the repeated diagonal block Z as the scalar matrix (LZu)I.
 If L is a unit basis eigenrow at prime p and Z belongs to a p-integral
 column of blocks, the scalar LZu is p-integral. A common scale factor
 can be applied before extracting the block or after repeating it.
+
+A column stores the lower coefficient blocks Zⱼ in increasing degree.
+The program [`blockReading`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReadingCoefficients.lean) puts the leading coefficient s
+at index zero and LZⱼu at index d − j for j < d. A unit basis eigenrow,
+a p-integral leading coefficient and a p-integral block column give
+p-integral coefficients throughout the Horner evaluation.
 
 #### Evaluating products and intertwining equations
 
