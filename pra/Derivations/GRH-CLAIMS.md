@@ -5721,6 +5721,20 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovReduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovReduction.lean) | Under the field and tuple guards, for `1 ≤ b ≤ N − b` and cancellation at smaller ranks, `krylov_reduce` reduces canonical coset cancellation to `fullKrylovAt` for `b ≥ 2`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovInduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovInduction.lean) | For valid tuples over the given field and `1 ≤ b < N`, `canonical_krylov_radical` proves cancellation of the translated canonical packet assuming `fullKrylovCosets p N`. The assumption tests full Krylov bases of block width at least two and at most half the ambient dimension. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimeRadical`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimeRadical.lean) | In prime dimension N, `prime_full_krylov` removes the full basis condition. Theorem `prime_dimension_radical` gives cancellation of every two-sided translate of the canonical packet for `1 ≤ b < N` over the specified prime field. |
+| [`AnalyticNumberTheory/ModularArithmetic/DyadicPowerSeparation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicPowerSeparation.lean) | For odd `r ≥ 2` with `r + 1 < 2^s`, `power_separation` excludes two distinct exponents below `2^s` giving r modulo `2^(3s)` for the same base. |
+| [`AnalyticNumberTheory/ModularArithmetic/GeometricResidues`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/GeometricResidues.lean) | Theorem `series_same` transports a finite geometric sum across congruent bases for any positive modulus. For prime p and positive x, `vanishing` gives a zero sum modulo p² when `x^q ≡ 1` modulo p² and `x ≢ 1` modulo p. |
+| [`AnalyticNumberTheory/Primes/Bertrand/BertrandRank`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Bertrand/BertrandRank.lean) | For `x ≥ 1`, `primeRank_spec` selects an odd prime r with `x^5 < r ≤ 3x^5`. It uses 3 at `x = 1` and the Bertrand witness above `x^5` otherwise. |
+| [`AnalyticNumberTheory/ModularArithmetic/GeometricSeriesBounds`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/GeometricSeriesBounds.lean) | For `r ≥ 2`, `series_strict` gives strict growth in the base. For `q ≥ 2`, `series_below_power` puts the sum strictly below `q^r`. If `q ≡ 1` modulo D and `2 ≤ r < D`, `series_residue` gives remainder r. |
+| [`AnalyticNumberTheory/ModularArithmetic/GeometricPowerSeparation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/GeometricPowerSeparation.lean) | Let `x < y < 2^(2^s)` both have residue r modulo `2^(3s)`, with r odd, `r ≥ 2`, `r + 1 < 2^s`. For every prime ℓ, `pair_separation` and `avoidsPowers_at` show that one of x and y divides no power of ℓ. |
+| [`AnalyticNumberTheory/ModularArithmetic/GeometricBaseChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/GeometricBaseChoice.lean) | For odd `r ≥ 2`, `r + 1 < 2^s` and prime ℓ, `choose_base` selects a base different from ℓ whose r-term geometric sum divides no power of ℓ. The candidates `x < y` are one modulo `2^(3s)`, with `2 ≤ y` and `y^r ≤ 2^(2^s)`. |
+| [`AnalyticNumberTheory/ModularArithmetic/PrimePeriodCollision`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePeriodCollision.lean) | For positive M and prime r with `q^r ≡ 1` modulo M, `fixed_of_collision` turns `w q^i ≡ w q^j` for `i < j < r` into `wq ≡ w`, even if w is a nonunit. |
+| [`AnalyticNumberTheory/ModularArithmetic/GeometricFixedPoint`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/GeometricFixedPoint.lean) | For `q ≥ 2`, `fixed_divisor` shows that `wq ≡ w` modulo `q^r − 1` forces the r-term geometric sum in q to divide w. |
+| [`AnalyticNumberTheory/ModularArithmetic/GeometricOrbitSeparation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/GeometricOrbitSeparation.lean) | For `q ≥ 2` and prime r, `collision_divisor` turns equality of `w q^i` and `w q^j` modulo `q^r − 1` with `i < j < r` into divisibility of w by the geometric sum. For prime ℓ and suitable q, `separate_powers` excludes the collision for every `w = ℓ^u`. |
+| [`AnalyticNumberTheory/ModularArithmetic/PrimeRankWindow`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimeRankWindow.lean) | Given `x ≥ 66`, `x^11 ≤ 2^s`, `a < b`, `2 ≤ b ≤ 2^(22x)` and both bases one modulo `2^(3s)`, `prime_rank_base` supplies a suitable base for `primeRank x` and any `ℓ ≥ 2`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimeRank`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimeRank.lean) | At `N = primeRank x` for `x ≥ 1` and prime p, `prime_rank_radical` gives cancellation for every `1 ≤ b < N` and both bounded translates. For prime ℓ and suitable p, `prime_rank_separation` separates the first N powers of p modulo `p^N − 1` after multiplication by any power of ℓ. |
+| [`AnalyticNumberTheory/ModularArithmetic/PowerModulusReduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PowerModulusReduction.lean) | From `c^a ∣ B` and `e ≤ ak`, `divides` gives `c^e ∣ B^k`. If `u mod B^k = t` and `t < c^e`, `residue` gives `u mod c^e = t`. |
+| [`GRH/Completion/PrincipalLevelPrimeRank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/PrincipalLevelPrimeRank.lean) | Given `normData` for the progression modulus with `16 ∣ q`, `x ≥ 66` and `b ≤ 2^x`, `PrincipalLevelPrimeRank.choose` shows that for each `ℓ ≥ 2` one of the same two level primes is suitable for ℓ at `primeRank x`. |
+| [`GRH/Completion/OrdinaryQueryPrimeRank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimeRank.lean) | Under the supply guard, `query_base_bits` bounds the cofinal base by `2^x` at the cutoff x. For every prime ℓ, `query_prime_rank` proves both original level numbers prime and at least one suitable for ℓ at `primeRank x`. The determinant still uses its original rank. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31402,6 +31416,74 @@ basis case.
 [Prove cancellation in prime dimension](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimeRadical.lean).
 A full block basis would force its block width to divide N. No
 width between two and half of N can do so when N is prime.
+
+#### Power residues and geometric sums
+
+[Separate powers with a prescribed odd residue](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicPowerSeparation.lean).
+For a fixed base, at most one exponent below `2^s` gives the
+selected odd residue modulo `2^(3s)`. The residue must exceed one
+and its successor must be below `2^s`.
+
+[Evaluate geometric sums modulo a prime square](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/GeometricResidues.lean).
+Congruence of bases preserves each finite sum. If the final power
+is one modulo a prime square and the base differs from one modulo
+the prime, the sum vanishes modulo that square.
+
+[Choose an odd prime above a fifth power](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Bertrand/BertrandRank.lean).
+For each positive x, choose an odd prime r with
+`x^5 < r ≤ 3x^5`. The endpoint x = 1 uses the prime 3.
+
+[Bound geometric sums and recover their length](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/GeometricSeriesBounds.lean).
+Two or more terms determine the base by strict monotonicity. For a
+base at least two, the next power exceeds the sum.
+
+[Exclude simultaneous powers at two ordered values](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/GeometricPowerSeparation.lean).
+Two distinct numbers below the double exponential with the same
+prescribed small odd residue cannot both be powers of a fixed
+integer at least two. For prime bases one also gets a divisibility
+obstruction.
+
+[Choose a base different from the excluded prime](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/GeometricBaseChoice.lean).
+If either candidate equals the prime, all powers of that prime are
+one modulo the chosen power of two. The other sum has residue r,
+so it works. Otherwise use separation of the two sums.
+
+[Turn an early collision into a fixed point](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePeriodCollision.lean).
+The index gap gives a return to w. Iterating it by the inverse of
+the gap modulo the prime period gives a return in one step.
+
+[Recognize fixed residues by divisibility](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/GeometricFixedPoint.lean).
+Factor the modulus as `q^r − 1 = (q − 1) S` for the geometric sum
+S. Cancelling the positive factor `q − 1` gives divisibility by S.
+
+[Preserve distinct residues after multiplication by a prime power](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/GeometricOrbitSeparation.lean).
+A collision of two weighted powers forces the geometric sum to
+divide their common multiplier. Suitability of the base excludes
+every power of the selected prime.
+
+[Fit the prime rank into the power bounds](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimeRankWindow.lean).
+When `x ≥ 66` and `x^11 ≤ 2^s`, the bounds `r ≤ 3x^5` and
+`b ≤ 2^(22x)` imply `r + 1 < 2^s` and `b^r ≤ 2^(2^s)`.
+
+[Use the same prime rank for cancellation and orbit separation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimeRank.lean).
+Every prime field gives cancellation at each positive proper rank.
+For a suitable field prime, multiplication by any power of the
+excluded prime also preserves the distinct orbit residues.
+
+[Reduce a remainder to a power divisor](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PowerModulusReduction.lean).
+A prescribed remainder survives reduction from a modulus to any
+power divisor larger than the remainder.
+
+[Reuse the two principal level primes at an auxiliary prime rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/PrincipalLevelPrimeRank.lean).
+The progression modulus supplies the dyadic congruences and the
+norm bound controls both primes. One of the pair is suitable at
+the auxiliary prime rank for each excluded prime.
+
+[Check the auxiliary rank with the ordinary query data](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimeRank.lean).
+For each exceptional prime, the supply guard makes one of the
+original level primes suitable at the auxiliary prime rank. The
+determinant rank is unchanged and the signed prime comparison
+remains open.
 
 #### A prime product for the selected progression
 

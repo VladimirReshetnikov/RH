@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,961 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,963 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -732,6 +732,17 @@ Theorem `rh_of_centered_inputs_at_cutoff` takes
 `centeredInputs cutoff`. The unproved condition asks for a
 positive `M` satisfying `centeredTest` at each dominating
 generated point.
+
+[Use the original level pair at an auxiliary prime rank](PrincipalLevelPrimeRank.lean).
+Apply `PrincipalLevelPrimeRank.choose` to the norm data after
+fixing ℓ. This tests the pair at a different rank and leaves the
+rank used by the query unchanged.
+
+[Test the auxiliary rank on the actual query](OrdinaryQueryPrimeRank.lean).
+Apply `query_prime_rank` with the supply guard and the exceptional
+prime. It keeps the original level pair. The result gives
+feasibility at the auxiliary rank without changing the existing
+determinant.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
