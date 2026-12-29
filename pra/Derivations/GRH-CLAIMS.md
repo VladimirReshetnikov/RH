@@ -6639,6 +6639,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepSelection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepSelection.lean) | For a code j accepted by the chart, `deepCode.cellSelection_eq` gives the same membership decision for any two p-integral samples agreeing modulo p^(6a + 1) at prime p. The change of coordinates loses at most *a* digits, leaving the required 5a + 1 digits. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectedError`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedError.lean) | For T ≥ 1, let W and V differ by at most 1/T. If the bits b and c agree or V is the designated zero code, `near_selected` bounds the difference between bW and cV by 1/T. Theorem `natCode_selected` shows that multiplying by a bit gives the same rational value as selecting the weight or zero. |
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformDistance`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformDistance.lean) | For T ≥ 1, suppose x and y differ by at most 1/(4T). If each value changes by at most 1/(4T), `near.transport` bounds the new difference by 1/T. Theorems `near.symm` and `near.weaken` allow exchanging the two values and increasing the tolerance. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleChanges`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleChanges.lean) | For prime p and D ≥ 1, change a sample weight by at most 1/D. Require the two matrices to be p-integral with the same 6a + 1 digits per entry unless the new weight is the designated zero code. Then `sampleChange.residue` preserves the 1/D bound at every residue through that depth and `sampleChange.cell` does so at chart-selected cells. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36151,6 +36152,15 @@ into one of 1/T. Equal rational values meet every such bound by
 [`near.of_rationalEq`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformDistance.lean). If two values differ by at most
 1/(4T) and each changes by at most 1/(4T), [`near.transport`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformDistance.lean)
 bounds the difference between the new values by 1/T.
+
+For prime p and D ≥ 1, replace a sample and change its weight
+by at most 1/D. Require both matrices to be p-integral and to
+agree modulo p^(6a + 1). These matrix requirements can be dropped
+if the replacement weight is the designated zero code. In both
+cases [`sampleChange.residue`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleChanges.lean) bounds the change in the
+sample’s contribution at any residue through depth 6a + 1 by
+1/D. By [`sampleChange.cell`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleChanges.lean), the same bound holds
+at every scaled cell the chart accepts.
 
 #### Evaluating products and intertwining equations
 
