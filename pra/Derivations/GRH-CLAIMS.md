@@ -6791,6 +6791,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAdjointIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAdjointIndex.lean) | Modulo q ≥ 2, for an inverse pair J and H the adjoint Z⁎ = JZᵀH reverses products by `adjoint_product`. If it fixes P and R, `adjoint_index_eqb` equates the source test PZ = P and ZR = R with the target test Z⁎P = P and RZ⁎ = R. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAdjointTests`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAdjointTests.lean) | For prime p, k ≥ 1 and p-integral P and R, suppose an adjoint from an inverse pair modulo pᵏ fixes the codes of P and R. Theorem `adjoint_key_eqb` equates the forward identity test on the lift of each code X with the reverse identity test on the lift of its adjoint. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAdjoint`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAdjoint.lean) | For a selected shear cell at prime p, `pieceClass.adjointBasis` gives inverse Gram matrices at signature precision. Theorem `pieceClass.adjointTest` equates the source identity test on X with the target identity test on its adjoint, allowing separate weight parameters on the two sides. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityOrder`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityOrder.lean) | At a prime p, `identityOrder_pos` bounds the size of the identity fiber of any tag map below by one. For a selected shear cell, `pieceClass.identityOrder_eq` uses the adjoint permutation to prove equal source and target fiber sizes at the identity. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37191,6 +37192,12 @@ supplies the inverse Gram matrices at signature precision.
 Their adjoint depends only on the frame at this precision.
 Theorem [`pieceClass.adjointTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAdjoint.lean) identifies the two
 identity tests even with different weight parameters.
+
+The identity code belongs to its own fiber for any tag, so
+[`identityOrder_pos`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityOrder.lean) gives a positive count at prime p.
+In a selected shear cell the adjoint permutation proves
+[`pieceClass.identityOrder_eq`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityOrder.lean). The two identity fibers
+therefore have a common size r ≥ 1.
 
 #### Evaluating products and intertwining equations
 
