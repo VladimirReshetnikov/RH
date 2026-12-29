@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,625 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,626 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -52,6 +52,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalNormalizedTotals`](Matrices/RationalNormalizedTotals.lean) | Weighted matrix sums | Let A have H rows of natural counts. Assume each row has positive total c and each positive count selects a row of G equal to U/c. Then `naturalRows_normalized_total` gives (𝟙A)G = HU, where 𝟙 is the row of ones. The totals may differ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCountProduct`](Matrices/RationalCountProduct.lean) | Weighted matrix sums | Suppose row i of E sums H > 0 count rows. Each count row must have positive total c and select only rows of G equal to row i of W divided by Hc. Then `normalizedCounts.product` gives W = EG. Both H and the totals may vary. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSumFactors`](Matrices/RationalSumFactors.lean) | Weighted matrix sums | Suppose AᵢF = W(BᵢT) for each i < k. Then `matSum_factors` gives (∑ Aᵢ)F = W((∑ Bᵢ)T). Only the first r entries of row zero of each Aᵢ are needed, and r or k may be zero. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCountFactors`](Matrices/RationalCountFactors.lean) | Weighted matrix sums | For each label i, let Aᵢ sum H count rows. Each has positive total c and selects only rows of F equal to W(VᵢT)/c. For E = ∑ Aᵢ and weights hᵢ equal to H as rationals, `normalizedFactors.weighted_mul` gives EF = W((∑ hᵢVᵢ)T). |
 | [`Analysis/LinearAlgebra/Matrices/RationalSylvesterDeterminant`](Matrices/RationalSylvesterDeterminant.lean) | Shifted determinants | For rectangular rational matrices X and Y of compatible sizes, `determinant_identity_add_matMul_comm` proves det(I + XY) = det(I + YX) by multiplying two block matrices in both orders. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdempotentDeterminant`](Matrices/RationalIdempotentDeterminant.lean) | Shifted determinants | For a rational idempotent Q, `determinant_shift` gives det(I + cQ) = (1 + c)^rank(Q). For c > 0, `trace_eq_of_determinant_shift` recovers equality of traces from equality of the shifted determinants. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEqualRankImage`](Matrices/RationalEqualRankImage.lean) | Ranks of nested column spaces | For nested rational idempotents, `eq_of_nested_rank` gives equality from equal ranks. For nested column spaces with a common positive metric, `fixes_of_equal_rank` gives the reverse inclusion even for unequal widths. |
