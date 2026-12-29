@@ -6205,6 +6205,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingRestriction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingRestriction.lean) | For s′ ≤ s, `unitBasisEigenrow_lower` and `rationalReading_lower` keep the normalized eigenrow and the same reading matrices at precision s′. Theorem `responsePrecision_le` bounds the precision for each frame by the one for a common upper bound on its clearing exponent. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCommonReading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCommonReading.lean) | For a resolved field action and a normalized eigenrow at common precision s ≥ ℓ + 2(2e + a + 1), `commonReading_data` transports the splitting to the reading basis and retains the comparison ev(p^ℓK) ≡ p^ℓW modulo pˢ. With a ≤ e, `commonReading_frame` constructs the shear frame at the individual reading’s precision. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingArrows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingArrows.lean) | For two readings sharing the normalized eigenrow, polynomial code and precision bounds, `commonReading_arrows` evaluates inverse maps S, T cleared by pᵃ with KS = SJ between the two actions in their respective bases. The resulting pair of arrows compares the local actions and projectors at precision 2e + a + 1. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorBasisChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorBasisChange.lean) | For invertible rational matrices U and V, the map S = (UV⁻¹) ⊗ I has inverse (VU⁻¹) ⊗ I. Theorem `tensorBasisChange_intertwines` carries the action in basis V to that in basis U, and `tensorBasisChange_summand` gives the same intertwining equation for the chosen summands of a resolved action. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33711,6 +33712,19 @@ over the field with KS = SJ and pᵃ clears both. Then
 [`commonReading_arrows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingArrows.lean) gives the pair
 ev(pᵃS), ev(pᵃT) at precision 2e + a + 1, including both product
 congruences and both directions of the action and projector comparisons.
+
+#### Changing between two bases of one action
+
+Suppose two readings use the same original action A and invertible
+rational basis matrices U and V. Write K and J for the actions in
+those bases. The [change of basis S = (UV⁻¹) ⊗ I](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorBasisChange.lean)
+has inverse T = (VU⁻¹) ⊗ I and satisfies KS = SJ. For a resolved
+action over a commutative rational algebra, the same S intertwines
+the two summands computed with the common polynomial code.
+
+The composition law S(U, V)S(V, W) = S(U, W) follows by cancelling
+the middle pair. For the coded maps, `tensorBasisChange_compose`
+requires full column rank only for V.
 
 #### Weighted row tests by reversible shears
 

@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,588 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,589 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -110,6 +110,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalCommutingPlane`](Local/RationalCommutingPlane.lean) | Local coordinates and evaluation | For a p-integral intertwiner, `cancel_intertwining` removes a common factor p^ℓ from the two actions at a cost of ℓ digits. Applying the transition bound to a single plane, `commuting_corner` gives UVB ≡ 0 at precision e + k if p-integral V commutes with A at the plane precision 2e + k. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSplittingTransport`](Matrices/RationalSplittingTransport.lean) | Local coordinates and evaluation | Given an algebra-linear intertwiner B with KB = BA and a rational left inverse, `resolved_transport` carries a resolved splitting of A to K with the same polynomial data. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorSplitting`](Matrices/RationalTensorSplitting.lean) | Local coordinates and evaluation | For square U of full column rank, `resolved_inBasis` transports a resolved splitting to (U ⊗ I)A(U⁻¹ ⊗ I) using the inverse computed from U. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorBasisChange`](Matrices/RationalTensorBasisChange.lean) | Local coordinates and evaluation | For invertible rational matrices U and V, the map S = (UV⁻¹) ⊗ I has inverse (VU⁻¹) ⊗ I. Theorem `tensorBasisChange_intertwines` carries the action in basis V to that in basis U, and `tensorBasisChange_summand` gives the same intertwining equation for the chosen summands of a resolved action. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledSectionRank`](Local/RationalScaledSectionRank.lean) | Local coordinates and evaluation | From UV ≡ pʳI modulo pʳ⁺¹, `scaled_section_inverse` gives an exact rational right inverse of U. For square U, `scaled_section_rank` proves full column rank and both inverse identities for the matrix computed from U alone. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaneActions`](Local/RationalPlaneActions.lean) | Local coordinates and evaluation | Let BC + DU = I with C and D p-integral. For arbitrary widths, `stable_columns` gives KX ≡ B(CKX) when UKX ≡ 0, and `stable_rows` gives YK ≡ (YKD)U when YKB ≡ 0, all modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalShearEmbedding`](Local/RationalShearEmbedding.lean) | Local coordinates and evaluation | Assume KB ≡ BW and UK ≡ TU modulo pᵏ with p-integral B, U, Z, R. For X = BZU and Y = BRU, `embed_shear_equation` sends WZ + HWR ≡ ZT to KX + HKY ≡ XK modulo pᵏ. |
