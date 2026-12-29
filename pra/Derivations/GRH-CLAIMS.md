@@ -6758,6 +6758,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTranslatedMass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTranslatedMass.lean) | For a chart hit at j in an in-range row at prime p with p-integral selected coefficients, take a source code X reducing to j. Theorem `chartHit.identitySums` rewrites both raw sums at its key as sums over the respective identity fibers. The weights are W(XZ) and W(YZ), where `keyPartner` computes Y from X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityBalance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityBalance.lean) | For a chart hit at j in an in-range row at prime p with p-integral selected coefficients, `chartHit.balance_iff` equates raw key balance with equality of the two translated sums on the identity fibers for every source code reducing to j. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceAction.lean) | Suppose A(XZ) = A(X)A(Z) on all in-range codes and F commutes with every A(X). For W(X) = c·tr(F A(X)), `traceTable.swap` gives W(XZ) = W(ZX) including for singular codes. Theorem `traceTable.central` gives centrality on units. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedMass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedMass.lean) | For prime p, if W agrees in rational value with P − Q at every code at signature precision, `sourceMass_subtract` and `targetMass_subtract` express each translated identity sum of W as the difference of the corresponding sums of P and Q. The translating matrix may be singular. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36972,6 +36973,12 @@ with every A(X) and put W(X) = c·tr(F A(X)). Cyclicity gives
 [`traceTable.swap`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceAction.lean), the equality W(XZ) = W(ZX), even for
 singular codes. In particular, [`traceTable.central`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceAction.lean) supplies
 centrality on units.
+
+If W agrees in rational value with P − Q on the full code
+table at a prime p, [`sourceMass_subtract` and `targetMass_subtract`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedMass.lean)
+let us subtract the translated identity sums of P and Q on
+each side. These identities allow any translating matrix,
+since a packed product always gives an in-range index.
 
 #### Evaluating products and intertwining equations
 
