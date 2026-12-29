@@ -6465,6 +6465,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureWeight`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureWeight.lean) | For prime p and s ≤ k, `signatureWeight_central` preserves centrality on units modulo pᵏ when restricting a weight to one signature modulo pˢ. Theorems `signatureWeight_hit` and `signatureWeight_miss` give the original weight on that signature and zero elsewhere. |
 | [`Analysis/LinearAlgebra/Local/RationalTraceSeparation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceSeparation.lean) | For p-integral matrices at a prime p, `powerTrace_eq_of_traceSignature` recovers equality of the first N power traces from equal signatures modulo pᵏ when k ≥ `traceSeparation`. This bound uses only the numerator magnitudes of the trace differences. |
 | [`Analysis/LinearAlgebra/Local/RationalFamilyTraceSeparation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFamilyTraceSeparation.lean) | For a finite family, `familyTraceSeparation` bounds the required exponent for all pairs independently of the prime. For any two p-integral members, `powerTrace_eq_of_family_signature` recovers equality of the tested power traces from equal signatures at that precision or higher. |
+| [`Analysis/LinearAlgebra/Matrices/RationalHornerTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerTraces.lean) | For two m × m rational matrices with matching traces of powers 1 through m, `trace_scalarHorner_of_sameTraces` gives equal traces after Horner evaluation of any scalar polynomial of degree at most m. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35044,6 +35045,12 @@ the required exponent for all pairs independently of p.
 At this exponent or higher, [`powerTrace_eq_of_family_signature`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFamilyTraceSeparation.lean)
 recovers equality of all N tested traces from equal signatures
 for any two members integral at the chosen prime.
+
+Let rational m × m matrices A and B have equal traces of
+powers 1 through m. For a scalar polynomial P of degree
+at most m, [`trace_scalarHorner_of_sameTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerTraces.lean) gives
+tr(P(A)) = tr(P(B)). The constant term contributes the same
+multiple of m to each trace.
 
 #### Evaluating products and intertwining equations
 
