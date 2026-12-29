@@ -6903,6 +6903,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedTrace.lean) | Under the resolved family, eigenrow, depth, action, level extension and characteristic class hypotheses, `traceApproximation_of_slotCompressions` uses a compression for each sign and a matching unit prefix. Exact raw comparison raises each aggregate bound, for the absolute class tail and the comparison error on omitted codes, from 1/(8T) to 1/(4T) at trace scale T. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseTranslation.lean) | At prime p, `coarseTag.reduce` identifies the coarse tag with entrywise reduction modulo p. For a matrix X invertible at signature depth, `coarseTag.carries` shows that left multiplication by X carries the identity fiber to the fiber with the tag of X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseLift.lean) | For any in-range matrix code x modulo a prime p, `coarseTag.section_eq` lifts its entries to signature depth with coarse tag x. If x is invertible modulo p, `coarseTag.lift` supplies an invertible representative and its inverse at that depth. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseAction.lean) | At prime p, let B(x) be the scaled coarse operator for a multiplicative action A. For x invertible modulo p, `coarseOperator.translate` gives B(x) = A(X)B(I), where X lifts x to signature depth. The same scalar is used for every fiber. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37946,6 +37947,12 @@ the original tag x on this lift. If x is invertible modulo p,
 [`coarseTag.lift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseLift.lean) gives an invertible representative X
 modulo pᵏ with an explicit inverse. The identity itself
 has the identity tag by [`coarseTag.identity`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseLift.lean).
+
+For a multiplicative action A, write B(x) for the coarse
+operator scaled by c at residue x. For x invertible modulo p,
+[`coarseOperator.translate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseAction.lean) gives B(x) = A(X)B(I) using
+the prescribed lift X. The sum over the identity fiber can
+therefore be reused for every invertible residue.
 
 #### Evaluating products and intertwining equations
 
