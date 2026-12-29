@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,672 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,673 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -53,6 +53,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalMatrixGap`](Matrices/RationalMatrixGap.lean) | Gram sums and row spaces | Let n be the code of a rational matrix P. If all entries have absolute value at most B/T and B(n + 1) < T, `matEq_zero_of_smallEntries` gives P = 0. Theorem `matEq_zero_of_gap` takes T = B(n + 1) + 1. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFractionalProduct`](Matrices/RationalFractionalProduct.lean) | Gram sums and row spaces | For T ≥ 1, entrywise absolute bounds J/T on E and H on Z give the bound bJH/T on EZ by `smallEntries_mul`, where b is the inner dimension. Theorem `smallEntries_height` supplies H from Z. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAnnihilationScale`](Matrices/RationalAnnihilationScale.lean) | Gram sums and row spaces | For DZ with inner dimension b, let H be the height of Z and n the code of DZ. If GZ = 0 and D − G has entrywise absolute bound 1/T for T ≥ bH(n + 1) + 1, `annihilate_of_small_error` gives DZ = 0. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowPrecision`](Matrices/RationalRowPrecision.lean) | Gram sums and row spaces | For S of size k × m and D of size r × m, `rowScale` gives a positive threshold T. If G has all rows in the row space of S and D − G has entrywise absolute bound 1/T, `inRows_at_scale` puts the rows of D in that same space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIndividualRows`](Matrices/RationalIndividualRows.lean) | Gram sums and row spaces | Theorem `inRows_of_tests` combines separate membership tests for the rows of a matrix. For a product EF, `product_of_tests` only requires testing each row of E multiplied by F. |
 | [`Analysis/LinearAlgebra/Matrices/RationalReversibleRows`](Matrices/RationalReversibleRows.lean) | Gram sums and row spaces | If E is symmetric and W = EZ, `aggregate_of_symmetry` uses WᵀF = Zᵀ(EF) to transfer individual row tests for EF to the weighted sum WᵀF. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotRowSums`](Matrices/RationalSlotRowSums.lean) | Gram sums and row spaces | Theorem `tensorSlot_rows` lifts row containment to a single tensor position. Theorem `slot_of_sum` combines terms that factor through possibly different matrices at that position, each with rows in a common space. |
