@@ -6268,6 +6268,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTransport.lean) | For j < f, assume balanced counts, reversible decorated moves, the shear test on raw rows and D = WᵀF with F obtained by dividing the raw rows by ordinary counts. Then `weighted_of_transport` places D in the radical Gram row space at j. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEnumeration`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEnumeration.lean) | For prime p, e ≥ 2a, two shear frames and a pair of cleared arrows, `indexedArrow_reverse` sends each valid move index to a valid index with the arrows exchanged. Reversing again recovers the source index. |
 | [`Combinatorics/DecoratedBijection`](Lean/IPRADerivations/Combinatorics/DecoratedBijection.lean) | Check reversal on the move and its decoration in each direction. If the image fits the target bounds, is accepted and maps back to the original code, `bijection` gives inverse maps on the accepted indices and `count` equates their counts. The two rectangles may differ in shape and may be empty. |
+| [`Analysis/LinearAlgebra/Matrices/RationalShiftedSummands`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedSummands.lean) | For q, p ≥ 2, take two shifted expansions with a common column. If every residual summand passes the row test for S at every slot, `slots_of_expansions` gives all slot tests for the reordered difference. The two lists can have different lengths. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32609,6 +32610,15 @@ places the difference in the [radical Gram row space at j](Lean/IPRADerivations/
 With such data at every slot, [`shiftedRows_of_pairedExpansions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPairedExpansions.lean)
 gives the shifted row test for that pair of products. The actual
 global sums and their matching contributions still need to be determined.
+
+One can also use the same two expansions at every slot.
+Take q, p ≥ 2 and write each shifted sum as a common column
+C plus its own list of residual terms in tensor order.
+Require each residual term to lie in the row space of S
+acting at every slot. Then [`eachSlotRows.sum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedSummands.lean) gives
+the tests for each list sum. Subtracting cancels C, so
+[`slots_of_expansions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedSummands.lean) gives all the slot tests for
+the reordered difference. The lists need no matching of terms.
 
 #### An obstruction in prime dimension
 

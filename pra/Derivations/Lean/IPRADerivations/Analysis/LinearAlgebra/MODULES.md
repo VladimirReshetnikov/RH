@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,633 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,634 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -276,6 +276,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotOrderLookup`](Matrices/RationalSlotOrderLookup.lean) | Shifted diagonal sums | Theorem `leftSlotRows_at` reads an entry of the reordered difference at the corresponding simultaneous index of the original column difference. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotDifference`](Matrices/RationalSlotDifference.lean) | Shifted diagonal sums | If the reordered differences of X and Y from the same C both lie in the rows of S, `leftSlotRows_inRows` puts the reordered difference of X and Y in those rows too. |
 | [`Analysis/LinearAlgebra/Matrices/RationalShiftedExpansion`](Matrices/RationalShiftedExpansion.lean) | Shifted diagonal sums | Theorem `shiftedExpansion_rows` converts scalar identities for shifted diagonal sums into a row sum after subtracting a given column and reordering into tensor coordinates. |
+| [`Analysis/LinearAlgebra/Matrices/RationalShiftedSummands`](Matrices/RationalShiftedSummands.lean) | Shifted diagonal sums | For q, p ≥ 2, take two shifted expansions with a common column. If every residual summand passes the row test for S at every slot, `slots_of_expansions` gives all slot tests for the reordered difference. The two lists can have different lengths. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerTrace`](Matrices/RationalHornerTrace.lean) | Rational Cayley–Hamilton | The scalar specialization of matrix Horner reads coefficients from the leading end. Theorem `trace_scalarHorner_succ` pairs the next step with any test W by pairing the previous step with AW. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianCharacteristicBoundary`](Matrices/GaussianCharacteristicBoundary.lean) | Rational Cayley–Hamilton | Evaluating the Gaussian characteristic variation at zero gives `coefficient_end`, the final recurrence involving the constant coefficient. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicVariation`](Matrices/RationalCharacteristicVariation.lean) | Rational Cayley–Hamilton | Taking real parts gives the rational characteristic recurrence `value_succ` and its endpoint `value_end`. The trace multiplier is real and `coeff_zero` gives leading coefficient one. |
