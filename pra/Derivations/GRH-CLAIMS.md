@@ -41193,6 +41193,13 @@ positivity of the window (the scalar inequality from the determinant branch).
    and `Algebra/FiniteFields/{CyclotomicRoots,FormalDerivative,FrobeniusDegree}`) and the character identity
    (the reading of `A_m` used by the analytic route, which remains open). For `k = 1` the report's artifacts
    (part 4) give the route: the root-indicator identity, then the count `gcd(m, p − 1)` by two root bounds.
+
+- **General section-compression, quotient-action, and packed Horner algebra helpers (outside `GRH/`, zero `GRH/` imports):**
+  - `Analysis/LinearAlgebra/Matrices/RationalSectionCompression.lean`: eliminates the line-mean average `e` from `restrict`, `powerLift_of_compression`, and `meanRestriction` (including `generatorCut` / `generatorMark`) whenever `L = S e`, `L V = I`, and `V L = e`.
+  - `Analysis/LinearAlgebra/Matrices/RationalQuotientAction.lean`: evaluates `(rows q, rows a)` compression directly at representatives for general operators, deterministic transitions `rows f`, and class-pulled-back diagonal matrices.
+  - `AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameSectionPowerLift.lean`: specializes section compression to `FrameCanonicalMean`'s least-representative section `chartSection`, yielding `chart_powerLift_of_section`, `chart_meanRestriction_of_section`, and `chart_meanRestriction_of_generator` without averaging.
+  - `AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerAlgebra.lean`: ring homomorphism (`scalarMatrix_one`, `scalarMatrix_add`, `scalarMatrix_mul`), congruence (`horner_congr_rem`), mutual commutativity (`horner_commute_of_commute`, `horner_commute_pair`), addition (`horner_add_coeffs`), and scalar multiplication (`horner_scale_coeffs`) laws for packed Horner evaluation over arbitrary modulus `p ≥ 2`.
+
 4. The character layer of the disk certificates (`dsk:group-algebra`, `dsk:group-evaluator`,
    `dsk:group-twist`), **done for real characters**: the group algebra of `(Z/q)^×` with its product, norm and
    averaging element (`GroupAlgebra`, `GroupAlgebraAssoc`, `GroupAlgebraSigned`, `GroupAlgebraAverage`),
