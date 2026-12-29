@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **758 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **759 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -412,6 +412,7 @@ as a power of `p` with exponent `2b binom(i,2)`.
   same value is written with a different pair of natural terms.
 - [Combine rounding allowances](SignedRoundingReserve.lean) using `rounding_reserve`. For `D,v ≥ 1` and `W ≥ T(8 + 3k)` the amount `DvW` covers both `T(2D + 6)` and `3Tvk` together.
 - [Find the least signed entry in a repeated row](SignedCeilingRow.lean). For `D,m ≥ 1` a single ceiling gives the least `a` satisfying `D(X − Y − ma − E) ≤ C`.
+- [Congruence, monotonicity, shift, and scaled-row bounds for `zfloor`, `zceil`, and `leastRow`](SignedCeilingRowBounds.lean), including `repeated_negative_credit_general` for arbitrary `(r, v, e)`.
 - [Use a negative threshold and a divisible charge](SignedCeilingDiscount.lean) to bound the least entry by `−(2i + Rs + 2PJ)` with `repeated_negative_credit`.
 - [Pay an endpoint and a rounding cost together](EndpointAbsorption.lean) with `absorb` when the common weight contains a squared factor `u²` with `4d ≤ u`.
 - [Control rounding after a cubic increment](CubicQuotientBounds.lean). A cap on the larger input bounds the change from one mesh step and the cost of integer rounding.
