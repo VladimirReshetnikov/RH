@@ -6673,6 +6673,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerCoefficientAgreement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerCoefficientAgreement.lean) | For prime p and p-integral A, `coefficientsAgree.horner` preserves congruence modulo pᵏ at every Horner step when corresponding coefficients agree at that precision. If G annihilates A exactly and F is monic with matching coefficients, `monicAnnihilatorAt.of_agreement` gives F(A) ≡ 0 modulo pᵏ. |
 | [`Analysis/RationalArithmetic/PrimeDivisibility/RationalNaturalAgreementLoss`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalNaturalAgreementLoss.lean) | For prime p, p-integral x and y and 1 ≤ j ≤ r, `agree_cancel_nat` deduces x ≡ y modulo pᵏ from jx ≡ jy modulo p^(k + r). The bound allows p to divide j. Theorem `agree_mul` combines two congruences by multiplication when the required factors are p-integral. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicNewton`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicNewton.lean) | For a rational m × m matrix A and j ≤ m, `newton_zero` and `newton_scaled` give Newton’s identity for the characteristic coefficient cⱼ. Keeping j as a multiplier expresses j·cⱼ in terms of earlier coefficients and power traces without dividing by j. |
+| [`Analysis/LinearAlgebra/Local/RationalQuotientReplacement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalQuotientReplacement.lean) | For prime p and p-integral matrices with QJ ≡ I and QT ≡ WQ modulo pᵏ, put T′ = T + (JZ − TJ)Q. Then `replaceQuotient.integral` keeps T′ p-integral and `replaceQuotient.action` gives QT′ ≡ ZQ at the same precision. |
+| [`Analysis/LinearAlgebra/Local/RationalQuotientPowers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalQuotientPowers.lean) | For p-integral matrices with QJ ≡ I and QT ≡ WQ modulo pᵏ at prime p, take A = (T + VQ)ⁱ and B = Tⁱ. Then `quotientCorrection.power` gives A − B ≡ (A − B)JQ. Theorem `replaceQuotient.powerAt` applies this to V = JZ − TJ. |
+| [`Analysis/LinearAlgebra/Local/RationalQuotientPowerTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalQuotientPowerTrace.lean) | At prime p, let p-integral matrices satisfy QJ ≡ I and QT ≡ WQ modulo pᵏ. Let T′ = T + (JZ − TJ)Q. If tr(Zⁱ) ≡ tr(Wⁱ), then `replaceQuotient.traceAt` gives tr((T′)ⁱ) ≡ tr(Tⁱ) at the same precision. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36415,6 +36418,17 @@ a rational m × m matrix A. For j ≤ m, [`newton_zero`](Lean/IPRADerivations/An
 and [`newton_scaled`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicNewton.lean) give Newton’s identity in the
 form j·cⱼ = −∑ᵢ cⱼ₋ᵢ tr(Aⁱ), where 1 ≤ i ≤ j. Keeping j on
 the left makes the precision cost of cancelling it explicit.
+
+Fix prime p and p-integral matrices T, Q, J, W and Z. Suppose
+QJ ≡ I and QT ≡ WQ modulo pᵏ. Change the action on the quotient
+from W to Z by setting T′ = T + (JZ − TJ)Q.
+By [`replaceQuotient.action`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalQuotientReplacement.lean), QT′ ≡ ZQ modulo pᵏ.
+
+For any i, let Δ = (T′)ⁱ − Tⁱ. Then
+[`replaceQuotient.powerAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalQuotientPowers.lean) gives Δ ≡ ΔJQ modulo pᵏ.
+Cyclicity of the trace gives tr(ΔJQ) = tr(QΔJ). Thus whenever
+tr(Zⁱ) ≡ tr(Wⁱ), [`replaceQuotient.traceAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalQuotientPowerTrace.lean) gives
+tr((T′)ⁱ) ≡ tr(Tⁱ) at the same precision.
 
 #### Evaluating products and intertwining equations
 
