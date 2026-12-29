@@ -6477,6 +6477,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalStandardColumns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalStandardColumns.lean) | For r × m rational matrices, `sameOnAxes.equal` derives matrix equality from agreement on the m standard basis vectors. For a packed list of columns, `apply_axis` recovers the column supplied by its program. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerColumns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerColumns.lean) | For a monic annihilator of degree d ≥ 1, `prefixMap_column` reads the first d partial Horner values applied to v. Theorem `prefixMap_first` gives v in the first column, and `prefixMap_next` uses zero for the next column at the final step. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerIntertwiner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerIntertwiner.lean) | For a monic polynomial annihilating A with companion C, `prefixMap_intertwines` gives AX = XC, where the columns of X are the successive partial Horner evaluations applied to any fixed vector. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPrefixAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrefixAction.lean) | For a monic annihilator of positive degree, suppose PX = XQ and UX = XV for every prefix map X built from a coordinate vector. Then `prefixAction.transfer` gives P = U from Q = V. Theorem `prefixAction.polynomial` preserves the intertwining relation under polynomial evaluation. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCompanionProjector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionProjector.lean) | For a monic polynomial F of positive degree with companion C, `scaledProjector.of_companion` transfers P(C)² = cP(C) to P(A)² = cP(A) for every A annihilated by F. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicProjector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicProjector.lean) | For m ≥ 1 and degree at most m, `projectorTest.apply` transfers the scaled projector identity checked on the characteristic companion and the trace checked on A to any m × m matrix matching the first m power traces of A. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureSplit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureSplit.lean) | For a finite family of m × m matrices and prime p, `splitTest.split` uses a ≥ `splitDepth` to transfer a scaled projector test at one p-integral representative to a trace split at every p-integral member matching its first m power trace residues modulo p⁴ᵃ⁺¹. |
@@ -35372,6 +35373,12 @@ summand over the field and put b = 4a + 1. A unit basis eigenrow
 at precision at least 2b preserves the scaled square relation.
 If the polynomial value agrees with the scaled evaluation modulo p^b,
 [`polynomialChoice_of_resolved`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalProjectorChoice.lean) gives an in-range shear candidate.
+
+For a monic annihilator of positive degree, build a prefix map X
+from each coordinate vector. If PX = XQ and UX = XV for all these
+maps, [`prefixAction.transfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrefixAction.lean) gives P = U from Q = V.
+Indeed, each coordinate vector is the first column of its map X.
+Applying a polynomial to the two actions [preserves the relation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrefixAction.lean).
 
 #### Evaluating products and intertwining equations
 
