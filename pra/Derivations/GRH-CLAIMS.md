@@ -6668,6 +6668,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalTraceTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalTraceTest.lean) | Write k = 4a + 1. For a resolved field summand, take a p-integral representative U matching the cleared power traces and the scaled stable polynomial P from U. With the dimension, depth and row bounds, `traceSplit_of_annihilator` tests a p-integral local Z using the characteristic polynomial of U modulo p^(2k) and a comparison of traces modulo pᵏ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarTransfer.lean) | Put k = 4a + 1. Suppose G(V) agrees with the evaluated cleared value modulo pᵏ. Under the resolved summand and degree bounds, `resolved_scalar_test` gives an in-range shear candidate on a p-integral local matrix Y if its signature matches V modulo pᵏ and the characteristic polynomial of U vanishes at G(Y) modulo p^(2k). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarReading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarReading.lean) | Let A supply the relation t and test coefficients, and let B be a listed matrix with the same evaluated signature. Under the depth and length bounds, `resolved_scalar_reading` applies the test to a p-integral Y matching that signature. The characteristic relation `relationAt` uses t on B and is checked at twice the signature precision. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarCoverage.lean) | For prime p and a resolved family with mh ≥ 1, take a at least the shared depth and row precision at least 2k for k = 4a + 1. Theorem `resolvedFamily.scalarCount` counts a p-integral Y once if it is invertible modulo p, matches a listed signature modulo pᵏ and passes the selected characteristic relation modulo p^(2k). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36370,6 +36371,21 @@ characteristic relation from B to A using the matching power
 traces of H(A) and H(B). By [`resolved_scalar_reading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarReading.lean),
 the p-integral test coefficients from A select an in-range shear
 candidate on Y.
+
+Let p be prime and let a reach the shared depth for a resolved
+family over a field with mh ≥ 1. Put k = 4a + 1 and take a unit
+basis eigenrow of precision at least 2k. For a p-integral local
+matrix Y, check three conditions.
+
+1. Y is invertible modulo p.
+2. Its first m + a power traces agree modulo pᵏ with those of
+   the evaluation of some listed matrix B.
+3. Take the relation t of the first representative of this
+   signature. The characteristic polynomial of the cleared value
+   of t at B vanishes modulo p^(2k) at the scalar image of Y.
+
+Then [`resolvedFamily.scalarCount`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarCoverage.lean) gives split count one for Y.
+These checks require no lift of Y to a block matrix over the field.
 
 #### Evaluating products and intertwining equations
 
