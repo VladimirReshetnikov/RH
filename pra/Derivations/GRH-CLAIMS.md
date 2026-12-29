@@ -6666,6 +6666,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/PrimeDivisibility/RationalResidueTriangle`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalResidueTriangle.lean) | For prime p, `subtract_trans_at` combines lower bounds k on the valuations of x − y and y − z into the same bound for x − z, even for negative k. For p-integral x and y with equal residues modulo pˢ, `subtract_of_residue_eq` gives a valuation of at least s for x − y. |
 | [`Analysis/LinearAlgebra/Matrices/RationalNestedTraceAgreement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNestedTraceAgreement.lean) | At prime p, let A and B be p-integral m × m matrices with matching power traces modulo pᵏ through D. For p-integral polynomials F and G of degrees at most d and e, take D ≥ (d + 1)(e + 1) and m ≤ D + 1. Then `nestedHorner_traceResidue` and `nestedHorner_traceAt` give equal residues of the traces of F(G(A)) and F(G(B)) and valuation at least k for their difference. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalTraceTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalTraceTest.lean) | Write k = 4a + 1. For a resolved field summand, take a p-integral representative U matching the cleared power traces and the scaled stable polynomial P from U. With the dimension, depth and row bounds, `traceSplit_of_annihilator` tests a p-integral local Z using the characteristic polynomial of U modulo p^(2k) and a comparison of traces modulo pᵏ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarTransfer.lean) | Put k = 4a + 1. Suppose G(V) agrees with the evaluated cleared value modulo pᵏ. Under the resolved summand and degree bounds, `resolved_scalar_test` gives an in-range shear candidate on a p-integral local matrix Y if its signature matches V modulo pᵏ and the characteristic polynomial of U vanishes at G(Y) modulo p^(2k). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36342,6 +36343,15 @@ local matrix Z modulo p^(2k) and tr(P(Z)) ≡ tr(P(ev(H))) modulo pᵏ.
 By [`traceSplit_of_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalTraceTest.lean), R = P(Z) satisfies
 R² ≡ pᵃR modulo p^(2k) and its trace differs from both zero and
 m·pᵃ modulo pᵏ.
+
+Now take p-integral local matrices V and Y and a p-integral
+scalar polynomial G of degree at most e. Suppose G(V) agrees with
+the evaluation of H modulo pᵏ. Choose D ≥ mh(e + 1) and m ≤ D + 1.
+If V and Y match on the first D power traces modulo pᵏ and the
+characteristic polynomial of U vanishes at G(Y) modulo p^(2k),
+[`resolved_scalar_test`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarTransfer.lean) gives p-integral test coefficients
+and an in-range shear candidate on Y. The composed trace
+comparison supplies the trace test above.
 
 #### Evaluating products and intertwining equations
 
