@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,798 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,799 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1802,3 +1802,4 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiShortLongPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiShortLongPackage.lean) | Harmonic sums | Zero-`GRH` direct short/long split-rank general-rank `(r, v)` Voronoi witness packages on untransformed `CorrectedGramData`, eliminating all 9 auxiliary table parameters (6 theorems, `[propext, Classical.choice, Quot.sound]`). |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiSplitProfilePackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiSplitProfilePackage.lean) | Harmonic sums | Zero-`GRH` direct balanced-profile and split-diagonal general-rank `(r, v)` Voronoi witness packages on untransformed `CorrectedGramData`, eliminating external `E_G`/`E_Z` profile witnesses (6 theorems, `[propext, Classical.choice, Quot.sound]`). |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiComputedRadiusPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiComputedRadiusPackage.lean) | HarmonicSums | Zero-`GRH` computed-radius general-rank `(r, v)` Voronoi witness packages eliminating external `rootProductBounds`/`K_G`/`K_Z` witnesses alongside `E_G`/`E_Z` profile witnesses (Wave 50, 6 theorems). |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiRootOfUnityPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiRootOfUnityPackage.lean) | HarmonicSums | Zero-`GRH` root-of-unity zero-remainder general-rank `(r, v)` Voronoi witness packages directly on untransformed `CorrectedGramData 1` (Wave 51, 6 theorems). |
