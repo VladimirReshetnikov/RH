@@ -6885,6 +6885,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResidueRefinement`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResidueRefinement.lean) | For a family with characteristic classes at prime p, `characteristicClasses.regroupCodes` computes each signature sum by grouping first by matrix code at signature depth. The canonical lift of each code determines its signature index. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionMarginals`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionMarginals.lean) | For prime p and m ≥ 1, assume the m × m inputs and their class representatives are p-integral and agree in characteristic polynomial within each class. Theorem `characteristicClasses.masked` equates the filtered sum of class weights with the filtered sum of residue weights. |
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalComplementMask`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalComplementMask.lean) | For any binary mask, `tailMask.partition` splits a rational sum into the omitted and retained sums. Theorem `tailMask.omitted` gives the exact code of the omitted sum by subtracting the retained sum from the full sum. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionTotals`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionTotals.lean) | For a family with characteristic classes at prime p, `characteristicClasses.totals` equates the unfiltered total of the class weights with that of the residue weights. Theorem `signatureMask.bits` verifies that each signature test is a binary mask without any required prefix. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37785,6 +37786,13 @@ the omitted terms. By [`tailMask.partition`](Lean/IPRADerivations/Analysis/Ratio
 and retained sums add to the full sum. Thus [`tailMask.omitted`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalComplementMask.lean)
 identifies the difference between the full and retained
 sums with the sum over the omitted indices.
+
+The two groupings also give the same full sum before
+filtering by [`characteristicClasses.totals`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionTotals.lean). Both count
+each term once. By [`signatureMask.bits`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionTotals.lean), the signature
+test always gives a binary mask, even with no assumptions
+on the prefix. For m ≥ 1 the equalities for full and retained
+sums therefore identify the omitted sums as well.
 
 #### Evaluating products and intertwining equations
 
