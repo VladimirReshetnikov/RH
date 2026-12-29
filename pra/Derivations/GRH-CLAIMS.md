@@ -6198,6 +6198,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalNaturalRowNormalization`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNaturalRowNormalization.lean) | Let A be a row of natural counts with sum c > 0. If each row of B with positive count equals U/c over the rationals, `naturalRow_normalize_matrix` gives AB = U. Rows with zero count are unrestricted. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameScale.lean) | In a local frame, P = BC + pᵃDU fixes B and scales D by pᵃ. Theorem `frameScale_inverse` gives P⁻¹ = BC + p⁻ᵃDU, and `frameScale_shear` gives P⁻¹(I ± p⁻ᵃBzU)P = I ± BzU for either sign. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameScaleTransition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameScaleTransition.lean) | Let P = BC + pᵃDU and Q = XY + pᵃZV in two local frames. For p-integral G with UGX vanishing at precision a + k, `frameScale_transition` makes J = P⁻¹GQ p-integral with UJX vanishing at precision k. Theorem `frameScale_diagonal` gives CJX = CGX and UJZ = UGZ exactly. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEvaluation.lean) | At a normalized eigenrow of precision s ≥ 1, `rationalEvaluation_scalar_product` takes ST = cI to ev(S)ev(T) ≡ cI modulo pˢ and `rationalEvaluation_intertwine` takes AS = SP to ev(A)ev(S) ≡ ev(S)ev(P). The factors are p-integral and each left factor has blocks in the commutative rational algebra. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33627,6 +33628,21 @@ is divisible by pᵃ, so [`frameScale_transition`](Lean/IPRADerivations/Analysis
 gives a p-integral J = P⁻¹GQ. The lower left block UJX = p⁻ᵃUGX
 vanishes at precision k. The diagonal blocks satisfy CJX = CGX
 and UJZ = UGZ exactly.
+
+#### Evaluating products and intertwining equations
+
+At a normalized eigenrow of precision s ≥ 1, let R be the product
+of the read row matrix and the injection. Then R ≡ I modulo pˢ
+and R has a p-integral inverse. If a p-integral matrix represents
+cI, its evaluation Y equals cR. The product YR⁻¹ is p-integral
+and equals cI. Multiplying R ≡ I by YR⁻¹ therefore gives
+[Y ≡ cI modulo pˢ](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEvaluation.lean) without a separate
+integrality assumption on the code of c.
+
+For p-integral factors with S over the commutative rational algebra,
+`rationalEvaluation_scalar_product` sends ST = cI to ev(S)ev(T) ≡ cI.
+If A also has blocks in the algebra, `rationalEvaluation_intertwine`
+sends AS = SP to ev(A)ev(S) ≡ ev(S)ev(P) at the same precision.
 
 #### Weighted row tests by reversible shears
 
