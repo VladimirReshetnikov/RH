@@ -6587,6 +6587,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalStableClearing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableClearing.lean) | Suppose m, b ≥ 1, bA is p-integral and U matches the first m power traces of bA. For prime p, `stable_cleared` gives p-integrality of pᵃ times the Fitting projector of A whenever a reaches the coefficient depth computed from U. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRankProjectorChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRankProjectorChoice.lean) | For prime p and a ≥ m, suppose pᵃ clears a nonzero proper field-linear projector of block size h ≥ 1. At a unit basis eigenrow of precision at least 2(4a + 1), `shearChoice_of_rank` gives an in-range shear candidate for any matrix agreeing with the scaled evaluation modulo p^(4a + 1). |
 | [`Analysis/LinearAlgebra/Matrices/RationalTraceConjugacy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceConjugacy.lean) | If AV = VB and V has a two-sided inverse, `trace_intertwine` gives tr(Aʲ) = tr(Bʲ) for every j. Theorem `sameTraces_intertwine` collects the equalities through the matrix dimension. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPartialTraceSimilarity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPartialTraceSimilarity.lean) | For similar field-linear matrices A and B with field-linear intertwiner V, `partialTrace_similar_pair` equates the trace pairings of their diagonal block sums with each field scalar. Theorem `partialTrace_similar` gives T(A) = T(B). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35785,6 +35786,13 @@ Suppose AV = VB for rational m × m matrices and VW = WV = I.
 Taking the identity as the projector in the restriction formula gives
 tr(Aʲ) = tr(Bʲ) for every j by [`trace_intertwine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceConjugacy.lean).
 Then [`sameTraces_intertwine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceConjugacy.lean) collects the first m power traces.
+
+For field-linear A and B, assume the invertible intertwiner V
+is field-linear. It commutes with every repeated scalar block D,
+so [`partialTrace_similar_pair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPartialTraceSimilarity.lean) gives
+tr(T(A)D) = tr(T(B)D) for their diagonal block sums T(A) and T(B).
+Testing a nonzero difference against its inverse yields
+T(A) = T(B) by [`partialTrace_similar`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPartialTraceSimilarity.lean).
 
 #### Evaluating products and intertwining equations
 

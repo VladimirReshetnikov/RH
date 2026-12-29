@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,741 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,742 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -241,6 +241,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockScanTrace`](Matrices/RationalBlockScanTrace.lean) | Trace pairings | For a field-linear idempotent A and a scalar W in the regular representation, `weighted_trace_count` gives tr((I ⊗ W)A) = r·tr(W), where r is the block pivot count of A. |
 | [`Analysis/LinearAlgebra/Matrices/RationalProjectorPartialTrace`](Matrices/RationalProjectorPartialTrace.lean) | Trace pairings | For a field-linear idempotent A with r block pivots, `partialTrace_projector` identifies the sum of the diagonal blocks with rI. Theorem `partialTrace_pair` gives the same trace pairing against every scalar in the regular representation. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTraceConjugacy`](Matrices/RationalTraceConjugacy.lean) | Trace pairings | If AV = VB and V has a two-sided inverse, `trace_intertwine` gives tr(Aʲ) = tr(Bʲ) for every j. Theorem `sameTraces_intertwine` collects the equalities through the matrix dimension. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPartialTraceSimilarity`](Matrices/RationalPartialTraceSimilarity.lean) | Trace pairings | For similar field-linear matrices A and B with field-linear intertwiner V, `partialTrace_similar_pair` equates the trace pairings of their diagonal block sums with each field scalar. Theorem `partialTrace_similar` gives T(A) = T(B). |
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedTraceTests`](Matrices/RationalWeightedTraceTests.lean) | Trace pairings | Theorem `weighted_agreement` extends equality of trace pairings on a finite family to any rational linear combination of its members. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerFit`](Matrices/RationalPowerFit.lean) | Polynomial kernel projectors | For A self-adjoint in a positive metric, `fit_agrees` fits trace tests on N successive powers of A starting at degree zero or one. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerFitKernel`](Matrices/RationalPowerFitKernel.lean) | Polynomial kernel projectors | Theorem `positive_fit_kills` shows that any fit to positive powers of A annihilates every V with AV = 0. |
