@@ -62,6 +62,51 @@ For all tested slots and the specified products of operators,
 then gives exact shifted row membership. This is one input to the
 [determinant route](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantInputs.lean).
 
+## Comparing cells without a permutation of residue classes
+
+Write $P=BC+q^a DU$ for the change of frame and $R=q^aP^{-1}$.
+Both are integral at $q$. For $X$ in scaled coordinates and $Y$ in
+original coordinates, form [two indices](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameKeys.lean)
+by taking all entries modulo $q^b$.
+
+$$
+s(X)=(PX,XR),\qquad t(Y)=(YP,RY).
+$$
+
+Exact conjugacy gives $s(X)=t(Y)$. Conversely, suppose the indices
+match. Cancelling $P$ in the first congruence costs $a$ digits.
+Since $b\ge a+(5a+1)$, this recovers the scaled residue of $Y$
+at the cell depth. The second congruence lets us compare traces
+without that loss. For $E=BC$ and $H=DU$ the
+[frame identities](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameRetractions.lean)
+give $EP+RH=PE+HR=I$. Thus for each positive $n$,
+
+$$
+\begin{aligned}
+\operatorname{tr}(X^n)
+  &=\operatorname{tr}(EPX^n)+\operatorname{tr}(X^n RH)\\
+  &\equiv\operatorname{tr}(EY^n P)+\operatorname{tr}(RY^n H)\\
+  &=\operatorname{tr}(Y^n)\pmod{q^b}.
+\end{aligned}
+$$
+
+The [two tests](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySelection.lean)
+therefore agree at a common index. For every selected lift,
+[an opposite lift exists](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyPartners.lean).
+There can be several lifts with the same index. If the table is central
+on units, [the standard mass](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedOrbit.lean)
+can be read at the given unit code instead of its least conjugate.
+
+**Remaining step for an exact cell comparison.** Show equality of the
+two raw signed sums at each selected index. The
+[finite sum lemma](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalCommonFibers.lean)
+can then combine the masked sums. One sufficient condition for equality
+of the raw sums is the [rectangular trace identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntertwinedTraceSums.lean).
+It requires the two sums of action matrices to factor as $AB$ and $BA$,
+with $A$ intertwining the tests and the actions of the chosen representatives,
+and both sides using the same normalization. These operator identities
+and the application to the actual table still need proof.
+
 ## Proposed construction of the weights
 
 1. **Work at the original level first.** Identify each fixed trace
