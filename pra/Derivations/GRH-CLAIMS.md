@@ -6830,6 +6830,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedImage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedImage.lean) | For a selected shear cell at prime p, `linksUnits.carries` shows that equivariance for matching units maps every target fixed X to a source fixed EX. The identity action need only fix the columns of X. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFixedPreimages`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFixedPreimages.lean) | Suppose each matrix in a selected fiber fixes D and ED = J. If JX = X, `fixedPreimage.compose` gives a common fixed preimage DX of X under E. If E is injective on the common fixed space, `fixedPreimage.unique` gives DEY = Y for each fixed Y with J(EY) = EY. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedBijection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedBijection.lean) | At prime p, suppose D is fixed by the target identity fiber and ED is the source average. Then `liftsProjection.backward` gives EDX = X for source fixed X. In a selected shear cell, equivariance on matching units and injectivity on the target fixed space give DEY = Y for target fixed Y by `liftsProjection.forward`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftTransfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftTransfers.lean) | At prime p with p-integral selected coefficients, an in-range row, a multiplicative action and a commuting test, `chartTransfers_of_lifts` gives all transfers in a chart from a single map E. Require injectivity on the target fixed space, surjectivity onto the source fixed space, commutation with the test on the target fixed space and equivariance on exact lifts. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37449,6 +37450,23 @@ suppose E intertwines matching units and is injective on
 the target fixed space. For target fixed Y, equivariance
 puts EY in the source fixed space. Thus J(EY) = EY and
 [`liftsProjection.forward`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedBijection.lean) gives D(EY) = Y.
+
+For a prime p, an in-range row with p-integral selected
+coefficients, a multiplicative action and a commuting test V,
+[`chartTransfers_of_lifts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftTransfers.lean) reduces all transfers in a chart
+to a single E with four properties.
+
+- E is injective on the target fixed space.
+- Every source fixed matrix has a target fixed preimage under E.
+- VEX = EVX for every target fixed X.
+- A(U)EX = E A(U′)X for every target fixed X and all invertible
+  residues U and U′ of exactly conjugate p-integral lifts in the
+  prescribed frame at signature precision.
+
+The proof uses surjectivity once. At each hit,
+[`ontoSource.projection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftTransfers.lean) applies it to the source
+projection J and obtains the needed inverse D. Constructing
+an E satisfying [`liftBijection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftTransfers.lean) remains a separate obligation.
 
 #### Evaluating products and intertwining equations
 
