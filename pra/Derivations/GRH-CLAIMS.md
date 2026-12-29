@@ -6963,6 +6963,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueCoarseTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueCoarseTrace.lean) | For prime p and m ≥ 1 at signature depth, an invertible code X modulo p and a test O commuting with all fine tuple translations, `residue_coarse_trace` evaluates the normalized trace sum over X as tr(A_p(X) SOV). By `residue_table_trace`, any table of translates supplies such a test. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleDualAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleDualAction.lean) | For p ≥ 2, m ≥ 1 and a valid rank i, `residueAction_dual` identifies the action of the inverse word with T(p,i)ᵀ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueDualTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueDualTrace.lean) | For prime p, m ≥ 1 and O commuting with fine translations, `residue_dual_trace` evaluates the normalized sum at the inverse word as tr(T(p,i)(SOV)ᵀ). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueColumnMatch`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueColumnMatch.lean) | For prime q, d ≥ 1, p ≥ 2, j < f and valid prefix and tail, `residueColumnMatch.iff_exact` equates the exact slot trace for a tuple table with matching its coarse trace column to the marked rows of the shifted column. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38331,6 +38332,12 @@ For prime p and m ≥ 1, let O commute with all fine tuple
 translations. At the inverse word of any valid rank i,
 [`residue_dual_trace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueDualTrace.lean) rewrites the normalized trace sum as
 tr(T(p,i)(SOV)ᵀ), using the forward translation.
+
+For prime q, d ≥ 1, p ≥ 2, j < f and valid prefix and tail,
+[`residueColumnMatch.iff_exact`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueColumnMatch.lean) gives an equivalent test for
+the exact slot trace of a tuple table. Each row i of its
+coarse trace column must match the row of the shifted
+column with marked value i and the given prefix and tail.
 
 #### Evaluating products and intertwining equations
 
