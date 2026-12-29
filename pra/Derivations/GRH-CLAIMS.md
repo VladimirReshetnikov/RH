@@ -6925,6 +6925,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseCentral`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseCentral.lean) | For prime p and a multiplicative action A, `identityOperator.commutes` gives A(X)J = JA(X) for every matrix X invertible at signature depth and every scalar multiple J of the sum over matrices reducing to I modulo p. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRegularCoisometry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularCoisometry.lean) | For a permutation of N ≥ 1 indices, let U act by the same permutation on each of m copies. Then `action_mul_transpose` gives UUᵀ = I of size mN, including m = 0. |
 | [`Combinatorics/WeightedTests/MatrixTupleSlotProduct`](Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleSlotProduct.lean) | For q ≥ 2, j < f and in-range ranks, `slotRank_lt` bounds the tuple rank. Theorem `slotRank_mul` gives (0,i,0)·(r,h,u) = (r,i·h,u), with the one-place product at j. Taking h = 0 gives the factorization in `slotRank_product`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotIndex.lean) | For q,p ≥ 2 and j < f, `fixedIndex_lt` bounds the simultaneous rank for an in-range prefix, slot entry and tail. Splitting the tail t = uP + v with v below the number P of p-tuples, `fixedIndex_pair` identifies the q-tuple as (r,i,u) and the p-rank as v. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38068,6 +38069,14 @@ Write i·h for the rank of the one-place matrix product.
 Then [`slotRank_mul`](Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleSlotProduct.lean) gives (0,i,0)·(r,h,u) = (r,i·h,u).
 Since rank zero denotes the identity, [`slotRank_product`](Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleSlotProduct.lean)
 factors (r,i,u) into (0,i,0) times (r,0,u).
+
+For the simultaneous rank, take moduli q,p ≥ 2. The tail t
+encodes both the q-suffix and the p-tuple. Write t = uP + v
+with v below the number P of p-tuples. Theorem
+[`fixedIndex_pair`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotIndex.lean) pairs the q-tuple (r,i,u) with the
+p-rank v. For j < f and in-range prefix, slot and tail,
+[`fixedIndex_lt`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotIndex.lean) bounds the resulting rank by the
+simultaneous group size.
 
 #### Evaluating products and intertwining equations
 
