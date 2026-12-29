@@ -6186,6 +6186,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalShearArrows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearArrows.lean) | Let M = p⁻ᵃBzU and N = p⁻ᵃXyV with UB = 0 and VX = 0. If GF = FG = I and (I + M)K(I − M)G = GL, `shear_arrows` gives inverse maps P = (I + N)F(I + M) and Q = (I − M)G(I − N) with (I + N)L(I − N)P = PK. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameEdge`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameEdge.lean) | An edge records a shear move from K to K′ and an exact isomorphism K′G = GL with inverse F. For two local planes with K, L, G and F preserving the chosen columns at precision 2a + 1, `frameEdge_comparison` compares the packed diagonal actions of K and L. The comparison in `frameMove_comparison` needs the three matrix identities only modulo pᵃ⁺¹. For shear frames, `frameEdge_degree` equates their counts of indexed moves. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEdgeReversal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEdgeReversal.lean) | For an edge between local planes whose actions preserve the chosen columns at precision 2a + 1, `frameEdge_reverse` constructs a return edge. The return transitions agree with F and G modulo p, and their own packed blocks recover the original label and solution exactly. `frameMove_reversal` recovers both parameters from the inverse and action congruences modulo pᵃ⁺¹. |
+| [`Analysis/LinearAlgebra/Local/RationalClearedShear`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClearedShear.lean) | Let M = p⁻ᵃBzU, S = pᵃ(I − M)G and T = pᵃF(I + M) for p-integral z and inverse p-integral G, F. For two planes with e ≥ 4a, `cleared_shear_respects` uses AS ≡ SA′ at precision 2e + k to show that G and F preserve the chosen columns at precision a + k. |
+| [`Analysis/LinearAlgebra/Local/RationalTwoTransitions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwoTransitions.lean) | For p-integral G, F and cleared transitions S, T between two planes, suppose AS ≡ SA′ and A′T ≡ TA at precision 2e + k. Then `two_transitions_respect` gives UGX ≡ 0 and VFB ≡ 0 at precision a + k for e ≥ 2a, without requiring G and F to be inverses. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33506,6 +33508,22 @@ Let N be the fractional shear parameter from y. Then
 K with transitions G′ = (I + N)F(I + M) and F′ = (I − M)G(I − N).
 They satisfy G′ ≡ F and F′ ≡ G modulo p. Reversing (S, y) with
 the packed blocks of G′ and F′ recovers R and z exactly.
+
+#### Clearing a shear with one or two projector comparisons
+
+Take M = p⁻ᵃBzU in the first plane and write S = pᵃ(I − M)G
+and T = pᵃF(I + M). For p-integral z, G and F, both S and T
+are p-integral. If GF = FG = I, then ST = TS = p²ᵃI. With
+e ≥ 4a, [`cleared_shear_respects`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClearedShear.lean) uses
+AS ≡ SA′ at precision 2e + k to deduce UGX ≡ 0 and VFB ≡ 0 at
+precision a + k.
+
+If AS ≡ SA′ and A′T ≡ TA are both available at precision 2e + k,
+[`two_transitions_respect`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwoTransitions.lean) needs only
+e ≥ 2a. Pairing in each direction gives USX ≡ 0 and VTB ≡ 0
+at precision 2a + k. Since UB = 0, these blocks are pᵃUGX and
+pᵃVFB. Cancelling pᵃ gives the same conclusion without using
+inverse identities for G and F.
 
 #### Weighted row tests by reversible shears
 
