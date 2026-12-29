@@ -6939,6 +6939,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitMatrix`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitMatrix.lean) | For a seed matrix Z, `orbitMatrix` forms a rectangular matrix H. With q,p ≥ 2, j < f and in-range indices, `orbitMatrix.column` gives the column of H at (b,r,t,w) as O(w) applied to the column of Z at (b,r,t,0). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitTranslation.lean) | For prime q, d ≥ 1, p ≥ 2 and j < f, assume a multiplicative action A with commuting test U. For any seed, `orbitMatrix.move` reads the marked column w of A(gᵢ)H at i⁻¹·w in H. Theorem `orbitMatrix.agree` identifies its entries with those of HMᵢᵀ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitLinks.lean) | For prime q, d ≥ 1, p ≥ 2 and j < f, assume a multiplicative action A with commuting test U. With any seed, `orbitMatrix.intertwines` gives A(gᵢ)H = HMᵢᵀ at one in-range i. Theorem `orbitMatrix.links` proves the equations simultaneously for all i. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitTrace.lean) | For prime q, d ≥ 1, p ≥ 2, j < f and in-range prefix and tail, assume a multiplicative action with a commuting test U. For the orbit matrix H built from a seed Z, `orbitMatrix.exactTrace` derives every slot trace identity from W = HD and (DH)B = Xᵀ with W = UJ and B = L₀. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38175,6 +38176,16 @@ gives the matrix identity A(gᵢ)H = HMᵢᵀ for each in-range i.
 Theorem [`orbitMatrix.links`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitLinks.lean) packages the whole family of
 equations using H on both sides. The same construction works
 for every scalar weight and number of copies.
+
+For prime q, d ≥ 1, p ≥ 2, j < f and an in-range prefix
+and tail, fix a multiplicative action and a commuting test U.
+Let W = UJ be the tested sum on the identity fiber and
+B = L₀ the regular action with slot value zero and the
+prescribed other coordinates. Theorem [`orbitMatrix.exactTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitTrace.lean)
+reduces the exact trace identities for one sign to finding
+a seed Z and reverse map D such that the orbit matrix H
+built from Z satisfies W = HD and (DH)B = Xᵀ. The
+construction supplies all the action equations for any Z.
 
 #### Evaluating products and intertwining equations
 
