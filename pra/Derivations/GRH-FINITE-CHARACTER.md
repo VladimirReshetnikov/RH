@@ -1901,9 +1901,7 @@ $$
 
 where $A_k$ is the packed matrix and each coefficient is read modulo
 $p^k$. The same reduction works for any monic annihilator with
-$p$-integral coefficients. In prime dimension $m$ the application
-still needs the arithmetic frame and the implication from a proposed
-factorization to $H^j$ with $H$ monic, $j\ge 2$ and $j\deg H=m$.
+$p$-integral coefficients at any positive precision.
 
 ### Checking the raising steps separately
 
@@ -1942,8 +1940,15 @@ and right inverse above at $Q=p^t$ with $t\ge 1$. If a $p$-integral
 rational matrix $A$ reduces to $W$, [`liftedPath_translate_nonzero`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPath.lean)
 gives $(A+aI)^j\ne 0$ over the rationals for every $p$-integral $a$
 and every $j\ge 0$. Indeed, [reduction of a zero power](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalTranslation.lean)
-would contradict the scalar shift test modulo $p$. The arithmetic
-maps still need to realize this path and square.
+would contradict the scalar shift test modulo $p$.
+
+If $m$ is prime, [`liftedPath_no_proper_power`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameCharacteristicPower.lean)
+therefore excludes [a coefficientwise identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicPower.lean)
+$\chi_A=H^e$ with $H$ monic over $\mathbb{Q}$, $e\ge 2$ and $e\deg H=m$.
+Indeed $H=X+a$ and $e=m$, so [`prime_power_shift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeCharacteristic.lean)
+gives a $p$-integral $a$ with $(A+aI)^m=0$. Applying this test still
+requires identifying the arithmetic path and square and showing that
+the factorization under consideration yields such a power.
 
 ### Open inputs
 

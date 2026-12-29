@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,314 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,315 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1214,6 +1214,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalUnits`](ModularArithmetic/MatrixTuples/PackedRationalUnits.lean) | Prime-power reduction | At positive precision, `localPack_identity` packs I as the identity, `localPack_right_inverse` reduces a p-unimodular pair, and `localPack_power` preserves powers of a p-integral matrix. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalTranslation`](ModularArithmetic/MatrixTuples/PackedRationalTranslation.lean) | Prime-power reduction | For p-integral A and a, `localPack_nilpotent_shift` carries (A + aI)ʲ = 0 over the rationals to the same vanishing power modulo p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPath`](ModularArithmetic/MatrixTuples/FrameRationalPath.lean) | Prime-power reduction | For t ≥ 1 and m ≥ 2, if a p-integral A reduces modulo pᵗ to a nonempty lifted path times B with ΔB = CΔ and BR = I, `liftedPath_translate_nonzero` gives (A + aI)ʲ ≠ 0 over the rationals for every p-integral a and j ≥ 0. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameCharacteristicPower`](ModularArithmetic/MatrixTuples/FrameCharacteristicPower.lean) | Characteristic powers | In prime dimension, `liftedPath_no_proper_power` excludes proper monic power presentations when a p-integral rational matrix reduces to the specified lifted path product. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReduction`](ModularArithmetic/MatrixTuples/PackedReduction.lean) | Matrices over prime fields | Repack entries at a new modulus. Theorem `changeBase_section` gives a section via least residues, and `changeBase_mul` shows that reduction to a factor commutes with multiplication of rectangular matrices. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFramePowers`](ModularArithmetic/MatrixTuples/PackedFramePowers.lean) | Matrices over prime fields | At minimal depth δ, `powerBit_product` reduces divisibility by p^δ on all columns and p^(δ+1) on the first k blocks to a test modulo p, for any lifts of the input and basis. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesHead`](ModularArithmetic/MatrixTuples/PackedCopiesHead.lean) | Matrices over prime fields | For the inclusion E of the first k complete blocks, `copies_headIn` proves Kₛ E = E Kₖ, where Kₐ denotes a direct sum of a copies of the same matrix. |

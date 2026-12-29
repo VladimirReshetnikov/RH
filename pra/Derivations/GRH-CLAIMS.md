@@ -5989,6 +5989,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalUnits`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalUnits.lean) | At positive precision, `localPack_identity` packs I as the identity, `localPack_right_inverse` reduces a p-unimodular pair, and `localPack_power` preserves powers of a p-integral matrix. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalTranslation.lean) | For p-integral A and a, `localPack_nilpotent_shift` carries (A + aI)ʲ = 0 over the rationals to the same vanishing power modulo p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPath`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPath.lean) | For t ≥ 1 and m ≥ 2, if a p-integral A reduces modulo pᵗ to a nonempty lifted path times B with ΔB = CΔ and BR = I, `liftedPath_translate_nonzero` gives (A + aI)ʲ ≠ 0 over the rationals for every p-integral a and j ≥ 0. |
+| [`Analysis/RationalArithmetic/PrimeDivisibility/IntegralPowerRoot`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/IntegralPowerRoot.lean) | For a reduced rational x, `integral_of_power` recovers p-integrality of x from p-integrality of any positive power. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicNilpotent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicNilpotent.lean) | If the characteristic polynomial agrees with Xᵐ on the interpolation grid, `nilpotent_of_monomial` gives Aᵐ = 0 by Cayley–Hamilton. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicTranslate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicTranslate.lean) | Theorem `translate_evaluation` evaluates the characteristic polynomial of A + aI at z by evaluating that of A at z − a. |
+| [`Analysis/LinearAlgebra/Matrices/RationalLinearPowerIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLinearPowerIntegral.lean) | For a p-integral matrix of size m ≥ 1 with characteristic constant term aᵐ, `integral_of_constant_power` gives p-integrality of the reduced rational a. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTranslatedMonomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTranslatedMonomial.lean) | From χ_A(z − a) = zᵐ on the grid, `translated_monomial` gives agreement of the characteristic polynomial of A + aI with Xᵐ there. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicPower.lean) | For a monic power presentation χ_A = Hᵉ, `power_value` gives the identity at rational arguments. For H = X + a and e = m, `linear_constant` gives constant coefficient aᵐ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPrimeCharacteristic`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeCharacteristic.lean) | In prime dimension m, `prime_power_shift` turns a proper monic power presentation for a p-integral matrix into a p-integral scalar a with (A + aI)ᵐ = 0. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameCharacteristicPower`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameCharacteristicPower.lean) | In prime dimension, `liftedPath_no_proper_power` excludes proper monic power presentations when a p-integral rational matrix reduces to the specified lifted path product. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32404,10 +32412,7 @@ polynomial commutes with its matrix argument.
 For any monic annihilator with p-integral coefficients,
 [`localPack_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalCharacteristic.lean) preserves
 both monicity and vanishing. Theorem `local_cayley_hamilton` applies
-this to the degree-m characteristic polynomial. In prime dimension m,
-the obstruction still requires the arithmetic realization and a proof
-that a proposed factorization gives a monic power Hʲ with j ≥ 2
-and j deg H = m.
+this to the degree-m characteristic polynomial modulo pᵏ.
 
 #### Raising steps with varying rows
 
@@ -32449,8 +32454,19 @@ For Q = pᵗ with t ≥ 1, suppose a p-integral rational matrix A reduces
 to this product. Packing preserves [powers](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalUnits.lean), so a
 [vanishing power of A + aI](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalTranslation.lean) for p-integral a would
 vanish modulo p. [`liftedPath_translate_nonzero`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPath.lean)
-rules this out in every dimension m ≥ 2. The path identification
-and square still need verification for the arithmetic maps.
+rules this out in every dimension m ≥ 2.
+
+For prime m, [`liftedPath_no_proper_power`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameCharacteristicPower.lean)
+excludes a [coefficientwise presentation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicPower.lean)
+χ_A = Hᵉ with H monic rational, e ≥ 2 and e deg H = m. Indeed H = X + a
+and e = m. The [constant term aᵐ](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLinearPowerIntegral.lean)
+forces [p-integrality of the reduced a](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/IntegralPowerRoot.lean).
+[Translating by aI](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicTranslate.lean) gives
+[the values of Xᵐ on the grid](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTranslatedMonomial.lean).
+[Cayley–Hamilton](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicNilpotent.lean) then yields
+[(A + aI)ᵐ = 0](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeCharacteristic.lean), a contradiction.
+The arithmetic maps still need to realize the path and square. This
+exclusion alone does not prove irreducibility.
 
 #### A prime product for the selected progression
 
