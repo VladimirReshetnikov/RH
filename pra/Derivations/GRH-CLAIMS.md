@@ -6734,6 +6734,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyMaps`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyMaps.lean) | For prime p and s = 2(4a + 1) + (mh)², `sourceTag` and `targetTag` assign keys to the same (pˢ)^(m²) matrix codes. Both maps take values below the common bound for pairs of matrix codes. Theorem `rawWeight_at` recovers the original weight at each index. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyMasks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyMasks.lean) | On the full list of matrix codes, `sourceMask` checks the residue modulo p^(5a + 1) and `targetMask` checks the scaled cell. Both also require the unit and signature tests. For prime p and a selected shear cell, `pieceClass.masks_agree` equates the masks whenever a source tag matches a target tag. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMaskedMass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMaskedMass.lean) | For any length N, `standardMass.masked` and `cellMass.masked` express the original and scaled masses of the listed weights as two masked sums of the same raw weights. The sums give exact code equalities even though individual summands need only agree in rational value. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySum.lean) | At a fixed frame and precision, `keySum` adds the raw weights of all matrix codes with a given tag. Theorems `sourceTag_sum` and `targetTag_sum` show that for either map the sum is independent of the cell code, signature list and lookup parameters. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36812,6 +36813,12 @@ They are exact equalities of sum codes because the rational
 sum returns a canonical code. To equate the two masses by
 grouping the complete lists, the unmasked sums still need
 to agree on retained fibers.
+
+For each key k, [`keySum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySum.lean) adds the raw weights of all
+indices with that key. Choose either the source or the target
+map. In both cases the sum depends on the frame, precision and
+weight table. Changing the cell code or the list of signatures
+leaves it unchanged.
 
 #### Evaluating products and intertwining equations
 
