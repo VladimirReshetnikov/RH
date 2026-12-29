@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,837 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,838 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1238,6 +1238,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleLift`](ModularArithmetic/MatrixTuples/ColumnTupleLift.lean) | Shear multiplicities | For prime p and m ≥ 1 at signature depth, given an invertible code X modulo p with inverse Y, `tupleCopy_lift` shows that the lifted action on V equals V times the residue action of X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueCoarseTrace`](ModularArithmetic/MatrixTuples/ColumnResidueCoarseTrace.lean) | Shear multiplicities | For prime p and m ≥ 1 at signature depth, an invertible code X modulo p and a test O commuting with all fine tuple translations, `residue_coarse_trace` evaluates the normalized trace sum over X as tr(A_p(X) SOV). By `residue_table_trace`, any table of translates supplies such a test. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleDualAction`](ModularArithmetic/MatrixTuples/ColumnTupleDualAction.lean) | Shear multiplicities | For p ≥ 2, m ≥ 1 and a valid rank i, `residueAction_dual` identifies the action of the inverse word with T(p,i)ᵀ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueDualTrace`](ModularArithmetic/MatrixTuples/ColumnResidueDualTrace.lean) | Shear multiplicities | For prime p, m ≥ 1 and O commuting with fine translations, `residue_dual_trace` evaluates the normalized sum at the inverse word as tr(T(p,i)(SOV)ᵀ). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreCommutant`](ModularArithmetic/MatrixTuples/ColumnTupleFibreCommutant.lean) | Shear multiplicities | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `tuple_trace_of_commutant` gives the fibre trace formula at each valid fine rank with B = SOV if O commutes with all fine tuple translations. Theorem `tuple_table_trace` applies it to any table of translates. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleTraceWeight`](ModularArithmetic/MatrixTuples/ColumnTupleTraceWeight.lean) | Shear multiplicities | For modulus p ≥ 2 and dimension m ≥ 1, `tupleWeight_central` shows that the trace weight X ↦ tr(T(X) O) is central on the units when O commutes with tuple translations. Theorem `tableWeight_central` covers every table of translates. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreTerms`](ModularArithmetic/MatrixTuples/ColumnTupleFibreTerms.lean) | Shear multiplicities | For Q = pᵃ with p ≥ 2 and a, m ≥ 1 and valid fine ranks i, j, `fibreRank_spec` shows that k = i s(j) has the same reduction as i. For arbitrary O, `fibre_trace_term` rewrites summand j as tr(T(Q,k) O). |
