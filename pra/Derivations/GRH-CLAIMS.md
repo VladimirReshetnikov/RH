@@ -5813,6 +5813,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalOperatorTests`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorTests.lean) | Theorem `extend_tests` extends trace agreement at the computed plateau by one block of b operators. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMaskedAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMaskedAction.lean) | For an idempotent F commuting with R, `power_mask` gives (I − F + RF)ⁱ = I − F + RⁱF. Theorem `trace_power_mask` computes its trace. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMaskedDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMaskedDeterminant.lean) | For RS = I + cM and R′S′ = I + cM′ with c positive and M and M′ idempotent, `trace_eq_of_masked_products` gives tr(MF) = tr(M′F′) if F and F′ are idempotents of equal trace commuting with their respective factors and projected power traces match through the common dimension. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSelfAdjointPowers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelfAdjointPowers.lean) | For a fixed symmetric form, `selfAdjoint_power` and `selfAdjoint_weighted` preserve self-adjointness under powers and finite rational linear combinations. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTraceFit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceFit.lean) | For a positive metric and a self-adjoint family, `project_agrees` constructs a linear combination with the same trace pairings against the family as a given matrix. |
+| [`Analysis/LinearAlgebra/Matrices/RationalWeightedTraceTests`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedTraceTests.lean) | Theorem `weighted_agreement` extends equality of trace pairings on a finite family to any rational linear combination of its members. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPowerFit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerFit.lean) | For A self-adjoint in a positive metric, `fit_agrees` fits trace tests on N successive powers of A starting at degree zero or one. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPowerFitKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerFitKernel.lean) | Theorem `positive_fit_kills` shows that any fit to positive powers of A annihilates every V with AV = 0. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPowerResidual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerResidual.lean) | For an m × m generator, `length_le` bounds the computed length L by 2m². For A self-adjoint in a positive metric, `squareTest_residual` gives tr(EA²E) = 0 for the residual E. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKernelPolynomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelPolynomial.lean) | For A self-adjoint in a positive metric, `kernel_projector` proves E is an orthogonal projector. Theorems `residual_zero` and `residual_fixes` give AE = 0 and EV = V whenever AV = 0. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKernelPolynomialTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelPolynomialTrace.lean) | Theorem `residual_trace` gives tr(XE) = tr(YE) from matching traces against powers of A through degree L, including zero. Theorem `residual_commutes` transfers commutation with A to E. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31805,6 +31813,26 @@ I − F + RF with i-th power I − F + RⁱF. The trace assumptions give
 equal determinants for the two extended R actions and likewise for S.
 Their products have the form I + cMF and I + cM′F′, so the
 [shifted determinant comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMaskedDeterminant.lean) gives tr(MF) = tr(M′F′).
+
+#### A polynomial projector onto the kernel
+
+Let A be an m × m rational matrix self-adjoint for a positive metric.
+[Powers and rational linear combinations](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelfAdjointPowers.lean) preserve
+self-adjointness. [Fit the identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceFit.lean) to the
+[positive powers](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerFit.lean) A through Aᴸ by matching trace pairings.
+Write U for that fit and E = I − U.
+
+At the [computed length L ≤ 2m²](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerResidual.lean), the pairing
+equalities extend by two powers. Thus tr(EAⁱ) = 0 for 1 ≤ i ≤ L + 2.
+By [linearity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedTraceTests.lean), tr(EA²E) = 0. This is the squared
+Hilbert–Schmidt norm of AE, so AE = 0. The fit [kills the kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerFitKernel.lean),
+so E fixes it. Together these facts make E the
+[orthogonal projector onto the kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelPolynomial.lean).
+
+To compare tr(XE) and tr(YE), [`residual_trace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelPolynomialTrace.lean) only
+needs tr(XAⁱ) = tr(YAⁱ) for 0 ≤ i ≤ L. The additional two powers
+are used to prove AE = 0. For a commutator on a space of dimension n²,
+the bound on L is 2n⁴.
 
 #### A prime product for the selected progression
 
