@@ -6574,6 +6574,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionRows.lean) | Given a resolved family on the prefix and a p-integral right inverse for each prefix matrix, `resolvedFamily.expansionRows` supplies the unit checks on the prefix and well-formedness of all later evaluations at a unit basis eigenrow of positive precision. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResolvedExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResolvedExpansion.lean) | At sufficient depth and row precision, `traceApproximation_of_resolved` uses a resolved prefix with integral right inverses to supply the local record checks. A weight central on the units and a finite expansion meeting the prescribed trace error bounds then give the trace approximation for the residue program. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleTraceWeight`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleTraceWeight.lean) | For modulus p ≥ 2 and dimension m ≥ 1, `tupleWeight_central` shows that the trace weight X ↦ tr(T(X) O) is central on the units when O commutes with tuple translations. Theorem `tableWeight_central` covers every table of translates. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitCompanion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitCompanion.lean) | For prime p and p-integral selected coefficients, `splitCount_of_key` counts a p-integral matrix K exactly once if it is invertible modulo p, matches a listed trace signature and passes its selected polynomial test. K may lie outside the family. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35715,6 +35716,11 @@ commuting with tuple translations. Then [`tupleWeight_central`](Lean/IPRADerivat
 makes X ↦ tr(T(X) O) a class function on the units. By
 [`tableWeight_central`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleTraceWeight.lean), a table of translates with arbitrary
 coefficients supplies such a weight.
+
+A p-integral matrix K invertible modulo p can lie outside
+the enumerated family. If the selected coefficients are p-integral,
+K matches a listed signature and the selected polynomial succeeds
+on K, then [`splitCount_of_key`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitCompanion.lean) gives a count of one.
 
 #### Evaluating products and intertwining equations
 
