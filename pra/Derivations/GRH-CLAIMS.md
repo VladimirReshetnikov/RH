@@ -6237,6 +6237,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalInverseCorner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInverseCorner.lean) | Let B, C, D, U and L be p-integral with BC + DU = I, CB = I and UB = 0. If LK ≡ I and UKB ≡ 0 modulo pᵏ with k ≥ 1, `inverse_corner` gives ULB ≡ 0 at the same precision. |
 | [`Analysis/LinearAlgebra/Local/RationalDualLinear`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDualLinear.lean) | For p-integral L, Y and R with JᵀL ≡ LJᵀ ≡ I modulo pˢ, `dualMove_linear` takes YJ ≡ JY + HJR to ZL ≡ LZ + HLS for Z = −Yᵀ and S = −Rᵀ. The identity ZLZ = (YLᵀY)ᵀ transfers the quadratic bound. |
 | [`Analysis/LinearAlgebra/Local/RationalShearEffect`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearEffect.lean) | The formula `shearEffect` combines p-integrality of X and Y, X² = 0 and the linear and quadratic tests at depths a + k and 2a + k. For integer K, p ∤ D and k ≥ 1, `shearEffect.realize` produces an integer patched action congruent to K(I + Y) modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalShearEffectSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearEffectSum.lean) | In disjoint p-integral charts intertwining K with J and L at depth 2a + k, `shearEffect.combine` combines the tests for J, Y, R and L, Z, S into one for K with numerator BYC + FZD and prescribed change BRC + FSD. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34076,6 +34077,18 @@ with K(I + Y) modulo pᵏ.
 For p-integral L with KᵀL ≡ LKᵀ ≡ I modulo pᵃ⁺ᵏ, the test
 transfers to L, −Xᵀ and −Yᵀ provided XLᵀX vanishes modulo
 p²ᵃ⁺ᵏ.
+
+#### Combining tests on disjoint summands
+
+Take p-integral charts with CB = I, DF = I and CF = DB = 0.
+Suppose KB ≡ BJ, CK ≡ JC, KF ≡ FL and DK ≡ LD modulo p²ᵃ⁺ᵏ.
+Given the shear tests for J with Y and R and for L with Z and S,
+[`shearEffect.combine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearEffectSum.lean) gives the test
+for K with numerator BYC + FZD and prescribed change BRC + FSD.
+
+The linear equations use the chart relations at depth a + k.
+For the quadratic bound keep the row relations CK ≡ JC and
+DK ≡ LD at depth 2a + k.
 
 #### Weighted row tests by reversible shears
 
