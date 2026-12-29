@@ -6151,6 +6151,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearReversal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearReversal.lean) | For q ≥ 2 and M = hq ≥ 2, `shearMove_reverse` sends a valid label R and solution Z to the valid pair (−R, −Z), negating modulo q and M respectively. Applying it twice recovers both parameters. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaneActions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneActions.lean) | Let BC + DU = I, W = CKB and T = UKD. For p-integral C, D and UKB ≡ 0 modulo pᵏ, `stable_columns` gives KB ≡ BW and `stable_rows` gives UK ≡ TU at the same precision. |
 | [`Analysis/LinearAlgebra/Local/RationalShearEmbedding`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearEmbedding.lean) | Assume KB ≡ BW and UK ≡ TU modulo pᵏ with p-integral B, U, Z, R. For X = BZU and Y = BRU, `embed_shear_equation` sends WZ + HWR ≡ ZT to KX + HKY ≡ XK modulo pᵏ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearLift.lean) | For p-integral W and T and k ≥ 1, `solves_of_packed_shear` lifts an in-range packed solution modulo pᵏ to a p-integral Z with WZ + HWR ≡ ZT modulo pᵏ, lifting the label R at its own base q. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearWitness`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearWitness.lean) | For p-integral W and T and k ≥ 1, `solves_of_shearCount_positive` lifts the chosen packed solution from a positive shear count. When all counts equal the homogeneous count, `soluble_of_shear_counts` gives a solution for every in-range label. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33181,6 +33183,20 @@ modulo M. Then [`shearMove_reverse`](Lean/IPRADerivations/AnalyticNumberTheory/M
 sends (R, Z) to (−R, −Z), with the first component taken modulo q
 and the second modulo M. This involution retains the multiplicities
 of distinct labels even when their targets coincide.
+
+#### Recovering an integral solution from a shear count
+
+Let W and T be p-integral and take k ≥ 1. Lift a packed label to
+a matrix R using its base q and a packed solution to Z using base pᵏ.
+Packing Z again recovers the solution. Thus
+[`solves_of_packed_shear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearLift.lean) recovers
+WZ + HWR ≡ ZT modulo pᵏ with the original multiplier H.
+
+If the shear count for a label is positive, choose the first packed
+solution and lift it. When every count equals the homogeneous count,
+the zero intertwiner guarantees positivity. Hence
+[`soluble_of_shear_counts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearWitness.lean) gives a
+p-integral solution for every valid label.
 
 #### Embedding a rectangular shear equation
 
