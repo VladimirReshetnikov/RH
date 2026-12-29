@@ -440,6 +440,36 @@ costs at most $1/(2T)$. This avoids a separate precision requirement
 for each signature. Establishing the three bounds for the geometric
 expansion remains an arithmetic problem.
 
+## When the unfiltered comparison is exact
+
+Theorem [`traceApproximation_of_slotCompressions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedTrace.lean)
+eliminates the first error in the table under a simultaneous
+matrix factorization. It retains the arithmetic, extension and
+signature hypotheses. Here is the condition for one sign.
+
+Fix all coordinates except the marked slot. Let $L_i$ be the
+regular action [at the resulting index](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCompression.lean)
+when the slot has value $i$, and $X$ its fixed test. Let $U$ be
+the test on the deep space. Write $B(i)$ for the
+[normalized sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseOperator.lean)
+of deep action matrices whose reduction modulo $q$ is
+`tupleDual q d i`. If the deep and regular dimensions are $m$
+and $k$, choose rational matrices $S$ of size $m\\times k$
+and $D$ of size $k\\times m$, independent of $i$, satisfying
+
+$$
+DUS=X,\\qquad UB(i)=USL_iD\\quad\\text{for every }i.
+$$
+
+[Cyclicity of the rectangular trace](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceCompression.lean)
+gives $\\operatorname{tr}(UB(i))=\\operatorname{tr}(L_i X)$.
+The maps need no inverse relation. Applying the identity for
+each sign and [subtracting](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedComparison.lean)
+gives the fixed trace exactly. Each of the two remaining sums
+in the table may now be as large as $1/(4T)$. The construction
+of compatible deep actions and maps and the two arithmetic
+estimates remain open.
+
 ## Proposed construction of the weights
 
 1. **Work at the original level first.** Identify each fixed trace
