@@ -6291,6 +6291,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalArrowTurns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowTurns.lean) | For each ordered pair, check reversal on all moves below the source degree and decorations below the pair width. Then `reversals_of_turns` supplies the decorated reversal for the resulting count rows. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedTurns`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedTurns.lean) | For prime p and e ≥ 2a, take shear frames at both ends. For each retained decoration of an in-range move, `turn` gives an accepted reverse pair in range, with the original move and decoration recovered on return. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedReversal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedReversal.lean) | For prime p and e ≥ 2a, shear frames at every vertex give reversal for the marked counts by `reversals`. The frame degrees are positive. From a nonzero count, `first` supplies a retained decoration and `same_degree` gives equal endpoint degrees. |
+| [`Analysis/LinearAlgebra/Local/RationalInverseMotion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInverseMotion.lean) | Under the shear reduction hypotheses with UB = 0, CB = I, UD = I and UKB vanishing at precision 2a + k, `inverse_motion` makes L = (I − M)K(I + M) p-integral and congruent to K(I − BRU) modulo pᵏ. Its diagonal blocks agree with those of K at precision a + k and ULB = UKB. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33383,6 +33384,15 @@ M = p⁻ᵃBZU for p-integral Z. Under K′ = (I + M)K(I − M), the
 two diagonal blocks change by p⁻ᵃZF and −p⁻ᵃFZ respectively.
 If F vanishes at precision a + k, [`moved_blocks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMovedBlocks.lean)
 gives CK′B ≡ CKB and UK′D ≡ UKD modulo pᵏ, with UK′B = F exactly.
+
+Take the p-integral frame and action from the reduction
+above, with WZ + pᵃWR ≡ ZT at precision a + k and UKB
+vanishing at precision 2a + k. Negating Z and R preserves
+the equation. By [`inverse_action_code`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInverseMotion.lean), the action for
+−Z has exactly the code of L = (I − M)K(I + M). Then
+[`inverse_motion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInverseMotion.lean) makes L p-integral with L ≡ K(I − BRU)
+modulo pᵏ. Its diagonal blocks agree with those of K at
+precision a + k and ULB = UKB exactly.
 
 Fix a local plane and a p-integral action K with F vanishing at
 precision 2a + 1. Take a valid label R modulo p and a packed

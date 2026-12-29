@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,641 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,642 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -139,6 +139,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalCrossedShears`](Local/RationalCrossedShears.lean) | Local coordinates and evaluation | For p-integral data with Y = XyV and Z = BzU, suppose YF + FZ vanishes at precision a + k and VFB at precision 2a + k. Then `crossed_shears` makes both products (I ± p⁻ᵃY)F(I ± p⁻ᵃZ) with matching signs p-integral and congruent to F modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalShearReduction`](Local/RationalShearReduction.lean) | Local coordinates and evaluation | For p-integral K, B, C, D, U, Z, R with BC + DU = I, let W = CKB, T = UKD and pᵃM = BZU. If UKB vanishes at precision 2a + k and WZ + pᵃWR ≡ ZT at precision a + k, `shear_reduction` gives a p-integral (I + M)K(I − M) congruent to K(I + BRU) modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalMovedBlocks`](Local/RationalMovedBlocks.lean) | Local coordinates and evaluation | Assume CB = I, UD = I, UB = 0 and p-integral Z. If UKB vanishes at precision a + k, `moved_blocks` shows that conjugation by I + p⁻ᵃBZU preserves CKB and UKD modulo pᵏ and UKB exactly. |
+| [`Analysis/LinearAlgebra/Local/RationalInverseMotion`](Local/RationalInverseMotion.lean) | Local coordinates and evaluation | Under the shear reduction hypotheses with UB = 0, CB = I, UD = I and UKB vanishing at precision 2a + k, `inverse_motion` makes L = (I − M)K(I + M) p-integral and congruent to K(I − BRU) modulo pᵏ. Its diagonal blocks agree with those of K at precision a + k and ULB = UKB. |
 | [`Analysis/LinearAlgebra/Local/RationalShearReturn`](Local/RationalShearReturn.lean) | Local coordinates and evaluation | For UB = 0 and p-integral K, if BXU + BYU vanishes at precision a + k, `opposite_action` shows that successive conjugations by I + p⁻ᵃBXU and I + p⁻ᵃBYU return K modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameComposition`](Local/RationalFrameComposition.lean) | Local coordinates and evaluation | For a product of p-integral maps between local frames, `top_composition` multiplies the top blocks modulo pᵏ when the right factor has zero lower left block modulo pᵏ. Theorem `bottom_composition` uses the corresponding condition on the left factor for the bottom blocks. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameMaps`](Local/RationalFrameMaps.lean) | Local coordinates and evaluation | For p-integral maps preserving the chosen columns modulo pᵏ, `inverse_blocks` and `intertwining_blocks` pass GF ≡ I and KG ≡ GL respectively to both pairs of diagonal blocks, allowing different widths in the two frames. |
