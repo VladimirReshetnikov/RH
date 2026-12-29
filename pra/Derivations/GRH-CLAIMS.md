@@ -6850,6 +6850,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLevelExtension`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLevelExtension.lean) | The condition `levelExtension` fixes the ambient space, action H, test J and maps S and C. Each in-range shear candidate must admit T and D satisfying the action, splitting and test equations. Theorem `levelExtension.atPiece` extracts this existence for any selected piece. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientTransfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientTransfers.lean) | For prime p, p-integral selected coefficients, an in-range row, a multiplicative action and a commuting test, a level extension gives a transfer at each hit by `chartHit.transfer_of_extension`. Theorem `chartTransfers_of_extension` supplies every transfer in the chart. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAmbientTransfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAmbientTransfers.lean) | For prime p with p-integral selected coefficients, a multiplicative action and a commuting test, `tableTransfers.of_extension` supplies transfers across the split table from one level extension shared by all rows and charts. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAmbientTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAmbientTrace.lean) | For a resolved family over a field, take q prime, d ≥ 1, dh ≥ 1, a at least the shared depth and a unit basis eigenrow at signature precision or better. Given a signed difference of trace weights from two multiplicative actions with commuting tests, a level extension for each sign and the filtered coarse error bound 1/(2T) at trace scale T, `traceApproximation_of_extensions` gives trace approximation. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37592,6 +37593,21 @@ Theorem [`tableTransfers.of_extension`](Lean/IPRADerivations/AnalyticNumberTheor
 across the split table. One level extension works for all
 rows and charts. Only the second pair of maps T and D may
 depend on the frame.
+
+For [`traceApproximation_of_extensions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAmbientTrace.lean), take q prime,
+d ≥ 1, dh ≥ 1 and a resolved family over a field. Choose a at
+least the shared depth and a unit basis eigenrow of precision
+at least k = 2(4a + 1) + (dh)². On every d × d matrix code X
+modulo qᵏ the weight must equal c·tr(U A(X)) − b·tr(V B(X)).
+Require A and B to be multiplicative and U and V to commute
+with their respective actions.
+
+One level extension for each sign now gives all table
+transfers. The theorem still needs a numerical bound. At
+trace scale T, the filtered mass at tupleDual(q,d,v) modulo q
+must differ from the fixed trace at v by at most 1/(2T)
+for every in-range tuple index v. Given this bound and the
+two extensions, the theorem derives trace approximation.
 
 #### Evaluating products and intertwining equations
 
