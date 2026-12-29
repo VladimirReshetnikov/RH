@@ -6592,6 +6592,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSimilarReadings`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSimilarReadings.lean) | For similar field-linear A and B, `similar_power_readings` gives tr(ev(Aʲ)) = tr(ev(Bʲ)) at every row. For p-integral A and B at a unit basis eigenrow of positive precision s, `traceSignature_of_similarity` equates evaluated signatures of any length modulo pᵏ for k ≤ s and prime p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSimilarCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSimilarCoverage.lean) | For a resolved family with mh ≥ 1, a at least the shared depth and row precision at least 2(4a + 1), `resolvedFamily.similarCount` gives split count one for ev(K) whenever K is p-integral and similar over the field to a listed action and ev(K) passes the unit test. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockPowerTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockPowerTraces.lean) | For powers j from 1 to N, `sameBlockTraces` states T(Aʲ) = T(Bʲ). Field-linear similarity gives this for every N by `sameBlockTraces.of_similarity`. For N ≥ mh, `sameBlockTraces.rational` recovers equality of the first mh ordinary power traces. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockRelationTraces`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockRelationTraces.lean) | Matching the first N block power traces of two p-integral field actions gives matching evaluated signatures by `traceSignature_of_blockTraces`. If p splits at every precision, m ≤ N + 1 and (mh + 1)(d + 1) ≤ N, `relation_traces_of_blockTraces` recovers the first mh ordinary power traces of their cleared values under a monic block polynomial of degree d. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35824,6 +35825,16 @@ for every N by [`sameBlockTraces.of_similarity`](Lean/IPRADerivations/Analysis/L
 Taking the ordinary trace of each sum gives tr(Aʲ) = tr(Bʲ).
 For N ≥ mh, [`sameBlockTraces.rational`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockPowerTraces.lean) gives the full list
 through the rational dimension mh.
+
+Let A and B be p-integral actions over a field and p prime. If
+T(Aʲ) = T(Bʲ) for 1 ≤ j ≤ N, [`traceSignature_of_blockTraces`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockRelationTraces.lean)
+identifies the length N evaluated signatures modulo pᵏ at any unit
+basis eigenrow of positive precision at least k. Suppose p splits
+at every precision. For a monic block polynomial of degree d,
+take m ≤ N + 1 and (mh + 1)(d + 1) ≤ N. An auxiliary eigenrow
+one step beyond the separation depth of the cleared values gives
+equality of their first mh ordinary power traces by
+[`relation_traces_of_blockTraces`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockRelationTraces.lean).
 
 #### Evaluating products and intertwining equations
 
