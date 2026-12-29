@@ -6667,6 +6667,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalNestedTraceAgreement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNestedTraceAgreement.lean) | At prime p, let A and B be p-integral m × m matrices with matching power traces modulo pᵏ through D. For p-integral polynomials F and G of degrees at most d and e, take D ≥ (d + 1)(e + 1) and m ≤ D + 1. Then `nestedHorner_traceResidue` and `nestedHorner_traceAt` give equal residues of the traces of F(G(A)) and F(G(B)) and valuation at least k for their difference. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalTraceTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalTraceTest.lean) | Write k = 4a + 1. For a resolved field summand, take a p-integral representative U matching the cleared power traces and the scaled stable polynomial P from U. With the dimension, depth and row bounds, `traceSplit_of_annihilator` tests a p-integral local Z using the characteristic polynomial of U modulo p^(2k) and a comparison of traces modulo pᵏ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarTransfer.lean) | Put k = 4a + 1. Suppose G(V) agrees with the evaluated cleared value modulo pᵏ. Under the resolved summand and degree bounds, `resolved_scalar_test` gives an in-range shear candidate on a p-integral local matrix Y if its signature matches V modulo pᵏ and the characteristic polynomial of U vanishes at G(Y) modulo p^(2k). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarReading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarReading.lean) | Let A supply the relation t and test coefficients, and let B be a listed matrix with the same evaluated signature. Under the depth and length bounds, `resolved_scalar_reading` applies the test to a p-integral Y matching that signature. The characteristic relation `relationAt` uses t on B and is checked at twice the signature precision. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36352,6 +36353,23 @@ characteristic polynomial of U vanishes at G(Y) modulo p^(2k),
 [`resolved_scalar_test`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarTransfer.lean) gives p-integral test coefficients
 and an in-range shear candidate on Y. The composed trace
 comparison supplies the trace test above.
+
+Let A and B be p-integral block matrices over the field, with
+a resolved relation t for A. Write H(A) and H(B) for the cleared
+values of t and G for its scalar polynomial at the chosen row.
+Set k = 4a + 1. The condition [`relationAt`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarReading.lean) requires the
+characteristic polynomial of H(B) to vanish at G(Y) modulo p^(2k).
+
+For mh ≥ 1 and a ≥ m, require the coefficient depth for H(A) to
+be at most a and the separation depth for the pair at most k.
+Use a unit basis eigenrow of precision at least k and take
+m + a ≥ (mh + 1)(deg(t) + 1). Suppose ev(A), ev(B) and the
+p-integral matrix Y have the same first m + a power traces
+modulo pᵏ. Then [`relationAt.transfer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarReading.lean) transfers the
+characteristic relation from B to A using the matching power
+traces of H(A) and H(B). By [`resolved_scalar_reading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarReading.lean),
+the p-integral test coefficients from A select an in-range shear
+candidate on Y.
 
 #### Evaluating products and intertwining equations
 
