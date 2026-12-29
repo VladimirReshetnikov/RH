@@ -6226,6 +6226,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalChangeMarking`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChangeMarking.lean) | For q-integral P, A, Q with P and Q congruent to their identities modulo qˢ, `marked_product` gives PAQ ≡ A and `marked_pullback` gives QᵀAQ ≡ A for square A. For primes q ≠ p with qˢ dividing D, the patched action and form retain q-integrality and these congruences. |
 | [`Analysis/LinearAlgebra/Local/RationalSplitPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSplitPatch.lean) | For p-integral V and U with VU ≡ I modulo pˢ and s ≥ 1, `corrected_unimodular` gives a p-integral inverse L ≡ U modulo pˢ. In dimension 2b, `split_patch` uses the halves of V and L to patch p-integral square-zero Y and −Yᵀ with exact pairing on both shears. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectedMarking`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedMarking.lean) | Let M = p⁻ᵃX for p-integral X with X² = 0. If p ∤ D and k ≥ 1, `patchMove_action_at` and `patchMove_form_at` transfer p-integrality from each target action or form to its patched counterpart and give agreement modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalIntegralPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralPatch.lean) | For integer A and a patch N at p, `patchMove_action_integer` and `patchMove_form_integer` show that p-integrality of (I + N)A(I − N) or (I − N)ᵀA(I − N) suffices for that matrix to have integer entries. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33933,6 +33934,17 @@ Whenever a target matrix is p-integral,
 [its patched counterpart](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedMarking.lean) is p-integral
 and agrees with it modulo pᵏ. The basis I − M may have
 denominators at p.
+
+#### Checking integrality at one prime
+
+Start with an integer matrix A and a patch N at p. At every
+other prime q, the marking results apply at depth zero since
+q⁰ divides every level D. Thus the patched action (I + N)A(I − N)
+and form (I − N)ᵀA(I − N) are both q-integral.
+
+For each matrix, [p-integrality alone](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralPatch.lean)
+now supplies the remaining test for integer entries. This
+argument works for any level D.
 
 #### Weighted row tests by reversible shears
 
