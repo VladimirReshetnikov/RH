@@ -6797,6 +6797,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityFixed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityFixed.lean) | If each action in an identity fiber fixes X by left multiplication, `fixedAtIdentity.sum` gives the fiber size times X for the summed action. In a selected shear cell at prime p, `fixedAtIdentity.target` uses the source size for the target sum as well. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedProducts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedProducts.lean) | For a selected shear cell at prime p, let S and T be the source and target identity sums with common fiber size r. Require that source actions fix ET, target actions fix DS, EDS = S and DET = T. Theorem `mapsFixedImages.products` gives (ET/r)(DS) = S and (DS)(ET/r) = T. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTransferAt`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTransferAt.lean) | For a chart hit at prime p with an in-range row, p-integral selected coefficients, a multiplicative action A and commuting test V, assume the fixed image conditions hold for E and D. Theorem `chartHit.transferAt` needs VET = EVT and A(X)ET = E A(Y)T for X above the cell and its partner Y to give the four transfer identities. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTransferCell`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTransferCell.lean) | For a chart hit at prime p, assume an in-range row, p-integral selected coefficients, a multiplicative action and commuting test. With fixed image maps E and D satisfying the test equation on the target range, `linksCell` checks action intertwining there for each lift and its partner. Theorem `chartHit.transfersCell` constructs one transfer pair for the entire cell. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37243,6 +37244,12 @@ and D satisfying the four fixed image conditions, require
 Theorem [`chartHit.transferAt`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTransferAt.lean) uses commutation of T with
 V and A(Y) to obtain Vf = fV and A(X)f = fA(Y). Together
 with fg = S and gf = T, these are the four transfer identities.
+
+Under the same chart and action hypotheses,
+[`linksCell`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTransferCell.lean) requires A(X)ET = E A(Y)T for each
+source code X above j and its partner Y. Keep E and D fixed
+over the cell. Then [`chartHit.transfersCell`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTransferCell.lean) supplies
+the same transfer maps f and g for all these pairs.
 
 #### Evaluating products and intertwining equations
 
