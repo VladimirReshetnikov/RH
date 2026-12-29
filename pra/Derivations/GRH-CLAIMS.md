@@ -6243,6 +6243,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEffect`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEffect.lean) | On a plane at depth a + 1 with p-integral K and UKB ≡ 0 modulo p²ᵃ⁺¹, `frameMove_effect` lifts a packed move to a shear test at k = 1. For p-integral L with KᵀL ≡ I modulo p²ᵃ⁺¹, `frameMove_paired_effect` gives both tests from the same solution and label. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearRealization`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearRealization.lean) | For a valid move in a shear frame, take disjoint charts intertwining integer H with K and p-integral L at depth 2a + 1, with KᵀL ≡ I there. When p ∤ d, `frameMove_realize` gives an integer patched action congruent to H(I + Y) modulo p, where Y is the paired lift of the label. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedActions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedActions.lean) | For p-integral data, HᵀGH ≡ G, HB ≡ BJ, HF ≡ FL and BᵀGF ≡ I imply JᵀL ≡ I at the same precision by `paired_actions`. For a split p-integral chart of a p-integral H, `chartAction.integral` gives p-integrality of a well-formed chart action. |
+| [`Analysis/LinearAlgebra/Local/RationalPairedCharts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedCharts.lean) | For disjoint charts and p-integral X with X² = 0, `disjointCharts.paired_square_zero` gives (BXC − FXᵀD)² = 0. At depth 2a + k, `pairedCharts.form` for a paired symmetric integer form and `disjointCharts.scalar_action` for an integer operator acting by scalars give integer matrices unchanged modulo pᵏ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34156,6 +34157,23 @@ pairing BᵀGF ≡ I.
 For a split p-integral chart (B, C) and p-integral
 H, the chart relation HB ≡ BJ gives J ≡ CHB. A well-formed
 representative of J is therefore p-integral.
+
+#### Paired charts for a symmetric form
+
+Take disjoint p-integral charts with GB ≡ Dᵀ and GF ≡ Cᵀ
+modulo pˢ. For integer G and H with HᵀGH ≡ G at that
+precision, suppose the chart actions J and L are p-integral
+and well-formed respectively. Then
+[`pairedCharts.actions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedCharts.lean) gives p-integrality
+of L and JᵀL ≡ I modulo pˢ.
+
+For p-integral X with X² = 0, disjointness alone makes
+BXC − FXᵀD square-zero. Use this numerator for the patch.
+At s = 2a + k, the pairing for symmetric G gives an integer
+pullback agreeing with G modulo pᵏ. An integer operator acting
+by a scalar in each chart at depth s also stays integral and
+unchanged modulo pᵏ. This last test uses only disjointness and
+allows different scalars.
 
 #### Weighted row tests by reversible shears
 
