@@ -6748,6 +6748,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableBalances`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableBalances.lean) | For prime p and p-integral selected coefficients, suppose the input weights are central on units at signature precision and satisfy `tableBalances` over all chart records. Theorem `tableBalances.comparison` gives the lattice comparison for the filtered weights at every precision T ≥ 1. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnBalancedTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnBalancedTrace.lean) | Take prime q, d ≥ 1, dh ≥ 1, a resolved family over a field, a at least the shared depth and a unit basis eigenrow of precision at least s = 2(4a + 1) + (dh)². With raw weights central on units modulo qˢ and balanced at the selected cells, `traceApproximation_of_balances` needs only the coarse bound 1/(2T) on filtered masses for trace scale T. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTraceDifferenceSums`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceDifferenceSums.lean) | When each signed weight agrees in rational value with a difference of two traces, `traceDifferenceWeights.sum_eq` computes the total as a difference of sums. Theorem `traceDifferenceWeights.sum_intertwine` applies the rectangular intertwining identities separately to the two components, which may have different dimensions and normalizations. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedProductIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedProductIndex.lean) | Modulo q ≥ 2, set S(Z) = (PZ, ZR) and T(Z) = (ZP, RZ). For in-range P and R and left-invertible X and Y, `sourceIndex_translate` gives S(XZ) = S(X) exactly when S(Z) = (P, R) if PX = YP. With XR = RY, `targetIndex_translate` gives the analogous test for T(YZ). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36894,6 +36895,13 @@ tables being compared. Then
 [`traceDifferenceWeights.sum_intertwine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceDifferenceSums.lean) gives equal signed
 totals. The two components can use different dimensions and
 normalizations.
+
+To study the balance equations, work first modulo any q ≥ 2.
+For matrix codes P and R put S(Z) = (PZ, ZR) and
+T(Z) = (ZP, RZ). Take X and Y with left inverses. If PX = YP,
+[`sourceIndex_translate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedProductIndex.lean) gives S(XZ) = S(X) exactly
+when S(Z) = (P, R). If XR = RY, [`targetIndex_translate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedProductIndex.lean)
+gives T(YZ) = T(Y) exactly when T(Z) = (P, R).
 
 #### Evaluating products and intertwining equations
 
