@@ -6437,6 +6437,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassSum.lean) | For p ≥ 2 and m ≥ 1, `tuple_weighted_trace` evaluates the trace of any weighted sum of regular actions against a central table as `massSum`, the sum of the weights times the scalar masses. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTuplePieceMass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTuplePieceMass.lean) | For prime p, m ≥ 1 and central c at the refined modulus, `weightedPoint_pieceMass` evaluates a tuple record at X as its scalar C times `pieceMass`, the sum of masses on selected codes of residue X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassRecord`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassRecord.lean) | For prime p and m ≥ 1, `massLift_valid` turns a scalar record with p-integral coefficients and a central function at its refined level into a valid residue record. Theorem `massLift_point` preserves its contribution at every X. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassList`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassList.lean) | For prime p and m ≥ 1, `massList_residueList` lifts a list of valid scalar records to a residue list of the same length using one action program. Each entry can select its own refinement level. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34877,6 +34878,11 @@ p-integral coefficients and centrality of c at that level.
 For prime p and m ≥ 1, [`massLift_valid`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassRecord.lean) replaces x by the
 corresponding table in a valid residue record. By
 [`massLift_point`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassRecord.lean), both records agree at every X.
+
+For prime p and m ≥ 1, [`massList_residueList`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassList.lean) lifts a
+valid scalar list entry by entry. The same action program
+serves the entire residue list, even when the records use
+different refinement levels.
 
 #### Evaluating products and intertwining equations
 
