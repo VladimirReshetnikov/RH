@@ -1,6 +1,6 @@
 # `Analysis/Logarithm` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 110 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 111 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -114,3 +114,4 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`PositiveAxis/Bounds/ExactEmbeddingCapAndWeightedGramCertificates`](PositiveAxis/Bounds/ExactEmbeddingCapAndWeightedGramCertificates.lean) | Bounds | Zero-`GRH` exact root-of-unity embedding caps, flat/convolution transfer, and weighted Gram price certificates integrating `RationalMonicExactEmbeddingCap`, `RationalMonicPowerFactorEmbeddingCap`, `RationalMonicQuotientEmbeddingCap`, `RationalMonicFlatNorm`, `RationalMonicConvolutionPlace`, and `RationalWeightedGramPrice` (Wave 51, 17 theorems: 11 core + 6 `CorrectedGramData`). |
 | [`PositiveAxis/Bounds/ScaledFamilyAndQuotientCertificates`](PositiveAxis/Bounds/ScaledFamilyAndQuotientCertificates.lean) | Bounds | Zero-`GRH` packed scaled-family normalization, restored dyadic products, monic quotient weight, power-norm, and primitive-shift cyclic divisor certificates integrating `RationalMonicScaledFamily`, `RationalMonicRestoredProduct`, `RationalQuotientBudget`, `RationalWeightedQuotient`, `RationalWeightedIteration`, and `RationalMonicShiftDivisor` (Wave 52, 17 theorems: 11 core + 6 `CorrectedGramData`). |
 | [`PositiveAxis/Bounds/DyadicCapAndDualRecoveryCertificates`](PositiveAxis/Bounds/DyadicCapAndDualRecoveryCertificates.lean) | Bounds | Zero-`GRH` dyadic factor-cap, local norm lower-bound, and polynomial dual chain-recovery certificates integrating `RationalMonicDyadicProduct`, `RationalMonicNormLower`, `RationalPolynomialDualSolver`, `RationalPolynomialSystemRecovery`, and `RationalPolynomialChainRecovery` (Wave 53, 17 theorems: 11 core + 6 `CorrectedGramData`). |
+| [`PositiveAxis/Bounds/AutoDyadicRootAndFinitePartCertificates`](PositiveAxis/Bounds/AutoDyadicRootAndFinitePartCertificates.lean) | Bounds | Zero-`GRH` automatic dyadic-root product, harmonic root-price, finite-part log-price, and separating-root domain certificates integrated with `CorrectedGramData` (Wave 54, 17 theorems: 11 core + 6 `CorrectedGramData`). |

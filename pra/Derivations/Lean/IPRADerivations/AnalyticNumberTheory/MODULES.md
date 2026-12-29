@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,823 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,824 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1827,3 +1827,4 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiRootOfUnityPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiRootOfUnityPackage.lean) | HarmonicSums | Zero-`GRH` root-of-unity zero-remainder general-rank `(r, v)` Voronoi witness packages directly on untransformed `CorrectedGramData 1` (Wave 51, 6 theorems). |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiPackedFamilyPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiPackedFamilyPackage.lean) | HarmonicSums | Zero-`GRH` packed scaled-family general-rank `(r, v)` Voronoi witness packages directly on untransformed `CorrectedGramData 1` (Wave 52, 6 theorems). |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiDyadicFamilyPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiDyadicFamilyPackage.lean) | HarmonicSums | Zero-`GRH` dyadic-normalized folded-family general-rank `(r, v)` Voronoi witness packages directly on untransformed `CorrectedGramData 1` (Wave 53, 6 theorems). |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiAutoRootProductPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiAutoRootProductPackage.lean) | HarmonicSums | Zero-`GRH` automatic dyadic-root product general-rank `(r, v)` Voronoi witness packages directly on untransformed `CorrectedGramData 1` with `shortLongGramChecks` finite-place data (Wave 54, 6 theorems). |
