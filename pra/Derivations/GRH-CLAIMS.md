@@ -6412,6 +6412,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularRanks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularRanks.lean) | For any modulus p ≥ 2 and m ≥ 1, `frameTuple_read_modular` assigns a tuple rank to each in-range packed matrix passing the frame test. Theorem `frameTuple_tupleWord_modular` recovers each valid rank from its word. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularWords`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularWords.lean) | For p ≥ 2 and m ≥ 1, `tupleWord_mul_modular` reads a tuple product as the corresponding packed matrix product. Theorem `tupleReads.mul_modular` combines two given readings. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularInverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularInverse.lean) | For p ≥ 2 and m ≥ 1, `tupleWord_zero_modular` reads rank zero as the identity. For each valid rank i, `tupleWord_basis` reads `tupleInv` as an inverse and `tupleWord_frame_modular` proves the word at i passes the frame test. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularOperators`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularOperators.lean) | For p ≥ 2 and m ≥ 1, `tupleReads.acts_modular` identifies the action at a valid tuple word with its permutation operator. Theorem `residueAction_mul` gives multiplicativity on all in-range packed square matrices. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34705,6 +34706,12 @@ multiplication by i to rank zero to obtain [`tupleInv`](Lean/IPRADerivations/Ana
 Its word is a right inverse of W(i), hence a two-sided
 inverse by [`tupleWord_basis`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularInverse.lean). Every valid rank therefore
 [reads a matrix passing the frame test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularInverse.lean).
+
+Let each invertible matrix act by [the permutation of ranks](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularOperators.lean)
+given by left multiplication, and each singular matrix by
+zero. For any two in-range matrices X and Y, [`residueAction_mul`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularOperators.lean)
+gives A(XY) = A(X)A(Y). If either factor is singular then
+the product is singular, so both sides vanish.
 
 #### Evaluating products and intertwining equations
 
