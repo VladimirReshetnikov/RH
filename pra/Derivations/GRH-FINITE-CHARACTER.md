@@ -1636,9 +1636,8 @@ rows and the corresponding $S$ rows imply the cut comparison. If $GS=\delta T^{\
 and the transported marks are self-adjoint, the
 [one-family criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMixedCut.lean) uses only the T rows.
 
-Constructing the transport maps and cut operators for the arithmetic
-data, checking their laws, proving the row conditions and identifying
-the restricted actions remain open.
+The direct sum construction below supplies the transport maps
+once the two local cuts are given.
 
 ### Products on the original spans
 
@@ -1757,6 +1756,20 @@ intertwining $A,T,S$, a common shift coefficient and a transported mark.
 
 Realizing the full line action, including the change of lattice, and
 proving the required mixed trace rows remain open.
+
+### The direct sum comparison
+
+For two local cuts with common $c$ and $\delta$, take the
+[block diagonal cut](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCutDirectSum.lean) and its [coordinate maps](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectPlacement.lean).
+For $m=r+s$, the [comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectComparison.lean) requires self-adjoint
+cut marks, the slot comparison data and product rows on the two
+original spaces for $A_1^iT_1^j$ and $A_2^iT_2^j$ with
+$0\le i\le 2m^4$ and $1\le j\le m^2$.
+
+At a given degree, [`coarseTest_of_direct_sum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectCoarse.lean)
+uses this comparison and both local power lifts. The arithmetic
+application still needs the local cuts, product rows and lifts
+through the first selected dimension, including degree zero.
 
 ### Open inputs
 

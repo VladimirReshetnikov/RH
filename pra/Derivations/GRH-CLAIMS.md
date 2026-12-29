@@ -5908,6 +5908,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalShiftTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftTransport.lean) | For two cut systems with the same shift coefficient, `intertwine_cut_mean` shows that intertwining T and S also intertwines the means. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCutSummand`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCutSummand.lean) | For cut systems with the same shift coefficient, `powerLift_of_summand` lifts a marked test from one summand along a split inclusion intertwining A, T and S, given the transported mark. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartPowerLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartPowerLift.lean) | For p, t ≥ 2, compatible paths and charts, a cut system with the chart mean and a cut mark, `chart_powerLift` gives a power lift if the compressed operator and mark equal the prescribed symmetrized power and coarse mark. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSummandComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSummandComparison.lean) | Given a common cut with the scaled adjoint law and two metric summands with commuting orthogonal marks, `comparison_of_summands` derives a cut comparison from the slot data and sufficiently many product rows on the summands. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockShifts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockShifts.lean) | Addition and scalar multiplication respect block diagonal matrices. Theorem `blockDiagMat_shift` combines the two shifts I + cA and I + cB into I + c(A ⊕ B). |
+| [`Analysis/LinearAlgebra/Matrices/RationalCutDirectSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCutDirectSum.lean) | `cutSystem_direct_sum` combines two cuts with the same shift coefficient and possibly different dimensions and metrics. Theorem `scaledAdjoint_direct_sum` combines scaled adjoint laws with a common scale. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSummandMaps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSummandMaps.lean) | `upper_inclLeft` and `lower_inclRight` split the coordinate inclusions. Both inclusions and projections intertwine the corresponding actions with the block diagonal action. |
+| [`Analysis/LinearAlgebra/Matrices/RationalDirectPlacement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectPlacement.lean) | `metricSummand_left` and `metricSummand_right` verify the metric and intertwining identities for the two coordinate summands of a block diagonal system. |
+| [`Analysis/LinearAlgebra/Matrices/RationalDirectComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectComparison.lean) | For two cuts with common shift and adjoint coefficients and self-adjoint cut marks, `direct_comparison` builds the comparison on their direct sum from the slot data and product rows on the original spaces. |
+| [`Analysis/LinearAlgebra/Matrices/RationalDirectCoarse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectCoarse.lean) | Given two local cuts, a comparison on their direct sum and a power lift on each side at the same degree, `coarseTest_of_direct_sum` constructs one coarse test using the coordinate inclusions and projections. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31998,9 +32005,9 @@ needs only these T rows. Otherwise the two-family criterion also
 takes the S rows.
 
 Given two `RegularWitness` values and `q.supplyGuard q.tailOrder`,
-the arithmetic application must construct C, D, E, F and a common
-`cutSystem`, verify both `cutMark` predicates, prove `mixedRadicalRows`
-and identify the resulting restrictions with the intended operators.
+the general comparison requires C, D, E, F and a common
+`cutSystem`, both `cutMark` predicates and `mixedRadicalRows`. The
+resulting restrictions must agree with the intended operators.
 The one-family route also needs the scaled adjoint law and
 self-adjointness of the transported marks.
 
@@ -32018,7 +32025,7 @@ these operators and (FAE)ⁱ(FTE)ʲ on the second span.
 Given the guard, `cutSystem`, `scaledAdjoint`, both `cutPlacement`
 proofs and `cutProductRows`, [`query_cut_determinants_of_product_rows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutDeterminant.lean)
 gives equal dimensions and determinants for A on the images of eP and eQ.
-Realizing the line and placements, proving the arithmetic product rows
+Verifying the line actions and commutations, proving the product rows
 and identifying these restrictions with the coarse operators remain open.
 
 #### Returning to the original marked query
@@ -32145,6 +32152,24 @@ T and S [intertwines the means](Lean/IPRADerivations/Analysis/LinearAlgebra/Matr
 intertwines A and the outer mark is the transported inner mark, the
 [lift from one summand](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCutSummand.lean) uses the composite inclusion
 and retraction.
+
+#### Comparing two cuts on their direct sum
+
+Suppose the original spaces of dimensions r and s each carry a cut
+system. Use the same coefficient c in TS = I + ce and the same scale
+δ in GS = δTᵀG on both sides. The [block shift identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockShifts.lean)
+gives a [cut on the direct sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCutDirectSum.lean) with the block diagonal
+metric. The [coordinate inclusions and projections](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSummandMaps.lean)
+satisfy [the metric and intertwining laws](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectPlacement.lean) for both
+summands.
+
+For self-adjoint cut marks, the [summand comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSummandComparison.lean)
+uses the slot data and product rows on the original spaces. With
+m = r + s, [`direct_comparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectComparison.lean) uses A₁ⁱT₁ʲ and
+A₂ⁱT₂ʲ for 0 ≤ i ≤ 2m⁴ and 1 ≤ j ≤ m². At any fixed coarse degree,
+[two local power lifts](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectCoarse.lean) then give one `coarseTest`.
+The arithmetic cuts, product rows and local lifts still need to be
+verified at the required degrees.
 
 #### A prime product for the selected progression
 
