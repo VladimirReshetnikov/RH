@@ -6658,6 +6658,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalAxisPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAxisPrecision.lean) | For prime p, if two rectangular matrices give congruent images of each standard basis vector modulo pᵏ, `sameOnAxesAt.equal` proves the matrices congruent modulo pᵏ. The matrices may have denominators divisible by p. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerIntertwinerAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerIntertwinerAt.lean) | For a monic polynomial F of degree d ≥ 1 with F(A) ≡ 0 modulo pᵏ at prime p, start the Horner columns at a p-integral vector v. With companion C and column matrix X, `prefixMap_firstAt` identifies the first column of X with v and `prefixMap_intertwinesAt` gives AX ≡ XC modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalProjectorTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectorTransfer.lean) | For prime p, p-integral A and B and a natural number c, suppose AX ≡ XB modulo pᵏ and B² = cB. Then `scaledProjector.on_mapAt` gives A²X ≡ cAX modulo pᵏ. For a p-integral vector w and v = Xw, `scaledProjector.on_vectorAt` gives A²v ≡ cAv. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCompanionProjectorAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionProjectorAt.lean) | For prime p, take p-integral A and polynomials F, G with p-integral coefficients. Let F be monic of positive degree with companion C and F(A) ≡ 0 modulo pᵏ. If G(C)² = cG(C) for a natural c, `scaledProjector.of_companionAt` gives G(A)² ≡ cG(A) modulo pᵏ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36289,6 +36290,13 @@ number c. If AX ≡ XB modulo pᵏ, [`scaledProjector.on_mapAt`](Lean/IPRADeriva
 gives A²X ≡ cAX modulo pᵏ. For a p-integral vector w, put v = Xw.
 Then [`scaledProjector.on_vectorAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectorTransfer.lean) gives A²v ≡ cAv at
 the same precision. The matrix X can have denominators at p.
+
+Let p be prime, A p-integral and F and G polynomials with
+p-integral coefficients. Let F be monic of positive degree with
+companion C, and suppose F(A) ≡ 0 modulo pᵏ. If G(C)² = cG(C)
+for a natural c, [`scaledProjector.of_companionAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionProjectorAt.lean)
+gives G(A)² ≡ cG(A) modulo pᵏ. Use a separate Horner map for
+each standard vector of the target. Repeated roots are allowed.
 
 #### Evaluating products and intertwining equations
 
