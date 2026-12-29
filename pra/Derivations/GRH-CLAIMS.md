@@ -5915,6 +5915,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalDirectPlacement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectPlacement.lean) | `metricSummand_left` and `metricSummand_right` verify the metric and intertwining identities for the two coordinate summands of a block diagonal system. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDirectComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectComparison.lean) | For two cuts with common shift and adjoint coefficients and self-adjoint cut marks, `direct_comparison` builds the comparison on their direct sum from the slot data and product rows on the original spaces. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDirectCoarse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectCoarse.lean) | Given two local cuts, a comparison on their direct sum and a power lift on each side at the same degree, `coarseTest_of_direct_sum` constructs one coarse test using the coordinate inclusions and projections. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMeanRestriction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanRestriction.lean) | When K and X commute with e, LV = I, VL = e, LKV = B and LXV = P, `projectedTrace_of_mean` gives tr(KⁱeX) = tr(BⁱP) for every i. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPowerTestCommutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTestCommutation.lean) | For a positive metric and S a nonzero scalar multiple of the adjoint of T, `commutes_powerTest` shows T commutes with Kⁱ + (Kⁱ)† whenever K commutes with T and S. |
+| [`Analysis/LinearAlgebra/Matrices/RationalGeneratorCut`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGeneratorCut.lean) | Under the cut and mark laws for a fixed generator, `generatorCut_at` gives the cut and mark for each symmetrized power. Theorem `generatorCut_mean` gives commutation of K and X with e and orthogonality of eX. |
+| [`Analysis/LinearAlgebra/Matrices/RationalGeneratorRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGeneratorRows.lean) | Given two generator cuts with common coefficients, their marks and slot data, `mean_trace_of_generatorRowsAt` derives equality of the marked mean traces at degree i from product rows for the symmetrized i-th powers. |
+| [`Analysis/LinearAlgebra/Matrices/RationalProjectedMass`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedMass.lean) | For two restrictions, `determinants_of_projected_traces` equates their dimensions from the zeroth projected traces and compares determinants using the traces through the first dimension. |
+| [`Analysis/LinearAlgebra/Matrices/RationalGeneratorDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGeneratorDeterminant.lean) | Given generator cuts and marks, slot data and fixed restrictions to coarse coordinates, `restricted_determinants_of_generatorRows` obtains equal dimensions and determinants of the marked restrictions from generator rows through the first selected dimension. |
+| [`GRH/Completion/OrdinaryQueryGeneratorDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratorDeterminant.lean) | With the ordinary supply guard, two compatible query generators, their restrictions to the specified coarse tests and marks, and the generator rows through the first selected dimension, `query_determinants_of_generators` gives equal column counts and projected test determinants. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameGeneratorCut`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameGeneratorCut.lean) | For prime p and t ≥ 2, compatible paths and charts, positive stabilizer sizes, labelled reversals and a generator commuting with both line operators give `stabilizer_generator_cut`. Theorem `chart_meanRestriction` uses the computed quotient and the two compression identities. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32044,8 +32052,7 @@ For coarse marks commuting with their generators, a [cut witness for
 each degree](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoarsePowerTests.lean) from zero through the first selected
 dimension gives [equal ranks and restricted determinants](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoarseDeterminant.lean).
 For the original marked query, [`query_determinants_of_coarse_tests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCoarseDeterminant.lean)
-takes the supply guard and `coarseTests`. Constructing the arithmetic
-cut comparisons and the two lifts for each degree remains open.
+takes the supply guard and `coarseTests`.
 
 #### Incidence with a coordinate line
 
@@ -32168,8 +32175,33 @@ uses the slot data and product rows on the original spaces. With
 m = r + s, [`direct_comparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectComparison.lean) uses A₁ⁱT₁ʲ and
 A₂ⁱT₂ʲ for 0 ≤ i ≤ 2m⁴ and 1 ≤ j ≤ m². At any fixed coarse degree,
 [two local power lifts](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectCoarse.lean) then give one `coarseTest`.
-The arithmetic cuts, product rows and local lifts still need to be
-verified at the required degrees.
+
+#### One generator on each cut space
+
+On each side, fix K commuting with T and S and an orthogonal mark X
+commuting with K and T. With the cut laws and a nonzero adjoint scale,
+[commutation with symmetrized powers](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTestCommutation.lean) gives a
+[cut and mark at every degree](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGeneratorCut.lean). Both K and X commute
+with e. Read the generator and mark once in the coarse coordinates.
+For LV = I, VL = e, LKV = B and LXV = P,
+[tr(KⁱeX) = tr(BⁱP)](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanRestriction.lean) for every i. This avoids a
+separate coarse power lift at each degree.
+
+The [product rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGeneratorRows.lean) are still hypotheses. On each side
+put Aᵢ = Kⁱ + (Kⁱ)† in the cut metric. For every i from zero through
+the first selected dimension, test the slot rows of AᵢᵃTᵇ on both sides for
+0 ≤ a ≤ 2m⁴ and 1 ≤ b ≤ m², where m is their combined dimension.
+The [zeroth trace fixes the dimension](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedMass.lean) and the remaining
+traces give [equal restricted determinants](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGeneratorDeterminant.lean).
+
+With the supply guard, [`query_determinants_of_generators`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratorDeterminant.lean)
+uses separate witnesses for the cuts and the coarse tests. Both cuts
+use the same c and δ. K and T must preserve the group actions on the
+cut spaces. The
+[frame construction](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameGeneratorCut.lean) gives a conditional generator cut
+and a retraction from the computed chart classes. Identifying that
+model with the arithmetic actions, verifying the two compressions on
+each side and proving the product rows remain open.
 
 #### A prime product for the selected progression
 

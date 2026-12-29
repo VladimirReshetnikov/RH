@@ -1667,8 +1667,7 @@ as $U_i=B^i+(B^i)^\dagger$. Given $A_iV=VU_i$, cycling
 gives $\operatorname{tr}(eXA_i)=2\operatorname{tr}(B^iP)$.
 The [ordinary query theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCoarseDeterminant.lean) requires the supply guard
 and a common cut comparison with lifts on both sides for each degree
-through the first marked dimension, including zero. These witnesses
-remain to be constructed for the arithmetic data.
+through the first marked dimension, including zero.
 
 ### A local count at a prime
 
@@ -1749,8 +1748,7 @@ $$
 LAV=Q_i,\qquad LXV=P.
 $$
 
-These two identities still require an arithmetic proof for the
-prescribed test and mark. The [summand transport](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCutSummand.lean)
+The [summand transport](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCutSummand.lean)
 passes a local lift to a common cut space given a split inclusion
 intertwining $A,T,S$, a common shift coefficient and a transported mark.
 
@@ -1767,9 +1765,33 @@ original spaces for $A_1^iT_1^j$ and $A_2^iT_2^j$ with
 $0\le i\le 2m^4$ and $1\le j\le m^2$.
 
 At a given degree, [`coarseTest_of_direct_sum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectCoarse.lean)
-uses this comparison and both local power lifts. The arithmetic
-application still needs the local cuts, product rows and lifts
-through the first selected dimension, including degree zero.
+uses this comparison and both local power lifts.
+
+### A fixed generator on each side
+
+On each cut fix $K$ commuting with $T,S$ and an orthogonal mark $X$
+commuting with $K,T$. Under the cut laws with $\delta\ne 0$, both
+commute with $e$. For $LV=I$ and $VL=e$, [one restriction](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanRestriction.lean)
+$LKV=B$, $LXV=P$ gives
+
+$$
+\operatorname{tr}(K^i eX)=\operatorname{tr}(B^i P)
+$$
+
+for every $i$. With the ordinary supply guard and common $c,\delta$,
+the [determinant comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratorDeterminant.lean) needs no separate lift
+of each coarse power. Its [row hypotheses](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGeneratorRows.lean) still test
+the products $(K^i+(K^i)^\dagger)^a T^b$ on the two cut
+spaces for $0\le a\le 2m^4$, $1\le b\le m^2$ and all $i$ from zero
+through the first selected dimension. Here $m$ is the sum of the cut
+dimensions and each adjoint uses its own cut metric.
+
+For prime $p$ and $t\ge 2$, the [frame lemmas](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameGeneratorCut.lean) give a
+generator cut under the path, chart, stabilizer, reversal and
+commutation hypotheses. Applying this
+model to the query still requires the arithmetic realization, preservation
+of the actions by $K,T$, the two restriction identities on each side
+and the product rows.
 
 ### Open inputs
 

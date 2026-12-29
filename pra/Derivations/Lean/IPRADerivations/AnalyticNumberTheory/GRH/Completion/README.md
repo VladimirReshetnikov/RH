@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,972 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,973 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -782,6 +782,12 @@ the coarse operators remains open.
 using `query_determinants_of_coarse_tests`. This requires the supply guard
 and a common cut witness with two coarse lifts at each degree from zero
 through the first selected dimension.
+
+[Compare the determinants using fixed generators](OrdinaryQueryGeneratorDeterminant.lean)
+with `query_determinants_of_generators`. The cut and coarse witnesses may
+differ. Supply the guard, the two generator cuts with action preservation,
+the restrictions of each generator and mark, and the product rows for
+the symmetrized powers through the first selected dimension.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

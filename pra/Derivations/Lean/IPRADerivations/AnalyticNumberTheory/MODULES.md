@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,265 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,266 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1165,6 +1165,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartQuotient`](ModularArithmetic/MatrixTuples/FrameChartQuotient.lean) | Frames and line incidence | Under the path and chart hypotheses for p ≥ 2, `canonical_chart_fibers` numbers the classes of the support relation and verifies that each vertex reaches its least representative. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameCanonicalMean`](ModularArithmetic/MatrixTuples/FrameCanonicalMean.lean) | Frames and line incidence | For p, t ≥ 2 and compatible paths and charts, `chart_retract` and `chart_project` give LV = I and VL = e for the inclusion and retraction computed from the chart. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartPowerLift`](ModularArithmetic/MatrixTuples/FrameChartPowerLift.lean) | Frames and line incidence | For p, t ≥ 2, compatible paths and charts, a cut system with the chart mean and a cut mark, `chart_powerLift` gives a power lift if the compressed operator and mark equal the prescribed symmetrized power and coarse mark. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameGeneratorCut`](ModularArithmetic/MatrixTuples/FrameGeneratorCut.lean) | Frames and line incidence | For prime p and t ≥ 2, compatible paths and charts, positive stabilizer sizes, labelled reversals and a generator commuting with both line operators give `stabilizer_generator_cut`. Theorem `chart_meanRestriction` uses the computed quotient and the two compression identities. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReduction`](ModularArithmetic/MatrixTuples/PackedReduction.lean) | Matrices over prime fields | Repack entries at a new modulus. Theorem `changeBase_section` gives a section via least residues, and `changeBase_mul` shows that reduction to a factor commutes with multiplication of rectangular matrices. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFramePowers`](ModularArithmetic/MatrixTuples/PackedFramePowers.lean) | Matrices over prime fields | At minimal depth δ, `powerBit_product` reduces divisibility by p^δ on all columns and p^(δ+1) on the first k blocks to a test modulo p, for any lifts of the input and basis. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesHead`](ModularArithmetic/MatrixTuples/PackedCopiesHead.lean) | Matrices over prime fields | For the inclusion E of the first k complete blocks, `copies_headIn` proves Kₛ E = E Kₖ, where Kₐ denotes a direct sum of a copies of the same matrix. |
