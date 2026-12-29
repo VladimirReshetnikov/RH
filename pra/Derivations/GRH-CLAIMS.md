@@ -6188,6 +6188,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEdgeReversal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEdgeReversal.lean) | For an edge between local planes whose actions preserve the chosen columns at precision 2a + 1, `frameEdge_reverse` constructs a return edge. The return transitions agree with F and G modulo p, and their own packed blocks recover the original label and solution exactly. `frameMove_reversal` recovers both parameters from the inverse and action congruences modulo pᵃ⁺¹. |
 | [`Analysis/LinearAlgebra/Local/RationalClearedShear`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClearedShear.lean) | Let M = p⁻ᵃBzU, S = pᵃ(I − M)G and T = pᵃF(I + M) for p-integral z and inverse p-integral G, F. For two planes with e ≥ 4a, `cleared_shear_respects` uses AS ≡ SA′ at precision 2e + k to show that G and F preserve the chosen columns at precision a + k. |
 | [`Analysis/LinearAlgebra/Local/RationalTwoTransitions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwoTransitions.lean) | For p-integral G, F and cleared transitions S, T between two planes, suppose AS ≡ SA′ and A′T ≡ TA at precision 2e + k. Then `two_transitions_respect` gives UGX ≡ 0 and VFB ≡ 0 at precision a + k for e ≥ 2a, without requiring G and F to be inverses. |
+| [`Analysis/LinearAlgebra/Local/RationalClearedPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClearedPrecision.lean) | If pᵃC is p-integral, `leftAt_cleared` and `rightAt_cleared` carry a congruence at precision a + k to one at precision k after multiplication by C. Cancelling pᵃ in a product of two cleared matrices costs 2a digits in `cancel_cleared_product` and cancelling it in an intertwining equation costs a digits in `cancel_cleared_action`. |
+| [`Analysis/LinearAlgebra/Local/RationalShearPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearPrecision.lean) | For p-integral B, z, U with UB = 0, set M = p⁻ᵃBzU, S = pᵃ(I − M)G and T = pᵃF(I + M). From ST ≡ TS ≡ p²ᵃI at precision 4a + k and KS ≡ SL at precision 2a + k, `shear_precision` gives GF ≡ FG ≡ I and (I + M)K(I − M)G ≡ GL modulo pᵏ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33524,6 +33526,25 @@ e ≥ 2a. Pairing in each direction gives USX ≡ 0 and VTB ≡ 0
 at precision 2a + k. Since UB = 0, these blocks are pᵃUGX and
 pᵃVFB. Cancelling pᵃ gives the same conclusion without using
 inverse identities for G and F.
+
+#### Recovering the inverse and action equations at finite precision
+
+If pᵃC is p-integral, [multiplication by C on either side](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClearedPrecision.lean)
+takes a congruence at precision a + k to one at precision k.
+For p-integral B, z and U with UB = 0, put M = p⁻ᵃBzU. Both
+pᵃ(I − M) and pᵃ(I + M) are p-integral, and M² = 0.
+
+Write S = pᵃ(I − M)G and T = pᵃF(I + M). Cancelling p²ᵃ in
+TS ≡ p²ᵃI at precision 2a + k gives FG ≡ I modulo pᵏ directly.
+For ST the same cancellation leaves (I − M)GF(I + M). Multiplying
+by I + M on the left and I − M on the right costs another 2a
+digits. Thus `shear_inverse_at` needs precision 4a + k for ST
+and only 2a + k for TS.
+
+Theorem [`shear_precision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearPrecision.lean) takes both
+products at the common precision 4a + k and KS ≡ SL at precision
+2a + k. Cancelling pᵃ and multiplying on the left by I + M gives
+(I + M)K(I − M)G ≡ GL modulo pᵏ alongside GF ≡ FG ≡ I.
 
 #### Weighted row tests by reversible shears
 
