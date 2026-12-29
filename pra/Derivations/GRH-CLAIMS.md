@@ -6369,6 +6369,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePoint`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePoint.lean) | For prime p, m ≥ 1 and in-range X, i, j, `residueDelta_point` tests X = W(i)W(j)⁻¹. The identity row selects W(j)⁻¹ and the identity column selects W(i). |
 | [`Analysis/LinearAlgebra/Matrices/RationalTraceWeightedMatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceWeightedMatch.lean) | If H(k) agrees rationally with c(k) tr(V(k) O) at each index, `weighted_trace_of_match` gives exact equality of the scalar sum code and the trace code for the weighted matrix sum times O. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPointOperator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPointOperator.lean) | The weight `pointWeight` selects codes in a piece with sample residue X. The matrix `pointOperator` sums V(k) with these indicator weights over the scaled codes. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTrace.lean) | For prime p, m ≥ 1 and in-range indices i and j, `residueSum_trace` gives entry (i,j) as tr(P(X) O) for X = W(i)W(j)⁻¹. Theorem `residueSum_unit_trace` uses X = W(j)⁻¹ in the identity row. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34418,6 +34419,13 @@ including the empty sum.
 For a residue X, give code k [weight one](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPointOperator.lean) if k belongs to
 the piece and its sample residue is X, and zero otherwise.
 Write P(X) for the [weighted sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPointOperator.lean) of V(k) over the scaled codes.
+
+For prime p, m ≥ 1 and in-range i and j, take
+X = W(i)W(j)⁻¹. By [`pieceDelta_point`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTrace.lean), the weight of k
+for P(X) equals δ(k,i,j). Then [`residueSum_trace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTrace.lean) gives
+entry (i,j) of the unshifted sum as tr(P(X) O). In the
+[identity row](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTrace.lean) take X = W(j)⁻¹. These evaluations require
+no action or commutation law.
 
 #### Evaluating products and intertwining equations
 
