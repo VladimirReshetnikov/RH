@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,406 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,411 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -93,6 +93,11 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalMixedTraceTransport`](Matrices/RationalMixedTraceTransport.lean) | Transport of mixed traces | For rectangular C and D, `mixedOperator_trace` gives tr((DAⁱTʲC)H) = tr(Tʲ(CHD)Aⁱ). The two traces may have different dimensions. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotOperators`](Matrices/RationalSlotOperators.lean) | Transport of mixed traces | Under the common kernel and annihilation hypotheses, `compare_slot_operators` gives tr(XH) = tr(YJ) from row membership of the reordered trace difference at every first-prime slot. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotMixedTests`](Matrices/RationalSlotMixedTests.lean) | Transport of mixed traces | Theorem `mixedTests_of_slotRows` transfers slot comparisons for DAⁱTʲC and FAⁱTʲE to mixed traces for the transported marks CHD and EJF. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAdjointCommutation`](Matrices/RationalAdjointCommutation.lean) | Transported projectors and products | For a positive metric G and GS = δTᵀG, `commutes_scaledAdjoint` shows that a self-adjoint operator commuting with T also commutes with S. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTransportedProjection`](Matrices/RationalTransportedProjection.lean) | Transported projectors and products | For symmetric metrics G and H, DC = I and GC = DᵀH, `transport_orthProjector` takes an H-orthogonal projector P to the G-orthogonal projector CPD. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTransportedAction`](Matrices/RationalTransportedAction.lean) | Transported projectors and products | Given DC = I, AC = CA₁ and TC = CT₁, `mixedOperator_of_intertwining` gives DAⁱTʲC = A₁ⁱT₁ʲ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotProjector`](Matrices/RationalSlotProjector.lean) | Transported projectors and products | For an isometric left action, `slot_projector` derives orthogonality of its mark from the slot comparison hypotheses. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotProductTests`](Matrices/RationalSlotProductTests.lean) | Transported projectors and products | Under the slot comparison and intertwining hypotheses, `mixedTests_of_slotProducts` obtains mixed traces for transported marks from tests of products on the two original spaces. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdentityDot`](Matrices/RationalIdentityDot.lean) | Identity matrices | For `i < N` and arbitrary column `j`, `identity_dot_recode` computes the dot product of row `i` of the embedded rational identity with column `j` of `Z` as the canonical recoding of `Z[i,j]`. Theorem `identity_dot` gives the entry itself when it is canonical. |
 | [`Analysis/LinearAlgebra/Matrices/RationalUnitTest`](Matrices/RationalUnitTest.lean) | Identity matrices | At a model point, `matEq_of_cells` turns rational equality on each in-range cell into equality of rectangular matrices. For a square matrix, `identity_of_cells` recognizes the identity when cells select one exactly on the diagonal. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMatrixMagnitude`](Matrices/RationalMatrixMagnitude.lean) | Matrix perturbations | Theorem `error_at` reads a uniform absolute error at any entry of a rectangular rational matrix. For square matrices and Q ≥ 1, `matrix_distances` transfers the bound P/Q to the Gaussian embeddings. |

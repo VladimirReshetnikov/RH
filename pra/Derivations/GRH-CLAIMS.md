@@ -5846,6 +5846,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotMixedTests`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotMixedTests.lean) | Theorem `mixedTests_of_slotRows` transfers slot comparisons for DAⁱTʲC and FAⁱTʲE to mixed traces for the transported marks CHD and EJF. |
 | [`GRH/Completion/OrdinaryQueryMixedRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMixedRows.lean) | Under the ordinary supply guard, `query_slot_comparison` supplies the kernel and annihilation laws for both marked actions. Theorem `query_mixed_of_radical_rows` then takes radical row membership as input. |
 | [`GRH/Completion/OrdinaryQueryMixedCut`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMixedCut.lean) | With the supply guard, cut system and transported mark laws, `query_cut_of_radical_rows` uses T and S rows. For GS = δTᵀG and self-adjoint marks, `query_cut_of_adjoint_rows` needs only T rows. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAdjointCommutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointCommutation.lean) | For a positive metric G and GS = δTᵀG, `commutes_scaledAdjoint` shows that a self-adjoint operator commuting with T also commutes with S. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTransportedProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTransportedProjection.lean) | For symmetric metrics G and H, DC = I and GC = DᵀH, `transport_orthProjector` takes an H-orthogonal projector P to the G-orthogonal projector CPD. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTransportedAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTransportedAction.lean) | Given DC = I, AC = CA₁ and TC = CT₁, `mixedOperator_of_intertwining` gives DAⁱTʲC = A₁ⁱT₁ʲ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotProjector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotProjector.lean) | For an isometric left action, `slot_projector` derives orthogonality of its mark from the slot comparison hypotheses. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotProductTests`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotProductTests.lean) | Under the slot comparison and intertwining hypotheses, `mixedTests_of_slotProducts` obtains mixed traces for transported marks from tests of products on the two original spaces. |
+| [`GRH/Completion/OrdinaryQueryCutGeometry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutGeometry.lean) | The ordinary supply guard gives `query_marked_orthogonal` on each original span. With a positive target metric, a scaled adjoint pair and a placement, `query_cut_mark` proves the transported mark laws and self-adjointness. |
+| [`GRH/Completion/OrdinaryQueryCutDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutDeterminant.lean) | Given the ordinary guard, cut system, scaled adjoint law, two placements and product rows, `query_cut_determinants_of_product_rows` gives equal dimensions and equal restricted determinants on the cut. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31941,6 +31948,23 @@ the arithmetic application must construct C, D, E, F and a common
 and identify the resulting restrictions with the intended operators.
 The one-family route also needs the scaled adjoint law and
 self-adjointness of the transported marks.
+
+#### Testing products on the two original spans
+
+The ordinary supply guard gives [orthogonal marks](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotProjector.lean) on
+the original spans. Each [placement](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutGeometry.lean) supplies a split
+inclusion and its adjoint retraction. The placement laws
+[transport the projector](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTransportedProjection.lean) and give commutation with
+A and T. The [scaled adjoint law](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointCommutation.lean) gives commutation with S.
+
+On the first span, [intertwining](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTransportedAction.lean) gives
+DAⁱTʲC = (DAC)ⁱ(DTC)ʲ. The [product row tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotProductTests.lean) use
+these operators and (FAE)ⁱ(FTE)ʲ on the second span.
+Given the guard, `cutSystem`, `scaledAdjoint`, both `cutPlacement`
+proofs and `cutProductRows`, [`query_cut_determinants_of_product_rows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutDeterminant.lean)
+gives equal dimensions and determinants for A on the images of eP and eQ.
+Realizing the line and placements, proving the arithmetic product rows
+and identifying these restrictions with the coarse operators remain open.
 
 #### A prime product for the selected progression
 

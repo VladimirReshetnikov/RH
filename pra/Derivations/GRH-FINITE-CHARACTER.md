@@ -1640,6 +1640,21 @@ Constructing the transport maps and cut operators for the arithmetic
 data, checking their laws, proving the row conditions and identifying
 the restricted actions remain open.
 
+### Products on the original spans
+
+For the first [placement](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutGeometry.lean), let $H_1$ be the original
+metric and $G$ the common metric. Require $DC=I$, $GC=D^{\mathsf T}H_1$,
+and commutation of $CD$ with $A,T$. The compressions $DAC,DTC$ must
+commute with the original action. Impose the corresponding conditions
+on $E,F$ for the second span.
+
+The [product tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotProductTests.lean) use $(DAC)^i(DTC)^j$ and
+$(FAE)^i(FTE)^j$ over the same ranges as above. With the ordinary
+guard, $TS=I+ce$ and the other cut system laws, $GS=\delta T^{\mathsf T}G$
+and both placements, these rows give
+[equal dimensions and restricted determinants](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutDeterminant.lean) on the cut.
+Identification with the coarse arithmetic operators is a separate step.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
