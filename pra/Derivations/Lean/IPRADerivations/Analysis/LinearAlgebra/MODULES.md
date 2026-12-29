@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,556 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,558 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -42,6 +42,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalRowEnergy`](Matrices/RationalRowEnergy.lean) | Gram sums and row spaces | For square X and V, `rowEnergy_gram` identifies the trace of VᵀXᵀXV with the squared Hilbert–Schmidt norm of XV. A nonpositive trace forces XV = 0 by `zero_of_rowEnergy_gram`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowEnergySum`](Matrices/RationalRowEnergySum.lean) | Gram sums and row spaces | For nonnegative energies, `rowEnergy_sum_nonneg` gives nonnegativity for the matrix sum and `rowEnergy_le_sum` bounds each term by the total. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowSpaceSums`](Matrices/RationalRowSpaceSums.lean) | Gram sums and row spaces | Row containment is transitive by `inRows_trans` and preserved by left multiplication and addition. Theorem `inRows_matSum_rect` gives closure under finite sums of rectangular matrices within the chosen square size. |
+| [`Analysis/LinearAlgebra/Matrices/RationalIndividualRows`](Matrices/RationalIndividualRows.lean) | Gram sums and row spaces | Theorem `inRows_of_tests` combines separate membership tests for the rows of a matrix. For a product EF, `product_of_tests` only requires testing each row of E multiplied by F. |
+| [`Analysis/LinearAlgebra/Matrices/RationalReversibleRows`](Matrices/RationalReversibleRows.lean) | Gram sums and row spaces | If E is symmetric and W = EZ, `aggregate_of_symmetry` uses WᵀF = Zᵀ(EF) to transfer individual row tests for EF to the weighted sum WᵀF. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotRowSums`](Matrices/RationalSlotRowSums.lean) | Gram sums and row spaces | Theorem `tensorSlot_rows` lifts row containment to a single tensor position. Theorem `slot_of_sum` combines terms that factor through possibly different matrices at that position, each with rows in a common space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTranslatedGramRows`](Matrices/RationalTranslatedGramRows.lean) | Gram sums and row spaces | Theorem `translatedGram_le` bounds the energy of each translated Gram matrix by that of the orbit sum. Theorem `translated_rows` puts the translated rows in the row space of that sum. |
 | [`Analysis/LinearAlgebra/Matrices/RationalConstantWeight`](Matrices/RationalConstantWeight.lean) | Weighted matrix sums | Theorem `weighted_constant` factors a common rational weight out of a finite sum of square matrices. The weights may have different codes for the same rational number. |

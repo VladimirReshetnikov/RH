@@ -6130,6 +6130,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSmithShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSmithShear.lean) | Given a scaled projector at the required precision, distinct from zero and the scaled identity, and a common multiplier for all ambient responses, `smith_shear_counts` gives a proper Smith cut and constant shear counts. Theorem `smith_shear_rows` puts the weighted rows for each in-range translate in the radical Gram row space. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedProjectorVisibility`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedProjectorVisibility.lean) | For a field matrix P distinct from zero and I, choose e at least the common clearing exponent for both sides. At a normalized eigenrow of precision at least 2e + k with k ≥ 1, `visible_split` shows that ev(pᵉP) differs from both zero and pᵉI at precision 2e + k. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnEvaluationShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnEvaluationShear.lean) | Given a resolved field splitting, a normalized eigenrow at the required precision and a p-integral representative of the action there, `evaluation_shear_counts` gives a proper Smith cut and constant shear counts. Theorem `evaluation_shear_rows` puts the weighted rows for each in-range translate in the radical Gram row space. |
+| [`Analysis/LinearAlgebra/Matrices/RationalIndividualRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIndividualRows.lean) | Theorem `inRows_of_tests` combines separate membership tests for the rows of a matrix. For a product EF, `product_of_tests` only requires testing each row of E multiplied by F. |
+| [`Analysis/LinearAlgebra/Matrices/RationalReversibleRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalReversibleRows.lean) | If E is symmetric and W = EZ, `aggregate_of_symmetry` uses WᵀF = Zᵀ(EF) to transfer individual row tests for EF to the weighted sum WᵀF. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReversibleShears`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReversibleShears.lean) | At a fixed tensor position, suppose each row of EF factors through a shear translate of proper width with constant counts and an in-range frame. For symmetric E and W = EZ, `weighted_rows` puts the rows of WᵀF in the row space of the radical Gram matrix acting at that position. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33076,6 +33079,26 @@ p raised to `responseExp` for the splitting. These choices work
 for every in-range translate g. Theorem `evaluation_shear_rows`
 places the rows of its weighted translate in the row space of
 `radicalGram p m`.
+
+#### Weighted row tests by reversible shears
+
+Let the rows of F record contributions and let E record the weights
+of moves between them, including multiplicities. Each row of EF
+sums the contributions reached from one starting point. To place
+EF in a given row space, [test each outgoing sum separately](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIndividualRows.lean).
+For symmetric E and W = EZ the identity
+[WᵀF = Zᵀ(EF)](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalReversibleRows.lean) then puts the weighted
+sum WᵀF in that row space too.
+
+Fix a tensor position j. Suppose each outgoing sum factors as a row
+times a shear translate acting at j. Each starting point can have
+its own proper width, in-range frame, modulus, actions and multiplier.
+For each choice the shear counts must equal the homogeneous count
+at every valid label. Then [`ShearMoves.weighted_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReversibleShears.lean)
+puts the rows of WᵀF in the row space of the radical Gram matrix
+acting at j. Applying this to a trace difference requires the
+symmetric move weights, the outgoing factorizations and the identity
+expressing that difference as WᵀF.
 
 #### A prime product for the selected progression
 
