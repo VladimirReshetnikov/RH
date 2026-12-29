@@ -5798,6 +5798,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/Powers/RationalPowerBounds/RationalPowerExponent`](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/RationalPowerBounds/RationalPowerExponent.lean) | For c > 0, `exponent_le_of_power_le` reflects the order of powers of 1 + c back to their natural exponents. In particular, `exponent_injective` recovers equality of the exponents. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSylvesterDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSylvesterDeterminant.lean) | For rectangular rational matrices X and Y of compatible sizes, `determinant_identity_add_matMul_comm` proves det(I + XY) = det(I + YX) by multiplying two block matrices in both orders. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdempotentDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdempotentDeterminant.lean) | For a rational idempotent Q, `determinant_shift` gives det(I + cQ) = (1 + c)^rank(Q). For c > 0, `trace_eq_of_determinant_shift` recovers equality of traces from equality of the shifted determinants. |
+| [`Analysis/LinearAlgebra/Matrices/RationalEqualRankImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualRankImage.lean) | For nested rational idempotents, `eq_of_nested_rank` gives equality from equal ranks. For nested column spaces with a common positive metric, `fixes_of_equal_rank` gives the reverse inclusion even for unequal widths. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRankPlateau`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRankPlateau.lean) | For a family with m rows, `index_spec` gives i ≤ m where the rank does not increase. If the next projector fixes the current columns there, `fixes_next` proves the converse. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31735,6 +31737,19 @@ in different dimensions.
 
 This step can be used in the comparison with an auxiliary line operator.
 It still requires the idempotents and equality of their shifted determinants.
+
+#### A bounded index for equal column spaces
+
+For a family of rational matrices with m rows and a common positive
+metric, [search for the first i](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRankPlateau.lean) with rank(i + 1) ≤ i.
+The row bound gives i ≤ m. Minimality gives i ≤ rank(i), including
+when i = 0. At this index, inclusion of the current columns in the
+next span forces equality of ranks and hence
+[equality of the projectors](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualRankImage.lean).
+
+One application is to columns formed by vectorizing successive powers.
+The result compares two consecutive spans. Extending that equality to
+higher powers requires showing that multiplication preserves the span.
 
 #### A prime product for the selected progression
 

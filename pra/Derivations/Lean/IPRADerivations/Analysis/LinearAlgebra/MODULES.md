@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,360 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,362 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -47,6 +47,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalConstantWeight`](Matrices/RationalConstantWeight.lean) | Weighted matrix sums | Theorem `weighted_constant` factors a common rational weight out of a finite sum of square matrices. The weights may have different codes for the same rational number. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSylvesterDeterminant`](Matrices/RationalSylvesterDeterminant.lean) | Shifted determinants | For rectangular rational matrices X and Y of compatible sizes, `determinant_identity_add_matMul_comm` proves det(I + XY) = det(I + YX) by multiplying two block matrices in both orders. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdempotentDeterminant`](Matrices/RationalIdempotentDeterminant.lean) | Shifted determinants | For a rational idempotent Q, `determinant_shift` gives det(I + cQ) = (1 + c)^rank(Q). For c > 0, `trace_eq_of_determinant_shift` recovers equality of traces from equality of the shifted determinants. |
+| [`Analysis/LinearAlgebra/Matrices/RationalEqualRankImage`](Matrices/RationalEqualRankImage.lean) | Ranks of nested column spaces | For nested rational idempotents, `eq_of_nested_rank` gives equality from equal ranks. For nested column spaces with a common positive metric, `fixes_of_equal_rank` gives the reverse inclusion even for unequal widths. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRankPlateau`](Matrices/RationalRankPlateau.lean) | Ranks of nested column spaces | For a family with m rows, `index_spec` gives i ≤ m where the rank does not increase. If the next projector fixes the current columns there, `fixes_next` proves the converse. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdentityDot`](Matrices/RationalIdentityDot.lean) | Identity matrices | For `i < N` and arbitrary column `j`, `identity_dot_recode` computes the dot product of row `i` of the embedded rational identity with column `j` of `Z` as the canonical recoding of `Z[i,j]`. Theorem `identity_dot` gives the entry itself when it is canonical. |
 | [`Analysis/LinearAlgebra/Matrices/RationalUnitTest`](Matrices/RationalUnitTest.lean) | Identity matrices | At a model point, `matEq_of_cells` turns rational equality on each in-range cell into equality of rectangular matrices. For a square matrix, `identity_of_cells` recognizes the identity when cells select one exactly on the diagonal. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMatrixMagnitude`](Matrices/RationalMatrixMagnitude.lean) | Matrix perturbations | Theorem `error_at` reads a uniform absolute error at any entry of a rectangular rational matrix. For square matrices and Q ≥ 1, `matrix_distances` transfers the bound P/Q to the Gaussian embeddings. |
