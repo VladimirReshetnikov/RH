@@ -6776,6 +6776,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableTransfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableTransfers.lean) | For prime p and p-integral selected coefficients, `tableTransfers.signedBalance` proves table balance for a pointwise rational difference of two trace tables. Assume both actions are multiplicative and each has transfers on the selected cells of all L·pieceLimit(p,a,m) records. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTransferTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTransferTrace.lean) | Take prime q, d ≥ 1, dh ≥ 1, a resolved family over a field, a at least the shared depth and a unit basis eigenrow of precision at least s = 2(4a + 1) + (dh)². For a difference of two multiplicative trace tables modulo qˢ with commuting tests and transfers on all selected cells, `traceApproximation_of_transfers` derives trace approximation from the coarse error bound 1/(2T) for the filtered table at trace scale T. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRightProductIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRightProductIndex.lean) | Modulo q ≥ 2, set S(Z) = (PZ, ZR) and T(Z) = (ZP, RZ). For in-range P and R and right-invertible X and Y, `sourceIndex_right` uses XR = RY to test S(ZX) = S(X) by S(Z) = (P, R). Theorem `targetIndex_right` uses PX = YP to test T(ZY) = T(Y) by T(Z) = (P, R). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyRightTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyRightTranslation.lean) | For prime p, k ≥ 1 and p-integral P and R, take units X and Y modulo pᵏ whose canonical lifts have matching forward and reverse keys. For every code Z, `forwardKey_right` and `reverseKey_right` reduce the tests on ZX and ZY to tests on Z against the respective identity keys. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37084,6 +37085,13 @@ XR = RY, [`sourceIndex_right`](Lean/IPRADerivations/AnalyticNumberTheory/Modular
 S(ZX) = S(X) and S(Z) = (P, R). Under PX = YP,
 [`targetIndex_right`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRightProductIndex.lean) equates the tests T(ZY) = T(Y)
 and T(Z) = (P, R).
+
+Take p prime, k ≥ 1 and p-integral P and R. Let X and Y be
+units modulo pᵏ with matching keys on their canonical lifts.
+Theorems [`forwardKey_right` and `reverseKey_right`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyRightTranslation.lean)
+apply the right translations to the two keys. For every
+in-range Z, including singular codes, the tests on ZX and ZY
+reduce to comparing the keys of Z with those of the identity.
 
 #### Evaluating products and intertwining equations
 
