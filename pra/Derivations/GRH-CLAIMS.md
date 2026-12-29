@@ -6409,6 +6409,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalFixedClassFunctions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFixedClassFunctions.lean) | For a class map q, let V pull functions back along q. If each Pᵢ stays in range and preserves q, `class_fixedColumns` gives UᵢV = V for every pullback matrix Uᵢ of Pᵢ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalClassRepresentatives`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRepresentatives.lean) | Suppose q(r) < d for every r < m and some i < N sends r to a(q(r)). The witness may vary with r. Then `class_orbitRepresentatives` supplies the row representative condition for V = R(q) and S = R(a). |
 | [`Analysis/LinearAlgebra/Matrices/RationalClassRefinementTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRefinementTrace.lean) | Assume reachability, a left action and qf = gq. With V = R(q) and L = R(a) avgᵢ Uᵢ, `class_trace_of_compression` gives tr(R(g) B) as the average of tr(O R(f) Uᵢ) from LOV = B. For N ≥ 1, a section a and class preservation, `class_refinement_trace` uses OV = VB. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularRanks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularRanks.lean) | For any modulus p ≥ 2 and m ≥ 1, `frameTuple_read_modular` assigns a tuple rank to each in-range packed matrix passing the frame test. Theorem `frameTuple_tupleWord_modular` recovers each valid rank from its word. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34683,6 +34684,14 @@ If N ≥ 1, a is a section of q and every Pᵢ preserves q,
 then LV = I. Under these extra conditions,
 [`class_refinement_trace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRefinementTrace.lean) obtains the same trace formula
 from OV = VB.
+
+#### Tuple ranks over arbitrary residue rings
+
+Take any modulus p ≥ 2 and dimension m ≥ 1. For an in-range
+packed square matrix X passing the frame test,
+[`frameTuple_read_modular`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularRanks.lean) gives a valid tuple rank with
+word X. Conversely, [`frameTuple_tupleWord_modular`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularRanks.lean) recovers
+each valid rank i from its packed word W(i).
 
 #### Evaluating products and intertwining equations
 
