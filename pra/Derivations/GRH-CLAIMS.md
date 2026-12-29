@@ -6795,6 +6795,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalSelectedFixed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedFixed.lean) | If every matrix Aᵢ with the chosen tag satisfies AᵢW = W, `selectedFixed.sum` gives (∑ᵢ Aᵢ)W = rW over that fiber of size r. Matrices outside the fiber are unrestricted, and the fiber may be empty. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRangeTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRangeTransfer.lean) | For r ≥ 1, assume TBS = rBS, SAT = rAT, ABS = S and BAT = T. Then `transfer.product` and `transfer.reverse` give (AT/r)(BS) = S and (BS)(AT/r) = T. By `transfer.intertwine`, YT = TY and XAT = AYT imply X(AT/r) = (AT/r)Y. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityFixed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityFixed.lean) | If each action in an identity fiber fixes X by left multiplication, `fixedAtIdentity.sum` gives the fiber size times X for the summed action. In a selected shear cell at prime p, `fixedAtIdentity.target` uses the source size for the target sum as well. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedProducts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedProducts.lean) | For a selected shear cell at prime p, let S and T be the source and target identity sums with common fiber size r. Require that source actions fix ET, target actions fix DS, EDS = S and DET = T. Theorem `mapsFixedImages.products` gives (ET/r)(DS) = S and (DS)(ET/r) = T. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37221,6 +37222,13 @@ source action there fixes X, [`fixedAtIdentity.sum`](Lean/IPRADerivations/Analyt
 gives SX = rX. If every target action there fixes X,
 [`fixedAtIdentity.target`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityFixed.lean) gives TX = rX using the same
 source count r.
+
+Suppose every action in the source identity fiber fixes ET
+and every action in the target identity fiber fixes DS.
+Require EDS = S and DET = T. These four conditions define
+[`mapsFixedImages`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedProducts.lean). They give SET = rET and TDS = rDS.
+Theorem [`mapsFixedImages.products`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedProducts.lean) then gives the required
+products for f = ET/r and g = DS, namely fg = S and gf = T.
 
 #### Evaluating products and intertwining equations
 
