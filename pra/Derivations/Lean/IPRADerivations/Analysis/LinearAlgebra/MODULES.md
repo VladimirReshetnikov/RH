@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,590 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,591 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -113,6 +113,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorBasisChange`](Matrices/RationalTensorBasisChange.lean) | Local coordinates and evaluation | For invertible rational matrices U and V, the map S = (UV⁻¹) ⊗ I has inverse (VU⁻¹) ⊗ I. Theorem `tensorBasisChange_intertwines` carries the action in basis V to that in basis U, and `tensorBasisChange_summand` gives the same intertwining equation for the chosen summands of a resolved action. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledSectionRank`](Local/RationalScaledSectionRank.lean) | Local coordinates and evaluation | From UV ≡ pʳI modulo pʳ⁺¹, `scaled_section_inverse` gives an exact rational right inverse of U. For square U, `scaled_section_rank` proves full column rank and both inverse identities for the matrix computed from U alone. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledSectionClearing`](Local/RationalScaledSectionClearing.lean) | Local coordinates and evaluation | For square U, V with V p-integral and UV ≡ pʳI modulo pˢ for s ≥ r + 1, `scaled_section_cleared` makes pᵃU⁻¹ p-integral for any a ≥ r. Theorem `scaled_section_product_cleared` gives the same bound for XU⁻¹ with p-integral X. |
+| [`Analysis/LinearAlgebra/Local/RationalTensorClearing`](Local/RationalTensorClearing.lean) | Local coordinates and evaluation | If pᵃX and Y are p-integral, `cleared_matKron` shows that pᵃ(X ⊗ Y) is p-integral. In particular, `cleared_tensorBasisChange` carries a clearing exponent for UV⁻¹ to (UV⁻¹) ⊗ I. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaneActions`](Local/RationalPlaneActions.lean) | Local coordinates and evaluation | Let BC + DU = I with C and D p-integral. For arbitrary widths, `stable_columns` gives KX ≡ B(CKX) when UKX ≡ 0, and `stable_rows` gives YK ≡ (YKD)U when YKB ≡ 0, all modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalShearEmbedding`](Local/RationalShearEmbedding.lean) | Local coordinates and evaluation | Assume KB ≡ BW and UK ≡ TU modulo pᵏ with p-integral B, U, Z, R. For X = BZU and Y = BRU, `embed_shear_equation` sends WZ + HWR ≡ ZT to KX + HKY ≡ XK modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalShearChange`](Local/RationalShearChange.lean) | Local coordinates and evaluation | Set X = pᵃM. If KX + pᵃKY ≡ XK at precision a + k and XKX vanishes at precision 2a + k, `shear_change` gives (I + M)K(I − M) ≡ K(I + Y) modulo pᵏ. |
