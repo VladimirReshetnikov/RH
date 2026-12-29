@@ -6555,6 +6555,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceDetection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceDetection.lean) | For p-integral block matrices A and B over a field, `readingDepth` maximizes the required precision over powers 1 through mh. With a unit basis eigenrow of positive precision at least k, `sameTraces_of_readings` recovers equality of those power traces from matching evaluated signatures of length at least mh modulo pᵏ at or above this depth. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFittingTraceTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingTraceTransfer.lean) | For m × m matrices A and B with m ≥ 1 and matching traces of powers 1 through m, `trace_fitting_of_sameTraces` gives equal traces of their Fitting projectors. By `fitting_proper_of_sameTraces`, if A has a nonzero proper stable image then so does B. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerAgreement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerAgreement.lean) | For prime p and p-integral matrices A, B of the same size, `scalarHorner_traceResidue` gives tr(F(A)) ≡ tr(F(B)) modulo pᵏ for any p-integral polynomial F of degree at most N whenever the first N power traces agree modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalHornerMonomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerMonomial.lean) | The coefficient list consisting of one followed by zeros is p-integral at every prime p. For j ≤ d, `scalarHorner_monomial_prefix` gives Aʲ after the first j + 1 steps of the degree d evaluation. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35612,6 +35613,11 @@ Let A and B be p-integral matrices of the same size with matching
 traces of powers 1 through N modulo pᵏ. For any polynomial F
 of degree at most N with p-integral coefficients,
 [`scalarHorner_traceResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerAgreement.lean) gives tr(F(A)) ≡ tr(F(B)) modulo pᵏ.
+
+The coefficient program [`monomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerMonomial.lean) gives a leading one
+followed by zeros. Every coefficient is integral at every prime.
+For j ≤ d the first j + 1 Horner steps at A give Aʲ, including
+the identity when j = 0.
 
 #### Evaluating products and intertwining equations
 
