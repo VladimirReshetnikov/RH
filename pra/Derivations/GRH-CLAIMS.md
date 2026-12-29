@@ -6147,6 +6147,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReadingShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReadingShear.lean) | For a resolved field action and a local reading at a normalized eigenrow of the required precision, `reading_shear` gives a proper Smith cut, constant shear counts modulo pᵏ and vanishing of the lower left block at precision e + k in the same coordinates. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAffineChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAffineChoice.lean) | Given a positive count of solutions of WZ + Y = ZT, `affineChoice_spec` selects the first packed solution in the filtered enumeration and proves it is in range. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMultiple`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMultiple.lean) | At a fixed modulus of at least two, `shearCounts_multiple` preserves the homogeneous count for every shear label when H is replaced by Hc for any natural c. Theorem `shearCounts_power` raises the exponent of a multiplier that is a power of the label base. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearTargetAdd`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearTargetAdd.lean) | For q ≥ 2 and M = hq ≥ 2, `shearTarget_add` takes sums of valid labels modulo q to sums of targets modulo M. Multiplication by h removes the carries from lifting the entries. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearReversal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearReversal.lean) | For q ≥ 2 and M = hq ≥ 2, `shearMove_reverse` sends a valid label R and solution Z to the valid pair (−R, −Z), negating modulo q and M respectively. Applying it twice recovers both parameters. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33162,6 +33164,21 @@ at the same modulus. In particular, if a label base q gives
 multipliers qʳ for different actions, any common upper bound s
 on the exponents lets each action use qˢ while retaining its
 own homogeneous count.
+
+#### Reversing a shear with its label
+
+Fix q ≥ 2 and M = hq ≥ 2. For a packed label R modulo q, write
+Y(R) for h times W applied to the lift of R modulo M. Carries
+from adding label entries are multiples of q, so multiplication by
+h removes them modulo M. Thus [`shearTarget_add`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearTargetAdd.lean)
+gives Y(R + S) = Y(R) + Y(S) for valid labels. In particular
+Y(−R) = −Y(R).
+
+Keep the label R together with a solution Z of WZ + Y(R) = ZT
+modulo M. Then [`shearMove_reverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearReversal.lean)
+sends (R, Z) to (−R, −Z), with the first component taken modulo q
+and the second modulo M. This involution retains the multiplicities
+of distinct labels even when their targets coincide.
 
 #### Weighted row tests by reversible shears
 
