@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **769 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **770 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -737,3 +737,4 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 - [Corrected norm rate bounds, power distribution, and padded height splits](CorrectedNormRateBounds.lean) extracts and generalizes `TerminalCorrectedGramUnitBounds`, `TerminalGeneratorSharedGrid.gram_positive`, `TerminalLatticeSample.denominator_positive`, `TerminalCorrectedSamples.distribute`, and padded archimedean splitting to arbitrary arity `n` (`targetAt_nonneg`, `targetCharge_nonneg`, `gramRate_denom_pos`, `pw_triple_distribute`, `signedArchimedean_weaken_bound`, `padded_arch_eq_add_one`, `padded_arch_split`; 7 theorems, zero `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports; 5/7 `[propext, Quot.sound]`, 2/7 `[propext, Classical.choice, Quot.sound]`).
 - [Dyadic grid mesh and shared triple-schedule bounds](GridScheduleAndSlackBounds.lean) extracts and generalizes `TerminalGeneratorStage.budget`, `TerminalGeneratorNorm.{large,enough}`, and `TerminalGeneratorSharedGrid.scheduled` to arbitrary arity `n` (`mesh_ge_budget`, `mesh_ge_unit`, `mesh_pos`, `mesh_budget_pair`, `mesh_mono_budget`, `shared_triple_budget`, `shared_triple_clock`; 7 theorems, zero `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports, 7/7 `[propext, Quot.sound]`).
 - [Bézout schedule, coprime budget, and separation-denominator bounds](BezoutScheduleAndSeparationBounds.lean) extracts and generalizes `TerminalCorrectedSamples.bezout` index identity and `TerminalCrossCoprime.{positive,enough}` to arbitrary arity `n` (`succ_pred_of_one_le`, `coprime_budget_pos`, `coprime_enough_of_pow`, `separable_budget_split`, `mesh_covers_pair`, `mesh_covers_pair_pos`, `coprime_margin_mono`; 7 theorems, zero `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports; 6/7 `[propext, Quot.sound]`, 1/7 `[propext, Classical.choice, Quot.sound]`).
+- [Single-query slack, tolerance scaling, and height payment monotonicity](SingleQuerySlackAndRankBounds.lean) collects pure `Foundations/` helpers for the single-query root-product/determinant bridge and row-Gram metric chaining at arbitrary arity `n` (`slack_succ_eq_add_one`, `le_strip_outer_zeros`, `triple_pos_mul`, `root_tolerance_scale_le`, `single_cap_pay_mono`, `gram_row_block_pos`, `signedArchimedean_pow_pos`; 7 theorems, zero `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports; 6/7 `[propext, Quot.sound]`, 1/7 `[propext, Classical.choice, Quot.sound]`).
