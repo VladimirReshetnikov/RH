@@ -6603,6 +6603,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockTraceExtension`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTraceExtension.lean) | For mh ≥ 1, equality of the first mh block power traces gives equality through every length N by `sameBlockTraces.extend`. Theorem `sameBlockTraces.pair` tests the diagonal block sums of any power against an arbitrary block weight. |
 | [`Analysis/LinearAlgebra/Local/RationalFactoredMask`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFactoredMask.lean) | For rational factors selected by bits, `multiply_condVal_pair` selects their product by the conjunction of the bits. Theorem `factored_mask` combines five tests on a coefficient, an indicator and a weight into a single mask on the coefficient times the weight. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedTraceCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedTraceCoverage.lean) | At a prime splitting at every precision, `resolvedFamily.fixedCount` counts a p-integral action with a p-integral right inverse once if its first mh block power traces match a listed action. For mh ≥ 1, the comparison stays fixed for all a at least the shared depth and unit basis eigenrows of precision at least 2(4a + 1). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartPoint`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartPoint.lean) | For one record and a point X, `splitPoint_chart` writes the contribution as a sum over all matrix codes at the piece modulus. By `chartTerms_at`, code j contributes C times its weight if the chart bit is one, and zero otherwise. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35895,6 +35896,12 @@ If they agree, [`resolvedFamily.fixedCount`](Lean/IPRADerivations/AnalyticNumber
 one for ev(K) at every a at least the shared depth and every unit
 basis eigenrow of precision at least 2(4a + 1). The choice of
 comparison index can precede the choice of a.
+
+For a record with coefficient C and weight function D, evaluate
+its contribution at X by [`splitPoint_chart`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartPoint.lean).
+Sum over the m × m matrix codes at the piece modulus. By
+[`chartTerms_at`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartPoint.lean), code j contributes C·D(j) if its chart
+bit is one and zero otherwise. The bit includes the record mark.
 
 #### Evaluating products and intertwining equations
 
