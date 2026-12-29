@@ -6836,6 +6836,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftTransfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftTransfers.lean) | At prime p with p-integral selected coefficients, an in-range row, a multiplicative action and a commuting test, `chartTransfers_of_lifts` gives all transfers in a chart from a single map E. Require injectivity on the target fixed space, surjectivity onto the source fixed space, commutation with the test on the target fixed space and equivariance on exact lifts. |
 | [`Analysis/LinearAlgebra/Local/RationalPrincipalConjugation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalConjugation.lean) | For a split local frame with scale P = BC + pᵃDU at prime p, suppose X ≡ I modulo pᵏ and k ≥ a + t. Then `frameScale_push_principal` and `frameScale_pull_principal` show that PXP⁻¹ and P⁻¹XP are p-integral and agree with I modulo pᵗ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAmbientCompression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmbientCompression.lean) | Given AC = CH and HT = TB, `compression_link` gives AE = EB for E = CT. If BX = X, `compression_fixes` gives H(TX) = TX. Under DT = I and SC(TX) = TX, `compression_inverse` gives (DS)EX = X. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalPartners`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalPartners.lean) | In a selected shear cell at prime p, let X be p-integral with identity code at signature depth k. By `pieceClass.pushPrincipal` and `pieceClass.pullPrincipal`, PXP⁻¹ and P⁻¹XP are p-integral. At depth k their codes pair with the identity on the source and target sides, respectively. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37485,6 +37486,14 @@ Then [`compression_link`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/R
 [`compression_fixes`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmbientCompression.lean) gives H(TX) = TX. To recover X
 from EX, it suffices that DT = I and SC(TX) = TX. Under
 these hypotheses [`compression_inverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmbientCompression.lean) gives (DS)EX = X.
+
+In a selected shear cell at prime p let k be the signature
+depth. The condition [`principalLevel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalPartners.lean) says X is p-integral
+and has identity code I modulo pᵏ. Then [`pieceClass.pushPrincipal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalPartners.lean)
+gives a p-integral PXP⁻¹ whose code U′ pairs with I as (I,U′).
+In the other direction, [`pieceClass.pullPrincipal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalPartners.lean) gives a
+p-integral P⁻¹XP whose code U pairs as (U,I). Both pairs
+admit exact conjugate lifts at the original precision k.
 
 #### Evaluating products and intertwining equations
 
