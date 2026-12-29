@@ -6654,6 +6654,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCount`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCount.lean) | At prime p, two p-integral matrices that agree modulo p^(6a + 1) pass exactly the same record tests by `deepCode.splitBit_eq`. Hence `deepCode.splitCount_eq` gives the same split count for both, even before coverage has been established. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCountedWeights`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCountedWeights.lean) | At prime p with p-integral selected coefficients, set the weight of each uncovered code to zero. By `countedWeights.support`, every lift whose weight differs from the designated zero code is counted once. If each omitted weight has magnitude at most 1/D for D ≥ 1, `smallOutside.changes` bounds each weight change by 1/D. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCoverage.lean) | For prime p, one p-integral matrix of split count one certifies the same count for the canonical lift of its code by `deepWitness.count`. A matching sample can supply the witness by `matchingSample.deepWitness`. Theorem `witnessedWeights.smallOutside` reduces the bound on omitted weights to finding such a witness for every weight above the tolerance in magnitude. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAtomTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAtomTrace.lean) | For prime q, d ≥ 1 and q-integral selected coefficients, `traceApproximation_of_atoms` uses one signed weight on each of N matrix codes modulo q^(6a + 1). At trace scale T, let D = 8T(M + 1)(S + 1) for M records with S codes each. Sufficient bounds are 1/(4T) on the coarse trace error, 1/D on accepted cell comparisons and 1/((N + 1)D) on the magnitude of each uncovered weight. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36243,6 +36244,28 @@ the first mh block power traces supplies a witness for its
 evaluated code by [`matchingSample.deepWitness`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCoverage.lean).
 By [`witnessedWeights.smallOutside`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCoverage.lean), it suffices to find
 witnesses for weights whose magnitude exceeds the tolerance.
+
+An alternative criterion uses only the canonical lifts. Take a
+prime q, dimension d ≥ 1 and a table with q-integral selected
+coefficients. Use one signed weight per d × d matrix code modulo
+q^(6a + 1). Let N = (q^(6a + 1))^(d²) count these codes, let
+M = L·pieceLimit(q,a,d) count the records, and let
+S = (q^(5a + 1))^(d²) count the codes per record. For trace
+scale T set D = 8T(M + 1)(S + 1). Check three bounds on the
+original weights.
+
+1. At every tuple index v in range, the mass at tupleDual(q,d,v)
+   modulo q differs from the fixed trace at v by at most 1/(4T).
+2. For each record and code j accepted at its own residue, the
+   scaled mass at j differs from the standard mass at its least
+   conjugate by at most 1/D. Both use modulus q^(5a + 1).
+3. Each weight whose canonical lift has split count zero has
+   magnitude at most 1/((N + 1)D).
+
+Then [`traceApproximation_of_atoms`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAtomTrace.lean) gives the trace
+approximation. The proof sets uncovered weights to zero and
+reads the resulting standard masses at least conjugates to
+supply the central weight. The coefficient is one.
 
 #### Evaluating products and intertwining equations
 
