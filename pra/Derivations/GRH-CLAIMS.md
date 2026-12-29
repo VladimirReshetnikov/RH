@@ -6128,6 +6128,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalShear.lean) | Lift the base-p digits of a shear label to a p-integral matrix X. For p-integral W and T at k ≥ 1, `shearCount_lift_modAt` uses one p-integral solution of WZ + HWX ≡ ZT modulo pᵏ to identify the shear count with the homogeneous count. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResponseCounts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResponseCounts.lean) | At k ≥ 1, `constantShearCounts_of_onto` gives the homogeneous count for every shear label from solvability for all scaled rectangular targets. Theorem `plane_shear_counts` applies it to the two compressed actions given a frame and responses for all p-integral square inputs. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSmithShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSmithShear.lean) | Given a scaled projector at the required precision, distinct from zero and the scaled identity, and a common multiplier for all ambient responses, `smith_shear_counts` gives a proper Smith cut and constant shear counts. Theorem `smith_shear_rows` puts the weighted rows for each in-range translate in the radical Gram row space. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedProjectorVisibility`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedProjectorVisibility.lean) | For a field matrix P distinct from zero and I, choose e at least the common clearing exponent for both sides. At a normalized eigenrow of precision at least 2e + k with k ≥ 1, `visible_split` shows that ev(pᵉP) differs from both zero and pᵉI at precision 2e + k. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnEvaluationShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnEvaluationShear.lean) | Given a resolved field splitting, a normalized eigenrow at the required precision and a p-integral representative of the action there, `evaluation_shear_counts` gives a proper Smith cut and constant shear counts. Theorem `evaluation_shear_rows` puts the weighted rows for each in-range translate in the radical Gram row space. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33056,6 +33058,24 @@ For every in-range translate, the rows of the shear sum weighted
 by these counts lie in the row space of `radicalGram p d`.
 The application still needs to express ordinary trace differences
 using these weighted translates.
+
+#### The radical row test from a field splitting
+
+Let K act in dimension m over the field, with a resolved splitting
+and projector P. Fix k ≥ 1 and choose e at least `splitCost` for P.
+Write c = pᵉ and n = 2e + k. Let d = p^ℓ clear K and take a normalized
+eigenrow at precision ℓ + 2n. Since ev(c(I − P)) ≡ cI − ev(cP),
+[`visible_split`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedProjectorVisibility.lean) shows that
+A = ev(cP) differs from both zero and cI modulo pⁿ.
+
+Supply a p-integral V with ev(dK) ≡ dV at the row precision.
+Then [`evaluation_shear_counts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnEvaluationShear.lean) gives
+a cut 1 ≤ b < m in the Smith form of A and constant shear counts
+for the two compressed actions of V modulo pᵏ. The multiplier is
+p raised to `responseExp` for the splitting. These choices work
+for every in-range translate g. Theorem `evaluation_shear_rows`
+places the rows of its weighted translate in the row space of
+`radicalGram p m`.
 
 #### A prime product for the selected progression
 
