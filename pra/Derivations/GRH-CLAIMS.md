@@ -6877,6 +6877,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureInvariance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureInvariance.lean) | For p-integral m × m matrices at prime p, `signatureIndex.eq_of_code` gives the same selected index for equal codes at signature depth. If m ≥ 1, `signatureIndex.eq_of_traces` gives the same conclusion from equality of the first m power traces. Theorem `signatureIndex.at_code` permits using the canonical lift. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCharacteristicClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCharacteristicClasses.lean) | For prime p and m ≥ 1, give each p-integral m × m input a class below M with a p-integral representative having the same characteristic polynomial. Then `characteristicClasses.regroup` obtains every signature sum by grouping the class totals according to the signature indices of the representatives. |
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalGroupingCongruence`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalGroupingCongruence.lean) | If two programs agree on both the tag and the weight code at every input below K, `grouped_congr` gives identical sum codes at every label. Theorem `grouped_zero` gives zero for every group if all input weights have the scalar zero code. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedClassCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedClassCancellation.lean) | For prime p, m ≥ 1 and p-integral representatives with the prescribed characteristic polynomials, `characteristicClasses.replace` preserves every signature sum when each representative is given its class total. If all class totals are zero, `characteristicClasses.cancel` gives zero at every signature index, including the rejection index. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37742,6 +37743,13 @@ each input below K give identical sums at every label by
 [`grouped_congr`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalGroupingCongruence.lean). For any tags, [`grouped_zero`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalGroupingCongruence.lean)
 gives zero at every label if all K inputs have the scalar
 zero code.
+
+By [`characteristicClasses.replace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedClassCancellation.lean), give the representative
+of each class the total weight of that class. The resulting
+list has the same sum at every signature index as the original
+inputs. In particular, [`characteristicClasses.cancel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedClassCancellation.lean)
+shows that cancellation within each class survives repeated
+signatures and also applies to the rejection index L.
 
 #### Evaluating products and intertwining equations
 
