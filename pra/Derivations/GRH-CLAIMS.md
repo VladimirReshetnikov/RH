@@ -5888,6 +5888,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartTransport.lean) | For p ≥ 2, `chartTransport_count` preserves every destination count under a left-invertible linear map respecting destinations on nonzero vectors. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartMean`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartMean.lean) | For p ≥ 2 and bounded charts related by left-invertible changes of coordinates at each reached vertex, `chartMatrix_square` gives C² = (p^t−1)C. When t ≥ 2, `lineMean_idempotent` gives e² = e. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineCut`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineCut.lean) | Given compatible paths and charts for prime p and t ≥ 2, and GR = TᵀG for a positive symmetric metric G, `lineMean_orthogonal` makes e an orthogonal projector. For a G-self-adjoint A commuting with T, `line_cut_system` gives the cut system. |
+| [`Analysis/LinearAlgebra/Matrices/RationalStabilizerMetric`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalStabilizerMetric.lean) | For positive sizes s(j), `stabilizerMetric_pivots` gives positive pivots for G = diag(1/s(j)). Theorem `stabilizer_balance_cell` converts R(j,k)s(k) = T(k,j)s(j) into equality of the (j,k) entries of GR and TᵀG. |
+| [`Combinatorics/RepeatedSupport`](Lean/IPRADerivations/Combinatorics/RepeatedSupport.lean) | For a block of positive length, `copies_sum` counts the nonzero positions in s copies of the block as s times the original support size. |
+| [`Combinatorics/RepeatedSupportMatch`](Lean/IPRADerivations/Combinatorics/RepeatedSupportMatch.lean) | Given a bijection between active labelled choices, `matching_sum` equates the two support sizes times their respective label counts. Theorem `matching_fibers` specializes this to fibers with indicator weights. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEdgeMatch`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEdgeMatch.lean) | Given a bijection from return choices j → k with labels at k to forward choices k → j with labels at j for each vertex pair, `reversed_counts` gives R(j,k)s(k) = T(k,j)s(j). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameStabilizerCut`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameStabilizerCut.lean) | With positive stabilizer sizes, `lineBalance_of_reversal` derives GR = TᵀG from a labelled reversal. For prime p and t ≥ 2, compatible paths and charts yield an orthogonal mean by `stabilizer_line_mean`. A G-self-adjoint operator commuting with T then gives `stabilizer_line_cut`. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32071,9 +32076,21 @@ gives [C² = cC](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Mat
 
 If G is a positive symmetric metric with GR = TᵀG, the
 [line mean is orthogonal](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineCut.lean). The same data give a cut
-system for any G-self-adjoint A commuting with T. Constructing a
-global arithmetic family with these paths, chart changes and balance
-remains open.
+system for any G-self-adjoint A commuting with T.
+
+#### Balance from labelled reversals
+
+Give each vertex j a positive stabilizer size s(j). For each pair j,k,
+assume a bijection between the individual return moves j → k with one
+of s(k) labels and forward moves k → j with one of s(j) labels.
+[Repeating the supports](Lean/IPRADerivations/Combinatorics/RepeatedSupport.lean) and
+[matching the labelled choices](Lean/IPRADerivations/Combinatorics/RepeatedSupportMatch.lean) give
+[R(j,k)s(k) = T(k,j)s(j)](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEdgeMatch.lean). For the
+[inverse stabilizer metric](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalStabilizerMetric.lean) G = diag(1/s(j)), this
+implies GR = TᵀG. With compatible paths and charts this makes the
+[line mean orthogonal](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameStabilizerCut.lean). A commuting G-self-adjoint
+operator then gives the cut. Constructing the global arithmetic
+family and its reversal maps remains open.
 
 #### A prime product for the selected progression
 

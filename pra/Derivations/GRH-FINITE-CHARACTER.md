@@ -1719,6 +1719,14 @@ $GR=T^\top G$ gives [orthogonality of $e$](Lean/IPRADerivations/AnalyticNumberTh
 Theorem `line_cut_system` further assumes a $G$-self-adjoint operator
 commuting with $T$.
 
+For positive stabilizer sizes $s(j)$, take
+$G=\operatorname{diag}(1/s(j))$. Suppose each pair $j,k$ admits
+a [bijection of labelled choices](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEdgeMatch.lean) between return moves
+$j\to k$ with a label at $k$ and forward moves $k\to j$ with a label
+at $j$. Counting gives $R(j,k)s(k)=T(k,j)s(j)$, hence
+[metric balance](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameStabilizerCut.lean) $GR=T^\top G$. The arithmetic instance
+still needs these reversal maps.
+
 Realizing the full line action, including the change of lattice, and
 proving the required mixed trace rows remain open.
 
