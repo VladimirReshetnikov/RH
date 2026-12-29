@@ -6093,6 +6093,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalRadicalLinear`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRadicalLinear.lean) | Theorem `solution_unique` proves uniqueness of the algebra-linear solution in the radical. Theorems `solution_congr`, `solution_add` and `solution_scale` show that the inverse respects matrix equality, addition and rational scaling. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAffineSolution`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAffineSolution.lean) | For p-integral W, T, Y and a rational solution Z of WZ + Y = ZT, `cleared_affine_count` gives the homogeneous count modulo every pᵏ for the target pᵉY when e is at least the clearing exponent of Z. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedAffine`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedAffine.lean) | For p-integral square tables W, Z, Y, T with W and Z block matrices over the algebra, `evaluated_affine_count_modAt` transfers WZ + Y ≡ ZT modulo pᵏ through a normalized eigenrow at k ≥ 1 and gives the homogeneous count for the evaluated target. |
+| [`Analysis/LinearAlgebra/Matrices/RationalEntryExpansion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEntryExpansion.lean) | Expand a rectangular rational matrix in row order. Starting at zero, `prefix_succ` adds the next entry times its matrix unit and `prefix_full` recovers the original matrix. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRadicalLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRadicalLift.lean) | For a fixed splitting with projector P, `response_spec` solves KD + P(X ⊗ I)(I − P) = DK in the radical for rational X. Theorem `response_sum` shows that replacing X by X + cY replaces D(X) by D(X) + cD(Y). |
+| [`Analysis/LinearAlgebra/Local/RationalUnitClearing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClearing.lean) | Sum the clearing exponents of the images of the matrix units. Theorem `uniform_clearing` uses this sum to clear the image of any p-integral input for which the operation respects the expansion from zero through the full matrix. |
+| [`Analysis/LinearAlgebra/Local/RationalResponseClearing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResponseClearing.lean) | Fix the splitting and the prime p. With e = `responseExp`, `integral_response` gives a p-integral algebra-linear D in the radical solving KD + pᵉP(X ⊗ I)(I − P) = DK for every p-integral rational matrix X. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32864,6 +32868,24 @@ under evaluation. The resulting affine count equals the homogeneous
 count for the evaluated m by m matrices. The clearing exponent above
 depends on the solution Z. A common exponent for a family of targets
 requires a separate bound.
+
+#### A uniform denominator for the radical equation
+
+Fix a prime p and a splitting of the algebra-linear action K with
+Fitting projector P. For a rational m by m matrix X, form the
+label Y(X) = P(X ⊗ I)(I − P), where the identity has size h, the
+dimension of the algebra. The [solution D(X) in the radical](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRadicalLift.lean)
+of KD(X) + Y(X) = D(X)K is rational-linear in X.
+
+To bound denominators before choosing X, [expand X one entry at a time](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEntryExpansion.lean).
+Let e be the sum of the clearing exponents of D on the m² matrix
+units. Each term in the expansion of a p-integral X has a p-integral
+coefficient. Thus [the same power pᵉ clears every partial sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClearing.lean).
+In particular, [`integral_response`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResponseClearing.lean) gives
+a p-integral algebra-linear H = pᵉD(X) in the radical satisfying
+KH + pᵉY(X) = HK. The exponent is independent of X and of any later
+choice of precision or normalized eigenrow. Passing to local coordinates
+still requires control of the coordinate maps.
 
 #### A prime product for the selected progression
 
