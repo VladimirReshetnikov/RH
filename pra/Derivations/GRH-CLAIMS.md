@@ -6578,6 +6578,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitPullback`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitPullback.lean) | For prime p, a well-formed matrix K, p-integral selected coefficients and an in-range row, `chartHit_iff` identifies integrality and a hit in the scaled coordinates with acceptance of K and agreement of its original residue with the specified point. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockStepTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockStepTrace.lean) | For Q = P + ZL with UZ = ZW and LZ = I, `weighted_trace_extend` gives tr(UQ) = tr(UP) + tr(W). In a block rank computation over a field, `advance_weightedCount` preserves the identity between the weighted trace and the pivot count times tr(W). |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockScanTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockScanTrace.lean) | For a field-linear idempotent A and a scalar W in the regular representation, `weighted_trace_count` gives tr((I ⊗ W)A) = r·tr(W), where r is the block pivot count of A. |
+| [`Analysis/LinearAlgebra/Matrices/RationalProjectorPartialTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectorPartialTrace.lean) | For a field-linear idempotent A with r block pivots, `partialTrace_projector` identifies the sum of the diagonal blocks with rI. Theorem `partialTrace_pair` gives the same trace pairing against every scalar in the regular representation. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35738,6 +35739,13 @@ This accounts for the contribution of one successful block pivot.
 Let A be a field-linear idempotent and W a scalar in the regular
 representation. The block scan counts r pivots, each contributing
 tr(W). By [`weighted_trace_count`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockScanTrace.lean), tr((I ⊗ W)A) = r·tr(W).
+
+Let T(A) be the sum of the diagonal blocks of a field-linear
+idempotent A with r block pivots. By [`partialTrace_pair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectorPartialTrace.lean),
+T(A) and rI have equal trace pairings with every field scalar.
+A nonzero difference would have an inverse in the same algebra,
+so testing against that inverse gives [`partialTrace_projector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectorPartialTrace.lean),
+the identity T(A) = rI.
 
 #### Evaluating products and intertwining equations
 
