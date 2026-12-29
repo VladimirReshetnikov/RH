@@ -6950,6 +6950,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitCriterion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitCriterion.lean) | For prime q, d ≥ 1, p ≥ 2, j < f and in-range prefix and tail, assume a multiplicative action with a commuting test U. For H built from a seed Z, W = UJ and B = L₀, `orbitCriterion.exactTrace` gives every slot trace identity from the image test on H and W, the row test on HB and Xᵀ and W(HB) = HXᵀ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRestrictedTraceProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRestrictedTraceProduct.lean) | Given V = MP, PB = BQ and X = BTL, `test_restrict_product` proves tr(VX) = tr((LMB)QT) without requiring M to preserve the image of B. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRestrictedSlotTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRestrictedSlotTrace.lean) | For a multiplicative action with a commuting test U, prime q, d ≥ 1, p ≥ 2, j < f and in-range prefix and tail, write the regular action as MᵢP and put Q = LPB. Theorem `restrictedSlotLinks.exactTrace` uses PB = BQ, X = BTL, UJ = SR, RS = (QT)ᵀ and A(gᵢ)S = S(LMᵢB)ᵀ to derive the exact trace for every slot value i. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSpanSlotTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSpanSlotTrace.lean) | For a regular span with basis B and reader L, `slotRestriction.basis` gives PB = BQ. With T = XᵘYʷ⁺¹, the two factorizations UJ = SR and RS = (QT)ᵀ and the restricted links yield the exact trace for (BXL)ᵘ(BYL)ʷ⁺¹ by `restrictedSlotLinks.spanPowers`, under the same field, index, action and test hypotheses. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38231,6 +38232,15 @@ the exact trace identities for one sign from the equations
 A(gᵢ)S = S(LMᵢB)ᵀ for every marked value i, where gᵢ is
 the lifted inverse. Only the factor P has to preserve the
 image of B.
+
+For a regular span with basis B and reader L, the equation
+PB = BQ follows from [`slotRestriction.basis`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSpanSlotTrace.lean).
+Take T = XᵘYʷ⁺¹ on this span. Since LB = I, extending T
+gives the actual product (BXL)ᵘ(BYL)ʷ⁺¹ even when u = 0.
+Under the same field, index, action and test hypotheses,
+[`restrictedSlotLinks.spanPowers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSpanSlotTrace.lean) derives the exact trace for
+this product from UJ = SR, RS = (QT)ᵀ and the restricted
+links. The second exponent must be positive.
 
 #### Evaluating products and intertwining equations
 
