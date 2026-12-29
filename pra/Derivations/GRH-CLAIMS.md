@@ -6175,6 +6175,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearDegree`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearDegree.lean) | Two-sided inverses modulo P ≥ 2 force matching dimensions, so `size_of_inverse_pairs` gives equal label counts at every base q. With the intertwining equations, `shearDegree_eq` also equates the products of the label counts and the homogeneous counts. |
 | [`Analysis/LinearAlgebra/Local/RationalShearTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearTransport.lean) | For p-integral data with VFB ≡ 0 and UGX ≡ 0 modulo pᵏ in the frame (X, Y, Z, V), `embed_transport` gives F(BAU)G ≡ X(YFB)A(UGZ)V. If GF ≡ I and J + FHG ≡ 0, `cancel_conjugate` gives JF + FH ≡ 0 and HG + GJ ≡ 0 at the same precision. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTransportLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTransportLift.lean) | For an in-range word z modulo pᵏ and p-integral L and Q, `rationalLift_through` identifies the lift of LzQ with L lift(z) Q modulo pᵏ. For k ≥ 1 and maps preserving the chosen columns, `transported_opposite` proves that the embedded lift of the negated transported word cancels the transported embedding modulo pᵏ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameComparison`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameComparison.lean) | For k ≥ 1 and maps preserving the chosen columns modulo pᵏ, `packedBlock_comparison` uses GF ≡ FG ≡ I and KG ≡ GL to compare the packed diagonal actions. The comparison reverses, preserves shear degree for every label base q and transports moves when pᵏ = hq and q ≥ 2. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33407,6 +33408,22 @@ Suppose ST and TS are p²ᵃ times their respective identities and
 T is p-integral. Multiplying AS ≡ SA′ at precision 2a + k by T
 on both sides and cancelling p²ᵃ gives A′T ≡ TA at precision k.
 This reversal requires no integrality assumption on S.
+
+#### Comparing moves using one intertwining equation
+
+Let M = pᵏ with k ≥ 1. Suppose F, G, K and L preserve the chosen
+columns in their respective frames modulo M, with GF ≡ FG ≡ I
+and KG ≡ GL. Write W, T and W′, T′ for the packed diagonal blocks
+of K and L. Take H from the top block YFB of F and J from the
+bottom block UGZ of G. Then [`packedBlock_comparison`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameComparison.lean)
+gives two-sided inverses for H and J and the equations HW = W′H
+and TJ = JT′. The top equation follows by inverting the top
+block of G.
+
+The comparison reverses and preserves the shear degree at every
+label base q. For M = hq with q ≥ 2, `frameComparison_move`
+takes a valid pair (R, z) to the label HRJ modulo q and the
+solution HzJ modulo M.
 
 #### Weighted row tests by reversible shears
 
