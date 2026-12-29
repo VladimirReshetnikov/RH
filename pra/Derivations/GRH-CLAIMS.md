@@ -6881,6 +6881,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCharacteristicClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCharacteristicClasses.lean) | For prime p and m ≥ 1, give each p-integral m × m input a class below M with a p-integral representative having the same characteristic polynomial. Then `characteristicClasses.regroup` obtains every signature sum by grouping the class totals according to the signature indices of the representatives. |
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalGroupingCongruence`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalGroupingCongruence.lean) | If two programs agree on both the tag and the weight code at every input below K, `grouped_congr` gives identical sum codes at every label. Theorem `grouped_zero` gives zero for every group if all input weights have the scalar zero code. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedClassCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedClassCancellation.lean) | For prime p, m ≥ 1 and p-integral representatives with the prescribed characteristic polynomials, `characteristicClasses.replace` preserves every signature sum when each representative is given its class total. If all class totals are zero, `characteristicClasses.cancel` gives zero at every signature index, including the rejection index. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalMaskedSumError`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalMaskedSumError.lean) | For two rational sums with the same binary mask, let Eᵢ be nonnegative at all N inputs and bound the absolute difference of the terms wherever the mask is one. Then `selectedError.bound` bounds the absolute difference of the masked sums by the sum of all Eᵢ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37753,6 +37754,13 @@ list has the same sum at every signature index as the original
 inputs. In particular, [`characteristicClasses.cancel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedClassCancellation.lean)
 shows that cancellation within each class survives repeated
 signatures and also applies to the rejection index L.
+
+Take two lists of N rational weights and keep the same
+indices in both. Let Eᵢ ≥ 0 for all i and require Eᵢ to bound
+the absolute difference of the two weights at each retained
+index. By [`selectedError.bound`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalMaskedSumError.lean), the absolute difference
+of the retained sums is at most the sum of all Eᵢ. The
+discarded weights need no comparison.
 
 #### Evaluating products and intertwining equations
 
