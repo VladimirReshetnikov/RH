@@ -6380,6 +6380,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueList`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueList.lean) | Read the last field of each residue record as a scalar coefficient. For prime p and m ≥ 1, `residueList_rows` puts the rows of each matrix of a valid list in the row space of the radical Gram matrix. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueRow`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueRow.lean) | For prime p and m ≥ 1, `residueRow_rows` puts D in the radical Gram row space if D agrees at every column with the identity row of the weighted matrix sum from one valid list. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePointSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePointSum.lean) | At prime p and m ≥ 1, `residueRow_sum` computes the weighted identity row at column j as the sum of cᵢ tr(Pᵢ(X) Oᵢ) with X = W(j)⁻¹. The calculation itself needs no occupancy assumption. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointPresentation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointPresentation.lean) | For prime p and m ≥ 1, a valid list giving the pointwise trace identity for D at every column yields a presentation by `pointPresentation_intro`. Theorem `pointPresentation_rows` puts D in the radical Gram row space. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34495,6 +34496,12 @@ The [term for record i](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithme
 sums the operators of that piece above X. By [`residueRow_sum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePointSum.lean),
 the sum of these scalars gives the weighted identity row at j.
 This evaluation needs no occupancy assumption.
+
+For prime p and m ≥ 1, assume that one valid list gives
+D(j) = ∑ᵢ cᵢ tr(Pᵢ(W(j)⁻¹) Oᵢ) as rationals for every column j.
+Then [`pointPresentation_intro`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointPresentation.lean) takes the list length and
+parameter as a witness, and [`pointPresentation_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointPresentation.lean) gives
+the radical Gram row condition for D. The list may be empty.
 
 #### Evaluating products and intertwining equations
 

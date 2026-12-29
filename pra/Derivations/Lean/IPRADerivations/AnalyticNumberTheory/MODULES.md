@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,493 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,494 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1203,6 +1203,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueList`](ModularArithmetic/MatrixTuples/ColumnResidueList.lean) | Shear multiplicities | Read the last field of each residue record as a scalar coefficient. For prime p and m ≥ 1, `residueList_rows` puts the rows of each matrix of a valid list in the row space of the radical Gram matrix. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueRow`](ModularArithmetic/MatrixTuples/ColumnResidueRow.lean) | Shear multiplicities | For prime p and m ≥ 1, `residueRow_rows` puts D in the radical Gram row space if D agrees at every column with the identity row of the weighted matrix sum from one valid list. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePointSum`](ModularArithmetic/MatrixTuples/ColumnResiduePointSum.lean) | Shear multiplicities | At prime p and m ≥ 1, `residueRow_sum` computes the weighted identity row at column j as the sum of cᵢ tr(Pᵢ(X) Oᵢ) with X = W(j)⁻¹. The calculation itself needs no occupancy assumption. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointPresentation`](ModularArithmetic/MatrixTuples/ColumnPointPresentation.lean) | Shear multiplicities | For prime p and m ≥ 1, a valid list giving the pointwise trace identity for D at every column yields a presentation by `pointPresentation_intro`. Theorem `pointPresentation_rows` puts D in the radical Gram row space. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockTransport`](ModularArithmetic/MatrixTuples/PackedBlockTransport.lean) | Shear multiplicities | For maps preserving the chosen columns modulo pᵏ, `packedBlock_inverse` gives exact packed right inverse identities for k ≥ 1, and `packedBlock_intertwining` gives exact packed intertwining equations for both diagonal blocks. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedThroughMaps`](ModularArithmetic/MatrixTuples/PackedThroughMaps.lean) | Shear multiplicities | The map Z ↦ LZQ preserves addition, respects intertwining equations and commutes with reduction to a divisor of the modulus. For P ≥ 2, `through_retract` recovers each in-range Z using L′L = I and QQ′ = I. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveTransport`](ModularArithmetic/MatrixTuples/PackedShearMoveTransport.lean) | Shear multiplicities | For P = hq with P, q ≥ 2, LW = W′L and TQ = QT′, `shearMove_transport` sends a move (R, Z) to (LRQ modulo q, LZQ modulo P). With one-sided inverses, `through_reverse` recovers an in-range word even when each transport negates its result. |
