@@ -6563,6 +6563,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSharedDepth`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSharedDepth.lean) | For a finite family, `sharedDepth` takes the maximum over ordered pairs using the first member’s relation on the second. At any exponent a at least that large, `sharedDepth.bounds` supplies the splitting cost, coefficient depth, separation and signature length bounds for every pair. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAcceptedTable`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAcceptedTable.lean) | In each row, `acceptedTable` requires a p-integral matrix and p-integral coefficients for the selected test, with an in-range shear candidate. For prime p, `acceptedTable.coverage` gives a matching position for every matrix in the family. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSharedRecords`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSharedRecords.lean) | The program `localFamily` evaluates all matrices at one row, and `sharedTests` records the common degree bound m + a and the test parameters for each representative. Theorem `acceptedRow.of_localFamily` applies the selected test to the evaluated matrix. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedFamily`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedFamily.lean) | For a finite family of p-integral block actions over a field with mh ≥ 1 and a resolved relation per action, `resolvedFamily.accepted` reuses one test per evaluated signature. At or above the shared depth, a unit basis eigenrow of precision at least 2(4a + 1) suffices. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35674,6 +35675,12 @@ Use [`localFamily`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/
 For each prospective representative, [`sharedTests`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSharedRecords.lean)
 stores the degree bound m + a and the polynomial parameters.
 Equal lookup keys give equal signatures of the evaluated matrices.
+
+For prime p, let each p-integral block action in the family have
+a resolved relation over the field, with mh ≥ 1. Choose a at least
+the shared depth and a unit basis eigenrow of precision at least
+2(4a + 1). Then [`resolvedFamily.accepted`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedFamily.lean) gives an accepted
+table using only the test at the first occurrence of each signature.
 
 #### Evaluating products and intertwining equations
 
