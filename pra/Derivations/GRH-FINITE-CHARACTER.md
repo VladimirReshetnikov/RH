@@ -1805,8 +1805,26 @@ For a monic $H$ of degree $d$ over $\mathbf F_p$, the conditions
 $j\ge 2$ and $jd=n$ force $H(C)=C+aI$. With $a\ne 0$ the line
 action is invertible. With $a=0$ the quotient action is invertible.
 Thus [the reduced matrix satisfies $H(C)^j\ne 0$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrimeAnnihilator.lean).
-The local result leaves Cayley–Hamilton, descent of the annihilating
-relation and the arithmetic realization of the word open.
+
+### From a finite modulus to the line word
+
+Let $M$ be a square matrix modulo $Q\ge 2$ and $p$ a prime divisor
+of $Q$. Suppose $(M\bmod p)R=RC$ and $LR=I$ for the word $C$ above.
+[Reduction](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerReduction.lean) and [restriction to this frame](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerIntertwine.lean)
+give
+
+$$
+H(M)^j=0\bmod Q \quad\Longrightarrow\quad H(C)^j=0\bmod p.
+$$
+
+Thus [`reduced_word_no_power_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReducedLineWord.lean) excludes
+the left side for monic $H$, $j\ge 2$ and $j\deg H=n$, where $n$ is
+the prime dimension of the frame. The other coefficients can use
+arbitrary natural representatives.
+
+The [Cayley–Hamilton schema](Lean/IPRADerivations/Algebra/CayleyHamiltonGeneral.lean) fixes the matrix size in Lean.
+The variable-size packed theorem, descent to a relation modulo $Q$
+and the arithmetic construction of the frame remain open.
 
 ### Open inputs
 

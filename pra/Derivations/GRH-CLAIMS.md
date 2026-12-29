@@ -5931,6 +5931,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTriangularFlag`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTriangularFlag.lean) | For an upper block triangular matrix with invertible tail block, `triangular_lineFlag` reads the first coordinate and tail actions. Theorem `axis_and_tail` gives nonzero coordinate maps when the tail has positive dimension. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLineWord`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLineWord.lean) | Over a prime field, `translated_word_shift_power_ne_zero` rules out nilpotent scalar shifts of Aₖ⋯A₀B. Each Aᵢ kills the common line, B preserves it, and all factors act invertibly on the common quotient. The line and quotient must be nonzero. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrimeAnnihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrimeAnnihilator.lean) | For a reduced word C of this form on the first axis and tail in prime dimension n over a prime field, `translated_word_no_power_annihilator` gives H(C)ʲ ≠ 0 for a monic polynomial H of degree d with reduced coefficients when j ≥ 2 and jd = n. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReductionSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReductionSum.lean) | For p dividing Q with p, Q ≥ 2, `changeBase_add` and `changeBase_scalarMatrix` show that reduction from Q to p preserves matrix sums and natural scalar matrices. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarResidue`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarResidue.lean) | Modulo p ≥ 2, `scalarMatrix_rem` replaces the scalar by its residue and `scalarMatrix_congr` identifies the matrices of congruent natural scalars. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerReduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerReduction.lean) | For p dividing Q with p, Q ≥ 2, `reduce_power_annihilator` carries H(M)ʲ = 0 modulo Q to the reduced matrix modulo p using the same natural coefficients. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerIntertwine`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerIntertwine.lean) | Modulo p ≥ 2, `horner_intertwine` gives H(M)R = RH(C) from MR = RC. With LR = I, `restrict_power_annihilator` transfers H(M)ʲ = 0 to H(C)ʲ = 0. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReducedLineWord`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReducedLineWord.lean) | If reduction modulo a prime divisor of Q acts on a split invariant frame of prime dimension n by a translated line word, `reduced_word_no_power_annihilator` excludes H(M)ʲ = 0 modulo Q for monic H with j ≥ 2 and j deg H = n. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32228,9 +32233,29 @@ so [either witness](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/
 If n is prime, j ≥ 2 and jd = n, then d = 1. For a monic polynomial H
 of degree d over the residue field, H(C) is therefore a scalar shift.
 Theorem [`translated_word_no_power_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrimeAnnihilator.lean)
-gives H(C)ʲ ≠ 0 for the reduced matrix. The argument leaves
-Cayley–Hamilton, descent of an annihilating relation to this reduction
-and the global arithmetic application open.
+gives H(C)ʲ ≠ 0 for the reduced matrix.
+
+#### Reduction to a split invariant frame
+
+Let M be a packed square matrix modulo Q ≥ 2 and p a prime divisor
+of Q. Reduction preserves [sums and scalar matrices](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReductionSum.lean).
+[Scalars depend only on their residues](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarResidue.lean), so
+[Horner evaluation and powers](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerReduction.lean) use the same natural
+coefficients at both moduli.
+
+Suppose M reduced modulo p acts on a [split invariant frame](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerIntertwine.lean)
+by the preceding word C. Thus (M mod p)R = RC and LR = I. If
+H(M)ʲ = 0 modulo Q, reduction and restriction give H(C)ʲ = 0 modulo p.
+For prime frame dimension n, j ≥ 2 and j deg H = n,
+[`reduced_word_no_power_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReducedLineWord.lean) therefore excludes
+H(M)ʲ = 0 modulo Q for monic H. Only its leading coefficient must be
+normalized. The ambient dimension may differ from n.
+
+[`Algebra.CayleyHamiltonGeneral`](Lean/IPRADerivations/Algebra/CayleyHamiltonGeneral.lean) derives Cayley–Hamilton
+for integer matrices of each fixed Lean size. A uniform proof for
+packed matrices with size given by an iPRA term, descent of the global
+annihilating relation to a finite modulus and construction of the
+arithmetic frame remain open.
 
 #### A prime product for the selected progression
 
