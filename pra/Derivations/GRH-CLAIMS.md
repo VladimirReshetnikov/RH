@@ -5898,6 +5898,16 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalMeanRetraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanRetraction.lean) | For positive natural c, set e = C/c and L = We. From WV = I and CV = cV, `mean_retract` gives LV = I. From VWC = C, `mean_project` gives VL = e. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMeanPowerLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanPowerLift.lean) | Let Q be the symmetrized coarse power. Given LV = I, XV = VP, Xe = eX and AV = VQ, `powerLift_of_mean` gives the lift for eX when VL = e. Theorem `powerLift_of_marked_mean` only needs XVL = Xe in place of VL = e. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartRetraction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartRetraction.lean) | For p, t ≥ 2 and compatible charts with moves confined to each class and its representative reachable from every member, let V pull back by the class map and L read the line mean e at representatives. Then `coarseMean_pullback` gives LV = I and `pullback_coarseMean` gives VL = e. |
+| [`Foundations/BoundedClassMaps`](Lean/IPRADerivations/Foundations/BoundedClassMaps.lean) | For a bounded equivalence relation, `class_section` splits the class map by its least representatives and `related_section` relates each element to its chosen representative. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartHits`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartHits.lean) | `chartRow_hit` gives a nonzero count at the destination of any nonzero vector. For p ≥ 2, `chartRow_self` uses the distinguished coordinate line to reach the starting vertex. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartRelation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartRelation.lean) | For p ≥ 2 and compatible paths and charts, `chart_equivalence` proves that having nonzero destination count defines an equivalence relation on vertices. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartQuotient`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartQuotient.lean) | Under the path and chart hypotheses for p ≥ 2, `canonical_chart_fibers` numbers the classes of the support relation and verifies that each vertex reaches its least representative. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameCanonicalMean`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameCanonicalMean.lean) | For p, t ≥ 2 and compatible paths and charts, `chart_retract` and `chart_project` give LV = I and VL = e for the inclusion and retraction computed from the chart. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMeanCompression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanCompression.lean) | Given a cut system, a cut mark, LV = I and VL = e, `powerLift_of_compression` derives a power lift from LAV = Q and LXV = P, with Q the symmetrized coarse power. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPowerLiftTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerLiftTransport.lean) | `transport_powerLift` carries a power lift through a split inclusion intertwining the tested operators when the mark is transported by the inclusion and its left inverse. |
+| [`Analysis/LinearAlgebra/Matrices/RationalShiftTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftTransport.lean) | For two cut systems with the same shift coefficient, `intertwine_cut_mean` shows that intertwining T and S also intertwines the means. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCutSummand`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCutSummand.lean) | For cut systems with the same shift coefficient, `powerLift_of_summand` lifts a marked test from one summand along a split inclusion intertwining A, T and S, given the transported mark. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartPowerLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartPowerLift.lean) | For p, t ≥ 2, compatible paths and charts, a cut system with the chart mean and a cut mark, `chart_powerLift` gives a power lift if the compressed operator and mark equal the prescribed symmetrized power and coarse mark. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32113,7 +32123,28 @@ At degree i write Q for the sum of the coarse power and its adjoint.
 If AV = VQ, XV = VP and Xe = eX, the [power lift](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanPowerLift.lean)
 follows for the mark eX = VPL. For an inclusion in one summand,
 `powerLift_of_marked_mean` allows XVL = Xe in place of VL = e.
-The arithmetic class data and intertwining identities remain open.
+
+#### Computing the classes from the chart support
+
+Assume p, t ≥ 2 and compatible paths and charts. Relate j to k when
+C(j,k) is nonzero. Each vertex [reaches itself](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartHits.lean) along
+the distinguished line. Two vertices reaching a common destination
+have the same count row, so the first reaches the second. This gives
+an [equivalence relation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartRelation.lean). Its [least representatives](Lean/IPRADerivations/Foundations/BoundedClassMaps.lean)
+give the [class numbers](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartQuotient.lean) and hence the
+[computed V and L](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameCanonicalMean.lean) with LV = I and VL = e.
+
+Under the cut system and mark hypotheses, [compression](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanCompression.lean)
+recovers the intertwining identities. Theorem [`chart_powerLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartPowerLift.lean)
+still requires LAV = Q and LXV = P for the prescribed symmetrized
+power Q and coarse mark P in these coordinates.
+
+A [split inclusion](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerLiftTransport.lean) can carry a local lift into a
+common space. For cuts with the same shift coefficient, intertwining
+T and S [intertwines the means](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftTransport.lean). If the inclusion also
+intertwines A and the outer mark is the transported inner mark, the
+[lift from one summand](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCutSummand.lean) uses the composite inclusion
+and retraction.
 
 #### A prime product for the selected progression
 

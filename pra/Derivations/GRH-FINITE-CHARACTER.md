@@ -1738,9 +1738,22 @@ Then the [chart retraction](Lean/IPRADerivations/AnalyticNumberTheory/ModularAri
 At degree $i$ put $Q_i=B^i+(B^i)^{\dagger_H}$. Given
 $AV=VQ_i$, $XV=VP$ and $Xe=eX$, [`powerLift_of_mean`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanPowerLift.lean)
 gives `powerLift` for $eX=VPL$. In a larger direct sum the weaker
-condition $XVL=Xe$ suffices in place of $VL=e$. The class data and
-these operator identities still need to be supplied for the arithmetic
-family.
+condition $XVL=Xe$ suffices in place of $VL=e$.
+
+The path and chart hypotheses make $C(j,k)\ne 0$ an
+[equivalence relation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartRelation.lean). Numbering the classes by
+their [least representatives](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartQuotient.lean) computes $V$ and $L$
+from the chart support and mean. With the cut system and mark laws,
+[`chart_powerLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartPowerLift.lean) reduces the remaining action tests to
+
+$$
+LAV=Q_i,\qquad LXV=P.
+$$
+
+These two identities still require an arithmetic proof for the
+prescribed test and mark. The [summand transport](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCutSummand.lean)
+passes a local lift to a common cut space given a split inclusion
+intertwining $A,T,S$, a common shift coefficient and a transported mark.
 
 Realizing the full line action, including the change of lattice, and
 proving the required mixed trace rows remain open.
