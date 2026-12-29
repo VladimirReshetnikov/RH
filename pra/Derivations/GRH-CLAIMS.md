@@ -6080,6 +6080,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalMonicQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMonicQuotient.lean) | For Q² = Q and QKQ = QK, `monic_map` gives QD(K) = D(QK)Q. A nonzero V with QV = V and D(QK)V = 0 proves D(K) singular by `monic_singular`. Over a field, `nilpotent_cap` supplies a seed and a pivot bound when the quotient has positive dimension and D(K) has zero stable power. |
 | [`Analysis/LinearAlgebra/Matrices/RationalQuotientStep`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuotientStep.lean) | Given a positive-dimensional quotient and a monic degree-d operator with zero stable power, `reduction` computes a new monic polynomial of degree 1 ≤ s ≤ d whose value on the original action is singular, and a quotient of dimension exactly s less. |
 | [`Analysis/LinearAlgebra/Matrices/RationalInvariantMonic`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInvariantMonic.lean) | For a nonzero proper field projector P with PKP = KP in field dimension m and block size h ≥ 1, `invariant_monic` computes a monic D of degree 1 ≤ d < m with D(K) singular. Theorems `identity_quotient` and `count_identity` initialize the quotient at dimension m. |
+| [`AnalyticNumberTheory/Primes/Elementary/PrimeQuotientDescent`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/PrimeQuotientDescent.lean) | For prime m with 1 < d < m, q ≤ m and d ∣ (m − q), `advance` gives q′ ≥ 1 and d ∣ (m − q′) when q′ + d = q. Both this subtraction and a restart at q = m with smaller d decrease (m + 1)d + q by `fuel_remove` and `fuel_restart`. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPrimeState`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeState.lean) | For prime dimension m over the field, keep a monic D of degree 1 ≤ d < m with D(K) singular and a quotient of dimension q ≥ 1 with d ∣ (m − q). If d > 1 and D(K) has zero stable power, `proposal_spec` preserves these conditions and decreases (m + 1)d + q. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPrimeTransition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeTransition.lean) | Theorem `transition` verifies the step that preserves a finished state and otherwise reduces the measure. The stopping test checks for degree one or a nonzero stable power by comparing canonical matrix entries. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPrimeTermination`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeTermination.lean) | Starting with a monic D of degree 1 ≤ d < m and D(K) singular in prime dimension m, `run_budget` bounds the step count plus the remaining measure until termination. Theorem `result_spec` gives a valid finished state after (m + 1)² steps. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPrimeSplitting`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeSplitting.lean) | For a nonzero proper invariant subspace given by a field projector in prime dimension, `invariant_dichotomy` computes a scalar translate with zero stable power or a nonzero proper commuting projector. In the second case, `resolved_radical` conjugates a right radical translate using the same polynomial coefficients. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32760,9 +32765,38 @@ Each field pivot contributes h to the rational trace, so
 
 Theorem [`reduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuotientStep.lean) combines these results
 for one step. The degree can stay the same and the new quotient can
-have dimension zero. A bounded iteration still has to show how to
-obtain a singular operator with nonzero stable power under the
-hypotheses of the application.
+have dimension zero in general.
+
+#### Splitting in prime dimension
+
+Suppose the field dimension m is prime. Let K act over a field of block
+size h ≥ 1, and give a nonzero proper K-invariant subspace by a field
+projector P with PKP = KP. Theorem
+[`invariant_dichotomy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeSplitting.lean) computes a field
+element Z and proves the following alternative in iPRA.
+
+* The scalar translate K + I ⊗ Z has zero power at exponent mh.
+* The computed monic polynomial gives a nonzero proper field projector R
+  commuting with K, namely the Fitting projector of its value at K.
+
+The [iteration](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeState.lean) starts with the singular monic
+operator above and the full quotient. It keeps the degree d and quotient
+dimension q subject to 1 ≤ d < m, 1 ≤ q ≤ m and d ∣ (m − q).
+The [stopping test](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeTransition.lean) accepts degree one
+or a nonzero stable power. Otherwise take one reduction step. If s < d,
+restart with the new polynomial and q = m. If s = d, keep the old
+polynomial and reduce q by d. This [leaves a positive dimension](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/PrimeQuotientDescent.lean),
+since reaching zero would imply d ∣ m with 1 < d < m.
+Each change decreases (m + 1)d + q. Theorem
+[`result_spec`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeTermination.lean) proves that
+(m + 1)m + m + 1 = (m + 1)² steps suffice.
+
+In the second case, take a field matrix Y with RY = Y and YR = 0.
+Put L = K(I + Y) and form R′ from L using the same polynomial.
+Theorem [`resolved_radical`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeSplitting.lean) gives
+W = R′ − R with RW = W, WR = 0 and (I − W)K(I + W) = L.
+The application still needs to exclude the nilpotent translate, justify
+the averaging over the relevant radical and prove cancellation.
 
 #### A prime product for the selected progression
 

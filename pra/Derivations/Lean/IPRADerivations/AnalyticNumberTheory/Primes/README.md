@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **37 Lean modules** across 4 subdirectories. Prime number theorems: elementary infinitude and least prime factors, Bertrand's postulate, Chebyshev counting bounds, and Brun/Vaughan progression identities.
+This directory contains **38 Lean modules** across 4 subdirectories. Prime number theorems: elementary infinitude and least prime factors, Bertrand's postulate, Chebyshev counting bounds, and Brun/Vaughan progression identities.
 
 ## Subdirectories
 
@@ -10,7 +10,7 @@ This directory contains **37 Lean modules** across 4 subdirectories. Prime numbe
 |---|---:|---|
 | `Bertrand/` | 8 | Constructive Bertrand's postulate via central binomial factors, growth bounds, and finite prime certificates. |
 | `Counting/` | 11 | Chebyshev upper/lower bounds on π(x) and θ(x), primorial bounds ([short-interval primorial bounds](Counting/PrimorialInterval.lean)), and Golomb's theorem. |
-| `Elementary/` | 10 | Least prime factor, Euclid's theorem, Frobenius binomial congruence, Mersenne exponents, and primes mod 4. |
+| `Elementary/` | 11 | Least prime factor, Euclid's theorem, Frobenius binomial congruence, Mersenne exponents, and primes mod 4. |
 | `Progressions/` | 8 | Brun elementary counting, Gram bounds/certificates, [Vaughan’s identity](Progressions/VaughanIdentity.lean), [character sums for gcd weights](Progressions/OneSidedCharacterTransfer.lean), [conductor corrections](Progressions/OneSidedConductorCorrection.lean), and [binary logarithm bounds](Progressions/OneSidedDyadicTransfer.lean). |
 
 ## Bertrand witnesses
@@ -38,6 +38,14 @@ for any two prime numerals from a strict comparison.
 Suppose `b = tv` for positive coprime `t,v`. If each prime `p ≤ C`
 that does not divide `t` is coprime to `b`, the
 [quotient test](Elementary/FactorialAvoidance.lean) gives `gcd(v,C!) = 1`.
+
+## Removing equal blocks from a prime total
+
+Let m be prime and 1 < d < m. Start at q = m and keep d ∣ (m − q).
+If q′ + d = q, [`advance`](Elementary/PrimeQuotientDescent.lean) preserves
+divisibility and gives q′ ≥ 1. A zero remainder would force d ∣ m.
+The measure (m + 1)d + q decreases both on removing a block of size d
+and on restarting at m with a smaller block size.
 
 ## Truncated differences at factorial scale
 
