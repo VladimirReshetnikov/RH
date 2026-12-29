@@ -6235,6 +6235,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalChartQuadratic`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChartQuadratic.lean) | In disjoint p-integral charts let X = BYC + FZD with Y and Z p-integral. If CK ≡ JC and DK ≡ LD modulo pˢ, `chartSum_quadratic` transfers the bounds YJY ≡ 0 and ZLZ ≡ 0 to XKX ≡ 0 at the same precision. |
 | [`Analysis/LinearAlgebra/Local/RationalChartLinear`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChartLinear.lean) | For p-integral chart data intertwining K with J and L modulo pˢ, `chartSum_linear` combines YJ ≡ JY + HJR and ZL ≡ LZ + HLS into XK ≡ KX + HKW for X = BYC + FZD and W = BRC + FSD. The charts may overlap. |
 | [`Analysis/LinearAlgebra/Local/RationalInverseCorner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInverseCorner.lean) | Let B, C, D, U and L be p-integral with BC + DU = I, CB = I and UB = 0. If LK ≡ I and UKB ≡ 0 modulo pᵏ with k ≥ 1, `inverse_corner` gives ULB ≡ 0 at the same precision. |
+| [`Analysis/LinearAlgebra/Local/RationalDualLinear`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDualLinear.lean) | For p-integral L, Y and R with JᵀL ≡ LJᵀ ≡ I modulo pˢ, `dualMove_linear` takes YJ ≡ JY + HJR to ZL ≡ LZ + HLS for Z = −Yᵀ and S = −Rᵀ. The identity ZLZ = (YLᵀY)ᵀ transfers the quadratic bound. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34051,6 +34052,17 @@ Correcting that left inverse gives a p-integral inverse of W.
 Thus [`inverse_corner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInverseCorner.lean) cancels W from
 (ULB)W ≡ 0 and obtains ULB ≡ 0 modulo pᵏ. The single inverse
 congruence LK ≡ I suffices.
+
+#### Transferring the tests to the dual chart
+
+Put Z = −Yᵀ and S = −Rᵀ. Suppose L, Y and R are p-integral
+and JᵀL ≡ LJᵀ ≡ I modulo pˢ. Take the negative transpose of
+YJ ≡ JY + HJR and multiply by L on both sides. The two
+inverse congruences give ZL ≡ LZ + HLS at the same precision
+by [`dualMove_linear`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDualLinear.lean).
+
+In the quadratic term the signs cancel, giving ZLZ = (YLᵀY)ᵀ.
+Any entrywise valuation bound on YLᵀY thus holds for ZLZ.
 
 #### Weighted row tests by reversible shears
 
