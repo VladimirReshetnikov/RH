@@ -6633,6 +6633,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStandardMass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStandardMass.lean) | The sum of sample weights at code j in the original coordinates modulo p^(5a + 1) is `standardMass`. By `standardOrbit_at`, the weight assigned to j is the mass at its least conjugate. The samples supply the entire weight table. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMatchedCells`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMatchedCells.lean) | For each accepted code, compare its mass in scaled coordinates with the mass of its least conjugate in the original coordinates. Checking the code at its own residue suffices. Theorem `matchedCells.error` gives the same error bound at every target X with coefficient one. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLatticeComparison`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLatticeComparison.lean) | For prime p and T ≥ 1, let M count all chart records and S all matrix codes per record. By `latticeComparison.error`, an error of at most 1/((S + 1)(M + 1)T) at each accepted code yields a bound of 1/((M + 1)T) per record for every target residue. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleTrace.lean) | For a resolved family and matching samples at the required depth and precision, `traceApproximation_of_latticeComparison` uses the same weighted samples for both estimates. At trace scale T, allow 1/(2T) for the fixed trace at each residue and 1/(2T(M + 1)(S + 1)) per accepted code for M records with S codes each. The samples determine the central weight and the coefficient is one. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36079,6 +36080,36 @@ matrix codes per record. For prime p and T ≥ 1, assume the two
 masses differ by at most 1/((S + 1)(M + 1)T) at each accepted code
 of every record. Then [`latticeComparison.error`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLatticeComparison.lean) gives an
 error of at most 1/((M + 1)T) per record for every target residue.
+
+Take a prime q splitting at every precision in the rational field
+algebra of dimension h. Let d ≥ 1 and dh ≥ 1. Use a resolved
+family of L q-integral block matrices. Each sample must be a
+q-integral block matrix with a q-integral right inverse and match
+a listed matrix on the first dh block power traces. Choose a at
+least the shared depth and a unit basis eigenrow of precision
+at least 2(4a + 1). Evaluate the samples at this row.
+
+Let T be the prescribed trace scale, M = L·pieceLimit(q,a,d)
+the number of records and S = (q^(5a + 1))^(d²) the number of
+matrix codes per record. Two estimates on the same evaluated
+samples with the same signed rational weights suffice.
+
+1. For each tuple index v in range, [`coarseComparison`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleTrace.lean)
+   requires the fixed trace at v to differ by at most 1/(2T) from
+   the total weight at the residue tupleDual(q,d,v) modulo q.
+2. For each record and every code j accepted at its own residue,
+   require a difference of at most 1/(2T(M + 1)(S + 1)) between
+   the mass at j on the scaled lattice and the mass at the least
+   conjugate of j on the standard lattice. Both codes use modulus
+   q^(5a + 1). In scaled coordinates, count only samples preserving
+   the lattice, whose complementary directions are scaled by qᵃ.
+
+By [`sampleErrors.of_comparisons`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleTrace.lean), these estimates give the
+sample error bounds with coefficient one. The standard masses
+at the least conjugates supply the central weight, so no separate
+weight table is needed. Under the stated hypotheses,
+[`traceApproximation_of_latticeComparison`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleTrace.lean) gives the trace
+approximation at scale T.
 
 #### Evaluating products and intertwining equations
 
