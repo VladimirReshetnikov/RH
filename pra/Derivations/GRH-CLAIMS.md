@@ -6719,6 +6719,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCrossTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCrossTraces.lean) | For prime p, assume UP + RV = I and PU + VR = I with U and V p-integral. If PX ≡ YP and XR ≡ RY modulo pᵏ, `trace_of_opposite_maps` gives congruent traces for X and Y. For p-integral X and Y of the same size, `signature_of_opposite_maps` gives identical signatures of every length at that precision. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameRetractions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameRetractions.lean) | In a local frame at prime p, let F = BC, G = DU, P = F + pᵃG and R = pᵃP⁻¹. Theorem `frameScale_retractions` gives FP + RG = PF + GR = I. For p-integral X and Y with PX ≡ YP and XR ≡ RY modulo pᵏ, `frameScale_signature` gives equal power trace signatures of any length at precision k. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameRecovery.lean) | For prime p, a local frame with scale P and k ≥ a + t, `frameScale_recover_at` turns PX ≡ YP modulo pᵏ into X ≡ P⁻¹YP modulo pᵗ. If X is p-integral, `inScaledFrame_integral_of_at` gives p-integrality of the recovered matrix. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIntertwiningKeys`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIntertwiningKeys.lean) | For prime p and p-integral P, R, X and Y, compare the pair of residues (PX, XR) with (YP, RY) modulo pᵏ. Theorems `keys_match` and `keys_eq` equate a match with both intertwining congruences. Both keys lie below `pairLimit` and depend only on the input residues. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36711,6 +36712,13 @@ Recovering the matrix uses only the first congruence.
 If k ≥ a + t, [`frameScale_recover_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameRecovery.lean) gives
 X ≡ P⁻¹YP modulo pᵗ. If X is p-integral, so is P⁻¹YP,
 even for t = 0.
+
+For prime p and p-integral P, R, X and Y,
+[encode (PX, XR) and (YP, RY)](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIntertwiningKeys.lean) as pairs of matrix
+codes modulo pᵏ. Both keys lie below the same bound
+[`pairLimit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIntertwiningKeys.lean). They agree exactly when
+PX ≡ YP and XR ≡ RY modulo pᵏ. Replacing either input by a
+congruent p-integral matrix preserves its key.
 
 #### Evaluating products and intertwining equations
 
