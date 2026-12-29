@@ -6293,6 +6293,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedReversal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedReversal.lean) | For prime p and e ≥ 2a, shear frames at every vertex give reversal for the marked counts by `reversals`. The frame degrees are positive. From a nonzero count, `first` supplies a retained decoration and `same_degree` gives equal endpoint degrees. |
 | [`Analysis/LinearAlgebra/Local/RationalInverseMotion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInverseMotion.lean) | Under the shear reduction hypotheses with UB = 0, CB = I, UD = I and UKB vanishing at precision 2a + k, `inverse_motion` makes L = (I − M)K(I + M) p-integral and congruent to K(I − BRU) modulo pᵏ. Its diagonal blocks agree with those of K at precision a + k and ULB = UKB. |
 | [`Analysis/LinearAlgebra/Local/RationalShearNeighborhood`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearNeighborhood.lean) | Require X, MX, XM and MXM to vanish at precision k. If M² = 0, `neighborhood.move` and `neighborhood.unmove` preserve this condition under conjugation by I ± M. If pᵃM is p-integral, precision 2a + k on X suffices by `neighborhood.of_bound`. |
+| [`Analysis/LinearAlgebra/Local/RationalShearFlag`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlag.lean) | At n = 2e + k, `strongPlane` requires the plane relations at precision n and UAB vanishing at precision n + e. A plane at precision n + e suffices. For p-integral K commuting with A at precision n, `strongPlane.corner` gives UKB vanishing at precision e + k. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33159,6 +33160,13 @@ applies the response hypothesis to Y = BXU for each p-integral
 b by (m − b) matrix X. The resulting p-integral z = CZD solves
 (CKB)z + HX ≡ z(UKD) modulo pᵏ. The frame and H are independent
 of X. This gives solvability for targets HX even when p divides H.
+
+For n = 2e + k, strengthen the plane by requiring UAB to
+vanish at precision n + e. A plane with both congruences
+at precision n + e gives this condition by
+[`strongPlane.of_deeper`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlag.lean). For p-integral K with AK ≡ KA
+at precision n, [`strongPlane.corner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlag.lean) gives UKB ≡ 0 at
+precision e + k.
 
 #### Recovering the action after clearing denominators
 
