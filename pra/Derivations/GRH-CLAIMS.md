@@ -6177,6 +6177,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTransportLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTransportLift.lean) | For an in-range word z modulo pᵏ and p-integral L and Q, `rationalLift_through` identifies the lift of LzQ with L lift(z) Q modulo pᵏ. For k ≥ 1 and maps preserving the chosen columns, `transported_opposite` proves that the embedded lift of the negated transported word cancels the transported embedding modulo pᵏ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameComparison`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameComparison.lean) | For k ≥ 1 and maps preserving the chosen columns modulo pᵏ, `packedBlock_comparison` uses GF ≡ FG ≡ I and KG ≡ GL to compare the packed diagonal actions. The comparison reverses, preserves shear degree for every label base q and transports moves when pᵏ = hq and q ≥ 2. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameReversal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameReversal.lean) | Given a frame comparison with M = hq and q ≥ 2, `frameComparison_reversal` sends a valid shear move (R, z) to (−HRJ modulo q, −HzJ modulo M). Reversal with the inverse blocks recovers both original words. |
+| [`Analysis/LinearAlgebra/Local/RationalReverseBases`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReverseBases.lean) | Suppose F and G preserve the chosen columns at precision 2a + k, GF ≡ I at precision a + k and the embedded parameters cancel after transport at precision a + k. Then `reverse_bases` preserves the column condition, the full transitions at precision k and the two blocks used for reversal at precision a + k. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReverseBases`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReverseBases.lean) | For F and G preserving the chosen columns at precision 2a + 1 and GF ≡ I modulo pᵃ⁺¹, `packed_reverse_bases` uses an in-range word and its reverse to produce p-integral transitions unchanged modulo p. The two packed blocks for reversing the word agree exactly at modulus pᵃ⁺¹. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33435,6 +33437,23 @@ the label −HRJ modulo q and the solution −HzJ modulo M. Theorem
 pair is valid in the second frame. The inverse identities H′H = I
 and JJ′ = I modulo M hold modulo q as well. Reversing with H′ and
 J′ therefore recovers R and z exactly.
+
+#### Precision of the reverse changes of basis
+
+Suppose F and G preserve the chosen columns at precision 2a + k.
+For p-integral rectangles z and y, let M = p⁻ᵃBzU and N = p⁻ᵃXyV.
+Assume GF ≡ I and XyV + F(BzU)G ≡ 0 at precision a + k.
+Then [`reverse_bases`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReverseBases.lean) shows that
+G′ = (I − M)G(I − N) and F′ = (I + N)F(I + M) remain p-integral
+and preserve the chosen columns at precision 2a + k. The full
+matrices satisfy G′ ≡ G and F′ ≡ F at precision k. The two blocks
+CG′X and VF′D agree with CGX and VFD at precision a + k.
+
+Take k = 1 and use the lifts of a packed word and its reverse
+modulo pᵃ⁺¹ for z and y. Their embedded parameters cancel after
+transport at precision a + 1. Thus [`packed_reverse_bases`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReverseBases.lean)
+recovers both packed blocks at the full word modulus pᵃ⁺¹,
+even though the full matrices are compared only modulo p.
 
 #### Weighted row tests by reversible shears
 
