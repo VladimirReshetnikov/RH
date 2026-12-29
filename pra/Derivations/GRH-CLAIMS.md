@@ -6699,6 +6699,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedResidue`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedResidue.lean) | For prime p, `listedValue.eq_of_code` shows that the filter has the same value on p-integral matrices with the same code modulo pˢ for s = 2(4a + 1) + (mh)². By `listedWeights.hit`, a unit with a listed signature keeps the entire input weight at its code. |
 | [`Analysis/LinearAlgebra/Local/RationalTraceUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceUnit.lean) | For prime p and p-integral m × m matrices A and B with the same first m rational power traces, `unimodular_of_traces` gives a p-integral Smith inverse for B whenever A has a p-integral inverse. |
 | [`Analysis/LinearAlgebra/Local/RationalCommonSignatures`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCommonSignatures.lean) | For m ≥ 1, equality of the first m rational power traces gives equality at every exponent by `sameTraces.power`. Theorem `sameTraces.signature` then gives identical trace signatures at every length and precision. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceInvertible`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceInvertible.lean) | For prime p and p-integral m × m matrices with equal first m rational power traces, `frameTest_eq_of_traces` gives equal invertibility tests modulo p. The proof lifts a successful test to an integral inverse and transfers it using the determinant. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36586,6 +36587,11 @@ common polynomial of degree less than m. Equality of the first m
 rational power traces thus yields [equality at every exponent](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCommonSignatures.lean).
 In particular, [`sameTraces.signature`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCommonSignatures.lean) gives equal signatures
 at every precision and length.
+
+A successful unit test modulo p lifts to a p-integral inverse.
+For p-integral matrices with the same first m rational power
+traces, this transfers success in either direction. Theorem
+[`frameTest_eq_of_traces`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceInvertible.lean) gives equality of the test bits.
 
 #### Evaluating products and intertwining equations
 
