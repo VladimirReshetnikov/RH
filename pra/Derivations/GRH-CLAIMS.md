@@ -6754,6 +6754,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalFiberTranslation`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalFiberTranslation.lean) | Suppose f permutes the first N indices and t(f(i)) = a exactly when t(i) = b. Theorem `translated_sum` writes the sum of W over the fiber of a as the sum of W(f(i)) over the fiber of b. Arbitrary signed rational weights and encodings are allowed. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceTranslation.lean) | For a selected shear cell at prime p, take units X and Y with matching keys at signature precision. Theorems `pieceClass.sourceTranslation` and `pieceClass.targetTranslation` verify the test identities for the source and target tags under left multiplication by X and Y, respectively. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentitySum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentitySum.lean) | At signature precision with modulus at least two, assume a unit X carries the tag test at the identity to the test at X by left multiplication. Theorem `carriesIndex.sum` expresses the raw total at the tag of X as a sum of W(XZ) over codes Z tagged like the identity. The inverse of X drops out of the summand. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedUnits`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedUnits.lean) | For an accepted chart code j at prime p, take in-range X and Y with matching keys at signature precision and X reducing to j modulo p^(5a + 1). Theorem `chartHit.matchedUnits` proves both codes invertible modulo pˢ for s = 2(4a + 1) + (mh)² and gives their computed inverses. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36940,6 +36941,14 @@ the raw total at the chosen key as a sum over the fiber of the
 identity. The source uses W(XZ) where S(Z) = S(I). The target
 uses W(YZ) where T(Z) = T(I). The two identity fibers can differ.
 Their equality of weighted sums still needs proof.
+
+For a chart hit at j, take in-range codes X and Y modulo pˢ,
+where s = 2(4a + 1) + (mh)². Suppose X reduces to j modulo
+p^(5a + 1) and the source key of X equals the target key of Y.
+The chart test gives invertibility modulo p for X, and the
+matching keys transfer it to Y. Theorem
+[`chartHit.matchedUnits`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedUnits.lean) supplies both inverses modulo
+pˢ needed for the two permutations.
 
 #### Evaluating products and intertwining equations
 
