@@ -6737,6 +6737,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySum.lean) | At a fixed frame and precision, `keySum` adds the raw weights of all matrix codes with a given tag. Theorems `sourceTag_sum` and `targetTag_sum` show that for either map the sum is independent of the cell code, signature list and lookup parameters. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyBalance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyBalance.lean) | For every source lift whose code modulo p^(5a + 1) is j, `balancedKeys` requires equality of the two unfiltered sums at its source key. Theorem `balancedKeys.atIndex` recovers this equality for any signature list and lookup parameters. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyFibers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyFibers.lean) | For prime p and a selected cell with balanced keys, `balancedKeys.targetFull` proves full retention and equal raw sums on both fibers at the key of a retained target. For p-integral polynomial coefficients, `balancedKeys.sourceFull` gives the result starting from a retained source. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBalancedMass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBalancedMass.lean) | For prime p, a selected shear cell j with p-integral coefficients and balanced keys, `balancedKeys.mass` proves exact equality of the filtered masses in the scaled and original coordinates at j. Both lists run over all matrix codes at signature precision. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36836,6 +36837,13 @@ equal raw sums on both fibers. Starting from a retained source,
 [`balancedKeys.sourceFull`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyFibers.lean) uses p-integral polynomial
 coefficients to find the target partner and obtains the same
 conclusion.
+
+With these hypotheses, take every matrix code at signature
+precision once on each side. Theorem [`balancedKeys.mass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBalancedMass.lean)
+gives equality of the filtered mass in scaled coordinates at j
+and the filtered mass in the original coordinates at j. Balance
+compares entire fiber sums, so differing numbers of lifts
+require no correction factor.
 
 #### Evaluating products and intertwining equations
 
