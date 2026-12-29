@@ -31,9 +31,9 @@ def orbitCriterion (A : PTm 2) (q p d f j r t a h c U m y l X Z : PTm n) :=
   let k := l*Simultaneous.total q p d f
   let H := orbitMatrix A q p d f j a h c U m y l Z
   let B := fixedAction q p d f j r t l zero
-  jointTest H (matMul H B m k k) (testedIdentity A q d a h c U m y) (transpose X k k) m k m k
+  twoSidedTest H (matMul H B m k k) (testedIdentity A q d a h c U m y) (transpose X k k) m k m k
 
-ipra_subst orbitCriterion [subst_jointTest,subst_orbitMatrix,subst_matMul,subst_fixedAction,
+ipra_subst orbitCriterion [subst_twoSidedTest,subst_orbitMatrix,subst_matMul,subst_fixedAction,
   subst_testedIdentity,subst_transpose,Simultaneous.subst_total]
 
 theorem orbitCriterion.of_products
@@ -45,7 +45,7 @@ theorem orbitCriterion.of_products
       Γ ⊢[PRAAx] matEq (matMul (matMul D H k m k) (fixedAction q p d f j r t l zero) k k k)
         (transpose X k k) k k) :
     Γ ⊢[PRAAx] orbitCriterion A q p d f j r t a h c U m y l X Z :=
-  jointTest.of_solution src (matEq_trans (matEq_symm tgt) (matMul_assoc _ _ _ _ _ _ _))
+  twoSidedTest.of_solution src (matEq_trans (matEq_symm tgt) (matMul_assoc _ _ _ _ _ _ _))
 
 theorem orbitCriterion.exactTrace (hf : Γ ⊢[PRAAx] field q d) (hp : Γ ⊢[PRAAx] le two p)
     (hj : Γ ⊢[PRAAx] lt j f)
@@ -56,7 +56,7 @@ theorem orbitCriterion.exactTrace (hf : Γ ⊢[PRAAx] field q d) (hp : Γ ⊢[PR
     (ok : Γ ⊢[PRAAx] orbitCriterion A q p d f j r t a h c U m y l X Z) :
     Γ ⊢[PRAAx] exactSlotTrace A q p d f j r t a h c U m y l X := by
   dsimp only [orbitCriterion] at ok
-  have sol := jointTest.solve ok
+  have sol := twoSidedTest.solve ok
   exact orbitMatrix.exactTrace hf hp hj act comm hr ht sol.andE₁
     (matEq_trans (matMul_assoc _ _ _ _ _ _ _) (matEq_symm sol.andE₂))
 

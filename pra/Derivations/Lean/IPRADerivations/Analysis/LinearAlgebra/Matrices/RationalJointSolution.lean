@@ -24,7 +24,7 @@ open RationalMatrixTraceAndProjectors (matMul_sub_left matSub_congr_matEq matAdd
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B W Y D m k t r : PTm n}
 
-def jointTest (A B W Y m k t r : PTm n) :=
+def twoSidedTest (A B W Y m k t r : PTm n) :=
   inImage A W m k t ⋏ inRows B Y t r k ⋏
     matEq (matMul W B m t r) (matMul A Y m k r) m r
 
@@ -32,16 +32,16 @@ def jointSolution (A B W Y m k t r : PTm n) :=
   matAdd (matMul (kernel A m k) (correction Y B k t r) k k t)
     (coordinates A W m k t) k t
 
-ipra_subst jointTest [subst_inImage,subst_inRows,subst_matEq,subst_matMul]
+ipra_subst twoSidedTest [subst_inImage,subst_inRows,subst_matEq,subst_matMul]
 ipra_subst jointSolution [subst_matAdd,subst_matMul,subst_kernel,subst_correction,subst_coordinates]
 
-theorem jointTest.of_solution
+theorem twoSidedTest.of_solution
     (l : Γ ⊢[PRAAx] matEq W (matMul A D m k t) m t)
     (s : Γ ⊢[PRAAx] matEq Y (matMul D B k t r) k r) :
-    Γ ⊢[PRAAx] jointTest A B W Y m k t r :=
+    Γ ⊢[PRAAx] twoSidedTest A B W Y m k t r :=
   .andI (of_factor l) (.andI (rows_of_factor s) (by ipra_mat_mul [l,s]))
 
-theorem jointTest.left (h : Γ ⊢[PRAAx] inImage A W m k t) (B Y r : PTm n) :
+theorem twoSidedTest.left (h : Γ ⊢[PRAAx] inImage A W m k t) (B Y r : PTm n) :
     Γ ⊢[PRAAx] matEq W (matMul A (jointSolution A B W Y m k t r) m k t) m t := by
   let C := correction Y B k t r
   have z := matEq_trans (matEq_symm (matMul_assoc (Γ := Γ) A (kernel A m k) C m k k t))
@@ -49,7 +49,7 @@ theorem jointTest.left (h : Γ ⊢[PRAAx] inImage A W m k t) (B Y r : PTm n) :
   exact ipra_chain matEq_trans [h,matEq_symm (matAdd_zero_left _ _ _),
     matEq_symm (matAdd_congr_matEq z (matEq_refl _ _ _)),matEq_symm (matMul_add_right _ _ _ _ _ _)]
 
-theorem jointTest.right (h : Γ ⊢[PRAAx] jointTest A B W Y m k t r) :
+theorem twoSidedTest.right (h : Γ ⊢[PRAAx] twoSidedTest A B W Y m k t r) :
     Γ ⊢[PRAAx] matEq Y (matMul (jointSolution A B W Y m k t r) B k t r) k r := by
   ipra_obtain ⟨_,rows,compat⟩ := h
   let G := inverse A m k
@@ -65,14 +65,14 @@ theorem jointTest.right (h : Γ ⊢[PRAAx] jointTest A B W Y m k t r) :
   exact matEq_symm (ipra_chain matEq_trans [matMul_add_left _ _ _ _ _ _,
     matAdd_congr_matEq (matEq_trans rest sub) main,matAdd_sub_cancel _ _ _ _])
 
-theorem jointTest.solve (h : Γ ⊢[PRAAx] jointTest A B W Y m k t r) :
+theorem twoSidedTest.solve (h : Γ ⊢[PRAAx] twoSidedTest A B W Y m k t r) :
     let D := jointSolution A B W Y m k t r
     Γ ⊢[PRAAx] matEq W (matMul A D m k t) m t ⋏ matEq Y (matMul D B k t r) k r :=
-  .andI (jointTest.left h.andE₁ B Y r) (jointTest.right h)
+  .andI (twoSidedTest.left h.andE₁ B Y r) (twoSidedTest.right h)
 
-#print axioms jointTest.of_solution
-#print axioms jointTest.left
-#print axioms jointTest.right
-#print axioms jointTest.solve
+#print axioms twoSidedTest.of_solution
+#print axioms twoSidedTest.left
+#print axioms twoSidedTest.right
+#print axioms twoSidedTest.solve
 
 end LeanProofs.IPRA.Analysis.RationalInnerInverse
