@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,729 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,730 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -504,6 +504,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalMonicIntegral`](Local/RationalMonicIntegral.lean) | Local matrix congruences | For prime p and p-integral K and sC, `scaled_lower_integral` gives p-integrality of each partial sum of the lower terms after scaling by s. If s is also p-integral, `scaled_monic_integral` extends this to the full scaled monic block polynomial at K. |
 | [`Analysis/LinearAlgebra/Local/RationalEvaluatedTrace`](Local/RationalEvaluatedTrace.lean) | Evaluation on a quotient | For a column u, row L and diagonal block sum T, `trace_rationalEvaluation` gives tr(ev(A)) = tr(uL T(A)). Thus `trace_reading_difference` writes the difference between two evaluated traces as L(T(A) − T(B))u. |
 | [`Analysis/LinearAlgebra/Local/RationalScalarDetection`](Local/RationalScalarDetection.lean) | Nonvanishing under local evaluation | Suppose Z is a p-integral matrix in the regular algebra of a field and e bounds the clearing exponent of the computed inverse. At a unit basis eigenrow of precision at least e + 1, `scalarEvaluation_zero` gives Z = 0 if LZu vanishes modulo p^(e + 1). |
+| [`Analysis/LinearAlgebra/Local/RationalTraceDetection`](Local/RationalTraceDetection.lean) | Nonvanishing under local evaluation | For p-integral block matrices over a field and a unit basis eigenrow of precision at least k, agreement of evaluated traces modulo pᵏ at k ≥ `traceDepth` implies equality of their diagonal block sums by `partialTrace_of_readings`. Thus their full traces agree exactly. |
 | [`Analysis/LinearAlgebra/Local/RationalAffineIntertwining`](Local/RationalAffineIntertwining.lean) | Local matrix congruences | Theorem `affine_intertwining` transfers WU ≡ UT through a rational translate and independent natural multipliers. The matrices can be rectangular and T can have denominators. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimitiveClearing`](Local/RationalPrimitiveClearing.lean) | Local matrix congruences | For rational z, `primitive_clearing` uses the least power r of p clearing z. Then r and the residue of rz cannot both vanish modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalKroneckerAction`](Local/RationalKroneckerAction.lean) | Local matrix congruences | For prime q and q-integral L,R,B, `actsLeft_kron` combines LA ≡ aL and RB ≡ bR modulo q^k into a left action of A ⊗ B on L ⊗ R with scalar ab. Theorems `kron_normalized` and `kron_normalizedAt` preserve normalization exactly and modulo q^k under the corresponding integrality hypotheses. |
