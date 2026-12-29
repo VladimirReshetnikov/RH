@@ -6692,6 +6692,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarMatch`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarMatch.lean) | For a resolved family over a field with mh ≥ 1, choose a at least the shared depth and a unit basis eigenrow of precision at least s = 2(4a + 1) + (mh)². Then `resolvedFamily.highCount` counts a p-integral Y once if it is invertible modulo p and matches the first m + a power traces of a listed evaluation modulo pˢ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarWitness`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarWitness.lean) | For prime p and a resolved family at the shared depth or higher with mh ≥ 1, set s = 2(4a + 1) + (mh)² and take row precision at least s. Theorem `resolvedFamily.highWitness` certifies a code from a p-integral unit with that code and matching traces through m + a modulo pˢ. The predicate `scalarSupport` records existence of such a unit and a listed index. |
 | [`Foundations/FiniteKeyMembership`](Lean/IPRADerivations/Foundations/FiniteKeyMembership.lean) | The bit `contains` tests whether a key occurs among the first N rows. Any matching row makes it one by `contains_of_hit`. If it is one, `contains_spec` certifies that lookup returns an index below N with the requested key, even if the key occurs more than once. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHighKey`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHighKey.lean) | With s = 2(4a + 1) + (mh)², `highKey` records the first m + a power traces of each evaluation modulo pˢ. Theorems `highKey.hit` and `highKey.spec` relate membership to an actual row, even for repeated signatures. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36521,6 +36522,11 @@ A [finite membership test](Lean/IPRADerivations/Foundations/FiniteKeyMembership.
 matching row into a bit. Any match sets the bit to one.
 If the bit is one, lookup returns an index in range with the
 requested key. Repeated keys are allowed.
+
+Apply the test to [the signatures of the L listed evaluations](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHighKey.lean).
+The key in each row records the first m + a power traces
+modulo pˢ, where s = 2(4a + 1) + (mh)². Theorem
+[`highKey.spec`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHighKey.lean) recovers a matching row from a successful test.
 
 #### Evaluating products and intertwining equations
 
