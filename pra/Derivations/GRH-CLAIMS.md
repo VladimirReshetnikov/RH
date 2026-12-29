@@ -6389,6 +6389,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFixedTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFixedTrace.lean) | For prime q, d ≥ 1 and p ≥ 2, fix j < f and the two in-range outer indices. If one valid list matches the trace difference at every local coordinate v with the point sum at W(v)⁻¹, `fixedTraceMatch_presentation` gives a presentation of that section. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointSections`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointSections.lean) | For prime q and d ≥ 1, assume each section of a row has a pointwise presentation. Theorem `pointSections_rows` gives local radical row inclusion. For j < f, `pointSections_slot` gives row inclusion at that tensor slot. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointSlots`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointSlots.lean) | For prime q and d ≥ 1, `pointSlots_rows` gives all slot conditions from pointwise presentations of every section. Theorem `shiftedRows_of_pointSlots` applies this to the reordered difference of two shifted product columns. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMatrixGap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixGap.lean) | Let n be the code of a rational matrix P. If all entries have absolute value at most B/T and B(n + 1) < T, `matEq_zero_of_smallEntries` gives P = 0. Theorem `matEq_zero_of_gap` takes T = B(n + 1) + 1. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34543,6 +34544,12 @@ for the same full row. For the reordered difference of two
 shifted product columns, [`shiftedRows_of_pointSlots`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointSlots.lean) thus
 gives the shifted row test. The readers stay fixed across
 slots and sections, while each section has its own list.
+
+For a rational matrix P with code n, every entry denominator
+is at most n + 1. If all entries have absolute value at most
+B/T and B(n + 1) < T, then [each numerator vanishes](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixGap.lean).
+Thus [`matEq_zero_of_smallEntries`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixGap.lean) gives P = 0, even if the
+fractions are unreduced.
 
 #### Evaluating products and intertwining equations
 
