@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,564 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,566 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -109,6 +109,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalSplittingTransport`](Matrices/RationalSplittingTransport.lean) | Local coordinates and evaluation | Given an algebra-linear intertwiner B with KB = BA and a rational left inverse, `resolved_transport` carries a resolved splitting of A to K with the same polynomial data. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorSplitting`](Matrices/RationalTensorSplitting.lean) | Local coordinates and evaluation | For square U of full column rank, `resolved_inBasis` transports a resolved splitting to (U ⊗ I)A(U⁻¹ ⊗ I) using the inverse computed from U. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledSectionRank`](Local/RationalScaledSectionRank.lean) | Local coordinates and evaluation | From UV ≡ pʳI modulo pʳ⁺¹, `scaled_section_inverse` gives an exact rational right inverse of U. For square U, `scaled_section_rank` proves full column rank and both inverse identities for the matrix computed from U alone. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaneActions`](Local/RationalPlaneActions.lean) | Local coordinates and evaluation | Let BC + DU = I, W = CKB and T = UKD. For p-integral C, D and UKB ≡ 0 modulo pᵏ, `stable_columns` gives KB ≡ BW and `stable_rows` gives UK ≡ TU at the same precision. |
+| [`Analysis/LinearAlgebra/Local/RationalShearEmbedding`](Local/RationalShearEmbedding.lean) | Local coordinates and evaluation | Assume KB ≡ BW and UK ≡ TU modulo pᵏ with p-integral B, U, Z, R. For X = BZU and Y = BRU, `embed_shear_equation` sends WZ + HWR ≡ ZT to KX + HKY ≡ XK modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDetectingBlock`](Matrices/RationalDetectingBlock.lean) | Nonvanishing under local evaluation | For a nonzero square matrix P over a field in its rational block representation, `detects` selects an invertible block of P and gives a right inverse computed from P and its dimensions. |
 | [`Analysis/LinearAlgebra/Local/RationalSectionVisibility`](Local/RationalSectionVisibility.lean) | Nonvanishing under local evaluation | If p-integral L and U satisfy LU ≡ I modulo pᵏ in positive dimension with k ≥ 1, `section_visible` shows that UL is nonzero modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockDetection`](Local/RationalBlockDetection.lean) | Nonvanishing under local evaluation | If pᵉ clears the inverse of the selected block of a nonzero field matrix P, `recover_tensor_factor` takes vanishing of (I ⊗ D)(pᵉP) at precision 2e + k to vanishing of D at precision k. |

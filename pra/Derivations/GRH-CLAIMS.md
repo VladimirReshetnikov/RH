@@ -6149,6 +6149,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMultiple`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMultiple.lean) | At a fixed modulus of at least two, `shearCounts_multiple` preserves the homogeneous count for every shear label when H is replaced by Hc for any natural c. Theorem `shearCounts_power` raises the exponent of a multiplier that is a power of the label base. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearTargetAdd`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearTargetAdd.lean) | For q ≥ 2 and M = hq ≥ 2, `shearTarget_add` takes sums of valid labels modulo q to sums of targets modulo M. Multiplication by h removes the carries from lifting the entries. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearReversal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearReversal.lean) | For q ≥ 2 and M = hq ≥ 2, `shearMove_reverse` sends a valid label R and solution Z to the valid pair (−R, −Z), negating modulo q and M respectively. Applying it twice recovers both parameters. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaneActions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneActions.lean) | Let BC + DU = I, W = CKB and T = UKD. For p-integral C, D and UKB ≡ 0 modulo pᵏ, `stable_columns` gives KB ≡ BW and `stable_rows` gives UK ≡ TU at the same precision. |
+| [`Analysis/LinearAlgebra/Local/RationalShearEmbedding`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearEmbedding.lean) | Assume KB ≡ BW and UK ≡ TU modulo pᵏ with p-integral B, U, Z, R. For X = BZU and Y = BRU, `embed_shear_equation` sends WZ + HWR ≡ ZT to KX + HKY ≡ XK modulo pᵏ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33179,6 +33181,20 @@ modulo M. Then [`shearMove_reverse`](Lean/IPRADerivations/AnalyticNumberTheory/M
 sends (R, Z) to (−R, −Z), with the first component taken modulo q
 and the second modulo M. This involution retains the multiplicities
 of distinct labels even when their targets coincide.
+
+#### Embedding a rectangular shear equation
+
+Let B, C, D, U be p-integral matrices with BC + DU = I. Set
+W = CKB and T = UKD. If UKB ≡ 0 modulo pᵏ, the differences
+KB − BW = D(UKB) and UK − TU = (UKB)C give
+[KB ≡ BW and UK ≡ TU](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneActions.lean) at the same
+precision. This allows a nonzero upper right block CKD.
+
+Take p-integral rectangles Z and R with WZ + HWR ≡ ZT modulo pᵏ.
+Multiply on the left by B and on the right by U. With X = BZU
+and Y = BRU, [`embed_shear_equation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearEmbedding.lean)
+gives KX + HKY ≡ XK modulo pᵏ. The same multiplier H works in
+the full matrix equation.
 
 #### Weighted row tests by reversible shears
 
