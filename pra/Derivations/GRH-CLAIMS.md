@@ -5735,6 +5735,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/PowerModulusReduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PowerModulusReduction.lean) | From `c^a ∣ B` and `e ≤ ak`, `divides` gives `c^e ∣ B^k`. If `u mod B^k = t` and `t < c^e`, `residue` gives `u mod c^e = t`. |
 | [`GRH/Completion/PrincipalLevelPrimeRank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/PrincipalLevelPrimeRank.lean) | Given `normData` for the progression modulus with `16 ∣ q`, `x ≥ 66` and `b ≤ 2^x`, `PrincipalLevelPrimeRank.choose` shows that for each `ℓ ≥ 2` one of the same two level primes is suitable for ℓ at `primeRank x`. |
 | [`GRH/Completion/OrdinaryQueryPrimeRank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimeRank.lean) | Under the supply guard, `query_base_bits` bounds the cofinal base by `2^x` at the cutoff x. For each prime ℓ, `query_prime_rank` shows both level numbers are prime and at least one is suitable for ℓ at the determinant rank `auxiliaryRank x = primeRank x`. At the actual query dimension `query_marked_radicals` gives cancellation at both places, and `query_powered_orbits` fixes one place per ℓ before quantifying over all exponents. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTupleCosetSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleCosetSum.lean) | For `p ≥ 2` and a list of in-range tuples g, `tuple_action_coset_sum` identifies entry (i,j) of the action sum times the translate table with the sum of `f(i⁻¹ g j)`, allowing repeated tuples. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorSeedAnnihilation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSeedAnnihilation.lean) | If `SC = 0`, `annihilate_aggregate` shows that the tensor power of S annihilates the difference of the tensor powers of A and A − C. For `q ≥ 2`, `annihilate_tensorSeeds` transfers the result to the tuple row order. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnVanishingProjector`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnVanishingProjector.lean) | Given `vanishingRadicals` for f over the specified field and `1 ≤ b < N`, the radical action sum annihilates both the translate table (`vanishing_annihilates`) and its column-space projector (`vanishing_projector_zero`). Theorem `vanishing_tensor_seeds` gives the corresponding test on marked tensor seeds. |
+| [`GRH/Completion/OrdinaryQueryMarkedCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedCancellation.lean) | For a regular witness under the supply guard and each positive proper width, `query_marked_cancellation` shows that the tensor tests annihilate the marked seed matrices at both level primes. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31488,6 +31492,26 @@ The supply guard gives a fixed pair of level primes. For each
 exceptional prime ℓ, at least one member of the pair is suitable
 for ℓ at the determinant rank. The signed prime comparison remains
 open.
+
+#### Cancellation on the marked seed matrices
+
+[Read a two-sided coset sum from a matrix entry](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleCosetSum.lean).
+For each pair of indices, the action sum times the translate table
+sums the values at `i⁻¹ g j` over the sampled tuples g.
+
+[Pass from the table to its column space](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnVanishingProjector.lean).
+For a positive proper width, vanishing of all radical sums implies
+that the radical action sum annihilates the translate table and
+its column-space projector.
+
+[Apply the test to every tensor factor](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSeedAnnihilation.lean).
+If `SC = 0`, then `SA = S(A − C)`. Their tensor powers agree.
+Undoing the row permutation gives the test on the marked seeds.
+
+[Use both level primes in the ordinary query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedCancellation.lean).
+Fix a regular witness under the supply guard. For each width
+`1 ≤ b < d`, the two tensor tests annihilate their respective
+marked seed matrices. The signed prime comparison remains open.
 
 #### A prime product for the selected progression
 

@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,324 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,326 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -11,6 +11,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalChainInclusion`](Matrices/RationalChainInclusion.lean) | Restricted rational chains | Under the diagram tests and regularity of the determinant factors, `ratio_nonzero` proves that the restricted ratio is nonzero. Then `lifted_full` gives full column rank on the selected inputs. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdentityTensorDot`](Matrices/RationalIdentityTensorDot.lean) | Kronecker products | For a rational `b × k` matrix `A`, `dot_id_right_step` shows that block `t` in row `aN+s` of `(A ⊗ I_N) Y` contributes just `A[a,t] Y[tN+s,j]` to column `j`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKroneckerIdentityLeft`](Matrices/RationalKroneckerIdentityLeft.lean) | Kronecker products | For a rational `b × N` matrix `F`, `scalar_dot_id_left` computes row `bp+r` of `(I_c ⊗ F) Y` from block `p` of the input column, including `N = 0`. The theorem `full_columns_id_left` preserves full column rank under this repetition. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTupleCosetSum`](Matrices/RationalTupleCosetSum.lean) | Tuple actions and tensor powers | For `p ≥ 2` and a list of in-range tuples g, `tuple_action_coset_sum` identifies entry (i,j) of the action sum times the translate table with the sum of `f(i⁻¹ g j)`, allowing repeated tuples. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorSeedAnnihilation`](Matrices/RationalTensorSeedAnnihilation.lean) | Tuple actions and tensor powers | If `SC = 0`, `annihilate_aggregate` shows that the tensor power of S annihilates the difference of the tensor powers of A and A − C. For `q ≥ 2`, `annihilate_tensorSeeds` transfers the result to the tuple row order. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdentityDot`](Matrices/RationalIdentityDot.lean) | Identity matrices | For `i < N` and arbitrary column `j`, `identity_dot_recode` computes the dot product of row `i` of the embedded rational identity with column `j` of `Z` as the canonical recoding of `Z[i,j]`. Theorem `identity_dot` gives the entry itself when it is canonical. |
 | [`Analysis/LinearAlgebra/Matrices/RationalUnitTest`](Matrices/RationalUnitTest.lean) | Identity matrices | At a model point, `matEq_of_cells` turns rational equality on each in-range cell into equality of rectangular matrices. For a square matrix, `identity_of_cells` recognizes the identity when cells select one exactly on the diagonal. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMatrixMagnitude`](Matrices/RationalMatrixMagnitude.lean) | Matrix perturbations | Theorem `error_at` reads a uniform absolute error at any entry of a rectangular rational matrix. For square matrices and Q ≥ 1, `matrix_distances` transfers the bound P/Q to the Gaussian embeddings. |

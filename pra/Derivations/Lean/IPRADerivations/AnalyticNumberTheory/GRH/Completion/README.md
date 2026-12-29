@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,963 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,964 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -743,6 +743,10 @@ Under the supply guard, `query_span_dimension` identifies the matrix
 dimension with the prime rank. Use `query_marked_radicals` for
 cancellation at both places. Use `query_powered_orbits` to choose one
 place for each exceptional prime ℓ, uniformly in all three exponents.
+
+[Test both marked seed matrices](OrdinaryQueryMarkedCancellation.lean).
+Use `query_marked_cancellation` with the supply guard and a positive
+proper width. Each test annihilates the corresponding seed matrix.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

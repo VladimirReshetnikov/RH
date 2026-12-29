@@ -116,16 +116,26 @@ theorem query_powered_orbits (ℓ : PTm 1) (guard : Γ ⊢[PRAAx] q.supplyGuard 
   · exact .orI₁ (powered_orbits h₁.andE₁ hd he left)
   · exact .orI₂ (powered_orbits h₂.andE₁ hd he right)
 
+theorem query_span_fields (guard : Γ ⊢[PRAAx] q.supplyGuard q.tailOrder) :
+    let e := querySpan q a
+    Γ ⊢[PRAAx] SpreadSingular.field e.q e.d ⋏ SpreadSingular.field e.p e.d := by
+  have src := (Prf.impI (q.supply_sources q.tailOrder)).ofNil.impE guard
+  have pair := (level_primes q.movingInputs cutoffCoordinate (movingOrder q.tailOrder)
+    (query_modulus q) src guard.andE₂.andE₂ guard.andE₂.andE₁).andE₁
+  have pos := le_trans Common.one_le_two (query_span_dimension_prime q a guard).andE₁.andE₁
+  exact .andI (.andI pair.andE₁.andE₁ (.andI pos pair.andE₁))
+    (.andI pair.andE₂.andE₁ (.andI pos pair.andE₂))
+
 theorem query_marked_radicals (guard : Γ ⊢[PRAAx] q.supplyGuard q.tailOrder) :
     let e := querySpan q a
     Γ ⊢[PRAAx] vanishingRadicals marked e.q e.d (markedData e.q e.d) ⋏
       vanishingRadicals marked e.p e.d (markedData e.p e.d) := by
-  have src := (Prf.impI (q.supply_sources q.tailOrder)).ofNil.impE guard
-  have pair := (level_primes q.movingInputs cutoffCoordinate (movingOrder q.tailOrder)
-    (query_modulus q) src guard.andE₂.andE₂ guard.andE₂.andE₁).andE₁
+  have h := query_span_fields q a guard
   have hd := (query_span_dimension_prime q a guard).andE₁
-  exact .andI (prime_dimension_radicals pair.andE₁ hd) (prime_dimension_radicals pair.andE₂ hd)
+  exact .andI (prime_dimension_radicals h.andE₁.andE₂.andE₂ hd)
+    (prime_dimension_radicals h.andE₂.andE₂.andE₂ hd)
 
+#print axioms query_span_fields
 #print axioms query_span_dimension
 #print axioms query_span_dimension_prime
 #print axioms query_span_prime_rank

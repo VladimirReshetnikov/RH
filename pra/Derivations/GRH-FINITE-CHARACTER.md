@@ -1458,6 +1458,25 @@ quantifiers over $u,i,j$. These facts supply cancellation and separation
 at the same dimension. The representation and determinant estimates
 listed below remain open.
 
+### From the marked function to the seed matrices
+
+Let $X$ be the table of translates of the marked function, $C$ the
+orthogonal projector onto its columns and $S$ the sum of the action
+matrices of $U_b$. The [entry formula](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleCosetSum.lean)
+gives $(SX)_{ij}=\sum_{u\in U_b} f(i^{-1}u j)=0$. Consequently
+[$SC=0$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnVanishingProjector.lean).
+This uses only the image of $X$, so it does not require an identification
+of $C$ with a particular scalar multiple of $X$.
+
+For $k$ places and allowed projector $A$, the columns with at least
+one marked factor use $A^{\otimes k}-(A-C)^{\otimes k}$. Since
+$SA=S(A-C)$, [the tensor test](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSeedAnnihilation.lean)
+annihilates this difference. The test on the actual seeds first undoes
+the permutation from tensor order to tuple order. Under the supply
+guard, [`query_marked_cancellation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedCancellation.lean)
+applies to both seed matrices of the ordinary query for every $0<b<n$.
+It uses the same width in all tensor factors.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
