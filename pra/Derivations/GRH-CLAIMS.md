@@ -6682,6 +6682,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicQuotient.lean) | For p-integral matrices with T of size r and χ_T p-integral, require QJ ≡ I, QT ≡ WQ and equality of the first r power traces of Z and W modulo p^(k + r²). Then `monicAnnihilatorAt.of_quotient_signature` gives χ_T(Z) ≡ 0 modulo pᵏ even if Z has a different size. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationAnnihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationAnnihilator.lean) | Write r = mh for the size of a p-integral block matrix T over a commutative rational algebra. At a unit basis eigenrow of positive precision at least k + r², match the first r traces of powers of a p-integral Z and ev(T) modulo p^(k + r²). Then `evaluation_annihilator` gives χ_T(Z) ≡ 0 modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalTracePrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTracePrecision.lean) | For p-integral matrices at prime p, `traceSignature_lower` passes equality of the first N power trace residues modulo pˢ to equality modulo pᵏ for every k ≤ s, keeping all N entries. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarRelationDepth`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarRelationDepth.lean) | Put k = 4a + 1 and s = 2k + (mh)². With row precision at least s and m + a ≥ (mh + 1)(deg(t) + 1), `relationAt.of_signature` derives the scalar characteristic relation modulo p^(2k) from equality of the first m + a power traces of Y and ev(B) modulo pˢ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36477,6 +36478,16 @@ For p-integral matrices at prime p, matching power signatures
 modulo pˢ give matching signatures modulo pᵏ whenever k ≤ s.
 By [`traceSignature_lower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTracePrecision.lean), the number of powers tested
 stays the same.
+
+Put k = 4a + 1. The exponent [`signatureDepth`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarRelationDepth.lean) is
+s = 2k + (mh)². Take a p-integral block matrix B and a monic block
+polynomial t over a commutative rational algebra of dimension h.
+For prime p use a unit basis eigenrow of precision at least s.
+If m + a ≥ (mh + 1)(deg(t) + 1), compare the first m + a power
+traces of a p-integral Y and ev(B) modulo pˢ. If they agree,
+[`relationAt.of_signature`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarRelationDepth.lean) gives the characteristic
+relation at the scalar image of Y modulo p^(2k). The extra
+(mh)² digits allow the divisions in Newton’s identity.
 
 #### Evaluating products and intertwining equations
 
