@@ -6451,6 +6451,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalTraceCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceCongruence.lean) | For prime p, `trace_bound` passes a common entry valuation bound to the trace and `trace_modAt` preserves congruence modulo pᵏ. By `trace_nontrivial`, excluding 0 and cm for the trace excludes 0 and cI for an m × m matrix. |
 | [`Analysis/LinearAlgebra/Local/RationalPowerTraceResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerTraceResidue.lean) | For prime p and p-integral square matrices A ≡ B modulo pᵏ, `power_modAt` gives Aⁱ ≡ Bⁱ for every natural i. By `powerTraceResidue_eq_of_modAt` their trace residues agree at the same precision. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceSplit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceSplit.lean) | For prime p, k = 4a + 1 and p-integral A with A² ≡ pᵃA modulo p²ᵏ, `traceSplit.choice` gives an in-range shear choice if tr(A) differs from 0 and pᵃm modulo pᵏ. Theorem `traceSplit.polynomial` applies this to A = F(K) for p-integral K and coefficients. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTracePiece`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTracePiece.lean) | For prime p and p-integral K and coefficients, `traceSplit.piece` turns the trace split of F(K) into a shear piece with width 1 ≤ b < m. The selected code gives K modulo p and a decoded sample congruent to K modulo p⁴ᵃ⁺¹. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34964,6 +34965,13 @@ pᵏ, [`traceSplit.choice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularAri
 index in range. For A = F(K), [`traceSplit.polynomial`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceSplit.lean)
 gives the corresponding polynomial choice when K and
 the coefficients are p-integral.
+
+Under these polynomial hypotheses, [`traceSplit.piece`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTracePiece.lean)
+gives a width 1 ≤ b < m and a shear piece using the diagonal
+blocks of K at depth a + 1. By [`shearPiece.selected`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTracePiece.lean), the
+code of K passes the mask. Its residue is K modulo p and
+the decoded sample agrees with K modulo p⁴ᵃ⁺¹. The test
+at depth 2k applies to F(K) before encoding.
 
 #### Evaluating products and intertwining equations
 
