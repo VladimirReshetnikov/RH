@@ -6102,6 +6102,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalSmithSlices`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithSlices.lean) | Let S be the Smith form of a p-integral square matrix. If XS ≡ 0 modulo pᴺ⁺ᵏ, `leading_columns` gives vanishing of the columns of X before the cut modulo pᵏ. Theorem `trailing_rows` gives vanishing of the rows of S from the cut onward modulo pᴺ. |
 | [`Analysis/LinearAlgebra/Local/RationalSmithPlane`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithPlane.lean) | Given a p-integral square A and XA ≡ 0 modulo pᴺ⁺ᵏ, `image_bound` gives XB ≡ 0 modulo pᵏ on the first columns B of the inverse left Smith transformation. The remaining rows U of the forward transformation satisfy UA ≡ 0 modulo pᴺ by `quotient_bound`. |
 | [`Analysis/LinearAlgebra/Local/RationalSmithProjector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithProjector.lean) | For p-integral A with A² ≡ cA modulo pᴺ⁺ᵏ, A nonzero modulo pᴺ and A ≢ cI modulo pᵏ, `projector_cut` gives a nonzero proper cut with AB ≡ cB modulo pᵏ and UA ≡ 0 modulo pᴺ. |
+| [`Analysis/LinearAlgebra/Local/RationalSlicedFrame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSlicedFrame.lean) | Cut the columns of a local basis into B, D and the rows of its inverse into C, U. Theorem `frame` gives p-integral slices with CB = I, UD = I, CD = 0, UB = 0 and BC + DU = I. |
+| [`Analysis/LinearAlgebra/Local/RationalPrecisionLoss`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrecisionLoss.lean) | For rational matrices, `cancelAt` takes pᵉX ≡ pᵉY modulo pᵉ⁺ᵏ to X ≡ Y modulo pᵏ without any integrality hypothesis on X or Y. |
+| [`Analysis/LinearAlgebra/Local/RationalPlanePairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlanePairing.lean) | For p-integral U, B, Z with UA ≡ 0, ZA ≡ 0, AB ≡ pᵉB and AZ ≡ pᵉZ modulo pᵉ⁺ᵏ, `radical_blocks` gives UZ ≡ 0 and ZB ≡ 0 modulo pᵏ. For p-integral K commuting with A modulo pᵉ⁺ᵏ, `invariant_plane` uses just the U and B conditions to give UKB ≡ 0 modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalLocalCompression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalCompression.lean) | With BC + DU = I and p-integral C, D, K, suppose UZ ≡ 0 and ZB ≡ 0 modulo pᵏ. Then `compress_equation` sends KZ + Y ≡ ZK to (CKB)z + CYD ≡ z(UKD) at the same precision with z = CZD. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaneLabel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneLabel.lean) | For p-integral A, B, U, X and natural c with AB ≡ cB and UA ≡ 0 modulo pᵏ, `sandwich_embed` gives A(BXU)(cI − A) ≡ c²BXU modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalLocalSylvester`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalSylvester.lean) | With p-integral complementary frames and the scaled projector and radical congruences, `local_sylvester` cancels two factors of pᵉ from the ambient equation at precision 2e + k to give (CKB)z + HX ≡ z(UKD) modulo pᵏ with z = CZD. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32912,6 +32918,29 @@ For A² ≡ cA modulo pᴺ⁺ᵏ take X = A − cI. Suppose A is nonzero
 modulo pᴺ and A ≢ cI modulo pᵏ. Then [`projector_cut`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithProjector.lean)
 gives 1 ≤ b < m, AB ≡ cB modulo pᵏ and UA ≡ 0 modulo pᴺ.
 This uses no inverse of c and allows a nonzero upper right block.
+
+#### Compressing a local equation to a rectangular block
+
+For m = b + r, [split the columns of a local basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSlicedFrame.lean)
+into B, D and the rows of its inverse into C, U. The four matrices
+are p-integral and satisfy CB = I, UD = I, CD = 0, UB = 0 and
+BC + DU = I. Put W = CKB and T = UKD.
+
+Let c = pᵉ and n = 2e + k. Take p-integral square matrices A, K, Z
+of size m and a p-integral b by r matrix X. Assume AB ≡ cB and
+UA ≡ 0 modulo pⁿ, with AZ ≡ cZ and ZA ≡ 0 modulo pᵉ⁺ᵏ. Pairing
+these relations gives [UZ ≡ 0 and ZB ≡ 0 modulo pᵏ](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlanePairing.lean).
+For the embedded label BXU we also have
+[A(BXU)(cI − A) ≡ c²BXU modulo pⁿ](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneLabel.lean).
+
+Suppose the ambient equation is
+`c²KZ + HA(BXU)(cI − A) ≡ c²ZK` modulo pⁿ for a natural H.
+[Cancel c twice](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrecisionLoss.lean) to obtain
+KZ + HBXU ≡ ZK modulo pᵏ. Since Z ≡ BCZ and Z ≡ ZDU at this
+precision, [compressing by C and D](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalCompression.lean)
+gives [Wz + HX ≡ zT modulo pᵏ](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalSylvester.lean)
+with z = CZD. This retains H even when p divides H and permits
+a nonzero upper right block CKD.
 
 #### A prime product for the selected progression
 
