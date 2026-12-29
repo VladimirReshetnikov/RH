@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,675 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,676 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -283,6 +283,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalMeanRetraction`](Matrices/RationalMeanRetraction.lean) | Retractions and power tests | For positive natural c, set e = C/c and L = We. From WV = I and CV = cV, `mean_retract` gives LV = I. From VWC = C, `mean_project` gives VL = e. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFixedColumnsSum`](Matrices/RationalFixedColumnsSum.lean) | Retractions and power tests | If UᵢV = V for every i < N, `fixedColumns_sum` gives (∑ᵢ Uᵢ)V = NV. For N ≥ 1, `fixedColumns_avg` shows that the average fixes V. |
 | [`Analysis/LinearAlgebra/Matrices/RationalOrbitRetraction`](Matrices/RationalOrbitRetraction.lean) | Retractions and power tests | Suppose left multiplication by each Uᵢ permutes the family and row r of VS equals row r of some Uᵢ. With this witness for every row, `orbitRepresentatives_project` gives V(SC) = C for C = ∑ᵢ Uᵢ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRefinementAverage`](Matrices/RationalRefinementAverage.lean) | Retractions and power tests | Let E be the average of the Uᵢ and L = SE. If N ≥ 1, SV = I and all Uᵢ fix V, then `averageReader_left` gives LV = I. The left action and row representative hypotheses give VL = E by `averageReader_right`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMeanPowerLift`](Matrices/RationalMeanPowerLift.lean) | Retractions and power tests | Let Q be the symmetrized coarse power. Given LV = I, XV = VP, Xe = eX and AV = VQ, `powerLift_of_mean` gives the lift for eX when VL = e. Theorem `powerLift_of_marked_mean` only needs XVL = Xe in place of VL = e. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMeanCompression`](Matrices/RationalMeanCompression.lean) | Retractions and power tests | Given a cut system, a cut mark, LV = I and VL = e, `powerLift_of_compression` derives a power lift from LAV = Q and LXV = P, with Q the symmetrized coarse power. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerLiftTransport`](Matrices/RationalPowerLiftTransport.lean) | Retractions and power tests | `transport_powerLift` carries a power lift through a split inclusion intertwining the tested operators when the mark is transported by the inclusion and its left inverse. |
