@@ -6283,6 +6283,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalBoundedArrowTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBoundedArrowTest.lean) | The bit test `validBit_iff` recognizes valid matrix pairs. For two m × m integer matrices with entries of absolute value at most H, `valid_of_entries` gives a valid pair of canonical codes with cap `matrixCap` computed from m and H. |
 | [`Analysis/LinearAlgebra/Matrices/RationalArrowLists`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowLists.lean) | Count the accepted decorations of each move at each target. For a nonzero count, `first_spec` selects an accepted decoration in range. Given the reversal test for each ordered pair, `reversals` supplies the decorated reversal for these counts. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveAddition`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveAddition.lean) | For P = hq with P, q ≥ 2 and constant shear counts, `shearSumIndex_spec` encodes addition of labels modulo q and solution words modulo P. Index zero represents the zero pair. By `shearSumIndex_return`, adding the encoded opposite undoes translation. |
+| [`Analysis/LinearAlgebra/Local/RationalArrowBits`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalArrowBits.lean) | The primitive recursive test `arrowPairBit` checks p-integrality and both product, projector and action comparisons at precision 2e + k. Theorem `arrowPairBit_iff` identifies acceptance with the arrow pair predicate. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33669,6 +33670,11 @@ For p-integral S and T, [`arrowPair`](Lean/IPRADerivations/Analysis/LinearAlgebr
 ST ≡ TS ≡ p²ᵃI, AS ≡ SP, PT ≡ TA, KS ≡ SL and LT ≡ TK,
 all at precision 2e + k. Swapping S and T exchanges the endpoints
 (A, K) and (P, L) by `arrowPair_swap`.
+
+All these tests on S and T use bounds given by the matrix
+dimensions. The primitive recursive bit [`arrowPairBit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalArrowBits.lean)
+is one exactly when the two integrality conditions and all
+six congruences hold, by [`arrowPairBit_iff`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalArrowBits.lean).
 
 Take two planes with e ≥ 2a. Suppose M = p⁻ᵃBzU, S = pᵃ(I − M)G
 and T = pᵃF(I + M) with z, G and F p-integral. The two projector
