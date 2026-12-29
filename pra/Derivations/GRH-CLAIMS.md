@@ -5821,6 +5821,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerResidual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerResidual.lean) | For an m × m generator, `length_le` bounds the computed length L by 2m². For A self-adjoint in a positive metric, `squareTest_residual` gives tr(EA²E) = 0 for the residual E. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKernelPolynomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelPolynomial.lean) | For A self-adjoint in a positive metric, `kernel_projector` proves E is an orthogonal projector. Theorems `residual_zero` and `residual_fixes` give AE = 0 and EV = V whenever AV = 0. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKernelPolynomialTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelPolynomialTrace.lean) | Theorem `residual_trace` gives tr(XE) = tr(YE) from matching traces against powers of A through degree L, including zero. Theorem `residual_commutes` transfers commutation with A to E. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCommutatorProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommutatorProjection.lean) | For A self-adjoint in a positive metric G, `equalizer_projector` gives a projector E orthogonal for G ⊗ G⁻¹. Theorems `equalizer_agrees` and `equalizer_identity` give (A ⊗ I)E = (I ⊗ Aᵀ)E and E vec(I) = vec(I). |
+| [`Analysis/LinearAlgebra/Matrices/RationalEqualizerFit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualizerFit.lean) | When left and right multiplication by A agree on the image of E, `agrees_power` and `agrees_fit` extend the agreement to powers of A and to a fit on its initial powers. |
+| [`Analysis/LinearAlgebra/Matrices/RationalEqualizerDetection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualizerDetection.lean) | For A self-adjoint in a positive metric and E the computed projector onto its commutant, `moment_zero_of_detector_nonpos` gives tr(XAⁱ) = 0 for every i ≥ 0 if tr((X ⊗ Xᵀ)E) ≤ 0. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31833,6 +31836,20 @@ To compare tr(XE) and tr(YE), [`residual_trace`](Lean/IPRADerivations/Analysis/L
 needs tr(XAⁱ) = tr(YAⁱ) for 0 ≤ i ≤ L. The additional two powers
 are used to prove AE = 0. For a commutator on a space of dimension n²,
 the bound on L is 2n⁴.
+
+#### One tensor trace tests every power
+
+Suppose A is self-adjoint for a positive metric G. The commutator
+C = A ⊗ I − I ⊗ Aᵀ is self-adjoint for G ⊗ G⁻¹. Its
+[kernel projector E](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommutatorProjection.lean) fixes the vectorized identity.
+
+For any X, [`moment_zero_of_detector_nonpos`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualizerDetection.lean) gives
+tr(XAⁱ) = 0 for every i ≥ 0 from tr((X ⊗ Xᵀ)E) ≤ 0.
+For a given i, fit X to the powers of A from degree zero through i + L,
+where L is the computed length for C. The fit has the same tensor trace
+as X and its [left and right actions agree](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualizerFit.lean) on the image
+of E. The trace test therefore forces the fit to vanish. X itself need
+not commute with A or be self-adjoint.
 
 #### A prime product for the selected progression
 
