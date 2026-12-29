@@ -6394,6 +6394,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalAnnihilationScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAnnihilationScale.lean) | For DZ with inner dimension b, let H be the height of Z and n the code of DZ. If GZ = 0 and D − G has entrywise absolute bound 1/T for T ≥ bH(n + 1) + 1, `annihilate_of_small_error` gives DZ = 0. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowPrecision.lean) | For S of size k × m and D of size r × m, `rowScale` gives a positive threshold T. If G has all rows in the row space of S and D − G has entrywise absolute bound 1/T, `inRows_at_scale` puts the rows of D in that same space. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointRow`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointRow.lean) | For prime p and m ≥ 1, `pointRow_at` reads column j of the identity row of the weighted residue sum as the point sum at W(j)⁻¹. For a valid list, `pointRow_rows` puts this row in the radical Gram row space. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointError.lean) | For prime p and m ≥ 1, compute T = `pointScale` from the target D and the radical Gram matrix. If one valid list gives absolute error at most 1/T at every column, `inRows_of_pointError` puts D in the radical Gram row space. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34581,6 +34582,14 @@ sum of the residue matrices. At every in-range column j,
 [`pointRow_at`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointRow.lean) gives G(j) as the point sum at W(j)⁻¹.
 For a valid list, [`pointRow_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointRow.lean) puts G in the radical
 Gram row space independently of the target row D.
+
+For a target D of length M, write S for the radical Gram
+matrix and Z = I − HS for its kernel projection, where H is
+the computed inner inverse of S. If h is the height of Z and
+n is the code of DZ, [`pointScale`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointError.lean) gives T = 1 + Mh(n + 1).
+For one valid list with |D(j) − G(j)| ≤ 1/T at every column,
+[`inRows_of_pointError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointError.lean) gives exact membership of D in the
+row space of S.
 
 #### Evaluating products and intertwining equations
 
