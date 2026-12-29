@@ -6286,6 +6286,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalArrowBits`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalArrowBits.lean) | The primitive recursive test `arrowPairBit` checks p-integrality and both product, projector and action comparisons at precision 2e + k. Theorem `arrowPairBit_iff` identifies acceptance with the arrow pair predicate. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedBit.lean) | For any reader of the two local arrows, `markedBit_iff` identifies acceptance with the marked code predicate. The test checks the canonical pair, the local arrow relations, the decoded move and both marks. |
 | [`Analysis/LinearAlgebra/Matrices/RationalArrowRule`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowRule.lean) | Test a move and a matrix pair separately. If each accepted pair reverses to an accepted pair in range and reversing again returns both coordinates, `reverse_move` gives reversal on the packed indices. The widths may differ and may be zero. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearOrbit.lean) | For P = hq with P, q ≥ 2 and constant shear counts, exactly one indexed translation takes i to j. The opposite move returns to i by `shearMoveIndex_reverse`, and `shearSumIndex_count` gives multiplicity one for each ordered pair of indices. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33431,6 +33432,15 @@ again gives a move. The index of that move lies in range
 by [`shearSumIndex_spec`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveAddition.lean). The zero pair has index zero.
 After adding a move, adding its encoded opposite recovers
 the starting index by [`shearSumIndex_return`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveAddition.lean).
+
+Use all the move indices as vertices. With the same
+hypotheses, translating i by j + (−i) gives j. Theorems
+[`shearMoveIndex_spec`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearOrbit.lean) and [`shearMoveIndex_unique`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearOrbit.lean)
+give existence and uniqueness, and [`shearMoveIndex_reverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearOrbit.lean)
+identifies the return move with the encoded opposite.
+Summing the incidence indicator over all translations gives
+one by [`shearSumIndex_count`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearOrbit.lean). This count is for full
+indices, even when several indices have the same label.
 
 #### Closing a shear frame under its moves
 
