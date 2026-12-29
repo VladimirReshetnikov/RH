@@ -6353,6 +6353,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceOccupancy`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceOccupancy.lean) | The bounded search `pieceOccupied` returns 0 or 1. On success `pieceOccupied_hit` gives a selected code. On failure `pieceOccupied_miss` gives a zero membership bit at every in-range code. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSlot`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSlot.lean) | On a failed search, `residueSum_empty` puts the sum in any row space. For prime p, m ≥ 1 and p-integral coefficients, `residueSum_slot` gives radical row inclusion at slot j < f if the action and commutation laws hold whenever the piece is occupied. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueFactor`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueFactor.lean) | A record passes `residueValid` if its coefficients are p-integral and occupancy implies the action and commutation laws. For prime p, m ≥ 1 and j < f, `residueFactor_rows` gives row inclusion in the radical Gram matrix at slot j after arbitrary left multiplication. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueExpansion.lean) | For prime p, m ≥ 1 and j < f, suppose D is an ℓ × N sum of factors from valid records at that slot with ℓ ≤ N. Then `residueExpansion_rows` puts its rows in the row space of the radical Gram matrix at j. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34322,6 +34323,15 @@ record and the action and commutation laws for occupied pieces.
 For prime p, m ≥ 1 and j < f, [`residueFactor_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueFactor.lean) puts the
 rows of the resulting left multiple in the row space of the
 radical Gram matrix at slot j.
+
+Write M for the number of tuple indices and N = MᶠB for the
+ambient dimension. With prime p, m ≥ 1 and j < f, suppose
+ℓ ≤ N and an ℓ × N matrix D has a [residue expansion](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueExpansion.lean) at j.
+This requires valid records at every index of the finite sum
+and equality of D to that sum. The polynomial and operator
+readers are fixed, but the record may vary with the index.
+Then [`residueExpansion_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueExpansion.lean) puts all rows of D in the
+same radical row space at j.
 
 #### Evaluating products and intertwining equations
 
