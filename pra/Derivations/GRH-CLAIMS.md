@@ -6503,6 +6503,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerScaling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerScaling.lean) | If every coefficient of a matrix polynomial with scalar coefficients is multiplied by the rational c, `scalarHorner_scaled` multiplies each partial Horner value by c. This includes c = 0. |
 | [`Analysis/LinearAlgebra/Local/RationalHornerDenominators`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHornerDenominators.lean) | For prime p, `coefficientDepth` takes the maximum clearing exponent over all d + 1 coefficients. At any exponent a at least this large, `scaled_coefficientsIntegral` makes every coefficient of the polynomial scaled by p^a integral at p. |
 | [`Analysis/LinearAlgebra/Matrices/RationalProjectorScaling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectorScaling.lean) | Suppose P passes the characteristic projector test at scale one with trace r. For every natural s, `projectorTest.scale` proves that sP passes at scale s with trace sr. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialDepth`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialDepth.lean) | For a finite table of rational polynomials, `tableDepth` adds the depth for trace separation to the largest coefficient clearing exponent among the rows. Adding a scale parameter leaves the original matrices unchanged. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35286,6 +35287,12 @@ Suppose P has degree at most m, P(C) is idempotent on
 the characteristic companion C of A, and tr(P(A)) = r.
 For any natural s, [`projectorTest.scale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectorScaling.lean) gives
 Q(C)² = sQ(C) and tr(Q(A)) = sr for Q = sP.
+
+Compute [`tableDepth`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialDepth.lean) before adjoining a scale parameter.
+It adds the depth for trace separation to the largest coefficient
+clearing exponent across the table. Any exponent at least this
+large meets both bounds, since the scale parameter leaves
+the matrix family unchanged.
 
 #### Evaluating products and intertwining equations
 
