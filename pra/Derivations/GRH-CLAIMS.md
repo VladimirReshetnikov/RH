@@ -6166,6 +6166,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalFrameComposition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameComposition.lean) | For a product of p-integral maps between local frames, `top_composition` multiplies the top blocks modulo pᵏ when the right factor has zero lower left block modulo pᵏ. Theorem `bottom_composition` uses the corresponding condition on the left factor for the bottom blocks. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameMaps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameMaps.lean) | For p-integral maps preserving the chosen columns modulo pᵏ, `inverse_blocks` and `intertwining_blocks` pass GF ≡ I and KG ≡ GL respectively to both pairs of diagonal blocks, allowing different widths in the two frames. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockTransport.lean) | For maps preserving the chosen columns modulo pᵏ, `packedBlock_inverse` gives exact packed right inverse identities for k ≥ 1, and `packedBlock_intertwining` gives exact packed intertwining equations for both diagonal blocks. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedThroughMaps`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedThroughMaps.lean) | The map Z ↦ LZQ preserves addition, respects intertwining equations and commutes with reduction to a divisor of the modulus. For P ≥ 2, `through_retract` recovers each in-range Z using L′L = I and QQ′ = I. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveTransport.lean) | For P = hq with P, q ≥ 2, LW = W′L and TQ = QT′, `shearMove_transport` sends a move (R, Z) to (LRQ modulo q, LZQ modulo P). With one-sided inverses, `through_reverse` recovers an in-range word even when each transport negates its result. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33323,6 +33325,22 @@ Likewise KG ≡ GL gives (CKB)(CGX) ≡ (CGX)(YLX) and
 (UKD)(UGZ) ≡ (UGZ)(VLZ). For k ≥ 1,
 [packing modulo pᵏ](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockTransport.lean) turns all these
 congruences into equalities of packed matrices.
+
+#### Transporting a shear label and its solution
+
+Suppose P = hq with P, q ≥ 2 and let LW = W′L and TQ = QT′
+modulo P. The [rectangular map Z ↦ LZQ](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedThroughMaps.lean)
+preserves addition and carries WZ and ZT to W′(LZQ) and (LZQ)T′.
+For a shear move (R, Z), reduce L and Q modulo q to form the new
+label LRQ. The two ways of lifting and transporting the label
+agree modulo q. Multiplication by h makes them agree modulo P,
+so [`shearMove_transport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveTransport.lean) gives a valid
+move with solution LZQ modulo P.
+
+If L′L = I and QQ′ = I modulo P, these identities also hold
+modulo q. On either set of in-range words the reverse map
+X ↦ L′XQ′ recovers the input. This still works when both maps
+include a minus sign.
 
 #### Weighted row tests by reversible shears
 
