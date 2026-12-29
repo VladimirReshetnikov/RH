@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,678 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,679 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -286,6 +286,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalRefinementAverage`](Matrices/RationalRefinementAverage.lean) | Retractions and power tests | Let E be the average of the Uᵢ and L = SE. If N ≥ 1, SV = I and all Uᵢ fix V, then `averageReader_left` gives LV = I. The left action and row representative hypotheses give VL = E by `averageReader_right`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRefinementTrace`](Matrices/RationalRefinementTrace.lean) | Retractions and power tests | If VL = E, XV = VY and LOV = B, `compressed_action_trace` gives tr(YB) = tr(OXE). Under the action and row representative hypotheses, `refinement_trace` computes tr(YB) as the finite average of tr(OXUᵢ) using L = SE. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFixedClassFunctions`](Matrices/RationalFixedClassFunctions.lean) | Retractions and power tests | For a class map q, let V pull functions back along q. If each Pᵢ stays in range and preserves q, `class_fixedColumns` gives UᵢV = V for every pullback matrix Uᵢ of Pᵢ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalClassRepresentatives`](Matrices/RationalClassRepresentatives.lean) | Retractions and power tests | Suppose q(r) < d for every r < m and some i < N sends r to a(q(r)). The witness may vary with r. Then `class_orbitRepresentatives` supplies the row representative condition for V = R(q) and S = R(a). |
 | [`Analysis/LinearAlgebra/Matrices/RationalMeanPowerLift`](Matrices/RationalMeanPowerLift.lean) | Retractions and power tests | Let Q be the symmetrized coarse power. Given LV = I, XV = VP, Xe = eX and AV = VQ, `powerLift_of_mean` gives the lift for eX when VL = e. Theorem `powerLift_of_marked_mean` only needs XVL = Xe in place of VL = e. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMeanCompression`](Matrices/RationalMeanCompression.lean) | Retractions and power tests | Given a cut system, a cut mark, LV = I and VL = e, `powerLift_of_compression` derives a power lift from LAV = Q and LXV = P, with Q the symmetrized coarse power. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerLiftTransport`](Matrices/RationalPowerLiftTransport.lean) | Retractions and power tests | `transport_powerLift` carries a power lift through a split inclusion intertwining the tested operators when the mark is transported by the inclusion and its left inverse. |

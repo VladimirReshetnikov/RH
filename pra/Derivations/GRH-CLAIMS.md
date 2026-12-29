@@ -6407,6 +6407,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalRefinementAverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRefinementAverage.lean) | Let E be the average of the Uᵢ and L = SE. If N ≥ 1, SV = I and all Uᵢ fix V, then `averageReader_left` gives LV = I. The left action and row representative hypotheses give VL = E by `averageReader_right`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRefinementTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRefinementTrace.lean) | If VL = E, XV = VY and LOV = B, `compressed_action_trace` gives tr(YB) = tr(OXE). Under the action and row representative hypotheses, `refinement_trace` computes tr(YB) as the finite average of tr(OXUᵢ) using L = SE. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFixedClassFunctions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFixedClassFunctions.lean) | For a class map q, let V pull functions back along q. If each Pᵢ stays in range and preserves q, `class_fixedColumns` gives UᵢV = V for every pullback matrix Uᵢ of Pᵢ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalClassRepresentatives`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRepresentatives.lean) | Suppose q(r) < d for every r < m and some i < N sends r to a(q(r)). The witness may vary with r. Then `class_orbitRepresentatives` supplies the row representative condition for V = R(q) and S = R(a). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34661,6 +34662,12 @@ For a class map q put V = R(q) and let Uᵢ = R(Pᵢ) for i < N.
 If Pᵢ maps each point to a point with the same class label,
 [`class_pullback_fixed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFixedClassFunctions.lean) gives UᵢV = V. Applying this to every
 label i gives the [fixed columns condition](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFixedClassFunctions.lean).
+
+Let S = R(a) read values at the chosen representatives.
+For each r < m assume q(r) < d and choose an i < N with
+Pᵢ(r) = a(q(r)). Then [row r of VS agrees with row r of Uᵢ](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRepresentatives.lean).
+The index may vary with r, so [`class_orbitRepresentatives`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRepresentatives.lean)
+requires no assumption on the relative sizes of the classes.
 
 #### Evaluating products and intertwining equations
 
