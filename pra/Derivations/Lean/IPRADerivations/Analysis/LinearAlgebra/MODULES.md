@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,746 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,747 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -246,6 +246,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockPowerTraces`](Matrices/RationalBlockPowerTraces.lean) | Trace pairings | For powers j from 1 to N, `sameBlockTraces` states T(Aʲ) = T(Bʲ). Field-linear similarity gives this for every N by `sameBlockTraces.of_similarity`. For N ≥ mh, `sameBlockTraces.rational` recovers equality of the first mh ordinary power traces. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerReduction`](Matrices/RationalPowerReduction.lean) | Trace pairings | For a monic annihilator of degree r ≥ 1, `scalarHorner_reduction` uses its companion to reduce polynomial evaluation to degree below r. If two r × r matrices agree on the first r power traces, `common_power_reduction` represents each requested power by the same reduced polynomial on both matrices. |
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedPowerTraces`](Matrices/RationalWeightedPowerTraces.lean) | Trace pairings | If tr(AʲW) = tr(BʲW) for 0 ≤ j ≤ d, `weightedPowers.horner` gives tr(F(A)W) = tr(F(B)W) for any scalar polynomial F of degree at most d. The weight W can be any matrix of the same size. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockTraceExtension`](Matrices/RationalBlockTraceExtension.lean) | Trace pairings | For mh ≥ 1, equality of the first mh block power traces gives equality through every length N by `sameBlockTraces.extend`. Theorem `sameBlockTraces.pair` tests the diagonal block sums of any power against an arbitrary block weight. |
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedTraceTests`](Matrices/RationalWeightedTraceTests.lean) | Trace pairings | Theorem `weighted_agreement` extends equality of trace pairings on a finite family to any rational linear combination of its members. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerFit`](Matrices/RationalPowerFit.lean) | Polynomial kernel projectors | For A self-adjoint in a positive metric, `fit_agrees` fits trace tests on N successive powers of A starting at degree zero or one. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerFitKernel`](Matrices/RationalPowerFitKernel.lean) | Polynomial kernel projectors | Theorem `positive_fit_kills` shows that any fit to positive powers of A annihilates every V with AV = 0. |

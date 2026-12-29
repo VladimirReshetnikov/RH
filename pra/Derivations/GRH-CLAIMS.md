@@ -6597,6 +6597,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartBit.lean) | The indicator `chartBit` combines the record mark, unit test, signature match, piece test and residue comparison. Theorem `chartBit_cases` proves it is binary and `chartBit_iff` identifies value one with a hit at the specified point. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerReduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerReduction.lean) | For a monic annihilator of degree r ≥ 1, `scalarHorner_reduction` uses its companion to reduce polynomial evaluation to degree below r. If two r × r matrices agree on the first r power traces, `common_power_reduction` represents each requested power by the same reduced polynomial on both matrices. |
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedPowerTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedPowerTraces.lean) | If tr(AʲW) = tr(BʲW) for 0 ≤ j ≤ d, `weightedPowers.horner` gives tr(F(A)W) = tr(F(B)W) for any scalar polynomial F of degree at most d. The weight W can be any matrix of the same size. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockTraceExtension`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTraceExtension.lean) | For mh ≥ 1, equality of the first mh block power traces gives equality through every length N by `sameBlockTraces.extend`. Theorem `sameBlockTraces.pair` tests the diagonal block sums of any power against an arbitrary block weight. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35868,6 +35869,13 @@ Fix a weight W of the same size as A and B. If tr(AʲW) = tr(BʲW)
 for 0 ≤ j ≤ d, [`weightedPowers.horner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedPowerTraces.lean) gives
 tr(F(A)W) = tr(F(B)W) for every scalar polynomial F of degree
 at most d. The weight need not commute with A or B.
+
+For mh ≥ 1, suppose T(Aʲ) = T(Bʲ) for 1 ≤ j ≤ mh. Reduce a
+requested power to the common polynomial of degree below mh.
+Testing with the repeated weight I ⊗ D gives equal pairings of
+the two diagonal block sums with D by [`sameBlockTraces.pair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTraceExtension.lean).
+Varying D recovers the whole block, so
+[`sameBlockTraces.extend`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTraceExtension.lean) extends the equality to any length N.
 
 #### Evaluating products and intertwining equations
 
