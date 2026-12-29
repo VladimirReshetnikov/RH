@@ -6489,6 +6489,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceUnit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceUnit.lean) | For prime p, `unimodular_of_frameTest` corrects a packed inverse modulo pᵏ with k ≥ 1 to an exact p-integral inverse of a p-integral matrix. For a shear piece member, `shearPiece.unit_of_residue` transfers invertibility modulo p to the scaled code modulo p⁵ᵃ⁺¹. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitTest.lean) | For prime p and an in-range row of a split table, `splitPass_iff` characterizes a match for p-integral K by the mark, scaled integrality, piece test and signature read from the code. For well-formed K, `splitPass.integral` recovers p-integrality from these tests. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitBit.lean) | For prime p, an in-range row of a split table and p-integral K invertible modulo p, `splitBit_match` equates a match with passing the record tests including invertibility of the scaled code. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitCount`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitCount.lean) | For a split table, prime p and p-integral K, `splitCount_of_hit` shows that acceptance by any in-range record forces the sum of the acceptance bits to be one. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35214,6 +35215,11 @@ tests with [invertibility of the scaled code](Lean/IPRADerivations/AnalyticNumbe
 For prime p, an in-range row of a split table and p-integral
 K invertible modulo p, [`splitBit_match`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitBit.lean) gives one exactly
 when K matches that row and piece index.
+
+For a split table and prime p, [`splitCount`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitCount.lean) sums the acceptance
+bits over all record positions. For p-integral K, one
+accepting position forces the [total count to equal one](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitCount.lean)
+by uniqueness of the match.
 
 #### Evaluating products and intertwining equations
 
