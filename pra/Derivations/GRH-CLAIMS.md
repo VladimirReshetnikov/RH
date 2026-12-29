@@ -6828,6 +6828,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftEquivariance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftEquivariance.lean) | For a selected shear cell at prime p, `linksLifts.units` shows that equivariance on exactly conjugate p-integral lifts suffices for every pair of matching units. The corrected lifts retain the original residues and thus both unit tests. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityLifts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityLifts.lean) | For a selected shear cell at prime p, `pieceClass.sourceIdentity_iff` and `pieceClass.targetIdentity_iff` characterize membership in each identity fiber by existence of exactly conjugate p-integral lifts at signature precision. The opposite residue must be the identity code. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedImage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedImage.lean) | For a selected shear cell at prime p, `linksUnits.carries` shows that equivariance for matching units maps every target fixed X to a source fixed EX. The identity action need only fix the columns of X. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFixedPreimages`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFixedPreimages.lean) | Suppose each matrix in a selected fiber fixes D and ED = J. If JX = X, `fixedPreimage.compose` gives a common fixed preimage DX of X under E. If E is injective on the common fixed space, `fixedPreimage.unique` gives DEY = Y for each fixed Y with J(EY) = EY. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37429,6 +37430,15 @@ with I. Equivariance now implies A(U)EX = E A(I)X = EX.
 Thus [`linksUnits.carries`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedImage.lean) takes the target fixed space
 into the source fixed space. This uses no assumption that
 A(I) is the identity on the whole space.
+
+For a general family of rational matrices, assume the
+selected matrices fix D and ED = J. Given JX = X,
+[`fixedPreimage.compose`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFixedPreimages.lean) makes DX a common fixed
+preimage of X since E(DX) = JX = X. Assume further that E
+is injective on the common fixed space. For each fixed Y
+with J(EY) = EY, [`fixedPreimage.unique`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFixedPreimages.lean) then gives
+D(EY) = Y. These implications use no idempotence assumption
+on J.
 
 #### Evaluating products and intertwining equations
 
