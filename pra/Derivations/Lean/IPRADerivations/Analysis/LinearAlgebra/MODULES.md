@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,765 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,766 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -481,6 +481,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalQuotientReplacement`](Local/RationalQuotientReplacement.lean) | Local matrix congruences | For prime p and p-integral matrices with QJ ≡ I and QT ≡ WQ modulo pᵏ, put T′ = T + (JZ − TJ)Q. Then `replaceQuotient.integral` keeps T′ p-integral and `replaceQuotient.action` gives QT′ ≡ ZQ at the same precision. |
 | [`Analysis/LinearAlgebra/Local/RationalQuotientPowers`](Local/RationalQuotientPowers.lean) | Local matrix congruences | For p-integral matrices with QJ ≡ I and QT ≡ WQ modulo pᵏ at prime p, take A = (T + VQ)ⁱ and B = Tⁱ. Then `quotientCorrection.power` gives A − B ≡ (A − B)JQ. Theorem `replaceQuotient.powerAt` applies this to V = JZ − TJ. |
 | [`Analysis/LinearAlgebra/Local/RationalQuotientPowerTrace`](Local/RationalQuotientPowerTrace.lean) | Local matrix congruences | At prime p, let p-integral matrices satisfy QJ ≡ I and QT ≡ WQ modulo pᵏ. Let T′ = T + (JZ − TJ)Q. If tr(Zⁱ) ≡ tr(Wⁱ), then `replaceQuotient.traceAt` gives tr((T′)ⁱ) ≡ tr(Tⁱ) at the same precision. |
+| [`Analysis/LinearAlgebra/Local/RationalQuotientSignature`](Local/RationalQuotientSignature.lean) | Local matrix congruences | For p-integral matrices with QJ ≡ I and QT ≡ WQ modulo pᵏ, suppose Z and W have matching power traces through exponent N at that precision. Then `replaceQuotient.signature` gives matching length N signatures for T + (JZ − TJ)Q and T modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalSmallTrace`](Local/RationalSmallTrace.lean) | Local matrix congruences | For prime p, `small_nat_not_atLeast` rules out valuation at least k for a natural r with 1 ≤ r < pᵏ. For naturals r < s with s − r < pᵏ, `small_gap_not_atLeast` rules it out for the rational difference r − s. |
 | [`Analysis/LinearAlgebra/Local/RationalNaturalCongruence`](Local/RationalNaturalCongruence.lean) | Local matrix congruences | For prime p and p-integral X, `natAt` gives aX ≡ bX modulo p^k when the natural coefficients agree modulo p^k. Given A+D = B+C and C ≡ D, `balanceAt` gives A ≡ B at the same precision. |
 | [`Analysis/LinearAlgebra/Local/RationalHornerDenominators`](Local/RationalHornerDenominators.lean) | Local matrix congruences | For prime p, `coefficientDepth` takes the maximum clearing exponent over all d + 1 coefficients. At any exponent a at least this large, `scaled_coefficientsIntegral` makes every coefficient of the polynomial scaled by p^a integral at p. |
