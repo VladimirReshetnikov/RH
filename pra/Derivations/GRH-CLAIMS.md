@@ -6545,6 +6545,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalBlockReading`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockReading.lean) | Repeating a block Z on the diagonal gives the scalar matrix (LZu)I under `evaluation_blockMetric`. For prime p, a unit basis eigenrow L and a block Z in a p-integral column, `integral_scalarEvaluation_blk` gives p-integrality of LZu. |
 | [`Analysis/LinearAlgebra/Local/RationalReadingCoefficients`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReadingCoefficients.lean) | The program `blockReading` starts with the leading coefficient s and puts the scalar reading of block j at index d − j for j < d. For prime p and a unit basis eigenrow, `blockReading_integral` gives p-integral coefficients from a p-integral s and block column. |
 | [`Analysis/LinearAlgebra/Local/RationalMonicIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMonicIntegral.lean) | For prime p and p-integral K and sC, `scaled_lower_integral` gives p-integrality of each partial sum of the lower terms after scaling by s. If s is also p-integral, `scaled_monic_integral` extends this to the full scaled monic block polynomial at K. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingStep`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingStep.lean) | For a p-integral block action and scaled coefficient column, `reading_step` transfers one monomial from the weighted Horner prefix to the evaluated sum of lower terms. Their sum is unchanged modulo pᵏ at a unit basis eigenrow of precision k ≥ 1. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35535,6 +35536,13 @@ For prime p, let K and the scaled coefficient column sC be p-integral.
 Then [`scaled_lower_integral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMonicIntegral.lean) gives p-integrality of the scaled
 sum of the first j lower terms for each j ≤ d. When s is p-integral,
 [`scaled_monic_integral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMonicIntegral.lean) includes the leading term sKᵈ as well.
+
+Suppose K is a p-integral block matrix over a commutative rational
+algebra and sC is a p-integral column of coefficients. At a unit basis
+eigenrow of precision k ≥ 1 for prime p, [`reading_step`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingStep.lean) moves
+the term of degree j < d from the weighted Horner prefix to the
+evaluated sum of lower terms. The sum of the two parts stays fixed
+modulo pᵏ.
 
 #### Evaluating products and intertwining equations
 
