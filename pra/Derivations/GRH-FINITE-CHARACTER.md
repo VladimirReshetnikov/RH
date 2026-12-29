@@ -2015,6 +2015,17 @@ $p\equiv 1\pmod{4\cdot9239\cdot q}$. At this same prime the
 [ordinary trace tables](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceEvaluation.lean) have a normalized
 common eigenrow modulo $p^k$ at each precision $k$. The quadratic
 factor uses a [lift of a square root](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticLift.lean) of $-9239$.
+The [closed theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceSplitSentence.lean)
+quantifies over $x,F$ in iPRA and places the prime before the precision
+in the [row condition](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationPrecision.lean).
+
+For a field quotient $KX=XA$ of dimension at least two with a rational
+right inverse $Y$ of $X$, [transfer a vanishing power](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockSimilarity.lean)
+to the quotient before reduction. Given a normalized row at the
+required precision, [`quotient_no_fieldPowerGrid`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLocalRepresentative.lean)
+excludes the grid for $A$ if the evaluation of $K$ is integral at $p$
+and satisfies the path condition modulo $p$. The matrices $X,Y$ can
+have denominators at $p$.
 Matching the evaluated action to the local matrices, proving the residue
 path and passing from a polynomial identity in $E[X]$ to the grid remain open.
 

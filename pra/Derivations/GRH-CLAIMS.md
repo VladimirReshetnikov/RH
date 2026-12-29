@@ -6029,7 +6029,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalEvaluationTranslation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationTranslation.lean) | For repeated row and column blocks, `evaluation_clear_translate` computes the rational compression of a cleared translate. The repeated shift gives a scalar matrix. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimitiveClearing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimitiveClearing.lean) | For rational z, `primitive_clearing` uses the least power r of p clearing z. Then r and the residue of rz cannot both vanish modulo p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationReading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationReading.lean) | Theorem `reading_translate` constructs the two packed basis equations using the rational comparison for the original action at the requested precision. |
-| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPowerGrid`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPowerGrid.lean) | Theorem `reading_no_fieldPowerGrid` excludes the determinant grid for a shift Z using a normalized row, a local comparison for A and a residue path. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPowerGrid`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPowerGrid.lean) | Given a normalized row and local comparison at the required precision and a path modulo p, `reading_power_ne_zero` rules out a specified vanishing power of a translate. Theorem `reading_no_fieldPowerGrid` applies this to the field determinant grid. |
 | [`AnalyticNumberTheory/ModularArithmetic/LiftedRootPowerSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/LiftedRootPowerSum.lean) | For w^(sℓ) ≡ 1 and wˢ ≢ 1 modulo p, `dvd_teichmuller_root_sum` gives a vanishing ℓ-term geometric sum modulo pᵏ with ratio vˢ for the Teichmüller lift v of w. |
 | [`Analysis/LinearAlgebra/Gram/RationalPowerEvaluationLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerEvaluationLift.lean) | Given the vanishing orbit sum and a root of the specified exact period modulo p, `basis_evaluation_lifted` constructs a left eigenrow for the generator modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Gram/RationalPowerEvaluationBasis`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerEvaluationBasis.lean) | In a power basis of dimension h > 1 with p-integral generator, `basisEigenrow_of_generator` extends the generator test to every basis multiplication matrix. |
@@ -6044,6 +6044,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalQuadraticSplitting`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticSplitting.lean) | For a valid quadratic order with d + 1 = 4c, prime p = 2dt + 1 and a square root of −d modulo p, `evaluated_quadratic` supplies rows at every precision with required period one. |
 | [`GRH/Completion/OrdinaryTraceEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceEvaluation.lean) | Theorem `tables_at_precision` gives a normalized common eigenrow modulo pᵏ for the ordinary trace tables of conductor q when p is prime and p ≡ 1 modulo 4·9239·q. |
 | [`GRH/Completion/OrdinaryTraceSplitPrime`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceSplitPrime.lean) | Theorem `split_at_level` gives a prime p above the bound F and a normalized common eigenrow modulo pᵏ for the ordinary level tables at x. The precision k may depend on p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationProduct.lean) | For p-integral matrices and a normalized eigenrow, `evaluated_mul` and `rationalEvaluation_mul` preserve multiplication modulo pᵏ for k ≥ 1 when the left factor is a block matrix over the algebra. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockSimilarity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockSimilarity.lean) | For KX = XA over a commutative rational algebra and a rational right inverse of X, `blockTranslate_nilpotent` transfers a vanishing power from A to K after the same scalar shift. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLocalRepresentative`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLocalRepresentative.lean) | Given a field quotient K of dimension at least two with a rational section and a normalized row at the required precision, `quotient_no_fieldPowerGrid` excludes the grid for A if the evaluation of K is p-integral and satisfies the residue path test. |
+| [`Analysis/LinearAlgebra/Gram/RationalEvaluationPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationPrecision.lean) | The iPRA formula `hasSplitPrime` asks for one prime above a bound admitting a normalized common eigenrow at every precision. The row may depend on the precision. |
+| [`GRH/Completion/OrdinaryTraceSplitSentence`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceSplitSentence.lean) | Theorem `level_has_split_prime_closed` proves in iPRA that for each level and bound F there is a prime p > F with a normalized common eigenrow modulo pᵏ for every k. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32589,6 +32594,20 @@ condition. [Tensoring](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Rational
 [cyclotomic factors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceEvaluation.lean) gives a
 [normalized common eigenrow](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceSplitPrime.lean) for `levelTables x`
 modulo pᵏ. Theorem `split_at_level` allows k to depend on the chosen prime.
+The [closed iPRA theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceSplitSentence.lean)
+uses the [split-prime formula](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationPrecision.lean) with
+quantifiers ∀ x F, ∃ p > F prime, ∀ k, ∃ L. Only the normalized row L
+needs to vary with k.
+
+One can also test a quotient K of dimension at least two over the field. Suppose
+KX = XA with X linear over the field and XY = I over the rationals.
+A [vanishing power of a translate descends to K](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockSimilarity.lean)
+with the same exponent. This step allows denominators at p in X and Y.
+Use a normalized row at the precision for K, the shift and that exponent.
+If the evaluation of K is p-integral and has the required path modulo p,
+the [quotient test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLocalRepresentative.lean) excludes the grid for A.
+For products of p-integral matrices, [evaluation preserves multiplication](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationProduct.lean)
+modulo pᵏ for k ≥ 1 if the left factor is a block matrix over the algebra.
 The application still needs to match the evaluated action to the local
 matrices, verify the residue path and pass from a polynomial identity
 in E[X] to the grid.

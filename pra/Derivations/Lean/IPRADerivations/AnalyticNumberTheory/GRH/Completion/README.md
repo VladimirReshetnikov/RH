@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,976 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,977 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -508,6 +508,11 @@ required cyclotomic periods at the same prime. The
 [ordinary trace tables](OrdinaryTraceEvaluation.lean)
 then have a normalized common eigenrow modulo pᵏ. In `split_at_level`
 the precision k can depend on the chosen prime.
+
+The [closed iPRA theorem](OrdinaryTraceSplitSentence.lean)
+`level_has_split_prime_closed` quantifies over x and the bound F.
+A single prime p > F works for every precision k, with a normalized
+common eigenrow L chosen after k.
 
 [Adjoin the five conductor factors](OrdinaryTraceExtension.lean)
 over a tower with limit above `11`. They
