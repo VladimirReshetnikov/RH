@@ -6116,6 +6116,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalSmithFrame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithFrame.lean) | Let c = pᵉ and n = 2e + k. For p-integral A with A² ≡ cA modulo p²ⁿ and A distinct from both zero and cI modulo pⁿ, `smith_plane` gives complementary p-integral frames of positive dimensions with AB ≡ cB and UA ≡ 0 modulo pⁿ. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaneSurjectivity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneSurjectivity.lean) | For p-integral A, K with a frame and an ambient response for every p-integral square input, `scaled_onto` gives a p-integral z solving (CKB)z + HX ≡ z(UKD) modulo pᵏ for each p-integral rectangle X, with the same H throughout. |
 | [`Analysis/LinearAlgebra/Local/RationalActionPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalActionPrecision.lean) | For a p-integral Z, `cancel_action` replaces W by (p^ℓ)K on both sides of Z and cancels p^ℓ at a cost of ℓ digits. With the radical congruences and the cleared equation at precision ℓ + 2(2e + k), `response_of_cleared` recovers a local response for K and multiplier H. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationLabel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationLabel.lean) | At a normalized eigenrow of positive precision, `rationalEvaluation_sandwich` evaluates A(X ⊗ I)(cI − A) as aX(cI − a) at the same precision for p-integral A and X, with A over the algebra and a its evaluation. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationSylvester`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationSylvester.lean) | For p-integral matrices over the algebra and a p-integral rational input X, `rationalEvaluation_sylvester` transfers the cleared Sylvester equation to the precision of the normalized eigenrow, preserving the two factors of the projector scale and the label multiplier. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationScale`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationScale.lean) | If c = pᵉ clears an algebra-linear projector P, `integral_scaledEvaluation` and `evaluation_projector` give a p-integral A = ev(cP) with A² ≡ cA at the positive precision of the normalized eigenrow. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationResponse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationResponse.lean) | Fix k ≥ 1 and a resolved splitting of K. Suppose c = pᵉ clears its projector P and d = p^ℓ clears K. At a normalized eigenrow of precision ℓ + 2(2e + k) with ev(dK) ≡ dV, `evaluation_all_responses` gives integral responses for ev(cP) and V with one multiplier for all p-integral square inputs. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalShear.lean) | Lift the base-p digits of a shear label to a p-integral matrix X. For p-integral W and T at k ≥ 1, `shearCount_lift_modAt` uses one p-integral solution of WZ + HWX ≡ ZT modulo pᵏ to identify the shear count with the homogeneous count. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResponseCounts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResponseCounts.lean) | At k ≥ 1, `constantShearCounts_of_onto` gives the homogeneous count for every shear label from solvability for all scaled rectangular targets. Theorem `plane_shear_counts` applies it to the two compressed actions given a frame and responses for all p-integral square inputs. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSmithShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSmithShear.lean) | Given a scaled projector at the required precision, distinct from zero and the scaled identity, and a common multiplier for all ambient responses, `smith_shear_counts` gives a proper Smith cut and constant shear counts. Theorem `smith_shear_rows` puts the weighted rows for each in-range translate in the radical Gram row space. |
@@ -32987,6 +32991,26 @@ can use ℓ + n digits of the equation and cancel d to give
 c²KZ + HY ≡ c²ZK modulo pⁿ. The same input precision covers the
 radical congruences at e + k and the Smith square test at 2n.
 The multiplier for the recovered action is H.
+
+#### Evaluating a splitting at a single normalized row
+
+Fix a prime p, k ≥ 1 and an algebra-linear action K with a resolved
+splitting and projector P. Choose c = pᵉ and d = p^ℓ so that cP and
+dK are p-integral. Let ev denote evaluation at a normalized eigenrow
+of precision ℓ + 2(2e + k). Then [A = ev(cP)](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationScale.lean)
+is p-integral and A² ≡ cA at that precision.
+
+For a p-integral square X, [the label cP(X ⊗ I)(cI − cP)](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationLabel.lean)
+evaluates to AX(cI − A) modulo the same prime power. The
+[cleared equation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationSylvester.lean) retains c²
+on the action terms and dH on the label, where H is p raised to
+the uniform clearing exponent `responseExp` of the splitting.
+
+If ev(dK) ≡ dV at the row precision, [`evaluation_all_responses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationResponse.lean)
+gives `allResponses` for A, V and H. The row and multiplier work for
+every p-integral square X. To use the Smith row test one still needs
+V to be p-integral and A to differ from both zero and cI at precision
+2e + k.
 
 #### The shear row test on a Smith plane
 
