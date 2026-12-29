@@ -6332,6 +6332,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAverage.lean) | For prime p, p-integral coefficients and a selected code, assume `pieceActs` for every label. Then `pieceAverage_eq` identifies the average of the shifted trace sums over the labels with the unshifted sum for any matrix test. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAverageWeightedRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAverageWeightedRows.lean) | When the column weights are the same in every row, `avg_weighted` equates the average of the weighted row sums with the weighted sum of the column averages. Either index range may be empty. |
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedAgreement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedAgreement.lean) | If two families of square matrices agree entrywise at each index, `avg_agrees` equates their averages and `weighted_agrees` equates their sums for any common weights. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRows.lean) | In `pieceArray`, row R indexes the shift and column j the scaled code. Theorem `pieceArray_row` identifies a weighted row sum with the shifted test sum for the same weights. Theorem `pieceArray_column` reads the test at one code as R varies. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34168,6 +34169,13 @@ Two matrix families with different parameters can agree
 entrywise at every index. Then [`avg_agrees`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedAgreement.lean) gives equal
 averages and [`weighted_agrees`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedAgreement.lean) gives equal sums when both
 families use the same scalar reader and weight parameter.
+
+Arrange the translated tests in an [array](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRows.lean) with a row for
+each shear label R and a column for each scaled code j.
+For any common weights, [`pieceArray_row`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRows.lean) identifies the
+weighted sum in row R with the sum of the tests at shift R.
+Fixing j instead, [`pieceArray_column`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRows.lean) reads the term for
+that code at each shift.
 
 #### Evaluating products and intertwining equations
 
