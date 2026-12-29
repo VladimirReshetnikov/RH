@@ -6466,6 +6466,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalTraceSeparation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceSeparation.lean) | For p-integral matrices at a prime p, `powerTrace_eq_of_traceSignature` recovers equality of the first N power traces from equal signatures modulo pᵏ when k ≥ `traceSeparation`. This bound uses only the numerator magnitudes of the trace differences. |
 | [`Analysis/LinearAlgebra/Local/RationalFamilyTraceSeparation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFamilyTraceSeparation.lean) | For a finite family, `familyTraceSeparation` bounds the required exponent for all pairs independently of the prime. For any two p-integral members, `powerTrace_eq_of_family_signature` recovers equality of the tested power traces from equal signatures at that precision or higher. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerTraces.lean) | For two m × m rational matrices with matching traces of powers 1 through m, `trace_scalarHorner_of_sameTraces` gives equal traces after Horner evaluation of any scalar polynomial of degree at most m. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCommonCharacteristic`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommonCharacteristic.lean) | For m × m rational matrices with matching traces of powers 1 through m, `coeff_of_traces` identifies their characteristic coefficients and `common_characteristic` shows that the characteristic polynomial of the first annihilates the second. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35051,6 +35052,11 @@ powers 1 through m. For a scalar polynomial P of degree
 at most m, [`trace_scalarHorner_of_sameTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerTraces.lean) gives
 tr(P(A)) = tr(P(B)). The constant term contributes the same
 multiple of m to each trace.
+
+For m × m rational matrices with equal traces of powers
+1 through m, [`coeff_of_traces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommonCharacteristic.lean) identifies each
+characteristic coefficient. By [`common_characteristic`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommonCharacteristic.lean),
+the characteristic polynomial of one annihilates the other.
 
 #### Evaluating products and intertwining equations
 
