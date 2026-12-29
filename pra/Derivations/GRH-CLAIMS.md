@@ -6252,6 +6252,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalNormalizedTotals`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalizedTotals.lean) | Let A have H rows of natural counts. Assume each row has positive total c and each positive count selects a row of G equal to U/c. Then `naturalRows_normalized_total` gives (𝟙A)G = HU, where 𝟙 is the row of ones. The totals may differ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSum.lean) | For j < f, `tensorSlot_sum` and `tensorSlot_weighted` move insertion in slot j through finite sums with the original weights. With a fixed right factor U, `tensorSlot_weighted_mul` puts its insertion on the right of the weighted sum. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCountProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountProduct.lean) | Suppose row i of E sums H > 0 count rows. Each count row must have positive total c and select only rows of G equal to row i of W divided by Hc. Then `normalizedCounts.product` gives W = EG. Both H and the totals may vary. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSumFactors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSumFactors.lean) | Suppose AᵢF = W(BᵢT) for each i < k. Then `matSum_factors` gives (∑ Aᵢ)F = W((∑ Bᵢ)T). Only the first r entries of row zero of each Aᵢ are needed, and r or k may be zero. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34251,6 +34252,15 @@ which is row i of W.
 Applying this test to every source row gives W = EG by
 [`normalizedCounts.product`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountProduct.lean). The number H
 can depend on i, and each count row can have its own total.
+
+#### Summing factorizations over labels
+
+Let Aᵢ be a row of length r and Bᵢ a square matrix for each
+label i < k. Given AᵢF = W(BᵢT) with F, W and T fixed,
+[`matSum_factors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSumFactors.lean) yields
+(∑ Aᵢ)F = W((∑ Bᵢ)T). The code sums square matrices of
+size 1 + r on the left and reads only the first r entries of
+row zero. This also works when r = 0 or k = 0.
 
 #### Weighted row tests by reversible shears
 
