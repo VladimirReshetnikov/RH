@@ -6948,6 +6948,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitTrace.lean) | For prime q, d ≥ 1, p ≥ 2, j < f and in-range prefix and tail, assume a multiplicative action with a commuting test U. For the orbit matrix H built from a seed Z, `orbitMatrix.exactTrace` derives every slot trace identity from W = HD and (DH)B = Xᵀ with W = UJ and B = L₀. |
 | [`Analysis/LinearAlgebra/Matrices/RationalJointSolution`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalJointSolution.lean) | The equations AD = W and DB = Y require the columns of W to lie in the image of A, the rows of Y to lie in the row space of B and WB = AY. Theorem `twoSidedTest.of_solution` verifies necessity and `twoSidedTest.solve` constructs a common solution under these conditions. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitCriterion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitCriterion.lean) | For prime q, d ≥ 1, p ≥ 2, j < f and in-range prefix and tail, assume a multiplicative action with a commuting test U. For H built from a seed Z, W = UJ and B = L₀, `orbitCriterion.exactTrace` gives every slot trace identity from the image test on H and W, the row test on HB and Xᵀ and W(HB) = HXᵀ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRestrictedTraceProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRestrictedTraceProduct.lean) | Given V = MP, PB = BQ and X = BTL, `test_restrict_product` proves tr(VX) = tr((LMB)QT) without requiring M to preserve the image of B. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38212,6 +38213,12 @@ d ≥ 1, p ≥ 2, j < f, an in-range prefix and tail, a
 multiplicative action and a commuting test U,
 [`orbitCriterion.exactTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitCriterion.lean) yields the exact trace identities
 for one sign from these three tests.
+
+A product of two actions admits a smaller trace computation.
+For V = MP, PB = BQ and X = BTL,
+[`test_restrict_product`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRestrictedTraceProduct.lean) gives tr(VX) = tr((LMB)QT).
+The proof moves P across B and cycles L to the front.
+The first factor M need not preserve the image of B.
 
 #### Evaluating products and intertwining equations
 
