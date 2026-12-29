@@ -6711,6 +6711,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPush`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPush.lean) | For prime p, p-integral selected coefficients and a chart hit at an in-range row, `chartHit.push` sends any p-integral lift of the selected code to an integral matrix passing the split test with the prescribed residue modulo p. Scaling recovers the lift. Theorem `chartHit.roundTrip` gives the reverse identity. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedChart`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedChart.lean) | For prime p, m ≥ 1, p-integral selected coefficients and a chart hit at an in-range row, `chartHit.listed` evaluates the signature test on a p-integral lift in scaled coordinates. The lift already passes the unit test. The input weight is read at the original matrix code modulo p^(2(4a + 1) + (mh)²). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBasisSection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBasisSection.lean) | For p ≥ 2 and 1 ≤ d ≤ s, `basisChange.higher` lifts a basis change modulo pᵈ to one modulo pˢ. Reduction recovers both the matrix and its inverse. For positive q dividing Q, `changeBase_conjugate` commutes reduction from Q to q with conjugation. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStandardConjugate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStandardConjugate.lean) | For prime p and s ≥ 5a + 1, sum the weights of all matrix codes modulo pˢ over each code modulo p^(5a + 1). If the weights are central on units, `standardMass.conjugate` gives equal totals for conjugate units. By `standardMass.orbitMinimum`, a unit and its least conjugate have the same mass. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36643,6 +36644,14 @@ and compute its inverse at precision s. Reducing both matrices
 recovers the original pair. Theorem
 [`changeBase_conjugate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBasisSection.lean) shows that reduction commutes
 with conjugation.
+
+For prime p and s ≥ 5a + 1, use all matrix codes modulo pˢ
+once. Suppose the weight D is central on units, meaning that
+D(XY) and D(YX) have equal rational values for units X and Y.
+Each lift of a unit modulo p^(5a + 1) is itself a unit. The
+lifted change of basis permutes the finer codes, so
+[`standardMass.conjugate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStandardConjugate.lean) gives equal masses over
+conjugate units at the lower precision.
 
 #### Evaluating products and intertwining equations
 
