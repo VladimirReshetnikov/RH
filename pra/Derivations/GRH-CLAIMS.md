@@ -6326,6 +6326,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitTrace.lean) | For a basis change G, H modulo q ≥ 2, assume V preserves the identity and left and right multiplication by G. Then `actsByUnit.conjugation` gives V(GjH) = V(G)V(j)V(H) for every code j in range. If O commutes with V(G), `actsByUnit.trace` preserves the trace weight. |
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedReindex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedReindex.lean) | If a permutation P preserves the weight codes and F(Pj) = G(j) for each j in range, `weighted_reindex` equates the two weighted matrix sums. The families can use different parameters. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceResidue`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceResidue.lean) | For prime p, p-integral coefficients and an in-range label R, `pieceClass.residue_forward` sends conjugation on selected codes to right multiplication of their sample residues by `pieceShift` modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceTest.lean) | For prime p, p-integral coefficients and an in-range label R, `pieceTerm_conjugate` matches the unshifted matrix test on the conjugated code to the shifted test on the original code. Both tests vanish off the selected class. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34118,6 +34119,13 @@ be the associated change of basis and S the reduction of
 I + B lift(R) U modulo p. On each selected code j,
 [`pieceClass.residue_forward`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceResidue.lean) gives ρ(GjH) = ρ(j)S.
 The residue ρ(j) may be singular.
+
+For an arbitrary matrix test J, [`pieceTerm`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceTest.lean) at shift U
+returns J(ρ(j)U) on selected codes and the zero matrix
+elsewhere. Under the same assumptions on p, the coefficients
+and R, [`pieceTerm_conjugate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceTest.lean) equates the term at GjH
+with shift I to the term at j with shift S. This holds for
+all codes in range because the membership bit is invariant.
 
 #### Evaluating products and intertwining equations
 
