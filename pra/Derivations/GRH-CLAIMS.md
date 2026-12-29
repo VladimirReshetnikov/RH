@@ -6807,6 +6807,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityProjections`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityProjections.lean) | For a selected shear cell at prime p with a multiplicative action at signature precision, `pieceClass.sourceProjection` and `pieceClass.targetProjection` prove the normalized identity sums are idempotent. Each fixes X exactly when every action in its identity fiber fixes X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedMaps`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedMaps.lean) | Let E and D be inverse maps between the target and source fixed spaces. In a selected shear cell at prime p with a multiplicative action, `pieceClass.mapsFixedImages` applies these maps to the two identity sums to obtain the fixed image conditions. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedLinks.lean) | In a selected shear cell at prime p with a multiplicative action, assume PEX = EQX for every X fixed by the target identity fiber. Theorem `linksFixed.onTarget` gives PET = EQT for the target sum T. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitLinks.lean) | The condition `linksUnits` asks E to intertwine the actions of every pair of units with matching source and target keys on the target fixed space. Theorem `linksUnits.atPair` specializes it to any such pair at signature precision. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37322,6 +37323,13 @@ The condition [`linksFixed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularAr
 whenever the columns of X lie in the target fixed space.
 Taking X = T, [`linksFixed.onTarget`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedLinks.lean) gives PET = EQT.
 In particular, P = Q = V yields the test equation.
+
+For the action equations, [`linksUnits`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitLinks.lean) quantifies over
+all pairs of units U and U′ at signature precision with the
+same source and target key, respectively. For any such pair,
+[`linksUnits.atPair`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitLinks.lean) gives A(U)EX = E A(U′)X on the target
+fixed space. This condition depends on the frame and makes
+no choice of partner for a particular cell.
 
 #### Evaluating products and intertwining equations
 
