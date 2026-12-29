@@ -6823,6 +6823,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCorrectionPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCorrectionPrecision.lean) | For prime p with p-integral F and G satisfying FP + RG = PF + GR = I, assume PX ≡ YP and XR ≡ RY modulo pᵏ. Then `corrected_precision` gives X′ ≡ X and Y′ ≡ Y modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameCorrection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameCorrection.lean) | For a split local frame at prime p put P = BC + pᵃDU and R = pᵃP⁻¹. For p-integral X and Y with PX ≡ YP and XR ≡ RY modulo pᵏ, `corrected_frame` constructs p-integral X′ ≡ X and Y′ ≡ Y at full precision k with X′ = P⁻¹Y′P exactly. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExactPartners`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExactPartners.lean) | For a split local frame at prime p, take two in-range codes modulo pᵏ whose canonical lifts have matching keys. Theorem `frameKeys_realize` constructs p-integral lifts L and K with L = P⁻¹KP. Conversely, `realizesPair.keys` recovers the key equality from any such pair. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedConjugateLifts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedConjugateLifts.lean) | For a split local frame at prime p and in-range codes modulo pᵏ, `frameKeys_iff_conjugateLifts` proves in iPRA that equality of the source and target keys on canonical lifts is equivalent to existence of p-integral lifts L and K with L = P⁻¹KP. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37390,6 +37391,12 @@ target keys of their canonical lifts. If the keys match,
 and K of the original codes satisfying L = P⁻¹KP exactly.
 Conversely [`realizesPair.keys`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExactPartners.lean) shows that any such pair
 forces the keys to match. This works at every precision k.
+
+The formula [`conjugateLifts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedConjugateLifts.lean) quantifies over one code
+for the pair (L,K). Theorem [`frameKeys_iff_conjugateLifts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedConjugateLifts.lean)
+proves in iPRA that this existential statement is equivalent
+to the finite key equality on the canonical lifts. The
+conjugating matrix P is specified by the frame.
 
 #### Evaluating products and intertwining equations
 
