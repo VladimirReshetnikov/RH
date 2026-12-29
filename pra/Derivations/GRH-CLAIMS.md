@@ -6617,6 +6617,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformError`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformError.lean) | For D, T ≥ 1 and NT ≤ D, `uniformError.bound_of_le` shows that N errors of at most 1/D each give a total error of at most 1/T. The choice D = (N + 1)T in `uniformError.bound` includes the empty sum. By `near.join`, two successive errors of at most 1/(2T) also give an error of at most 1/T. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartError.lean) | At a point X, compare each chart’s sample weight with its sum over matrix codes. For M charts and T ≥ 1, `chartError.sum` turns errors at most 1/((M + 1)T) per chart into a total error at most 1/T. With each sample counted once and the selected coefficients p-integral at prime p, `chartError.bound` compares the sample weight at X with the split sum. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleErrors`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleErrors.lean) | For M charts and T ≥ 1, `sampleErrors.split` bounds the trace error by 1/T if the sample weight at each residue is within 1/(2T) of the fixed trace and each chart error is at most 1/(2(M + 1)T). Given coverage and integral coefficients, `traceApproximation_of_samples` uses these bounds at the prescribed scale and a weight central on the units. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResolvedSamples`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResolvedSamples.lean) | For a resolved family at a prime splitting at every precision, `traceApproximation_of_matching` uses the first dh block power traces to match samples. Reading an arbitrary table at the least conjugate gives the central weight. The trace approximation follows under the shared depth, row precision and sample error bounds. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35993,6 +35994,16 @@ bounds the difference between the fixed trace and the split sum
 by 1/T for T ≥ 1. In dimension d ≥ 1, use the prescribed trace
 scale for T and a weight central on the units to obtain
 [`traceApproximation_of_samples`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleErrors.lean).
+
+For a resolved family over a field, take a prime q splitting at
+every precision and dh ≥ 1. Require each sample to be q-integral,
+have a q-integral right inverse and match a listed matrix on the
+first dh block power traces. Choose a at least the shared depth and a
+unit basis eigenrow of precision at least 2(4a + 1). Read a table
+at the least conjugate of each matrix code to make the weight
+central on the units. Given the two sample error bounds at the
+prescribed scale, [`traceApproximation_of_matching`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResolvedSamples.lean)
+then gives the trace approximation.
 
 #### Evaluating products and intertwining equations
 
