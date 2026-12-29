@@ -6671,6 +6671,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarCoverage.lean) | For prime p and a resolved family with mh ≥ 1, take a at least the shared depth and row precision at least 2k for k = 4a + 1. Theorem `resolvedFamily.scalarCount` counts a p-integral Y once if it is invertible modulo p, matches a listed signature modulo pᵏ and passes the selected characteristic relation modulo p^(2k). |
 | [`Analysis/LinearAlgebra/Local/RationalScalarCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScalarCongruence.lean) | For prime p, `scalarMat_modAt` gives xI ≡ yI modulo pᵏ in every dimension if x − y is p-integral and divisible by pᵏ. The scalars themselves may have denominators divisible by p. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerCoefficientAgreement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerCoefficientAgreement.lean) | For prime p and p-integral A, `coefficientsAgree.horner` preserves congruence modulo pᵏ at every Horner step when corresponding coefficients agree at that precision. If G annihilates A exactly and F is monic with matching coefficients, `monicAnnihilatorAt.of_agreement` gives F(A) ≡ 0 modulo pᵏ. |
+| [`Analysis/RationalArithmetic/PrimeDivisibility/RationalNaturalAgreementLoss`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalNaturalAgreementLoss.lean) | For prime p, p-integral x and y and 1 ≤ j ≤ r, `agree_cancel_nat` deduces x ≡ y modulo pᵏ from jx ≡ jy modulo p^(k + r). The bound allows p to divide j. Theorem `agree_mul` combines two congruences by multiplication when the required factors are p-integral. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36400,6 +36401,13 @@ gives congruent values at each Horner step. In particular, if a
 monic F agrees coefficient by coefficient with an exact monic
 annihilator of A, [`monicAnnihilatorAt.of_agreement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerCoefficientAgreement.lean)
 gives F(A) ≡ 0 modulo pᵏ.
+
+For prime p and p-integral rationals x and y, suppose
+jx ≡ jy modulo p^(k + r) with 1 ≤ j ≤ r. Then
+[`agree_cancel_nat`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalNaturalAgreementLoss.lean) gives x ≡ y modulo pᵏ.
+The extra r digits cover division even when p divides j.
+When x and b are p-integral, [`agree_mul`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalNaturalAgreementLoss.lean)
+combines x ≡ y and a ≡ b into xa ≡ yb at the same precision.
 
 #### Evaluating products and intertwining equations
 
