@@ -6933,6 +6933,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseRepresentative`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseRepresentative.lean) | For prime p and a multiplicative action A, `coarseOperator.of_representative` gives B(x) = A(X)J for any invertible lift X of x at signature depth. By `identityOperator.congr_lifts`, A(X)J = A(Y)J for invertible X ≡ Y modulo p, at any scale for J. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProduct.lean) | For prime p and a multiplicative action A, let F(x) act by the prescribed lift of x and J be the scaled identity sum. If x, z and w are invertible modulo p and xz = w, `identityOperator.liftProduct` gives F(x)F(z)J = F(w)J. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotOrbit.lean) | For prime q, d ≥ 1 and a multiplicative action A with commuting test U, let O(w) = UJ F(w), where F(w) acts by the forward lift of tuple rank w. Theorem `slotOrbit.move` gives A(gᵢ)O(w) = O(i⁻¹·w) for in-range ranks i,w and the lifted inverse gᵢ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTranslate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTranslate.lean) | For q,p ≥ 2, j < f and in-range indices, `slotTranspose_at` reads the column of HMᵢᵀ at marked rank w as the column of H at i⁻¹·w, where Mᵢ acts only at j. The copy, prefix and tail stay fixed. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38133,6 +38134,13 @@ inverse at i with the matrix at w as the matrix of rank
 i⁻¹·w. Thus [`slotOrbit.move`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotOrbit.lean) gives A(gᵢ)O(w) = O(i⁻¹·w)
 for the lifted inverse gᵢ. This is the same permutation as
 inverse translation at the marked regular coordinate.
+
+For q,p ≥ 2 and j < f, index a regular column by its copy b,
+prefix r, tail t and marked rank w. Let Mᵢ be the regular
+action supported at j. For all indices in range,
+[`slotTranspose_at`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTranslate.lean) reads each entry of HMᵢᵀ at column
+(b,r,t,w) from H at (b,r,t,i⁻¹·w). The copy, prefix and tail
+are unchanged.
 
 #### Evaluating products and intertwining equations
 
