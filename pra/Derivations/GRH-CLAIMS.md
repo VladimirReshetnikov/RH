@@ -6179,6 +6179,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameReversal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameReversal.lean) | Given a frame comparison with M = hq and q ≥ 2, `frameComparison_reversal` sends a valid shear move (R, z) to (−HRJ modulo q, −HzJ modulo M). Reversal with the inverse blocks recovers both original words. |
 | [`Analysis/LinearAlgebra/Local/RationalReverseBases`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReverseBases.lean) | Suppose F and G preserve the chosen columns at precision 2a + k, GF ≡ I at precision a + k and the embedded parameters cancel after transport at precision a + k. Then `reverse_bases` preserves the column condition, the full transitions at precision k and the two blocks used for reversal at precision a + k. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReverseBases`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReverseBases.lean) | For F and G preserving the chosen columns at precision 2a + 1 and GF ≡ I modulo pᵃ⁺¹, `packed_reverse_bases` uses an in-range word and its reverse to produce p-integral transitions unchanged modulo p. The two packed blocks for reversing the word agree exactly at modulus pᵃ⁺¹. |
+| [`Analysis/LinearAlgebra/Local/RationalTransitionDepth`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransitionDepth.lean) | For two planes with e ≥ 4a and p-integral S, T satisfying ST = TS = p²ᵃI and AS ≡ SA′ at precision 2e + k, `transition_depth` gives USX ≡ 0 and VTB ≡ 0 at precision 2a + k. For p-integral G, F underlying these cleared transitions, `transition_respects` removes the shear and the factor pᵃ at a cost of a digits. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33454,6 +33455,21 @@ modulo pᵃ⁺¹ for z and y. Their embedded parameters cancel after
 transport at precision a + 1. Thus [`packed_reverse_bases`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReverseBases.lean)
 recovers both packed blocks at the full word modulus pᵃ⁺¹,
 even though the full matrices are compared only modulo p.
+
+#### Precision of the two transition corners
+
+Take two planes with e ≥ 4a. Suppose S and T are p-integral,
+ST = TS = p²ᵃI and AS ≡ SA′ at precision 2e + k. Reversing
+the intertwining equation costs 2a digits and pairing the rows
+with the transported columns costs e more. Since e + k − 2a
+is at least 2a + k, [`transition_depth`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransitionDepth.lean)
+gives USX ≡ 0 and VTB ≡ 0 at precision 2a + k.
+
+Suppose S = pᵃ(I − M)G and T = pᵃF(I + M) for p-integral G and F,
+where M = p⁻ᵃBzU. Since UB = 0, both UM and MB vanish. Cancelling
+pᵃ in the two corners gives UGX ≡ 0 and VFB ≡ 0 at precision a + k
+by `transition_respects`. Taking k = a + 1 gives the precision
+2a + 1 needed for the reverse changes of basis.
 
 #### Weighted row tests by reversible shears
 

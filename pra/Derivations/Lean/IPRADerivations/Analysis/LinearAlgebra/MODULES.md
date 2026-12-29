@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,577 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,578 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -122,6 +122,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalFrameMaps`](Local/RationalFrameMaps.lean) | Local coordinates and evaluation | For p-integral maps preserving the chosen columns modulo pᵏ, `inverse_blocks` and `intertwining_blocks` pass GF ≡ I and KG ≡ GL respectively to both pairs of diagonal blocks, allowing different widths in the two frames. |
 | [`Analysis/LinearAlgebra/Local/RationalShearTransport`](Local/RationalShearTransport.lean) | Local coordinates and evaluation | For p-integral data with VFB ≡ 0 and UGX ≡ 0 modulo pᵏ in the frame (X, Y, Z, V), `embed_transport` gives F(BAU)G ≡ X(YFB)A(UGZ)V. If GF ≡ I and J + FHG ≡ 0, `cancel_conjugate` gives JF + FH ≡ 0 and HG + GJ ≡ 0 at the same precision. |
 | [`Analysis/LinearAlgebra/Local/RationalReverseBases`](Local/RationalReverseBases.lean) | Local coordinates and evaluation | Suppose F and G preserve the chosen columns at precision 2a + k, GF ≡ I at precision a + k and the embedded parameters cancel after transport at precision a + k. Then `reverse_bases` preserves the column condition, the full transitions at precision k and the two blocks used for reversal at precision a + k. |
+| [`Analysis/LinearAlgebra/Local/RationalTransitionDepth`](Local/RationalTransitionDepth.lean) | Local coordinates and evaluation | For two planes with e ≥ 4a and p-integral S, T satisfying ST = TS = p²ᵃI and AS ≡ SA′ at precision 2e + k, `transition_depth` gives USX ≡ 0 and VTB ≡ 0 at precision 2a + k. For p-integral G, F underlying these cleared transitions, `transition_respects` removes the shear and the factor pᵃ at a cost of a digits. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDetectingBlock`](Matrices/RationalDetectingBlock.lean) | Nonvanishing under local evaluation | For a nonzero square matrix P over a field in its rational block representation, `detects` selects an invertible block of P and gives a right inverse computed from P and its dimensions. |
 | [`Analysis/LinearAlgebra/Local/RationalSectionVisibility`](Local/RationalSectionVisibility.lean) | Nonvanishing under local evaluation | If p-integral L and U satisfy LU ≡ I modulo pᵏ in positive dimension with k ≥ 1, `section_visible` shows that UL is nonzero modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockDetection`](Local/RationalBlockDetection.lean) | Nonvanishing under local evaluation | If pᵉ clears the inverse of the selected block of a nonzero field matrix P, `recover_tensor_factor` takes vanishing of (I ⊗ D)(pᵉP) at precision 2e + k to vanishing of D at precision k. |
