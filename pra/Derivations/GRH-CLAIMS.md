@@ -6141,6 +6141,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingLink`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingLink.lean) | For K(U ⊗ I) = (U ⊗ I)A and a local reading of ev(A) through U at a normalized eigenrow, `reading_link` gives a p-integral W with ev(dK) ≡ dW at the row precision. The exponent of d adds the clearing exponent of K to the exponent of the scaled section. |
 | [`Analysis/LinearAlgebra/Local/RationalCommutingPlane`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCommutingPlane.lean) | For a p-integral intertwiner, `cancel_intertwining` removes a common factor p^ℓ from the two actions at a cost of ℓ digits. On a plane for A with AB ≡ pᵉB and UA ≡ 0 at precision 2e + k, `commuting_corner` gives UVB ≡ 0 at precision e + k if p-integral V commutes with A at precision 2e + k. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationCommuting`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationCommuting.lean) | In a resolved field splitting, let e cover both sides and let d = p^ℓ clear K. With p-integral V satisfying ev(dK) ≡ dV at a normalized eigenrow of precision ℓ + 2(2e + k) for k ≥ 1, `evaluation_smith_corner` shows that the lower left block of V in the Smith basis vanishes at precision e + k. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSplittingTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSplittingTransport.lean) | Given an algebra-linear intertwiner B with KB = BA and a rational left inverse, `resolved_transport` carries a resolved splitting of A to K with the same polynomial data. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorSplitting`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSplitting.lean) | For square U of full column rank, `resolved_inBasis` transports a resolved splitting to (U ⊗ I)A(U⁻¹ ⊗ I) using the inverse computed from U. |
+| [`Analysis/LinearAlgebra/Local/RationalScaledSectionRank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledSectionRank.lean) | From UV ≡ pʳI modulo pʳ⁺¹, `scaled_section_inverse` gives an exact rational right inverse of U. For square U, `scaled_section_rank` proves full column rank and both inverse identities for the matrix computed from U alone. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReadingShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReadingShear.lean) | For a resolved field action and a local reading at a normalized eigenrow of the required precision, `reading_shear` gives a proper Smith cut, constant shear counts modulo pᵏ and vanishing of the lower left block at precision e + k in the same coordinates. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33117,6 +33121,28 @@ For d = pᶜ⁺ʳ, [`reading_link`](Lean/IPRADerivations/AnalyticNumberTheory/Mo
 ev(dK) ≡ dW modulo pˢ and shows that d clears K. Thus W supplies
 the integral representative in the row test when the reading is
 available at the required precision with ℓ = c + r.
+
+#### Keeping the same splitting in the coordinates of a local reading
+
+Start with a resolved field action A of dimension m and splitting
+data t. Fix a square matrix U and let J be the candidate left
+inverse computed from U. Form K = (U ⊗ I)A(J ⊗ I). Choose e at
+least `splitCost` for the projector computed from K and t. Let ℓ be
+the clearing exponent of K plus the section exponent r.
+
+For k ≥ 1 take a normalized eigenrow at precision s = ℓ + 2(2e + k).
+Assume U, V and W are p-integral with UV ≡ pʳI and WU ≡ U ev(A)
+at that precision. Since s ≥ r + 1, [`scaled_section_rank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledSectionRank.lean)
+shows that J is the exact rational inverse of U. An algebra-linear
+intertwiner with a rational left inverse [preserves the splitting data](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSplittingTransport.lean).
+Applying this to U ⊗ I gives [a resolved splitting of K](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSplitting.lean)
+with the original t.
+
+Theorem [`reading_shear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReadingShear.lean) now gives a
+proper Smith cut for the evaluated scaled projector. In that basis
+the diagonal blocks of W give constant shear counts modulo pᵏ and
+the lower left block vanishes modulo pᵉ⁺ᵏ. The inverse J may have
+denominators at p.
 
 #### Weighted row tests by reversible shears
 

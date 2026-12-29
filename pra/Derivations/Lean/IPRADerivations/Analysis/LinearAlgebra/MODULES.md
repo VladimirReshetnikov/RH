@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,561 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,564 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -106,6 +106,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalReadingTransfer`](Local/RationalReadingTransfer.lean) | Local coordinates and evaluation | Suppose XU = UT and, at precision s, WU ≡ UT and UV ≡ pʳI. For p-integral pᶜX, W and V, `reading_transfer` gives pᶜ⁺ʳX ≡ pᶜ⁺ʳW at the same precision. |
 | [`Analysis/LinearAlgebra/Gram/RationalTensorReading`](Gram/RationalTensorReading.lean) | Local coordinates and evaluation | From K(U ⊗ I) = (U ⊗ I)A, `evaluation_intertwines` derives ev(K)U = U ev(A) exactly for rational evaluation, without integrality assumptions on U. |
 | [`Analysis/LinearAlgebra/Local/RationalCommutingPlane`](Local/RationalCommutingPlane.lean) | Local coordinates and evaluation | For a p-integral intertwiner, `cancel_intertwining` removes a common factor p^ℓ from the two actions at a cost of ℓ digits. On a plane for A with AB ≡ pᵉB and UA ≡ 0 at precision 2e + k, `commuting_corner` gives UVB ≡ 0 at precision e + k if p-integral V commutes with A at precision 2e + k. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSplittingTransport`](Matrices/RationalSplittingTransport.lean) | Local coordinates and evaluation | Given an algebra-linear intertwiner B with KB = BA and a rational left inverse, `resolved_transport` carries a resolved splitting of A to K with the same polynomial data. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorSplitting`](Matrices/RationalTensorSplitting.lean) | Local coordinates and evaluation | For square U of full column rank, `resolved_inBasis` transports a resolved splitting to (U ⊗ I)A(U⁻¹ ⊗ I) using the inverse computed from U. |
+| [`Analysis/LinearAlgebra/Local/RationalScaledSectionRank`](Local/RationalScaledSectionRank.lean) | Local coordinates and evaluation | From UV ≡ pʳI modulo pʳ⁺¹, `scaled_section_inverse` gives an exact rational right inverse of U. For square U, `scaled_section_rank` proves full column rank and both inverse identities for the matrix computed from U alone. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDetectingBlock`](Matrices/RationalDetectingBlock.lean) | Nonvanishing under local evaluation | For a nonzero square matrix P over a field in its rational block representation, `detects` selects an invertible block of P and gives a right inverse computed from P and its dimensions. |
 | [`Analysis/LinearAlgebra/Local/RationalSectionVisibility`](Local/RationalSectionVisibility.lean) | Nonvanishing under local evaluation | If p-integral L and U satisfy LU ≡ I modulo pᵏ in positive dimension with k ≥ 1, `section_visible` shows that UL is nonzero modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockDetection`](Local/RationalBlockDetection.lean) | Nonvanishing under local evaluation | If pᵉ clears the inverse of the selected block of a nonzero field matrix P, `recover_tensor_factor` takes vanishing of (I ⊗ D)(pᵉP) at precision 2e + k to vanishing of D at precision k. |
