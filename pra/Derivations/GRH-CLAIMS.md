@@ -6512,6 +6512,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalCompanionRead`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionRead.lean) | Let C be a Horner companion of size m. For d < m and j ≤ d, `hornerCompanion_read` recovers coefficient j of a polynomial of degree at most d from entry (d, j) of its evaluation at C, with coefficients ordered from degree d down to zero. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCompanionUniqueness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionUniqueness.lean) | If P and Q both commute with the same Horner companion, `companion_previous_row` propagates agreement from row i + 1 to row i. In positive dimension, `companion_eq_of_last_row` gives P = Q from equality of their last rows. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCompanionPolynomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionPolynomial.lean) | For a Horner companion C of size m ≥ 1 and any P commuting with C, `companion_polynomial` gives H(C) = P using the last row of P as the coefficients of H in descending order from degree m − 1 to zero. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFittingPolynomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingPolynomial.lean) | Let C be the companion of a monic F of degree m ≥ 1. From the last row of the Fitting projector of G(C), `fitting_polynomial` constructs one polynomial H of degree below m such that H(A) is the Fitting projector of G(A) for every m × m matrix A annihilated by F. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35342,6 +35343,11 @@ Suppose P commutes with the Horner companion C of size m ≥ 1.
 Take the last row of P as coefficients of H in descending order
 from degree m − 1. By [`companion_polynomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionPolynomial.lean), H(C) = P since
 H(C) commutes with C and agrees with P in its last row.
+
+Let C be the companion of a monic F of degree m ≥ 1. The Fitting
+projector of G(C) commutes with C. Its last row gives the coefficients
+of H of degree below m. For every m × m matrix A annihilated by F,
+[`fitting_polynomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingPolynomial.lean) identifies H(A) with the Fitting projector of G(A).
 
 #### Evaluating products and intertwining equations
 
