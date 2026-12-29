@@ -1577,6 +1577,28 @@ The remaining application requires compatible finite specializations,
 a polynomial and a left multiplier for the chosen blocks, and a proof
 relating these finite counts to the global trace weights.
 
+### Varying the width and translate within a sum
+
+Fix a power $r$ and a position $j<f$ above the first prime. For each
+proper width $b$ and translate $g$, [the rows of $R_bL_g$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTestRows.lean)
+belong to the row space of $S(q,d)$. To see this, test on the kernel
+of $S(q,d)$. The [nonnegative squared norms](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowEnergy.lean)
+$\|R_b L_g V\|^2$ sum to zero there, so each vanishes.
+
+Write $[X]_j$ for insertion of $X$ at position $j$, with identities
+on the remaining factors. A sufficient decomposition of the reordered
+trace difference is
+
+$$
+d_r=\sum_i v_i [R_{b_i}L_{g_i}]_j,
+\qquad 1\le b_i<d.
+$$
+
+Each term may have a different width $b_i$, translate $g_i$ and
+coefficient row $v_i$. Theorem [`rows_of_radical_contributions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalContributions.lean)
+gives membership in the rows of $[S(q,d)]_j$. Constructing these
+decompositions for the ordinary trace differences remains open.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.

@@ -5784,6 +5784,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearDistribution`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearDistribution.lean) | If P(W) = 0 and DP(T) = hI, `shearCount_eq` and `shearCount_positive` give a common positive count. At modulus hq with h positive and W left invertible modulo q, `shearTarget_injective` separates distinct labels. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearSum.lean) | Under P(W) = 0 and DP(T) = hI, `shearSum_eq` factors the common homogeneous count out of a rational sum weighted by the number of solutions at each shear target. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCancellation.lean) | Theorem `shearRadicalSum_zero` transfers cancellation to the sum with shear multiplicities assuming P(W) = 0 and DP(T) = hI. Theorem `vanishing_shear_sum` applies this to each proper width and pair of translates for a packet with vanishing radical sums. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowEnergy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowEnergy.lean) | For square X and V, `rowEnergy_gram` identifies the trace of VᵀXᵀXV with the squared Hilbert–Schmidt norm of XV. A nonpositive trace forces XV = 0 by `zero_of_rowEnergy_gram`. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowEnergySum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowEnergySum.lean) | For nonnegative energies, `rowEnergy_sum_nonneg` gives nonnegativity for the matrix sum and `rowEnergy_le_sum` bounds each term by the total. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowSpaceSums`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowSpaceSums.lean) | Row containment is transitive by `inRows_trans` and preserved by left multiplication and addition. Theorem `inRows_matSum_rect` gives closure under finite sums of rectangular matrices within the chosen square size. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotRowSums`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotRowSums.lean) | Theorem `tensorSlot_rows` lifts row containment to a single tensor position. Theorem `slot_of_sum` combines terms that factor through possibly different matrices at that position, each with rows in a common space. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTranslatedGramRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTranslatedGramRows.lean) | Theorem `translatedGram_le` bounds the energy of each translated Gram matrix by that of the orbit sum. Theorem `translated_rows` puts the translated rows in the row space of that sum. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTestRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTestRows.lean) | For every proper width and in-range translate, `radicalTranslate_rows` proves that the rows of the translated radical sum belong to the row space of `radicalGram`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalContributions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalContributions.lean) | At a fixed position j, `rows_of_radical_contributions` proves row membership for a finite sum in the inserted `radicalGram`. Each summand can use its own proper width, translate and coefficients. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31670,6 +31677,28 @@ to weights given by the actual numbers of shears.
 
 For the global trace weights, identifying compatible finite
 specializations and constructing P, D and h remain open.
+
+#### Summing radical contributions at a fixed position
+
+Every [translated radical sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTestRows.lean) has its rows in
+the row space of `radicalGram`. Indeed, the [Gram energy](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowEnergy.lean)
+of a matrix V for a translate X is the squared norm of XV. Each
+such energy is [bounded by the sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowEnergySum.lean) over translates,
+then by the sum over widths. Testing on the kernel of the total gives
+the [row containment](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTranslatedGramRows.lean).
+
+Fix a position `j < f` and let `N = m^f B`, where m counts the
+single-place tuples. Suppose an `ℓ × N` matrix D with `ℓ ≤ N` is a
+finite sum. For each summand i, choose a proper width and a translate
+and express its rows using that translated radical sum inserted at j.
+[Insertion preserves row containment](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotRowSums.lean), and the common
+row space is [closed under finite sums](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowSpaceSums.lean). Thus
+[`rows_of_radical_contributions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalContributions.lean) places D
+in the rows of `radicalGram` inserted at j. The widths, translates
+and coefficients may all vary with i.
+
+The ordinary trace differences still need such a decomposition
+at every required power and position.
 
 #### A prime product for the selected progression
 
