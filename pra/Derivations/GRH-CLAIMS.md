@@ -6782,6 +6782,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalKeptProducts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKeptProducts.lean) | If two tag tests give the same bit, `kept_mul_left` and `kept_mul_right` preserve the equations A(k) = X A(i) and A(k) = A(i)X, respectively, when each tested matrix is replaced by zero on a miss. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedActionTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedActionTranslation.lean) | For q ≥ 2 and a multiplicative action A, let H(X) sum A(Z) over the codes tagged like X. If left and right multiplication by a unit X both carry the identity test to the test at X, then H(X) = A(X)H(I) = H(I)A(X). Theorem `actionFiber.commutes` gives commutation of A(X) with H(I). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedCommutation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedCommutation.lean) | For a chart hit at j in an in-range row at prime p with p-integral selected coefficients, let X be a code above j and Y its computed partner. For any multiplicative action A, `chartHit.actionCommutes` gives commutation of A(X) with the source identity sum and A(Y) with the target identity sum. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSelectedCommutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedCommutation.lean) | If F commutes with every matrix in a finite family, `preserves_kept` gives commutation after selection by a tag. Theorem `commutes_sum_kept` gives commutation of F with the sum on any fiber of the tag map. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37129,6 +37130,11 @@ precision above j and Y its computed partner. For a multiplicative
 action A, [`chartHit.actionCommutes`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedCommutation.lean) shows that A(X)
 commutes with the source identity sum and A(Y) commutes with
 the target identity sum.
+
+If F commutes with every matrix in a finite family, it still
+commutes with each entry after replacing those outside a chosen
+fiber by zero. Hence [`commutes_sum_kept`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedCommutation.lean) gives commutation
+of F with the sum over that fiber.
 
 #### Evaluating products and intertwining equations
 
