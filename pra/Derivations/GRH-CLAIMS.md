@@ -6501,6 +6501,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceTail`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceTail.lean) | For a split table at sufficient depth, `traceMask_tail` shows that the table counts give a Boolean mask retaining the entire prefix when the prefix matrices pass the unit test modulo p and the later matrices are well formed. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceExpansion.lean) | Given the split table, depth and matrix conditions, `traceExpansion.error` controls the difference between the fixed trace and split sum through a common finite expansion. With a central weight and the prescribed precision, `traceApproximation_of_expansion` gives the trace approximation for the residue program. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerScaling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerScaling.lean) | If every coefficient of a matrix polynomial with scalar coefficients is multiplied by the rational c, `scalarHorner_scaled` multiplies each partial Horner value by c. This includes c = 0. |
+| [`Analysis/LinearAlgebra/Local/RationalHornerDenominators`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHornerDenominators.lean) | For prime p, `coefficientDepth` takes the maximum clearing exponent over all d + 1 coefficients. At any exponent a at least this large, `scaled_coefficientsIntegral` makes every coefficient of the polynomial scaled by p^a integral at p. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35274,6 +35275,11 @@ for the residue program.
 Multiply all scalar coefficients by the same rational c.
 Then [`scalarHorner_scaled`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerScaling.lean) multiplies each partial Horner
 value at the given matrix by c, including when c = 0.
+
+For prime p, take the maximum of the clearing exponents of
+all d + 1 coefficients, including the leading one. At this exponent
+a or any larger one, [`scaled_coefficientsIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHornerDenominators.lean)
+gives p-integral coefficients after multiplication by p^a.
 
 #### Evaluating products and intertwining equations
 

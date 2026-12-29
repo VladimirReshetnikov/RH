@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,698 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,699 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -431,6 +431,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalPowerTraceResidue`](Local/RationalPowerTraceResidue.lean) | Local matrix congruences | For prime p and p-integral square matrices A ≡ B modulo pᵏ, `power_modAt` gives Aⁱ ≡ Bⁱ for every natural i. By `powerTraceResidue_eq_of_modAt` their trace residues agree at the same precision. |
 | [`Analysis/LinearAlgebra/Local/RationalSmallTrace`](Local/RationalSmallTrace.lean) | Local matrix congruences | For prime p, `small_nat_not_atLeast` rules out valuation at least k for a natural r with 1 ≤ r < pᵏ. For naturals r < s with s − r < pᵏ, `small_gap_not_atLeast` rules it out for the rational difference r − s. |
 | [`Analysis/LinearAlgebra/Local/RationalNaturalCongruence`](Local/RationalNaturalCongruence.lean) | Local matrix congruences | For prime p and p-integral X, `natAt` gives aX ≡ bX modulo p^k when the natural coefficients agree modulo p^k. Given A+D = B+C and C ≡ D, `balanceAt` gives A ≡ B at the same precision. |
+| [`Analysis/LinearAlgebra/Local/RationalHornerDenominators`](Local/RationalHornerDenominators.lean) | Local matrix congruences | For prime p, `coefficientDepth` takes the maximum clearing exponent over all d + 1 coefficients. At any exponent a at least this large, `scaled_coefficientsIntegral` makes every coefficient of the polynomial scaled by p^a integral at p. |
 | [`Analysis/LinearAlgebra/Local/RationalWeightedOrbitEigenvector`](Local/RationalWeightedOrbitEigenvector.lean) | Weighted matrix orbits | For prime p and p-integral X, `weighted_eigen` gives TUᵢ ≡ WUᵢ modulo p^k if T^iX = X and W^i ≡ 1 modulo p^k. Nonvanishing requires a separate check. |
 | [`Analysis/LinearAlgebra/Local/RationalEigenCongruence`](Local/RationalEigenCongruence.lean) | Weighted matrix orbits | For a common block U, `acts_add` and `acts_scale` combine congruences AU ≡ aU modulo p^k. Theorem `acts_mul` evaluates a product when the left matrix is p-integral, and `acts_power` handles powers of a p-integral matrix. |
 | [`Analysis/LinearAlgebra/Local/RationalWeightedOrbitDetection`](Local/RationalWeightedOrbitDetection.lean) | Weighted matrix orbits | For p-integral T,X and LT ≡ WL modulo p^e, `weighted_read` gives LUᵢ ≡ iW^i LX at that precision. With p-integral L and e = 1, `weighted_live` detects a block nonzero modulo p when LX is nonzero modulo p and p ∤ iW^i. |
