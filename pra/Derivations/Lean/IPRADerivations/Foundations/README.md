@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **756 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **757 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -53,6 +53,10 @@ and summing any weight `f` over the list gives `Σ_{h<N} K[h] f(h)`.
 For a map `g` from `J` inputs to `N` rows,
 [`total_fibers`](WeightedFibers.lean) sums weights by row and recovers
 the original total. The map can repeat rows and skip others.
+
+For a test b on the rows, [`fiber_dot`](NaturalFiberTests.lean)
+gives the same total whether we test each row sum against b or multiply
+each input weight by b(g(i)) before summing.
 
 For a nonzero fiber total, [`member_spec`](FiberMembers.lean)
 finds an input of nonzero weight mapping to that row. The bound
@@ -695,7 +699,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (550 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (551 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

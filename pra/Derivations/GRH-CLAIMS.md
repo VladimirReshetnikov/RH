@@ -5868,6 +5868,15 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineSupport.lean) | For prime p and t ≥ 2, `lineIncidence_cases` confines deviations from p^(t−2) to the coordinate line. Theorem `line_incidence_mass` gives this mean for any modulus p ≥ 2. |
 | [`Combinatorics/WeightedTests/WeightedIncidence`](Lean/IPRADerivations/Combinatorics/WeightedTests/WeightedIncidence.lean) | Suppose W has mean d and W,F vanish at zero. If W = d or F = a at each other index, `weighted_incidence` gives W · F = d(a + ∑F). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameWeightedIncidence`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameWeightedIncidence.lean) | For prime p and t ≥ 2, let W(Z) count forms taking value one on eᵢ and Z. If F(0) = 0 and F = a on the nonzero line, `weighted_line_incidence` gives W · F = p^(t−2)(a + ∑F). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameIncidenceRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameIncidenceRows.lean) | Over a prime field in dimension t ≥ 2, `weighted_form_sums` evaluates the total of the sums on UZ = 1 over U with Ueᵢ = 1 when the weight vanishes at zero and is constant on the nonzero line. |
+| [`Foundations/NaturalFiberTests`](Lean/IPRADerivations/Foundations/NaturalFiberTests.lean) | For a bounded map g, `fiber_dot` evaluates the dot product of a test b with the sums of weights over the fibers of g by testing each original weight against b(g(i)). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineDestinations`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineDestinations.lean) | If all nonzero multiples of eᵢ have destination j, `destinationBit_lineValue` gives the indicator [j = k] on those vectors for the destination test at k. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePathCount`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePathCount.lean) | For prime p and t ≥ 2, `path_count` groups normalized forms by their intermediate vertex. Given the return sums on UZ = 1 and line destination j, the two-step count to k is p^(t−2)([j = k] + chartCount(k)). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLeftPermutation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLeftPermutation.lean) | For p ≥ 2, `left_permutation` uses a two-sided inverse to permute packed rectangular matrices by left multiplication modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRowShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRowShear.lean) | For Ueᵢ = 1 modulo p ≥ 2, `rowShear_fixed` and `coordinateRow_mul_rowShear` give an invertible shear fixing eᵢ whose i-th row is U. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameSliceTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameSliceTransport.lean) | When destinations agree under the shear on UZ = 1, `returnCount_slice` identifies the return count at k with the number of vectors on that slice sent to k. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePathChart`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePathChart.lean) | For prime p and t ≥ 2, `path_count_of_chart` deduces the forward and return dot product from bounded routing, the line destination and pointwise agreement on each normalized slice. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartMass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartMass.lean) | For p ≥ 2, a valid coordinate and bounded destination maps, `forward_mass` and `return_mass` give p^(t−1) moves each, while `chart_mass` counts all p^t−1 nonzero vectors. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32013,8 +32022,25 @@ gives [W(Z) = p^(t−2)](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithm
 can differ from [its mean](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineSupport.lean) only on that line.
 If a natural weight F vanishes at zero and equals a on the nonzero
 line, the [weighted identity](Lean/IPRADerivations/Combinatorics/WeightedTests/WeightedIncidence.lean) gives
-[W · F = p^(t−2)(a + ∑F)](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameWeightedIncidence.lean). This local count still
-needs to be connected to the arithmetic line operators.
+[W · F = p^(t−2)(a + ∑F)](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameWeightedIncidence.lean).
+
+#### Two-step counts in a local chart
+
+For prime p and t ≥ 2, group forms U with Ueᵢ = 1 by the intermediate
+vertex they reach. The [fiber identity](Lean/IPRADerivations/Foundations/NaturalFiberTests.lean) keeps all
+multiplicities. Suppose every nonzero multiple of eᵢ has destination j.
+Then the [indicator of destination k](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineDestinations.lean) equals [j = k]
+there. Apply the [sum over forms](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameIncidenceRows.lean) to get the
+[two-step count](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePathCount.lean) p^(t−2)([j = k] + C(k)), where C(k)
+counts nonzero vectors with destination k.
+
+The return sums follow from [pointwise agreement](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePathChart.lean)
+of destinations. An [invertible shear](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRowShear.lean) gives a
+[permutation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLeftPermutation.lean) taking UZ = 1 to the coordinate slice,
+so [the return count](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameSliceTransport.lean) can be read on UZ = 1.
+For bounded destinations the [row totals](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartMass.lean) are p^(t−1)
+in each direction and p^t−1 for C. Constructing compatible charts
+for the arithmetic line operators remains open.
 
 #### A prime product for the selected progression
 

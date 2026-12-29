@@ -1683,6 +1683,22 @@ $$
 \sum_Z W(Z)F(Z)=p^{t-2}\left(a+\sum_Z F(Z)\right).
 $$
 
+Let $C(k)$ count nonzero vectors sent to $k$, with all nonzero
+multiples of $e_i$ sent to $j$. Route each form with $Ue_i=1$ to an
+intermediate vertex $\ell$ in a bounded range. Let $T(j,\ell)$ count
+these forms and let $R(\ell,k)$ count returns to $k$. If return
+destinations agree with
+the original destinations [under the shear on $UZ=1$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameSliceTransport.lean),
+the [forward row and return column](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePathChart.lean) satisfy
+
+$$
+\sum_\ell T(j,\ell) R(\ell,k)=p^{t-2}\left([j=k]+C(k)\right).
+$$
+
+Here the counts retain multiplicities. For bounded destinations the
+[forward and return totals](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartMass.lean) are each $p^{t-1}$ and
+$\sum_k C(k)=p^t-1$. These local identities require compatible charts.
+
 Realizing the full line action, including the change of lattice, and
 proving the required mixed trace rows remain open.
 
