@@ -6767,6 +6767,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedCentral`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedCentral.lean) | For modulus q ≥ 1, `traceDifferenceWeights.central` preserves centrality on units under pointwise rational differences. Theorem `traceDifferenceWeights.centralActions` applies this to two multiplicative actions with commuting tests. The dimensions, tests and rational factors may differ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartTransfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartTransfers.lean) | At a prime p and for a multiplicative action, `hasTransfer.balance` derives identity balance from the existence of a pair of transfer matrices for one cell. The condition `chartTransfers` asks for such a pair only at codes accepted by the chart at their own residues. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedTransfer.lean) | For an in-range chart row at prime p with p-integral selected coefficients, `chartTransfers.signedBalance` gives raw chart balance for a pointwise rational difference of trace tables. Each multiplicative action needs its own transfers on the selected cells of that chart. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableTransfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableTransfers.lean) | For prime p and p-integral selected coefficients, `tableTransfers.signedBalance` proves table balance for a pointwise rational difference of two trace tables. Assume both actions are multiplicative and each has transfers on the selected cells of all L·pieceLimit(p,a,m) records. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37045,6 +37046,12 @@ each multiplicative action on that chart. Then
 [`chartTransfers.signedBalance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedTransfer.lean) gives raw balance for the
 signed weights on the chart. The two actions can use different
 transfer matrices.
+
+For prime p and p-integral selected coefficients, impose the
+transfer conditions separately for both multiplicative actions
+over all L·pieceLimit(p,a,m) records. Theorem
+[`tableTransfers.signedBalance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableTransfers.lean) now gives table balance
+for the pointwise rational difference of their trace weights.
 
 #### Evaluating products and intertwining equations
 
