@@ -6366,6 +6366,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueEntrySum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueEntrySum.lean) | For in-range i and j, `residueSum_at` reads the unshifted sum entry as a scalar sum over scaled codes. At prime p and m ≥ 1, `residueEntry_at` computes the term at each in-range code k as tr(O V(k)) δ(k,i,j). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleEntryProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleEntryProduct.lean) | For prime p, m ≥ 1 and in-range tuples g, i, j, `tupleEntry_product` replaces the inverse translation test by the packed product test W(g)W(j) = W(i). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueProduct.lean) | For prime p, m ≥ 1 and in-range X, i, j, `residueDelta_product` reads entry (i,j) as the indicator of XW(j) = W(i), including for singular X. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePoint`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePoint.lean) | For prime p, m ≥ 1 and in-range X, i, j, `residueDelta_point` tests X = W(i)W(j)⁻¹. The identity row selects W(j)⁻¹ and the identity column selects W(i). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34401,6 +34402,11 @@ whether g sends j to i by comparing W(g)W(j) with W(i).
 For any in-range residue X, [`residueDelta_product`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueProduct.lean)
 tests XW(j) = W(i). A [singular left factor](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueProduct.lean) makes the
 product singular, so the test returns zero in that case.
+
+Since [`tupleDual_spec`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePoint.lean) gives the inverse of W(j),
+[`residueDelta_point`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePoint.lean) selects exactly X = W(i)W(j)⁻¹.
+The [identity row](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePoint.lean) selects W(j)⁻¹ and the [identity column](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePoint.lean)
+selects W(i).
 
 #### Evaluating products and intertwining equations
 
