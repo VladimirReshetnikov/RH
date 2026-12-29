@@ -6539,6 +6539,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalIntegralCompanion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralCompanion.lean) | Horner companions have well-formed entries. For a prime p, `hornerCompanion_integral` gives a p-integral companion from p-integral coefficients and `shift_integral` gives a p-integral shift of every size. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIntegralComposition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralComposition.lean) | For prime p and p-integral F, G, `composition_integral` gives p-integral coefficients from the shift. Under the composition size bounds, `composition_modAt` gives H(A) ≡ F(B) modulo pᵏ whenever A and B are p-integral and G(A) ≡ B modulo pᵏ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedComposedChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedComposedChoice.lean) | For p-integral A, B, F and G with G(A) ≡ B modulo p^(4a + 1), `polynomialChoice_compose` transfers a successful shear test by F on B to a p-integral polynomial test on A under the composition size bounds. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedTest.lean) | For a resolved field summand with the required trace match, depth and precision, suppose G(V) agrees with the evaluated cleared block polynomial modulo p^(4a + 1). Given p-integral V and G and the composition size bounds, `resolved_local_test` yields an in-range shear candidate on V with p-integral test coefficients independent of V. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35493,6 +35494,13 @@ Assume G(A) ≡ B modulo p^(4a + 1) and that F yields an in-range
 shear candidate on B. For D ≥ (d + 1)(e + 1) and m ≤ D + 1,
 [`polynomialChoice_compose`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedComposedChoice.lean) gives p-integral coefficients
 for the composition and an in-range shear candidate on A.
+
+For the resolved field summand, suppose G(V) agrees modulo p^(4a + 1)
+with the evaluation of the cleared block polynomial. Require p-integral
+V and G, and choose D ≥ mh(e + 1) with m ≤ D + 1 for a degree bound e
+on G. Under the trace, depth and precision hypotheses for the summand,
+[`resolved_local_test`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedTest.lean) gives an in-range shear candidate on V.
+Its polynomial coefficients are p-integral and independent of V.
 
 #### Evaluating products and intertwining equations
 
