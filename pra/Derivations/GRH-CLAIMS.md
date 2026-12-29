@@ -6321,6 +6321,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAction.lean) | On a nonempty piece, `pieceClass.basis` gives a common change of basis. For p-integral coefficients and an in-range label, `pieceClass.forward` and `pieceClass.backward` preserve membership and carry the samples to opposite right shears modulo p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedConjugationPermutation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedConjugationPermutation.lean) | For any modulus q ≥ 2 and basis change G, H, `conjugate_permutation` gives a permutation of all square matrix codes by X ↦ GXH with inverse X ↦ HXG. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceBit.lean) | The bounded membership test takes the polynomial value on the sample as an input. Theorems `pieceBit_cases` and `pieceBit_iff` show that `pieceBit` is 0 or 1 and equals 1 exactly on the selected codes. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPiecePermutation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPiecePermutation.lean) | Any selected code certifies a permutation of all codes by `pieceClass.permutation`. For p-integral coefficients and an in-range label, `pieceClass.conjugate_iff` and `pieceBit_conjugate` give membership and bit invariance even for an empty class. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34078,6 +34079,14 @@ bounded test for the frame and the two diagonal blocks.
 This makes the test independent of the coefficient reader.
 Its result [`pieceBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceBit.lean) is either 0 or 1, and [`pieceBit_iff`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceBit.lean)
 identifies the value 1 with membership in the class.
+
+Given one selected code, [`pieceClass.permutation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPiecePermutation.lean)
+permutes the entire code range. With p-integral coefficients
+and a valid label, [`pieceClass.conjugate_iff`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPiecePermutation.lean) proves membership
+equivalent before and after conjugation for every in-range code.
+For the reverse implication the image itself supplies the
+required inverse. Thus [`pieceBit_conjugate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPiecePermutation.lean) preserves the
+bit even when the class is empty.
 
 #### Evaluating products and intertwining equations
 
