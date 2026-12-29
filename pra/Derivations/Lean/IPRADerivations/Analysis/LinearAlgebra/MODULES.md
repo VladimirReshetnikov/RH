@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,598 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,599 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -143,6 +143,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalSquareZeroChart`](Local/RationalSquareZeroChart.lean) | Local coordinates and evaluation | For p-integral B, C and Y with CB = I and Y² = 0, `square_zero_chart` gives p-integral X = BYC with X² = 0 and CXB = Y. Under CB = I alone, `chart_patched_shears` gives C(I ± p⁻ᵃℓX)B = I ± p⁻ᵃℓY for X = BYC. |
 | [`Analysis/LinearAlgebra/Local/RationalChartCorrection`](Local/RationalChartCorrection.lean) | Local coordinates and evaluation | For square A and p-integral B with AB ≡ I modulo pˢ and s ≥ 1, `corrected_inverse` gives a p-integral Z with AZ = ZA = I and Z ≡ B modulo pˢ. |
 | [`Analysis/LinearAlgebra/Local/RationalDualSquareZero`](Local/RationalDualSquareZero.lean) | Local coordinates and evaluation | The involution `dualMove` sends Y to Z = −Yᵀ and preserves p-integrality and the square-zero condition. For Y² = 0, `dualMove_scaled_shears` gives (I ± tY)ᵀ(I ± tZ) = I for either sign. |
+| [`Analysis/LinearAlgebra/Local/RationalDisjointCharts`](Local/RationalDisjointCharts.lean) | Local coordinates and evaluation | For p-integral data with CB = I, DF = I, CF = DB = 0 and Y² = Z² = 0, `disjoint_charts` gives a p-integral X = BYC + FZD with X² = 0, CXB = Y and DXF = Z. The sum vanishes on the common kernel of C and D. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDetectingBlock`](Matrices/RationalDetectingBlock.lean) | Nonvanishing under local evaluation | For a nonzero square matrix P over a field in its rational block representation, `detects` selects an invertible block of P and gives a right inverse computed from P and its dimensions. |
 | [`Analysis/LinearAlgebra/Local/RationalSectionVisibility`](Local/RationalSectionVisibility.lean) | Nonvanishing under local evaluation | If p-integral L and U satisfy LU ≡ I modulo pᵏ in positive dimension with k ≥ 1, `section_visible` shows that UL is nonzero modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockDetection`](Local/RationalBlockDetection.lean) | Nonvanishing under local evaluation | If pᵉ clears the inverse of the selected block of a nonzero field matrix P, `recover_tensor_factor` takes vanishing of (I ⊗ D)(pᵉP) at precision 2e + k to vanishing of D at precision k. |

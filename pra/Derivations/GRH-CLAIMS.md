@@ -6220,6 +6220,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalSquareZeroChart`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareZeroChart.lean) | For p-integral B, C and Y with CB = I and Y² = 0, `square_zero_chart` gives p-integral X = BYC with X² = 0 and CXB = Y. Under CB = I alone, `chart_patched_shears` gives C(I ± p⁻ᵃℓX)B = I ± p⁻ᵃℓY for X = BYC. |
 | [`Analysis/LinearAlgebra/Local/RationalChartCorrection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChartCorrection.lean) | For square A and p-integral B with AB ≡ I modulo pˢ and s ≥ 1, `corrected_inverse` gives a p-integral Z with AZ = ZA = I and Z ≡ B modulo pˢ. |
 | [`Analysis/LinearAlgebra/Local/RationalDualSquareZero`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDualSquareZero.lean) | The involution `dualMove` sends Y to Z = −Yᵀ and preserves p-integrality and the square-zero condition. For Y² = 0, `dualMove_scaled_shears` gives (I ± tY)ᵀ(I ± tZ) = I for either sign. |
+| [`Analysis/LinearAlgebra/Local/RationalDisjointCharts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDisjointCharts.lean) | For p-integral data with CB = I, DF = I, CF = DB = 0 and Y² = Z² = 0, `disjoint_charts` gives a p-integral X = BYC + FZD with X² = 0, CXB = Y and DXF = Z. The sum vanishes on the common kernel of C and D. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33855,6 +33856,17 @@ sign the linear terms in (I ± tY)ᵀ(I ± tZ) cancel and the
 quadratic term vanishes. Thus the product is I.
 [`dualMove_patched_shears`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDualSquareZero.lean) gives
 the same identity for the patched scalar p⁻ᵃℓ.
+
+#### Two disjoint split charts
+
+Let CB = I and DF = I with CF = DB = 0. The two charts may
+have different widths. Set X = BYC + FZD. Compression gives
+CXB = Y and DXF = Z, while CW = DW = 0 implies XW = 0.
+
+When Y² = Z² = 0, both summands square to zero and the cross
+products vanish by CF = DB = 0. For p-integral data,
+[`disjoint_charts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDisjointCharts.lean) therefore gives
+a p-integral square-zero X with both prescribed compressions.
 
 #### Weighted row tests by reversible shears
 
