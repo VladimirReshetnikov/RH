@@ -6635,6 +6635,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLatticeComparison`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLatticeComparison.lean) | For prime p and T ≥ 1, let M count all chart records and S all matrix codes per record. By `latticeComparison.error`, an error of at most 1/((S + 1)(M + 1)T) at each accepted code yields a bound of 1/((M + 1)T) per record for every target residue. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleTrace.lean) | For a resolved family and matching samples at the required depth and precision, `traceApproximation_of_latticeComparison` uses the same weighted samples for both estimates. At trace scale T, allow 1/(2T) for the fixed trace at each residue and 1/(2T(M + 1)(S + 1)) per accepted code for M records with S codes each. The samples determine the central weight and the coefficient is one. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCode`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCode.lean) | Keep 6a + 1 base-p digits per matrix entry in `deepCode`. For prime p and p-integral matrices, equal codes give congruence modulo p^(6a + 1) by `deepCode.modAt` and equal codes at every lower precision by `deepCode.atDepth`. Theorem `deepCode_lift` recovers every in-range code from its rational lift. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellSelection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellSelection.lean) | A sample belongs to cell j exactly when it preserves the scaled lattice and has code j there, by `cellSelection_iff`. Theorem `cellMass_selectedTerms` adds the signed weights of those samples. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36119,6 +36120,12 @@ codes give congruence modulo p^(6a + 1) by
 lower precision by [`deepCode.atDepth`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCode.lean). Every code in
 range can be lifted to a rational matrix and read back exactly
 by [`deepCode_lift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCode.lean).
+
+A sample belongs to cell j if it preserves the scaled lattice
+and its matrix in those coordinates has code j. These are the
+two tests in [`cellSelection_iff`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellSelection.lean). By
+[`cellMass_selectedTerms`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellSelection.lean), the mass of the cell is
+the sum of the signed weights of the samples that pass both.
 
 #### Evaluating products and intertwining equations
 
