@@ -6612,6 +6612,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitWeight`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitWeight.lean) | For any modulus p ≥ 2, `orbitMinimum_invariant` shows that conjugation preserves the least packed conjugate of every in-range code. Evaluating any table at that minimum gives a weight central on the units by `orbitWeight_central`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPartition`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPartition.lean) | For prime p, p-integral selected coefficients and well-formed K, `chartPointCount_eq` counts chart hits at X by multiplying the split count of K by the indicator that its residue modulo p equals X. For split count one, `chartPointCount_of_one` gives just the residue indicator. |
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalNaturalIncidence`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalNaturalIncidence.lean) | Give each row of a finite table a rational weight. Each cell holds a nonnegative integer count. By `total_eq`, adding the weighted counts by column gives the same answer as multiplying each row total by its weight and adding those products. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIntegral`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIntegral.lean) | Give each matrix in a finite sample a signed rational weight. For prime p and p-integral selected coefficients, if each matrix is well formed and counted once, `chartIntegral_eq` says the sum over charts at X equals the sum of the weights of the matrices that reduce to X modulo p. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35944,6 +35945,14 @@ three times in one group contributes 3Wᵢ there. By
 [`total_eq`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalNaturalIncidence.lean), adding the contributions by group
 gives the same total as multiplying each item’s weight by its
 total number of occurrences. The weights may be negative.
+
+Take a finite list of matrices and assign a rational weight to
+each one. Fix a prime p and suppose the selected coefficients
+are p-integral. If every matrix is well formed and has split count
+one, [`chartIntegral_eq`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIntegral.lean) gives two ways to compute the total
+weight at X. Sum the weights over all charts that detect each
+matrix at X, or simply add the weights of the matrices whose
+residue modulo p is X. The same list and weights work for every X.
 
 #### Evaluating products and intertwining equations
 
