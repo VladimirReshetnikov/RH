@@ -6957,6 +6957,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRecovery`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRecovery.lean) | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `tupleSample` reads rows at the lifted ranks and `tupleCopy` copies them along reduction. Theorem `tupleCopy_recover` recovers every matrix fixed by all fiber translations. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalRetraction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalRetraction.lean) | For prime p and m ≥ 1 at signature depth, `principal_fixes_fibres` shows that the fiber translations fix any matrix fixed by the residue action of the packed identity fiber. Theorem `principal_retraction` supplies the required retraction by copying after sampling. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleCopy`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleCopy.lean) | For m ≥ 1 and p ∣ Q with p,Q ≥ 2, `tupleCopy_action` gives T(Q,i)V = V T(p,r(i)) for copy map V, reduction r and every fine rank i. If Q = pᵃ with a ≥ 1, sampling S satisfies SV = I by `tupleCopy_left`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalCopy`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalCopy.lean) | For prime p and m ≥ 1 at signature depth, `tupleCopy_fixed` shows that the residue action of every code reducing to the identity fixes V. Theorem `tupleCopy_fixed_square` gives the same fixed condition for the square matrix VS. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38290,6 +38291,11 @@ Write T(Q,i) for the translation at fine rank i.
 Then [`tupleCopy_action`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleCopy.lean) gives T(Q,i)V = V T(p,r(i)).
 For Q = pᵃ with a ≥ 1, [`tupleCopy_left`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleCopy.lean) gives SV = I
 for the sampler S at the chosen lifts.
+
+At signature depth with prime p and m ≥ 1, every code
+reducing to the identity acts trivially on copied columns
+by [`tupleCopy_fixed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalCopy.lean). In particular, [`tupleCopy_fixed_square`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalCopy.lean)
+proves the fixed condition for the square matrix VS.
 
 #### Evaluating products and intertwining equations
 
