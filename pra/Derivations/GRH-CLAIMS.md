@@ -6314,6 +6314,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalConjugation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalConjugation.lean) | For a p-integral inverse pair G, H and k ≥ 1, `localPack_basisChange` gives a change of basis modulo pᵏ. On p-integral matrices, `localPack_conjugate` packs GAH by conjugation of the code of A, and `localPack_unconjugate` recovers that code. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledResidue`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledResidue.lean) | Theorem `scaledResidue_sample` recovers every in-range code exactly. If P⁻¹KP is p-integral, `scaledSample_at` recovers K modulo pᵏ from its scaled residue at precision a + k. For p-integral K the sample is also p-integral. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceCodes`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceCodes.lean) | The predicate `pieceClass` selects the codes modulo p⁵ᵃ⁺¹ whose samples lie in a fixed shear piece. For p-integral coefficients, `shearPiece.class_of_code` gives a sample in the same piece agreeing modulo p⁴ᵃ⁺¹. Theorem `pieceClass.read` recovers the code. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledShear.lean) | For the lift Z of the first word and E = BZU, `shearFibre.scaled_unit` gives the inverse pair I ± E. For moves within the fibre, `shearFibre.scaled_forward` and `shearFibre.scaled_backward` compute the scaled residues by conjugation with these factors. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34044,6 +34045,14 @@ belong to the piece. With p-integral coefficients, every
 member K of the piece gives [a code in this class](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceCodes.lean).
 Its sample agrees with K modulo p⁴ᵃ⁺¹. In the other direction,
 [`pieceClass.read`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceCodes.lean) reads each code back from its sample.
+
+Fix a label R and let Z lift the first word for W, T and R.
+Put E = BZU. In scaled coordinates [`shearFibre.scaled_unit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledShear.lean)
+gives the p-integral inverse pair I ± E. Whenever both endpoints
+of a move lie in the fibre, [`shearFibre.scaled_forward`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledShear.lean) and
+[`shearFibre.scaled_backward`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledShear.lean) compute the new residue by
+conjugation with the codes of I + E and I − E, respectively.
+These factors depend only on the frame, W, T and R.
 
 #### Evaluating products and intertwining equations
 
