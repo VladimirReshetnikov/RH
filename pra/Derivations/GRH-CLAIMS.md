@@ -6750,6 +6750,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalTraceDifferenceSums`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceDifferenceSums.lean) | When each signed weight agrees in rational value with a difference of two traces, `traceDifferenceWeights.sum_eq` computes the total as a difference of sums. Theorem `traceDifferenceWeights.sum_intertwine` applies the rectangular intertwining identities separately to the two components, which may have different dimensions and normalizations. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedProductIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedProductIndex.lean) | Modulo q ≥ 2, set S(Z) = (PZ, ZR) and T(Z) = (ZP, RZ). For in-range P and R and left-invertible X and Y, `sourceIndex_translate` gives S(XZ) = S(X) exactly when S(Z) = (P, R) if PX = YP. With XR = RY, `targetIndex_translate` gives the analogous test for T(YZ). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyProducts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyProducts.lean) | For prime p and p-integral P and R, `forwardKey_lift` and `reverseKey_lift` compute the keys of an in-range canonical lift by packed products with the reductions of P and R modulo pᵏ. For k ≥ 1, both keys of the identity lift equal the pair of reductions. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyTranslation.lean) | For prime p, k ≥ 1 and p-integral P and R, suppose the forward key of the unit X matches the reverse key of the unit Y modulo pᵏ. Theorems `forwardKey_translate` and `reverseKey_translate` reduce the key tests on XZ and YZ to tests on Z against the corresponding identity key for every matrix code Z. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36910,6 +36911,13 @@ compute the two keys of a canonical lift using the packed
 products S and T with those reductions. For k ≥ 1 the identity
 code has the same key under both maps, namely the pair of
 reductions.
+
+Let X and Y be units modulo pᵏ, with k ≥ 1. Suppose the
+forward key of X matches the reverse key of Y on their
+canonical lifts. Then [`forwardKey_translate` and `reverseKey_translate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyTranslation.lean)
+reduce the two tests at this common key to tests against the
+identity key. The identities hold for every matrix code Z,
+including singular ones.
 
 #### Evaluating products and intertwining equations
 
