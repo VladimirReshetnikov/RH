@@ -6273,6 +6273,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearPresentation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearPresentation.lean) | Assume a finite presentation exists for each summand and slot, with balanced counts, a reversal rule, raw shear tests and the trace identity. Then `each` gives all radical Gram row tests for each summand. The codes may vary with the summand and slot. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearExpansion.lean) | For q, p ≥ 2, assume each product pair has shifted sums with a common column and separate residual lists admitting finite presentations for each term and slot. Then `common_rows` cancels the common column and `product_rows` gives the shifted product tests. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearGenerators`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearGenerators.lean) | For q, p ≥ 2 and m the sum of the cut dimensions, `generator_rows` gives the shifted generator tests through degree k from shear expansions for products with exponents 0 ≤ a ≤ 2m⁴ and 1 ≤ b ≤ m². |
+| [`GRH/Completion/OrdinaryQueryShearDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShearDeterminant.lean) | Under the supply guard, `query_determinants_of_shears` gives equal selected dimensions and equal projected test determinants from two generator cuts with common c and δ, both mean restrictions and finite shear expansions through the first selected dimension. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34480,6 +34481,28 @@ extended factors with exponents 0 ≤ a ≤ 2m⁴ and 1 ≤ b ≤ m².
 Given the expansions above throughout these ranges,
 [`Presentation.generator_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearGenerators.lean) supplies the shifted
 generator tests through degree k.
+
+#### Ordinary query determinants from shear expansions
+
+Under the supply guard, [`query_shiftedRows_of_shears`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShearDeterminant.lean)
+applies the generator tests to the two cut witnesses.
+Take k to be the first selected dimension on the coarse side.
+With the hypotheses below, [`query_determinants_of_shears`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShearDeterminant.lean)
+gives equal selected dimensions and rationally equal determinants
+of the two projected tests.
+
+The arithmetic application still has to supply the following.
+
+- Two [generator cuts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratorDeterminant.lean) with the same c and δ, including
+  preservation of the actions by K and T.
+- The two mean restrictions. On each side exhibit V and L with
+  LV = I and VL = e, and show that LKV and LXV are the required
+  coarse test and mark for the cut mark X.
+- The [shifted expansions](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearExpansion.lean) for every required product
+  through k, with a common column for each pair. Each residual
+  term needs a [finite presentation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearPresentation.lean) at each slot,
+  including the trace identity, balance, reversal of decorated
+  moves and the action of the shear on the raw values.
 
 #### A prime product for the selected progression
 

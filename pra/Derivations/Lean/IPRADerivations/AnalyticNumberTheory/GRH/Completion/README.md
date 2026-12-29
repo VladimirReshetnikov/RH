@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,979 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,980 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -821,6 +821,14 @@ with `query_generatorRows_of_shifted` under the supply guard.
 For `queryShiftedRows`, symmetrize on each cut space before extending the
 factors on each side. Test the reordered difference of their columns
 of shifted diagonal sums for slot row membership.
+
+[`query_determinants_of_shears`](OrdinaryQueryShearDeterminant.lean)
+gives equal selected dimensions and projected test determinants.
+Under the supply guard, supply two generator cuts with common c
+and δ, their mean restrictions and the shifted expansions through
+the first selected dimension. The arithmetic construction
+of the cuts, restrictions, expansions and finite presentations
+for every residual term and slot remains open.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

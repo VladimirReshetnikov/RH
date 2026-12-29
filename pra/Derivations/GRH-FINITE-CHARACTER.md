@@ -1842,6 +1842,29 @@ Supplying both expansions at every slot gives the
 [shifted row test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPairedExpansions.lean). Finding the actual expansions
 of the global sums remains open.
 
+### Determinants from finite shear presentations
+
+For a fixed product pair, choose a common column $C$ and two lists
+of residual rows in tensor order. Use the same $C$ and lists at
+all slots. The [expansions](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearExpansion.lean) must give both shifted
+sums entry by entry. For each term $D$ at each slot, assume a
+[finite presentation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearPresentation.lean) exists. Its code can vary
+with the term and slot. It must give balanced counts, a reversal
+of decorated moves, the shear action on raw values and
+$D=W^\top F$, where $F$ divides each raw row by its ordinary
+arrow count. These hypotheses give the row tests after cancelling
+$C$.
+
+Use these expansions for the [generator products](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearGenerators.lean) in
+the ranges above, through the first selected dimension. With
+the ordinary supply guard, the two generator cuts with common
+$c,\delta$ and both mean restrictions,
+[`query_determinants_of_shears`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShearDeterminant.lean) gives equality of
+the selected dimensions and of the projected test determinants.
+Constructing the cuts and their restrictions, splitting the actual
+arithmetic traces and realizing every required presentation remain
+open.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix
