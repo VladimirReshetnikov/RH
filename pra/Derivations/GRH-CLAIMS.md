@@ -6940,6 +6940,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitTranslation.lean) | For prime q, d ≥ 1, p ≥ 2 and j < f, assume a multiplicative action A with commuting test U. For any seed, `orbitMatrix.move` reads the marked column w of A(gᵢ)H at i⁻¹·w in H. Theorem `orbitMatrix.agree` identifies its entries with those of HMᵢᵀ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitLinks.lean) | For prime q, d ≥ 1, p ≥ 2 and j < f, assume a multiplicative action A with commuting test U. With any seed, `orbitMatrix.intertwines` gives A(gᵢ)H = HMᵢᵀ at one in-range i. Theorem `orbitMatrix.links` proves the equations simultaneously for all i. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOrbitTrace.lean) | For prime q, d ≥ 1, p ≥ 2, j < f and in-range prefix and tail, assume a multiplicative action with a commuting test U. For the orbit matrix H built from a seed Z, `orbitMatrix.exactTrace` derives every slot trace identity from W = HD and (DH)B = Xᵀ with W = UJ and B = L₀. |
+| [`Analysis/LinearAlgebra/Matrices/RationalJointSolution`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalJointSolution.lean) | The equations AD = W and DB = Y require the columns of W to lie in the image of A, the rows of Y to lie in the row space of B and WB = AY. Theorem `jointTest.of_solution` verifies necessity and `jointTest.solve` constructs a common solution under these conditions. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38186,6 +38187,14 @@ reduces the exact trace identities for one sign to finding
 a seed Z and reverse map D such that the orbit matrix H
 built from Z satisfies W = HD and (DH)B = Xᵀ. The
 construction supplies all the action equations for any Z.
+
+For rectangular rational matrices the two equations AD = W
+and DB = Y have a common solution exactly when the columns
+of W lie in the image of A, the rows of Y lie in the row
+space of B and WB = AY. Theorem [`jointTest.of_solution`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalJointSolution.lean)
+derives the tests from any solution. Conversely,
+[`jointTest.solve`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalJointSolution.lean) starts from a solution of AD = W and
+adds a correction in the kernel of A to enforce DB = Y.
 
 #### Evaluating products and intertwining equations
 
