@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,749 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,750 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1753,3 +1753,4 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiDiagCorrectionPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiDiagCorrectionPackage.lean) | Harmonic sums | Unites `DiagonalSplitAndCorrectionBudgets`, `DiagonalCorrectionTableCertificates`, and `GeneralRankVoronoiPrefixPackage` into zero-`GRH` end-to-end packages over partial-prefix diagonal-corrected and graph-basis `predDegree` tables (6 theorems, `0` `GRH/` imports). |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiSplitAuxPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiSplitAuxPackage.lean) | Harmonic sums | Unites `SplitBufferAndFrameProductBudgets`, `SplitBufferAuxiliaryCertificates`, and `GeneralRankVoronoiDiagCorrectionPackage` into zero-`GRH` end-to-end packages over graph-basis split-buffer diagonal-corrected tables (6 theorems, `0` `GRH/` imports). |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiFrameSelPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiFrameSelPackage.lean) | Harmonic sums | Unites `FrameSelectionWeightBudgets`, `FrameSelectionTableCertificates`, and `GeneralRankVoronoiSplitAuxPackage` into zero-`GRH` end-to-end packages over frame-selected split-buffer tables (5 theorems, `0` `GRH/` imports). |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiScaledSplitPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiScaledSplitPackage.lean) | Harmonic sums | Unites `ScaledChangeAndSplitAuxBudgets`, `ScaledChangeAndSplitAuxCertificates`, and `GeneralRankVoronoiFrameSelPackage` into zero-`GRH` end-to-end packages supporting non-integral `(B_P, B_Q)` and non-integral `G` (5 theorems, `0` `GRH/` imports). |
