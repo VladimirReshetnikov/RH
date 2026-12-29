@@ -62,7 +62,7 @@ For all tested slots and the specified products of operators,
 then gives exact shifted row membership. This is one input to the
 [determinant route](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantInputs.lean).
 
-## Comparing cells without a permutation of residue classes
+## Comparing cells by paired matrix products
 
 Write $P=BC+q^a DU$ for the change of frame and $R=q^aP^{-1}$.
 Both are integral at $q$. For $X$ in scaled coordinates and $Y$ in
@@ -156,20 +156,76 @@ different dimensions, normalizations and transfers.
 derives the fixed trace approximation from these hypotheses and
 the coarse estimate, given the same field, row, family and depth data.
 
-**What remains for actual operators.** One candidate construction at a
-split place uses the principal subgroup $K_b$ at depth $b$. Put
+## From fixed spaces to transfers
+
+The finite calculation needs one equivariant isomorphism per frame.
+It no longer requires a separate proof of the product identities for
+each cell. The reduction uses three facts proved in iPRA.
+
+1. **Both identity fibres have the same positive order $r$.** The unit
+   belongs to both. In the notation of the split frame, put
+   $G=BB^\top+DD^\top$ and $G^{-1}=C^\top C+U^\top U$.
+   [The frame identities](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameAdjoint.lean)
+   show that $Z\mapsto GZ^\top G^{-1}$ fixes both $P$ and $R$.
+   It reverses products, so it
+   [exchanges the two tests](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAdjointIndex.lean).
+   This permutation of the full matrix ring gives
+   [equality of counts](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityOrder.lean)
+   without having to compute either order. The permutation alone says
+   nothing about the weights.
+2. **The averages project onto the fixed spaces.** Every member of
+   either identity fibre is [invertible](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityUnits.lean).
+   Its left action permutes that fibre and therefore
+   [fixes the columns of the sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityInvariant.lean).
+   Conversely, summing the actions on common fixed columns multiplies
+   them by $r$. Consequently
+   [the two averages](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityProjections.lean)
+   $S/r$ and $T/r$ are idempotent and fix exactly the respective
+   common fixed columns.
+3. **The sums commute with the representatives.** Left and right
+   translation both send the unit test to the test at the
+   representative, using different components of the matching
+   equation. Thus $\rho(X)S=S\rho(X)$ and $\rho(Y)T=T\rho(Y)$
+   [for the chosen partners](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedCommutation.lean).
+   The test $F$ [commutes with both sums](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCommutingTest.lean)
+   since it commutes with every action.
+
+Suppose $E$ sends target-fixed columns to source-fixed columns and $D$
+goes the other way. Require them to be inverse on these spaces. On
+target-fixed columns require $FE=EF$ and $\rho(X)E=E\rho(Y)$ for
+matching units. Then use
+
+$$
+A=ET/r,\qquad B=DS.
+$$
+
+For example, $TDS=rDS$ since $DS$ has target-fixed columns, and
+$EDS=S$ since $S$ has source-fixed columns. Thus $AB=S$. The
+[reverse product](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRangeTransfer.lean)
+gives $BA=T$ by the same reasoning. Commuting $F$ and $\rho(Y)$
+through $T$ extends the two intertwining identities to all columns.
+The [chart theorem](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedEquivalence.lean)
+applies this construction simultaneously to every selected cell.
+
+## Application to the local representation
+
+A proposed construction at a split place uses the principal subgroup $K_b$ at depth $b$. Put
 $M=K_b(P^{-1}K_bP)$ and $M'=PMP^{-1}$. In the frame basis the expected
 identity fibres are $M/K_b$ and $M'/K_b$. Indeed, in coordinates
 $P=\operatorname{diag}(I_u,q^a I_v)$, the equations $PZ=P$ and
 $ZR=R$ modulo $q^b$ leave only the lower left block free. Its entries
 are multiples of $q^{b-a}$, so the expected order is $r=q^{auv}$.
 The other test leaves the upper right block free with the same order.
-If $J,J'$ project onto the corresponding fixed spaces by averaging,
-try $A=\rho(P^{-1})J'$ and $B=r\rho(P)J$ on $K_b$-fixed vectors.
-The ambient local action is needed here because $P$ need not be an
-integral unit. This proposal still needs the fibre identification,
-the intertwining and product identities, the action convention and
-a justification for passing from the actual traces to rational data.
+
+On the corresponding fixed spaces take $E=\rho(P^{-1})$ and
+$D=\rho(P)$. This needs an ambient local action since $P$ need not
+be an integral unit. The outstanding steps are to identify the two
+fibres with the subgroup quotients, prove that conjugation by $P$
+gives the required equivariance for matched units and the away test,
+check the action convention, and justify passing from the actual
+traces to rational data. The finite argument does not require the
+explicit formula for $r$.
+
 For an extension of the finite action by zero off the units,
 the packed proofs already give [closure under multiplication](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFrame.lean)
 and show that each factor of an invertible product is invertible,
