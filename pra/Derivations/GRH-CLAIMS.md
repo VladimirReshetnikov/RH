@@ -6133,6 +6133,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalIndividualRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIndividualRows.lean) | Theorem `inRows_of_tests` combines separate membership tests for the rows of a matrix. For a product EF, `product_of_tests` only requires testing each row of E multiplied by F. |
 | [`Analysis/LinearAlgebra/Matrices/RationalReversibleRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalReversibleRows.lean) | If E is symmetric and W = EZ, `aggregate_of_symmetry` uses WᵀF = Zᵀ(EF) to transfer individual row tests for EF to the weighted sum WᵀF. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReversibleShears`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReversibleShears.lean) | At a fixed tensor position, suppose each row of EF factors through a shear translate of proper width with constant counts and an in-range frame. For symmetric E and W = EZ, `weighted_rows` puts the rows of WᵀF in the row space of the radical Gram matrix acting at that position. |
+| [`Analysis/LinearAlgebra/Local/RationalReadingTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReadingTransfer.lean) | Suppose XU = UT and, at precision s, WU ≡ UT and UV ≡ pʳI. For p-integral pᶜX, W and V, `reading_transfer` gives pᶜ⁺ʳX ≡ pᶜ⁺ʳW at the same precision. |
+| [`Analysis/LinearAlgebra/Gram/RationalTensorReading`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTensorReading.lean) | From K(U ⊗ I) = (U ⊗ I)A, `evaluation_intertwines` derives ev(K)U = U ev(A) exactly for rational evaluation, without integrality assumptions on U. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingLink`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingLink.lean) | For K(U ⊗ I) = (U ⊗ I)A and a local reading of ev(A) through U at a normalized eigenrow, `reading_link` gives a p-integral W with ev(dK) ≡ dW at the row precision. The exponent of d adds the clearing exponent of K to the exponent of the scaled section. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33079,6 +33082,20 @@ p raised to `responseExp` for the splitting. These choices work
 for every in-range translate g. Theorem `evaluation_shear_rows`
 places the rows of its weighted translate in the row space of
 `radicalGram p m`.
+
+#### Comparing the action in local coordinates
+
+Suppose K(U ⊗ I) = (U ⊗ I)A over the rationals. Applying the same
+row and section to both sides gives [ev(K)U = U ev(A)](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTensorReading.lean)
+exactly. At a normalized eigenrow of precision s, supply p-integral
+U, V, W with UV ≡ pʳI and WU ≡ U ev(A) modulo pˢ.
+
+Let c be the clearing exponent of K. Then pᶜ ev(K) is p-integral.
+Scale the comparison by pᶜ and [multiply on the right by V](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReadingTransfer.lean).
+For d = pᶜ⁺ʳ, [`reading_link`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingLink.lean) gives
+ev(dK) ≡ dW modulo pˢ and shows that d clears K. Thus W supplies
+the integral representative in the row test when the reading is
+available at the required precision with ℓ = c + r.
 
 #### Weighted row tests by reversible shears
 

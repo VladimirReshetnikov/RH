@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,362 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,363 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1245,6 +1245,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalScaling`](ModularArithmetic/MatrixTuples/PackedRationalScaling.lean) | Evaluation on a quotient | Theorem `localPack_linearMatrix` packs a natural multiple of a p-integral matrix plus an integral scalar shift. The multiplier can exceed the modulus. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalIntertwining`](ModularArithmetic/MatrixTuples/PackedRationalIntertwining.lean) | Evaluation on a quotient | Theorems `localPack_scaled_section` and `localPack_scaled_intertwining` transfer the section equation and action comparison to packed matrices. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationReading`](ModularArithmetic/MatrixTuples/PackedEvaluationReading.lean) | Evaluation on a quotient | Theorem `reading_translate` constructs the two packed basis equations using the rational comparison for the original action at the requested precision. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingLink`](ModularArithmetic/MatrixTuples/PackedReadingLink.lean) | Evaluation on a quotient | For K(U ⊗ I) = (U ⊗ I)A and a local reading of ev(A) through U at a normalized eigenrow, `reading_link` gives a p-integral W with ev(dK) ≡ dW at the row precision. The exponent of d adds the clearing exponent of K to the exponent of the scaled section. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPowerGrid`](ModularArithmetic/MatrixTuples/FrameRationalPowerGrid.lean) | Evaluation on a quotient | Given a normalized row and local comparison at the required precision and a path modulo p, `reading_power_ne_zero` rules out a specified vanishing power of a translate. Theorem `reading_no_fieldPowerGrid` applies this to the field determinant grid. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationProduct`](ModularArithmetic/MatrixTuples/PackedEvaluationProduct.lean) | Evaluation on a quotient | For p-integral matrices and a normalized eigenrow, `evaluated_mul` and `rationalEvaluation_mul` preserve multiplication modulo pᵏ for k ≥ 1 when the left factor is a block matrix over the algebra. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationLabel`](ModularArithmetic/MatrixTuples/PackedEvaluationLabel.lean) | Evaluation on a quotient | At a normalized eigenrow of positive precision, `rationalEvaluation_sandwich` evaluates A(X ⊗ I)(cI − A) as aX(cI − a) at the same precision for p-integral A and X, with A over the algebra and a its evaluation. |

@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,558 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,560 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -103,6 +103,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalSmithFrame`](Local/RationalSmithFrame.lean) | Local Sylvester equations | Let c = pᵉ and n = 2e + k. For p-integral A with A² ≡ cA modulo p²ⁿ and A distinct from both zero and cI modulo pⁿ, `smith_plane` gives complementary p-integral frames of positive dimensions with AB ≡ cB and UA ≡ 0 modulo pⁿ. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaneSurjectivity`](Local/RationalPlaneSurjectivity.lean) | Local Sylvester equations | For p-integral A, K with a frame and an ambient response for every p-integral square input, `scaled_onto` gives a p-integral z solving (CKB)z + HX ≡ z(UKD) modulo pᵏ for each p-integral rectangle X, with the same H throughout. |
 | [`Analysis/LinearAlgebra/Local/RationalActionPrecision`](Local/RationalActionPrecision.lean) | Local Sylvester equations | For a p-integral Z, `cancel_action` replaces W by (p^ℓ)K on both sides of Z and cancels p^ℓ at a cost of ℓ digits. With the radical congruences and the cleared equation at precision ℓ + 2(2e + k), `response_of_cleared` recovers a local response for K and multiplier H. |
+| [`Analysis/LinearAlgebra/Local/RationalReadingTransfer`](Local/RationalReadingTransfer.lean) | Local coordinates and evaluation | Suppose XU = UT and, at precision s, WU ≡ UT and UV ≡ pʳI. For p-integral pᶜX, W and V, `reading_transfer` gives pᶜ⁺ʳX ≡ pᶜ⁺ʳW at the same precision. |
+| [`Analysis/LinearAlgebra/Gram/RationalTensorReading`](Gram/RationalTensorReading.lean) | Local coordinates and evaluation | From K(U ⊗ I) = (U ⊗ I)A, `evaluation_intertwines` derives ev(K)U = U ev(A) exactly for rational evaluation, without integrality assumptions on U. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDetectingBlock`](Matrices/RationalDetectingBlock.lean) | Nonvanishing under local evaluation | For a nonzero square matrix P over a field in its rational block representation, `detects` selects an invertible block of P and gives a right inverse computed from P and its dimensions. |
 | [`Analysis/LinearAlgebra/Local/RationalSectionVisibility`](Local/RationalSectionVisibility.lean) | Nonvanishing under local evaluation | If p-integral L and U satisfy LU ≡ I modulo pᵏ in positive dimension with k ≥ 1, `section_visible` shows that UL is nonzero modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockDetection`](Local/RationalBlockDetection.lean) | Nonvanishing under local evaluation | If pᵉ clears the inverse of the selected block of a nonzero field matrix P, `recover_tensor_factor` takes vanishing of (I ⊗ D)(pᵉP) at precision 2e + k to vanishing of D at precision k. |
