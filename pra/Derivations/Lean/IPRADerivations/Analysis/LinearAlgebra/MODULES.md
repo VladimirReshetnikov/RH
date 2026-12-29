@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,680 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,681 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -288,6 +288,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalFixedClassFunctions`](Matrices/RationalFixedClassFunctions.lean) | Retractions and power tests | For a class map q, let V pull functions back along q. If each Pᵢ stays in range and preserves q, `class_fixedColumns` gives UᵢV = V for every pullback matrix Uᵢ of Pᵢ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalClassRepresentatives`](Matrices/RationalClassRepresentatives.lean) | Retractions and power tests | Suppose q(r) < d for every r < m and some i < N sends r to a(q(r)). The witness may vary with r. Then `class_orbitRepresentatives` supplies the row representative condition for V = R(q) and S = R(a). |
 | [`Analysis/LinearAlgebra/Matrices/RationalClassRefinementTrace`](Matrices/RationalClassRefinementTrace.lean) | Retractions and power tests | Assume reachability, a left action and qf = gq. With V = R(q) and L = R(a) avgᵢ Uᵢ, `class_trace_of_compression` gives tr(R(g) B) as the average of tr(O R(f) Uᵢ) from LOV = B. For N ≥ 1, a section a and class preservation, `class_refinement_trace` uses OV = VB. |
+| [`Analysis/LinearAlgebra/Matrices/RationalActionRelabel`](Matrices/RationalActionRelabel.lean) | Retractions and power tests | For a finite left action with label translations L(i) and a selector s commuting with each L(s(i)), `routes_hom` gives a homomorphism from the relabelled action. Theorem `pointAction_reroute` gives the left action law for the selected point matrices. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMeanPowerLift`](Matrices/RationalMeanPowerLift.lean) | Retractions and power tests | Let Q be the symmetrized coarse power. Given LV = I, XV = VP, Xe = eX and AV = VQ, `powerLift_of_mean` gives the lift for eX when VL = e. Theorem `powerLift_of_marked_mean` only needs XVL = Xe in place of VL = e. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMeanCompression`](Matrices/RationalMeanCompression.lean) | Retractions and power tests | Given a cut system, a cut mark, LV = I and VL = e, `powerLift_of_compression` derives a power lift from LAV = Q and LXV = P, with Q the symmetrized coarse power. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerLiftTransport`](Matrices/RationalPowerLiftTransport.lean) | Retractions and power tests | `transport_powerLift` carries a power lift through a split inclusion intertwining the tested operators when the mark is transported by the inclusion and its left inverse. |

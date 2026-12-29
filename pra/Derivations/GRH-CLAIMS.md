@@ -6417,6 +6417,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleReduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleReduction.lean) | For p, Q ≥ 2, p ∣ Q and m ≥ 1, `tupleBase_read` reduces a valid rank modulo Q by reading its word modulo p. For Q = pᵃ with a ≥ 1, `tupleBase_section` gives a section of this reduction. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleReductionProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleReductionProduct.lean) | For p, Q ≥ 2 with p ∣ Q and m ≥ 1, `tupleBase_mul` preserves products of valid ranks under reduction. Theorem `tupleBase_relative` preserves inverse left translation. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleQuotient`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleQuotient.lean) | For p, Q ≥ 2 with p ∣ Q and m ≥ 1, `tupleBase_quotient` shows that `lowerRank` intertwines inverse left translation by a valid rank with translation by its reduction. For Q = pᵃ with a ≥ 1, `tupleBase_embeds` supplies `raiseRank` as a section. |
+| [`Analysis/LinearAlgebra/Matrices/RationalActionRelabel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionRelabel.lean) | For a finite left action with label translations L(i) and a selector s commuting with each L(s(i)), `routes_hom` gives a homomorphism from the relabelled action. Theorem `pointAction_reroute` gives the left action law for the selected point matrices. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34740,6 +34741,16 @@ the two inverse left translations. The maps `lowerRank`
 and `raiseRank` use the same parameters (Q,p,m). For
 Q = pᵃ with a ≥ 1, [`tupleBase_embeds`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleQuotient.lean) supplies the
 section of the quotient map.
+
+#### Repeated labels for translations within a fibre
+
+For a finite left action U with label translations L(i),
+choose a map s of the label set to itself. Assume s commutes
+with each L(s(i)). By [`routes_hom`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionRelabel.lean), s respects the product
+when the new translation at i is L(s(i)). For an action by point
+matrices, [`pointAction_reroute`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionRelabel.lean) therefore gives a left
+action with matrices U(s(i)). This works even when s
+repeats labels or omits some altogether.
 
 #### Evaluating products and intertwining equations
 
