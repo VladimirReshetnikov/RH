@@ -6259,6 +6259,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCountRows.lean) | Use the same count rows for W = EZ and the outgoing tests at j < f. Given the normalized counts and `countedRow` conditions at every source, `moves_of_counted` obtains the tests by grouping each list into blocks indexed by residue labels. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDecoratedCounts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDecoratedCounts.lean) | Suppose the normalized count rows of E count accepted pairs of a move and a decoration. If the pairs from i to j correspond bijectively to the pairs from j to i for every i, j, then `normalizedCounts.symmetric` gives E = Eᵀ. The decoration bounds may depend on the ordered pair. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTrace.lean) | For each slot j < f, supply normalized shear counts grouped by label, a bijection reversing decorated moves and D = WᵀF. Then `rows_at` places D in the radical Gram row space at j, and `rows` gives all slot tests. The presentation can vary by slot. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCountAssembly`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountAssembly.lean) | Build `countMatrix` from the count rows at each source. Its entries are the natural column totals. From the normalization conditions on supported values, `countValues.counts` and `labelValues.factors` supply the normalized counts and the factors for each label. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34284,6 +34285,15 @@ groups the flat sum into k block totals, including when
 either range is empty. Given the normalization above,
 [`normalizedFactors.total`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountBlocks.lean)
 recovers E = ∑ Aᵢ from the flat sum for E.
+
+The total rows can be computed directly. Given the count
+rows at each source, [`countMatrix_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountAssembly.lean) identifies entry
+(i, j) of the assembled matrix with the natural sum of the
+counts at j for source i. For a positive number of rows at
+each source, [`countValues.counts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountAssembly.lean) supplies the normalized
+counts once the mass and support conditions hold. For a fixed
+number of rows per label, [`labelValues.factors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountAssembly.lean) supplies
+the factors using the computed label totals.
 
 #### Weighted row tests by reversible shears
 

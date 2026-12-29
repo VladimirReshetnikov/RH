@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,628 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,629 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -55,6 +55,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalCountFactors`](Matrices/RationalCountFactors.lean) | Weighted matrix sums | For each label i, let Aᵢ sum H count rows. Each has positive total c and selects only rows of F equal to W(VᵢT)/c. For E = ∑ Aᵢ and weights hᵢ equal to H as rationals, `normalizedFactors.weighted_mul` gives EF = W((∑ hᵢVᵢ)T). |
 | [`Analysis/LinearAlgebra/Matrices/RationalCountBlocks`](Matrices/RationalCountBlocks.lean) | Weighted matrix sums | Suppose flat index iH + a reads the same data as index a in block i. Then `countBlocks.total` groups the sum of kH natural count rows into k block totals. With normalized counts, `normalizedFactors.total` recovers the decomposition E = ∑ Aᵢ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDecoratedCounts`](Matrices/RationalDecoratedCounts.lean) | Weighted matrix sums | Suppose the normalized count rows of E count accepted pairs of a move and a decoration. If the pairs from i to j correspond bijectively to the pairs from j to i for every i, j, then `normalizedCounts.symmetric` gives E = Eᵀ. The decoration bounds may depend on the ordered pair. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCountAssembly`](Matrices/RationalCountAssembly.lean) | Weighted matrix sums | Build `countMatrix` from the count rows at each source. Its entries are the natural column totals. From the normalization conditions on supported values, `countValues.counts` and `labelValues.factors` supply the normalized counts and the factors for each label. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSylvesterDeterminant`](Matrices/RationalSylvesterDeterminant.lean) | Shifted determinants | For rectangular rational matrices X and Y of compatible sizes, `determinant_identity_add_matMul_comm` proves det(I + XY) = det(I + YX) by multiplying two block matrices in both orders. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdempotentDeterminant`](Matrices/RationalIdempotentDeterminant.lean) | Shifted determinants | For a rational idempotent Q, `determinant_shift` gives det(I + cQ) = (1 + c)^rank(Q). For c > 0, `trace_eq_of_determinant_shift` recovers equality of traces from equality of the shifted determinants. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEqualRankImage`](Matrices/RationalEqualRankImage.lean) | Ranks of nested column spaces | For nested rational idempotents, `eq_of_nested_rank` gives equality from equal ranks. For nested column spaces with a common positive metric, `fixes_of_equal_rank` gives the reverse inclusion even for unequal widths. |
