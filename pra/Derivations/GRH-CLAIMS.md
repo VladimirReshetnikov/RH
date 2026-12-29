@@ -6303,6 +6303,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerTransport.lean) | Each partial scalar Horner evaluation respects rectangular intertwining by `scalarHorner_intertwines` and conjugation by `scalarHorner_conjugate`. For p-integral arguments and coefficients, `scalarHorner_intertwinesAt` preserves precision even for a rational intertwiner with denominators. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialFibre`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialFibre.lean) | The shear fibre test reads A to precision 4a + 1 and p-integral K to precision 2a + 1 by `shearFibre.congr`. For A = F(K) with p-integral coefficients, `polynomialFibre.congr` reduces membership to K modulo p^(4a + 1). |
 | [`Analysis/LinearAlgebra/Local/RationalShearFlagTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagTest.lean) | For a supplied frame, `formula_planeB` and `formula_strongPlaneB` identify the bounded tests with the ordinary and strengthened plane conditions, including the extra precision on UAB. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearCandidate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearCandidate.lean) | For ℓ = 3e + k, lift each matrix code modulo p^(2ℓ) to obtain a candidate Smith frame. Under the scaled projector relation at precision 2ℓ and both exclusions at precision ℓ, `shearCandidate_localPack` gives a successful code for p-integral A. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33574,6 +33575,18 @@ with p-integral coefficients. Horner evaluation preserves
 precision, so if p-integral K and L agree at precision
 4a + 1, [`polynomialFibre.congr`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialFibre.lean) transfers membership
 from (F(K), K) to (F(L), L).
+
+#### Choosing a common frame by bounded search
+
+Put ℓ = 3e + k. Lift each m by m residue matrix modulo
+p^(2ℓ) and form its Smith frame at precision ℓ. Test that
+the width b satisfies 1 ≤ b < m and that the frame gives
+a strengthened plane for A. Suppose A is p-integral,
+A² ≡ pᵉA at precision 2ℓ, and A differs from both 0 and
+pᵉI at precision ℓ. Then the code of A itself lies in
+range and passes by [`shearCandidate_localPack`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearCandidate.lean). For two
+p-integral matrices sharing a strengthened plane,
+[`shearCandidate_same`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearCandidate.lean) gives equivalent tests at every code.
 
 #### Comparing diagonal blocks in different frames
 
