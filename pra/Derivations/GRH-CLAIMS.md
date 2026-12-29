@@ -6097,6 +6097,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalRadicalLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRadicalLift.lean) | For a fixed splitting with projector P, `response_spec` solves KD + P(X ⊗ I)(I − P) = DK in the radical for rational X. Theorem `response_sum` shows that replacing X by X + cY replaces D(X) by D(X) + cD(Y). |
 | [`Analysis/LinearAlgebra/Local/RationalUnitClearing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClearing.lean) | Sum the clearing exponents of the images of the matrix units. Theorem `uniform_clearing` uses this sum to clear the image of any p-integral input for which the operation respects the expansion from zero through the full matrix. |
 | [`Analysis/LinearAlgebra/Local/RationalResponseClearing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResponseClearing.lean) | Fix the splitting and the prime p. With e = `responseExp`, `integral_response` gives a p-integral algebra-linear D in the radical solving KD + pᵉP(X ⊗ I)(I − P) = DK for every p-integral rational matrix X. |
+| [`Analysis/LinearAlgebra/Local/RationalPrecisionCancel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrecisionCancel.lean) | If a rational factor has p-adic valuation below N and the product has valuation at least N + k, `atLeast_cancel_visible_left` and `atLeast_cancel_visible_right` give valuation at least k for the other factor, allowing zero. |
+| [`Analysis/LinearAlgebra/Local/RationalSmithCut`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithCut.lean) | For a p-integral square matrix, `cut` finds the first diagonal index of the local Smith form with valuation at least N, or returns the dimension. Theorem `tail_entry` gives the same bound throughout the rows from that index onward. |
+| [`Analysis/LinearAlgebra/Local/RationalSmithSlices`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithSlices.lean) | Let S be the Smith form of a p-integral square matrix. If XS ≡ 0 modulo pᴺ⁺ᵏ, `leading_columns` gives vanishing of the columns of X before the cut modulo pᵏ. Theorem `trailing_rows` gives vanishing of the rows of S from the cut onward modulo pᴺ. |
+| [`Analysis/LinearAlgebra/Local/RationalSmithPlane`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithPlane.lean) | Given a p-integral square A and XA ≡ 0 modulo pᴺ⁺ᵏ, `image_bound` gives XB ≡ 0 modulo pᵏ on the first columns B of the inverse left Smith transformation. The remaining rows U of the forward transformation satisfy UA ≡ 0 modulo pᴺ by `quotient_bound`. |
+| [`Analysis/LinearAlgebra/Local/RationalSmithProjector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithProjector.lean) | For p-integral A with A² ≡ cA modulo pᴺ⁺ᵏ, A nonzero modulo pᴺ and A ≢ cI modulo pᵏ, `projector_cut` gives a nonzero proper cut with AB ≡ cB modulo pᵏ and UA ≡ 0 modulo pᴺ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32886,6 +32891,27 @@ a p-integral algebra-linear H = pᵉD(X) in the radical satisfying
 KH + pᵉY(X) = HK. The exponent is independent of X and of any later
 choice of precision or normalized eigenrow. Passing to local coordinates
 still requires control of the coordinate maps.
+
+#### A scaled projector at finite precision
+
+Let A be a p-integral m by m matrix with local Smith form S = LAR.
+By [bounded search](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithCut.lean), find the first index b
+where the diagonal entry vanishes modulo pᴺ, using b = m if none
+does. Write B for the first b columns of L⁻¹ and U for the remaining
+m − b rows of L.
+
+Suppose XA ≡ 0 modulo pᴺ⁺ᵏ. Then (XL⁻¹)S = XAR vanishes to the same
+precision. Each diagonal entry before b has valuation below N, so
+[cancelling it costs at most N digits](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrecisionCancel.lean).
+The [first b columns of XL⁻¹](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithSlices.lean) vanish
+modulo pᵏ. The last m − b rows of S vanish modulo pᴺ by Smith
+divisibility. Since R has p-integral inverse, these bounds give
+[XB ≡ 0 modulo pᵏ and UA ≡ 0 modulo pᴺ](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithPlane.lean).
+
+For A² ≡ cA modulo pᴺ⁺ᵏ take X = A − cI. Suppose A is nonzero
+modulo pᴺ and A ≢ cI modulo pᵏ. Then [`projector_cut`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithProjector.lean)
+gives 1 ≤ b < m, AB ≡ cB modulo pᵏ and UA ≡ 0 modulo pᴺ.
+This uses no inverse of c and allows a nonzero upper right block.
 
 #### A prime product for the selected progression
 
