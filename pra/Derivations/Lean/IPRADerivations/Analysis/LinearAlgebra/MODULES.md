@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,750 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,751 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -490,6 +490,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalFactoredMask`](Local/RationalFactoredMask.lean) | Matrix products | For rational factors selected by bits, `multiply_condVal_pair` selects their product by the conjunction of the bits. Theorem `factored_mask` combines five tests on a coefficient, an indicator and a weight into a single mask on the coefficient times the weight. |
 | [`Analysis/LinearAlgebra/Local/RationalMaskedFiber`](Local/RationalMaskedFiber.lean) | Matrix products | Give each item a rational weight and a label below M. If a yes-or-no test depends only on the label, `maskedFiber_sum` gives the same total whether one filters the items first or adds the weights by label and then filters the groups. |
 | [`Analysis/LinearAlgebra/Local/RationalMaskedError`](Local/RationalMaskedError.lean) | Matrix products | For T ≥ 1, `near_mask` preserves an error bound of 1/T when both values use the same selection bit. The bound is needed only when the bit is one. By `natCode_band_weight`, a bit multiplying a natural count can instead select the whole weighted term. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectedError`](Local/RationalSelectedError.lean) | Matrix products | For T ≥ 1, let W and V differ by at most 1/T. If the bits b and c agree or V is the designated zero code, `near_selected` bounds the difference between bW and cV by 1/T. Theorem `natCode_selected` shows that multiplying by a bit gives the same rational value as selecting the weight or zero. |
 | [`Analysis/LinearAlgebra/Local/RationalResidueProjector`](Local/RationalResidueProjector.lean) | Local projectors | For prime p and integer A, `projects_of_rows` proves (I−A)A ≡ 0 mod p when H has a p-integral left inverse modulo p and each row vanishes or is a p-integral left eigenrow of A with scalar zero or one modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectedDual`](Local/RationalSelectedDual.lean) | Local matrix congruences | For prime p and a valid list of row indices, `dual_modAt` assembles pairings equal to the Kronecker delta modulo p^e into a right inverse of the selected submatrix. Theorem `columns_integral` transfers p-integrality from individual columns to their table. |
 | [`Analysis/LinearAlgebra/Local/RationalIndexWitness`](Local/RationalIndexWitness.lean) | Field norm reduction | For integer m × m matrices with m ≥ 1, LB = uA and abs(det L) = tu with positive coprime t,u, `index_witness` gives abs(det A) = ts and abs(det B) = su^(m−1) with 1 ≤ s ≤ C if 1 ≤ abs(det A) ≤ C·root(t,m)^m. |
