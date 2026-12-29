@@ -6473,6 +6473,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerIntertwiner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerIntertwiner.lean) | For a monic polynomial annihilating A with companion C, `prefixMap_intertwines` gives AX = XC, where the columns of X are the successive partial Horner evaluations applied to any fixed vector. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCompanionProjector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionProjector.lean) | For a monic polynomial F of positive degree with companion C, `scaledProjector.of_companion` transfers P(C)² = cP(C) to P(A)² = cP(A) for every A annihilated by F. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicProjector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicProjector.lean) | For m ≥ 1 and degree at most m, `projectorTest.apply` transfers the scaled projector identity checked on the characteristic companion and the trace checked on A to any m × m matrix matching the first m power traces of A. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureSplit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureSplit.lean) | For a finite family of m × m matrices and prime p, `splitTest.split` uses a ≥ `splitDepth` to transfer a scaled projector test at one p-integral representative to a trace split at every p-integral member matching its first m power trace residues modulo p⁴ᵃ⁺¹. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35095,6 +35096,14 @@ of its characteristic polynomial. Check P(C)² = cP(C)
 and tr(P(A)) = t for a polynomial P of degree at most m.
 By [`projectorTest.apply`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicProjector.lean), any B matching the first m
 power traces of A satisfies P(B)² = cP(B) and tr(P(B)) = t.
+
+For prime p, take a at least the [family separation bound plus m](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureSplit.lean).
+For one p-integral representative, take a polynomial P of degree
+at most m with p-integral coefficients. Check P(C)² = pᵃP(C)
+on its characteristic companion C and check that the trace of P
+on the representative is pᵃr with 0 < r < m. Then
+[`splitTest.split`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureSplit.lean) gives a trace split on every p-integral member
+with matching first m power trace residues modulo p⁴ᵃ⁺¹.
 
 #### Evaluating products and intertwining equations
 
