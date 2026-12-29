@@ -1885,9 +1885,25 @@ H_0=0,\qquad H_{i+1}=H_i A+c_iI\quad(0\le i\le m),\qquad H_{m+1}=0.
 $$
 
 The last equality follows by [testing the trace against every matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicIdentity.lean).
-The finite obstruction above still needs a proof that the relevant
-annihilating relation descends to the packed matrices modulo $Q$ and
-a construction of the arithmetic frame.
+
+### Reduction at a prime power
+
+Let $p$ be prime. If the entries of $A$ have denominators prime to $p$,
+the same holds for [all characteristic coefficients](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicIntegral.lean).
+For $k\ge 1$, [entrywise reduction modulo $p^k$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalEntries.lean)
+preserves addition, multiplication and scalar matrices. It therefore
+commutes with [each Horner step](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalHorner.lean). In particular,
+[`local_cayley_hamilton`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalCharacteristic.lean) gives
+
+$$
+c_0\equiv 1,\qquad \sum_{i=0}^m c_i\, A_k^{m-i}\equiv 0\pmod{p^k},
+$$
+
+where $A_k$ is the packed matrix and each coefficient is read modulo
+$p^k$. The same reduction works for any monic annihilator with
+$p$-integral coefficients. In prime dimension $m$ the application
+still needs the arithmetic frame and the implication from a proposed
+factorization to $H^j$ with $H$ monic, $j\ge 2$ and $j\deg H=m$.
 
 ### Checking the raising steps separately
 
@@ -1904,8 +1920,8 @@ equals $I-VU_k$ modulo $p$. A coordinate row other than $V^\top$
 detects nonzero powers [without a quotient basis](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisedWord.lean).
 In prime dimension $m=j\deg H$ with $j\ge 2$ and $H$ monic,
 [`raisingSteps_no_power_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisedAnnihilator.lean) gives
-$H(C)^j\ne 0\bmod Q$. The arithmetic application still needs these
-step identities and the descent of an annihilating relation to $Q$.
+$H(C)^j\ne 0\bmod Q$. The application still needs these step identities
+for the arithmetic matrix.
 
 ### Explicit lifts from the row test
 

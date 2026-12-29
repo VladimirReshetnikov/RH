@@ -5977,6 +5977,15 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicHorner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicHorner.lean) | Theorem `coefficients_monic` reads the leading coefficient of det(XI − Ā) as one. Theorem `partial_succ` pairs each rational Horner prefix with a test matrix. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicIdentity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicIdentity.lean) | For every rational test matrix W, `trace_characteristic` gives tr(P(A)W) = 0 for the polynomial P formed from the real parts of the characteristic coefficients. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCayleyHamilton`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCayleyHamilton.lean) | The closed iPRA theorem `cayley_hamilton_closed` quantifies over the rational matrix code A and dimension m. The real parts of the coefficients of det(XI − Ā) give a monic degree-m polynomial annihilating A. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalEntries`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalEntries.lean) | Theorem `localPack_at` reads each entry as its residue modulo pᵏ. By `localPack_congr`, equal rational matrices have the same packed code when both presentations are p-integral. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalPrecision`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalPrecision.lean) | For j ≤ k, `localPack_precision` shows that reducing the packed matrix modulo pʲ gives the same result as packing directly at precision j, assuming p-integrality. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalProduct.lean) | Theorem `localPack_dot` reduces each dot product, and `localPack_mul` preserves rectangular products of p-integral rational matrices modulo pᵏ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalScalar`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalScalar.lean) | For k ≥ 1, `localPack_scalarMat` packs sI as the scalar matrix of the residue of s. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalSum.lean) | Theorems `localPack_zero` and `localPack_add` show that packing preserves zero and sums of p-integral rational matrices modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicIntegral.lean) | For a p-integral rational matrix of size m, `coeff_integral` proves p-integrality of each characteristic coefficient through index m, even for p ≤ m. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScalarHornerIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarHornerIntegral.lean) | Given a p-integral matrix and p-integral scalar coefficients, `scalarHorner_integral` gives p-integrality at every partial Horner evaluation. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalHorner`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalHorner.lean) | For a p-integral argument and p-integral coefficients, `localPack_horner` computes every partial Horner value modulo pᵏ from the reduced data when k ≥ 1. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalCharacteristic`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalCharacteristic.lean) | For k ≥ 1, `localPack_annihilator` reduces any monic p-integral annihilator of a p-integral rational matrix modulo pᵏ. Theorem `local_cayley_hamilton` applies this to its characteristic coefficients. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32368,8 +32377,34 @@ and its [constant term identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Mat
 [final trace pairing vanishes](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicIdentity.lean) for every W.
 Trace tests separate matrices, so the evaluated polynomial is zero.
 
-Passing from a rational relation to an annihilating relation for the
-packed matrices modulo Q and constructing the arithmetic frame remain open.
+#### Reduction at a prime power
+
+Suppose p is prime and each entry of A has denominator prime to p.
+The determinant of the rational pencil XI − A gives
+[p-integrality of all characteristic coefficients](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicIntegral.lean),
+including when p ≤ m. Hence all the [partial Horner values](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarHornerIntegral.lean)
+are p-integral.
+
+For k ≥ 1, [pack the entries modulo pᵏ](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalEntries.lean).
+Equal rational matrices give equal packed codes when both presentations
+are p-integral. Packing preserves [zero and sums](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalSum.lean),
+[rectangular products](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalProduct.lean) and
+[scalar matrices](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalScalar.lean).
+[Lowering precision](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalPrecision.lean) from k to j ≤ k
+agrees with packing directly modulo pʲ.
+
+[Horner evaluation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalHorner.lean) commutes with packing
+modulo pᵏ at each step. The rational recurrence multiplies on the right
+and the packed recurrence on the left. They agree because the partial
+polynomial commutes with its matrix argument.
+
+For any monic annihilator with p-integral coefficients,
+[`localPack_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalCharacteristic.lean) preserves
+both monicity and vanishing. Theorem `local_cayley_hamilton` applies
+this to the degree-m characteristic polynomial. In prime dimension m,
+the obstruction still requires the arithmetic realization and a proof
+that a proposed factorization gives a monic power Hʲ with j ≥ 2
+and j deg H = m.
 
 #### Raising steps with varying rows
 
@@ -32388,8 +32423,9 @@ without choosing a [quotient basis](Lean/IPRADerivations/AnalyticNumberTheory/Mo
 
 In prime dimension m = j deg H with j ≥ 2 and H monic,
 [`raisingSteps_no_power_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisedAnnihilator.lean) gives H(C)ʲ ≠ 0
-modulo Q. The arithmetic realization and the reduction of the global
-relation to this modulus remain open.
+modulo Q. The arithmetic application still needs to identify the
+reduced matrix with this path and check the implication from a
+proposed factorization to the prohibited annihilator.
 
 #### Constructing the path from normalized rows
 

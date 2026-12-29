@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,466 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,468 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -148,6 +148,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicHorner`](Matrices/RationalCharacteristicHorner.lean) | Rational Cayley–Hamilton | Theorem `coefficients_monic` reads the leading coefficient of det(XI − Ā) as one. Theorem `partial_succ` pairs each rational Horner prefix with a test matrix. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicIdentity`](Matrices/RationalCharacteristicIdentity.lean) | Rational Cayley–Hamilton | For every rational test matrix W, `trace_characteristic` gives tr(P(A)W) = 0 for the polynomial P formed from the real parts of the characteristic coefficients. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCayleyHamilton`](Matrices/RationalCayleyHamilton.lean) | Rational Cayley–Hamilton | The closed iPRA theorem `cayley_hamilton_closed` quantifies over the rational matrix code A and dimension m. The real parts of the coefficients of det(XI − Ā) give a monic degree-m polynomial annihilating A. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicIntegral`](Matrices/RationalCharacteristicIntegral.lean) | Rational Cayley–Hamilton | For a p-integral rational matrix of size m, `coeff_integral` proves p-integrality of each characteristic coefficient through index m, even for p ≤ m. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScalarHornerIntegral`](Matrices/RationalScalarHornerIntegral.lean) | Rational Cayley–Hamilton | Given a p-integral matrix and p-integral scalar coefficients, `scalarHorner_integral` gives p-integrality at every partial Horner evaluation. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAdjointTraces`](Matrices/RationalAdjointTraces.lean) | Mixed trace comparison | For metric-adjoint pairs `(T, S)` with respect to a positive metric, proves closure under congruence, self-adjointness, flipping, products, scaling, and powers, plus `commutes_of_adjointPair` and `matTrace_of_adjointPair`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalScaledProjectedTraces`](Matrices/RationalScaledProjectedTraces.lean) | Mixed trace comparison | Transports projected traces and equalizer mixed tests across nonzero rational scalar multiples and adjoint pairs (`projectedTrace_scaleMat`, `sameProjectedTraces_scaleMat`, `projectedTrace_of_adjointPair`, `mixedTests_scaleMat`, `mixedTests_of_adjointPair`). |
 | [`Analysis/LinearAlgebra/Matrices/RationalLineRelationCut`](Matrices/RationalLineRelationCut.lean) | Mixed trace comparison | Reduces the two-operator cut comparison (`cutComparison_of_raising`, `line_moment_mean_of_raising`, `line_restricted_determinants_of_raising`, `line_cut_determinants_of_raising`, `line_cut_determinants_of_raising_default`) to a raising relation `T⁺ T⁻ = q I + c e` with `e` self-adjoint and idempotent. |
