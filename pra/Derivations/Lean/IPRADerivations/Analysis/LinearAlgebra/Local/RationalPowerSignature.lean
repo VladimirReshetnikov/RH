@@ -74,6 +74,14 @@ theorem traceSignature_ext (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) �
   ipra_enter [hi] using [subst_pairT]
   exact ipra_chain [digitProgram_at _ _ _ _ _, h.allOpen.wk.impE hi, ← digitProgram_at _ _ _ _ _]
 
+theorem traceSignature_prefix {r : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hr : Γ ⊢[PRAAx] le r N)
+    (e : Γ ⊢[PRAAx] traceSignature p k m N A ≐ traceSignature p k m N B) :
+    Γ ⊢[PRAAx] traceSignature p k m r A ≐ traceSignature p k m r B := by
+  refine traceSignature_ext ?_
+  ipra_enter [hi] with [hp,hr,e] using [subst_prime,subst_traceSignature]
+  exact traceDigit_eq hp (lt_of_lt_of_le hi hr) e
+
 theorem traceSignature_eq_of_modAt (N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (ha : Γ ⊢[PRAAx] integralRect p A m m) (hb : Γ ⊢[PRAAx] integralRect p B m m)
     (h : Γ ⊢[PRAAx] modAt p k A B m m) :
@@ -86,6 +94,7 @@ theorem traceSignature_eq_of_modAt (N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 #print axioms traceSignature_at
 #print axioms traceDigit_eq
 #print axioms traceSignature_ext
+#print axioms traceSignature_prefix
 #print axioms traceSignature_eq_of_modAt
 
 end LeanProofs.IPRA.Analysis.RationalMatrixValuation

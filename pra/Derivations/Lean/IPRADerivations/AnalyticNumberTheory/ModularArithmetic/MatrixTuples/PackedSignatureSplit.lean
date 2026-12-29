@@ -7,7 +7,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalFamilyTraceSeparatio
 
 Choose a depth covering the dimension and the differences of the
 power traces in a finite family. A projector test at a representative
-then supplies the trace split at every integral member of its class. -/
+then supplies the trace split at every integral member of its class.
+The first m entries suffice for this transfer. The additional a
+entries allow the same keys to test higher powers of block actions. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -25,14 +27,14 @@ open RationalMatrixAlgebra (integralRect)
 open RationalMatrixHorner (projectorTest subst_projectorTest coefficientsIntegral
   subst_coefficientsIntegral scalarHorner)
 open RationalMatrixValuation (familyTraceSeparation subst_familyTraceSeparation
-  sameTraces_of_family_signature traceSignature subst_traceSignature)
+  sameTraces_of_family_signature traceSignature_prefix traceSignature subst_traceSignature)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {F G : PTm 2} {p a m L i j x d y r A : PTm n}
 
 def splitDepth (G : PTm 2) (m L x : PTm n) := m + familyTraceSeparation G m m L x
 
 def splitKey (G : PTm 2) (p a m x i : PTm n) :=
-  traceSignature p (pieceDepth a) m m (inst2 G i x)
+  traceSignature p (pieceDepth a) m (m+a) (inst2 G i x)
 
 def splitTest (F : PTm 2) (p a m A d y r : PTm n) :=
   le one r ⋏ lt r m ⋏ coefficientsIntegral F p d y ⋏
@@ -55,7 +57,8 @@ theorem splitTest.split (hp : Γ ⊢[PRAAx] prime p)
   have small := lt_of_le_of_lt (le_trans cap (le_add_right a (a+(a+one)))) (Valuation.lt_pw hp.andE₁ _)
   have high : Γ ⊢[PRAAx] le (familyTraceSeparation G m m L x) (pieceDepth a) :=
     le_trans (le_add_left _ m) (le_trans depth (le_add_right a _))
-  have traces := sameTraces_of_family_signature hp hi hj ia ib high e
+  have traces := sameTraces_of_family_signature hp hi hj ia ib high
+    (traceSignature_prefix hp (le_add_right m a) e)
   have t := projectorTest.apply (le_trans hr (le_of_lt hrm)) test traces
   exact traceSplit_of_projector hp hr hrm small t.andE₁ t.andE₂
 

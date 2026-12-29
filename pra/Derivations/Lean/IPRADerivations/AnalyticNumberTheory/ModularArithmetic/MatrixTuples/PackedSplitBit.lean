@@ -54,7 +54,7 @@ def splitBit (F G B : PTm 2) (p a m L x K i w : PTm n) :=
   let b := splitData G B p a m L x i
   checkBit p m (pieceScaled p a m z K) (splitMark G p a m L x i w)
     (pieceBit F p a m (fstT b) (fstT (sndT b)) z (fstT (sndT w)) (sndT (sndT w)) j)
-    (liftedSignature p (a+pieceDepth a) (pieceDepth a) m m j) (splitKey G p a m x i)
+    (liftedSignature p (a+pieceDepth a) (pieceDepth a) m (m+a) j) (splitKey G p a m x i)
     (frameTest (pieceModulus p a) m m j)
 
 ipra_subst splitBit [subst_checkBit,subst_splitMark,subst_pieceScaled,subst_pieceBit,subst_pieceCode,

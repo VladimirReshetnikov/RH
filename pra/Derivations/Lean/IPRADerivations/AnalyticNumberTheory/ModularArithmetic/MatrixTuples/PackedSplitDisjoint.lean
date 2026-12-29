@@ -23,7 +23,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {F G B : PTm 2} {p a m L x i j K u v :
 def splitMatch (F G B : PTm 2) (p a m L x K i u : PTm n) :=
   let b := splitData G B p a m L x i
   splitMark G p a m L x i u ≐ one ⋏
-    splitKey G p a m x i ≐ traceSignature p (pieceDepth a) m m K ⋏
+    splitKey G p a m x i ≐ traceSignature p (pieceDepth a) m (m+a) K ⋏
     shearPiece F p a m (fstT b) (fstT (sndT b)) (fstT u) (fstT (sndT u)) (sndT (sndT u)) K
 
 def splitAt (F G B : PTm 2) (p a m L x K v : PTm n) :=

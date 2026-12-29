@@ -31,7 +31,7 @@ ipra_subst splitCovered [Syn.shift_subst,Syn.subst_shift,subst_pieceLimit,subst_
 
 theorem splitMatch.of_piece
     (fix : Γ ⊢[PRAAx] splitOwner G p a m L x j ≐ j)
-    (key : Γ ⊢[PRAAx] splitKey G p a m x j ≐ traceSignature p (pieceDepth a) m m K)
+    (key : Γ ⊢[PRAAx] splitKey G p a m x j ≐ traceSignature p (pieceDepth a) m (m+a) K)
     (h : let b := inst2 B j x
       Γ ⊢[PRAAx] shearPiece F p a m (fstT b) (fstT (sndT b)) z W T K) :
     Γ ⊢[PRAAx] splitMatch F G B p a m L x K j (pieceIndex z W T) := by
@@ -42,7 +42,7 @@ theorem splitMatch.of_piece
 
 theorem splitCovered.of_piece (hp : Γ ⊢[PRAAx] prime p) (hj : Γ ⊢[PRAAx] lt j L)
     (fix : Γ ⊢[PRAAx] splitOwner G p a m L x j ≐ j)
-    (key : Γ ⊢[PRAAx] splitKey G p a m x j ≐ traceSignature p (pieceDepth a) m m K)
+    (key : Γ ⊢[PRAAx] splitKey G p a m x j ≐ traceSignature p (pieceDepth a) m (m+a) K)
     (h : let b := inst2 B j x
       Γ ⊢[PRAAx] shearPiece F p a m (fstT b) (fstT (sndT b)) z W T K) :
     Γ ⊢[PRAAx] splitCovered F G B p a m L x K := by

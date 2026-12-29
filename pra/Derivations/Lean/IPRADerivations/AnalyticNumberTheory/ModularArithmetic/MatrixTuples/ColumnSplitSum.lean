@@ -32,7 +32,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {p m : PTm n}
 def splitPoint (F D G B : PTm 2) (p a m L x u C X i w : PTm n) :=
   let b := splitData G B p a m L x i
   let c := condVal (splitMark G p a m L x i w) C scalarZero
-  let t := signatureArgs p (a+pieceDepth a) (pieceDepth a) m m (splitKey G p a m x i) u
+  let t := signatureArgs p (a+pieceDepth a) (pieceDepth a) m (m+a) (splitKey G p a m x i) u
   multiply c (unitPiece F (signatureWeight D) p a m (fstT b) (fstT (sndT b))
     (fstT w) (fstT (sndT w)) (sndT (sndT w)) X t)
 

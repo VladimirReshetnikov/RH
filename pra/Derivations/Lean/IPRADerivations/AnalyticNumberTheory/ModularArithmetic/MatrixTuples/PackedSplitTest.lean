@@ -30,7 +30,7 @@ def splitPass (F G B : PTm 2) (p a m L x K i w : PTm n) :=
   let b := splitData G B p a m L x i
   splitMark G p a m L x i w ≐ one ⋏ integralRect p (pieceScaled p a m z K) m m ⋏
     pieceBit F p a m (fstT b) (fstT (sndT b)) z (fstT (sndT w)) (sndT (sndT w)) j ≐ one ⋏
-    liftedSignature p (a+pieceDepth a) (pieceDepth a) m m j ≐ splitKey G p a m x i
+    liftedSignature p (a+pieceDepth a) (pieceDepth a) m (m+a) j ≐ splitKey G p a m x i
 
 ipra_subst splitPass [subst_splitMark,subst_integralRect,subst_pieceScaled,subst_pieceBit,subst_pieceCode,
   subst_splitData,subst_liftedSignature,subst_pieceDepth,subst_splitKey,subst_fstT,subst_sndT]
@@ -42,7 +42,7 @@ theorem splitMatch.pass (hp : Γ ⊢[PRAAx] prime p)
   ipra_obtain ⟨mark,key,piece⟩ := h
   have hf := (splitIntegrals.atIndex tab hi)
   exact ipra_and [mark,shearPiece.scaled hp piece,(shearPiece.selected hp hf piece).andE₁,
-    (shearPiece.signature m hp hf piece).eqTrans key.eqSymm]
+    (shearPiece.signature (m+a) hp hf piece).eqTrans key.eqSymm]
 
 theorem splitPass.matched (hp : Γ ⊢[PRAAx] prime p)
     (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x) (hi : Γ ⊢[PRAAx] lt i L)
@@ -52,7 +52,7 @@ theorem splitPass.matched (hp : Γ ⊢[PRAAx] prime p)
   ipra_obtain ⟨mark,scaled,hit,key⟩ := h
   have hf := (splitIntegrals.atIndex tab hi)
   have piece := shearPiece_of_bit hp hf ik scaled hit
-  exact ipra_and [mark,key.eqSymm.eqTrans (shearPiece.signature m hp hf piece),piece]
+  exact ipra_and [mark,key.eqSymm.eqTrans (shearPiece.signature (m+a) hp hf piece),piece]
 
 theorem splitPass.integral (hp : Γ ⊢[PRAAx] prime p)
     (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x) (hi : Γ ⊢[PRAAx] lt i L)

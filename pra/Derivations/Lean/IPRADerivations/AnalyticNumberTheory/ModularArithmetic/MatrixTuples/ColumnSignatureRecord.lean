@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.Colum
 
 /-! # Unit records restricted to one power trace signature
 
-The record reads the first m power traces at the precision of the
+The record reads the first m+a power traces at the precision of the
 piece. Each qualifying packed unit keeps its original weight. All
 other codes contribute zero, including singular codes with the
 chosen signature. -/
@@ -29,7 +29,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {F D : PTm 2}
   {p a m d y x k s N b X : PTm n}
 
 def signatureRecord (p a m d y z W T b x C : PTm n) :=
-  unitRecord p a m d y z W T (signatureArgs p (a+pieceDepth a) (pieceDepth a) m m b x) C
+  unitRecord p a m d y z W T (signatureArgs p (a+pieceDepth a) (pieceDepth a) m (m+a) b x) C
 
 ipra_subst signatureRecord [subst_unitRecord,subst_signatureArgs,subst_pieceDepth,subst_ap2]
 
@@ -39,16 +39,16 @@ theorem signatureRecord_valid (z W T b C : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     Γ ⊢[PRAAx] massValid F (unitDensity (signatureWeight D)) p m
       (signatureRecord p a m d y z W T b x C) :=
   unitRecord_valid (a := a) z W T C hp hm hi
-    (signatureWeight_central m b hp (le_add_left (pieceDepth a) a) h)
+    (signatureWeight_central (m+a) b hp (le_add_left (pieceDepth a) a) h)
 
 theorem signatureRecord_point (F D : PTm 2) (a d y z W T X b x C : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] massPoint F (unitDensity (signatureWeight D)) p m X
         (signatureRecord p a m d y z W T b x C) ≐
       multiply C (unitPiece F (signatureWeight D) p a m d y z W T X
-        (signatureArgs p (a+pieceDepth a) (pieceDepth a) m m b x)) :=
+        (signatureArgs p (a+pieceDepth a) (pieceDepth a) m (m+a) b x)) :=
   unitRecord_point F (signatureWeight D) a d y z W T X
-    (signatureArgs p (a+pieceDepth a) (pieceDepth a) m m b x) C hp hm
+    (signatureArgs p (a+pieceDepth a) (pieceDepth a) m (m+a) b x) C hp hm
 
 theorem unitValue_signature_hit (D : PTm 2) (q x : PTm n)
     (h : Γ ⊢[PRAAx] liftedSignature p k s m N X ≐ b) :

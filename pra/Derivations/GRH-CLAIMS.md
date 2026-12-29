@@ -6483,7 +6483,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalPrefixAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrefixAction.lean) | For a monic annihilator of positive degree, suppose PX = XQ and UX = XV for every prefix map X built from a coordinate vector. Then `prefixAction.transfer` gives P = U from Q = V. Theorem `prefixAction.polynomial` preserves the intertwining relation under polynomial evaluation. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCompanionProjector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionProjector.lean) | For a monic polynomial F of positive degree with companion C, `scaledProjector.of_companion` transfers P(C)² = cP(C) to P(A)² = cP(A) for every A annihilated by F. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicProjector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicProjector.lean) | For m ≥ 1 and degree at most m, `projectorTest.apply` transfers the scaled projector identity checked on the characteristic companion and the trace checked on A to any m × m matrix matching the first m power traces of A. |
-| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureSplit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureSplit.lean) | For a finite family of m × m matrices and prime p, `splitTest.split` uses a ≥ `splitDepth` to transfer a scaled projector test at one p-integral representative to a trace split at every p-integral member matching its first m power trace residues modulo p⁴ᵃ⁺¹. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureSplit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureSplit.lean) | For a finite family of m × m matrices and prime p, `splitTest.split` uses a ≥ `splitDepth` to transfer a scaled projector test at one p-integral representative to a trace split at every p-integral member matching its first m+a power trace residues modulo p⁴ᵃ⁺¹. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureOwner`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureOwner.lean) | For each in-range row, `splitOwner_spec` selects a row with the same trace signature that is fixed by a second selection. Theorem `splitOwner_unique` identifies any two fixed rows with the same signature. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureRecord`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureRecord.lean) | For prime p and m ≥ 1, `signatureRecord_valid` restricts a central weight on units modulo p⁵ᵃ⁺¹ to one signature modulo p⁴ᵃ⁺¹ with p-integral polynomial coefficients. Theorem `signatureRecord_point` gives C times the resulting unit sum at X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceIndex.lean) | For prime p, `shearPiece.index_lt` bounds the index encoding the frame and two diagonal residues by `pieceLimit`, which depends only on p, a and the ambient dimension m. |
@@ -35183,7 +35183,7 @@ at most m with p-integral coefficients. Check P(C)² = pᵃP(C)
 on its characteristic companion C and check that the trace of P
 on the representative is pᵃr with 0 < r < m. Then
 [`splitTest.split`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureSplit.lean) gives a trace split on every p-integral member
-with matching first m power trace residues modulo p⁴ᵃ⁺¹.
+with matching first m+a power trace residues modulo p⁴ᵃ⁺¹.
 
 In a family that may repeat signatures, [`splitOwner_spec`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureOwner.lean)
 selects an in-range representative with the same signature.
@@ -35194,7 +35194,7 @@ must coincide.
 Take prime p, m ≥ 1, p-integral polynomial coefficients and
 a central weight on the units modulo p⁵ᵃ⁺¹. By
 [`signatureRecord_valid`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureRecord.lean), restriction to one signature of
-the first m power traces modulo p⁴ᵃ⁺¹ gives a valid record.
+the first m+a power traces modulo p⁴ᵃ⁺¹ gives a valid record.
 Theorem [`signatureRecord_point`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureRecord.lean) gives C times the restricted
 unit sum at X. A matching signature preserves the unit value,
 which vanishes on singular codes.

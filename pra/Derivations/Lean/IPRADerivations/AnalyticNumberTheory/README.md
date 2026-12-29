@@ -1398,7 +1398,8 @@ For a finite family of m × m matrices, take a at least m plus
 the family separation bound. Then [one scaled projector test](ModularArithmetic/MatrixTuples/PackedSignatureSplit.lean)
 on a p-integral representative gives a trace split for every
 p-integral member with the same signature modulo p⁴ᵃ⁺¹
-for powers 1 through m.
+for powers 1 through m+a. The first m entries suffice for this
+transfer. The extra entries allow higher powers in the block tests.
 
 [Select a representative by signature](ModularArithmetic/MatrixTuples/PackedSignatureOwner.lean). It has the
 requested signature and a second selection fixes it.

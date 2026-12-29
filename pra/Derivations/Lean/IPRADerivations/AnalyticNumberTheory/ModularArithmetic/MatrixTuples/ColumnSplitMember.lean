@@ -46,16 +46,16 @@ theorem member_pointWeight (hp : Γ ⊢[PRAAx] prime p)
 theorem member_unitTerms (D : PTm 2) (u : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hf : Γ ⊢[PRAAx] coefficientsIntegral F p d y)
     (h : Γ ⊢[PRAAx] shearPiece F p a m d y z W T K)
-    (e : Γ ⊢[PRAAx] b ≐ traceSignature p (pieceDepth a) m m K) :
+    (e : Γ ⊢[PRAAx] b ≐ traceSignature p (pieceDepth a) m (m+a) K) :
     let j := pieceCode p a m z K
     let q := pieceModulus p a
     let w := pointData p a m d y z W T (localPack p one m m K)
-    let t := signatureArgs p (a+pieceDepth a) (pieceDepth a) m m b u
+    let t := signatureArgs p (a+pieceDepth a) (pieceDepth a) m (m+a) b u
     Γ ⊢[PRAAx] lt j (size q m m) ⋏ rationalEq
       (inst2 (unitTerms (pointWeights F) (signatureWeight D)) j (massData q m t w))
       (unitValue D q m u j) := by
   ipra_obtain ⟨low,hit⟩ := member_pointWeight hp hf h
-  have key := (shearPiece.signature m hp hf h).eqTrans e.eqSymm
+  have key := (shearPiece.signature (m+a) hp hf h).eqTrans e.eqSymm
   have value := unitValue_signature_hit D (pieceModulus p a) u key
   refine .andI low (rationalEq_trans (rationalEq_of_eq ?_) (rationalEq_recode _))
   exact ipra_chain [unitTerms_at _ _ _ _ _ _ _,RationalAlgebra.multiply_congr hit value,
@@ -69,7 +69,7 @@ theorem match_unitTerms (D : PTm 2) (u C : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     let j := pieceCode p a m (fstT w) K
     let test := pointData p a m (fstT b) (fstT (sndT b)) (fstT w) (fstT (sndT w)) (sndT (sndT w))
       (localPack p one m m K)
-    let t := signatureArgs p (a+pieceDepth a) (pieceDepth a) m m (splitKey G p a m x i) u
+    let t := signatureArgs p (a+pieceDepth a) (pieceDepth a) m (m+a) (splitKey G p a m x i) u
     Γ ⊢[PRAAx] condVal (splitMark G p a m L x i w) C scalarZero ≐ C ⋏
       lt j (size q m m) ⋏ rationalEq
         (inst2 (unitTerms (pointWeights F) (signatureWeight D)) j (massData q m t test))
