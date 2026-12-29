@@ -6250,6 +6250,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPatchIsometry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchIsometry.lean) | If VT = I, the map H ↦ THV preserves products and sends isometries of G to isometries of VᵀGV. For a patch N of a square-zero numerator, `patchMove_isometry` and `patchMove_commutes` give exact preservation of the pulled-back form and of commutation. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIntegralShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIntegralShear.lean) | For prime p with p ∤ d, take integer G = Gᵀ and H with HᵀGH = G, a valid packed move in a shear frame for K, and charts paired by G intertwining H with K and well-formed L at depth 2a + 1. Then `frameMove_isometry` gives integer G′ and H′ with H′ᵀG′H′ = G′ exactly, G′ ≡ G and H′ ≡ H(I + Y) modulo p for the paired label lift Y. |
 | [`Analysis/LinearAlgebra/Matrices/RationalNormalizedTotals`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalizedTotals.lean) | Let A have H rows of natural counts. Assume each row has positive total c and each positive count selects a row of G equal to U/c. Then `naturalRows_normalized_total` gives (𝟙A)G = HU, where 𝟙 is the row of ones. The totals may differ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSum.lean) | For j < f, `tensorSlot_sum` and `tensorSlot_weighted` move insertion in slot j through finite sums with the original weights. With a fixed right factor U, `tensorSlot_weighted_mul` puts its insertion on the right of the weighted sum. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34226,6 +34227,17 @@ Writing 𝟙 for the row of H ones,
 [`naturalRows_normalized_total`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalizedTotals.lean)
 gives (𝟙A)G = HU. Thus one can first sum the counts in each
 column of A and then multiply the resulting row by G.
+
+#### Weighted sums in one tensor slot
+
+For j < f, let S insert an m × m matrix in tensor slot j
+with identity factors elsewhere. For a finite family of matrices
+Fᵢ and rational weights cᵢ, linearity gives S(∑ cᵢFᵢ) = ∑ cᵢS(Fᵢ).
+The same weights apply in the larger space of dimension mᶠB.
+
+For a fixed right factor U,
+[`tensorSlot_weighted_mul`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSum.lean) gives
+S((∑ cᵢFᵢ)U) = (∑ cᵢS(Fᵢ))S(U).
 
 #### Weighted row tests by reversible shears
 
