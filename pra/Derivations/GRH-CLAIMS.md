@@ -6443,6 +6443,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitClass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitClass.lean) | For any modulus p ≥ 2, `centralUnits_of_conjugateUnits` and `conjugateUnits_of_centralUnits` show that D(XY) = D(YX) on pairs of packed units is equivalent to invariance under conjugation on units. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitDensity`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitDensity.lean) | For p ≥ 2 and m ≥ 1, `unitDensity_central` turns cyclic symmetry of D on units into centrality of the normalized tuple function c(i) = D(W(i))/N, where N is the number of ranks. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitValue`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitValue.lean) | For p ≥ 2 and m ≥ 1, `tupleMass_density` gives rational equality of the normalized mass and `unitValue` on every in-range code X. The latter equals D(X) on units and zero on singular codes, for arbitrary D. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitSum.lean) | For p ≥ 2, m ≥ 1 and arbitrary weights A and values D, `massSum_density` identifies the normalized mass sum with `unitSum`, the sum of A(X) D(X) over packed units. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34924,6 +34925,10 @@ For arbitrary D and each in-range code X, the factor N in
 the mass cancels the denominator. By [`tupleMass_density`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitValue.lean),
 the mass is rationally equal to D(X) on units and zero
 on singular codes.
+
+For arbitrary weights A, [`massSum_density`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitSum.lean) therefore
+evaluates the weighted mass sum as a sum of A(X) D(X) over the
+packed units, with no factor N remaining.
 
 #### Evaluating products and intertwining equations
 

@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,535 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,536 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1242,6 +1242,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitClass`](ModularArithmetic/MatrixTuples/PackedUnitClass.lean) | Shear multiplicities | For any modulus p ≥ 2, `centralUnits_of_conjugateUnits` and `conjugateUnits_of_centralUnits` show that D(XY) = D(YX) on pairs of packed units is equivalent to invariance under conjugation on units. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitDensity`](ModularArithmetic/MatrixTuples/ColumnUnitDensity.lean) | Shear multiplicities | For p ≥ 2 and m ≥ 1, `unitDensity_central` turns cyclic symmetry of D on units into centrality of the normalized tuple function c(i) = D(W(i))/N, where N is the number of ranks. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitValue`](ModularArithmetic/MatrixTuples/ColumnUnitValue.lean) | Shear multiplicities | For p ≥ 2 and m ≥ 1, `tupleMass_density` gives rational equality of the normalized mass and `unitValue` on every in-range code X. The latter equals D(X) on units and zero on singular codes, for arbitrary D. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitSum`](ModularArithmetic/MatrixTuples/ColumnUnitSum.lean) | Shear multiplicities | For p ≥ 2, m ≥ 1 and arbitrary weights A and values D, `massSum_density` identifies the normalized mass sum with `unitSum`, the sum of A(X) D(X) over packed units. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockTransport`](ModularArithmetic/MatrixTuples/PackedBlockTransport.lean) | Shear multiplicities | For maps preserving the chosen columns modulo pᵏ, `packedBlock_inverse` gives exact packed right inverse identities for k ≥ 1, and `packedBlock_intertwining` gives exact packed intertwining equations for both diagonal blocks. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedThroughMaps`](ModularArithmetic/MatrixTuples/PackedThroughMaps.lean) | Shear multiplicities | The map Z ↦ LZQ preserves addition, respects intertwining equations and commutes with reduction to a divisor of the modulus. For P ≥ 2, `through_retract` recovers each in-range Z using L′L = I and QQ′ = I. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveTransport`](ModularArithmetic/MatrixTuples/PackedShearMoveTransport.lean) | Shear multiplicities | For P = hq with P, q ≥ 2, LW = W′L and TQ = QT′, `shearMove_transport` sends a move (R, Z) to (LRQ modulo q, LZQ modulo P). With one-sided inverses, `through_reverse` recovers an in-range word even when each transport negates its result. |
