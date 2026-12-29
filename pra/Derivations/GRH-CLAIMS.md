@@ -6424,6 +6424,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRepetition`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRepetition.lean) | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `tupleDisplacement_mul` gives s(s(i)j) = s(i)s(j). Theorem `displacement_routes` verifies the selector condition for relabelling by displacements over all fine ranks. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreAction.lean) | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `fibre_action` makes the point matrices for j ↦ s(i)⁻¹j a left action on all fine ranks. Left multiplication permutes the labels by j ↦ s(i)j. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreClasses.lean) | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `fibre_reaches` uses label i to take point i to its representative. Theorem `fibre_preserves` shows every label preserves every reduction class. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreTrace.lean) | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, let V pull back along reduction r and L read at lifts after averaging. Given LOV = B and a valid fine rank i, `tuple_fibre_trace` gives tr(T(p,r(i)) B) = avgⱼ tr(O T(Q,i) Uⱼ) over all fine ranks j. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34788,6 +34789,16 @@ and labels run through all fine ranks.
 By [`fibre_preserves`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreClasses.lean), every point map preserves reduction
 classes. At point i, [`fibre_reaches_at`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreClasses.lean) uses i itself as
 the label that sends i to its representative t(i).
+
+Write T(u,k) for the tuple operator at rank k modulo u.
+Let V pull back along reduction r, let S read at the chosen
+lifts and set L = S avgⱼ Uⱼ. Given LOV = B and a valid
+fine rank i, [`tuple_fibre_trace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreTrace.lean) gives
+
+tr(T(p,r(i)) B) = avgⱼ tr(O T(Q,i) Uⱼ).
+
+The [average](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFibreTrace.lean) counts each fine rank j once, including
+every occurrence of a repeated translation.
 
 #### Evaluating products and intertwining equations
 
