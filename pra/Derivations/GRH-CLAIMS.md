@@ -6245,6 +6245,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPairedActions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedActions.lean) | For p-integral data, HᵀGH ≡ G, HB ≡ BJ, HF ≡ FL and BᵀGF ≡ I imply JᵀL ≡ I at the same precision by `paired_actions`. For a split p-integral chart of a p-integral H, `chartAction.integral` gives p-integrality of a well-formed chart action. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedCharts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedCharts.lean) | For disjoint charts and p-integral X with X² = 0, `disjointCharts.paired_square_zero` gives (BXC − FXᵀD)² = 0. At depth 2a + k, `pairedCharts.form` for a paired symmetric integer form and `disjointCharts.scalar_action` for an integer operator acting by scalars give integer matrices unchanged modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalPatchIsometry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchIsometry.lean) | If VT = I, the map H ↦ THV preserves products and sends isometries of G to isometries of VᵀGV. For a patch N of a square-zero numerator, `patchMove_isometry` and `patchMove_commutes` give exact preservation of the pulled-back form and of commutation. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIntegralShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIntegralShear.lean) | For prime p with p ∤ d, take integer G = Gᵀ and H with HᵀGH = G, a valid packed move in a shear frame for K, and charts paired by G intertwining H with K and well-formed L at depth 2a + 1. Then `frameMove_isometry` gives integer G′ and H′ with H′ᵀG′H′ = G′ exactly, G′ ≡ G and H′ ≡ H(I + Y) modulo p for the paired label lift Y. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34187,6 +34188,28 @@ T = I + N. Then VT = TV = I. By
 [`patchMove_isometry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchIsometry.lean), the patched
 action preserves the pulled-back form exactly. Applying the
 same patch to commuting actions preserves commutation as well.
+
+#### Realizing one packed move by an integral isometry
+
+[`frameMove_isometry`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIntegralShear.lean) starts with a prime p,
+a level d with p ∤ d, and integer matrices G and H satisfying
+Gᵀ = G and HᵀGH = G exactly. It assumes the following local data.
+
+- A `shearFrame` for K has 1 ≤ b < m, a split plane at precision
+  a + 1, p-integral K and UKB ≡ 0 modulo p²ᵃ⁺¹. Every valid label
+  has the homogeneous solution count. Supply a `frameMove` in this
+  frame with label R in base p and solution z in base pᵃ⁺¹.
+- The p-integral charts (P, Q) and (V, W) satisfy QP = WV = I
+  and QV = WP = 0. Modulo p²ᵃ⁺¹, the pairings are GP ≡ Wᵀ and
+  GV ≡ Qᵀ, and the actions satisfy HP ≡ PK, QH ≡ KQ, HV ≡ VL
+  and WH ≡ LW. The matrix code for L must be well-formed.
+
+These hypotheses give p-integrality of L and KᵀL ≡ I modulo
+p²ᵃ⁺¹. Let X and Y be the paired lifts of z and R respectively.
+Patch X at level d and precision one to obtain N. Then
+G′ = (I − N)ᵀG(I − N) and H′ = (I + N)H(I − N) have integer
+entries and satisfy H′ᵀG′H′ = G′ exactly. The prescribed residues
+are G′ ≡ G and H′ ≡ H(I + Y) modulo p.
 
 #### Weighted row tests by reversible shears
 
