@@ -5877,6 +5877,17 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameSliceTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameSliceTransport.lean) | When destinations agree under the shear on UZ = 1, `returnCount_slice` identifies the return count at k with the number of vectors on that slice sent to k. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePathChart`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePathChart.lean) | For prime p and t ≥ 2, `path_count_of_chart` deduces the forward and return dot product from bounded routing, the line destination and pointwise agreement on each normalized slice. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartMass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartMass.lean) | For p ≥ 2, a valid coordinate and bounded destination maps, `forward_mass` and `return_mass` give p^(t−1) moves each, while `chart_mass` counts all p^t−1 nonzero vectors. |
+| [`Analysis/LinearAlgebra/Matrices/RationalNaturalProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNaturalProduct.lean) | For a row and column encoding natural counts, `matMul_natural_dot` identifies the corresponding rational product entry with the canonical code of their natural dot product. |
+| [`Analysis/LinearAlgebra/Matrices/RationalNaturalTables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNaturalTables.lean) | `naturalRows_read` and `naturalColumns_read` recover prescribed rows and columns of natural counts from rectangular rational tables. |
+| [`Analysis/LinearAlgebra/Matrices/RationalNaturalRowAverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNaturalRowAverage.lean) | For a natural row of total c and a column with value a on the row support, `naturalRow_average` evaluates the product entry as the rational code of ca. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCountAverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountAverage.lean) | From C² = cC and c nonzero, `idempotent_of_scaled_square` proves that C/c is idempotent. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCountShift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountShift.lean) | For positive natural c and d, `normalize_count_shift` rewrites TR = d(I + C) as T(R/d) = I + c(C/c). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePathMatrices`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePathMatrices.lean) | `forwardMatrix_row`, `returnMatrix_column` and `chartMatrix_at` read the local counts in three rational matrices T, R and C. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineShift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineShift.lean) | For prime p and t ≥ 2, bounded forward routing, the prescribed line destinations and agreement on every slice give TS = I + (p^t−1)e by `line_shift`, with S = R/p^(t−2) and e = C/(p^t−1). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartSupport.lean) | `chartWitness_spec` recovers a nonzero vector with the specified destination from a nonzero entry of a chart row. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartTransport.lean) | For p ≥ 2, `chartTransport_count` preserves every destination count under a left-invertible linear map respecting destinations on nonzero vectors. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartMean`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartMean.lean) | For p ≥ 2 and bounded charts related by left-invertible changes of coordinates at each reached vertex, `chartMatrix_square` gives C² = (p^t−1)C. When t ≥ 2, `lineMean_idempotent` gives e² = e. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineCut`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineCut.lean) | Given compatible paths and charts for prime p and t ≥ 2, and GR = TᵀG for a positive symmetric metric G, `lineMean_orthogonal` makes e an orthogonal projector. For a G-self-adjoint A commuting with T, `line_cut_system` gives the cut system. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32039,8 +32050,30 @@ of destinations. An [invertible shear](Lean/IPRADerivations/AnalyticNumberTheory
 [permutation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLeftPermutation.lean) taking UZ = 1 to the coordinate slice,
 so [the return count](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameSliceTransport.lean) can be read on UZ = 1.
 For bounded destinations the [row totals](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartMass.lean) are p^(t−1)
-in each direction and p^t−1 for C. Constructing compatible charts
-for the arithmetic line operators remains open.
+in each direction and p^t−1 for C.
+
+#### From chart counts to a line cut
+
+Write T, R and C for the [forward, return and chart matrices](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePathMatrices.lean).
+Their [rows and columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNaturalTables.lean) encode natural counts. Each
+[entry of TR](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNaturalProduct.lean) therefore gives the two-step count.
+For prime p and t ≥ 2, assume the preceding path conditions at every
+vertex. Put c = p^t−1, S = R/p^(t−2) and e = C/c. Then
+[normalizing the product](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountShift.lean) gives [TS = I + ce](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineShift.lean).
+
+Assume also that the chart destinations are bounded and that changing
+the starting vertex along any nonzero vector preserves destinations
+under a left-invertible linear change of coordinates. Each nonzero
+entry of C has a [witness vector](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartSupport.lean), so
+[transport of counts](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartTransport.lean) identifies each reached row
+with the original row. [Averaging over the support](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNaturalRowAverage.lean)
+gives [C² = cC](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartMean.lean), hence [e² = e](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountAverage.lean).
+
+If G is a positive symmetric metric with GR = TᵀG, the
+[line mean is orthogonal](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineCut.lean). The same data give a cut
+system for any G-self-adjoint A commuting with T. Constructing a
+global arithmetic family with these paths, chart changes and balance
+remains open.
 
 #### A prime product for the selected progression
 

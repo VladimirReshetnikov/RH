@@ -1699,6 +1699,26 @@ Here the counts retain multiplicities. For bounded destinations the
 [forward and return totals](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartMass.lean) are each $p^{t-1}$ and
 $\sum_k C(k)=p^t-1$. These local identities require compatible charts.
 
+### The line cut from finite charts
+
+Suppose these path conditions hold at every vertex. Let $C(j,k)$ be
+the chart count from $j$ to $k$. With $c=p^t-1$, $S=R/p^{t-2}$ and
+$e=C/c$, [the product relation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineShift.lean) becomes
+
+$$
+TS=I+ce.
+$$
+
+Assume the chart maps have bounded range. At every nonzero vector,
+suppose the chart at its destination agrees with the original chart
+on nonzero vectors after a left-invertible linear change of coordinates.
+Then [the reached rows agree](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameChartMean.lean), so $C^2=cC$ and $e^2=e$.
+
+For a positive symmetric metric $G$, balance of the unscaled counts
+$GR=T^\top G$ gives [orthogonality of $e$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineCut.lean).
+Theorem `line_cut_system` further assumes a $G$-self-adjoint operator
+commuting with $T$.
+
 Realizing the full line action, including the change of lattice, and
 proving the required mixed trace rows remain open.
 
