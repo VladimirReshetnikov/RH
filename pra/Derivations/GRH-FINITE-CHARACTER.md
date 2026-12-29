@@ -1823,6 +1823,25 @@ for [the determinant comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/C
 the arithmetic path interpretation and the estimates or cancellations
 for the radical and irreducible contributions.
 
+### Paired expansions at each slot
+
+Fix a product pair and a slot $j$. For a tensor coordinate $t$, let
+$g(t)$ be its [simultaneous index](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotOrderLookup.lean). It suffices to show
+
+$$
+s_{g(t)}=C_j(g(t))+\sum_{r<k_j}F_{jr}(t),\qquad
+s'_{g(t)}=C_j(g(t))+\sum_{r<l_j}G_{jr}(t).
+$$
+
+The column $C_j$ is arbitrary and common to the two sides. The lists
+of weighted rows are independent. For each list,
+[`ShearFamily.expansion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearFamily.lean) takes the scalar identity
+and the bounds, weighted shear factorization and two matrix identities
+$H(W)=0$, $D H(T)=hI$ for each term. The [common column cancels](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShiftedRadicals.lean).
+Supplying both expansions at every slot gives the
+[shifted row test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPairedExpansions.lean). Finding the actual expansions
+of the global sums remains open.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix

@@ -5964,6 +5964,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalShiftedProductRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedProductRows.lean) | Theorem `slotProductRows_of_shifted` derives product row tests on the two regular spaces from slot tests on the differences of shifted diagonal sums. |
 | [`Analysis/LinearAlgebra/Matrices/RationalShiftedGeneratorRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedGeneratorRows.lean) | Given the two retractions, `generatorRows_of_shifted` recovers generator rows from shifted sums for products of the extended symmetrized powers and the extended forward operators. |
 | [`GRH/Completion/OrdinaryQueryShiftedRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShiftedRows.lean) | Under the ordinary supply guard, `query_generatorRows_of_shifted` turns the shifted slot tests into the generator rows required by the fixed-generator determinant comparison. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowSumEntries`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowSumEntries.lean) | Given a scalar sum identity at every entry of a row, `matEq_of_rowSumEntries` equates it to the matrix sum of the contributing rows. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotOrderLookup`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotOrderLookup.lean) | Theorem `leftSlotRows_at` reads an entry of the reordered difference at the corresponding simultaneous index of the original column difference. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotDifference`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotDifference.lean) | If the reordered differences of X and Y from the same C both lie in the rows of S, `leftSlotRows_inRows` puts the reordered difference of X and Y in those rows too. |
+| [`Analysis/LinearAlgebra/Matrices/RationalShiftedExpansion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedExpansion.lean) | Theorem `shiftedExpansion_rows` converts scalar identities for shifted diagonal sums into a row sum after subtracting a given column and reordering into tensor coordinates. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShiftedRadicals`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShiftedRadicals.lean) | For one slot, `slot_of_radical_expansions` puts the reordered difference in the rows of the radical Gram operator at that slot, given separate expansions around any common column. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPairedExpansions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPairedExpansions.lean) | Given such expansions at every slot for two mixed products, `shiftedRows_of_pairedExpansions` supplies their shifted row test. The common column and both lists may vary with the slot. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearFamily`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearFamily.lean) | For one list, `ShearFamily.expansion` combines scalar sum identities with bounds, H(W) = 0, D H(T) = hI and a weighted shear factorization for each term to give a radical expansion. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32283,6 +32290,26 @@ supplies the row hypothesis of [`query_determinants_of_generators`](Lean/IPRADer
 The cuts and coarse restrictions are still required. Identifying the
 extended tests with arithmetic path matrices and evaluating the radical
 and irreducible contributions to the sums remain open.
+
+#### Comparing shifted sums one slot at a time
+
+For each slot j choose any column C common to the two sides. At
+each [tensor coordinate](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotOrderLookup.lean) t, let g be its simultaneous
+index. Write the left shifted sum at g as C[g] plus a sum of entries
+at t of weighted rows. Do the same on the right with an independent
+list. These [scalar identities](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowSumEntries.lean) give two
+[row expansions](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedExpansion.lean). The lists may differ in length,
+weights, widths and translates. Only C must match at this slot.
+
+For each list, [`ShearFamily.expansion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearFamily.lean) uses the scalar
+identities and the termwise checks. Besides the bounds, supply
+H(W) = 0 and D H(T) = hI at the term's modulus and express the term
+as a coefficient row times the translated shear in slot j.
+[Subtracting the two expansions](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotDifference.lean) cancels C and
+places the difference in the [radical Gram row space at j](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShiftedRadicals.lean).
+With such data at every slot, [`shiftedRows_of_pairedExpansions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPairedExpansions.lean)
+gives the shifted row test for that pair of products. The actual
+global sums and their matching contributions still need to be determined.
 
 #### An obstruction in prime dimension
 
