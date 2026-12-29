@@ -6641,6 +6641,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformDistance`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformDistance.lean) | For T ≥ 1, suppose x and y differ by at most 1/(4T). If each value changes by at most 1/(4T), `near.transport` bounds the new difference by 1/T. Theorems `near.symm` and `near.weaken` allow exchanging the two values and increasing the tolerance. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleChanges`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleChanges.lean) | For prime p and D ≥ 1, change a sample weight by at most 1/D. Require the two matrices to be p-integral with the same 6a + 1 digits per entry unless the new weight is the designated zero code. Then `sampleChange.residue` preserves the 1/D bound at every residue through that depth and `sampleChange.cell` does so at chart-selected cells. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleMassChanges`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleMassChanges.lean) | For N sample replacements at prime p, allow a weight change of at most 1/((N + 1)T) per entry for T ≥ 1. Then `sampleChanges.coarse` and `sampleChanges.standard` bound the mass change by 1/T at each residue modulo p and p^(5a + 1), respectively. The same bound holds at each accepted scaled cell by `sampleChanges.cell`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLatticeTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLatticeTransfer.lean) | For prime p and T ≥ 1, suppose the original lattice comparison has error at most 1/(4T). With N sample replacements changing each weight by at most 1/(4T(N + 1)), `latticeComparison.replace` bounds the new error by 1/T at every accepted code of every record. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36170,6 +36171,14 @@ total weight at each residue modulo p changes by at most 1/T by
 each standard code modulo p^(5a + 1) by
 [`sampleChanges.standard`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleMassChanges.lean) and at each scaled cell
 accepted by a chart by [`sampleChanges.cell`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleMassChanges.lean).
+
+Compare the scaled cell with the standard cell at its least
+conjugate. For prime p and T ≥ 1, start with an error at most
+1/(4T) and change each of the N weights by at most 1/(4T(N + 1))
+under the sample replacement conditions. Each cell mass changes
+by at most 1/(4T). Then [`matchedCells.replace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLatticeTransfer.lean)
+bounds the new error by 1/T for one record and
+[`latticeComparison.replace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLatticeTransfer.lean) does so for every record.
 
 #### Evaluating products and intertwining equations
 
