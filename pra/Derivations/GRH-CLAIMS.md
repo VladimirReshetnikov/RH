@@ -6349,6 +6349,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalAverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalAverage.lean) | If each term factors as A T(j(R)) T(g) with j(R) the radical tuple index and A, g fixed across labels, `radicalAverage_rows` puts the rows of the label average in the row space of the radical translate at g. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTest.lean) | For prime p and m ≥ 1, `residueTerm_hit` factors the translated test at a selected code through the radical tuple operator for each in-range label. Theorem `residueTerm_miss` gives the zero matrix when the membership bit is zero. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAverage.lean) | For prime p and m ≥ 1, `residue_column_rows` puts every column average of the residue test in the row space of `residueTranslate`. Its width and right factor are fixed across all codes of the piece. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSum.lean) | Take prime p, m ≥ 1, p-integral coefficients and a nonempty piece. Assume V preserves the identity and multiplication on both sides by every label unit G throughout the scaled code range, and O commutes with each V(G). Then `residueSum_translate` puts the unshifted trace sum in the rows of a single translate and `residueSum_rows` puts it in the row space of the radical Gram matrix. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34283,6 +34284,20 @@ At a discarded code all terms vanish. Thus [`residue_column_rows`](Lean/IPRADeri
 puts the rows of every column average in the same row space.
 The [radical translate](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAverage.lean) defining that space depends only on
 p, a, m and the chosen index z.
+
+For prime p and m ≥ 1, [`residueColumns_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSum.lean) keeps the
+trace-weighted sum of the column averages in that row space.
+To recover the unshifted sum, take p-integral polynomial
+coefficients and a nonempty piece witnessed by a selected code.
+Assume V sends the identity to the identity. For each label
+unit G modulo p⁵ᵃ⁺¹ and every code X in range at that level,
+assume V(GX) = V(G)V(X) and V(XG) = V(X)V(G). Require O to
+commute with every V(G). Then [`residueSum_translate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSum.lean) puts
+the rows of the unshifted residue sum with weights tr(O V(i))
+in the row space of the same translate. The selected code
+certifies a proper width and an in-range inverse basis index.
+By [`residueSum_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSum.lean), the rows of the sum therefore lie
+in the row space of the common radical Gram matrix.
 
 #### Evaluating products and intertwining equations
 
