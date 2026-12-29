@@ -1935,8 +1935,15 @@ The [adjacent-lattice square](Lean/IPRADerivations/AnalyticNumberTheory/ModularA
 implies $(I-VV^\top)BV=0\bmod p$, hence $B$ preserves the line modulo $p$.
 If $BR=I\bmod Q$, $W=A_k\cdots A_0 B$, $H$ is monic and $m=j\deg H$
 is prime with $j\ge 2$, [`liftedPath_no_power_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLiftedObstruction.lean)
-gives $H(W)^j\ne 0\bmod Q$. The actual arithmetic maps still need
-to be identified with these representatives and shown to fit the square.
+gives $H(W)^j\ne 0\bmod Q$.
+
+For scalar translates it suffices that $m\ge 2$. Keep the path, square
+and right inverse above at $Q=p^t$ with $t\ge 1$. If a $p$-integral
+rational matrix $A$ reduces to $W$, [`liftedPath_translate_nonzero`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPath.lean)
+gives $(A+aI)^j\ne 0$ over the rationals for every $p$-integral $a$
+and every $j\ge 0$. Indeed, [reduction of a zero power](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalTranslation.lean)
+would contradict the scalar shift test modulo $p$. The arithmetic
+maps still need to realize this path and square.
 
 ### Open inputs
 

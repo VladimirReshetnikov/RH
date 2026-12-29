@@ -5986,6 +5986,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalScalarHornerIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarHornerIntegral.lean) | Given a p-integral matrix and p-integral scalar coefficients, `scalarHorner_integral` gives p-integrality at every partial Horner evaluation. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalHorner`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalHorner.lean) | For a p-integral argument and p-integral coefficients, `localPack_horner` computes every partial Horner value modulo pᵏ from the reduced data when k ≥ 1. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalCharacteristic`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalCharacteristic.lean) | For k ≥ 1, `localPack_annihilator` reduces any monic p-integral annihilator of a p-integral rational matrix modulo pᵏ. Theorem `local_cayley_hamilton` applies this to its characteristic coefficients. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalUnits`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalUnits.lean) | At positive precision, `localPack_identity` packs I as the identity, `localPack_right_inverse` reduces a p-unimodular pair, and `localPack_power` preserves powers of a p-integral matrix. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalTranslation.lean) | For p-integral A and a, `localPack_nilpotent_shift` carries (A + aI)ʲ = 0 over the rationals to the same vanishing power modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPath`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPath.lean) | For t ≥ 1 and m ≥ 2, if a p-integral A reduces modulo pᵗ to a nonempty lifted path times B with ΔB = CΔ and BR = I, `liftedPath_translate_nonzero` gives (A + aI)ʲ ≠ 0 over the rationals for every p-integral a and j ≥ 0. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32423,9 +32426,7 @@ without choosing a [quotient basis](Lean/IPRADerivations/AnalyticNumberTheory/Mo
 
 In prime dimension m = j deg H with j ≥ 2 and H monic,
 [`raisingSteps_no_power_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisedAnnihilator.lean) gives H(C)ʲ ≠ 0
-modulo Q. The arithmetic application still needs to identify the
-reduced matrix with this path and check the implication from a
-proposed factorization to the prohibited annihilator.
+modulo Q.
 
 #### Constructing the path from normalized rows
 
@@ -32442,8 +32443,14 @@ The [square ΔB = CΔ](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmet
 modulo Q, suffices to show that B preserves the line modulo p.
 Indeed BV then lies in the kernel of I − VVᵀ. With BR = I modulo Q,
 [`liftedPath_no_power_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLiftedObstruction.lean) gives the same
-obstruction for the constructed path times B. Identifying the actual
-arithmetic maps with these lifts and verifying the square remain open.
+obstruction for the constructed path times B.
+
+For Q = pᵗ with t ≥ 1, suppose a p-integral rational matrix A reduces
+to this product. Packing preserves [powers](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalUnits.lean), so a
+[vanishing power of A + aI](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalTranslation.lean) for p-integral a would
+vanish modulo p. [`liftedPath_translate_nonzero`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPath.lean)
+rules this out in every dimension m ≥ 2. The path identification
+and square still need verification for the arithmetic maps.
 
 #### A prime product for the selected progression
 
