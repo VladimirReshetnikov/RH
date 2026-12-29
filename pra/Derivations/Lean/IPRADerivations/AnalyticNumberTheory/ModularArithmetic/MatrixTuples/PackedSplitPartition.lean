@@ -25,7 +25,7 @@ open LeanProofs.IPRA.Analysis.RationalMatrixAlgebra (integralRect wellFormedRect
 variable {n : ℕ} {Γ : List (Fm PTm n)} {F G B : PTm 2} {p a m L x K v i : PTm n}
 
 theorem splitAt.count (hp : Γ ⊢[PRAAx] prime p)
-    (tab : Γ ⊢[PRAAx] splitTable F G B p a m L x)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x)
     (unit : Γ ⊢[PRAAx] frameTest p m m (localPack p one m m K) ≐ one)
     (hv : Γ ⊢[PRAAx] lt v (L * pieceLimit p a m))
     (h : Γ ⊢[PRAAx] splitAt F G B p a m L x K v) :
@@ -35,12 +35,12 @@ theorem splitAt.count (hp : Γ ⊢[PRAAx] prime p)
   exact (splitBit_match hp tab (splitRow_lt hv) ik unit _).iffMpr h
 
 theorem splitCovered.count (hp : Γ ⊢[PRAAx] prime p)
-    (tab : Γ ⊢[PRAAx] splitTable F G B p a m L x)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x)
     (unit : Γ ⊢[PRAAx] frameTest p m m (localPack p one m m K) ≐ one)
     (h : Γ ⊢[PRAAx] splitCovered F G B p a m L x K) :
     Γ ⊢[PRAAx] splitCount F G B p a m L x K ≐ one := by
   unfold splitCovered at h
-  ipra_obtain ⟨hv,matchV⟩ := h with [hp,tab,unit] using [Fermat.subst_prime,subst_splitTable,
+  ipra_obtain ⟨hv,matchV⟩ := h with [hp,tab,unit] using [Fermat.subst_prime,subst_splitIntegrals,
     subst_frameTest,subst_localPack,subst_splitAt,subst_splitCount,subst_pieceLimit]
   exact splitAt.count hp tab unit hv matchV
 
@@ -49,10 +49,10 @@ theorem splitTable.count (hp : Γ ⊢[PRAAx] prime p)
     (tab : Γ ⊢[PRAAx] splitTable F G B p a m L x) (hi : Γ ⊢[PRAAx] lt i L)
     (unit : Γ ⊢[PRAAx] frameTest p m m (localPack p one m m (inst2 G i x)) ≐ one) :
     Γ ⊢[PRAAx] splitCount F G B p a m L x (inst2 G i x) ≐ one :=
-  splitCovered.count hp tab unit (splitTable.cover hp depth tab hi)
+  splitCovered.count hp (splitTable.integrals tab) unit (splitTable.cover hp depth tab hi)
 
 theorem splitCount_cases (hp : Γ ⊢[PRAAx] prime p)
-    (tab : Γ ⊢[PRAAx] splitTable F G B p a m L x)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x)
     (wf : Γ ⊢[PRAAx] wellFormedRect K m m) :
     let c := splitCount F G B p a m L x K
     Γ ⊢[PRAAx] c ≐ zero ⋎ (integralRect p K m m ⋏ c ≐ one) := by
@@ -67,7 +67,7 @@ theorem splitCount_cases (hp : Γ ⊢[PRAAx] prime p)
   exact .orI₂ (.andI ik (splitCount_of_hit hp tab ik found.andE₁ on))
 
 theorem splitCount_bit (hp : Γ ⊢[PRAAx] prime p)
-    (tab : Γ ⊢[PRAAx] splitTable F G B p a m L x)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x)
     (wf : Γ ⊢[PRAAx] wellFormedRect K m m) :
     Γ ⊢[PRAAx] Bit (splitCount F G B p a m L x K) :=
   .orE (splitCount_cases hp tab wf) (.orI₁ .hyp0) (.orI₂ Prf.hyp0.andE₂)

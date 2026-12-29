@@ -17,6 +17,7 @@ open_ipra
 
 
 open Primes (prime)
+open LeanProofs.IPRA.Analysis.RationalMatrixAlgebra (integralRect)
 open LeanProofs.IPRA.Analysis.RationalMatrixValuation (traceSignature)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {F G B : PTm 2} {p a m L x K i j z W T : PTm n}
@@ -53,17 +54,49 @@ theorem splitCovered.of_piece (hp : Γ ⊢[PRAAx] prime p) (hj : Γ ⊢[PRAAx] l
   ipra_rw [q,r] using [subst_splitMatch]
   exact splitMatch.of_piece fix key h
 
+/-- Once the selected polynomial yields a plane on this matrix,
+the source of the polynomial plays no role in covering the matrix. -/
+theorem splitCovered.of_choice (hp : Γ ⊢[PRAAx] prime p) (hi : Γ ⊢[PRAAx] lt i L)
+    (ik : Γ ⊢[PRAAx] integralRect p (inst2 G i x) m m)
+    (ok : let b := splitData G B p a m L x i
+      Γ ⊢[PRAAx] lt (polynomialChoice F p a m (fstT b) (fstT (sndT b)) (inst2 G i x))
+        (shearCandidateSize p a (a+one) m)) :
+    Γ ⊢[PRAAx] splitCovered F G B p a m L x (inst2 G i x) := by
+  ipra_obtain ⟨hj,key,fix⟩ := splitOwner_spec G p a m x hi
+  exact splitCovered.of_piece (B := B) hp hj fix key (shearPiece.of_choice hp ik ok).andE₂.andE₂
+
 theorem splitTable.cover (hp : Γ ⊢[PRAAx] prime p)
     (depth : Γ ⊢[PRAAx] le (splitDepth G m L x) a)
     (h : Γ ⊢[PRAAx] splitTable F G B p a m L x) (hi : Γ ⊢[PRAAx] lt i L) :
     Γ ⊢[PRAAx] splitCovered F G B p a m L x (inst2 G i x) := by
-  ipra_obtain ⟨hj,key,fix⟩ := splitOwner_spec G p a m x hi
   have ik := (splitTable.row h hi).andE₁
-  have e := splitTable.split hp depth h hi
-  have f := traceSplit.polynomial hp ik (splitTable.test h hi).andE₂.andE₂.andE₁ e
-  have t := (shearPiece.of_choice hp ik f).andE₂.andE₂
-  exact splitCovered.of_piece (B := B) hp hj fix key t
+  exact splitCovered.of_choice hp hi ik (traceSplit.polynomial hp ik
+    (splitIntegrals.atIndex (splitTable.integrals h) hi) (splitTable.split hp depth h hi))
 
+def splitCoverage (F G B : PTm 2) (p a m L x : PTm n) :=
+  Fm.all (lt (var 0) (Syn.shift L) ⟶
+    splitCovered F G B (Syn.shift p) (Syn.shift a) (Syn.shift m) (Syn.shift L) (Syn.shift x)
+      (inst2 G (var 0) (Syn.shift x)))
+
+ipra_subst splitCoverage [Syn.shift_subst,Syn.subst_shift,subst_splitCovered,subst_inst2]
+
+theorem splitCoverage.atIndex (h : Γ ⊢[PRAAx] splitCoverage F G B p a m L x)
+    (hi : Γ ⊢[PRAAx] lt i L) :
+    Γ ⊢[PRAAx] splitCovered F G B p a m L x (inst2 G i x) := by
+  ipra_elim h at i with [hi] using [splitCoverage,subst_splitCovered,subst_inst2]
+
+theorem splitTable.coverage (hp : Γ ⊢[PRAAx] prime p)
+    (depth : Γ ⊢[PRAAx] le (splitDepth G m L x) a)
+    (h : Γ ⊢[PRAAx] splitTable F G B p a m L x) :
+    Γ ⊢[PRAAx] splitCoverage F G B p a m L x := by
+  unfold splitCoverage
+  ipra_enter [hi] with [hp,depth,h] using [Fermat.subst_prime,subst_splitDepth,
+    subst_splitTable,subst_splitCovered,subst_inst2]
+  exact splitTable.cover hp depth h hi
+
+#print axioms splitCovered.of_choice
+#print axioms splitCoverage.atIndex
+#print axioms splitTable.coverage
 #print axioms splitMatch.of_piece
 #print axioms splitCovered.of_piece
 #print axioms splitTable.cover

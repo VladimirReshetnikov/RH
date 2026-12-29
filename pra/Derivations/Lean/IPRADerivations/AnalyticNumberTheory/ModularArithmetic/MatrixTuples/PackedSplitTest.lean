@@ -36,34 +36,34 @@ ipra_subst splitPass [subst_splitMark,subst_integralRect,subst_pieceScaled,subst
   subst_splitData,subst_liftedSignature,subst_pieceDepth,subst_splitKey,subst_fstT,subst_sndT]
 
 theorem splitMatch.pass (hp : Γ ⊢[PRAAx] prime p)
-    (tab : Γ ⊢[PRAAx] splitTable F G B p a m L x) (hi : Γ ⊢[PRAAx] lt i L)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x) (hi : Γ ⊢[PRAAx] lt i L)
     (h : Γ ⊢[PRAAx] splitMatch F G B p a m L x K i w) :
     Γ ⊢[PRAAx] splitPass F G B p a m L x K i w := by
   ipra_obtain ⟨mark,key,piece⟩ := h
-  have hf := (splitTable.test tab hi).andE₂.andE₂.andE₁
+  have hf := (splitIntegrals.atIndex tab hi)
   exact ipra_and [mark,shearPiece.scaled hp piece,(shearPiece.selected hp hf piece).andE₁,
     (shearPiece.signature m hp hf piece).eqTrans key.eqSymm]
 
 theorem splitPass.matched (hp : Γ ⊢[PRAAx] prime p)
-    (tab : Γ ⊢[PRAAx] splitTable F G B p a m L x) (hi : Γ ⊢[PRAAx] lt i L)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x) (hi : Γ ⊢[PRAAx] lt i L)
     (ik : Γ ⊢[PRAAx] integralRect p K m m)
     (h : Γ ⊢[PRAAx] splitPass F G B p a m L x K i w) :
     Γ ⊢[PRAAx] splitMatch F G B p a m L x K i w := by
   ipra_obtain ⟨mark,scaled,hit,key⟩ := h
-  have hf := (splitTable.test tab hi).andE₂.andE₂.andE₁
+  have hf := (splitIntegrals.atIndex tab hi)
   have piece := shearPiece_of_bit hp hf ik scaled hit
   exact ipra_and [mark,key.eqSymm.eqTrans (shearPiece.signature m hp hf piece),piece]
 
 theorem splitPass.integral (hp : Γ ⊢[PRAAx] prime p)
-    (tab : Γ ⊢[PRAAx] splitTable F G B p a m L x) (hi : Γ ⊢[PRAAx] lt i L)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x) (hi : Γ ⊢[PRAAx] lt i L)
     (wf : Γ ⊢[PRAAx] wellFormedRect K m m)
     (h : Γ ⊢[PRAAx] splitPass F G B p a m L x K i w) :
     Γ ⊢[PRAAx] integralRect p K m m :=
-  (shearPiece_of_normalized hp (splitTable.test tab hi).andE₂.andE₂.andE₁ wf
+  (shearPiece_of_normalized hp (splitIntegrals.atIndex tab hi) wf
     h.andE₂.andE₁ h.andE₂.andE₂.andE₁).andE₂.andE₂.andE₂.andE₁
 
 theorem splitPass_iff (hp : Γ ⊢[PRAAx] prime p)
-    (tab : Γ ⊢[PRAAx] splitTable F G B p a m L x) (hi : Γ ⊢[PRAAx] lt i L)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x) (hi : Γ ⊢[PRAAx] lt i L)
     (ik : Γ ⊢[PRAAx] integralRect p K m m) (w : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (splitPass F G B p a m L x K i w) (splitMatch F G B p a m L x K i w) :=
   .andI (.impI (splitPass.matched hp.wk tab.wk hi.wk ik.wk .hyp0))

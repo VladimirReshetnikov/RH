@@ -21,7 +21,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSingular (field)
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded
-open PackedRectangle (splitTable splitDepth centralUnits pieceModulus signatureWeight
+open PackedRectangle (splitIntegrals splitCoverage centralUnits pieceModulus signatureWeight
   traceMask tailData subst_tailData expansionRows traceMask_tail)
 open RationalFiniteSum (tailComparison subst_tailComparison)
 open GaussianRationalMetric (subst_bounded)
@@ -45,20 +45,20 @@ ipra_subst traceExpansion [Syn.shift_subst,Syn.subst_shift,Tuple.subst_total,sub
   subst_pairT,subst_tailData,subst_fixedTrace,subst_splitSum,subst_tupleDual]
 
 theorem traceExpansion.error (hf : Γ ⊢[PRAAx] field q d) (ht : Γ ⊢[PRAAx] le one T)
-    (depth : Γ ⊢[PRAAx] le (splitDepth G d L x) a)
-    (tab : Γ ⊢[PRAAx] splitTable F G B q a d L x)
+    (cover : Γ ⊢[PRAAx] splitCoverage F G B q a d L x)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B q a d L x)
     (rows : Γ ⊢[PRAAx] expansionRows G q d L N x)
     (e : Γ ⊢[PRAAx] traceExpansion F D G B W E q p d f l s X Y j r t a L x u C N w z T) :
     Γ ⊢[PRAAx] splitTraceError F D G B q p d f l s X Y j r t a L x u C T := by
-  have k := traceMask_tail hf.andE₂.andE₂ depth tab rows
+  have k := traceMask_tail hf.andE₂.andE₂ cover tab rows
   unfold splitTraceError
   ipra_enter [hv] with [ht,k] using [RationalFiniteSum.subst_tailMask,subst_tailData,
     subst_bounded,subst_embed,subst_subtract,subst_fixedTrace,subst_splitSum,subst_tupleDual]
   exact tailComparison.bound ht k (e.allOpen.wk.impE hv)
 
 theorem traceApproximation_of_expansion (hf : Γ ⊢[PRAAx] field q d)
-    (depth : Γ ⊢[PRAAx] le (splitDepth G d L x) a)
-    (tab : Γ ⊢[PRAAx] splitTable F G B q a d L x)
+    (cover : Γ ⊢[PRAAx] splitCoverage F G B q a d L x)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B q a d L x)
     (rows : Γ ⊢[PRAAx] expansionRows G q d L N x)
     (c : Γ ⊢[PRAAx] centralUnits D (pieceModulus q a) d u)
     (e : Γ ⊢[PRAAx] traceExpansion F D G B W E q p d f l s X Y j r t a L x u C N w z
@@ -66,7 +66,7 @@ theorem traceApproximation_of_expansion (hf : Γ ⊢[PRAAx] field q d)
     Γ ⊢[PRAAx] traceApproximation F residueProgram
       (massEntries (unitDensity (signatureWeight D)) (splitTerms G B)) q p d f l s X Y j r t :=
   traceApproximation_of_mass hf (splitTerms_valid C hf.andE₂.andE₂ hf.andE₂.andE₁ tab c)
-    (splitTraceError.mass hf (traceExpansion.error hf (traceScale_pos _ _ _ _ _ _ _ _ _ _ _) depth tab rows e))
+    (splitTraceError.mass hf (traceExpansion.error hf (traceScale_pos _ _ _ _ _ _ _ _ _ _ _) cover tab rows e))
 
 #print axioms traceExpansion.error
 #print axioms traceApproximation_of_expansion

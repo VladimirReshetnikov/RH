@@ -19,7 +19,7 @@ open_ipra
 open Primes (prime)
 open LeanProofs.IPRA.Analysis
 open RationalMatrixAlgebra (integralRect subst_integralRect)
-open RationalMatrixHorner (scalarHorner)
+open RationalMatrixHorner (scalarHorner coefficientsIntegral subst_coefficientsIntegral)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {F G B : PTm 2} {p a m L x i : PTm n}
 
@@ -61,6 +61,31 @@ theorem splitTable.split (hp : Γ ⊢[PRAAx] prime p)
   exact splitTest.split hp depth hj hi (splitTable.row h hj).andE₁ (splitTable.row h hi).andE₁
     (splitTable.test h hi) e
 
+/-- Only the coefficients read from the selected rows are needed
+for record validity and disjointness. -/
+def splitIntegrals (F G B : PTm 2) (p a m L x : PTm n) :=
+  let b := splitData G B (Syn.shift p) (Syn.shift a) (Syn.shift m) (Syn.shift L) (Syn.shift x) (var 0)
+  Fm.all (lt (var 0) (Syn.shift L) ⟶ coefficientsIntegral F (Syn.shift p) (fstT b) (fstT (sndT b)))
+
+ipra_subst splitIntegrals [Syn.shift_subst,Syn.subst_shift,subst_coefficientsIntegral,
+  subst_fstT,subst_sndT,subst_splitData]
+
+theorem splitIntegrals.atIndex (h : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x)
+    (hi : Γ ⊢[PRAAx] lt i L) :
+    let b := splitData G B p a m L x i
+    Γ ⊢[PRAAx] coefficientsIntegral F p (fstT b) (fstT (sndT b)) := by
+  ipra_elim h at i with [hi] using [splitIntegrals,subst_coefficientsIntegral,
+    subst_fstT,subst_sndT,subst_splitData]
+
+theorem splitTable.integrals (h : Γ ⊢[PRAAx] splitTable F G B p a m L x) :
+    Γ ⊢[PRAAx] splitIntegrals F G B p a m L x := by
+  dsimp only [splitIntegrals]
+  ipra_enter [hi] with [h] using [subst_splitTable,subst_coefficientsIntegral,subst_fstT,
+    subst_sndT,subst_splitData]
+  exact (splitTable.test h hi).andE₂.andE₂.andE₁
+
+#print axioms splitIntegrals.atIndex
+#print axioms splitTable.integrals
 #print axioms splitTable.row
 #print axioms splitTable.test
 #print axioms splitTable.split

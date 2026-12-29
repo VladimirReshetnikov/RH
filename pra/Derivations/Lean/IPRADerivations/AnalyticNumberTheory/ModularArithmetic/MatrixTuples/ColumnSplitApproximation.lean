@@ -20,7 +20,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSingular (field subst_field)
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded
-open PackedRectangle (splitTable pieceLimit subst_pieceLimit centralUnits pieceModulus signatureWeight)
+open PackedRectangle (splitIntegrals pieceLimit subst_pieceLimit centralUnits pieceModulus signatureWeight)
 open GaussianRationalMetric (bounded subst_bounded)
 open RationalDivision (subtract subst_subtract)
 open RationalGaussianEmbedding (embed subst_embed)
@@ -56,7 +56,7 @@ theorem section_rows_of_split (hf : Γ ⊢[PRAAx] field q d) (hp : Γ ⊢[PRAAx]
     (hj : Γ ⊢[PRAAx] lt j f)
     (hr : Γ ⊢[PRAAx] lt r (pw (Tuple.total q d one) j))
     (ht : Γ ⊢[PRAAx] lt t (pw (Tuple.total q d one) (monus f (succ j))*Tuple.total p d f))
-    (h : Γ ⊢[PRAAx] splitTable F G B q a d L x)
+    (h : Γ ⊢[PRAAx] splitIntegrals F G B q a d L x)
     (c : Γ ⊢[PRAAx] centralUnits D (pieceModulus q a) d u)
     (e : Γ ⊢[PRAAx] splitTraceError F D G B q p d f l s X Y j r t a L x u C
       (traceScale q p d f l s X Y j r t)) :

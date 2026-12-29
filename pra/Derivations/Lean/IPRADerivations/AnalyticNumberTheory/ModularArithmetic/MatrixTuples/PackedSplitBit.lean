@@ -75,7 +75,7 @@ theorem splitBit_iff (F G B : PTm 2) (p a m L x K i w : PTm n) :
   exact checkBit_iff _ _ _ _ _ _ _ _
 
 theorem splitBit_match (hp : Γ ⊢[PRAAx] prime p)
-    (tab : Γ ⊢[PRAAx] splitTable F G B p a m L x) (hi : Γ ⊢[PRAAx] lt i L)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x) (hi : Γ ⊢[PRAAx] lt i L)
     (ik : Γ ⊢[PRAAx] integralRect p K m m)
     (unit : Γ ⊢[PRAAx] frameTest p m m (localPack p one m m K) ≐ one) (w : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (splitBit F G B p a m L x K i w ≐ one) (splitMatch F G B p a m L x K i w) := by

@@ -21,7 +21,7 @@ open_ipra
 open Primes (prime)
 open PackedRectangle (shearPiece pieceCode pieceModulus pieceDepth pieceBit_iff
   pointData pointWeights pointWeights_at localPack size signatureWeight signatureArgs
-  splitMatch splitData splitKey splitMark splitTable)
+  splitMatch splitData splitKey splitMark splitIntegrals)
 open LeanProofs.IPRA.Analysis
 open RationalArgmin (rationalEq)
 open RationalDivision (multiply_one_left rationalEq_of_eq rationalEq_trans rationalEq_recode)
@@ -62,7 +62,7 @@ theorem member_unitTerms (D : PTm 2) (u : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     multiply_one_left _]
 
 theorem match_unitTerms (D : PTm 2) (u C : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (tab : Γ ⊢[PRAAx] splitTable F G B p a m L x)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x)
     (hi : Γ ⊢[PRAAx] lt i L) (h : Γ ⊢[PRAAx] splitMatch F G B p a m L x K i w) :
     let q := pieceModulus p a
     let b := splitData G B p a m L x i
@@ -74,7 +74,7 @@ theorem match_unitTerms (D : PTm 2) (u C : PTm n) (hp : Γ ⊢[PRAAx] prime p)
       lt j (size q m m) ⋏ rationalEq
         (inst2 (unitTerms (pointWeights F) (signatureWeight D)) j (massData q m t test))
         (unitValue D q m u j) :=
-  .andI (condVal_one h.andE₁) (member_unitTerms D u hp (splitTable.test tab hi).andE₂.andE₂.andE₁
+  .andI (condVal_one h.andE₁) (member_unitTerms D u hp (splitIntegrals.atIndex tab hi)
     h.andE₂.andE₂ h.andE₂.andE₁)
 
 #print axioms member_pointWeight

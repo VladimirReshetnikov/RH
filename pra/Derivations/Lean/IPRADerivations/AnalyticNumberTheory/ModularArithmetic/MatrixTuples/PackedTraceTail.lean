@@ -48,18 +48,18 @@ theorem traceMask_at (F G B : PTm 2) (p a m L x i : PTm n) :
   ipra_eval! [traceMask,tailData,subst_splitCount,subst_inst2]
 
 theorem traceMask_tail (hp : Γ ⊢[PRAAx] prime p)
-    (depth : Γ ⊢[PRAAx] le (splitDepth G m L x) a)
-    (tab : Γ ⊢[PRAAx] splitTable F G B p a m L x)
+    (cover : Γ ⊢[PRAAx] splitCoverage F G B p a m L x)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x)
     (rows : Γ ⊢[PRAAx] expansionRows G p m L N x) :
     Γ ⊢[PRAAx] tailMask (traceMask F G B) L N (tailData p a m L x) := by
   unfold tailMask
-  ipra_enter [hi] with [hp,depth,tab] using [Fermat.subst_prime,subst_splitDepth,
-    subst_splitTable,subst_inst2,subst_tailData]
+  ipra_enter [hi] with [hp,cover,tab] using [Fermat.subst_prime,subst_splitCoverage,
+    subst_splitIntegrals,subst_inst2,subst_tailData]
   ipra_scope i _ _ shifting [L]
   have row := rows.allOpen.wk.impE hi
   ipra_rw [traceMask_at] using [subst_splitCount]
-  ipra_cases (lt_or_le i L') as [early,late] with [hp,depth,tab,row]
-  · exact .orI₁ (splitTable.count hp depth tab early (row.andE₁.impE early))
+  ipra_cases (lt_or_le i L') as [early,late] with [hp,cover,tab,row]
+  · exact .orI₁ (splitCovered.count hp tab (row.andE₁.impE early) (splitCoverage.atIndex cover early))
   exact .orE (splitCount_bit hp tab (row.andE₂.impE late))
     (.orI₂ (.andI late.wk .hyp0)) (.orI₁ .hyp0)
 

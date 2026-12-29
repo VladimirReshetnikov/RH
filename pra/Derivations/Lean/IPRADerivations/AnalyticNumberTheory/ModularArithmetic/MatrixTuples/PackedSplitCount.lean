@@ -60,20 +60,20 @@ theorem splitIndicator_pass (h : Γ ⊢[PRAAx] inst2 (splitIndicator F G B) v (i
     ((splitIndicator_at F G B p a m L x K v).eqSymm.eqTrans h)).andE₁
 
 theorem splitIndicator_match (hp : Γ ⊢[PRAAx] prime p)
-    (tab : Γ ⊢[PRAAx] splitTable F G B p a m L x) (ik : Γ ⊢[PRAAx] integralRect p K m m)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x) (ik : Γ ⊢[PRAAx] integralRect p K m m)
     (hv : Γ ⊢[PRAAx] lt v (L * pieceLimit p a m))
     (h : Γ ⊢[PRAAx] inst2 (splitIndicator F G B) v (indicatorArgs p a m L x K) ≐ one) :
     Γ ⊢[PRAAx] splitAt F G B p a m L x K v :=
   splitPass.matched hp tab (splitRow_lt hv) ik (splitIndicator_pass h)
 
 theorem splitCount_of_hit (hp : Γ ⊢[PRAAx] prime p)
-    (tab : Γ ⊢[PRAAx] splitTable F G B p a m L x) (ik : Γ ⊢[PRAAx] integralRect p K m m)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x) (ik : Γ ⊢[PRAAx] integralRect p K m m)
     (hv : Γ ⊢[PRAAx] lt v (L * pieceLimit p a m))
     (hit : Γ ⊢[PRAAx] inst2 (splitIndicator F G B) v (indicatorArgs p a m L x K) ≐ one) :
     Γ ⊢[PRAAx] splitCount F G B p a m L x K ≐ one := by
   have atV := splitIndicator_match hp tab ik hv hit
   refine (sum_supported_at (splitIndicator F G B) hv ?_).eqTrans hit
-  ipra_enter [hj,ne] with [hp,tab,ik,atV] using [Fermat.subst_prime,subst_splitTable,
+  ipra_enter [hj,ne] with [hp,tab,ik,atV] using [Fermat.subst_prime,subst_splitIntegrals,
     subst_integralRect,subst_splitAt,subst_pieceLimit,subst_indicatorArgs,subst_inst2]
   ipra_scope j _ Δ shifting [p,a,m,L,x,K]
   refine .orE (splitIndicator_cases F G B p' a' m' L' x' K' j) .hyp0 ?_
