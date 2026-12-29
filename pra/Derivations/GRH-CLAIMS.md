@@ -5805,6 +5805,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalEqualizerTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualizerTrace.lean) | For positive metrics G and H, let E be an orthogonal projector for G ⊗ H fixing vec(I). If X is self-adjoint for G and its left and right actions agree on the image of E, `zero_of_equalizer_trace` gives X = 0 from tr((X ⊗ Xᵀ)E) ≤ 0. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCommutatorPowers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommutatorPowers.lean) | For C = A ⊗ I − I ⊗ Aᵀ, `mixed_zero` factors the trace at power zero. The recurrence `mixed_succ` subtracts the term with the second offset increased from the term with the first offset increased. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCommutatorMoments`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommutatorMoments.lean) | If X and U, and also Y and V, have matching traces against the first N powers of A starting at the identity, `commutator_moments` transfers these equalities to X ⊗ Yᵀ and U ⊗ Vᵀ against the first N powers of A ⊗ I − I ⊗ Aᵀ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFamilyCombinations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFamilyCombinations.lean) | For positive metrics, `right_combination` shows that mixing the second family by a coefficient matrix M multiplies the cross Gram matrix on the right by Mᵀ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFamilyGramRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFamilyGramRows.lean) | For positive metrics, `fit_cross` constructs combinations of Y with the same pairings against Y as X, even if Y is dependent. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOperatorColumns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorColumns.lean) | Theorem `pack_at` reads each square operator as a column in row-major order. Theorem `fixes_prefix` shows that the projector onto these columns fixes every prefix. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOperatorColumnsTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorColumnsTrace.lean) | Theorem `trace_exact` identifies entry k of the trace row for X times the packed columns with tr(XAₖ), as an exact equality of codes. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOperatorPlateau`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorPlateau.lean) | For m × m operators and block size b, `plateau_le` and `plateau_fixes` give a multiple N of b with N ≤ m²b where the first N columns span the next b. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOperatorTests`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorTests.lean) | Theorem `extend_tests` extends trace agreement at the computed plateau by one block of b operators. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMaskedAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMaskedAction.lean) | For an idempotent F commuting with R, `power_mask` gives (I − F + RF)ⁱ = I − F + RⁱF. Theorem `trace_power_mask` computes its trace. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMaskedDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMaskedDeterminant.lean) | For RS = I + cM and R′S′ = I + cM′ with c positive and M and M′ idempotent, `trace_eq_of_masked_products` gives tr(MF) = tr(M′F′) if F and F′ are idempotents of equal trace commuting with their respective factors and projected power traces match through the common dimension. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31770,6 +31778,33 @@ for G and X ⊗ I agrees with I ⊗ Xᵀ on the image of E, then
 tr((X ⊗ Xᵀ)E) is the [squared norm](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMetricNormZero.lean) of (X ⊗ I)E.
 A nonpositive trace therefore [forces X = 0](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualizerTrace.lean).
 The test assumes such a projector and the trace inequality.
+
+#### Fitting operators and extending trace agreement
+
+With positive metrics, [mixing the second family](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFamilyCombinations.lean)
+acts by the transpose on the right of the cross Gram matrix.
+The [Gram equations](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFamilyGramRows.lean) give combinations of Y matching
+all pairings of X against Y, even when Y is dependent.
+
+[Pack each m × m operator Aₖ as a column](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorColumns.lean) in row-major
+order. Pairing it with the vectorized transpose of X gives
+[tr(XAₖ)](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorColumnsTrace.lean). For any block size b there is a computed
+[multiple N of b](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorPlateau.lean) with N ≤ m²b such that the first
+N columns span the next b. Thus agreement of two trace tests through
+the first N entries [extends to N + b entries](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorTests.lean).
+
+#### Traces of products with commuting idempotents
+
+Work in a common dimension d. Suppose RS = I + cM and R′S′ = I + cM′,
+with c positive and M and M′ idempotent. Let F and F′ be idempotents
+of equal trace. Require F to commute with R and S, and F′ with R′ and S′.
+Assume tr(RⁱF) = tr(R′ⁱF′) and tr(SⁱF) = tr(S′ⁱF′) for 1 ≤ i ≤ d.
+
+[Extending each action by the identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMaskedAction.lean) gives, for example,
+I − F + RF with i-th power I − F + RⁱF. The trace assumptions give
+equal determinants for the two extended R actions and likewise for S.
+Their products have the form I + cMF and I + cM′F′, so the
+[shifted determinant comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMaskedDeterminant.lean) gives tr(MF) = tr(M′F′).
 
 #### A prime product for the selected progression
 
