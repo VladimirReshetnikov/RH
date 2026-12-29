@@ -5711,6 +5711,16 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryCenteredPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCenteredPrice.lean) | Given `100 ≤ q.N`, the supply guard, the far cutoff bound and `centeredTest q M`, `sample_class_upper` bounds the class-one sum and level logarithm at the chosen mesh. |
 | [`GRH/Completion/OrdinaryQueryPriceCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPriceCancellation.lean) | Given a derivation of `100 ≤ q.N`, the supply guard and the far cutoff bound, `place_of_centered` derives `placeTest` at the determinant mesh and horizon from `centeredTest q M`. |
 | [`GRH/Completion/OrdinaryQueryCenteredInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCenteredInputs.lean) | The conditional theorem `rh_of_centered_inputs_at_cutoff` gives `RHDerivable` from `centeredInputs cutoff`. One must still find a positive mesh M satisfying `centeredTest` at every dominating generated point. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFrameStability`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFrameStability.lean) | Given a bounded frame P and `AP = PT`, `frame_stability` shows that the leading coordinates are invariant in any basis extending P. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFrameTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFrameTransport.lean) | Theorem `blockShear_transport` expresses a conjugated block shear as a shear along the initial frame. Theorem `fixedAlong_between` transfers invariance of the coset sum to the chosen pair of translates. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovOverlap`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovOverlap.lean) | For a positive number of Krylov blocks, `orbitBlocks_head` recovers the first block. Under the field, tuple and frame hypotheses, `orbitBlocks_stable` gives the induced action when the projected nullity equals the block width. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearRestriction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearRestriction.lean) | Given `PT = AP` and a factorization of the coordinate inclusion through P, `shear_restrict_action` computes a restriction of the sheared operator to P. Column independence is unnecessary. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnInvariantTranslate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnInvariantTranslate.lean) | Under the component and adapted basis hypotheses, `invariant_translate_zero` gives zero coset sum at every indicated block shear when a nonzero proper invariant frame contains the initial block. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnInvariantCoset`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnInvariantCoset.lean) | Under the component and frame hypotheses, `invariant_coset_zero` proves vanishing of the original coset sum for a proper nonzero invariant frame containing the initial block and satisfying `fixedAlong`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovProper`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovProper.lean) | Theorem `orbit_overlap_positive` gives a nonzero overlap at the first dependent block. Under the component and smaller-rank hypotheses, `orbit_proper_zero` proves vanishing if the preceding positive Krylov prefix has width below N and the initial block has width at most N/2. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovReduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovReduction.lean) | Under the field and tuple guards, for `1 ≤ b ≤ N − b` and cancellation at smaller ranks, `krylov_reduce` reduces canonical coset cancellation to `fullKrylovAt` for `b ≥ 2`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovInduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovInduction.lean) | For valid tuples over the given field and `1 ≤ b < N`, `canonical_krylov_radical` proves cancellation of the translated canonical packet assuming `fullKrylovCosets p N`. The assumption tests full Krylov bases of block width at least two and at most half the ambient dimension. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimeRadical`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimeRadical.lean) | In prime dimension N, `prime_full_krylov` removes the full basis condition. Theorem `prime_dimension_radical` gives cancellation of every two-sided translate of the canonical packet for `1 ≤ b < N` over the specified prime field. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31348,6 +31358,50 @@ Theorem `place_of_centered_inputs` recovers `placeInputs` from
 At every dominating generated point one still needs a positive
 mesh `M` for which the two smoothed prime observations satisfy
 `centeredTest`.
+
+#### Invariant frames and shear averages
+
+[Pass to coordinates adapted to an invariant frame](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFrameStability.lean).
+Extend the frame to a basis. In the new coordinates, the operator
+preserves the prefix of width equal to the number of frame
+columns.
+
+[Transport a block shear through a basis change](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFrameTransport.lean).
+A basis beginning with the prescribed frame identifies the
+coordinate shears with shears along that frame.
+
+[Recover an invariant Krylov frame from full overlap](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovOverlap.lean).
+The initial coordinate block factors through the Krylov frame.
+Full overlap puts it in the translated frame as well.
+
+[Restrict a sheared operator](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearRestriction.lean).
+The inclusion of the first block through P gives the correction to
+the action T when a block shear multiplies A on the left.
+
+[Evaluate the translates in the adapted basis](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnInvariantTranslate.lean).
+Shearing preserves the indicated invariant space. The translated
+coset sum vanishes at each allowed shear.
+
+[Use the two shear sums to prove vanishing](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnInvariantCoset.lean).
+The rows have the same sum, and each column sums to zero. Finite
+Fubini forces the common row sum to vanish.
+
+[Use the first dependence below the ambient dimension](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovProper.lean).
+When the overlap is smaller than the initial block, the induction
+hypothesis applies. Full overlap gives a proper invariant space.
+
+[Isolate the square Krylov case](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovReduction.lean).
+Rank one and proper prefixes are covered. For block width at least
+two the remaining premise concerns a full basis of Krylov blocks.
+
+[Reduce all proper ranks to full block bases](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovInduction.lean).
+Theorem `krylov_induction` covers ranks through half the
+dimension. The remaining hypothesis is cancellation in the full
+basis case.
+
+[Prove cancellation in prime dimension](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimeRadical.lean).
+A full block basis would force its block width to divide N. No
+width between two and half of N can do so when N is prime.
 
 #### A prime product for the selected progression
 
