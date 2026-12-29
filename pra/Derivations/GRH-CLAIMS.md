@@ -6068,6 +6068,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalRadicalConjugacy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRadicalConjugacy.lean) | The condition `inRadical` means PY = Y and YP = 0. Products of such maps vanish by `product_zero`. Given the two intertwining identities and commuting projectors P and Q onto the same image, `conjugacy` gives (I − Z)K(I + Z) = L for Z = Q − P. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMonicConjugacy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMonicConjugacy.lean) | Fix D and write P(K) for the Fitting projector of D(K). For algebra-linear K and Y with P(K)Y = Y and YP(K) = 0, `radical_translate` gives L = K(I + Y) = (I − Z)K(I + Z) over the algebra with Z = P(L) − P(K). This identity requires no rank assumption on P(K). |
 | [`Analysis/LinearAlgebra/Matrices/RationalMonicDependence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMonicDependence.lean) | Over a field with block size h ≥ 1, a nonzero V and at most d pivots in the first d + 1 Krylov columns give a monic D of degree 1 to d with D(T)V = 0 by `annihilator`. Theorem `monic_cap` derives the pivot bound from a degree-d annihilator. At degree one, `monic_one` gives a scalar translate. |
+| [`Analysis/LinearAlgebra/Matrices/RationalNonzeroBlockColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNonzeroBlockColumn.lean) | For a nonzero rectangular matrix, `chosen_nonzero` verifies the first nonzero block column. Theorem `chosen_block` keeps this column over the algebra. Theorems `chosen_fixed` and `chosen_killed` preserve equations under left multiplication. |
+| [`Analysis/LinearAlgebra/Matrices/RationalNilpotentSeed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNilpotentSeed.lean) | For Q² = Q ≠ 0, QNQ = QN and Nᵇ = 0 in rational dimension b, `seed_spec` gives a nonzero block column V with QV = V and QNV = 0 from the last nonzero QNⁱ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalQuotientRemoval`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuotientRemoval.lean) | For projectors with QR = R, `remove_idempotent` and `remove_trace` make U = Q − RQ a projector with tr U + tr R = tr Q. Given QKQ = QK and R(QK)R = (QK)R, `remove_stable` gives UKU = UK. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKrylovProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKrylovProjection.lean) | The scan gives a projector R onto the Krylov prefix with the same field rank by `projection_count`. At the first dependence, `projection_stable` gives RTR = TR. If Q fixes T and the seed, `projection_inclusion` gives QR = R. |
+| [`Analysis/LinearAlgebra/Matrices/RationalQuotientCount`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuotientCount.lean) | For projectors over a field of block size h ≥ 1 with QR = R, `remove_count` gives rank(Q − RQ) + rank(R) = rank(Q) by cancelling h in the trace identity. Theorem `count_pos` detects a nonzero matrix and `count_lt` bounds the rank of a projector distinct from I. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMonicQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMonicQuotient.lean) | For Q² = Q and QKQ = QK, `monic_map` gives QD(K) = D(QK)Q. A nonzero V with QV = V and D(QK)V = 0 proves D(K) singular by `monic_singular`. Over a field, `nilpotent_cap` supplies a seed and a pivot bound when the quotient has positive dimension and D(K) has zero stable power. |
+| [`Analysis/LinearAlgebra/Matrices/RationalQuotientStep`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuotientStep.lean) | Given a positive-dimensional quotient and a monic degree-d operator with zero stable power, `reduction` computes a new monic polynomial of degree 1 ≤ s ≤ d whose value on the original action is singular, and a quotient of dimension exactly s less. |
+| [`Analysis/LinearAlgebra/Matrices/RationalInvariantMonic`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInvariantMonic.lean) | For a nonzero proper field projector P with PKP = KP in field dimension m and block size h ≥ 1, `invariant_monic` computes a monic D of degree 1 ≤ d < m with D(K) singular. Theorems `identity_quotient` and `count_identity` initialize the quotient at dimension m. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32708,10 +32716,6 @@ a monic D of degree 1 ≤ s ≤ d with D(T)V = 0. A known degree-d
 annihilator of V supplies this pivot bound. At degree one the operator
 is a scalar translate of T.
 
-For a quotient action T, applying the restriction argument to
-X = D(K) still needs a nonzero class killed by D(T) and a map
-intertwining K and T.
-
 Fix D and an algebra-linear K. Let P = P(K) be the Fitting projector
 of D(K). For an algebra-linear Y with PY = Y and YP = 0, put L = K(I + Y).
 The identities LP = PK and (I − P)L = K(I − P) give two intertwiners.
@@ -32725,6 +32729,36 @@ This conjugacy holds even for P = 0 or P = I, when Y must vanish.
 Averaging still requires a nonzero proper projector for the action
 in question and a proof of cancellation. In particular, the relation
 D(T)V = 0 alone does not show that D(T) has a nonzero stable power.
+
+#### A singular monic operator and a smaller quotient
+
+Take an m × m matrix K over a field of block size h ≥ 1. Suppose an
+idempotent P over the field satisfies P ≠ 0, P ≠ I and PKP = KP.
+Choose the [first nonzero block column](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNonzeroBlockColumn.lean)
+of P. Its iterates under K lie in the image of P, so the first
+dependence has degree at most the field rank of P. Theorem
+[`invariant_monic`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInvariantMonic.lean) computes a monic D
+of degree 1 ≤ d < m with D(K) singular.
+
+Let N = D(K) and b = mh. If Nᵇ = 0, represent a positive-dimensional
+quotient by a field projector Q with QKQ = QK. Initially Q = I.
+Find the first j with QNʲ = 0. A [nonzero column V](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNilpotentSeed.lean)
+of the preceding matrix satisfies QV = V and QNV = 0. Put T = QK.
+Since [QD(K) = D(T)Q](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMonicQuotient.lean), D(T)V = 0. The first
+relation for T and V gives a monic S of degree 1 ≤ s ≤ d. The same
+transport and the restriction argument show that S(K) is singular.
+
+The [Krylov projector R](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKrylovProjection.lean) onto the first
+s columns satisfies QR = R and RTR = TR. Thus
+[U = Q − RQ](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuotientRemoval.lean) is a projector with UKU = UK.
+Each field pivot contributes h to the rational trace, so
+[rank(U) + s = rank(Q)](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuotientCount.lean) over the field.
+
+Theorem [`reduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuotientStep.lean) combines these results
+for one step. The degree can stay the same and the new quotient can
+have dimension zero. A bounded iteration still has to show how to
+obtain a singular operator with nonzero stable power under the
+hypotheses of the application.
 
 #### A prime product for the selected progression
 
