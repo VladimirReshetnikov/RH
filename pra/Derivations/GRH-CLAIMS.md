@@ -6191,6 +6191,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClearedPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClearedPrecision.lean) | If pᵃC is p-integral, `leftAt_cleared` and `rightAt_cleared` carry a congruence at precision a + k to one at precision k after multiplication by C. Cancelling pᵃ in a product of two cleared matrices costs 2a digits in `cancel_cleared_product` and cancelling it in an intertwining equation costs a digits in `cancel_cleared_action`. |
 | [`Analysis/LinearAlgebra/Local/RationalShearPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearPrecision.lean) | For p-integral B, z, U with UB = 0, set M = p⁻ᵃBzU, S = pᵃ(I − M)G and T = pᵃF(I + M). From ST ≡ TS ≡ p²ᵃI at precision 4a + k and KS ≡ SL at precision 2a + k, `shear_precision` gives GF ≡ FG ≡ I and (I + M)K(I − M)G ≡ GL modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalArrowPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalArrowPair.lean) | The predicate `arrowPair` records both products and both directions of the projector and action comparisons at precision 2e + k. Theorem `arrowPair_swap` exchanges the endpoints. For two planes with e ≥ 2a and p-integral shear data, `arrowPair_comparison` gives the two corner bounds at precision a + k and the inverse and action equations modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalReadArrows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReadArrows.lean) | For M = p⁻ᵃBzU with UB = 0, read G = (I + M)p⁻ᵃS and F = p⁻ᵃT(I − M). Theorem `read_arrows` recovers S and T exactly. Swapping the inputs and reading with N gives (I + N)F(I + M) and (I − M)G(I − N), with equality of the matrix codes by `read_crossed_code`. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33559,6 +33560,19 @@ and T = pᵃF(I + M) with z, G and F p-integral. The two projector
 comparisons give UGX ≡ 0 and VFB ≡ 0 at precision a + k.
 Since 2e + k ≥ 4a + k, `arrowPair_comparison` also gives
 GF ≡ FG ≡ I and (I + M)K(I − M)G ≡ GL modulo pᵏ.
+
+#### Reading the two arrows after a swap
+
+For arbitrary S and T let M = p⁻ᵃBzU with UB = 0. Read
+G = (I + M)p⁻ᵃS and F = p⁻ᵃT(I − M). Since M² = 0,
+[`read_arrows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReadArrows.lean) recovers S = pᵃ(I − M)G
+and T = pᵃF(I + M) exactly.
+
+Now swap S and T and use any N in place of M. The new forward
+map is (I + N)F(I + M) and the backward map is (I − M)G(I − N).
+Theorem `read_crossed_code` gives equality of the corresponding
+matrix codes, so the crossed products can be substituted directly
+in the packed block formulas.
 
 #### Weighted row tests by reversible shears
 
