@@ -6718,6 +6718,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedOrbit.lean) | For prime p, take each matrix code modulo pˢ once, with s = 2(4a + 1) + (mh)² and input weights central on units. Theorem `standardMass.listedOrbit` equates the filtered masses of a unit modulo p^(5a + 1) and its least conjugate. The bound `signatureDepth_recovery` gives s ≥ 6a + 1. |
 | [`Analysis/LinearAlgebra/Local/RationalCrossTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCrossTraces.lean) | For prime p, assume UP + RV = I and PU + VR = I with U and V p-integral. If PX ≡ YP and XR ≡ RY modulo pᵏ, `trace_of_opposite_maps` gives congruent traces for X and Y. For p-integral X and Y of the same size, `signature_of_opposite_maps` gives identical signatures of every length at that precision. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameRetractions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameRetractions.lean) | In a local frame at prime p, let F = BC, G = DU, P = F + pᵃG and R = pᵃP⁻¹. Theorem `frameScale_retractions` gives FP + RG = PF + GR = I. For p-integral X and Y with PX ≡ YP and XR ≡ RY modulo pᵏ, `frameScale_signature` gives equal power trace signatures of any length at precision k. |
+| [`Analysis/LinearAlgebra/Local/RationalFrameRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameRecovery.lean) | For prime p, a local frame with scale P and k ≥ a + t, `frameScale_recover_at` turns PX ≡ YP modulo pᵏ into X ≡ P⁻¹YP modulo pᵗ. If X is p-integral, `inScaledFrame_integral_of_at` gives p-integrality of the recovered matrix. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36705,6 +36706,11 @@ Since P fixes the first summand and R fixes the second,
 Thus for p-integral X and Y, the two congruences PX ≡ YP and
 XR ≡ RY modulo pᵏ imply [equal power trace signatures](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameRetractions.lean)
 of any length at precision k.
+
+Recovering the matrix uses only the first congruence.
+If k ≥ a + t, [`frameScale_recover_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameRecovery.lean) gives
+X ≡ P⁻¹YP modulo pᵗ. If X is p-integral, so is P⁻¹YP,
+even for t = 0.
 
 #### Evaluating products and intertwining equations
 
