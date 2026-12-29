@@ -6631,6 +6631,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleCells`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleCells.lean) | For prime p, `chartMass_cells` computes the total weight of samples detected by a chart at X by adding the weights of the cells that pass its test. Each cell groups all samples with the same code in the scaled coordinates. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCellError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCellError.lean) | For prime p and T ≥ 1, suppose a chart has S possible matrix codes. If the sample mass at each accepted code j differs from C·D(j) by at most 1/((S + 1)T), `cellError.record` bounds the difference between the two chart totals by 1/T. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStandardMass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStandardMass.lean) | The sum of sample weights at code j in the original coordinates modulo p^(5a + 1) is `standardMass`. By `standardOrbit_at`, the weight assigned to j is the mass at its least conjugate. The samples supply the entire weight table. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMatchedCells`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMatchedCells.lean) | For each accepted code, compare its mass in scaled coordinates with the mass of its least conjugate in the original coordinates. Checking the code at its own residue suffices. Theorem `matchedCells.error` gives the same error bound at every target X with coefficient one. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36063,6 +36064,13 @@ adds the weights of the samples with that code. By
 [`standardOrbit_at`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStandardMass.lean), the weight assigned to j is the mass
 at its least conjugate. This uses one representative per class
 and requires no separate weight table.
+
+For a scaled lattice, discard samples that fail to preserve it.
+For every code j accepted by the chart at its own residue,
+compare the cell mass with the mass at the least conjugate of j
+in the original coordinates. The two sums use the same sample
+weights. By [`matchedCells.error`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMatchedCells.lean), this comparison works at
+every target X with C = 1.
 
 #### Evaluating products and intertwining equations
 
