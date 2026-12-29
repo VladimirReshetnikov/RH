@@ -6729,6 +6729,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySelection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySelection.lean) | For prime p, a selected shear cell j and p-integral X and Y, `pieceClass.cellSelection_eq` compares the cell test on Y with the code of X modulo p^(5a + 1) when their keys match at precision k ≥ 6a + 1. At signature precision, `pieceClass.listedValue_eq` also gives equal filter outputs for a fixed weight. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyPartners`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyPartners.lean) | For a selected shear cell j at prime p, `pieceClass.sourcePartner` takes a p-integral Y passing the cell test to a canonical lift with the same key at any precision k. Given p-integral coefficients, `pieceClass.targetPartner` gives a matching lift in the other direction for a p-integral X with code j modulo p^(5a + 1). |
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalMatchedFibers`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalMatchedFibers.lean) | Suppose masks agree across two lists whenever the tags match. Given a retained left index, a matching right index and equal unmasked sums at that tag, `matchingMasks.full` certifies that both fibers are retained in full with equal sums. Theorem `fullFiber.swap` reverses the comparison. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedBit.lean) | The bit `listedBit` combines invertibility modulo p with membership in the list of signatures. For prime p, a selected shear cell and two p-integral matrices whose keys match at signature precision, `pieceClass.listedBit_eq` gives the same bit on both sides independently of the weight. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36774,6 +36775,12 @@ retained, and the right witness gives the same conclusion for
 all left entries. Given equality of the unmasked sums there,
 [`matchingMasks.full`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalMatchedFibers.lean) certifies both full fibers.
 Use [`fullFiber.swap`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalMatchedFibers.lean) to reverse the comparison.
+
+The bit [`listedBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedBit.lean) tests invertibility modulo p and
+membership in the list of signatures. It does not read the input
+weight. For prime p and a selected shear cell, matching keys of
+p-integral matrices at signature precision give
+[equal bits on both sides](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedBit.lean), even when the weights differ.
 
 #### Evaluating products and intertwining equations
 
