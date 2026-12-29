@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,573 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,575 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -112,6 +112,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalPlaneActions`](Local/RationalPlaneActions.lean) | Local coordinates and evaluation | Let BC + DU = I with C and D p-integral. For arbitrary widths, `stable_columns` gives KX ≡ B(CKX) when UKX ≡ 0, and `stable_rows` gives YK ≡ (YKD)U when YKB ≡ 0, all modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalShearEmbedding`](Local/RationalShearEmbedding.lean) | Local coordinates and evaluation | Assume KB ≡ BW and UK ≡ TU modulo pᵏ with p-integral B, U, Z, R. For X = BZU and Y = BRU, `embed_shear_equation` sends WZ + HWR ≡ ZT to KX + HKY ≡ XK modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalShearChange`](Local/RationalShearChange.lean) | Local coordinates and evaluation | Set X = pᵃM. If KX + pᵃKY ≡ XK at precision a + k and XKX vanishes at precision 2a + k, `shear_change` gives (I + M)K(I − M) ≡ K(I + Y) modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalCrossedBlocks`](Local/RationalCrossedBlocks.lean) | Local coordinates and evaluation | Let M = p⁻ᵃBzU and N = p⁻ᵃXyV in two frames. For p-integral z and UGX and VFB vanishing at precision a + k, `crossed_blocks` preserves both lower left blocks exactly and the blocks CGX and VFD modulo pᵏ under G ↦ (I − M)G(I − N) and F ↦ (I + N)F(I + M). |
+| [`Analysis/LinearAlgebra/Local/RationalCrossedShears`](Local/RationalCrossedShears.lean) | Local coordinates and evaluation | For p-integral data with Y = XyV and Z = BzU, suppose YF + FZ vanishes at precision a + k and VFB at precision 2a + k. Then `crossed_shears` makes both products (I ± p⁻ᵃY)F(I ± p⁻ᵃZ) with matching signs p-integral and congruent to F modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalShearReduction`](Local/RationalShearReduction.lean) | Local coordinates and evaluation | For p-integral K, B, C, D, U, Z, R with BC + DU = I, let W = CKB, T = UKD and pᵃM = BZU. If UKB vanishes at precision 2a + k and WZ + pᵃWR ≡ ZT at precision a + k, `shear_reduction` gives a p-integral (I + M)K(I − M) congruent to K(I + BRU) modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalMovedBlocks`](Local/RationalMovedBlocks.lean) | Local coordinates and evaluation | Assume CB = I, UD = I, UB = 0 and p-integral Z. If UKB vanishes at precision a + k, `moved_blocks` shows that conjugation by I + p⁻ᵃBZU preserves CKB and UKD modulo pᵏ and UKB exactly. |
 | [`Analysis/LinearAlgebra/Local/RationalShearReturn`](Local/RationalShearReturn.lean) | Local coordinates and evaluation | For UB = 0 and p-integral K, if BXU + BYU vanishes at precision a + k, `opposite_action` shows that successive conjugations by I + p⁻ᵃBXU and I + p⁻ᵃBYU return K modulo pᵏ. |

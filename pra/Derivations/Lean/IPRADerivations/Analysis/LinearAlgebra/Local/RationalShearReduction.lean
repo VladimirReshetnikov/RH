@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCrossedShears
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalShearChange
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalShearEmbedding
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPlaneSurjectivity
@@ -32,11 +33,8 @@ theorem shear_corner_bound (hp : Γ ⊢[PRAAx] prime p)
     (iz : Γ ⊢[PRAAx] integralRect p Z b r)
     (corner : Γ ⊢[PRAAx] bound p (compress U B K m r b) r b (ZT.ofNat k)) :
     let X := embed B U Z m b r
-    Γ ⊢[PRAAx] bound p (matMul (matMul X K m m m) X m m m) m m (ZT.ofNat k) := by
-  have h := integral_left hp ib (integral_left hp iz corner)
-  refine of_equal hp ?_ (integral_right hp (integral_right hp h iz) iu)
-  unfold embed compress
-  ipra_mat_mul
+    Γ ⊢[PRAAx] bound p (matMul (matMul X K m m m) X m m m) m m (ZT.ofNat k) :=
+  crossed_corner_bound hp ib iu iz iz corner
 
 theorem shear_reduction (hp : Γ ⊢[PRAAx] prime p)
     (ik : Γ ⊢[PRAAx] integralRect p K m m)
@@ -59,8 +57,7 @@ theorem shear_reduction (hp : Γ ⊢[PRAAx] prime p)
   have h := shear_change hp hm label small
   have iy := integralRect_matAdd _ _ _ _ _ hp (integralRect_identityMat p m hp) (embed_integral hp ib iu ir)
   have i := integralRect_matMul _ _ _ _ _ _ hp ik iy
-  exact .andI (integral_of_bound hp (wellFormedRect_matMul _ _ _ _ _)
-    (from_difference hp (lowerAt (zero_le _) h) (of_integral hp i))) h
+  exact integral_product_pair hp i h
 
 #print axioms shear_corner_bound
 #print axioms shear_reduction

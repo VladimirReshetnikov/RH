@@ -6154,6 +6154,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearLift.lean) | For p-integral W and T and k ≥ 1, `solves_of_packed_shear` lifts an in-range packed solution modulo pᵏ to a p-integral Z with WZ + HWR ≡ ZT modulo pᵏ, lifting the label R at its own base q. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearWitness`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearWitness.lean) | For p-integral W and T and k ≥ 1, `solves_of_shearCount_positive` lifts the chosen packed solution from a positive shear count. When all counts equal the homogeneous count, `soluble_of_shear_counts` gives a solution for every in-range label. |
 | [`Analysis/LinearAlgebra/Local/RationalShearChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearChange.lean) | Set X = pᵃM. If KX + pᵃKY ≡ XK at precision a + k and XKX vanishes at precision 2a + k, `shear_change` gives (I + M)K(I − M) ≡ K(I + Y) modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalCrossedBlocks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCrossedBlocks.lean) | Let M = p⁻ᵃBzU and N = p⁻ᵃXyV in two frames. For p-integral z and UGX and VFB vanishing at precision a + k, `crossed_blocks` preserves both lower left blocks exactly and the blocks CGX and VFD modulo pᵏ under G ↦ (I − M)G(I − N) and F ↦ (I + N)F(I + M). |
+| [`Analysis/LinearAlgebra/Local/RationalCrossedShears`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCrossedShears.lean) | For p-integral data with Y = XyV and Z = BzU, suppose YF + FZ vanishes at precision a + k and VFB at precision 2a + k. Then `crossed_shears` makes both products (I ± p⁻ᵃY)F(I ± p⁻ᵃZ) with matching signs p-integral and congruent to F modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalShearReduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearReduction.lean) | For p-integral K, B, C, D, U, Z, R with BC + DU = I, let W = CKB, T = UKD and pᵃM = BZU. If UKB vanishes at precision 2a + k and WZ + pᵃWR ≡ ZT at precision a + k, `shear_reduction` gives a p-integral (I + M)K(I − M) congruent to K(I + BRU) modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalMovedBlocks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMovedBlocks.lean) | Assume CB = I, UD = I, UB = 0 and p-integral Z. If UKB vanishes at precision a + k, `moved_blocks` shows that conjugation by I + p⁻ᵃBZU preserves CKB and UKD modulo pᵏ and UKB exactly. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMotion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMotion.lean) | For a p-integral action in a fixed plane with UKB vanishing at precision 2a + 1, `frameMove_action` gives a p-integral destination with the prescribed change modulo p and unchanged packed diagonal blocks modulo pᵃ⁺¹. Theorem `frameMove_reverse` makes the negated label and solution a valid pair at the destination. |
@@ -33375,6 +33377,21 @@ agrees with LAQ modulo pᵏ. If J = X lift(−w) V, then
 modulo pᵏ. When GF ≡ I at the same precision, `cancel_conjugate`
 gives JF + FH ≡ 0 and HG + GJ ≡ 0. For k = a + 1 the sums
 therefore still vanish modulo p after division by pᵃ.
+
+#### Shears at both ends of a transition
+
+In two frames let Z = BzU, Y = XyV, M = p⁻ᵃZ and N = p⁻ᵃY.
+Put H = (I − M)G(I − N) and J = (I + N)F(I + M).
+Then [`crossed_blocks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCrossedBlocks.lean) gives UHX = UGX
+and VJB = VFB. If both lower left blocks vanish at precision a + k
+and z is p-integral, the blocks used for the reverse move satisfy
+CHX ≡ CGX and VJD ≡ VFD modulo pᵏ.
+
+For p-integral data, expanding (I ± N)F(I ± M) with matching signs
+gives the linear term ±p⁻ᵃ(YF + FZ) and the quadratic term
+p⁻²ᵃXy(VFB)zU. If YF + FZ vanishes at precision a + k and VFB
+at precision 2a + k, [`crossed_shears`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCrossedShears.lean)
+makes both products p-integral and congruent to F modulo pᵏ.
 
 #### Weighted row tests by reversible shears
 
