@@ -5838,6 +5838,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorSeparation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSeparation.lean) | For self-adjoint A in a positive metric, `moment_eq_of_cutTrace` gives tr(XAⁱ) = tr(YAⁱ) for all i from the tensor trace comparisons with right factors X and Y. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMixedTraceCut`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedTraceCut.lean) | Under the cut hypotheses, `cutComparison_of_mixed` takes tests with both T and S for 0 ≤ i ≤ 2m⁴ and 1 ≤ j ≤ m². Theorem `moment_mean_of_mixed` then gives tr(ePAⁱ) = tr(eQAⁱ) for all i ≥ 0. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMixedCutDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedCutDeterminant.lean) | Under the same cut comparison, `cut_determinants_of_mixed` gives equal dimensions and equal determinants for the restrictions of A to the images of eP and eQ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAdjointPowers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointPowers.lean) | Given GS = δTᵀG, `scaledAdjoint_power` gives GSʲ = δʲ(Tʲ)ᵀG. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAdjointMixedTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointMixedTraces.lean) | For a positive metric G with GS = δTᵀG and self-adjoint A, P and Q with P and Q commuting with A, `mixedTests_adjoint` transfers mixed trace tests from T to S. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAdjointCut`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointCut.lean) | Under the cut system and mark laws, `cutComparison_of_adjoint` uses just the T tests at sufficient depth when GS = δTᵀG and the marks are self-adjoint. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31904,6 +31907,14 @@ which forces the power trace equalities.
 The arithmetic application still needs operators and marks realizing
 these relations, proofs of the mixed tests, and an identification of
 the restricted actions with the intended arithmetic ones.
+
+#### One family of mixed tests for a scaled adjoint pair
+
+Under the cut assumptions, suppose GS = δTᵀG and both marks are
+self-adjoint for G. The [power identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointPowers.lean) gives
+tr(SʲPAⁱ) = δʲ tr(TʲPAⁱ), since PAⁱ is self-adjoint. The same holds
+for Q. Thus the T tests [imply the S tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointMixedTraces.lean) and
+[suffice for the cut comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointCut.lean) with the same bounds.
 
 #### A prime product for the selected progression
 

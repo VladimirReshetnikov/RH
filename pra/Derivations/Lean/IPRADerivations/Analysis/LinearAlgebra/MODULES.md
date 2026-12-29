@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,400 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,403 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -87,6 +87,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorSeparation`](Matrices/RationalTensorSeparation.lean) | Mixed trace comparison | For self-adjoint A in a positive metric, `moment_eq_of_cutTrace` gives tr(XAⁱ) = tr(YAⁱ) for all i from the tensor trace comparisons with right factors X and Y. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMixedTraceCut`](Matrices/RationalMixedTraceCut.lean) | Mixed trace comparison | Under the cut hypotheses, `cutComparison_of_mixed` takes tests with both T and S for 0 ≤ i ≤ 2m⁴ and 1 ≤ j ≤ m². Theorem `moment_mean_of_mixed` then gives tr(ePAⁱ) = tr(eQAⁱ) for all i ≥ 0. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMixedCutDeterminant`](Matrices/RationalMixedCutDeterminant.lean) | Mixed trace comparison | Under the same cut comparison, `cut_determinants_of_mixed` gives equal dimensions and equal determinants for the restrictions of A to the images of eP and eQ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAdjointPowers`](Matrices/RationalAdjointPowers.lean) | Scaled adjoints | Given GS = δTᵀG, `scaledAdjoint_power` gives GSʲ = δʲ(Tʲ)ᵀG. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAdjointMixedTraces`](Matrices/RationalAdjointMixedTraces.lean) | Scaled adjoints | For a positive metric G with GS = δTᵀG and self-adjoint A, P and Q with P and Q commuting with A, `mixedTests_adjoint` transfers mixed trace tests from T to S. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAdjointCut`](Matrices/RationalAdjointCut.lean) | Scaled adjoints | Under the cut system and mark laws, `cutComparison_of_adjoint` uses just the T tests at sufficient depth when GS = δTᵀG and the marks are self-adjoint. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdentityDot`](Matrices/RationalIdentityDot.lean) | Identity matrices | For `i < N` and arbitrary column `j`, `identity_dot_recode` computes the dot product of row `i` of the embedded rational identity with column `j` of `Z` as the canonical recoding of `Z[i,j]`. Theorem `identity_dot` gives the entry itself when it is canonical. |
 | [`Analysis/LinearAlgebra/Matrices/RationalUnitTest`](Matrices/RationalUnitTest.lean) | Identity matrices | At a model point, `matEq_of_cells` turns rational equality on each in-range cell into equality of rectangular matrices. For a square matrix, `identity_of_cells` recognizes the identity when cells select one exactly on the diagonal. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMatrixMagnitude`](Matrices/RationalMatrixMagnitude.lean) | Matrix perturbations | Theorem `error_at` reads a uniform absolute error at any entry of a rectangular rational matrix. For square matrices and Q ≥ 1, `matrix_distances` transfers the bound P/Q to the Gaussian embeddings. |
