@@ -6556,6 +6556,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalFittingTraceTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingTraceTransfer.lean) | For m × m matrices A and B with m ≥ 1 and matching traces of powers 1 through m, `trace_fitting_of_sameTraces` gives equal traces of their Fitting projectors. By `fitting_proper_of_sameTraces`, if A has a nonzero proper stable image then so does B. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerAgreement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerAgreement.lean) | For prime p and p-integral matrices A, B of the same size, `scalarHorner_traceResidue` gives tr(F(A)) ≡ tr(F(B)) modulo pᵏ for any p-integral polynomial F of degree at most N whenever the first N power traces agree modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerMonomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerMonomial.lean) | The coefficient list consisting of one followed by zeros is p-integral at every prime p. For j ≤ d, `scalarHorner_monomial_prefix` gives Aʲ after the first j + 1 steps of the degree d evaluation. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPolynomialSignature`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPolynomialSignature.lean) | For p-integral m × m matrices with equal signatures of length N modulo pᵏ, `polynomial_signature` gives equal signatures of length r after applying a p-integral polynomial of degree at most d when m ≤ N + 1 and (r + 1)(d + 1) ≤ N. Theorem `polynomial_signature_at` allows p-integral outputs known modulo pᵏ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35618,6 +35619,14 @@ The coefficient program [`monomial`](Lean/IPRADerivations/Analysis/LinearAlgebra
 followed by zeros. Every coefficient is integral at every prime.
 For j ≤ d the first j + 1 Horner steps at A give Aʲ, including
 the identity when j = 0.
+
+For a prime p and p-integral m × m matrices A and B with
+matching power trace signatures of length N modulo pᵏ, let F
+have p-integral coefficients and degree at most d. If m ≤ N + 1
+and (r + 1)(d + 1) ≤ N, then [`polynomial_signature`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPolynomialSignature.lean)
+gives matching signatures of length r for F(A) and F(B).
+By [`polynomial_signature_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPolynomialSignature.lean), p-integral representatives
+of both outputs modulo pᵏ give the same result.
 
 #### Evaluating products and intertwining equations
 
