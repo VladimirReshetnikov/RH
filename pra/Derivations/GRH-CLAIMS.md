@@ -6240,6 +6240,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalShearEffectSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearEffectSum.lean) | In disjoint p-integral charts intertwining K with J and L at depth 2a + k, `shearEffect.combine` combines the tests for J, Y, R and L, Z, S into one for K with numerator BYC + FZD and prescribed change BRC + FSD. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaneEffect`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneEffect.lean) | On a split plane let W = CKB and T = UKD. If UKB vanishes modulo p²ᵃ⁺ᵏ and p-integral Z and R satisfy ZT ≡ WZ + pᵃWR modulo pᵃ⁺ᵏ, `shearEffect.of_plane` gives the test for K with numerator BZU and prescribed change BRU. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaneDualEffect`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneDualEffect.lean) | For p-integral K, L and Z on a plane at depth a + k with k ≥ 1, assume UKB ≡ 0 and KᵀL ≡ I modulo p²ᵃ⁺ᵏ. Then `shearEffect.plane_dual` transfers the test for K, X = BZU and Y to L, −Xᵀ and −Yᵀ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEffect`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEffect.lean) | On a plane at depth a + 1 with p-integral K and UKB ≡ 0 modulo p²ᵃ⁺¹, `frameMove_effect` lifts a packed move to a shear test at k = 1. For p-integral L with KᵀL ≡ I modulo p²ᵃ⁺¹, `frameMove_paired_effect` gives both tests from the same solution and label. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34114,6 +34115,17 @@ ULᵀB at the same precision.
 For X = BZU this supplies XLᵀX ≡ 0 modulo p²ᵃ⁺ᵏ. Thus
 [`shearEffect.plane_dual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneDualEffect.lean) transfers
 the test for K, X and Y to L, −Xᵀ and −Yᵀ.
+
+#### One packed move for the two tests
+
+On a plane at depth a + 1, take p-integral K with UKB ≡ 0
+modulo p²ᵃ⁺¹. Given a valid packed move, lift its solution z
+in base pᵃ⁺¹ to Z and its label R in base p to W. This gives
+the shear test at k = 1 for K, X = BZU and Y = BWU.
+
+If L is p-integral and KᵀL ≡ I modulo p²ᵃ⁺¹,
+[`frameMove_paired_effect`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEffect.lean) gives both this
+test and the dual test for L, −Xᵀ and −Yᵀ from the same words.
 
 #### Weighted row tests by reversible shears
 
