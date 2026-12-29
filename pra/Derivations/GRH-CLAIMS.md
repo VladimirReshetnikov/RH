@@ -6331,6 +6331,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalConstantMatrixAverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstantMatrixAverage.lean) | If all N square matrices equal A entrywise over the rationals, `matSum_constant` gives the sum NA, including for N = 0. For N ≥ 1, `matAvg_constant` gives the average A. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAverage.lean) | For prime p, p-integral coefficients and a selected code, assume `pieceActs` for every label. Then `pieceAverage_eq` identifies the average of the shifted trace sums over the labels with the unshifted sum for any matrix test. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAverageWeightedRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAverageWeightedRows.lean) | When the column weights are the same in every row, `avg_weighted` equates the average of the weighted row sums with the weighted sum of the column averages. Either index range may be empty. |
+| [`Analysis/LinearAlgebra/Matrices/RationalWeightedAgreement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedAgreement.lean) | If two families of square matrices agree entrywise at each index, `avg_agrees` equates their averages and `weighted_agrees` equates their sums for any common weights. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34162,6 +34163,11 @@ the row, [`avg_weighted`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/R
 avgᵢ ∑ⱼ c(j) A(i,j) = ∑ⱼ c(j) avgᵢ A(i,j).
 This identity uses the defined matrix average even when one
 of the ranges is empty.
+
+Two matrix families with different parameters can agree
+entrywise at every index. Then [`avg_agrees`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedAgreement.lean) gives equal
+averages and [`weighted_agrees`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedAgreement.lean) gives equal sums when both
+families use the same scalar reader and weight parameter.
 
 #### Evaluating products and intertwining equations
 
