@@ -6269,6 +6269,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEnumeration`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEnumeration.lean) | For prime p, e ≥ 2a, two shear frames and a pair of cleared arrows, `indexedArrow_reverse` sends each valid move index to a valid index with the arrows exchanged. Reversing again recovers the source index. |
 | [`Combinatorics/DecoratedBijection`](Lean/IPRADerivations/Combinatorics/DecoratedBijection.lean) | Check reversal on the move and its decoration in each direction. If the image fits the target bounds, is accepted and maps back to the original code, `bijection` gives inverse maps on the accepted indices and `count` equates their counts. The two rectangles may differ in shape and may be empty. |
 | [`Analysis/LinearAlgebra/Matrices/RationalShiftedSummands`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedSummands.lean) | For q, p ≥ 2, take two shifted expansions with a common column. If every residual summand passes the row test for S at every slot, `slots_of_expansions` gives all slot tests for the reordered difference. The two lists can have different lengths. |
+| [`Analysis/LinearAlgebra/Matrices/RationalDecoratedReversal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDecoratedReversal.lean) | Check the decoration bound, counts and reversal rule at every ordered pair. The same rule with endpoints exchanged gives the inverse. Then `decoratedReversal.reversible` supplies both directions and `normalizedCounts.symmetric_of_reversal` gives E = Eᵀ for normalized counts. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34421,6 +34422,15 @@ For normalized counts, give mutually inverse maps on the
 accepted codes in the two directions for every pair i, j.
 Then [`normalizedCounts.symmetric`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDecoratedCounts.lean)
 yields E = Eᵀ. Individual moves can have different counts.
+
+A single rule can handle both directions. For each ordered
+pair (i, j), check the decoration bound and the count for
+each move out of i. Require the rule to send accepted pairs
+to accepted pairs in range and to recover the original code
+when applied again with i and j exchanged. Then
+[`decoratedReversal.reversible`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDecoratedReversal.lean) gives both directions
+of the bijection. With normalized counts,
+[`normalizedCounts.symmetric_of_reversal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDecoratedReversal.lean) gives E = Eᵀ.
 
 For each slot j < f, supply these count data, the maps reversing
 accepted pairs and the trace identity D = WᵀF. Then
