@@ -1,6 +1,6 @@
 # `Analysis/Logarithm` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 113 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 114 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -117,3 +117,4 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`PositiveAxis/Bounds/AutoDyadicRootAndFinitePartCertificates`](PositiveAxis/Bounds/AutoDyadicRootAndFinitePartCertificates.lean) | Bounds | Zero-`GRH` automatic dyadic-root product, harmonic root-price, finite-part log-price, and separating-root domain certificates integrated with `CorrectedGramData` (Wave 54, 17 theorems: 11 core + 6 `CorrectedGramData`). |
 | [`PositiveAxis/Bounds/FamilyPlacesAndQuadraticDomainCertificates`](PositiveAxis/Bounds/FamilyPlacesAndQuadraticDomainCertificates.lean) | Bounds | Zero-`GRH` cleared family-place, integral-comparison, `X² + 1` quadratic-domain, Euler/unit-quotient, and cyclic-divisor certificates integrated with `CorrectedGramData` (Wave 55, 17 theorems: 11 core + 6 `CorrectedGramData`). |
 | [`PositiveAxis/Bounds/NormalizedProductAndCyclicLogCertificates`](PositiveAxis/Bounds/NormalizedProductAndCyclicLogCertificates.lean) | Bounds | Zero-`GRH` cross-field normalized-product, finite-part support/row/unit-row, and cyclic/power-majorant logarithm certificates integrated with `CorrectedGramData` (Wave 56, 17 theorems: 11 core + 6 `CorrectedGramData`). |
+| [`PositiveAxis/Bounds/LogSignCancellationAndBoxCertificates`](PositiveAxis/Bounds/LogSignCancellationAndBoxCertificates.lean) | Bounds | Zero-`GRH` log-sign, common-term cancellation, shifted-floor, box-rate, squared-charge, product-cost, and cubic dyadic-ceiling certificates integrated with `CorrectedGramData` (Wave 57, 17 theorems: 11 core + 6 `CorrectedGramData`). |
