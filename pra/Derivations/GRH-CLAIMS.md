@@ -6382,6 +6382,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePointSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePointSum.lean) | At prime p and m ≥ 1, `residueRow_sum` computes the weighted identity row at column j as the sum of cᵢ tr(Pᵢ(X) Oᵢ) with X = W(j)⁻¹. The calculation itself needs no occupancy assumption. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointPresentation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointPresentation.lean) | For prime p and m ≥ 1, a valid list giving the pointwise trace identity for D at every column yields a presentation by `pointPresentation_intro`. Theorem `pointPresentation_rows` puts D in the radical Gram row space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalShiftedTraceEntry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedTraceEntry.lean) | For q, p ≥ 2, `shiftedColumn_trace` reads each entry as a trace of the regular action times X. Theorem `leftSlotRows_shifted` subtracts two traces at the same simultaneous index even when the copy counts differ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotSectionLookup`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSectionLookup.lean) | For q, p ≥ 2 and j < f, `slotSection_total` factors the total size as a(Mb). For fixed outer indices r and t, `shiftedSection_at` gives the trace difference at the simultaneous index corresponding to r(Mb) + vb + t. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34510,6 +34511,12 @@ shifted column of X as tr(Uₗ(g) X). At tensor index h, let g be
 the corresponding simultaneous index. Then [`leftSlotRows_shifted`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedTraceEntry.lean)
 reads the reordered difference as tr(Uₗ(g) X) − tr(Uₛ(g) Y).
 The two copy counts ℓ and s may differ.
+
+For j < f, let M count the one-factor tuples at q and B the
+f-factor tuples at p. Set a = Mʲ and b = M^(f − j − 1) B.
+The [total size](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSectionLookup.lean) is a(Mb). Fix r < a and t < b. At v < M,
+[`shiftedSection_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSectionLookup.lean) reads the trace difference at the
+simultaneous index corresponding to r(Mb) + vb + t.
 
 #### Evaluating products and intertwining equations
 
