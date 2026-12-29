@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **761 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **762 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -729,3 +729,4 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 - [Menu survivor cascade, general split-witness dichotomy, and joint-gain budget](MenuSurvivorAndSplitBudget.lean) embeds bounded menu union-bound and sequential conditioned survivor search (`menu_survivor_count_zero_stage`, `menu_stage_survivor_step`, `menu_survivor_passes_all`, `sequential_menu_survivor_cascade`, `bounded_menu_survivor_of_failure_sum_lt`), full general-`E` Proposition `fr:prop:split` and exact `0`/`1` split-vs-unsplit gap dichotomy (`zfloor_iterated`, `zfloor_scale_common`, `zceil_scale_common`, `split_witnesses_necessary_general`, `split_witnesses_sufficient_general`, `split_vs_unsplit_exact_dichotomy`), and exact weighted joint-gain cancellation and three-budget `originalNet` bridge (`gainFreeStackTerm_eq_stackFee_add_gain`, `joint_gain_weighted_cancellation_eq`, `originalNet_of_joint_gain_budgets`) in `Prf PRAAx`.
 - [Signed floor block-price bounds](SignedFloorBlockPriceBounds.lean) proves `zfloor_mono`, `zfloor_add_mul`, `short_floor_rate_fit`, and congruence/monotonicity/upper/lower/balanced/absorbed bounds for `signedBlockPrice e v r W Z N β` (`11` theorems, zero `Analysis/` or `AnalyticNumberTheory/` imports).
 - [Mesh-scale transfer and level-slack elimination](MeshScaleTransferAndElimination.lean) extracts and generalizes `TerminalRateClassTransfer` and `TerminalRateClassChange` to arbitrary arity `n` and error multiplier `k_err` (`mesh_scale_transfer_{forward,reverse,iff,three_iff}`, `scalar_{near_bound,ten_loss}_of_mesh_price`, `level_slack_base_log_elimination`, `class_upper_of_scalar_near_bound`; `8` theorems, zero `Analysis/` or `AnalyticNumberTheory/` imports).
+- [Signed volume comparisons, completion budgets, and class-one charge settlement](SignedVolumeAndCompletionBudgets.lean) extracts and generalizes `TerminalSignedComparison`, `TerminalLongFormBudget`, `TerminalRateClassNecessary.charges`, and `TerminalRateClassScalar.{fraction,settle,cutoff_of_scalar}` to arbitrary arity `n` (`retained_volume_comparison`, `original_rank_budget`, `rank_five_six_of_ten_eleven`, `main_signed_volume_{inequality,from_original_rank}`, `completion_budget`, `lower_volume_of_height_and_index`, `rank_fraction_32_33`, `settle_class_charges`, `ten_loss_of_three_halves`; `10` theorems, zero `Analysis/` or `AnalyticNumberTheory/` imports).
