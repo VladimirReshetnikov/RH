@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,601 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,602 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -146,6 +146,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalDisjointCharts`](Local/RationalDisjointCharts.lean) | Local coordinates and evaluation | For p-integral data with CB = I, DF = I, CF = DB = 0 and Y² = Z² = 0, `disjoint_charts` gives a p-integral X = BYC + FZD with X² = 0, CXB = Y and DXF = Z. The sum vanishes on the common kernel of C and D. |
 | [`Analysis/LinearAlgebra/Local/RationalClearedPatch`](Local/RationalClearedPatch.lean) | Local coordinates and evaluation | For prime p and the patched move N, clearing both shears by pᵃ gives the integer matrix codes pᵃI ± DZ with the same integer quotient Z. If X² = 0, `cleared_patch_products` gives p²ᵃI for both product orders. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedPatch`](Local/RationalPairedPatch.lean) | Local coordinates and evaluation | For disjoint p-integral charts and p-integral Y with Y² = 0, `paired_chart` embeds Y and −Yᵀ in one square-zero X. For each patched shear R, `patchMove_pairing` gives (CRB)ᵀ(DRF) = I and `patchMove_fixes` gives RW = W whenever XW = 0. |
+| [`Analysis/LinearAlgebra/Local/RationalChangeMarking`](Local/RationalChangeMarking.lean) | Local coordinates and evaluation | For q-integral P, A, Q with P and Q congruent to their identities modulo qˢ, `marked_product` gives PAQ ≡ A and `marked_pullback` gives QᵀAQ ≡ A for square A. For primes q ≠ p with qˢ dividing D, the patched action and form retain q-integrality and these congruences. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDetectingBlock`](Matrices/RationalDetectingBlock.lean) | Nonvanishing under local evaluation | For a nonzero square matrix P over a field in its rational block representation, `detects` selects an invertible block of P and gives a right inverse computed from P and its dimensions. |
 | [`Analysis/LinearAlgebra/Local/RationalSectionVisibility`](Local/RationalSectionVisibility.lean) | Nonvanishing under local evaluation | If p-integral L and U satisfy LU ≡ I modulo pᵏ in positive dimension with k ≥ 1, `section_visible` shows that UL is nonzero modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockDetection`](Local/RationalBlockDetection.lean) | Nonvanishing under local evaluation | If pᵉ clears the inverse of the selected block of a nonzero field matrix P, `recover_tensor_factor` takes vanishing of (I ⊗ D)(pᵉP) at precision 2e + k to vanishing of D at precision k. |

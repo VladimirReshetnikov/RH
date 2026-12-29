@@ -6223,6 +6223,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalDisjointCharts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDisjointCharts.lean) | For p-integral data with CB = I, DF = I, CF = DB = 0 and Y² = Z² = 0, `disjoint_charts` gives a p-integral X = BYC + FZD with X² = 0, CXB = Y and DXF = Z. The sum vanishes on the common kernel of C and D. |
 | [`Analysis/LinearAlgebra/Local/RationalClearedPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClearedPatch.lean) | For prime p and the patched move N, clearing both shears by pᵃ gives the integer matrix codes pᵃI ± DZ with the same integer quotient Z. If X² = 0, `cleared_patch_products` gives p²ᵃI for both product orders. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedPatch.lean) | For disjoint p-integral charts and p-integral Y with Y² = 0, `paired_chart` embeds Y and −Yᵀ in one square-zero X. For each patched shear R, `patchMove_pairing` gives (CRB)ᵀ(DRF) = I and `patchMove_fixes` gives RW = W whenever XW = 0. |
+| [`Analysis/LinearAlgebra/Local/RationalChangeMarking`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChangeMarking.lean) | For q-integral P, A, Q with P and Q congruent to their identities modulo qˢ, `marked_product` gives PAQ ≡ A and `marked_pullback` gives QᵀAQ ≡ A for square A. For primes q ≠ p with qˢ dividing D, the patched action and form retain q-integrality and these congruences. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33889,6 +33890,20 @@ Use one multiplier for X. For each patched shear R = I ± N,
 [`patchMove_pairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedPatch.lean) gives (CRB)ᵀ(DRF) = I
 exactly. Also, XW = 0 implies RW = W, so both shears fix the
 common kernel of C and D pointwise.
+
+#### Markings of operators and forms away from p
+
+In `RationalMatrixValuation`, transposition preserves entrywise
+valuation bounds and congruences. If P, A and Q are q-integral
+and P and Q reduce to the identity modulo qˢ, then PAQ is
+q-integral and agrees with A modulo qˢ. For square A, taking
+P = Qᵀ gives the same result for the pullback QᵀAQ.
+
+In `RationalSlicedFrame`, let N be the patch at p with level D.
+At each prime q ≠ p with qˢ dividing D,
+[apply the two congruences](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChangeMarking.lean) to the
+q-integral factors I ± N. For q-integral A, both (I + N)A(I − N)
+and (I − N)ᵀA(I − N) are q-integral and agree with A modulo qˢ.
 
 #### Weighted row tests by reversible shears
 
