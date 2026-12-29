@@ -1,7 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedEvaluationResponse
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedProjectorVisibility
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCommutingPlane
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectionCommutation
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedEvaluatedIntertwiners
 
 /-! # Stability of the evaluated Smith plane
 
@@ -19,9 +18,8 @@ open_ipra
 
 open Primes (prime)
 open LeanProofs.IPRA.Analysis
-open RationalBlockAlgebraDeterminant (isRatField isBlockAlgMat isBlockAlgMat_scale)
+open RationalBlockAlgebraDeterminant (isRatField isBlockAlgMat)
 open RationalBlockMatrices (subMat)
-open RationalCyclicAction (commute_scale)
 open RationalDetectingBlock (splitCost clear_both)
 open RationalEntryExpansion (cleared)
 open RationalLocalSmith (smithL smithLinv)
@@ -33,7 +31,7 @@ open RationalRadicalConjugacy (compress)
 open RationalSignedInteger (natCode)
 open RationalSlicedFrame
 open RationalSmithCut (cut)
-open RationalSplitColumn (unitBasisEigenrow readRow inject)
+open RationalSplitColumn (unitBasisEigenrow)
 open RationalStarAlgebraTraceForm (isCommRatAlg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p s k e l E u h L m K P t V : PTm n}
@@ -49,17 +47,8 @@ theorem evaluation_commuting (hp : Γ ⊢[PRAAx] prime p) (hs : Γ ⊢[PRAAx] le
     (link : Γ ⊢[PRAAx] modAt p s (scaledEvaluation p l m h u L K)
       (scaleMat (natCode (pw p l)) V m m) m m) :
     let A := scaledEvaluation p e m h u L P
-    Γ ⊢[PRAAx] modAt p k (matMul A V m m m) (matMul V A m m m) m m := by
-  let c := natCode (pw p e)
-  let d := natCode (pw p l)
-  have aw := rationalEvaluation_mul hp hs alg row ia iw (isBlockAlgMat_scale c ha)
-  have wa := rationalEvaluation_mul hp hs alg row iw ia (isBlockAlgMat_scale d mem)
-  have eq := commute_scale d (RationalCyclicAction.flip (commute_scale c comm))
-  have mid := matMul_congr_left (inject m h u) m (m*h) m
-    (matMul_congr_right (readRow m h L) m (m*h) (m*h) eq)
-  have localEq := transAt hp (congrAt hp aw (matEq_refl _ _ _) mid) (symmAt hp wa)
-  have link' := lowerAt prec link
-  exact cancel_intertwining hp (integral_scaledEvaluation hp row ia) link' link' (lowerAt prec localEq)
+    Γ ⊢[PRAAx] modAt p k (matMul A V m m m) (matMul V A m m m) m m :=
+  symmAt hp (evaluation_action_map hp hs alg row prec iw ia iw mem ha comm link link)
 
 theorem evaluation_smith_corner (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le one k)
     (field : Γ ⊢[PRAAx] isRatField E u h)
