@@ -6844,6 +6844,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientAction.lean) | For p-integral X = P⁻¹YP and Y with invertible residues at signature depth k, `ambientAction` requires H(X) at depth a + k to induce A(X) and A(Y) at depth k through S, T, C and D. Theorem `ambientAction.atPair` specializes these equations to a given pair. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInvariant`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInvariant.lean) | For a selected shear cell at prime p with a common ambient action, `ambientAction.sourceInvariant` makes TZ invariant under the source principal action for target fixed Z. Theorem `ambientAction.targetInvariant` gives the reverse statement for SZ and source fixed Z. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInverse.lean) | In a selected shear cell at prime p, assume a common ambient action, CS = DT = I and both range conditions. Theorems `levelSplittings.recoverTarget` and `levelSplittings.recoverSource` give (DS)(CT)Z = Z on target fixed columns and (CT)(DS)Z = Z on source fixed columns. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientLinks.lean) | For an ambient action, `ambientAction.links` makes CT intertwine the actions of every exactly conjugate pair of lifts on the target fixed space. If one ambient test induces V on both copies, `ambientAction.test` gives commutation of CT with V there. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37547,6 +37548,12 @@ Add CS = DT = I to the two range conditions to obtain
 so applying D gives (DS)(CT)Z = Z by [`levelSplittings.recoverTarget`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInverse.lean).
 For source fixed Z, T(DSZ) = SZ gives (CT)(DS)Z = Z by
 [`levelSplittings.recoverSource`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInverse.lean).
+
+The same CT satisfies the action equations on exact lifts
+by [`ambientAction.links`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientLinks.lean). Suppose an ambient test J
+induces V on each copy through the same four maps. Applying
+the same calculation to J, [`ambientAction.test`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientLinks.lean) gives
+V(CT)Z = (CT)VZ on the target fixed space.
 
 #### Evaluating products and intertwining equations
 
