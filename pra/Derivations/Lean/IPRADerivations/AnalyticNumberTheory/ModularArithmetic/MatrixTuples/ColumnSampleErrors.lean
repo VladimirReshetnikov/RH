@@ -22,7 +22,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSingular (field)
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded
 open PackedRectangle (splitIntegrals subst_splitIntegrals pieceLimit subst_pieceLimit
   centralUnits pieceModulus signatureWeight coarseIntegral subst_coarseIntegral
-  chartSupport subst_chartSupport)
+  chartSupport weightedSupport subst_weightedSupport)
 open RationalFiniteSum (near subst_near)
 open RationalGaussianEmbedding (bounded_abs_iff subst_embed)
 open GaussianRationalMetric (subst_bounded)
@@ -48,20 +48,20 @@ ipra_subst sampleErrors [Syn.shift_subst,Syn.subst_shift,Tuple.subst_total,subst
 
 theorem sampleErrors.split (hp : Γ ⊢[PRAAx] prime q) (ht : Γ ⊢[PRAAx] le one T)
     (tab : Γ ⊢[PRAAx] splitIntegrals F G B q a d L x)
-    (cover : Γ ⊢[PRAAx] chartSupport F G B K q a d L x N y)
+    (cover : Γ ⊢[PRAAx] weightedSupport F G B K W q a d L x N y w)
     (e : Γ ⊢[PRAAx] sampleErrors F D G B K W q p d f l s X Y j r t a L x N y w u C T) :
     Γ ⊢[PRAAx] splitTraceError F D G B q p d f l s X Y j r t a L x u C T := by
   unfold splitTraceError
   ipra_enter [hv] with [hp,ht,tab,cover] using [Fermat.subst_prime,subst_splitIntegrals,
-    subst_chartSupport,subst_bounded,subst_embed,subst_subtract,subst_fixedTrace,subst_splitSum,
+    subst_weightedSupport,subst_bounded,subst_embed,subst_subtract,subst_fixedTrace,subst_splitSum,
     subst_tupleDual]
   ipra_obtain ⟨first,second⟩ := e.allOpen.wk.impE hv
   have hh := Common.one_le_mul _ _ Common.one_le_two ht
   exact (bounded_abs_iff _ _ ht).iffMpr (near.join ht first (chartError.bound hp hh tab cover second))
 
-theorem traceApproximation_of_samples (hf : Γ ⊢[PRAAx] field q d)
+theorem traceApproximation_of_weighted (hf : Γ ⊢[PRAAx] field q d)
     (tab : Γ ⊢[PRAAx] splitIntegrals F G B q a d L x)
-    (cover : Γ ⊢[PRAAx] chartSupport F G B K q a d L x N y)
+    (cover : Γ ⊢[PRAAx] weightedSupport F G B K W q a d L x N y w)
     (central : Γ ⊢[PRAAx] centralUnits D (pieceModulus q a) d u)
     (e : Γ ⊢[PRAAx] sampleErrors F D G B K W q p d f l s X Y j r t a L x N y w u C
       (traceScale q p d f l s X Y j r t)) :
@@ -72,7 +72,18 @@ theorem traceApproximation_of_samples (hf : Γ ⊢[PRAAx] field q d)
   exact traceApproximation_of_mass hf (splitTerms_valid C hp hf.andE₂.andE₁ tab central)
     (splitTraceError.mass hf (sampleErrors.split hp ht tab cover e))
 
+theorem traceApproximation_of_samples (hf : Γ ⊢[PRAAx] field q d)
+    (tab : Γ ⊢[PRAAx] splitIntegrals F G B q a d L x)
+    (cover : Γ ⊢[PRAAx] chartSupport F G B K q a d L x N y)
+    (central : Γ ⊢[PRAAx] centralUnits D (pieceModulus q a) d u)
+    (e : Γ ⊢[PRAAx] sampleErrors F D G B K W q p d f l s X Y j r t a L x N y w u C
+      (traceScale q p d f l s X Y j r t)) :
+    Γ ⊢[PRAAx] traceApproximation F residueProgram
+      (massEntries (unitDensity (signatureWeight D)) (splitTerms G B)) q p d f l s X Y j r t :=
+  traceApproximation_of_weighted hf tab (chartSupport.weighted W w cover) central e
+
 #print axioms sampleErrors.split
+#print axioms traceApproximation_of_weighted
 #print axioms traceApproximation_of_samples
 
 end LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.ColumnFrames.PrimaryFamily

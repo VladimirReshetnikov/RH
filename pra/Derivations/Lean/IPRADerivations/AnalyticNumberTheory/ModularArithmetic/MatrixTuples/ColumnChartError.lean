@@ -20,7 +20,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
 open PackedRectangle (chartIndicator chartInput chartPointArgs subst_chartPointArgs
-  chartSupport chartIntegral chartIntegral_eq coarseIntegral pieceLimit subst_pieceLimit
+  weightedSupport chartIntegral coarseIntegral pieceLimit subst_pieceLimit
   pieceModulus subst_pieceModulus splitIntegrals size subst_size)
 open RationalFiniteFubini (column subst_column column_sum_at)
 open RationalWeightedFubini (weighted)
@@ -73,10 +73,10 @@ theorem chartError.sum (ht : Γ ⊢[PRAAx] le one T)
 
 theorem chartError.bound (hp : Γ ⊢[PRAAx] prime p) (ht : Γ ⊢[PRAAx] le one T)
     (tab : Γ ⊢[PRAAx] splitIntegrals F G B p a m L x)
-    (cover : Γ ⊢[PRAAx] chartSupport F G B K p a m L x N y)
+    (cover : Γ ⊢[PRAAx] weightedSupport F G B K W p a m L x N y w)
     (e : Γ ⊢[PRAAx] chartError F D G B K W p a m L x N y w u C X (succ (L * pieceLimit p a m) * T)) :
     Γ ⊢[PRAAx] near (coarseIntegral K W p m N y w X) (splitSum F D G B p a m L x u C X) T := by
-  exact near.congr (chartIntegral_eq W w X hp tab cover) (.eqRefl _) (chartError.sum ht e)
+  exact near.congr (weightedSupport.integral X hp tab cover) (.eqRefl _) (chartError.sum ht e)
 
 #print axioms chartError.atIndex
 #print axioms chartError.sum
