@@ -6843,6 +6843,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalRanges`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalRanges.lean) | Let k be the signature depth. For p-integral X ≡ I modulo pᵏ, read H at depth a + k on X or on P⁻¹XP. The conditions `sourceRange` and `targetRange` require SC and TD to recover columns invariant under all operators in the respective family. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientAction.lean) | For p-integral X = P⁻¹YP and Y with invertible residues at signature depth k, `ambientAction` requires H(X) at depth a + k to induce A(X) and A(Y) at depth k through S, T, C and D. Theorem `ambientAction.atPair` specializes these equations to a given pair. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInvariant`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInvariant.lean) | For a selected shear cell at prime p with a common ambient action, `ambientAction.sourceInvariant` makes TZ invariant under the source principal action for target fixed Z. Theorem `ambientAction.targetInvariant` gives the reverse statement for SZ and source fixed Z. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInverse.lean) | In a selected shear cell at prime p, assume a common ambient action, CS = DT = I and both range conditions. Theorems `levelSplittings.recoverTarget` and `levelSplittings.recoverSource` give (DS)(CT)Z = Z on target fixed columns and (CT)(DS)Z = Z on source fixed columns. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37540,6 +37541,12 @@ fixed. For each p-integral X ≡ I modulo pᵏ, take Y = PXP⁻¹.
 Since A(Y)Z = Z, [`ambientAction.sourceInvariant`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInvariant.lean)
 gives H(X)TZ = TZ. For source fixed Z, the reverse argument
 gives H(P⁻¹XP)SZ = SZ by [`ambientAction.targetInvariant`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInvariant.lean).
+
+Add CS = DT = I to the two range conditions to obtain
+[`levelSplittings`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInverse.lean). For target fixed Z we have S(CTZ) = TZ,
+so applying D gives (DS)(CT)Z = Z by [`levelSplittings.recoverTarget`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInverse.lean).
+For source fixed Z, T(DSZ) = SZ gives (CT)(DS)Z = Z by
+[`levelSplittings.recoverSource`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInverse.lean).
 
 #### Evaluating products and intertwining equations
 
