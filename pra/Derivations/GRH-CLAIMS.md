@@ -6624,11 +6624,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitWeight`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitWeight.lean) | For any modulus p ≥ 2, `orbitMinimum_invariant` shows that conjugation preserves the least packed conjugate of every in-range code. Evaluating any table at that minimum gives a weight central on the units by `orbitWeight_central`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPartition`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPartition.lean) | For prime p, p-integral selected coefficients and well-formed K, `chartPointCount_eq` counts chart hits at X by multiplying the split count of K by the indicator that its residue modulo p equals X. For split count one, `chartPointCount_of_one` gives just the residue indicator. |
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalNaturalIncidence`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalNaturalIncidence.lean) | Give each row of a finite table a rational weight. Each cell holds a nonnegative integer count. By `total_eq`, adding the weighted counts by column gives the same answer as multiplying each row total by its weight and adding those products. |
-| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIntegral`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIntegral.lean) | Give each matrix in a finite sample a signed rational weight. For prime p and p-integral selected coefficients, if each matrix is well formed and counted once, `chartIntegral_eq` says the sum over charts at X equals the sum of the weights of the matrices that reduce to X modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIntegral`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIntegral.lean) | Give each matrix in a finite sample a signed rational weight. For prime p and p-integral selected coefficients, require only samples whose weight differs from the designated zero code to be well formed and counted once. Then `weightedSupport.integral` says the sum over charts at X equals the sum of the weights of the matrices that reduce to X modulo p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchingSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchingSupport.lean) | Match each p-integral sample matrix with a p-integral right inverse to a member of a resolved family by comparing the first mh block power traces. If p splits at every precision and mh ≥ 1, `matchingSupport.chartSupport` shows that the charts count each evaluated sample once at any a at least the shared depth and row precision at least 2(4a + 1). |
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformError`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformError.lean) | For D, T ≥ 1 and NT ≤ D, `uniformError.bound_of_le` shows that N errors of at most 1/D each give a total error of at most 1/T. The choice D = (N + 1)T in `uniformError.bound` includes the empty sum. By `near.join`, two successive errors of at most 1/(2T) also give an error of at most 1/T. |
-| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartError.lean) | At a point X, compare each chart’s sample weight with its sum over matrix codes. For M charts and T ≥ 1, `chartError.sum` turns errors at most 1/((M + 1)T) per chart into a total error at most 1/T. With each sample counted once and the selected coefficients p-integral at prime p, `chartError.bound` compares the sample weight at X with the split sum. |
-| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleErrors`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleErrors.lean) | For M charts and T ≥ 1, `sampleErrors.split` bounds the trace error by 1/T if the sample weight at each residue is within 1/(2T) of the fixed trace and each chart error is at most 1/(2(M + 1)T). Given coverage and integral coefficients, `traceApproximation_of_samples` uses these bounds at the prescribed scale and a weight central on the units. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartError.lean) | At a point X, compare each chart’s sample weight with its sum over matrix codes. For M charts and T ≥ 1, `chartError.sum` turns errors at most 1/((M + 1)T) per chart into a total error at most 1/T. For prime p and p-integral selected coefficients, require coverage only for samples whose weight differs from the designated zero code. Then `chartError.bound` compares the sample weight at X with the split sum. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleErrors`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleErrors.lean) | For M charts and T ≥ 1, `sampleErrors.split` bounds the trace error by 1/T if the sample weight at each residue is within 1/(2T) of the fixed trace and each chart error is at most 1/(2(M + 1)T). With integral selected coefficients and coverage on the support of the weights, `traceApproximation_of_weighted` uses these bounds at the prescribed scale and a weight central on the units. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResolvedSamples`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResolvedSamples.lean) | For a resolved family at a prime splitting at every precision, `traceApproximation_of_matching` uses the first dh block power traces to match samples. Reading an arbitrary table at the least conjugate gives the central weight. The trace approximation follows under the shared depth, row precision and sample error bounds. |
 | [`Analysis/LinearAlgebra/Local/RationalMaskedFiber`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedFiber.lean) | Give each item a rational weight and a label below M. If a yes-or-no test depends only on the label, `maskedFiber_sum` gives the same total whether one filters the items first or adds the weights by label and then filters the groups. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellSamples`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellSamples.lean) | Fix a scaled lattice. Give zero weight to samples that fail to preserve it, then group the remaining weights by the matrix code in those coordinates. The sum for code j is `cellMass`. For prime p, `sampleCode_covers` places all codes in the finite range for the chosen modulus. |
@@ -6649,6 +6649,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleMassChanges`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleMassChanges.lean) | For N sample replacements at prime p, allow a weight change of at most 1/((N + 1)T) per entry for T ≥ 1. Then `sampleChanges.coarse` and `sampleChanges.standard` bound the mass change by 1/T at each residue modulo p and p^(5a + 1), respectively. The same bound holds at each accepted scaled cell by `sampleChanges.cell`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLatticeTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLatticeTransfer.lean) | For prime p and T ≥ 1, suppose the original lattice comparison has error at most 1/(4T). With N sample replacements changing each weight by at most 1/(4T(N + 1)), `latticeComparison.replace` bounds the new error by 1/T at every accepted code of every record. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepLifts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepLifts.lean) | For prime p, `deepLifts.integral` and `deepLifts.deepCode` give a p-integral lift of each matrix code modulo p^(6a + 1) at its own index i. By `codedChanges.changes`, a replacement need only meet the weight tolerance and either be p-integral with code i or have the designated zero weight. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseTransfer.lean) | At prime q, let T ≥ 1 and D ≥ 2T. If the sample weight at each required residue differs from the fixed trace by at most 1/(2T), `coarseComparison.replace` gives a bound of 1/T after N sample replacements changing each weight by at most 1/((N + 1)D). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35984,8 +35985,9 @@ total number of occurrences. The weights may be negative.
 
 Take a finite list of matrices and assign a rational weight to
 each one. Fix a prime p and suppose the selected coefficients
-are p-integral. If every matrix is well formed and has split count
-one, [`chartIntegral_eq`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIntegral.lean) gives two ways to compute the total
+are p-integral. Set aside samples with the designated zero weight.
+If each remaining matrix is well formed and counted once,
+[`weightedSupport.integral`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIntegral.lean) gives two ways to compute the total
 weight at X. Sum the weights over all charts that detect each
 matrix at X, or simply add the weights of the matrices whose
 residue modulo p is X. The same list and weights work for every X.
@@ -36012,19 +36014,20 @@ chart modulus. The two lists may have different lengths. For M
 charts and T ≥ 1, if the two totals for each chart differ by at
 most 1/((M + 1)T), [`chartError.sum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartError.lean) bounds the error
 over all charts by 1/T. For prime p, p-integral selected coefficients
-and well-formed samples counted once, [`chartError.bound`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartError.lean)
+and coverage on the support of the weights, [`chartError.bound`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartError.lean)
 gives the same bound between the total sample weight at X and
 the split sum.
 
 Use one weighted sample list for every residue. For prime q,
-assume q-integral selected coefficients and well-formed samples
+assume q-integral selected coefficients. Only samples whose weight
+differs from the designated zero code must be well formed and
 counted once. At each residue, allow an error of 1/(2T) between
 the fixed trace and the sample weight there. With M charts, allow
 1/(2(M + 1)T) per chart. Then [`sampleErrors.split`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleErrors.lean)
 bounds the difference between the fixed trace and the split sum
 by 1/T for T ≥ 1. In dimension d ≥ 1, use the prescribed trace
 scale for T and a weight central on the units to obtain
-[`traceApproximation_of_samples`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleErrors.lean).
+[`traceApproximation_of_weighted`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleErrors.lean).
 
 For a resolved family over a field, take a prime q splitting at
 every precision and dh ≥ 1. Require each sample to be q-integral,
@@ -36193,6 +36196,15 @@ matrix at each position i, and [`deepLifts.deepCode`](Lean/IPRADerivations/Analy
 shows that its code is i. Thus [`codedChanges.changes`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepLifts.lean)
 requires only the weight tolerance and a check on the replacement.
 It must be p-integral with code i or have the designated zero weight.
+
+At prime q, suppose the sample weight at each required residue
+differs from the fixed trace by at most 1/(2T), where T ≥ 1.
+Replace the N samples under the code and weight conditions above,
+changing each weight by at most 1/((N + 1)D) with D ≥ 2T.
+Then [`coarseComparison.replace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseTransfer.lean) bounds the new difference
+by 1/T. For M records with S possible codes each,
+[`comparisonPrecision`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseTransfer.lean) at scale T is 8T(M + 1)(S + 1).
+This denominator works for both the trace and lattice comparisons.
 
 #### Evaluating products and intertwining equations
 
