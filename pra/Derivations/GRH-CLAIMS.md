@@ -6476,6 +6476,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureSplit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureSplit.lean) | For a finite family of m × m matrices and prime p, `splitTest.split` uses a ≥ `splitDepth` to transfer a scaled projector test at one p-integral representative to a trace split at every p-integral member matching its first m power trace residues modulo p⁴ᵃ⁺¹. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureOwner`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureOwner.lean) | For each in-range row, `splitOwner_spec` selects a row with the same trace signature that is fixed by a second selection. Theorem `splitOwner_unique` identifies any two fixed rows with the same signature. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureRecord`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureRecord.lean) | For prime p and m ≥ 1, `signatureRecord_valid` restricts a central weight on units modulo p⁵ᵃ⁺¹ to one signature modulo p⁴ᵃ⁺¹ with p-integral polynomial coefficients. Theorem `signatureRecord_point` gives C times the resulting unit sum at X. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceIndex.lean) | For prime p, `shearPiece.index_lt` bounds the index encoding the frame and two diagonal residues by `pieceLimit`, which depends only on p, a and the ambient dimension m. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35120,6 +35121,11 @@ the first m power traces modulo p⁴ᵃ⁺¹ gives a valid record.
 Theorem [`signatureRecord_point`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureRecord.lean) gives C times the restricted
 unit sum at X. A matching signature preserves the unit value,
 which vanishes on singular codes.
+
+Encode the frame index and two diagonal residues in one
+natural number. For prime p, [`shearPiece.index_lt`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceIndex.lean)
+places each such index below a [uniform limit](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceIndex.lean)
+depending only on p, a and m.
 
 #### Evaluating products and intertwining equations
 
