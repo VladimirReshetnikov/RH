@@ -6607,6 +6607,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitMinimum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitMinimum.lean) | For any modulus p ≥ 2, `orbitMinimum.spec` exhibits a change of basis attaining the computed conjugate. Theorem `orbitMinimum.le_conjugate` shows its code is least among all conjugates. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIndicator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIndicator.lean) | For prime p, p-integral selected coefficients, an in-range row and well-formed K, `chartIndicator_eq` identifies the chart bit at the piece code guarded by scaled integrality with the split bit for K guarded by equality of its residue modulo p to X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitWeight`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitWeight.lean) | For any modulus p ≥ 2, `orbitMinimum_invariant` shows that conjugation preserves the least packed conjugate of every in-range code. Evaluating any table at that minimum gives a weight central on the units by `orbitWeight_central`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPartition`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPartition.lean) | For prime p, p-integral selected coefficients and well-formed K, `chartPointCount_eq` counts chart hits at X by multiplying the split count of K by the indicator that its residue modulo p equals X. For split count one, `chartPointCount_of_one` gives just the residue indicator. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35925,6 +35926,13 @@ The minimum of a unit also passes the unit test by
 [`orbitMinimum_frame`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitWeight.lean). Read any weight table at this
 minimum to get a weight central on the units by
 [`orbitWeight_central`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitWeight.lean).
+
+For prime p, well-formed K and p-integral selected coefficients,
+sum the chart indicators over the records and their pieces.
+The test that K reduces to X modulo p is common to every summand.
+By [`chartPointCount_eq`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPartition.lean), the count at X is the split
+count of K times this test. When the split count is one,
+[`chartPointCount_of_one`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPartition.lean) gives the residue indicator itself.
 
 #### Evaluating products and intertwining equations
 
