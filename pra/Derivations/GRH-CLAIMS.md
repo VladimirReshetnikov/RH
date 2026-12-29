@@ -6793,6 +6793,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAdjoint`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAdjoint.lean) | For a selected shear cell at prime p, `pieceClass.adjointBasis` gives inverse Gram matrices at signature precision. Theorem `pieceClass.adjointTest` equates the source identity test on X with the target identity test on its adjoint, allowing separate weight parameters on the two sides. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityOrder`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityOrder.lean) | At a prime p, `identityOrder_pos` bounds the size of the identity fiber of any tag map below by one. For a selected shear cell, `pieceClass.identityOrder_eq` uses the adjoint permutation to prove equal source and target fiber sizes at the identity. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSelectedFixed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedFixed.lean) | If every matrix Aᵢ with the chosen tag satisfies AᵢW = W, `selectedFixed.sum` gives (∑ᵢ Aᵢ)W = rW over that fiber of size r. Matrices outside the fiber are unrestricted, and the fiber may be empty. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRangeTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRangeTransfer.lean) | For r ≥ 1, assume TBS = rBS, SAT = rAT, ABS = S and BAT = T. Then `transfer.product` and `transfer.reverse` give (AT/r)(BS) = S and (BS)(AT/r) = T. By `transfer.intertwine`, YT = TY and XAT = AYT imply X(AT/r) = (AT/r)Y. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37204,6 +37205,14 @@ For any finite family of square rational matrices, assume
 AᵢW = W at every index in a chosen fiber of size r. Then
 [`selectedFixed.sum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedFixed.lean) gives (∑ᵢ Aᵢ)W = rW with the sum
 over that fiber. This formula also holds for r = 0.
+
+For square matrices S and T and r ≥ 1, suppose A and B
+satisfy ABS = S and BAT = T. Assume further that TBS = rBS
+and SAT = rAT. Then [`transfer.product` and `transfer.reverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRangeTransfer.lean)
+give (AT/r)(BS) = S and (BS)(AT/r) = T. If Y commutes
+with T and XAT = AYT, [`transfer.intertwine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRangeTransfer.lean) gives
+X(AT/r) = (AT/r)Y. Thus the intertwining equation only needs
+to hold on the range of T.
 
 #### Evaluating products and intertwining equations
 
