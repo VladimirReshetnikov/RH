@@ -1,6 +1,6 @@
 # `Analysis/Logarithm` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 101 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 103 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -105,3 +105,5 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`PositiveAxis/Bounds/SplitBufferAuxiliaryCertificates`](PositiveAxis/Bounds/SplitBufferAuxiliaryCertificates.lean) | Bounds | Zero-`GRH` split-buffer complementary auxiliary and frame-product certificates wrapping `RationalIntegralColumns.auxiliary_buffer`, `auxiliary_reciprocal`, and `RationalGraphColumns.product_onFrame` (17 theorems: 11 core + 6 `CorrectedGramData`). |
 | [`PositiveAxis/Bounds/FrameSelectionTableCertificates`](PositiveAxis/Bounds/FrameSelectionTableCertificates.lean) | Bounds | Zero-`GRH` prescribed-prefix frame-selection certificates integrating `RationalPolynomialMatrix.selection_left`, `selection_right`, `product_response`, and `transpose_response` with split-buffer auxiliary polynomials (17 theorems: 12 core + 5 `CorrectedGramData`). |
 | [`PositiveAxis/Bounds/ScaledChangeAndSplitAuxCertificates`](PositiveAxis/Bounds/ScaledChangeAndSplitAuxCertificates.lean) | Bounds | Zero-`GRH` scaled non-integral right-change, transposed-change, weighted split-auxiliary, and readout-recovery certificates (17 theorems: 12 core + 5 `CorrectedGramData`). |
+| [`PositiveAxis/Bounds/MonicFamilyAndProductRatioScalarCertificates`](PositiveAxis/Bounds/MonicFamilyAndProductRatioScalarCertificates.lean) | Bounds | Zero-`GRH` monic-extension modular-inverse and signed product-ratio scalar certificates integrated with `CorrectedGramData` (17 theorems: 11 core + 6 `CorrectedGramData`, `[propext, Classical.choice, Quot.sound]`). |
+| [`PositiveAxis/Bounds/MonicNormPlaceAndRootProductCertificates`](PositiveAxis/Bounds/MonicNormPlaceAndRootProductCertificates.lean) | Bounds | Zero-`GRH` monic-norm finite-place budget, determinant comparison, and root-product archimedean cap certificates integrated with `CorrectedGramData` (17 theorems: 11 core + 6 `CorrectedGramData`, `[propext, Classical.choice, Quot.sound]`). |

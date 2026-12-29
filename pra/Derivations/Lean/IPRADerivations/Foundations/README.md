@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **787 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **789 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -752,6 +752,8 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 - [Split-buffer and frame-product valuation budgets](SplitBufferAndFrameProductBudgets.lean) collects pure `Foundations/` complementary cancellation helpers at arbitrary arity `n`: `zt_neg_zero`, `zt_add_neg_cancel`, `zt_neg_add_cancel`, `zle_neg_add_of_le`, `zle_add_of_le_sub`, and `zle_zero_of_eq_zero` (6 theorems, `0` `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports, `[propext, Quot.sound]`).
 - [Frame-selection valuation-splitting budgets](FrameSelectionWeightBudgets.lean) collects pure `Foundations/` valuation-splitting helpers at arbitrary arity `n`: `zt_add_sub_left_cancel`, `zt_add_neg_sub_cancel`, `zt_sub_self_zero`, `zt_neg_sub_eq_sub_neg`, `le_add_monus_right`, and `zle_split_add_of_le` (6 theorems, `0` `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports, `[propext, Quot.sound]`).
 - [Scaled right-change and split-auxiliary valuation budgets](ScaledChangeAndSplitAuxBudgets.lean) collects pure `Foundations/` cancellation helpers at arbitrary arity `n`: `zt_neg_sub_neg_sub_cancel`, `zt_add_sub_comm_cancel`, `zt_sub_zero_eq`, `zt_zero_sub_eq_neg`, `zle_sub_of_add_le_comm`, and `zle_of_eq_and_le` (6 theorems, `0` `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports, `[propext, Quot.sound]`).
+- [Product-ratio and monic-extension scalar valuation budgets](ProductRatioAndMonicScalarBudgets.lean) collects pure `Foundations/` helpers for negated scaled valuation bounds, three-step `zle` chaining, and triple-product positivity (Wave 45, 6 theorems, `[propext, Quot.sound]`).
+- [Monic-norm finite-place valuation budgets](MonicNormPlaceBudgets.lean) collects pure `Foundations/` helpers for transporting negated scaled valuations across equalities and residue-degree multiplications (Wave 46, 6 theorems, `[propext, Quot.sound]`).
 - [Weighted shift and constant-factor valuation budgets](WeightedShiftAndConstantBudgets.lean) collects pure `Foundations/` add-succ bounds, nonneg-scaled negative-product monotonicity, and zero column-shift cost helpers at arbitrary arity `n` (6 theorems, `0` `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports, `[propext, Quot.sound]`).
 - [Factorized valuation budgets and product bounds](FactorizedValuationBudgets.lean) combines three signed valuation estimates, reassociates exponents, and derives p < N + AB + 1 from p ≤ AB.
 - [Power commutation, zero-slack cleared bounds, and unit-power helpers](PowerCommutationAndZeroSlack.lean) collects pure `Foundations/` exponent-commutation identities, zero-slack cleared fraction inequalities, unit-base power simplification, and paired power denominator positivity at arbitrary arity `n` (`pw_comm`, `zero_slack_cleared_le`, `zero_slack_den_pos`, `pw_one_base`, `le_mul_one_of_le`, `unit_power_cleared_le`, `pw_den_pos_pair`).
