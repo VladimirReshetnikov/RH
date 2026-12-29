@@ -6136,6 +6136,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalReadingTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReadingTransfer.lean) | Suppose XU = UT and, at precision s, WU ≡ UT and UV ≡ pʳI. For p-integral pᶜX, W and V, `reading_transfer` gives pᶜ⁺ʳX ≡ pᶜ⁺ʳW at the same precision. |
 | [`Analysis/LinearAlgebra/Gram/RationalTensorReading`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTensorReading.lean) | From K(U ⊗ I) = (U ⊗ I)A, `evaluation_intertwines` derives ev(K)U = U ev(A) exactly for rational evaluation, without integrality assumptions on U. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingLink`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingLink.lean) | For K(U ⊗ I) = (U ⊗ I)A and a local reading of ev(A) through U at a normalized eigenrow, `reading_link` gives a p-integral W with ev(dK) ≡ dW at the row precision. The exponent of d adds the clearing exponent of K to the exponent of the scaled section. |
+| [`Analysis/LinearAlgebra/Local/RationalCommutingPlane`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCommutingPlane.lean) | For a p-integral intertwiner, `cancel_intertwining` removes a common factor p^ℓ from the two actions at a cost of ℓ digits. On a plane for A with AB ≡ pᵉB and UA ≡ 0 at precision 2e + k, `commuting_corner` gives UVB ≡ 0 at precision e + k if p-integral V commutes with A at precision 2e + k. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationCommuting`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationCommuting.lean) | In a resolved field splitting, let e cover both sides and let d = p^ℓ clear K. With p-integral V satisfying ev(dK) ≡ dV at a normalized eigenrow of precision ℓ + 2(2e + k) for k ≥ 1, `evaluation_smith_corner` shows that the lower left block of V in the Smith basis vanishes at precision e + k. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33082,6 +33084,22 @@ p raised to `responseExp` for the splitting. These choices work
 for every in-range translate g. Theorem `evaluation_shear_rows`
 places the rows of its weighted translate in the row space of
 `radicalGram p m`.
+
+#### Stability of the Smith plane under the local action
+
+Use the same resolved splitting of K, normalized eigenrow and
+p-integral V as in the field row test. Set n = 2e + k, d = p^ℓ
+and A = ev(pᵉP). Since P commutes with K, evaluation gives
+A ev(dK) ≡ ev(dK) A at precision ℓ + 2n. Substitute dV for ev(dK)
+and [cancel the common factor d](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCommutingPlane.lean)
+to obtain AV ≡ VA at precision n.
+
+Let B be the first basis columns and U the quotient rows at the
+Smith cut of A. At precision n we have AB ≡ pᵉB and UA ≡ 0,
+so pᵉUVB ≡ UAVB ≡ 0. Thus
+[`evaluation_smith_corner`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationCommuting.lean) gives
+UVB ≡ 0 at precision e + k. The local action is block upper
+triangular at this precision.
 
 #### Comparing the action in local coordinates
 
