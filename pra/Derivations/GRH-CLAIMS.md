@@ -6263,6 +6263,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalArrowMass`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowMass.lean) | For each source give a bijection between two bounded sets of arrow codes. Then `arrowComparison.mass` equates the two total counts. Given a positive entry, `arrowComparison.divide_supported` identifies the quotient codes for equal rational numerators divided by either total. |
 | [`Analysis/LinearAlgebra/Matrices/RationalArrowSupport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowSupport.lean) | Divide each raw row of V by its ordinary arrow count. If every positive entry of a moved count row of mass c selects a raw row U with ordinary mass c, then `rawSupport.normalize` gives the value U/c throughout that support. No positivity is required elsewhere. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCountNormalizer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountNormalizer.lean) | Assume positive degrees and move masses. At every supported endpoint require its ordinary mass to equal the move mass and its degree and weight row to agree with the source. Divide each weight row by its degree and then its ordinary mass. With this Z and the count matrix E, `balancedCounts.product` gives W = EZ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCountTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountTransport.lean) | For a source of degree kH with balanced moves, assume that every endpoint selected by move pH + a has raw row S(LₚT). Then `transportBlocks.factors` supplies the normalized factors for the label totals using a single list of moves. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34322,6 +34323,14 @@ weight row as the source, and its ordinary count must equal
 the move mass. Thus a move from i contributes row i of W
 divided by the degree of i. With E assembled from the count
 rows, [`balancedCounts.product`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountNormalizer.lean) gives W = EZ.
+
+Fix a source of degree kH satisfying the balance conditions
+above. Use [`flatBlocks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountTransport.lean) to read move pH + a at offset a
+in block p. Suppose each endpoint selected by this move has
+raw row S(LₚT) in V. Balance already identifies the ordinary
+count there with the move mass. Dividing V by the ordinary
+counts therefore gives the factors for all k label totals by
+[`transportBlocks.factors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountTransport.lean).
 
 #### Weighted row tests by reversible shears
 
