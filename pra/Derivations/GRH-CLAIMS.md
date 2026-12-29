@@ -6538,6 +6538,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerComposition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerComposition.lean) | For D ≥ (d + 1)(e + 1), read the last row of F(G(S)) on the shift S of size D + 1. Theorem `scalarHorner_composition` proves that these coefficients give F(G(A)) in a single Horner evaluation for every square matrix A of size at most D + 1. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIntegralCompanion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralCompanion.lean) | Horner companions have well-formed entries. For a prime p, `hornerCompanion_integral` gives a p-integral companion from p-integral coefficients and `shift_integral` gives a p-integral shift of every size. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIntegralComposition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralComposition.lean) | For prime p and p-integral F, G, `composition_integral` gives p-integral coefficients from the shift. Under the composition size bounds, `composition_modAt` gives H(A) ≡ F(B) modulo pᵏ whenever A and B are p-integral and G(A) ≡ B modulo pᵏ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedComposedChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedComposedChoice.lean) | For p-integral A, B, F and G with G(A) ≡ B modulo p^(4a + 1), `polynomialChoice_compose` transfers a successful shear test by F on B to a p-integral polynomial test on A under the composition size bounds. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35485,6 +35486,13 @@ gives p-integral coefficients from the shift S. When D ≥ (d + 1)(e + 1)
 and A and B are p-integral matrices of the same size at most D + 1,
 [`composition_modAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralComposition.lean) takes G(A) ≡ B modulo pᵏ to H(A) ≡ F(B)
 at the same precision.
+
+For prime p, let A, B be p-integral m × m matrices and let F, G
+have p-integral coefficients with degree bounds d, e respectively.
+Assume G(A) ≡ B modulo p^(4a + 1) and that F yields an in-range
+shear candidate on B. For D ≥ (d + 1)(e + 1) and m ≤ D + 1,
+[`polynomialChoice_compose`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedComposedChoice.lean) gives p-integral coefficients
+for the composition and an in-range shear candidate on A.
 
 #### Evaluating products and intertwining equations
 
