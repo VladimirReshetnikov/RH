@@ -537,6 +537,45 @@ at most $k$. Even with that dimension bound, the construction
 must produce the correct regular action and the specified test
 $X$ simultaneously.
 
+### Separating the marked coordinate
+
+For fixed complementary coordinates write $B=L_0$, where zero
+is the identity rank at the marked slot. Let $M_i$ act by $i$
+at that slot and by the identity elsewhere. The
+[index calculation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotProduct.lean)
+and [regular action](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRegularSlot.lean)
+give $L_i=M_iB$ and $BB^\top=I$. In particular
+[$B L_i^\top=M_i^\top$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSeparation.lean).
+
+Set $W=UJ$. Theorem
+[`slotDuality.of_axis`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotAxis.lean)
+uses the following identities.
+
+$$
+W=HD,\qquad (DH)B=X^\top,\qquad A(g_i)H=H M_i^\top .
+$$
+
+Taking $R=HB$ gives the dual transfer above. The last equation
+no longer mentions the other coordinates. The middle equation
+still depends on them, and the away operator can depend on them
+as well.
+
+For tuple rank $w$, let $F_w$ act by a deep lift of its forward
+matrix. On the right of each product keep the identity sum $J$.
+Two deep invertible lifts with the same reduction
+[act identically on $J$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseRepresentative.lean).
+Thus [multiplication is exact on that image](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProduct.lean),
+even though lifting entries may change products. Since
+[$J$ commutes with each deep unit](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseCentral.lean),
+the [tested orbit law](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotOrbit.lean) is
+
+$$
+A(g_i)(W F_w)=W F_{i^{-1}w}.
+$$
+
+Neither the slot calculation nor the orbit law needs to divide
+by the size of the kernel.
+
 ## Proposed construction of the weights
 
 1. **Work at the original level first.** Identify each fixed trace
