@@ -5945,6 +5945,15 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedWordReduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedWordReduction.lean) | For p dividing Q with p, Q ≥ 2, `changeBase_word` reduces an ordered product modulo p given reductions of the individual factors. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisedReduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisedReduction.lean) | Given the individual inverse row updates times the deletion of the same line modulo p, `raisingSteps_reduce` reduces the whole product to a word with varying normalized rows. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisedAnnihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisedAnnihilator.lean) | For C = Aₖ⋯A₀B modulo Q, `raisingSteps_no_power_annihilator` excludes H(C)ʲ = 0 for monic H and prime dimension m = j deg H with j ≥ 2. It assumes the raising steps modulo a prime divisor p, BR = I modulo Q and preservation of the line by B modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameScale`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameScale.lean) | For YX = I, `frameScale_image` and `frameScale_fixes` show that I − XY + X(aI)Y scales the image of X by a and fixes the kernel of Y. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResidualReduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResidualReduction.lean) | For p dividing Q, `changeBase_sub` and `changeBase_residual` show that reduction preserves matrix differences and I − XY. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRowLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRowLift.lean) | For moduli p, Q ≥ 2, `lift_row_normalized` shows that repacking a row preserves its value one on a coordinate column, without a divisibility assumption. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameScaleReduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameScaleReduction.lean) | If p divides both Q and a, `changeBase_frameScale_zero` reduces I − XY + X(aI)Y to I − XY modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameShearLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameShearLift.lean) | For a normalized row, `lift_rowShear_inverse` gives a two-sided inverse for its lifted shear. For p dividing Q and a bounded row, `changeBase_rowShearInv` recovers the original inverse shear modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisingLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisingLift.lean) | For p dividing Q, `changeBase_raisingLift` reduces the inverse lifted shear times the line scale Δ to the inverse shear times I − VVᵀ for V = eᵢ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLiftedPath`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLiftedPath.lean) | For p dividing Q, `formSteps_lift` constructs the raising steps from bounded normalized rows modulo p alone. For i < m, `liftedPath_reduce` identifies the reduced product with the corresponding word. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResidualIntertwine`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResidualIntertwine.lean) | Reduction preserves intertwining squares. If LV = I and P = I − VL satisfies PB = CP, `residual_intertwine` gives BV = V(LBV). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLiftedObstruction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLiftedObstruction.lean) | For a prime divisor p of Q, `lineScale_preserves` derives line preservation modulo p from ΔB = CΔ modulo Q. With BR = I modulo Q and prime dimension m = j deg H, `liftedPath_no_power_annihilator` excludes H(W)ʲ = 0 for W the lifted path times B, monic H and j ≥ 2. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32302,6 +32311,24 @@ In prime dimension m = j deg H with j ≥ 2 and H monic,
 [`raisingSteps_no_power_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisedAnnihilator.lean) gives H(C)ʲ ≠ 0
 modulo Q. The arithmetic realization, descent of the global relation
 and variable-size packed Cayley–Hamilton remain open.
+
+#### Constructing the path from normalized rows
+
+For a prime divisor p of Q ≥ 2 and V = eᵢ, [scale the line](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameScale.lean)
+by p with Δ = I − VVᵀ + pVVᵀ. Reduction preserves [differences](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResidualReduction.lean)
+and sends [Δ to I − VVᵀ](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameScaleReduction.lean). For each bounded row Uᵣ
+with UᵣV = 1 modulo p, [lift the entries](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRowLift.lean) by their least
+residues and form the [invertible shear](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameShearLift.lean) Jᵣ. The
+[raising step](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisingLift.lean) Jᵣ⁻¹Δ reduces to I − VUᵣ. Thus
+[`formSteps_lift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLiftedPath.lean) supplies the preceding step identities
+for a nonempty path from the normalized rows alone.
+
+The [square ΔB = CΔ](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResidualIntertwine.lean) for adjacent lattices, taken
+modulo Q, suffices to show that B preserves the line modulo p.
+Indeed BV then lies in the kernel of I − VVᵀ. With BR = I modulo Q,
+[`liftedPath_no_power_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLiftedObstruction.lean) gives the same
+obstruction for the constructed path times B. Identifying the actual
+arithmetic maps with these lifts and verifying the square remain open.
 
 #### A prime product for the selected progression
 

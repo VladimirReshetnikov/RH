@@ -1844,6 +1844,21 @@ In prime dimension $m=j\deg H$ with $j\ge 2$ and $H$ monic,
 $H(C)^j\ne 0\bmod Q$. The arithmetic application still needs these
 step identities and the descent of an annihilating relation to $Q$.
 
+### Explicit lifts from the row test
+
+Fix $V=e_i$ and let $\Delta=I-VV^\top+pVV^\top$ modulo $Q$.
+For a prime divisor $p$ of $Q$, each bounded row $U_r$ with
+$U_rV=1\bmod p$ determines a [lifted shear](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameShearLift.lean) $J_r$
+using the least residues of its entries. The [path](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLiftedPath.lean) uses
+$A_r=J_r^{-1}\Delta$, so $A_r\bmod p=I-VU_r$ follows from the row test.
+
+The [adjacent-lattice square](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResidualIntertwine.lean) $\Delta B=C\Delta\bmod Q$
+implies $(I-VV^\top)BV=0\bmod p$, hence $B$ preserves the line modulo $p$.
+If $BR=I\bmod Q$, $W=A_k\cdots A_0 B$, $H$ is monic and $m=j\deg H$
+is prime with $j\ge 2$, [`liftedPath_no_power_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLiftedObstruction.lean)
+gives $H(W)^j\ne 0\bmod Q$. The actual arithmetic maps still need
+to be identified with these representatives and shown to fit the square.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
