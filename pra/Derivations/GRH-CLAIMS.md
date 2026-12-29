@@ -6282,6 +6282,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedCode`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedCode.lean) | For prime p and e ≥ 2a, read a pair of cleared arrows from a bounded canonical matrix pair between two shear frames. A marked move gives equal frame degrees by `markedCode_degree`. For an in-range index, `markedCode_reverse` reverses the index and swaps the original pair, recovering both on the return. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBoundedArrowTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBoundedArrowTest.lean) | The bit test `validBit_iff` recognizes valid matrix pairs. For two m × m integer matrices with entries of absolute value at most H, `valid_of_entries` gives a valid pair of canonical codes with cap `matrixCap` computed from m and H. |
 | [`Analysis/LinearAlgebra/Matrices/RationalArrowLists`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowLists.lean) | Count the accepted decorations of each move at each target. For a nonzero count, `first_spec` selects an accepted decoration in range. Given the reversal test for each ordered pair, `reversals` supplies the decorated reversal for these counts. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveAddition`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveAddition.lean) | For P = hq with P, q ≥ 2 and constant shear counts, `shearSumIndex_spec` encodes addition of labels modulo q and solution words modulo P. Index zero represents the zero pair. By `shearSumIndex_return`, adding the encoded opposite undoes translation. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33419,6 +33420,14 @@ taking the rank of −Z modulo P over the label −R modulo q.
 The rank may change. Theorem [`shearReverseIndex_spec`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearIndex.lean)
 shows that this new rank selects −Z and a second reversal recovers
 both R and j.
+
+Assume P = hq, P, q ≥ 2 and constant shear counts. Add
+labels modulo q and solution words modulo P. Scaling the
+label by h kills carries modulo P, so the resulting pair
+again gives a move. The index of that move lies in range
+by [`shearSumIndex_spec`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveAddition.lean). The zero pair has index zero.
+After adding a move, adding its encoded opposite recovers
+the starting index by [`shearSumIndex_return`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveAddition.lean).
 
 #### Closing a shear frame under its moves
 
