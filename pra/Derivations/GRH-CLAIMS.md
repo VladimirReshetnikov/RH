@@ -6701,6 +6701,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCommonSignatures`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCommonSignatures.lean) | For m ≥ 1, equality of the first m rational power traces gives equality at every exponent by `sameTraces.power`. Theorem `sameTraces.signature` then gives identical trace signatures at every length and precision. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceInvertible`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceInvertible.lean) | For prime p and p-integral m × m matrices with equal first m rational power traces, `frameTest_eq_of_traces` gives equal invertibility tests modulo p. The proof lifts a successful test to an integral inverse and transfers it using the determinant. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedInvariance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedInvariance.lean) | For prime p, m ≥ 1 and p-integral matrices with equal first m rational power traces, `listedValue.eq_of_traces` gives equal filter outputs for a fixed input weight. Theorem `listedValue.intertwine` applies this to a rational change of basis, even when the change of basis is not integral. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPiecePush`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPiecePush.lean) | For prime p and p-integral polynomial coefficients, `pieceClass.push` sends any p-integral lift of a selected code modulo p^(5a + 1) back into the shear piece. It preserves the scaled code and the first m rational power traces. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36601,6 +36602,13 @@ matrices. The change of basis itself can have denominators
 divisible by p. In [`listedWeights.at_trace_class`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedInvariance.lean), the matrix
 used for testing can change while the input weight is still
 read at the original code.
+
+For prime p and p-integral polynomial coefficients, choose a
+scaled code j modulo p^(5a + 1) in a shear piece. Any p-integral
+lift Y of j can replace the canonical lift. Theorem
+[`pieceClass.push`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPiecePush.lean) returns Y to the original frame,
+giving a matrix in the piece with scaled code j and the same
+first m rational power traces as Y.
 
 #### Evaluating products and intertwining equations
 
