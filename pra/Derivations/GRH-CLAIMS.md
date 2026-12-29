@@ -5800,6 +5800,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalIdempotentDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdempotentDeterminant.lean) | For a rational idempotent Q, `determinant_shift` gives det(I + cQ) = (1 + c)^rank(Q). For c > 0, `trace_eq_of_determinant_shift` recovers equality of traces from equality of the shifted determinants. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEqualRankImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualRankImage.lean) | For nested rational idempotents, `eq_of_nested_rank` gives equality from equal ranks. For nested column spaces with a common positive metric, `fixes_of_equal_rank` gives the reverse inclusion even for unequal widths. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRankPlateau`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRankPlateau.lean) | For a family with m rows, `index_spec` gives i ≤ m where the rank does not increase. If the next projector fixes the current columns there, `fixes_next` proves the converse. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMetricNormZero`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMetricNormZero.lean) | For positive rational metrics and an orthogonal projector E, `zero_on_projector` gives AE = 0 from tr(A∗AE) ≤ 0, including rectangular A. Here A∗ is the metric adjoint. |
+| [`Analysis/LinearAlgebra/Matrices/RationalIdentityVector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdentityVector.lean) | For row-major vectorization, `slide` gives (X ⊗ I)vec(I) = (I ⊗ Xᵀ)vec(I). Theorem `zero_of_left` recovers X = 0 if the left side vanishes. |
+| [`Analysis/LinearAlgebra/Matrices/RationalEqualizerTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualizerTrace.lean) | For positive metrics G and H, let E be an orthogonal projector for G ⊗ H fixing vec(I). If X is self-adjoint for G and its left and right actions agree on the image of E, `zero_of_equalizer_trace` gives X = 0 from tr((X ⊗ Xᵀ)E) ≤ 0. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCommutatorPowers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommutatorPowers.lean) | For C = A ⊗ I − I ⊗ Aᵀ, `mixed_zero` factors the trace at power zero. The recurrence `mixed_succ` subtracts the term with the second offset increased from the term with the first offset increased. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCommutatorMoments`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommutatorMoments.lean) | If X and U, and also Y and V, have matching traces against the first N powers of A starting at the identity, `commutator_moments` transfers these equalities to X ⊗ Yᵀ and U ⊗ Vᵀ against the first N powers of A ⊗ I − I ⊗ Aᵀ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31750,6 +31755,21 @@ next span forces equality of ranks and hence
 One application is to columns formed by vectorizing successive powers.
 The result compares two consecutive spans. Extending that equality to
 higher powers requires showing that multiplication preserves the span.
+
+#### Trace tests on a commutator
+
+Write C = A ⊗ I − I ⊗ Aᵀ. Suppose tr(XAⁱ) = tr(UAⁱ) and
+tr(YAⁱ) = tr(VAⁱ) for 0 ≤ i < N. Then X ⊗ Yᵀ and U ⊗ Vᵀ
+have [matching traces against Cᵏ](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommutatorMoments.lean) for 0 ≤ k < N.
+Each [recursion step](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommutatorPowers.lean) raises the first exponent in
+one term and the second in the other, then subtracts the two terms.
+
+For positive metrics G and H, let E be an orthogonal projector for G ⊗ H
+fixing [the vectorized identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdentityVector.lean). If X is self-adjoint
+for G and X ⊗ I agrees with I ⊗ Xᵀ on the image of E, then
+tr((X ⊗ Xᵀ)E) is the [squared norm](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMetricNormZero.lean) of (X ⊗ I)E.
+A nonpositive trace therefore [forces X = 0](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualizerTrace.lean).
+The test assumes such a projector and the trace inequality.
 
 #### A prime product for the selected progression
 
