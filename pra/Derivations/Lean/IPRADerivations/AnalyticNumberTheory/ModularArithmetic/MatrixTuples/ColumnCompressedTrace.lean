@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnCompressedComparison
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnOmissionTrace
 
-/-! # Trace approximation from exact slot compressions
+/-! # Trace approximation from exact slot traces
 
 The coarse comparison is exact before filtering. The entire
 tolerance at the original level is available for the omitted
@@ -34,7 +34,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {G H A B P Q K I Z F D O : PTm 2}
   {q p d f l s X Y j r t a L x E v h k R c U m y b V e z : PTm n}
   {u u' o o' S S' C C' J J' N M t₀ g b₀ e₀ H₁ H₂ D₁ D₂ : PTm n}
 
-theorem traceApproximation_of_slotCompressions (hf : Γ ⊢[PRAAx] field q d)
+variable (hf : Γ ⊢[PRAAx] field q d)
     (alg : Γ ⊢[PRAAx] isRatField E v h)
     (prec : Γ ⊢[PRAAx] le (signatureDepth a d h) k)
     (row : Γ ⊢[PRAAx] unitBasisEigenrow q k E v h R)
@@ -49,8 +49,12 @@ theorem traceApproximation_of_slotCompressions (hf : Γ ⊢[PRAAx] field q d)
     (neg : Γ ⊢[PRAAx] levelExtension B Q q a d h u' e z o' S' C' V J')
     (classes : Γ ⊢[PRAAx] characteristicClasses K I Z q d N M t₀)
     (front : Γ ⊢[PRAAx] signaturePrefix G Z q a d h L (readingContext q a d h v R x) M t₀)
-    (first : Γ ⊢[PRAAx] slotCompression A q p d f j r t a h c U m y l X H₁ D₁)
-    (second : Γ ⊢[PRAAx] slotCompression B q p d f j r t a h b V e z s Y H₂ D₂)
+
+include hf alg prec row hd fam depth act comm act' comm' pos neg classes front
+
+theorem traceApproximation_of_exactSlotTraces
+    (first : Γ ⊢[PRAAx] exactSlotTrace A q p d f j r t a h c U m y l X)
+    (second : Γ ⊢[PRAAx] exactSlotTrace B q p d f j r t a h b V e z s Y)
     (est : Γ ⊢[PRAAx] omissionEstimates G K I (differenceTable (traceTable A) (traceTable B))
       F D O q d a h L (readingContext q a d h v R x) N M t₀
       (pairT (actionArgs c U m y) (actionArgs b V e z)) g b₀ e₀
@@ -65,16 +69,29 @@ theorem traceApproximation_of_slotCompressions (hf : Γ ⊢[PRAAx] field q d)
   have hd' := hf.andE₂.andE₁
   unfold coarseComparison
   ipra_enter [hi] with [hp,hd',ht,classes,front,first,second] using [Fermat.subst_prime,
-    subst_characteristicClasses,subst_signaturePrefix,subst_slotCompression,subst_near,subst_fixedTrace,
+    subst_characteristicClasses,subst_signaturePrefix,subst_exactSlotTrace,subst_near,subst_fixedTrace,
     subst_coarseIntegral,subst_keyCount,subst_listedLiftArgs,subst_listedArgs,subst_actionArgs,
     subst_readingContext,subst_tupleDual,subst_traceScale,subst_pairT]
   have rows := est.allOpen.wk.impE hi
   simp only [Syn.shift,subst_readingContext,subst_traceScale,PTm.subst_mul,InductTactics.subst_two,
     subst_pairT,subst_actionArgs] at rows
   have loss := omissionEstimate.retain hp hd' ht classes front rows
-  exact near.congr (slotCompression.difference first second hi)
+  exact near.congr (exactSlotTrace.difference first second hi)
     (coarseIntegral.listed G _ _ _ _ _ _ _ _ _ _ _ _).eqSymm loss
 
+theorem traceApproximation_of_slotCompressions
+    (first : Γ ⊢[PRAAx] slotCompression A q p d f j r t a h c U m y l X H₁ D₁)
+    (second : Γ ⊢[PRAAx] slotCompression B q p d f j r t a h b V e z s Y H₂ D₂)
+    (est : Γ ⊢[PRAAx] omissionEstimates G K I (differenceTable (traceTable A) (traceTable B))
+      F D O q d a h L (readingContext q a d h v R x) N M t₀
+      (pairT (actionArgs c U m y) (actionArgs b V e z)) g b₀ e₀
+      (two * traceScale q p d f l s X Y j r t)) :
+    Γ ⊢[PRAAx] traceApproximation companionCoefficients residueProgram
+      (listedMasses G H (differenceTable (traceTable A) (traceTable B))) q p d f l s X Y j r t :=
+  traceApproximation_of_exactSlotTraces hf alg prec row hd fam depth act comm act' comm' pos neg
+    classes front (slotCompression.exactTrace first) (slotCompression.exactTrace second) est
+
+#print axioms traceApproximation_of_exactSlotTraces
 #print axioms traceApproximation_of_slotCompressions
 
 end LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.ColumnFrames.PrimaryFamily

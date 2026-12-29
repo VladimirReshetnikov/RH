@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnSlotCompression
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnExactSlotTrace
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnSampleTrace
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalUniformDistance
 
@@ -21,7 +21,6 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded
 open PackedRectangle (deepLifts listedLiftArgs subst_listedLiftArgs traceTable actionArgs
   subst_actionArgs coarseIntegral subst_coarseIntegral keyCount subst_keyCount)
-open RationalDivision (subtract_congr)
 open RationalFiniteSum (near subst_near)
 open RationalMatrixAverages (differenceTable)
 
@@ -36,8 +35,7 @@ theorem slotCompression.difference
       q d (keyCount q a d h) (listedLiftArgs q a d h)
       (pairT (actionArgs c U m y) (actionArgs b V e z)) (tupleDual q d i) ≐
       fixedTrace q p d f l s X Y j r t i :=
-  (coarseIntegral.difference _ _ _ _ _ _ _ _ _ _).eqTrans
-    (subtract_congr (slotCompression.trace pos hi) (slotCompression.trace neg hi))
+  exactSlotTrace.difference (slotCompression.exactTrace pos) (slotCompression.exactTrace neg) hi
 
 theorem slotCompression.coarse (ht : Γ ⊢[PRAAx] le one T)
     (pos : Γ ⊢[PRAAx] slotCompression A q p d f j r t a h c U m y l X S D)

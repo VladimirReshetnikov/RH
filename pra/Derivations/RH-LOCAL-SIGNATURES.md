@@ -454,21 +454,59 @@ the test on the deep space. Write $B(i)$ for the
 [normalized sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseOperator.lean)
 of deep action matrices whose reduction modulo $q$ is
 `tupleDual q d i`. If the deep and regular dimensions are $m$
-and $k$, choose rational matrices $S$ of size $m\\times k$
-and $D$ of size $k\\times m$, independent of $i$, satisfying
+and $k$, choose rational matrices $S$ of size $m\times k$
+and $D$ of size $k\times m$, independent of $i$, satisfying
 
 $$
-DUS=X,\\qquad UB(i)=USL_iD\\quad\\text{for every }i.
+DUS=X,\qquad UB(i)=USL_iD\quad\text{for every }i.
 $$
 
 [Cyclicity of the rectangular trace](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceCompression.lean)
-gives $\\operatorname{tr}(UB(i))=\\operatorname{tr}(L_i X)$.
+gives $\operatorname{tr}(UB(i))=\operatorname{tr}(L_i X)$.
 The maps need no inverse relation. Applying the identity for
 each sign and [subtracting](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedComparison.lean)
 gives the fixed trace exactly. Each of the two remaining sums
 in the table may now be as large as $1/(4T)$. The construction
 of compatible deep actions and maps and the two arithmetic
 estimates remain open.
+
+### Reduction to the identity fibre
+
+Theorem [`traceApproximation_of_exactSlotTraces`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedTrace.lean)
+uses the scalar identity separately for each sign. Thus one sign
+can use compression and the other the following construction.
+
+Write $J$ for the sum of actions over all deep indices that
+reduce to the identity modulo $q$, multiplied by the same
+scalar $c$ used in $B(i)$. Let $g_i$ be the
+[entrywise lift](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseLift.lean)
+of the inverse matrix `tupleDual q d i`. Its left translation
+permutes the deep indices and [carries the identity fibre](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseTranslation.lean)
+onto the fibre of that inverse. Multiplicativity gives
+[$B(i)=A(g_i)J$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseAction.lean).
+Commutation with the away test then gives
+[$UB(i)=A(g_i)UJ$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotLift.lean).
+
+For [dual transfer](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotDuality.lean),
+choose $m\times k$ maps $H,R$ and a $k\times m$ map $D$ satisfying
+
+$$
+UJ=HD,\qquad DR=X^\top,\qquad A(g_i)H=R L_i^\top\quad\text{for every }i.
+$$
+
+The two maps $H,R$ can differ because $L_i$ also acts on the
+other coordinates. The [rectangular trace identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDualTraceTransfer.lean)
+gives
+
+$$
+\operatorname{tr}(UB(i))=\operatorname{tr}(R L_i^\top D)
+=\operatorname{tr}(L_i^\top X^\top)=\operatorname{tr}(L_i X).
+$$
+
+This leaves one sum $J$ and the relations on the columns of $H$.
+The factorization still imposes rank conditions. In particular
+$\operatorname{rank} X\le m$. The proof does not identify $J$
+with a projection or assume a particular normalization of $c$.
 
 ## Proposed construction of the weights
 
