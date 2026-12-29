@@ -6899,6 +6899,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalFiberTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFiberTrace.lean) | For a label j, `fiberOperator` multiplies the sum of the matrices Aᵢ with tag j by a scalar c. Theorem `fiberOperator.sum_eq` gives the sum of their weights c·tr(F Aᵢ) as one trace pairing with F. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseOperator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseOperator.lean) | For a matrix residue X modulo p, `coarseOperator` scales the sum of action matrices whose lifts reduce to X. Theorem `coarseIntegral.trace` gives the raw coarse integral of the trace table as the trace pairing of this operator with the test matrix. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCompression`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCompression.lean) | Let Bᵢ be the scaled coarse operator at tupleDual(q,d,i) and Lᵢ the regular action at the corresponding marked slot. If DUS = X and UBᵢ = USLᵢD with the same rectangular maps for all in-range i, `slotCompression.trace` equates the coarse integral with the shifted trace for X. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedComparison`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedComparison.lean) | Given a slot compression for each sign at the same marked coordinate, `slotCompression.difference` identifies the raw signed coarse mass at tupleDual(q,d,i) with the fixed trace at i for every in-range i. Theorem `slotCompression.coarse` gives the coarse comparison at any scale T ≥ 1. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37899,6 +37900,14 @@ rectangular maps S and D satisfying DUS = X and
 UBᵢ = USLᵢD for every in-range i. Theorem
 [`slotCompression.trace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCompression.lean) identifies the raw coarse mass
 with the shifted trace tr(LᵢX).
+
+Use the same marked coordinate on both sides. The two
+compressions can use different dimensions, numbers of
+regular copies, maps and scale factors. Theorem
+[`slotCompression.difference`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedComparison.lean) gives an exact equality
+between the raw signed mass at tupleDual(q,d,i) and the
+fixed trace at i. Hence [`slotCompression.coarse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedComparison.lean) holds
+at every scale T ≥ 1 before filtering.
 
 #### Evaluating products and intertwining equations
 
