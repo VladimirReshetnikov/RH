@@ -6284,6 +6284,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalArrowLists`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowLists.lean) | Count the accepted decorations of each move at each target. For a nonzero count, `first_spec` selects an accepted decoration in range. Given the reversal test for each ordered pair, `reversals` supplies the decorated reversal for these counts. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveAddition`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveAddition.lean) | For P = hq with P, q ≥ 2 and constant shear counts, `shearSumIndex_spec` encodes addition of labels modulo q and solution words modulo P. Index zero represents the zero pair. By `shearSumIndex_return`, adding the encoded opposite undoes translation. |
 | [`Analysis/LinearAlgebra/Local/RationalArrowBits`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalArrowBits.lean) | The primitive recursive test `arrowPairBit` checks p-integrality and both product, projector and action comparisons at precision 2e + k. Theorem `arrowPairBit_iff` identifies acceptance with the arrow pair predicate. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedBit.lean) | For any reader of the two local arrows, `markedBit_iff` identifies acceptance with the marked code predicate. The test checks the canonical pair, the local arrow relations, the decoded move and both marks. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33753,6 +33754,13 @@ For an in-range move, [`markedCode_reverse`](Lean/IPRADerivations/AnalyticNumber
 index from S and T and swaps the stored codes. The new index
 and decoration are in range. A second reversal recovers both
 even if several stored codes give the same local readings.
+
+For a fixed move index and decoration, [`codeBit_iff`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedBit.lean)
+checks the bounded canonical pair, both local arrows, the
+decoded move and the two marks. Substituting the readings
+of S and T from the stored codes gives [`markedBit_iff`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedBit.lean).
+Thus the same bounded test works for any arithmetic reader
+of the local arrows.
 
 #### Normalizing a row of counts
 
