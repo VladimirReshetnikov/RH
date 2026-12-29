@@ -6638,6 +6638,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellSelection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellSelection.lean) | A sample belongs to cell j exactly when it preserves the scaled lattice and has code j there, by `cellSelection_iff`. Theorem `cellMass_selectedTerms` adds the signed weights of those samples. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepSelection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepSelection.lean) | For a code j accepted by the chart, `deepCode.cellSelection_eq` gives the same membership decision for any two p-integral samples agreeing modulo p^(6a + 1) at prime p. The change of coordinates loses at most *a* digits, leaving the required 5a + 1 digits. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectedError`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedError.lean) | For T ≥ 1, let W and V differ by at most 1/T. If the bits b and c agree or V is the designated zero code, `near_selected` bounds the difference between bW and cV by 1/T. Theorem `natCode_selected` shows that multiplying by a bit gives the same rational value as selecting the weight or zero. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformDistance`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformDistance.lean) | For T ≥ 1, suppose x and y differ by at most 1/(4T). If each value changes by at most 1/(4T), `near.transport` bounds the new difference by 1/T. Theorems `near.symm` and `near.weaken` allow exchanging the two values and increasing the tolerance. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36143,6 +36144,13 @@ For bits b and c, [`near_selected`](Lean/IPRADerivations/Analysis/LinearAlgebra/
 |bW − cV| ≤ 1/T if b = c or V is the designated zero code.
 The tests can therefore disagree at a sample whose second weight
 has that code.
+
+An absolute error bound is symmetric by [`near.symm`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformDistance.lean).
+For D ≥ T ≥ 1, [`near.weaken`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformDistance.lean) turns a bound of 1/D
+into one of 1/T. Equal rational values meet every such bound by
+[`near.of_rationalEq`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformDistance.lean). If two values differ by at most
+1/(4T) and each changes by at most 1/(4T), [`near.transport`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformDistance.lean)
+bounds the difference between the new values by 1/T.
 
 #### Evaluating products and intertwining equations
 
