@@ -6829,6 +6829,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityLifts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityLifts.lean) | For a selected shear cell at prime p, `pieceClass.sourceIdentity_iff` and `pieceClass.targetIdentity_iff` characterize membership in each identity fiber by existence of exactly conjugate p-integral lifts at signature precision. The opposite residue must be the identity code. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedImage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedImage.lean) | For a selected shear cell at prime p, `linksUnits.carries` shows that equivariance for matching units maps every target fixed X to a source fixed EX. The identity action need only fix the columns of X. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFixedPreimages`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFixedPreimages.lean) | Suppose each matrix in a selected fiber fixes D and ED = J. If JX = X, `fixedPreimage.compose` gives a common fixed preimage DX of X under E. If E is injective on the common fixed space, `fixedPreimage.unique` gives DEY = Y for each fixed Y with J(EY) = EY. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedBijection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedBijection.lean) | At prime p, suppose D is fixed by the target identity fiber and ED is the source average. Then `liftsProjection.backward` gives EDX = X for source fixed X. In a selected shear cell, equivariance on matching units and injectivity on the target fixed space give DEY = Y for target fixed Y by `liftsProjection.forward`. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37439,6 +37440,15 @@ is injective on the common fixed space. For each fixed Y
 with J(EY) = EY, [`fixedPreimage.unique`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFixedPreimages.lean) then gives
 D(EY) = Y. These implications use no idempotence assumption
 on J.
+
+At prime p let J be the average over the source identity
+fiber. Choose D fixed by the target identity fiber with ED = J.
+Then [`liftsProjection.backward`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedBijection.lean) maps source fixed X to
+target fixed DX with EDX = X. In a selected shear cell,
+suppose E intertwines matching units and is injective on
+the target fixed space. For target fixed Y, equivariance
+puts EY in the source fixed space. Thus J(EY) = EY and
+[`liftsProjection.forward`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedBijection.lean) gives D(EY) = Y.
 
 #### Evaluating products and intertwining equations
 
