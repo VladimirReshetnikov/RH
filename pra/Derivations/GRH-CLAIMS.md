@@ -6629,6 +6629,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartCells`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartCells.lean) | A chart tests a matrix code without inspecting the individual samples in that cell. By `cellTerms_at`, a code contributes the total weight of its cell if the chart accepts it, and zero otherwise. |
 | [`Analysis/LinearAlgebra/Local/RationalMaskedError`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedError.lean) | For T ≥ 1, `near_mask` preserves an error bound of 1/T when both values use the same selection bit. The bound is needed only when the bit is one. By `natCode_band_weight`, a bit multiplying a natural count can instead select the whole weighted term. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleCells`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSampleCells.lean) | For prime p, `chartMass_cells` computes the total weight of samples detected by a chart at X by adding the weights of the cells that pass its test. Each cell groups all samples with the same code in the scaled coordinates. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCellError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCellError.lean) | For prime p and T ≥ 1, suppose a chart has S possible matrix codes. If the sample mass at each accepted code j differs from C·D(j) by at most 1/((S + 1)T), `cellError.record` bounds the difference between the two chart totals by 1/T. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36047,6 +36048,13 @@ chart test. By [`chartMass_cells`](Lean/IPRADerivations/AnalyticNumberTheory/Mod
 over the samples gives exactly the sum of the accepted cell
 weights. The sample list and the list of cells can have different
 lengths.
+
+Fix a chart at X and let S be the number of matrix codes at its
+modulus. At each accepted code j compare the sample mass with
+C·D(j). Both contributions vanish at rejected codes. For prime p
+and T ≥ 1, [`cellError.record`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCellError.lean) turns a bound of 1/((S + 1)T)
+on each accepted code into a bound of 1/T on the chart totals.
+The number of samples does not enter this bound.
 
 #### Evaluating products and intertwining equations
 
