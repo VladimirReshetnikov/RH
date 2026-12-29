@@ -2042,6 +2042,22 @@ the quotient, identifying its local action and verifying both conditions
 remain open. A formal coefficient identity in $E[X]$ still needs a proof
 of the degree relation and an evaluation argument to give this presentation.
 
+There is also a direct splitting test for $A$ of prime dimension $b$.
+Give a nonzero proper field projector $P$ with $PAP=AP$. The
+[prime-dimensional descent](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeSplitting.lean) selects one scalar $Z$.
+For an exact field quotient $KX=XA$ of dimension at least two with
+$XY=I$, [`quotient_prime_split`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePrimeSplitting.lean) tests
+the evaluation of $K$ at a normalized row for the precision determined
+by $K + I \otimes Z$ and exponent $bh$. If that evaluation is
+$p$-integral and satisfies the path modulo $p$,
+then $A$ has a nonzero proper commuting projector.
+
+On the ordinary trace order, [`level_split_test`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceSplitting.lean)
+supplies $p$ above the given bound and a normalized row at that precision.
+The arithmetic construction still has to provide the quotient and
+section and verify both conditions at the supplied row. The resulting
+conjugacy of radical translates still needs an averaging argument.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.

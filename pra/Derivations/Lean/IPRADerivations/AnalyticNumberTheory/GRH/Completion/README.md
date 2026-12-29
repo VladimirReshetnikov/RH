@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,978 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,979 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -520,6 +520,13 @@ of dimension at least two with KX = XA and XY = I. The
 above the bound and a normalized row for the proposed factor.
 Excluding the proposed pointwise monic power still requires integrality
 of the evaluated quotient and the path modulo this prime.
+
+For the same A and quotient, give a nonzero proper field projector
+P with PAP = AP. Theorem [`level_split_test`](OrdinaryTraceSplitting.lean)
+supplies a prime p above the bound and a row at the precision for the
+shift selected from A and P. To obtain a nonzero proper projector
+commuting with A, the arithmetic data must still show that K evaluated
+at this particular row is p-integral and satisfies the path modulo p.
 
 [Adjoin the five conductor factors](OrdinaryTraceExtension.lean)
 over a tower with limit above `11`. They
