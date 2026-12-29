@@ -6898,6 +6898,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseDifference`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseDifference.lean) | For two weight tables with independent parameters and a common residue test, `coarseIntegral.difference` gives the coarse integral of their difference as the difference of their coarse integrals. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFiberTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFiberTrace.lean) | For a label j, `fiberOperator` multiplies the sum of the matrices Aᵢ with tag j by a scalar c. Theorem `fiberOperator.sum_eq` gives the sum of their weights c·tr(F Aᵢ) as one trace pairing with F. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseOperator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseOperator.lean) | For a matrix residue X modulo p, `coarseOperator` scales the sum of action matrices whose lifts reduce to X. Theorem `coarseIntegral.trace` gives the raw coarse integral of the trace table as the trace pairing of this operator with the test matrix. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCompression`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCompression.lean) | Let Bᵢ be the scaled coarse operator at tupleDual(q,d,i) and Lᵢ the regular action at the corresponding marked slot. If DUS = X and UBᵢ = USLᵢD with the same rectangular maps for all in-range i, `slotCompression.trace` equates the coarse integral with the shifted trace for X. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37889,6 +37890,15 @@ Use each lift’s residue modulo p as its tag. For residue X,
 with that tag. By [`coarseIntegral.trace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseOperator.lean), the raw coarse
 integral at X equals the trace pairing of this sum, including
 its scale, with the test matrix.
+
+For each tuple index i, let Bᵢ be the scaled coarse operator
+at tupleDual(q,d,i), and let Lᵢ be the regular action for
+the corresponding value of the marked coordinate. The
+condition [`slotCompression`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCompression.lean) asks for a single pair of
+rectangular maps S and D satisfying DUS = X and
+UBᵢ = USLᵢD for every in-range i. Theorem
+[`slotCompression.trace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCompression.lean) identifies the raw coarse mass
+with the shifted trace tr(LᵢX).
 
 #### Evaluating products and intertwining equations
 
