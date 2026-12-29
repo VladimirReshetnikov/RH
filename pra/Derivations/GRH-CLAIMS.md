@@ -6395,6 +6395,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalRowPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowPrecision.lean) | For S of size k × m and D of size r × m, `rowScale` gives a positive threshold T. If G has all rows in the row space of S and D − G has entrywise absolute bound 1/T, `inRows_at_scale` puts the rows of D in that same space. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointRow`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointRow.lean) | For prime p and m ≥ 1, `pointRow_at` reads column j of the identity row of the weighted residue sum as the point sum at W(j)⁻¹. For a valid list, `pointRow_rows` puts this row in the radical Gram row space. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointError.lean) | For prime p and m ≥ 1, compute T = `pointScale` from the target D and the radical Gram matrix. If one valid list gives absolute error at most 1/T at every column, `inRows_of_pointError` puts D in the radical Gram row space. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFixedTraceError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFixedTraceError.lean) | For q, p ≥ 2, j < f and in-range outer indices, `fixedTraceError_point` transfers a pointwise error bound on the simultaneous trace difference to the corresponding section of the reordered row. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34590,6 +34591,13 @@ n is the code of DZ, [`pointScale`](Lean/IPRADerivations/AnalyticNumberTheory/Mo
 For one valid list with |D(j) − G(j)| ≤ 1/T at every column,
 [`inRows_of_pointError`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPointError.lean) gives exact membership of D in the
 row space of S.
+
+Fix q, p ≥ 2, a slot j < f and in-range outer indices r and t.
+For each local index v, [`shiftedSection_error`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFixedTraceError.lean) identifies
+the difference between the section entry and the point sum
+with the error computed from the two simultaneous traces.
+Thus [`fixedTraceError_point`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFixedTraceError.lean) transfers the same bound to
+the whole section.
 
 #### Evaluating products and intertwining equations
 
