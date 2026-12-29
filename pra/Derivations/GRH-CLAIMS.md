@@ -6120,6 +6120,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationSylvester`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationSylvester.lean) | For p-integral matrices over the algebra and a p-integral rational input X, `rationalEvaluation_sylvester` transfers the cleared Sylvester equation to the precision of the normalized eigenrow, preserving the two factors of the projector scale and the label multiplier. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationScale`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationScale.lean) | If c = pᵉ clears an algebra-linear projector P, `integral_scaledEvaluation` and `evaluation_projector` give a p-integral A = ev(cP) with A² ≡ cA at the positive precision of the normalized eigenrow. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationResponse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationResponse.lean) | Fix k ≥ 1 and a resolved splitting of K. Suppose c = pᵉ clears its projector P and d = p^ℓ clears K. At a normalized eigenrow of precision ℓ + 2(2e + k) with ev(dK) ≡ dV, `evaluation_all_responses` gives integral responses for ev(cP) and V with one multiplier for all p-integral square inputs. |
+| [`Analysis/LinearAlgebra/Matrices/RationalDetectingBlock`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDetectingBlock.lean) | For a nonzero square matrix P over a field in its rational block representation, `detects` selects an invertible block of P and gives a right inverse computed from P and its dimensions. |
+| [`Analysis/LinearAlgebra/Local/RationalSectionVisibility`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSectionVisibility.lean) | If p-integral L and U satisfy LU ≡ I modulo pᵏ in positive dimension with k ≥ 1, `section_visible` shows that UL is nonzero modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalBlockDetection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockDetection.lean) | If pᵉ clears the inverse of the selected block of a nonzero field matrix P, `recover_tensor_factor` takes vanishing of (I ⊗ D)(pᵉP) at precision 2e + k to vanishing of D at precision k. |
+| [`Analysis/LinearAlgebra/Local/RationalVisibilityExponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalVisibilityExponent.lean) | For any e at least `splitCost`, `clear_both` shows that pᵉ clears P, I − P and the selected block inverses for both matrices. |
+| [`Analysis/LinearAlgebra/Gram/RationalEvaluationVisibility`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationVisibility.lean) | If pᵉ clears a nonzero field matrix P and its selected block inverse, `evaluation_visible` gives a nonzero evaluation of pᵉP at precision 2e + k for k ≥ 1 and every normalized eigenrow of at least that precision. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalShear.lean) | Lift the base-p digits of a shear label to a p-integral matrix X. For p-integral W and T at k ≥ 1, `shearCount_lift_modAt` uses one p-integral solution of WZ + HWX ≡ ZT modulo pᵏ to identify the shear count with the homogeneous count. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResponseCounts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResponseCounts.lean) | At k ≥ 1, `constantShearCounts_of_onto` gives the homogeneous count for every shear label from solvability for all scaled rectangular targets. Theorem `plane_shear_counts` applies it to the two compressed actions given a frame and responses for all p-integral square inputs. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSmithShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSmithShear.lean) | Given a scaled projector at the required precision, distinct from zero and the scaled identity, and a common multiplier for all ambient responses, `smith_shear_counts` gives a proper Smith cut and constant shear counts. Theorem `smith_shear_rows` puts the weighted rows for each in-range translate in the radical Gram row space. |
@@ -33011,6 +33016,26 @@ gives `allResponses` for A, V and H. The row and multiplier work for
 every p-integral square X. To use the Smith row test one still needs
 V to be p-integral and A to differ from both zero and cI at precision
 2e + k.
+
+#### Detecting a nonzero field matrix after evaluation
+
+Let P be a nonzero square matrix over a field in its rational block
+representation. [Select an invertible block](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDetectingBlock.lean)
+and take e large enough that pᵉ clears both P and the inverse of
+this block. For k ≥ 1 take a normalized eigenrow L at precision
+at least n = 2e + k, with unit column u.
+
+If the evaluation of pᵉP vanished modulo pⁿ, then
+[the product (I ⊗ uL)(pᵉP)](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationVisibility.lean)
+would vanish at the same precision. In the selected block,
+[cancel pᵉ and use the cleared inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockDetection.lean).
+This would make uL vanish modulo pᵏ, contradicting
+[the normalization Lu ≡ 1](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSectionVisibility.lean).
+
+For a nonzero proper projector, [`splitCost`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalVisibilityExponent.lean)
+gives one exponent for P and I − P and both block inverses.
+Thus the nonvanishing test applies to both sides with the same row
+and precision.
 
 #### The shear row test on a Smith plane
 
