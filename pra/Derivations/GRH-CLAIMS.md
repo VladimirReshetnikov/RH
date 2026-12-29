@@ -6518,6 +6518,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalFittingPolynomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingPolynomial.lean) | Let C be the companion of a monic F of degree m ≥ 1. From the last row of the Fitting projector of G(C), `fitting_polynomial` constructs one polynomial H of degree below m such that H(A) is the Fitting projector of G(A) for every m × m matrix A annihilated by F. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFittingCertificate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingCertificate.lean) | For an m × m matrix A with m ≥ 1 and any polynomial G, `fitting_projector_test` gives a characteristic projector test at scale one with trace equal to the Fitting rank of G(A). If G(A) is singular and G(A)^m is nonzero, `singularNonNilpotent.bounds` places this rank strictly between 0 and m. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFittingTable`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFittingTable.lean) | For m ≥ 1, suppose each prefix matrix A is p-integral and has a polynomial value G(A) that is singular with G(A)^m nonzero. Then `fittingTable.projectors` builds the projector table using the Fitting rank and coefficients from the companion projector for each row. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalProjectorChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalProjectorChoice.lean) | For prime p, let b = 4a + 1 and let a cover the splitting cost of a resolved field summand. Given a unit basis eigenrow at precision at least 2b, `polynomialChoice_of_resolved` gives an in-range shear candidate when the polynomial value agrees with the scaled evaluation of the summand modulo p^b. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35365,6 +35366,12 @@ For each A, give a polynomial G such that G(A) is singular
 and G(A)^m is nonzero. Then [`fittingTable.projectors`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFittingTable.lean)
 builds the table of projector tests, using the Fitting rank of G(A)
 and the last row of the corresponding companion projector.
+
+For prime p, take a at least the splitting cost of a resolved
+summand over the field and put b = 4a + 1. A unit basis eigenrow
+at precision at least 2b preserves the scaled square relation.
+If the polynomial value agrees with the scaled evaluation modulo p^b,
+[`polynomialChoice_of_resolved`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalProjectorChoice.lean) gives an in-range shear candidate.
 
 #### Evaluating products and intertwining equations
 
