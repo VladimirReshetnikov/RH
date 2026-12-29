@@ -6355,6 +6355,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueFactor`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueFactor.lean) | A record passes `residueValid` if its coefficients are p-integral and occupancy implies the action and commutation laws. For prime p, m ≥ 1 and j < f, `residueFactor_rows` gives row inclusion in the radical Gram matrix at slot j after arbitrary left multiplication. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueExpansion.lean) | For prime p, m ≥ 1 and j < f, suppose D is an ℓ × N sum of factors from valid records at that slot with ℓ ≤ N. Then `residueExpansion_rows` puts its rows in the row space of the radical Gram matrix at j. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueShifted`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueShifted.lean) | For prime q, m ≥ 1 and B ≥ 1, `residueSlots_rows` gives the radical row condition when the same row has a valid residue expansion at each slot. For p ≥ 2, `shiftedRows_of_residueSlots` applies this to the reordered difference of two shifted product columns. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueGenerators`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueGenerators.lean) | Take q prime, d ≥ 1 and p ≥ 2. With m the sum of the cut dimensions, `residueGenerator_rows` gives the shifted generator row tests through degree k from residue expansions at every slot for 0 ≤ i ≤ k, 0 ≤ a ≤ 2m⁴ and 1 ≤ b ≤ m². |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34344,6 +34345,18 @@ If X and Y are the two shifted product columns for a fixed
 pair of exponents, [`shiftedRows_of_residueSlots`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueShifted.lean) gives the
 required row condition from these expansions of (X − Y)ᵀ
 in left slot order.
+
+Take q prime, d ≥ 1 and p ≥ 2. Let m be the sum of the two
+cut dimensions. For each i from 0 through k, form
+Aᵢ = Kⁱ + (Kⁱ)† in each cut metric and extend Aᵢ and T
+separately. For 0 ≤ a ≤ 2m⁴ and 1 ≤ b ≤ m², form the shifted
+columns of the products of these extensions with powers a
+and b. The [residue test for the generators](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueGenerators.lean) asks for an
+expansion of the reordered difference row at every slot.
+The polynomial, operator and record readers stay fixed.
+The list length and parameter may vary with i, a, b and the
+slot. Then [`residueGenerator_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueGenerators.lean) gives all the shifted
+generator row conditions through k.
 
 #### Evaluating products and intertwining equations
 
