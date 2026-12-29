@@ -6343,6 +6343,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceBasis`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceBasis.lean) | A selected code gives 1 ≤ b < m by `pieceClass.width`. For prime p, `pieceClass.frame` gives an inverse pair K, L modulo p determined by the chosen frame index. Theorem `pieceClass.shift` gives K S(R) L for every in-range label R, with S(R) the standard block shear. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleBasisChange`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleBasisChange.lean) | For prime p and m ≥ 1, `basisTuple_read` reads both matrices of a basis change and `tupleReads.radical` reads the standard block shear for b ≤ m. Theorem `frameTuple_mul` identifies the index of a product of two in-range frames with the tuple product of their indices. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSingularRight`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSingularRight.lean) | For a modulus q ≥ 2, `frameTest_left_factor` gives a passing frame test for Z whenever ZY passes. Thus `frameTest_singular_right` preserves a failed test under arbitrary right multiplication. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAction.lean) | For prime p and m ≥ 1, `residueAction` uses the regular tuple operator on frames and zero on singular codes. If tuple j reads Y, then `residueAction_right` computes the action of XY for every in-range X by multiplying its action by the operator of j. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34236,6 +34237,13 @@ a right inverse H of ZY supplies a right inverse YH of Z.
 Thus [`frameTest_left_factor`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSingularRight.lean) shows that Z also passes.
 By [`frameTest_singular_right`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSingularRight.lean), a singular Z stays singular
 after right multiplication by any Y.
+
+Let p be prime and m ≥ 1. Write T(j) for the regular tuple
+operator and D(X) for [`residueAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAction.lean). If tuple j reads Y,
+then [`tupleReads.acts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAction.lean) gives D(Y) = T(j). The reader is zero
+on singular inputs. For any in-range X, [`residueAction_right`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAction.lean)
+gives D(XY) = D(X) T(j). On frames this uses multiplication of
+tuple operators. For singular X both sides vanish.
 
 #### Evaluating products and intertwining equations
 
