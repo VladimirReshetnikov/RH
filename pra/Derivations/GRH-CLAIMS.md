@@ -6570,6 +6570,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAcceptedTable`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAcceptedTable.lean) | In each row, `acceptedTable` requires a p-integral matrix and p-integral coefficients for the selected test, with an in-range shear candidate. For prime p, `acceptedTable.coverage` gives a matching position for every matrix in the family. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSharedRecords`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSharedRecords.lean) | The program `localFamily` evaluates all matrices at one row, and `sharedTests` records the common degree bound m + a and the test parameters for each representative. Theorem `acceptedRow.of_localFamily` applies the selected test to the evaluated matrix. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedFamily`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedFamily.lean) | For a finite family of p-integral block actions over a field with mh ≥ 1 and a resolved relation per action, `resolvedFamily.accepted` reuses one test per evaluated signature. At or above the shared depth, a unit basis eigenrow of precision at least 2(4a + 1) suffices. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationUnit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationUnit.lean) | For prime p, let A be a p-integral block matrix over a commutative rational algebra with a p-integral right inverse. At a unit basis eigenrow of positive precision, `frameTest_of_evaluated_section` shows that ev(A) passes the unit test modulo p. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35687,6 +35688,12 @@ a resolved relation over the field, with mh ≥ 1. Choose a at least
 the shared depth and a unit basis eigenrow of precision at least
 2(4a + 1). Then [`resolvedFamily.accepted`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedFamily.lean) gives an accepted
 table using only the test at the first occurrence of each signature.
+
+Suppose A is a p-integral block matrix over a commutative rational algebra
+and B is a p-integral right inverse. At a unit basis eigenrow of positive
+precision, ev(A) ev(B) ≡ I modulo p. For prime p,
+[`frameTest_of_evaluated_section`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationUnit.lean) uses the reverse identity
+to show that ev(A) passes the unit test.
 
 #### Evaluating products and intertwining equations
 
