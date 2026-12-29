@@ -6160,6 +6160,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalShearReturn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearReturn.lean) | For UB = 0 and p-integral K, if BXU + BYU vanishes at precision a + k, `opposite_action` shows that successive conjugations by I + p⁻ᵃBXU and I + p⁻ᵃBYU return K modulo pᵏ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOppositeLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOppositeLift.lean) | For an in-range packed word z modulo pᵏ with k ≥ 1, `rationalLift_opposite` shows that the integer lifts of z and −z sum to zero modulo pᵏ. Theorem `embed_rationalLift_opposite` preserves this congruence after multiplication by p-integral B and U. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearReturn`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearReturn.lean) | For a valid move from a p-integral K in a fixed plane with UKB vanishing at precision 2a + 1, `frameMove_return` proves that the negated pair is valid at the destination, both resulting actions are p-integral and the second agrees with K modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearIndex.lean) | When all shear counts equal the homogeneous count H, `shearSelect_spec` and `shearIndex_spec` identify each label’s solutions with ranks j < H. For P = hq with P, q ≥ 2, `shearReverseIndex_spec` makes reversal an involution on pairs of labels and ranks. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33267,6 +33268,20 @@ Their sum vanishes at that precision, as does BXU + BYU. With k = 1,
 [`frameMove_return`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearReturn.lean) shows that the reverse
 pair is valid at the destination and both intermediate and returned
 actions are p-integral. The returned action agrees with K modulo p.
+
+#### Indexing reversible shear moves
+
+Suppose each label R has as many solutions as the homogeneous
+equation WZ = ZT modulo P. Write H for this common count.
+For every j < H, [`shearSelect_spec`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearIndex.lean) gives a
+solution Z at rank j over R. Conversely, `shearIndex_spec` assigns
+each solution a rank below H and recovers it by selection.
+
+For P = hq with P, q ≥ 2, reverse (R, j) by selecting Z and
+taking the rank of −Z modulo P over the label −R modulo q.
+The rank may change. Theorem [`shearReverseIndex_spec`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearIndex.lean)
+shows that this new rank selects −Z and a second reversal recovers
+both R and j.
 
 #### Weighted row tests by reversible shears
 
