@@ -6803,6 +6803,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedActionFixed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedActionFixed.lean) | Let X be invertible modulo q ≥ 2. If left translation by X carries the identity fiber to the fiber of X and X has the identity tag, `carriesIndex.fixes` gives A(X)S = S for a multiplicative action A and its sum S over the identity fiber. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityInvariant`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityInvariant.lean) | In a selected shear cell at prime p with a multiplicative action at signature precision, `pieceClass.sourceFixed` and `pieceClass.targetFixed` show that every action in each identity fiber fixes all columns of the sum over that fiber. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSelectedColumns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedColumns.lean) | If AᵢW = W for all matrices in a chosen fiber, `selectedFixed.scale` and `selectedFixed.compose` give the same property for bW and WV. Theorem `selectedFixed.congr` transfers it across entrywise rational equality. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSelectedAverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedAverage.lean) | Let S be the sum over a nonempty fiber of r rational matrices. If each fixes S by left multiplication, `selectedAverage.idempotent` proves J = S/r is idempotent. Theorem `selectedAverage.fixed_iff` gives JW = W exactly when every matrix in the fiber fixes W. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37289,6 +37290,13 @@ satisfies AᵢW = W. Then [`selectedFixed.scale` and `selectedFixed.compose`](Le
 show that the selected matrices also fix bW and WV for
 any scalar b and square matrix V. Theorem [`selectedFixed.congr`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedColumns.lean)
 allows replacement by an entrywise equal matrix.
+
+Let S be the sum over a nonempty fiber of size r. By
+[`selectedFixed.average`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedAverage.lean), its average J = S/r fixes
+every W fixed by all members of the fiber. If each also
+fixes S, then J is idempotent by [`selectedAverage.idempotent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedAverage.lean).
+Conversely, JW = W now implies every member fixes W by
+[`selectedAverage.fixed_iff`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedAverage.lean).
 
 #### Evaluating products and intertwining equations
 

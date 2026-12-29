@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,785 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,786 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -254,6 +254,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalSelectedFixed`](Matrices/RationalSelectedFixed.lean) | Trace pairings | If every matrix Aᵢ with the chosen tag satisfies AᵢW = W, `selectedFixed.sum` gives (∑ᵢ Aᵢ)W = rW over that fiber of size r. Matrices outside the fiber are unrestricted, and the fiber may be empty. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRangeTransfer`](Matrices/RationalRangeTransfer.lean) | Trace pairings | For r ≥ 1, assume TBS = rBS, SAT = rAT, ABS = S and BAT = T. Then `transfer.product` and `transfer.reverse` give (AT/r)(BS) = S and (BS)(AT/r) = T. By `transfer.intertwine`, YT = TY and XAT = AYT imply X(AT/r) = (AT/r)Y. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSelectedColumns`](Matrices/RationalSelectedColumns.lean) | Trace pairings | If AᵢW = W for all matrices in a chosen fiber, `selectedFixed.scale` and `selectedFixed.compose` give the same property for bW and WV. Theorem `selectedFixed.congr` transfers it across entrywise rational equality. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSelectedAverage`](Matrices/RationalSelectedAverage.lean) | Trace pairings | Let S be the sum over a nonempty fiber of r rational matrices. If each fixes S by left multiplication, `selectedAverage.idempotent` proves J = S/r is idempotent. Theorem `selectedAverage.fixed_iff` gives JW = W exactly when every matrix in the fiber fixes W. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPartialTraceSimilarity`](Matrices/RationalPartialTraceSimilarity.lean) | Trace pairings | For similar field-linear matrices A and B with field-linear intertwiner V, `partialTrace_similar_pair` equates the trace pairings of their diagonal block sums with each field scalar. Theorem `partialTrace_similar` gives T(A) = T(B). |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockTraceSimilarity`](Matrices/RationalBlockTraceSimilarity.lean) | Trace pairings | For similar field-linear matrices, `blockSimilarity.power_trace` gives T(Aʲ) = T(Bʲ) for all j. Applying a monic block polynomial and scaling preserves the first mh ordinary power traces by `blockSimilarity.monic_traces`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockPowerTraces`](Matrices/RationalBlockPowerTraces.lean) | Trace pairings | For powers j from 1 to N, `sameBlockTraces` states T(Aʲ) = T(Bʲ). Field-linear similarity gives this for every N by `sameBlockTraces.of_similarity`. For N ≥ mh, `sameBlockTraces.rational` recovers equality of the first mh ordinary power traces. |
