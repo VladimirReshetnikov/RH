@@ -1553,6 +1553,30 @@ and translation counts the others. Finding compatible finite
 specializations, choosing the polynomial and proving row membership
 for the actual global trace weights remain open.
 
+### Radical cancellation with shear counts
+
+Work modulo $M\ge 2$. Assume $P(W)=0$ and $DP(T)=hI$. By
+[`multiple_affine_count`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterDistribution.lean), applying the polynomial
+identity with $XD$ gives the homogeneous solution count at $hX$.
+For each residue matrix $R$ modulo $q$, let $X_R=W\widetilde R$
+using the [entrywise lift](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearLabel.lean). Then
+
+$$
+c_R=\#\{Z\mid ZT-WZ=hX_R\}=\#\{Z\mid ZT=WZ\}>0.
+$$
+
+The [common count](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearDistribution.lean) gives
+$\sum_R c_R a_R=c_0\sum_R a_R$ for [rational summands](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearSum.lean).
+For the two-sided translates of a packet with vanishing radical sums,
+[`vanishing_shear_sum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCancellation.lean) therefore gives zero for
+each proper width. Separately, if $M=hq$, $h\ge1$, $q\ge2$ and $W$
+has a left inverse modulo $q$, the targets are distinct. This follows
+by [reducing the scaled equality](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarPrecision.lean) modulo $q$.
+
+The remaining application requires compatible finite specializations,
+a polynomial and a left multiplier for the chosen blocks, and a proof
+relating these finite counts to the global trace weights.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.

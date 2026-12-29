@@ -5776,8 +5776,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNaturalScalar`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNaturalScalar.lean) | Sum h copies of the identity. Theorem `scalarMatrix_slide` moves this scalar across a rectangular matrix with the corresponding change of dimension. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerStep`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerStep.lean) | Theorems `hornerStep_commute` and `dividedStep_commute` preserve the diagonal and upper right block commutation identities through one Horner step. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHorner`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHorner.lean) | Theorem `divided_commute` constructs Z with WZ + XP(T) = P(W)X + ZT. If P(W) = 0, `horner_sylvester_equation` gives a solution for the target XP(T). |
-| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterDistribution`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterDistribution.lean) | For any modulus at least two and a polynomial with P(W) = 0 and P(T) = hI, `scalar_affine_count` equates the number of solutions of ZT − WZ = hX with the homogeneous count. The scalar h may be a nonunit. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterDistribution`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterDistribution.lean) | For any modulus at least two and P(W) = 0, `multiple_affine_count` gives the homogeneous count at every target XH if DP(T) = H. Theorem `scalar_affine_count` treats P(T) = hI, including nonunit h. |
 | [`GRH/Completion/OrdinaryQueryRadicalRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRadicalRows.lean) | Under the supply guard, `query_determinants_of_radical_rows` derives equal selected dimensions and restricted determinants from `slotTraceRows` for the radical Gram matrix at the first level prime. Membership of the actual trace differences remains open. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarEntry`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarEntry.lean) | For a rectangular matrix X, `mul_scalarMatrix_at` computes each entry of X(hI) by multiplying the corresponding entry by h and reducing modulo the ambient modulus. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarPrecision`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarPrecision.lean) | At modulus hq with h positive, `reduce_of_scalar_eq` and `scalar_eq_of_reduce` identify equality after scaling by h with equality after reduction modulo q. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearLabel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearLabel.lean) | For q dividing the larger modulus, `diagonal_radical_shearLabel` identifies the reduced label with the upper right block of a diagonal matrix times a radical element. A left inverse of W modulo q gives `shearLabel_injective`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearDistribution`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearDistribution.lean) | If P(W) = 0 and DP(T) = hI, `shearCount_eq` and `shearCount_positive` give a common positive count. At modulus hq with h positive and W left invertible modulo q, `shearTarget_injective` separates distinct labels. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearSum.lean) | Under P(W) = 0 and DP(T) = hI, `shearSum_eq` factors the common homogeneous count out of a rational sum weighted by the number of solutions at each shear target. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCancellation.lean) | Theorem `shearRadicalSum_zero` transfers cancellation to the sum with shear multiplicities assuming P(W) = 0 and DP(T) = hI. Theorem `vanishing_shear_sum` applies this to each proper width and pair of translates for a packet with vanishing radical sums. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31644,6 +31650,26 @@ gives the homogeneous count at every target `hX`. This works modulo
 any integer at least two, including composite moduli and nonunit h.
 Applying the count to the trace weights still requires compatible
 finite specializations and a choice of polynomial.
+
+#### Radical sums with shear multiplicities
+
+A [left multiple](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterDistribution.lean) of the polynomial value suffices.
+For a modulus M at least two, suppose `P(W) = 0` and `DP(T) = hI`.
+Apply the Horner identity to XD to obtain `ZT − WZ = hX`.
+For each radical parameter R modulo q, take X to be the
+[shear label](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearLabel.lean) obtained by multiplying the lift of R
+by W on the left. The [number of solutions](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearDistribution.lean)
+is the positive homogeneous count, independent of R.
+
+At `M = hq` with positive h, [entrywise scaling](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarEntry.lean)
+detects [equality modulo q](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarPrecision.lean). If W has a left
+inverse modulo q, distinct parameters give distinct targets.
+The [weighted sum identity](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearSum.lean) uses only the common
+count. It transfers [two-sided radical cancellation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCancellation.lean)
+to weights given by the actual numbers of shears.
+
+For the global trace weights, identifying compatible finite
+specializations and constructing P, D and h remain open.
 
 #### A prime product for the selected progression
 
