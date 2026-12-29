@@ -5841,6 +5841,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalAdjointPowers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointPowers.lean) | Given GS = δTᵀG, `scaledAdjoint_power` gives GSʲ = δʲ(Tʲ)ᵀG. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAdjointMixedTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointMixedTraces.lean) | For a positive metric G with GS = δTᵀG and self-adjoint A, P and Q with P and Q commuting with A, `mixedTests_adjoint` transfers mixed trace tests from T to S. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAdjointCut`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointCut.lean) | Under the cut system and mark laws, `cutComparison_of_adjoint` uses just the T tests at sufficient depth when GS = δTᵀG and the marks are self-adjoint. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMixedTraceTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedTraceTransport.lean) | For rectangular C and D, `mixedOperator_trace` gives tr((DAⁱTʲC)H) = tr(Tʲ(CHD)Aⁱ). The two traces may have different dimensions. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotOperators`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotOperators.lean) | Under the common kernel and annihilation hypotheses, `compare_slot_operators` gives tr(XH) = tr(YJ) from row membership of the reordered trace difference at every first-prime slot. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotMixedTests`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotMixedTests.lean) | Theorem `mixedTests_of_slotRows` transfers slot comparisons for DAⁱTʲC and FAⁱTʲE to mixed traces for the transported marks CHD and EJF. |
+| [`GRH/Completion/OrdinaryQueryMixedRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMixedRows.lean) | Under the ordinary supply guard, `query_slot_comparison` supplies the kernel and annihilation laws for both marked actions. Theorem `query_mixed_of_radical_rows` then takes radical row membership as input. |
+| [`GRH/Completion/OrdinaryQueryMixedCut`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMixedCut.lean) | With the supply guard, cut system and transported mark laws, `query_cut_of_radical_rows` uses T and S rows. For GS = δTᵀG and self-adjoint marks, `query_cut_of_adjoint_rows` needs only T rows. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31915,6 +31920,27 @@ self-adjoint for G. The [power identity](Lean/IPRADerivations/Analysis/LinearAlg
 tr(SʲPAⁱ) = δʲ tr(TʲPAⁱ), since PAⁱ is self-adjoint. The same holds
 for Q. Thus the T tests [imply the S tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointMixedTraces.lean) and
 [suffice for the cut comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointCut.lean) with the same bounds.
+
+#### Mixed trace comparison for the ordinary query
+
+The [two ordinary marked actions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMixedRows.lean) retain their original
+dimensions r and s, which may differ. Write H and J for their marked
+projectors. [Rectangular maps](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedTraceTransport.lean) give marks P = CHD
+and Q = EJF on a common space of dimension m. The supply guard gives
+the kernel and annihilation laws for the [slot comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotOperators.lean).
+
+The [mixed row test](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotMixedTests.lean) uses DAⁱTʲC and FAⁱTʲE on the
+original spaces for 0 ≤ i ≤ 2m⁴ and 1 ≤ j ≤ m². In the adjoint case
+with self-adjoint marks, [`query_cut_of_adjoint_rows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMixedCut.lean)
+needs only these T rows. Otherwise the two-family criterion also
+takes the S rows.
+
+Given two `RegularWitness` values and `q.supplyGuard q.tailOrder`,
+the arithmetic application must construct C, D, E, F and a common
+`cutSystem`, verify both `cutMark` predicates, prove `mixedRadicalRows`
+and identify the resulting restrictions with the intended operators.
+The one-family route also needs the scaled adjoint law and
+self-adjointness of the transported marks.
 
 #### A prime product for the selected progression
 

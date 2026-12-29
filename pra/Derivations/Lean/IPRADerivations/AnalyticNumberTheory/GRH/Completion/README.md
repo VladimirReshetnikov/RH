@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,967 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,969 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -764,6 +764,13 @@ Use `query_determinants_of_radical_rows` with the supply guard and
 `slotTraceRows` for the first prime. The local test matrix depends
 only on the prime and dimension. Membership for the actual trace
 weights remains open.
+
+[Use radical rows on the two original marked spaces](OrdinaryQueryMixedRows.lean)
+to compare their transported marks. With the supply guard, cut and
+mark laws, a scaled adjoint pair and self-adjoint marks,
+[`query_cut_of_adjoint_rows`](OrdinaryQueryMixedCut.lean)
+uses just the forward family of rows. The maps, arithmetic operator
+laws and row membership proofs remain to be supplied.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

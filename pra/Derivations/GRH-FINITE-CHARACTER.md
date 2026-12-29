@@ -1617,6 +1617,29 @@ weighted rows in the same space of $S(q,d)$ at each proper width.
 The test matrix stays independent of the polynomial and precision.
 The decomposition of the ordinary trace differences remains open.
 
+### Mixed tests for transported marks
+
+Let $H,J$ be the [ordinary marked projectors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMixedRows.lean) in
+dimensions $r,s$. Transport them to dimension $m$ as $CHD$ and $EJF$.
+For $0\le i\le 2m^4$ and $1\le j\le m^2$, the
+[trace identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedTraceTransport.lean) gives
+
+$$
+\operatorname{tr}((DA^iT^jC)H)=\operatorname{tr}(T^j(CHD)A^i).
+$$
+
+Use $FA^iT^jE$ and $J$ on the second space. At each first-prime
+slot $t$, the [row condition](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotMixedTests.lean) asks that the reordered
+difference of the two action trace columns lie in the rows of $S(q,d)_t$.
+Assuming the supply guard, cut system and both mark laws, these $T$
+rows and the corresponding $S$ rows imply the cut comparison. If $GS=\delta T^{\mathsf T}G$
+and the transported marks are self-adjoint, the
+[one-family criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMixedCut.lean) uses only the T rows.
+
+Constructing the transport maps and cut operators for the arithmetic
+data, checking their laws, proving the row conditions and identifying
+the restricted actions remain open.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
