@@ -5739,6 +5739,20 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorSeedAnnihilation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSeedAnnihilation.lean) | If `SC = 0`, `annihilate_aggregate` shows that the tensor power of S annihilates the difference of the tensor powers of A and A − C. For `q ≥ 2`, `annihilate_tensorSeeds` transfers the result to the tuple row order. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnVanishingProjector`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnVanishingProjector.lean) | Given `vanishingRadicals` for f over the specified field and `1 ≤ b < N`, the radical action sum annihilates both the translate table (`vanishing_annihilates`) and its column-space projector (`vanishing_projector_zero`). Theorem `vanishing_tensor_seeds` gives the corresponding test on marked tensor seeds. |
 | [`GRH/Completion/OrdinaryQueryMarkedCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedCancellation.lean) | For a regular witness under the supply guard and each positive proper width, `query_marked_cancellation` shows that the tensor tests annihilate the marked seed matrices at both level primes. |
+| [`Combinatorics/WeightedTests/MatrixTupleMotion`](Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleMotion.lean) | For `p ≥ 2` and in-range a and b, `permutes_motion` gives the permutation of tuple ranks induced by `i ↦ a⁻¹ i b` and its inverse. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalMovedPermutation`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalMovedPermutation.lean) | Theorem `permutes_moved` composes two permutations of the same interval. The inverse `undoMoved` applies the inverse maps in reverse order. |
+| [`Analysis/LinearAlgebra/Matrices/RationalJointNumbering`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalJointNumbering.lean) | Theorem `permutes_joint` combines column permutations in the two factors with the change from simultaneous tuple ranks to product order. Theorem `jointNumber_at` computes a column from its two component ranks. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorCell`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorCell.lean) | For `m ≥ 1` and indices below `m^f`, `power_cell_congr` proves rational equality of two tensor entries from `sameFactors`, equality at each pair of corresponding base-m digits. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorMotion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorMotion.lean) | The predicate `stableColumns` allows a separate column numbering when translating row and column together. Theorem `power_stable_at` carries one-place stability to entries in tensor order. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorSeedMotion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSeedMotion.lean) | For stable allowed and marked matrices, `stable_tensorSeeds` gives simultaneous translation invariance of the seed entries with columns numbered by `toPower`. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTupleClassMotion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleClassMotion.lean) | If a tuple function takes equal values on products in either order, `tuple_motion` gives two-sided invariance of the translate table and `stable_part` gives it for the column-space projector. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOrbitClosedColumns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitClosedColumns.lean) | For a column permutation satisfying `orbitClosed`, `annihilate_orbit_of_orbitClosed` and `annihilate_ideal_of_orbitClosed` transfer a matrix test from the seeds to their two-sided orbit and its image projector. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOrbitLiftTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitLiftTest.lean) | Theorems `annihilate_liftLeft` and `annihilate_liftRight` lift a test that annihilates one factor. They undo the simultaneous row permutation and tensor the test with the identity on the other factor. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOrbitLiftMotion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitLiftMotion.lean) | Theorem `factor_motion` projects a two-sided translation to each tuple factor. For stable columns and permuted numberings, `orbitClosed_liftPair` proves closure of the lifted product columns. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOrbitLiftAnnihilation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitLiftAnnihilation.lean) | For stable columns with a permuted numbering, `annihilate_ideal_liftLeft` and `annihilate_ideal_liftRight` transfer local annihilation to the corresponding lifted ideal projector. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKernelIdealTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelIdealTest.lean) | Theorem `fromSeeds_keep` identifies the retained kernel with the ideal projector. The regular product is idempotent by `fromSeeds_product_idempotent`, and `fromSeeds_product_tests` transfers both annihilation tests to it. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnVanishingMotion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnVanishingMotion.lean) | Rotation of an admissible primary packet gives projector stability by `tuple_stable_part`. For the canonical packet, `canonical_stable_part` requires only `field p N`. |
+| [`GRH/Completion/OrdinaryQueryMarkedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedProduct.lean) | For a regular witness under the supply guard and `1 ≤ b < d`, `query_marked_ideals` gives the two tests on the lifted ideals. Theorem `query_marked_product` proves idempotence of the marked `regularProduct` and annihilation by both lifted tests. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31512,6 +31526,37 @@ Undoing the row permutation gives the test on the marked seeds.
 Fix a regular witness under the supply guard. For each width
 `1 ≤ b < d`, the two tensor tests annihilate their respective
 marked seed matrices. The signed prime comparison remains open.
+
+#### Cancellation on the regular product
+
+The [two-sided tuple action](Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleMotion.lean) sends `i` to
+`a⁻¹ i b`. Moving row and column together preserves the
+[translate projector of a class function](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleClassMotion.lean).
+For the [canonical packet](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnVanishingMotion.lean), the field hypotheses
+supply the required rotation law.
+
+Compare [tensor entries digit by digit](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorCell.lean).
+The predicate [`stableColumns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorMotion.lean) allows the rows and
+columns to use different numberings. In the [marked seeds](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSeedMotion.lean),
+rows use tuple order and columns use tensor order.
+
+[Compose the permutations](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalMovedPermutation.lean) to obtain the
+[joint column numbering](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalJointNumbering.lean). A simultaneous translation
+[acts separately on the two factors](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitLiftMotion.lean), so translating
+the rows only permutes the columns. For such a family, any test
+annihilating the seeds also annihilates the [projector onto the
+span of the orbit](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitClosedColumns.lean).
+
+[Lift each test](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitLiftTest.lean) by the identity on the other factor.
+The two tests annihilate their respective [ideal projectors](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitLiftAnnihilation.lean).
+These are [commuting retained kernels](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelIdealTest.lean), so both
+tests annihilate the product.
+
+For a regular witness under the supply guard and `1 ≤ b < d`,
+[`query_marked_product`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedProduct.lean) gives idempotence and both
+annihilation identities for `regularProduct` formed from the extended
+marked seeds. Each test uses the same width b in every slot of its
+own level prime. The signed prime comparison remains open.
 
 #### A prime product for the selected progression
 

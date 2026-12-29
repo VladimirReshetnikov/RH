@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **561 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **562 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 [Factorial growth](FactorialGrowth.lean) gives `m·2^K ≤ H!`
 whenever `1 ≤ m` and `m + K ≤ H`, using monotonicity of the factorial.
@@ -68,6 +68,8 @@ blocks of size `h`.
 [Identify the one-place enumeration](WeightedTests/MatrixTuplePlace.lean), [pack one-place ranks in a new radix](WeightedTests/MatrixTuplePacking.lean) and [permute tuple ranks into tensor order](WeightedTests/MatrixTuplePower.lean). [Read translations and inverse translations digit by digit](WeightedTests/MatrixTuplePowerAction.lean).
 [Enumerate a single tuple](WeightedTests/MatrixTupleEnumeration.lean) and [split and recombine simultaneous ranks](WeightedTests/MatrixTupleRanks.lean).
 [Compute the product order](WeightedTests/MatrixTupleCardinality.lean) and [translate ranks in one factor](WeightedTests/MatrixTuplePermutation.lean).
+[Translate tuple ranks on both sides](WeightedTests/MatrixTupleMotion.lean).
+Use `permutes_motion` for the permutation `i ↦ a⁻¹ i b` and its inverse.
 [Project translations to each factor](WeightedTests/MatrixTupleFactors.lean) and [recover their Cartesian action](WeightedTests/MatrixTupleCartesian.lean). [Project the product to one tuple factor](WeightedTests/MatrixTupleRankProduct.lean).
 [Sum over either factor or its identity fiber](WeightedTests/MatrixTupleSums.lean).
 [Sum a slice in either direction](WeightedTests/MatrixTupleSlices.lean) and [reduce conjugation correlations to one factor](WeightedTests/MatrixTupleCorrelations.lean).
@@ -365,7 +367,7 @@ by bounded search.
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — module-by-module catalog (174 entries) linking each file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — module-by-module catalog (175 entries) linking each file to its source packet and proved theorems.
 - **Gaussian `Q`-binomials** ([`GaussianBinomial.lean`](GaussianBinomial.lean)) prove exact integrality and Pascal recurrence of `[m choose k]_Q = ∏_{i=1}^m (Q^i - 1) / (∏_{i=1}^k (Q^i - 1) ∏_{i=1}^{m-k} (Q^i - 1))` for `Q ≥ 2` together with exact divisibility `qFactorial Q d * qFactorial Q e * qBinom Q (d + e) d ≐ qFactorial Q (d + e)` for `Q ≥ 1`.
 - **Parabolic flag stabilizers and `Q`-multinomials** ([`ParabolicFlags.lean`](ParabolicFlags.lean)) prove multi-step parabolic orbit-stabilizer factorizations `|GL_{∑ n_i}(𝔽_Q)| ≐ |Stab(ℱ)| · qMultinomial`, the cleared Green flag-character identity `flag_cuspidal_identity_degree` at the origin, and the contingency-row diagonal/off-diagonal square decomposition `(∑ A_j)² ≐ ∑ A_j² + 2 ∑_{j₁ < j₂} A_{j₁} A_{j₂}` with unique nonempty cell extraction for unsplit rows.
 - **Two-flag contingency bijections and squarefree matching uniqueness** ([`TwoFlagMatching.lean`](TwoFlagMatching.lean)) prove double-sum Fubini conservation `totalByRows A r c x ≐ totalByCols A r c x`, mutually left-inverse row/column bijections `rowMatch`/`colMatch` with equal step counts `r ≐ c` and matched dimensions for unsplit contingency arrays (`unsplit_two_flag_bijection`), and uniqueness of label-compatible matchings and contingency arrays for squarefree factor lists (`squarefree_matching_unique`, `squarefree_self_matching_id`, `unsplit_contingency_unique_of_squarefree`).

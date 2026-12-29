@@ -1477,6 +1477,29 @@ guard, [`query_marked_cancellation`](Lean/IPRADerivations/AnalyticNumberTheory/G
 applies to both seed matrices of the ordinary query for every $0<b<n$.
 It uses the same width in all tensor factors.
 
+### From the seed matrices to the regular product
+
+Translate the rows and columns by the same pair of tuples. The
+[canonical projector](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnVanishingMotion.lean) is invariant under this action.
+For the [marked tensor seeds](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSeedMotion.lean), the columns are numbered
+in tensor order. With that numbering, translating the rows permutes
+the columns. The same holds [after lifting to the product](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitLiftMotion.lean).
+
+Let $P_1,P_2$ be the projectors onto the two lifted ideals and
+$S_1,S_2$ the lifted tests. Each test acts by the identity on the
+other factor. The [ideal tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitLiftAnnihilation.lean) give $S_1P_1=S_2P_2=0$.
+The [retained kernels](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelIdealTest.lean) equal these projectors and
+commute. Hence $P=P_1P_2=P_2P_1$ satisfies
+
+$$
+P^2=P,\qquad S_1P=S_2P=0.
+$$
+
+Under the supply guard, [`query_marked_product`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedProduct.lean) gives
+these identities for the `regularProduct` of the extended marked seeds
+at each $0<b<n$. Each test uses one common width across its slots.
+The identities alone give no lower bound on the rank of $P$.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
