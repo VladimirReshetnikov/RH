@@ -16,7 +16,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.ColumnFrames.Pr
 open_ipra
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded
 open LeanProofs.IPRA.Analysis
-open PackedRectangle (horner scalarMatrix shearMatrixSum shearMatrixSum_eq subst_shearMatrixSum homCount)
+open PackedRectangle (horner scalarMatrix shearMatrixSum shearMatrixSum_eq_of_counts subst_shearMatrixSum
+  homCount constantShearCounts constantShearCounts_of_horner)
 open RationalInnerInverse (inRows inRows_trans rows_of_factor)
 open RationalMatrixAlgebra (matEq matEq_trans matMul matMul_congr_left matMul_assoc subst_matMul)
 open RationalMatrixScaling (scalarMat scaleMat_eq_mul_left)
@@ -36,6 +37,28 @@ def shearTranslate (q d b g P W T h : PTm n) :=
 ipra_subst shearTranslate [subst_matMul,subst_shearMatrixSum,subst_inst2,subst_radicalData,
   Tuple.subst_total,Tuple.subst_args,subst_pairT]
 
+theorem shearTranslate_factor_of_counts (q g : PTm n)
+    (hc : Γ ⊢[PRAAx] constantShearCounts q P b (monus d b) W T h) :
+    let m := Tuple.total q d one
+    let H := scalarMat (natCode (homCount P b (monus d b) W T)) m
+    Γ ⊢[PRAAx] matEq (shearTranslate q d b g P W T h)
+      (matMul H (radicalTranslate q d b g) m m m) m m := by
+  intro m H
+  let a := pairT m (Tuple.args q d one)
+  let u := inst2 tupleAction g a
+  have r := shearMatrixSum_eq_of_counts (moved radicalTupleAt tupleAction) q
+    (pairT (radicalData q d b) a) m hc
+  have z := matEq_trans r (scaleMat_eq_mul_left _ _ _ _)
+  exact matEq_trans (matMul_congr_left u m m m z) (matMul_assoc H (radicalMatrixSum q d b) u m m m m)
+
+theorem shearTranslate_rows_of_counts
+    (hc : Γ ⊢[PRAAx] constantShearCounts q P b (monus d b) W T h)
+    (hl : Γ ⊢[PRAAx] le one b) (hb : Γ ⊢[PRAAx] lt b d) (hg : Γ ⊢[PRAAx] lt g (Tuple.total q d one)) :
+    let m := Tuple.total q d one
+    Γ ⊢[PRAAx] inRows (radicalGram q d) (shearTranslate q d b g P W T h) m m m :=
+  inRows_trans (radicalTranslate_rows hl hb hg)
+    (rows_of_factor (shearTranslate_factor_of_counts q g hc))
+
 theorem shearTranslate_factor (q g : PTm n) (hp : Γ ⊢[PRAAx] le two P)
     (ht : Γ ⊢[PRAAx] lt T (PackedRectangle.size P (monus d b) (monus d b)))
     (hw : Γ ⊢[PRAAx] horner F P b W y k ≐ zero)
@@ -44,14 +67,8 @@ theorem shearTranslate_factor (q g : PTm n) (hp : Γ ⊢[PRAAx] le two P)
     let m := Tuple.total q d one
     let H := scalarMat (natCode (homCount P b (monus d b) W T)) m
     Γ ⊢[PRAAx] matEq (shearTranslate q d b g P W T h)
-      (matMul H (radicalTranslate q d b g) m m m) m m := by
-  intro m H
-  let a := pairT m (Tuple.args q d one)
-  let u := inst2 tupleAction g a
-  have r := shearMatrixSum_eq (moved radicalTupleAt tupleAction) q
-    (pairT (radicalData q d b) a) m hp ht hw hs
-  have z := matEq_trans r (scaleMat_eq_mul_left _ _ _ _)
-  exact matEq_trans (matMul_congr_left u m m m z) (matMul_assoc H (radicalMatrixSum q d b) u m m m m)
+      (matMul H (radicalTranslate q d b g) m m m) m m :=
+  shearTranslate_factor_of_counts q g (constantShearCounts_of_horner q hp ht hw hs)
 
 theorem shearTranslate_rows (hp : Γ ⊢[PRAAx] le two P)
     (ht : Γ ⊢[PRAAx] lt T (PackedRectangle.size P (monus d b) (monus d b)))
@@ -61,9 +78,10 @@ theorem shearTranslate_rows (hp : Γ ⊢[PRAAx] le two P)
     (hl : Γ ⊢[PRAAx] le one b) (hb : Γ ⊢[PRAAx] lt b d) (hg : Γ ⊢[PRAAx] lt g (Tuple.total q d one)) :
     let m := Tuple.total q d one
     Γ ⊢[PRAAx] inRows (radicalGram q d) (shearTranslate q d b g P W T h) m m m :=
-  inRows_trans (radicalTranslate_rows hl hb hg)
-    (rows_of_factor (shearTranslate_factor q g hp ht hw hs))
+  shearTranslate_rows_of_counts (constantShearCounts_of_horner q hp ht hw hs) hl hb hg
 
+#print axioms shearTranslate_factor_of_counts
+#print axioms shearTranslate_rows_of_counts
 #print axioms shearTranslate_factor
 #print axioms shearTranslate_rows
 
