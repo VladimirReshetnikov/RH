@@ -6087,6 +6087,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalPrimeSplitting`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeSplitting.lean) | For a nonzero proper invariant subspace given by a field projector in prime dimension, `invariant_dichotomy` computes a scalar translate with zero stable power or a nonzero proper commuting projector. In the second case, `resolved_radical` conjugates a right radical translate using the same polynomial coefficients. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePrimeSplitting`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePrimeSplitting.lean) | For a prime-dimensional action with a nonzero proper invariant subspace, `quotient_prime_split` gives a nonzero proper commuting projector if an exact field quotient of dimension at least two has a rational section and its evaluation at the required normalized row is p-integral and satisfies the residue path. |
 | [`GRH/Completion/OrdinaryTraceSplitting`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceSplitting.lean) | Given a nonzero proper invariant subspace in prime dimension and an exact field quotient of dimension at least two with a rational section, `level_split_test` supplies a prime p above the bound and a normalized row. A nonzero proper commuting projector follows if the quotient evaluated at that row is p-integral and satisfies the residue path. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSylvesterCompression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSylvesterCompression.lean) | With PB = B and UP = 0, `embed_radical` places BXU in the radical. For CB = I, UD = I, CK = WC and KD = DT, `compress_sylvester` sends KH + BXU = HK to WZ + X = ZT with Z = CHD. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRadicalSolution`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRadicalSolution.lean) | For a fixed monic polynomial let P(K) be the Fitting projector of its value at K. Given an algebra-linear radical element Y, `solve` gives H = P(K) − P(K + Y) with KH + Y = HK. Theorem `homogeneous` kills every algebra-linear radical element commuting with K. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSplitSylvester`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSplitSylvester.lean) | Given a nonzero proper Fitting projector and compatible coordinate maps, `rectangular_solution` solves WZ + X = ZT over the algebra. With the reverse intertwining equations, `rectangular_kernel` shows that WX = XT implies X = 0. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRadicalLinear`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRadicalLinear.lean) | Theorem `solution_unique` proves uniqueness of the algebra-linear solution in the radical. Theorems `solution_congr`, `solution_add` and `solution_scale` show that the inverse respects matrix equality, addition and rational scaling. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32818,6 +32822,29 @@ supplies a prime p above the bound and a normalized row at this precision.
 The application still needs to construct the quotient and section,
 identify the arithmetic action at that particular row, prove integrality
 and the residue path there, and justify averaging and cancellation.
+
+#### Inverting the commutator on the radical
+
+Fix a monic polynomial over a commutative rational algebra. For an
+algebra-linear operator K, write P = P(K) for the Fitting projector
+of the polynomial evaluated at K.
+For an algebra-linear Y with PY = Y and YP = 0, the difference
+[H = P(K) − P(K + Y)](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRadicalSolution.lean) lies in the same
+radical and solves KH + Y = HK. Any algebra-linear element of the
+radical commuting with K commutes with P, so it vanishes. Thus the
+algebra-linear solution in this radical is [unique and rational-linear in Y](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRadicalLinear.lean).
+
+For a nonzero proper P, supply algebra-linear coordinate maps B, U, C, D
+with PB = B, UP = 0, CB = I and UD = I. Given an algebra-linear rectangle X,
+[embed it as Y = BXU](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSylvesterCompression.lean).
+If CK = WC and KD = DT, [the compressed solution Z = CHD](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSplitSylvester.lean)
+satisfies WZ + X = ZT. With KB = BW and UK = TU, any algebra-linear
+solution of WX = XT embeds as a radical element commuting with K,
+so X = 0.
+
+These results take the coordinate maps as inputs. The application
+still needs to construct them and bound denominators for the local
+averaging argument.
 
 #### A prime product for the selected progression
 
