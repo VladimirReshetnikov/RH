@@ -1971,8 +1971,22 @@ The [path test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Matr
 and closing square above and $Y\equiv rW+sI_m\bmod p$ with
 $(r,s)\not\equiv(0,0)\bmod p$. This precludes a zero power, so
 [`no_fieldPowerGrid`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameProjectedPower.lean) excludes the grid
-identity. The actual field, the projection and its residue conditions,
-and the passage from the identity in $E[X]$ to the grid remain open.
+identity.
+
+At the same precision, let $L$ be a common left eigenrow of the basis
+multiplication matrices with $Lu\equiv1\bmod Q$ for the unit column $u$. Both must
+be $p$-integral. Set $F=I_m\otimes L$, $G=I_m\otimes u$ and
+$C_0=F\widehat XG$ modulo $Q$. The construction
+[`evaluation_projection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationProjection.lean) uses
+
+$$
+UV=p^\ell I_m,\qquad p^bYU=U(rC_0)
+$$
+
+to take $H=UF$ and $J=GV$. With the path hypothesis,
+[`evaluation_no_fieldPowerGrid`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEvaluationPower.lean) rules out
+the grid identity. The actual field and maps, the eigenrow and residue
+tests, and the passage from the identity in $E[X]$ to the grid remain open.
 
 ### Open inputs
 

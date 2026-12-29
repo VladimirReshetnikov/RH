@@ -6010,6 +6010,18 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledQuotient`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledQuotient.lean) | For a quotient scaled by pᵇ with section up to p^ℓ, `reduce_scaled_quotient` transfers a zero kth power at precision 1 + ℓ + bk to a zero kth power modulo p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedClearedProjection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedClearedProjection.lean) | Theorem `clearedProjection_nilpotent` transfers a vanishing rational power to the projected action modulo p by clearing the source denominators. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameProjectedPower`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameProjectedPower.lean) | A cleared projection onto a primitive path gives `projected_power_nonzero`. At exponent mh, `no_fieldPowerGrid` excludes the translated determinant grid identity. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompression`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompression.lean) | For HJ = I and P = JH, the relation PZP = PZ gives (HZJ)H = HZ by `compression_action`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompressionBasis`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompressionBasis.lean) | Theorems `section_compose` and `compression_transport` transfer the section and action to another pair of local maps, allowing a scalar section factor. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalAgreement`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalAgreement.lean) | For p-integral rectangular matrices, `modAt_iff_localPack_eq` identifies congruence modulo pᵏ with equality of the packed residues. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalCompression`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalCompression.lean) | For p-integral data, `localPack_section` and `localPack_quotientStable` reduce the section and stability congruences. Theorem `localPack_compression` reduces HZJ. |
+| [`Analysis/LinearAlgebra/Local/RationalBlockPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockPrecision.lean) | Theorems `of_blocksAt` and `blocksAt_of_modAt` characterize rectangular matrix congruence by square blocks. Theorem `integralRect_blk` restricts p-integrality to a block. |
+| [`Analysis/LinearAlgebra/Gram/RationalEvaluationBasis`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationBasis.lean) | Given a normalized common left eigenrow L on a commutative algebra basis, `project_regular` gives PZP ≡ PZ for P = uL and any p-integral regular multiplication matrix Z. |
+| [`Analysis/LinearAlgebra/Gram/RationalEvaluationRow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationRow.lean) | The condition `unitBasisEigenrow` combines p-integrality of L and the unit column u, Lu ≡ 1, and a common left eigenrow test at the same precision. |
+| [`Analysis/LinearAlgebra/Gram/RationalEvaluationSection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationSection.lean) | Theorem `readRow_inject` lifts Lu ≡ 1 to a section on m copies. The reverse product in `inject_readRow` repeats uL on the diagonal. |
+| [`Analysis/LinearAlgebra/Gram/RationalEvaluationProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationProjection.lean) | Theorem `project_section` lifts the stability congruence PZP ≡ PZ to p-integral block matrices over the algebra. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRegularReader`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRegularReader.lean) | Theorems `evaluation_section` and `evaluation_stable` construct a packed section and stable quotient from a normalized common eigenrow. Theorem `evaluated_eq` computes the quotient matrix. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationProjection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationProjection.lean) | Theorem `evaluation_projection` constructs the cleared projection from a normalized common eigenrow and two equations on the outer maps. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEvaluationPower`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEvaluationPower.lean) | Theorem `evaluation_no_fieldPowerGrid` excludes the translated determinant grid under the evaluation and primitive path hypotheses. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32504,8 +32516,22 @@ and HJ = p^ℓ I. Clearing makes pᵇX integral at p even when X has poles there
 [cancelling the common power of p](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPowerCancellation.lean)
 would give a zero power modulo p, contradicting
 [nonvanishing for rW + sI](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FramePrimitiveShift.lean).
-The application still needs the field and map, their residue conditions
-and the implication from the polynomial identity in E[X] to the grid.
+
+To construct the projection, take a [normalized common left eigenrow](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationRow.lean)
+of the [basis multiplication matrices](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationBasis.lean).
+[Repeat the row and the unit column](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationSection.lean)
+and use [blockwise congruence](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockPrecision.lean) to get
+[stability of the quotient](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluationProjection.lean).
+[Packing](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalAgreement.lean) preserves the
+[section and stability equations](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalCompression.lean).
+The [compressed action](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompression.lean) is the
+[evaluated matrix](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRegularReader.lean). After
+[transport by U and V](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompressionBasis.lean), two m × m equations
+give the [cleared projection](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationProjection.lean).
+Together with the path test this [excludes the grid identity](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameEvaluationPower.lean).
+The application still needs the arithmetic field and maps, the eigenrow
+and residue conditions, and the passage from a polynomial identity
+in E[X] to the grid.
 
 #### A prime product for the selected progression
 
