@@ -1871,9 +1871,23 @@ the left side for monic $H$, $j\ge 2$ and $j\deg H=n$, where $n$ is
 the prime dimension of the frame. The other coefficients can use
 arbitrary natural representatives.
 
-The [Cayley–Hamilton schema](Lean/IPRADerivations/Algebra/CayleyHamiltonGeneral.lean) fixes the matrix size in Lean.
-The variable-size packed theorem, descent to a relation modulo $Q$
-and the arithmetic construction of the frame remain open.
+### Rational Cayley–Hamilton in variable dimension
+
+The [integer schema](Lean/IPRADerivations/Algebra/CayleyHamiltonGeneral.lean) fixes the size in Lean.
+The [closed rational theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCayleyHamilton.lean) quantifies over $A$ and $m$
+inside iPRA. Write $\bar A$ for the Gaussian rational embedding of $A$.
+Let $c_i$ be the real part of the coefficient of $X^{m-i}$ in
+$\det(XI-\bar A)$. Then $c_0=1$ and the [matrix Horner evaluation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerTrace.lean)
+satisfies
+
+$$
+H_0=0,\qquad H_{i+1}=H_i A+c_iI\quad(0\le i\le m),\qquad H_{m+1}=0.
+$$
+
+The last equality follows by [testing the trace against every matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicIdentity.lean).
+The finite obstruction above still needs a proof that the relevant
+annihilating relation descends to the packed matrices modulo $Q$ and
+a construction of the arithmetic frame.
 
 ### Checking the raising steps separately
 

@@ -5971,6 +5971,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShiftedRadicals`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShiftedRadicals.lean) | For one slot, `slot_of_radical_expansions` puts the reordered difference in the rows of the radical Gram operator at that slot, given separate expansions around any common column. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPairedExpansions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPairedExpansions.lean) | Given such expansions at every slot for two mixed products, `shiftedRows_of_pairedExpansions` supplies their shifted row test. The common column and both lists may vary with the slot. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearFamily`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearFamily.lean) | For one list, `ShearFamily.expansion` combines scalar sum identities with bounds, H(W) = 0, D H(T) = hI and a weighted shear factorization for each term to give a radical expansion. |
+| [`Analysis/LinearAlgebra/Matrices/RationalHornerTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerTrace.lean) | The scalar specialization of matrix Horner reads coefficients from the leading end. Theorem `trace_scalarHorner_succ` pairs the next step with any test W by pairing the previous step with AW. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianCharacteristicBoundary`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianCharacteristicBoundary.lean) | Evaluating the Gaussian characteristic variation at zero gives `coefficient_end`, the final recurrence involving the constant coefficient. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicVariation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicVariation.lean) | Taking real parts gives the rational characteristic recurrence `value_succ` and its endpoint `value_end`. The trace multiplier is real and `coeff_zero` gives leading coefficient one. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicHorner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicHorner.lean) | Theorem `coefficients_monic` reads the leading coefficient of det(XI − Ā) as one. Theorem `partial_succ` pairs each rational Horner prefix with a test matrix. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicIdentity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicIdentity.lean) | For every rational test matrix W, `trace_characteristic` gives tr(P(A)W) = 0 for the polynomial P formed from the real parts of the characteristic coefficients. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCayleyHamilton`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCayleyHamilton.lean) | The closed iPRA theorem `cayley_hamilton_closed` quantifies over the rational matrix code A and dimension m. The real parts of the coefficients of det(XI − Ā) give a monic degree-m polynomial annihilating A. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32346,11 +32352,24 @@ For prime frame dimension n, j ≥ 2 and j deg H = n,
 H(M)ʲ = 0 modulo Q for monic H. Only its leading coefficient must be
 normalized. The ambient dimension may differ from n.
 
-[`Algebra.CayleyHamiltonGeneral`](Lean/IPRADerivations/Algebra/CayleyHamiltonGeneral.lean) derives Cayley–Hamilton
-for integer matrices of each fixed Lean size. A uniform proof for
-packed matrices with size given by an iPRA term, descent of the global
-annihilating relation to a finite modulus and construction of the
-arithmetic frame remain open.
+#### Cayley–Hamilton with the dimension quantified in iPRA
+
+[`Algebra.CayleyHamiltonGeneral`](Lean/IPRADerivations/Algebra/CayleyHamiltonGeneral.lean) treats integer matrices
+of each fixed Lean size. For rational matrices, [`cayley_hamilton_closed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCayleyHamilton.lean)
+is one closed iPRA derivation quantifying over both the matrix code A
+and its dimension m. Embed A as a Gaussian rational matrix Ā and take
+the real parts of the coefficients of det(XI − Ā), starting with the
+[leading coefficient one](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicHorner.lean).
+
+[Scalar coefficients in matrix Horner](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerTrace.lean) give a sequence
+starting at zero, with each step replacing H by HA + cI. Pair this
+step with any matrix W by taking the trace. The [rational recurrence](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicVariation.lean)
+and its [constant term identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianCharacteristicBoundary.lean) show that the
+[final trace pairing vanishes](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicIdentity.lean) for every W.
+Trace tests separate matrices, so the evaluated polynomial is zero.
+
+Passing from a rational relation to an annihilating relation for the
+packed matrices modulo Q and constructing the arithmetic frame remain open.
 
 #### Raising steps with varying rows
 
@@ -32369,8 +32388,8 @@ without choosing a [quotient basis](Lean/IPRADerivations/AnalyticNumberTheory/Mo
 
 In prime dimension m = j deg H with j ≥ 2 and H monic,
 [`raisingSteps_no_power_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisedAnnihilator.lean) gives H(C)ʲ ≠ 0
-modulo Q. The arithmetic realization, descent of the global relation
-and variable-size packed Cayley–Hamilton remain open.
+modulo Q. The arithmetic realization and the reduction of the global
+relation to this modulus remain open.
 
 #### Constructing the path from normalized rows
 
