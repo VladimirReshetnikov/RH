@@ -6900,6 +6900,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseOperator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseOperator.lean) | For a matrix residue X modulo p, `coarseOperator` scales the sum of action matrices whose lifts reduce to X. Theorem `coarseIntegral.trace` gives the raw coarse integral of the trace table as the trace pairing of this operator with the test matrix. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCompression`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCompression.lean) | Let Bᵢ be the scaled coarse operator at tupleDual(q,d,i) and Lᵢ the regular action at the corresponding marked slot. If DUS = X and UBᵢ = USLᵢD with the same rectangular maps for all in-range i, `slotCompression.trace` equates the coarse integral with the shifted trace for X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedComparison`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedComparison.lean) | Given a slot compression for each sign at the same marked coordinate, `slotCompression.difference` identifies the raw signed coarse mass at tupleDual(q,d,i) with the fixed trace at i for every in-range i. Theorem `slotCompression.coarse` gives the coarse comparison at any scale T ≥ 1. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedTrace.lean) | Under the resolved family, eigenrow, depth, action, level extension and characteristic class hypotheses, `traceApproximation_of_slotCompressions` uses a compression for each sign and a matching unit prefix. Exact raw comparison raises each aggregate bound, for the absolute class tail and the comparison error on omitted codes, from 1/(8T) to 1/(4T) at trace scale T. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37908,6 +37909,27 @@ regular copies, maps and scale factors. Theorem
 between the raw signed mass at tupleDual(q,d,i) and the
 fixed trace at i. Hence [`slotCompression.coarse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedComparison.lean) holds
 at every scale T ≥ 1 before filtering.
+
+For [`traceApproximation_of_slotCompressions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedTrace.lean), take q prime,
+d ≥ 1, dh ≥ 1 and a resolved family over a field. Use a at
+least the shared depth and a unit basis eigenrow of precision
+at least 2(4a + 1) + (dh)². Keep the common characteristic
+classes and matching prefix of unit representatives. For
+each sign supply a multiplicative action, a commuting test,
+a level extension and a slot compression.
+
+The exact raw comparison leaves the full 1/(2T) tolerance
+for filtering at trace scale T. Each of the two aggregate
+bounds per tuple increases from 1/(8T) to 1/(4T).
+
+- The nonnegative envelope for the absolute signed class
+  totals from index L onward has total at most 1/(4T).
+- The nonnegative envelope for the absolute differences
+  between raw coarse terms and expansion totals on omitted
+  residue codes has total at most 1/(4T).
+
+These bounds suffice for trace approximation. The retained
+codes require no individual comparison.
 
 #### Evaluating products and intertwining equations
 
