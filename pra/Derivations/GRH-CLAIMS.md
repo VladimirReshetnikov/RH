@@ -6620,6 +6620,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResolvedSamples`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResolvedSamples.lean) | For a resolved family at a prime splitting at every precision, `traceApproximation_of_matching` uses the first dh block power traces to match samples. Reading an arbitrary table at the least conjugate gives the central weight. The trace approximation follows under the shared depth, row precision and sample error bounds. |
 | [`Analysis/LinearAlgebra/Local/RationalMaskedFiber`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedFiber.lean) | Give each item a rational weight and a label below M. If a yes-or-no test depends only on the label, `maskedFiber_sum` gives the same total whether one filters the items first or adds the weights by label and then filters the groups. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellSamples`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellSamples.lean) | Fix a scaled lattice. Give zero weight to samples that fail to preserve it, then group the remaining weights by the matrix code in those coordinates. The sum for code j is `cellMass`. For prime p, `sampleCode_covers` places all codes in the finite range for the chosen modulus. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartCells`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartCells.lean) | A chart tests a matrix code without inspecting the individual samples in that cell. By `cellTerms_at`, a code contributes the total weight of its cell if the chart accepts it, and zero otherwise. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36020,6 +36021,11 @@ in the scaled coordinates. The total for code j is
 [`cellMass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellSamples.lean). For prime p, [`sampleCode_covers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellSamples.lean)
 places each code in the range for the chosen modulus. This grouping
 can be done before choosing the target residue X.
+
+At a fixed point X, the chart makes one decision for each cell.
+By [`chartTest_at`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartCells.lean), it tests only the matrix code.
+By [`cellTerms_at`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartCells.lean), a cell contributes its entire weight
+if the test passes and zero if it fails.
 
 #### Evaluating products and intertwining equations
 
