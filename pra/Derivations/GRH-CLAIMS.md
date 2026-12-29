@@ -6904,6 +6904,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseTranslation.lean) | At prime p, `coarseTag.reduce` identifies the coarse tag with entrywise reduction modulo p. For a matrix X invertible at signature depth, `coarseTag.carries` shows that left multiplication by X carries the identity fiber to the fiber with the tag of X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseLift.lean) | For any in-range matrix code x modulo a prime p, `coarseTag.section_eq` lifts its entries to signature depth with coarse tag x. If x is invertible modulo p, `coarseTag.lift` supplies an invertible representative and its inverse at that depth. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseAction.lean) | At prime p, let B(x) be the scaled coarse operator for a multiplicative action A. For x invertible modulo p, `coarseOperator.translate` gives B(x) = A(X)B(I), where X lifts x to signature depth. The same scalar is used for every fiber. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotLift.lean) | For prime q, d ≥ 1 and an in-range tuple i, let Xᵢ lift tupleDual(q,d,i) to signature depth. For a multiplicative action A, `slotOperator.translate` gives Bᵢ = A(Xᵢ)B(I). With a commuting test U, `slotOperator.tested` gives UBᵢ = A(Xᵢ)UB(I). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37953,6 +37954,14 @@ operator scaled by c at residue x. For x invertible modulo p,
 [`coarseOperator.translate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseAction.lean) gives B(x) = A(X)B(I) using
 the prescribed lift X. The sum over the identity fiber can
 therefore be reused for every invertible residue.
+
+For q prime and d ≥ 1, [`tupleDual.basis`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotLift.lean) shows that
+tupleDual(q,d,i) is invertible for every in-range i. Let Xᵢ
+be its prescribed lift. For a multiplicative action A, the
+marked slot operator is Bᵢ = A(Xᵢ)B(I) by [`slotOperator.translate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotLift.lean).
+With a commuting test U, [`slotOperator.tested`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotLift.lean) gives
+UBᵢ = A(Xᵢ)UB(I). The tested identity sum UB(I) is the
+same for every value of the marked coordinate.
 
 #### Evaluating products and intertwining equations
 
