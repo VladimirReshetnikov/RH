@@ -6199,6 +6199,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalFrameScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameScale.lean) | In a local frame, P = BC + pᵃDU fixes B and scales D by pᵃ. Theorem `frameScale_inverse` gives P⁻¹ = BC + p⁻ᵃDU, and `frameScale_shear` gives P⁻¹(I ± p⁻ᵃBzU)P = I ± BzU for either sign. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameScaleTransition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameScaleTransition.lean) | Let P = BC + pᵃDU and Q = XY + pᵃZV in two local frames. For p-integral G with UGX vanishing at precision a + k, `frameScale_transition` makes J = P⁻¹GQ p-integral with UJX vanishing at precision k. Theorem `frameScale_diagonal` gives CJX = CGX and UJZ = UGZ exactly. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEvaluation.lean) | At a normalized eigenrow of precision s ≥ 1, `rationalEvaluation_scalar_product` takes ST = cI to ev(S)ev(T) ≡ cI modulo pˢ and `rationalEvaluation_intertwine` takes AS = SP to ev(A)ev(S) ≡ ev(S)ev(P). The factors are p-integral and each left factor has blocks in the commutative rational algebra. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedIntertwiners`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedIntertwiners.lean) | At a normalized eigenrow of positive precision s, `scaledEvaluation_intertwine` allows different clearing exponents for the actions and the intertwiner. If the actions have common clearing exponent ℓ and local representatives V and W, `evaluation_action_map` gives VX ≡ XW modulo pᵏ for ℓ + k ≤ s, with X the evaluation of the cleared intertwiner. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedArrowPair`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedArrowPair.lean) | For two resolved actions with the same splitting code, exact inverse maps S, T and KS = SJ, `evaluation_arrowPair` produces the two local arrows at precision 2e + k. It uses a normalized eigenrow of positive precision s ≥ ℓ + 2e + k, common clearing exponents for each pair of maps, projectors and actions, and local representatives for both actions. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33643,6 +33645,24 @@ For p-integral factors with S over the commutative rational algebra,
 `rationalEvaluation_scalar_product` sends ST = cI to ev(S)ev(T) ≡ cI.
 If A also has blocks in the algebra, `rationalEvaluation_intertwine`
 sends AS = SP to ev(A)ev(S) ≡ ev(S)ev(P) at the same precision.
+
+#### Evaluating inverse maps between two resolved actions
+
+Work over a commutative rational algebra at a normalized eigenrow
+of precision s ≥ 1. Let KS = SJ and choose pᵃ to clear S and
+p^ℓ to clear K and J. Put X = ev(pᵃS). If ev(p^ℓK) ≡ p^ℓV and
+ev(p^ℓJ) ≡ p^ℓW modulo pˢ, then
+[`evaluation_action_map`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedIntertwiners.lean) gives VX ≡ XW
+modulo pᵏ whenever ℓ + k ≤ s. The cancellation costs only ℓ digits
+because X retains the factor pᵃ.
+
+Suppose ST = TS = I and pᵃ also clears T. Resolve K and J with
+the same polynomial code and let pᵉ clear both projectors. The
+inverse identities give JT = TK, and the common splitting code
+gives both projector comparisons. For s ≥ ℓ + 2e + k,
+[`evaluation_arrowPair`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedArrowPair.lean) combines X and
+Y = ev(pᵃT) into a pair of arrows at precision 2e + k. At that
+precision XY ≡ YX ≡ p²ᵃI, VX ≡ XW and WY ≡ YV.
 
 #### Weighted row tests by reversible shears
 
