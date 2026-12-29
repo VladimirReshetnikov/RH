@@ -6740,6 +6740,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBalancedMass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBalancedMass.lean) | For prime p, a selected shear cell j with p-integral coefficients and balanced keys, `balancedKeys.mass` proves exact equality of the filtered masses in the scaled and original coordinates at j. Both lists run over all matrix codes at signature precision. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartBalances`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartBalances.lean) | The condition `chartBalances` requires balance only for cell codes accepted at their own residues. For prime p, an in-range row, p-integral selected coefficients and raw weights central on units at signature precision, `chartBalances.mass` identifies the scaled mass at each accepted code with the original mass at its least conjugate. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableBalances`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableBalances.lean) | For prime p and p-integral selected coefficients, suppose the input weights are central on units at signature precision and satisfy `tableBalances` over all chart records. Theorem `tableBalances.comparison` gives the lattice comparison for the filtered weights at every precision T ≥ 1. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnBalancedTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnBalancedTrace.lean) | Take prime q, d ≥ 1, dh ≥ 1, a resolved family over a field, a at least the shared depth and a unit basis eigenrow of precision at least s = 2(4a + 1) + (dh)². With raw weights central on units modulo qˢ and balanced at the selected cells, `traceApproximation_of_balances` needs only the coarse bound 1/(2T) on filtered masses for trace scale T. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36860,6 +36861,22 @@ records. For prime p, p-integral selected coefficients and a
 table central on units at signature precision,
 [`tableBalances.comparison`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableBalances.lean) supplies the lattice comparison
 for any T ≥ 1. The error in each required cell is zero.
+
+To use [`traceApproximation_of_balances`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnBalancedTrace.lean), take a prime q,
+d ≥ 1, dh ≥ 1 and a resolved family over a field. Choose a at
+least the shared depth and a unit basis eigenrow of precision
+at least s = 2(4a + 1) + (dh)². Use the full table of (qˢ)^(d²)
+matrix codes. Assume the raw weights are central on units
+modulo qˢ and satisfy the balance equations at the selected
+cells of every record.
+
+For trace scale T the remaining estimate is at the coarse
+residues modulo q. For every tuple index v in range, bound the
+difference between the filtered mass at tupleDual(q,d,v) and
+the fixed trace at v by 1/(2T). The theorem derives the trace
+approximation from these hypotheses. Constructing weights with
+the stated centrality, balances and coarse bound remains open
+in this argument.
 
 #### Evaluating products and intertwining equations
 
