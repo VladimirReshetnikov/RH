@@ -23,13 +23,12 @@ open LeanProofs.IPRA.Analysis
 open RationalBlockAlgebraDeterminant (isRatField isBlockAlgMat)
 open RationalBlockKrylov (scaled_monic_integral)
 open RationalCyclicAction (sameTraces)
-open RationalDetectingBlock (splitCost)
 open RationalLocalInversion (clearMatExp subst_clearMatExp clearMat integralRect_clearMat)
 open RationalMatrixAlgebra (integralRect subst_integralRect)
 open RationalMatrixHorner (stableDepth companionCoefficients coefficientsIntegral nestingBound)
 open RationalMatrixScaling (scaleMat subst_scaleMat)
 open RationalMatrixValuation (lowerAt)
-open RationalPrimeSplitting (resolved summand coef deg subst_coef subst_deg)
+open RationalPrimeSplitting (resolved coef deg subst_coef subst_deg)
 open RationalSignedInteger (natCode subst_natCode)
 open RationalSplitColumn (unitBasisEigenrow rationalEvaluation clearMatScale_natCode
   blockReading blockReading_integral)
@@ -67,7 +66,7 @@ theorem resolved_reading (hp : Γ ⊢[PRAAx] prime p)
     (ik : Γ ⊢[PRAAx] integralRect p K (m*h) (m*h))
     (mem : Γ ⊢[PRAAx] isBlockAlgMat E u m m h K)
     (out : Γ ⊢[PRAAx] resolved E u K m h t)
-    (cost : Γ ⊢[PRAAx] le (splitCost p (summand K m h t) m h) a)
+    (width : Γ ⊢[PRAAx] le m a)
     (tr : Γ ⊢[PRAAx] sameTraces U (clearedMonic (relationScale p h t) K m h t) (m*h))
     (high : Γ ⊢[PRAAx] le (stableDepth p (m*h) U) a)
     (dim : Γ ⊢[PRAAx] le m (succ D))
@@ -83,7 +82,7 @@ theorem resolved_reading (hp : Γ ⊢[PRAAx] prime p)
   have ia := scaled_monic_integral hp ik ib ic
   have iv := integral_rationalEvaluation hp row.andE₁ row.andE₂.andE₁ ik
   have link := rationalEvaluation_monic hp hs field.andE₁ row ik mem ic ib
-  exact resolved_local_test hp field prec row hm (relationScale_pos h t hp) mem out cost ia tr
+  exact resolved_local_test hp field prec row hm (relationScale_pos h t hp) mem out width ia tr
     high dim large iv (blockReading_integral hp row ib ic) (lowerAt k link)
 
 #print axioms relationScale_pos

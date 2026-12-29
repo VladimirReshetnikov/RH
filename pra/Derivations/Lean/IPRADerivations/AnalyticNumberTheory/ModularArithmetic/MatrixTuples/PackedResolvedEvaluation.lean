@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedStableEvaluation
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedLocalProjectorChoice
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedRankProjectorChoice
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalStableClearing
 
 /-! # Local plane selection from the block polynomial of a resolved split
 
@@ -23,12 +24,11 @@ open LeanProofs.IPRA.Analysis
 open RationalBlockAlgebraDeterminant (isRatField isBlockAlgMat)
 open RationalBlockKrylov (monic subst_monic monic_block)
 open RationalCyclicAction (sameTraces)
-open RationalDetectingBlock (splitCost)
 open RationalMatrixAlgebra (integralRect)
-open RationalMatrixHorner (stableArgs stableDepth companionCoefficients)
+open RationalMatrixHorner (stableArgs stableDepth companionCoefficients stable_cleared)
 open RationalMatrixScaling (scaleMat subst_scaleMat)
 open RationalMatrixValuation (lowerAt)
-open RationalPrimeSplitting (resolved summand)
+open RationalPrimeSplitting (resolved)
 open RationalPrimeSplitting (coef deg subst_coef subst_deg)
 open RationalSignedInteger (natCode subst_natCode)
 open RationalSplitColumn (unitBasisEigenrow rationalEvaluation)
@@ -48,7 +48,7 @@ theorem resolved_polynomialChoice (hp : Γ ⊢[PRAAx] prime p)
     (hm : Γ ⊢[PRAAx] le one (m*h)) (hb : Γ ⊢[PRAAx] le one b)
     (mem : Γ ⊢[PRAAx] isBlockAlgMat E u m m h K)
     (out : Γ ⊢[PRAAx] resolved E u K m h t)
-    (cost : Γ ⊢[PRAAx] le (splitCost p (summand K m h t) m h) a)
+    (width : Γ ⊢[PRAAx] le m a)
     (ia : Γ ⊢[PRAAx] integralRect p (clearedMonic b K m h t) (m*h) (m*h))
     (tr : Γ ⊢[PRAAx] sameTraces U (clearedMonic b K m h t) (m*h))
     (high : Γ ⊢[PRAAx] le (stableDepth p (m*h) U) a) :
@@ -58,7 +58,10 @@ theorem resolved_polynomialChoice (hp : Γ ⊢[PRAAx] prime p)
   have k := le_trans (le_add_right _ _) prec
   have hs := le_trans (pieceDepth_pos a) k
   have f := monic_block field.andE₁ out.andE₁ mem
-  exact polynomialChoice_of_resolved hp field prec row out cost
+  have clear := stable_cleared hp hm hb ia tr high
+  ipra_obtain ⟨_,memP,sq,_,live,proper⟩ := out
+  exact shearChoice_of_rank hp field prec row (OrderTactics.one_le_of_mul_right hm) width
+    memP sq live proper clear
     (lowerAt k (rationalEvaluation_stable hp hs field.andE₁ row hm hb f ia tr high))
 
 #print axioms resolved_polynomialChoice

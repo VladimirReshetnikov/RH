@@ -1878,10 +1878,11 @@ let b = 4a + 1. With a unit basis eigenrow at precision at least
 2b, [choose a shear candidate from a polynomial value](ModularArithmetic/MatrixTuples/PackedLocalProjectorChoice.lean)
 that agrees with the scaled evaluation modulo p^b.
 
-For such a summand, [select a shear candidate from the cleared block polynomial](ModularArithmetic/MatrixTuples/PackedResolvedEvaluation.lean)
+For a resolved field summand, [select a shear candidate from the cleared block polynomial](ModularArithmetic/MatrixTuples/PackedResolvedEvaluation.lean)
 using a representative U matching the first mh power traces of its
-cleared value. The exponent a must also cover the coefficient clearing
-depth computed from U.
+cleared value. Take a ≥ m large enough to cover the coefficient clearing
+depth computed from U. The rank argument gives the choice at row
+precision at least 2(4a + 1).
 
 For p-integral A, B, F and G with G(A) ≡ B modulo p^(4a + 1),
 [transfer a successful test by F on B to A](ModularArithmetic/MatrixTuples/PackedComposedChoice.lean) by composition.
@@ -1890,7 +1891,8 @@ with the matrix size at most D + 1.
 
 When G(V) agrees with the evaluation of the cleared block polynomial
 modulo p^(4a + 1), [test the original local matrix V](ModularArithmetic/MatrixTuples/PackedResolvedTest.lean)
-by composing G with the stable projector polynomial from U.
+by composing G with the stable projector polynomial from U,
+using the same bounds on a and the row precision.
 
 For a fixed monic block polynomial of degree d, [recover the power traces of its cleared values](ModularArithmetic/MatrixTuples/PackedRelationTraces.lean)
 through exponent mh from matching signatures of the evaluated inputs.
@@ -1899,13 +1901,14 @@ length N with m ≤ N + 1 and (mh + 1)(d + 1) ≤ N.
 
 For matching signatures of length m + a modulo p^(4a + 1),
 [reuse the representative’s test coefficients](ModularArithmetic/MatrixTuples/PackedSharedReading.lean) on a second matrix.
-Check the coefficient depth on the representative, the splitting
-cost on the second matrix and the separation depth on the pair.
-The row must have precision at least 2(4a + 1).
+Take a ≥ m. Check the coefficient depth on the representative
+and the separation depth on the pair. The row must have precision
+at least 2(4a + 1).
 
 [Choose one depth for a finite family](ModularArithmetic/MatrixTuples/PackedSharedDepth.lean) by taking the
-maximum over all ordered pairs. Use the first member’s relation
-to compute the splitting cost on the second member.
+maximum over all ordered pairs. For each pair, start with m and
+use the first member’s relation to compute the coefficient depth,
+the separation depth for the pair and the required signature length.
 
 At each matrix, [check the test selected by its signature](ModularArithmetic/MatrixTuples/PackedAcceptedTable.lean).
 Integrality of the matrix and coefficients together with a successful
@@ -1917,8 +1920,9 @@ come from its representative and relation.
 
 Given a resolved relation for every p-integral block action,
 [keep the first test for each evaluated signature](ModularArithmetic/MatrixTuples/PackedResolvedFamily.lean).
-At the shared depth or higher, the resulting table passes every
-row check when mh ≥ 1 and the row precision is at least 2(4a + 1).
+The shared depth supplies m ≤ a for every representative and row
+pair. At that depth or higher the table passes every row check
+when mh ≥ 1 and the row precision is at least 2(4a + 1).
 
 A p-integral right inverse for a p-integral block matrix A
 [makes ev(A) pass the unit test modulo p](ModularArithmetic/MatrixTuples/PackedEvaluationUnit.lean) at any
@@ -1939,8 +1943,9 @@ For fixed data, the test coefficients are independent of V.
 
 For V = ev(K) with K p-integral, [construct the test directly](ModularArithmetic/MatrixTuples/PackedResolvedReading.lean)
 by clearing the entire coefficient column with one power of p.
-Read the scaled coefficients at the chosen row and compose
-with the stable projector polynomial from U.
+For a ≥ m meeting the coefficient depth bound, read the scaled
+coefficients at the chosen row and compose with the stable
+projector polynomial from U.
 
 With the same splitting, row and p-integral V,
 [`evaluation_smith_corner`](ModularArithmetic/MatrixTuples/PackedEvaluationCommuting.lean)

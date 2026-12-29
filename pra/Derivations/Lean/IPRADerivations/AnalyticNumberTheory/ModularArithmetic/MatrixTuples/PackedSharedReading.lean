@@ -5,9 +5,9 @@ import IPRADerivations.Core.PredecessorBounds
 /-! # Sharing the same splitting test across a local signature
 
 Fix a relation on a representative A. At a matching matrix B, use
-exactly the coefficients computed from A and its relation. Both
-the separation and projector costs are functions of the rational
-data alone. -/
+exactly the coefficients computed from A and its relation. The
+separation depth depends on the pair, while the clearing depth
+depends only on the representative. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1640000
@@ -21,11 +21,10 @@ open_ipra
 open Primes (prime)
 open LeanProofs.IPRA.Analysis
 open RationalBlockAlgebraDeterminant (isRatField isBlockAlgMat)
-open RationalDetectingBlock (splitCost)
 open RationalMatrixAlgebra (integralRect)
 open RationalMatrixHorner (stableDepth companionCoefficients coefficientsIntegral nestingBound)
 open RationalMatrixValuation (traceSignature)
-open RationalPrimeSplitting (resolved summand deg resolved_of_sameTraces)
+open RationalPrimeSplitting (resolved deg resolved_of_sameTraces)
 open RationalSplitColumn (unitBasisEigenrow rationalEvaluation)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p a s E u h L m A B t : PTm n}
@@ -43,7 +42,7 @@ theorem resolved_reading_of_signature (hp : Γ ⊢[PRAAx] prime p)
     (ia : Γ ⊢[PRAAx] integralRect p A (m*h) (m*h)) (ib : Γ ⊢[PRAAx] integralRect p B (m*h) (m*h))
     (ma : Γ ⊢[PRAAx] isBlockAlgMat E u m m h A) (mb : Γ ⊢[PRAAx] isBlockAlgMat E u m m h B)
     (out : Γ ⊢[PRAAx] resolved E u A m h t)
-    (cost : Γ ⊢[PRAAx] le (splitCost p (summand B m h t) m h) a)
+    (width : Γ ⊢[PRAAx] le m a)
     (high : Γ ⊢[PRAAx] le (stableDepth p (m*h) (clearedMonic (relationScale p h t) A m h t)) a)
     (deep : Γ ⊢[PRAAx] le (relationDepth p m h t A B) (pieceDepth a))
     (long : Γ ⊢[PRAAx] le (nestingBound (m*h) (deg t)) (m+a))
@@ -58,7 +57,7 @@ theorem resolved_reading_of_signature (hp : Γ ⊢[PRAAx] prime p)
   have dim : Γ ⊢[PRAAx] le m (succ (m+a)) := le_trans (le_add_right m a) (le_succ_self _)
   have tr := sameTraces_of_relation hp hs k field row ia ib ma mb out.andE₁ deep dim long eq
   have ok := resolved_of_sameTraces field hm (relationScale_pos h t hp) out mb tr
-  exact resolved_reading hp field prec row hm ib mb ok cost tr high dim
+  exact resolved_reading hp field prec row hm ib mb ok width tr high dim
     (le_trans (mul_le_mul_right _ (Common.succ_pred_le _)) long)
 
 #print axioms resolved_reading_of_signature

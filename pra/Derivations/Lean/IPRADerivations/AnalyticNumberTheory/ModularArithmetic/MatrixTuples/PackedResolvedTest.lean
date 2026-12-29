@@ -21,12 +21,11 @@ open Primes (prime)
 open LeanProofs.IPRA.Analysis
 open RationalBlockAlgebraDeterminant (isRatField isBlockAlgMat)
 open RationalCyclicAction (sameTraces)
-open RationalDetectingBlock (splitCost)
 open RationalMatrixAlgebra (integralRect)
 open RationalMatrixHorner (scalarHorner stableArgs stableDepth companionCoefficients
   coefficientsIntegral nestingBound compositionData stable_coefficients)
 open RationalMatrixValuation (modAt)
-open RationalPrimeSplitting (resolved summand)
+open RationalPrimeSplitting (resolved)
 open RationalSplitColumn (unitBasisEigenrow rationalEvaluation)
 open RationalSumLinearity (scaledBody)
 
@@ -45,7 +44,7 @@ theorem resolved_local_test (hp : Γ ⊢[PRAAx] prime p)
     (hm : Γ ⊢[PRAAx] le one (m*h)) (hb : Γ ⊢[PRAAx] le one b)
     (mem : Γ ⊢[PRAAx] isBlockAlgMat E u m m h K)
     (out : Γ ⊢[PRAAx] resolved E u K m h t)
-    (cost : Γ ⊢[PRAAx] le (splitCost p (summand K m h t) m h) a)
+    (width : Γ ⊢[PRAAx] le m a)
     (ia : Γ ⊢[PRAAx] integralRect p (clearedMonic b K m h t) (m*h) (m*h))
     (tr : Γ ⊢[PRAAx] sameTraces U (clearedMonic b K m h t) (m*h))
     (high : Γ ⊢[PRAAx] le (stableDepth p (m*h) U) a)
@@ -58,7 +57,7 @@ theorem resolved_local_test (hp : Γ ⊢[PRAAx] prime p)
     let x := localSplitArgs G p a (m*h) U D e z
     Γ ⊢[PRAAx] coefficientsIntegral companionCoefficients p D x ⋏
       lt (polynomialChoice companionCoefficients p a m D x V) (shearCandidateSize p a (a+one) m) := by
-  have ok := resolved_polynomialChoice hp field prec row hm hb mem out cost ia tr high
+  have ok := resolved_polynomialChoice hp field prec row hm hb mem out width ia tr high
   have ib := integral_rationalEvaluation hp row.andE₁ row.andE₂.andE₁ ia
   exact polynomialChoice_compose hp dim large iv ib (stable_coefficients hp high) hg link ok
 

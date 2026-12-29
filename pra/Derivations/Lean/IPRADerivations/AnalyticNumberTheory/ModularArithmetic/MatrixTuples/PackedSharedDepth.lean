@@ -15,18 +15,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.PackedRectangle
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.RangeMaximum (mx subst_mx le_mx maxT subst_maxT le_maxT_l le_maxT_r)
-open RationalDetectingBlock (splitCost subst_splitCost)
 open RationalMatrixHorner (stableDepth subst_stableDepth nestingBound subst_nestingBound)
-open RationalPrimeSplitting (summand subst_summand deg subst_deg)
+open RationalPrimeSplitting (deg subst_deg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G H : PTm 2} {p a m h L x i j : PTm n}
 
 def sharedPairDepth (p m h t A B : PTm n) :=
-  maxT (maxT (splitCost p (summand B m h t) m h)
-    (stableDepth p (m*h) (clearedMonic (relationScale p h t) A m h t)))
+  maxT (maxT m (stableDepth p (m*h) (clearedMonic (relationScale p h t) A m h t)))
     (maxT (relationDepth p m h t A B) (nestingBound (m*h) (deg t)))
 
-ipra_subst sharedPairDepth [subst_maxT,subst_splitCost,subst_summand,subst_stableDepth,
+ipra_subst sharedPairDepth [subst_maxT,subst_stableDepth,
   subst_clearedMonic,subst_relationScale,subst_relationDepth,subst_nestingBound,subst_deg]
 
 private def targetDepth (G H : PTm 2) : PTm 2 :=
@@ -59,7 +57,7 @@ theorem sharedDepth.bounds (hi : Γ ⊢[PRAAx] lt i L) (hj : Γ ⊢[PRAAx] lt j 
     let A := inst2 G i x
     let B := inst2 G j x
     let t := inst2 H i x
-    Γ ⊢[PRAAx] le (splitCost p (summand B m h t) m h) a ⋏
+    Γ ⊢[PRAAx] le m a ⋏
       le (stableDepth p (m*h) (clearedMonic (relationScale p h t) A m h t)) a ⋏
       le (relationDepth p m h t A B) (pieceDepth a) ⋏
       le (nestingBound (m*h) (deg t)) (m+a) := by

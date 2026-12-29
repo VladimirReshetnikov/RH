@@ -53,11 +53,11 @@ theorem resolvedFamily.acceptedRow (hp : Γ ⊢[PRAAx] prime p)
     Γ ⊢[PRAAx] acceptedRow companionCoefficients (localFamily G) (sharedTests G H)
       p a m L (readingContext p a m h u R x) i := by
   ipra_obtain ⟨hj,key,_⟩ := splitOwner_spec (localFamily G) p a m (readingContext p a m h u R x) hi
-  ipra_obtain ⟨cost,high,deep,long⟩ := sharedDepth.bounds hj hi depth
+  ipra_obtain ⟨width,high,deep,long⟩ := sharedDepth.bounds hj hi depth
   ipra_obtain ⟨ia,ma,out⟩ := resolvedFamily.row fam hj
   ipra_obtain ⟨ib,mb,_⟩ := resolvedFamily.row fam hi
   exact acceptedRow.of_localFamily (integral_rationalEvaluation hp row.andE₁ row.andE₂.andE₁ ib)
-    (resolved_reading_of_signature hp field prec row hm ia ib ma mb out cost high deep long
+    (resolved_reading_of_signature hp field prec row hm ia ib ma mb out width high deep long
       (localFamily_key key))
 
 theorem resolvedFamily.accepted (hp : Γ ⊢[PRAAx] prime p)
