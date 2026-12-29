@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,620 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,621 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -165,6 +165,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalPlaneDualEffect`](Local/RationalPlaneDualEffect.lean) | Local coordinates and evaluation | For p-integral K, L and Z on a plane at depth a + k with k ≥ 1, assume UKB ≡ 0 and KᵀL ≡ I modulo p²ᵃ⁺ᵏ. Then `shearEffect.plane_dual` transfers the test for K, X = BZU and Y to L, −Xᵀ and −Yᵀ. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedActions`](Local/RationalPairedActions.lean) | Local coordinates and evaluation | For p-integral data, HᵀGH ≡ G, HB ≡ BJ, HF ≡ FL and BᵀGF ≡ I imply JᵀL ≡ I at the same precision by `paired_actions`. For a split p-integral chart of a p-integral H, `chartAction.integral` gives p-integrality of a well-formed chart action. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedCharts`](Local/RationalPairedCharts.lean) | Local coordinates and evaluation | For disjoint charts and p-integral X with X² = 0, `disjointCharts.paired_square_zero` gives (BXC − FXᵀD)² = 0. At depth 2a + k, `pairedCharts.form` for a paired symmetric integer form and `disjointCharts.scalar_action` for an integer operator acting by scalars give integer matrices unchanged modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalPatchIsometry`](Local/RationalPatchIsometry.lean) | Local coordinates and evaluation | If VT = I, the map H ↦ THV preserves products and sends isometries of G to isometries of VᵀGV. For a patch N of a square-zero numerator, `patchMove_isometry` and `patchMove_commutes` give exact preservation of the pulled-back form and of commutation. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDetectingBlock`](Matrices/RationalDetectingBlock.lean) | Nonvanishing under local evaluation | For a nonzero square matrix P over a field in its rational block representation, `detects` selects an invertible block of P and gives a right inverse computed from P and its dimensions. |
 | [`Analysis/LinearAlgebra/Local/RationalSectionVisibility`](Local/RationalSectionVisibility.lean) | Nonvanishing under local evaluation | If p-integral L and U satisfy LU ≡ I modulo pᵏ in positive dimension with k ≥ 1, `section_visible` shows that UL is nonzero modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockDetection`](Local/RationalBlockDetection.lean) | Nonvanishing under local evaluation | If pᵉ clears the inverse of the selected block of a nonzero field matrix P, `recover_tensor_factor` takes vanishing of (I ⊗ D)(pᵉP) at precision 2e + k to vanishing of D at precision k. |

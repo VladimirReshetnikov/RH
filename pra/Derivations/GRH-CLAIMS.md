@@ -6244,6 +6244,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearRealization`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearRealization.lean) | For a valid move in a shear frame, take disjoint charts intertwining integer H with K and p-integral L at depth 2a + 1, with KᵀL ≡ I there. When p ∤ d, `frameMove_realize` gives an integer patched action congruent to H(I + Y) modulo p, where Y is the paired lift of the label. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedActions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedActions.lean) | For p-integral data, HᵀGH ≡ G, HB ≡ BJ, HF ≡ FL and BᵀGF ≡ I imply JᵀL ≡ I at the same precision by `paired_actions`. For a split p-integral chart of a p-integral H, `chartAction.integral` gives p-integrality of a well-formed chart action. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedCharts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedCharts.lean) | For disjoint charts and p-integral X with X² = 0, `disjointCharts.paired_square_zero` gives (BXC − FXᵀD)² = 0. At depth 2a + k, `pairedCharts.form` for a paired symmetric integer form and `disjointCharts.scalar_action` for an integer operator acting by scalars give integer matrices unchanged modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalPatchIsometry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchIsometry.lean) | If VT = I, the map H ↦ THV preserves products and sends isometries of G to isometries of VᵀGV. For a patch N of a square-zero numerator, `patchMove_isometry` and `patchMove_commutes` give exact preservation of the pulled-back form and of commutation. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34174,6 +34175,18 @@ pullback agreeing with G modulo pᵏ. An integer operator acting
 by a scalar in each chart at depth s also stays integral and
 unchanged modulo pᵏ. This last test uses only disjointness and
 allows different scalars.
+
+#### Exact identities after the change of lattice
+
+Let VT = I, allowing rectangular V and T. The map H ↦ THV
+preserves products since (THV)(TKV) = T(HK)V. Also V(THV) = HV,
+so HᵀGH = G implies (THV)ᵀ(VᵀGV)(THV) = VᵀGV.
+
+For a patch N of a square-zero numerator, set V = I − N and
+T = I + N. Then VT = TV = I. By
+[`patchMove_isometry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchIsometry.lean), the patched
+action preserves the pulled-back form exactly. Applying the
+same patch to commuting actions preserves commutation as well.
 
 #### Weighted row tests by reversible shears
 
