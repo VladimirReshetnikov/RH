@@ -6838,6 +6838,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalAmbientCompression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmbientCompression.lean) | Given AC = CH and HT = TB, `compression_link` gives AE = EB for E = CT. If BX = X, `compression_fixes` gives H(TX) = TX. Under DT = I and SC(TX) = TX, `compression_inverse` gives (DS)EX = X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalPartners`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalPartners.lean) | In a selected shear cell at prime p, let X be p-integral with identity code at signature depth k. By `pieceClass.pushPrincipal` and `pieceClass.pullPrincipal`, PXP⁻¹ and P⁻¹XP are p-integral. At depth k their codes pair with the identity on the source and target sides, respectively. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalFixed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalFixed.lean) | For a selected shear cell at prime p, take in-range codes with exact conjugate lifts at signature depth. By `fixedAtIdentity.sourcePartner` and `fixedAtIdentity.targetPartner`, a code paired with the opposite identity is invertible and its action fixes all fixed columns on its own side. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalAction.lean) | In a selected shear cell at prime p, take any p-integral X reducing to the identity at signature depth. By `fixedAtIdentity.pushed` and `fixedAtIdentity.pulled`, PXP⁻¹ and P⁻¹XP have invertible residues whose actions fix the target and source fixed spaces pointwise, respectively. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37501,6 +37502,13 @@ shows that a pair (I,U′) admitting exact conjugate lifts
 makes U′ a unit whose action fixes the target fixed space
 pointwise. For a pair (U,I), [`fixedAtIdentity.sourcePartner`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalFixed.lean)
 gives the same conclusion for U on the source fixed space.
+
+Thus every p-integral X reducing to I at signature depth
+can be used in both directions. For target fixed Z,
+[`fixedAtIdentity.pushed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalAction.lean) gives A(U′)Z = Z with U′ the residue
+of PXP⁻¹. For source fixed Z, [`fixedAtIdentity.pulled`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalAction.lean) gives
+A(U)Z = Z with U the residue of P⁻¹XP. Both conjugates are
+p-integral with invertible residues at the same depth.
 
 #### Evaluating products and intertwining equations
 
