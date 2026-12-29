@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,649 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,650 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -125,6 +125,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalShearFlagUniqueness`](Local/RationalShearFlagUniqueness.lean) | Local Sylvester equations | For two strengthened planes of A, `strongPlane.pairing` gives UX ≡ 0 at precision n = 2e + k, with U from the first frame and X from the second. The proof allows different block sizes. |
 | [`Analysis/LinearAlgebra/Local/RationalShearFlagTransfer`](Local/RationalShearFlagTransfer.lean) | Local Sylvester equations | Suppose one frame gives a strengthened plane for both A and p-integral A′. Then `strongPlane.change` transfers every strengthened plane of A to A′, including its corner estimate at precision 3e + k. |
 | [`Analysis/LinearAlgebra/Local/RationalShearFlagChoice`](Local/RationalShearFlagChoice.lean) | Local Sylvester equations | The strengthened plane condition depends on A only to precision 3e + k by `strongPlane.congr`. If two p-integral matrices share a strengthened plane, `strongPlane.same_frames` makes every candidate frame test equivalent for them. |
+| [`Analysis/LinearAlgebra/Local/RationalShearFlagTest`](Local/RationalShearFlagTest.lean) | Local Sylvester equations | For a supplied frame, `formula_planeB` and `formula_strongPlaneB` identify the bounded tests with the ordinary and strengthened plane conditions, including the extra precision on UAB. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaneSurjectivity`](Local/RationalPlaneSurjectivity.lean) | Local Sylvester equations | For p-integral A, K with a frame and an ambient response for every p-integral square input, `scaled_onto` gives a p-integral z solving (CKB)z + HX ≡ z(UKD) modulo pᵏ for each p-integral rectangle X, with the same H throughout. |
 | [`Analysis/LinearAlgebra/Local/RationalActionPrecision`](Local/RationalActionPrecision.lean) | Local Sylvester equations | For a p-integral Z, `cancel_action` replaces W by (p^ℓ)K on both sides of Z and cancels p^ℓ at a cost of ℓ digits. With the radical congruences and the cleared equation at precision ℓ + 2(2e + k), `response_of_cleared` recovers a local response for K and multiplier H. |
 | [`Analysis/LinearAlgebra/Local/RationalReadingTransfer`](Local/RationalReadingTransfer.lean) | Local coordinates and evaluation | Suppose XU = UT and, at precision s, WU ≡ UT and UV ≡ pʳI. For p-integral pᶜX, W and V, `reading_transfer` gives pᶜ⁺ʳX ≡ pᶜ⁺ʳW at the same precision. |
