@@ -6311,6 +6311,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearPieceMotion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearPieceMotion.lean) | For p-integral coefficients, `shearPiece.congr` transfers membership at precision 4a + 1. For each label, `shearPiece.forward` and `shearPiece.backward` preserve the piece by inverse conjugations and give opposite right shears modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameScaleMotion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameScaleMotion.lean) | For p-integral K with UKB divisible by pᵃ, `inScaledFrame_integral` gives p-integral P⁻¹KP. Theorem `inScaledFrame_motion` turns conjugation by I ± p⁻ᵃBZU into conjugation by I ± BZU. For p-integral Z, `frameShear_unimodular` gives a p-integral inverse pair. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameScalePrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameScalePrecision.lean) | The maps into and out of the scaled frame are exact inverses. Both `frameScale_push_at` and `frameScale_pull_at` carry agreement modulo pᵃ⁺ᵏ to agreement modulo pᵏ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalConjugation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalConjugation.lean) | For a p-integral inverse pair G, H and k ≥ 1, `localPack_basisChange` gives a change of basis modulo pᵏ. On p-integral matrices, `localPack_conjugate` packs GAH by conjugation of the code of A, and `localPack_unconjugate` recovers that code. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34019,6 +34020,13 @@ undo each other exactly. In each product, P is p-integral
 and pᵃP⁻¹ = pᵃBC + DU is p-integral. Thus agreement modulo
 pᵃ⁺ᵏ before either change gives agreement modulo pᵏ afterward
 by [`frameScale_push_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameScalePrecision.lean) and [`frameScale_pull_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameScalePrecision.lean).
+
+For a p-integral inverse pair G, H and k ≥ 1,
+[`localPack_basisChange`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalConjugation.lean) gives a change of basis modulo pᵏ.
+For p-integral A, [`localPack_conjugate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalConjugation.lean) computes the code
+of GAH by conjugating the code of A. Exchanging G and H
+[recovers the original code](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalConjugation.lean). This applies in particular
+to the factors I ± BZU in the scaled frame.
 
 #### Evaluating products and intertwining equations
 
