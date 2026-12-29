@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,488 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,489 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1198,6 +1198,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleEntryProduct`](ModularArithmetic/MatrixTuples/ColumnTupleEntryProduct.lean) | Shear multiplicities | For prime p, m ≥ 1 and in-range tuples g, i, j, `tupleEntry_product` replaces the inverse translation test by the packed product test W(g)W(j) = W(i). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueProduct`](ModularArithmetic/MatrixTuples/ColumnResidueProduct.lean) | Shear multiplicities | For prime p, m ≥ 1 and in-range X, i, j, `residueDelta_product` reads entry (i,j) as the indicator of XW(j) = W(i), including for singular X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePoint`](ModularArithmetic/MatrixTuples/ColumnResiduePoint.lean) | Shear multiplicities | For prime p, m ≥ 1 and in-range X, i, j, `residueDelta_point` tests X = W(i)W(j)⁻¹. The identity row selects W(j)⁻¹ and the identity column selects W(i). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPointOperator`](ModularArithmetic/MatrixTuples/PackedPointOperator.lean) | Shear multiplicities | The weight `pointWeight` selects codes in a piece with sample residue X. The matrix `pointOperator` sums V(k) with these indicator weights over the scaled codes. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockTransport`](ModularArithmetic/MatrixTuples/PackedBlockTransport.lean) | Shear multiplicities | For maps preserving the chosen columns modulo pᵏ, `packedBlock_inverse` gives exact packed right inverse identities for k ≥ 1, and `packedBlock_intertwining` gives exact packed intertwining equations for both diagonal blocks. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedThroughMaps`](ModularArithmetic/MatrixTuples/PackedThroughMaps.lean) | Shear multiplicities | The map Z ↦ LZQ preserves addition, respects intertwining equations and commutes with reduction to a divisor of the modulus. For P ≥ 2, `through_retract` recovers each in-range Z using L′L = I and QQ′ = I. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveTransport`](ModularArithmetic/MatrixTuples/PackedShearMoveTransport.lean) | Shear multiplicities | For P = hq with P, q ≥ 2, LW = W′L and TQ = QT′, `shearMove_transport` sends a move (R, Z) to (LRQ modulo q, LZQ modulo P). With one-sided inverses, `through_reverse` recovers an in-range word even when each transport negates its result. |
