@@ -6379,6 +6379,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalSingleRowSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSingleRowSum.lean) | For i < m, `singleRowSum_matEq` identifies D with row i of a weighted matrix sum from a scalar identity at each column. If every summand has its rows in a common space, `inRows_singleRowSum` puts D in that space. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueList`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueList.lean) | Read the last field of each residue record as a scalar coefficient. For prime p and m ≥ 1, `residueList_rows` puts the rows of each matrix of a valid list in the row space of the radical Gram matrix. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueRow`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueRow.lean) | For prime p and m ≥ 1, `residueRow_rows` puts D in the radical Gram row space if D agrees at every column with the identity row of the weighted matrix sum from one valid list. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePointSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePointSum.lean) | At prime p and m ≥ 1, `residueRow_sum` computes the weighted identity row at column j as the sum of cᵢ tr(Pᵢ(X) Oᵢ) with X = W(j)⁻¹. The calculation itself needs no occupancy assumption. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34488,6 +34489,12 @@ puts the rows of all Aᵢ in the row space of the radical Gram matrix.
 Suppose a row D agrees column by column with the identity
 row of ∑ᵢ cᵢ Aᵢ for [one valid list](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueRow.lean). Then [`residueRow_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueRow.lean)
 puts D in the same radical Gram row space.
+
+At each in-range column j set X = W(j)⁻¹.
+The [term for record i](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePointSum.lean) is cᵢ tr(Pᵢ(X) Oᵢ), where Pᵢ(X)
+sums the operators of that piece above X. By [`residueRow_sum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResiduePointSum.lean),
+the sum of these scalars gives the weighted identity row at j.
+This evaluation needs no occupancy assumption.
 
 #### Evaluating products and intertwining equations
 
