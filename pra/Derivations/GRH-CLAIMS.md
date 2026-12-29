@@ -6231,6 +6231,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPatchPreservation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchPreservation.lean) | For integer A and X² = 0, test XA ≡ AX or −XᵀA ≡ AX modulo p²ᵃ⁺ᵏ. Respectively, `patchMove_commuting` and `patchMove_skew` give an integer patched action or form agreeing with A modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedSkew`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedSkew.lean) | For p-integral C, D, Y and symmetric G, suppose GB ≡ Dᵀ and GF ≡ Cᵀ modulo pᵏ. Then `paired_chart_skew_symmetric` gives −XᵀG ≡ GX at the same precision for X = BYC − FYᵀD. |
 | [`Analysis/LinearAlgebra/Local/RationalChartCommutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChartCommutation.lean) | For p-integral B, C, Y, `embed_intertwining` takes AB ≡ BS, CK ≡ TC and YT ≡ SY to (BYC)K ≡ A(BYC) modulo pᵏ. With scalar actions, `chartSum_scalar_commuting` allows a different scalar on each chart. |
+| [`Analysis/LinearAlgebra/Local/RationalPatchEffect`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchEffect.lean) | For integer K, p-integral X and Y, X² = 0, p ∤ D and k ≥ 1, assume XK ≡ KX + pᵃKY modulo pᵃ⁺ᵏ and XKX ≡ 0 modulo p²ᵃ⁺ᵏ. Then `patchMove_action_effect` gives an integer patched action agreeing with K(I + Y) modulo pᵏ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33996,6 +33997,20 @@ If p-integral F, D and Z satisfy AF ≡ uF and DA ≡ uD,
 [`chartSum_scalar_commuting`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChartCommutation.lean) gives
 (BYC + FZD)A ≡ A(BYC + FZD) modulo pᵏ. The scalars t and u
 may differ because each summand commutes separately.
+
+#### Realizing a prescribed local change of action
+
+Let K have integer entries and take p-integral X with X² = 0,
+p ∤ D and k ≥ 1. Set M = p⁻ᵃX. If (I + M)K(I − M) agrees
+modulo pᵏ with a p-integral target T, the patched action has
+integer entries and agrees with T modulo pᵏ.
+
+For a p-integral Y, prescribe T = K(I + Y). Assume
+XK ≡ KX + pᵃKY modulo pᵃ⁺ᵏ and XKX ≡ 0 modulo p²ᵃ⁺ᵏ.
+In the expansion K + p⁻ᵃ(XK − KX) − p⁻²ᵃXKX, the linear
+term reduces to KY and the quadratic term vanishes modulo pᵏ.
+Thus [`patchMove_action_effect`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchEffect.lean) realizes
+the prescribed residue even when I + Y differs from I modulo p.
 
 #### Weighted row tests by reversible shears
 
