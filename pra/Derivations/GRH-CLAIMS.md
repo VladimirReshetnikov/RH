@@ -6063,6 +6063,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalKrylovInvariance`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKrylovInvariance.lean) | When PTP = TP and PV = V, `fixes_orbit` shows that P fixes every Krylov prefix. Theorem `fixes_shift` shows that fixing the first s + 1 columns suffices to fix T times the first s columns. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKrylovPause`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKrylovPause.lean) | Write b(i) for the field pivot count of the first i Krylov columns. Given h ≥ 1 and b(d + 1) ≤ d, `degree_spec` gives s ≤ d with b(s) = s and b(s + 1) ≤ s. Theorem `degree_fixes` puts the next column in the prefix span. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKrylovRelation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKrylovRelation.lean) | For h ≥ 1 and at most d field pivots in the first d + 1 columns, `degree_relation` gives TˢV + OₛC = 0 with prefix Oₛ and field coefficients from `coeff_block`. Theorem `relation_pos` gives s ≥ 1 when V ≠ 0. A degree-d relation supplies the pivot bound by `relation_cap`. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockMonic`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockMonic.lean) | Store the coefficients below the leading term in ascending order in C. For a block column V over the same commutative rational algebra, `monic_action` identifies D(T)V with TˢV + OₛC, where Oₛ is the Krylov prefix. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMonicTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMonicTransport.lean) | Theorem `monic_block` keeps D(T) over the same commutative rational algebra. For an algebra-linear Y with YT = SY, `monic_intertwine` gives YD(T) = D(S)Y with fixed coefficients, even in unequal dimensions. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRadicalConjugacy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRadicalConjugacy.lean) | The condition `inRadical` means PY = Y and YP = 0. Products of such maps vanish by `product_zero`. Given the two intertwining identities and commuting projectors P and Q onto the same image, `conjugacy` gives (I − Z)K(I + Z) = L for Z = Q − P. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMonicConjugacy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMonicConjugacy.lean) | Fix D and write P(K) for the Fitting projector of D(K). For algebra-linear K and Y with P(K)Y = Y and YP(K) = 0, `radical_translate` gives L = K(I + Y) = (I − Z)K(I + Z) over the algebra with Z = P(L) − P(K). This identity requires no rank assumption on P(K). |
+| [`Analysis/LinearAlgebra/Matrices/RationalMonicDependence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMonicDependence.lean) | Over a field with block size h ≥ 1, a nonzero V and at most d pivots in the first d + 1 Krylov columns give a monic D of degree 1 to d with D(T)V = 0 by `annihilator`. Theorem `monic_cap` derives the pivot bound from a degree-d annihilator. At degree one, `monic_one` gives a scalar translate. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32687,9 +32692,39 @@ A separate [restriction argument](Lean/IPRADerivations/Analysis/LinearAlgebra/Ma
 lifts singularity from a quotient. For P² = P and PXP = XP, the image
 of P is X-invariant. If PXV = XV but PV ≠ V, the class of V is nonzero
 in the quotient and X kills it there. Thus X is singular on the full space.
-To use this with the monic relation, one still has to identify X as
-the polynomial evaluated on the original action and verify its effect
-on the quotient.
+
+#### Monic operators and conjugacy of radical translates
+
+For a monic D of degree s with lower coefficients C in ascending
+order, apply each coefficient as a repeated diagonal block. Over a
+commutative rational algebra this gives
+[D(T)V = TˢV + OₛC](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockMonic.lean).
+For an algebra-linear map Y with YT = SY, the same coefficients give
+[YD(T) = D(S)Y](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMonicTransport.lean) even in different dimensions.
+
+For a field of block size h ≥ 1, if V ≠ 0 and b(d + 1) ≤ d, the
+[first dependence](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMonicDependence.lean) therefore gives
+a monic D of degree 1 ≤ s ≤ d with D(T)V = 0. A known degree-d
+annihilator of V supplies this pivot bound. At degree one the operator
+is a scalar translate of T.
+
+For a quotient action T, applying the restriction argument to
+X = D(K) still needs a nonzero class killed by D(T) and a map
+intertwining K and T.
+
+Fix D and an algebra-linear K. Let P = P(K) be the Fitting projector
+of D(K). For an algebra-linear Y with PY = Y and YP = 0, put L = K(I + Y).
+The identities LP = PK and (I − P)L = K(I − P) give two intertwiners.
+Applying them to the projectors gives QP = P and PQ = Q for Q = P(L).
+Their [difference Z = Q − P](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRadicalConjugacy.lean) satisfies
+PZ = Z and ZP = 0, so Z² = 0. Theorem
+[`radical_translate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMonicConjugacy.lean) proves
+(I − Z)K(I + Z) = L.
+
+This conjugacy holds even for P = 0 or P = I, when Y must vanish.
+Averaging still requires a nonzero proper projector for the action
+in question and a proof of cancellation. In particular, the relation
+D(T)V = 0 alone does not show that D(T) has a nonzero stable power.
 
 #### A prime product for the selected progression
 
