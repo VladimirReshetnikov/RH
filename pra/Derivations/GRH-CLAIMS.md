@@ -6924,6 +6924,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseRight`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseRight.lean) | For prime p and X invertible modulo pᵏ at signature depth k, `coarseTag.carries_right` shows that ZX ≡ X modulo p exactly when Z ≡ I modulo p. Thus right multiplication by X takes the identity fiber to the fiber of X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseCentral`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseCentral.lean) | For prime p and a multiplicative action A, `identityOperator.commutes` gives A(X)J = JA(X) for every matrix X invertible at signature depth and every scalar multiple J of the sum over matrices reducing to I modulo p. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRegularCoisometry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularCoisometry.lean) | For a permutation of N ≥ 1 indices, let U act by the same permutation on each of m copies. Then `action_mul_transpose` gives UUᵀ = I of size mN, including m = 0. |
+| [`Combinatorics/WeightedTests/MatrixTupleSlotProduct`](Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleSlotProduct.lean) | For q ≥ 2, j < f and in-range ranks, `slotRank_lt` bounds the tuple rank. Theorem `slotRank_mul` gives (0,i,0)·(r,h,u) = (r,i·h,u), with the one-place product at j. Taking h = 0 gives the factorization in `slotRank_product`. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38058,6 +38059,15 @@ For a permutation of N ≥ 1 indices repeated on m copies,
 let U be the resulting action matrix. Theorem
 [`action_mul_transpose`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularCoisometry.lean) gives UUᵀ = I of size mN.
 This also holds when there are zero copies.
+
+For q ≥ 2, mark coordinate j < f in a tuple and let M
+denote the number of one-place ranks. Take a prefix r below
+Mʲ, ranks i and h below M and a suffix u below M^(f−j−1).
+Theorem [`slotRank_lt`](Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleSlotProduct.lean) bounds the tuple rank.
+Write i·h for the rank of the one-place matrix product.
+Then [`slotRank_mul`](Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleSlotProduct.lean) gives (0,i,0)·(r,h,u) = (r,i·h,u).
+Since rank zero denotes the identity, [`slotRank_product`](Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleSlotProduct.lean)
+factors (r,i,u) into (0,i,0) times (r,0,u).
 
 #### Evaluating products and intertwining equations
 
