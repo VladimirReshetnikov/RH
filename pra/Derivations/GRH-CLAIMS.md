@@ -6216,6 +6216,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalLevelMultiple`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelMultiple.lean) | For p-integral X, k ≥ 1 and p ∤ D, `patchFactor_residue` gives a natural multiplier ℓ ≡ 1 modulo pᵏ. Theorems `patchFactor_multiple` and `patchQuotient_integer` give ℓX = DY with Y an integer matrix. Thus ℓX is integral at every prime. |
 | [`Analysis/LinearAlgebra/Local/RationalSquareZeroPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareZeroPatch.lean) | For p-integral X with X² = 0, take M = p⁻ᵃX and N = p⁻ᵃℓX. If a + k ≥ 1 and ℓ ≡ 1 modulo pᵃ⁺ᵏ, `square_zero_patch` gives (I + M)(I − N) ≡ (I + N)(I − M) ≡ I modulo pᵏ. The factors I + N and I − N are exact inverses. |
 | [`Analysis/LinearAlgebra/Local/RationalAwayLevel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAwayLevel.lean) | For distinct primes p and q with qˢ dividing D and an integer matrix Z, `undoPower_away` gives q-adic valuation at least s for every entry of p⁻ᵃDZ. By `shear_marking`, I ± p⁻ᵃDZ are q-integral and congruent to I modulo qˢ. |
+| [`Analysis/LinearAlgebra/Local/RationalLatticePatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticePatch.lean) | For p-integral X with X² = 0, p ∤ D and k ≥ 1, `patchMove_at` gives inverse shears I ± N with (I + p⁻ᵃX)(I − N) ≡ (I + N)(I − p⁻ᵃX) ≡ I modulo pᵏ. For every prime q ≠ p with qˢ dividing D, `patchMove_away` gives I ± N ≡ I modulo qˢ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33811,6 +33812,19 @@ matrix Z, the entries of p⁻ᵃDZ have q-adic valuation at least s
 because p⁻ᵃ is q-integral. Hence
 [both signs of the shear](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAwayLevel.lean)
 I ± p⁻ᵃDZ are q-integral and agree with I modulo qˢ.
+
+#### One rational change of lattice at all primes
+
+Take p-integral X with X² = 0, p ∤ D and k ≥ 1. Choose the
+multiplier ℓ for X and D at precision a + k. With M = p⁻ᵃX,
+[`patchMove`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticePatch.lean) sets N = ℓM. The factors
+I + N and I − N are exact inverses. At p, the mixed products
+(I + M)(I − N) and (I + N)(I − M) are p-integral and reduce
+to I modulo pᵏ.
+
+For every prime q ≠ p with qˢ dividing D, the same I ± N are
+q-integral and reduce to I modulo qˢ because ℓX is D times an
+integer matrix.
 
 #### Weighted row tests by reversible shears
 
