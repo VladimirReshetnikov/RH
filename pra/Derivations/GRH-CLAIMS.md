@@ -6057,6 +6057,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerStabilization`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerStabilization.lean) | For an m × m matrix A, `consecutive` finds j ≤ m and B with Aʲ = Aʲ⁺¹B. Iterating by `power_tail` gives `power_right`, a factorization H = H²R for H = Aᵐ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFittingProjector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingProjector.lean) | The projector `fitting` fixes Aᵐ in dimension m. Theorem `fitting_intertwine` preserves intertwiners between actions of equal dimension. Theorem `fitting_block` preserves linearity over a commutative rational algebra in its regular representation. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFittingSplit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingSplit.lean) | For m ≥ 1 and Aᵐ ≠ 0, `fitting_split_of_singular` shows that a singular A has a nonzero proper Fitting projector. Theorem `fitting_split` accepts a nonzero matrix X with AX = 0 as the singularity witness. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockCount`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockCount.lean) | For block size h ≥ 1 over a field, `count_dimensions` bounds the pivot count by both block dimensions. Theorem `fixes_of_count_le` reverses a span inclusion given the opposite bound on counts. With full column count, `left_inverse_of_count` gives a left inverse from the scan. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockKrylov`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockKrylov.lean) | Starting with the empty prefix, `orbit_succ` appends TⁱV at step i. Theorem `orbit_block` shows that every prefix remains a block matrix over the algebra of T and V. |
+| [`Analysis/LinearAlgebra/Matrices/RationalInvariantRestriction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInvariantRestriction.lean) | For P² = P and PXP = XP, `fixed_of_left_inverse` derives PV = V from PXV = XV and a left inverse of X. If PXV = XV but PV ≠ V, `singular_of_quotient_kernel` proves X singular. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKrylovInvariance`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKrylovInvariance.lean) | When PTP = TP and PV = V, `fixes_orbit` shows that P fixes every Krylov prefix. Theorem `fixes_shift` shows that fixing the first s + 1 columns suffices to fix T times the first s columns. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKrylovPause`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKrylovPause.lean) | Write b(i) for the field pivot count of the first i Krylov columns. Given h ≥ 1 and b(d + 1) ≤ d, `degree_spec` gives s ≤ d with b(s) = s and b(s + 1) ≤ s. Theorem `degree_fixes` puts the next column in the prefix span. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKrylovRelation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKrylovRelation.lean) | For h ≥ 1 and at most d field pivots in the first d + 1 columns, `degree_relation` gives TˢV + OₛC = 0 with prefix Oₛ and field coefficients from `coeff_block`. Theorem `relation_pos` gives s ≥ 1 when V ≠ 0. A degree-d relation supplies the pivot bound by `relation_cap`. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32658,6 +32664,32 @@ For m ≥ 1, if A is singular and H ≠ 0, then
 To apply this to an action K, one still needs a polynomial D for
 which A = D(K) is singular and Aᵐ ≠ 0. If Aᵐ = 0, the projector
 vanishes and the argument needs another step.
+
+#### A bounded search for a monic relation
+
+Let E be a field in its regular representation of block size h ≥ 1.
+For an m × m matrix T over E and a column V over E,
+[build the prefix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockKrylov.lean) Oᵢ by appending TʲV
+for 0 ≤ j < i. Write b(i) for its [field pivot count](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockCount.lean).
+If b(d + 1) ≤ d, [search for the first s](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKrylovPause.lean)
+with b(s + 1) ≤ s. Theorem `degree_spec` gives s ≤ d and b(s) = s.
+The prefix Oₛ therefore has full column rank and spans the next column.
+
+The field retraction reads off the coordinates of TˢV. Negating those
+coordinates gives a column C with
+[TˢV + OₛC = 0](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKrylovRelation.lean) by `degree_relation`,
+under the same assumptions on h and b(d + 1). Conversely, a relation
+of degree d implies the required bound on b(d + 1). When V ≠ 0,
+`relation_pos` excludes s = 0. If PTP = TP and PV = V, then
+[P fixes every prefix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKrylovInvariance.lean).
+
+A separate [restriction argument](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInvariantRestriction.lean)
+lifts singularity from a quotient. For P² = P and PXP = XP, the image
+of P is X-invariant. If PXV = XV but PV ≠ V, the class of V is nonzero
+in the quotient and X kills it there. Thus X is singular on the full space.
+To use this with the monic relation, one still has to identify X as
+the polynomial evaluated on the original action and verify its effect
+on the quotient.
 
 #### A prime product for the selected progression
 
