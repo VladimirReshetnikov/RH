@@ -6195,6 +6195,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowMove`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowMove.lean) | An `arrowMove` is a valid frame move for which the changes of basis read from S and T are p-integral. For two planes with e ≥ 2a and a pair of cleared arrows, `arrowMove_data` gives the corner bounds and the inverse and action congruences. For shear frames, `arrowMove_degree` equates the counts of indexed moves. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowBlocks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowBlocks.lean) | When UB = 0, `arrow_blocks` computes the two packed blocks used for reversal directly from Y(p⁻ᵃT)B and U(p⁻ᵃS)Z. For fixed arrows and frames, these blocks are independent of the solution word. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowReversal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowReversal.lean) | For a pair of cleared arrows with e ≥ 2a and actions preserving the chosen columns at precision 2a + 1, `arrowMove_reverse` swaps S and T and constructs a return move. Its basis changes agree with the original ones in reverse order modulo p. Reversing again recovers the original label and solution exactly. |
+| [`Analysis/LinearAlgebra/Matrices/RationalNaturalRowNormalization`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNaturalRowNormalization.lean) | Let A be a row of natural counts with sum c > 0. If each row of B with positive count equals U/c over the rationals, `naturalRow_normalize_matrix` gives AB = U. Rows with zero count are unrestricted. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33596,6 +33597,19 @@ Then [`arrowMove_reverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArit
 and gives a valid move at L with label −HRJ modulo p and solution
 −HzJ modulo pᵃ⁺¹. The new basis changes agree with F and G
 respectively modulo p. Reversing again recovers R and z exactly.
+
+#### Normalizing a row of counts
+
+Let A be a row of natural counts with total c. If a column of B
+has constant rational value a wherever the count is positive, then
+[`naturalRow_rational`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNaturalRowNormalization.lean) gives ca
+in that column of AB. Entries paired with a zero count contribute
+zero regardless of their value.
+
+For c > 0, suppose every row of B selected by a positive count
+equals U/c. Applying the column formula to each entry of U gives
+AB = U by `naturalRow_normalize_matrix`. This includes repeated
+choices of the same row.
 
 #### Weighted row tests by reversible shears
 
