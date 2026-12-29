@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,966 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,967 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -758,6 +758,12 @@ Given the supply guard and `slotTraces` on the original translate
 table at the first prime, `query_marked_determinants` gives equal
 dimensions and equal determinants. The slot condition covers powers
 from zero through the first selected dimension and remains open.
+
+[Test the trace differences by radical rows](OrdinaryQueryRadicalRows.lean).
+Use `query_determinants_of_radical_rows` with the supply guard and
+`slotTraceRows` for the first prime. The local test matrix depends
+only on the prime and dimension. Membership for the actual trace
+weights remains open.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

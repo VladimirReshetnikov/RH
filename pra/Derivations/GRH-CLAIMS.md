@@ -5766,6 +5766,18 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotImage.lean) | Theorem `killsSlots_span` transfers separate slot cancellations from a square matrix to the projector onto its column space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotTraceComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotTraceComparison.lean) | The predicate `slotTraces` tests the trace difference separately in each slot of the first factor, for powers from zero through a cutoff. Theorems `slotTraces_span` and `rows_of_slotTraces` give the corresponding row condition for the image projector. |
 | [`GRH/Completion/OrdinaryQueryMarkedDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedDeterminant.lean) | Under the supply guard, `query_marked_determinants` reduces equality of the selected dimensions and restricted determinants for two marked witnesses to `slotTraces` on the original translate table at the first level prime. The slot comparison remains open. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSumAnnihilation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSumAnnihilation.lean) | If every summand annihilates W, `matSum_kills` proves that their finite sum annihilates W. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTranslatedGram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTranslatedGram.lean) | If RW = 0 and W commutes with each action matrix U, `orbitGram_kills` proves that the sum of the Gram matrices of RU annihilates W. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotRowWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotRowWitness.lean) | The predicate `slotRows` checks row membership at each tensor slot using a computed inner inverse. Theorem `slotRows_of_factor` accepts explicit factorizations, and `killsSlots_of_slotRows` transfers annihilation to the inserted matrices. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotTraceRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotTraceRows.lean) | If S kills a table C, `slotTraces_of_rows` obtains the slot comparisons on C from membership of the reordered trace differences in the rows of S inserted separately in each slot. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTestMatrix`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTestMatrix.lean) | The matrix `radicalGram` sums translated Gram matrices over all proper widths. Under the field hypotheses, `radicalGram_kills` proves it annihilates the translate table of every packet with vanishing radical sums. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterFiber`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterFiber.lean) | Given one solution of WZ + Y = ZT, `affine_homCount` translates the homogeneous solutions to prove that the affine count equals the intertwiner count. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterBlock`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterBlock.lean) | From commuting upper triangular block matrices, `triangular_commute_upper` extracts their upper right block equation. For a zero leading block in the second matrix, `triangular_sylvester` gives ZT − WZ = XH. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNaturalScalar`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNaturalScalar.lean) | Sum h copies of the identity. Theorem `scalarMatrix_slide` moves this scalar across a rectangular matrix with the corresponding change of dimension. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerStep`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerStep.lean) | Theorems `hornerStep_commute` and `dividedStep_commute` preserve the diagonal and upper right block commutation identities through one Horner step. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHorner`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHorner.lean) | Theorem `divided_commute` constructs Z with WZ + XP(T) = P(W)X + ZT. If P(W) = 0, `horner_sylvester_equation` gives a solution for the target XP(T). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterDistribution`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterDistribution.lean) | For any modulus at least two and a polynomial with P(W) = 0 and P(T) = hI, `scalar_affine_count` equates the number of solutions of ZT − WZ = hX with the homogeneous count. The scalar h may be a nonunit. |
+| [`GRH/Completion/OrdinaryQueryRadicalRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRadicalRows.lean) | Under the supply guard, `query_determinants_of_radical_rows` derives equal selected dimensions and restricted determinants from `slotTraceRows` for the radical Gram matrix at the first level prime. Membership of the actual trace differences remains open. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31600,6 +31612,38 @@ the product of the good projections. This product [is idempotent and
 commutes with the test operator](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelActionProjection.lean). The [power comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowSpanDeterminant.lean)
 therefore gives [equal dimensions and restricted determinants](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelActionDeterminant.lean).
 Proving the slot identities and the signed prime comparison remains open.
+
+#### Testing the trace differences by radical rows
+
+The local test matrix [`radicalGram p d`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTestMatrix.lean) depends
+only on the level prime and the dimension. For each proper width,
+take the [Gram matrices of the translates](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTranslatedGram.lean) of the
+radical sum. Their [sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSumAnnihilation.lean) over translations and widths
+annihilates the marked translate table.
+
+At each slot above the first prime, insert this matrix with identities
+on the other factors. [An inner inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotRowWitness.lean) tests membership
+in its row span. If the trace difference belongs to every such span
+at powers zero through the first selected dimension, the
+[slot comparisons](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotTraceRows.lean) follow. Under the supply guard,
+[`query_determinants_of_radical_rows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRadicalRows.lean) then gives equal
+dimensions and restricted determinants. Membership for the actual
+global trace weights remains open.
+
+#### Counting affine Sylvester solutions
+
+Given one solution of `ZT − WZ = Y`, [translation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterFiber.lean)
+identifies the solution count with the homogeneous count. The
+[upper right block](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterBlock.lean) of a commutation equation supplies
+such a solution. [Natural scalar matrices](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNaturalScalar.lean) commute
+across rectangular factors, so [Horner steps](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHornerStep.lean) compute
+a matrix Z satisfying [`WZ + XP(T) = P(W)X + ZT`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHorner.lean).
+
+If `P(W) = 0` and `P(T) = hI`, [`scalar_affine_count`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterDistribution.lean)
+gives the homogeneous count at every target `hX`. This works modulo
+any integer at least two, including composite moduli and nonunit h.
+Applying the count to the trace weights still requires compatible
+finite specializations and a choice of polynomial.
 
 #### A prime product for the selected progression
 

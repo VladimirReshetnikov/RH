@@ -1528,6 +1528,31 @@ uses the zeroth power for the selected dimensions and the remaining
 powers for the restricted determinants. This implication requires no
 prior moment estimates. The slot condition is still an open input.
 
+### Testing row membership at one prime
+
+At the first level prime $q$ and dimension $d$, let $R_b$ be the
+radical sum of width $b$ and $L_g$ the tuple action. The local
+[test matrix](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTestMatrix.lean) is
+
+$$
+S(q,d)=\sum_{1\le b<d}\sum_g (R_bL_g)^{\mathsf T}R_bL_g.
+$$
+
+It depends only on $q,d$. The marked translate table $X$ commutes
+with the tuple action and $R_b X=0$, so $S(q,d)X=0$. For each $j$
+and slot $t$ above, it suffices to write $d_j=v_{j,t}S(q,d)_t$.
+The [row test](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotRowWitness.lean) computes coefficients using an inner
+inverse. Under the supply guard, [`query_determinants_of_radical_rows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRadicalRows.lean)
+reduces the determinant comparison to these tests.
+
+A separate [counting lemma](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSylvesterDistribution.lean) works modulo any integer
+at least two. If $P(W)=0$ and $P(T)=hI$, the equation $ZT-WZ=hX$
+has as many solutions as $ZT=WZ$ for every $X$, even when $h$ is a
+nonunit. The [Horner recurrence](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHorner.lean) gives one solution
+and translation counts the others. Finding compatible finite
+specializations, choosing the polynomial and proving row membership
+for the actual global trace weights remain open.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
