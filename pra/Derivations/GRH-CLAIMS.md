@@ -6345,6 +6345,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSingularRight`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSingularRight.lean) | For a modulus q ≥ 2, `frameTest_left_factor` gives a passing frame test for Z whenever ZY passes. Thus `frameTest_singular_right` preserves a failed test under arbitrary right multiplication. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAction.lean) | For prime p and m ≥ 1, `residueAction` uses the regular tuple operator on frames and zero on singular codes. If tuple j reads Y, then `residueAction_right` computes the action of XY for every in-range X by multiplying its action by the operator of j. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnConjugatedAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnConjugatedAction.lean) | For prime p and m ≥ 1, a basis change K, L and in-range X, `residueAction_conjugate` factors D(XKYL) through the tuple operator for Y. For b ≤ m, `residueAction_shear` varies only the middle operator with the shear label. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowAverages`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowAverages.lean) | Scaling preserves row containment by `inRows_scale`. If the sum has its rows in a fixed row space, `inRows_matAvg_of_matSum` puts the average there. Theorem `inRows_matAvg_rect` also handles an upper left block when every summand satisfies the block condition. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34251,6 +34252,13 @@ If tuple j reads Y, [`residueAction_conjugate`](Lean/IPRADerivations/AnalyticNum
 D(XKYL) = A T(j) D(L). When b ≤ m, [`residueAction_shear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnConjugatedAction.lean)
 takes Y = S(R) and j equal to its radical tuple index.
 The two outside factors A and D(L) are fixed as R varies.
+
+A fixed row space is [closed under scalar multiplication](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowAverages.lean).
+If the rows of a matrix sum lie in that space, so do the rows
+of its average by [`inRows_matAvg_of_matSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowAverages.lean). For r, m ≤ M,
+[`inRows_matAvg_rect`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowAverages.lean) gives the same conclusion on the upper
+left r × m block of an M × M average when each summand has
+its corresponding block rows in the space.
 
 #### Evaluating products and intertwining equations
 
