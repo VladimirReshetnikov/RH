@@ -6590,6 +6590,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalPartialTraceSimilarity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPartialTraceSimilarity.lean) | For similar field-linear matrices A and B with field-linear intertwiner V, `partialTrace_similar_pair` equates the trace pairings of their diagonal block sums with each field scalar. Theorem `partialTrace_similar` gives T(A) = T(B). |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockTraceSimilarity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTraceSimilarity.lean) | For similar field-linear matrices, `blockSimilarity.power_trace` gives T(Aʲ) = T(Bʲ) for all j. Applying a monic block polynomial and scaling preserves the first mh ordinary power traces by `blockSimilarity.monic_traces`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSimilarReadings`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSimilarReadings.lean) | For similar field-linear A and B, `similar_power_readings` gives tr(ev(Aʲ)) = tr(ev(Bʲ)) at every row. For p-integral A and B at a unit basis eigenrow of positive precision s, `traceSignature_of_similarity` equates evaluated signatures of any length modulo pᵏ for k ≤ s and prime p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSimilarCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSimilarCoverage.lean) | For a resolved family with mh ≥ 1, a at least the shared depth and row precision at least 2(4a + 1), `resolvedFamily.similarCount` gives split count one for ev(K) whenever K is p-integral and similar over the field to a listed action and ev(K) passes the unit test. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35808,6 +35809,13 @@ For prime p, take p-integral A and B and a unit basis eigenrow
 of precision s ≥ 1. Then [`traceSignature_of_similarity`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSimilarReadings.lean)
 identifies the signatures of ev(A) and ev(B) of any length modulo
 pᵏ for k ≤ s. The change of basis may have denominators at p.
+
+Let K be a p-integral action similar over the field to a member of
+a resolved family with mh ≥ 1. For prime p, take a at least the
+shared depth and a unit basis eigenrow of precision at least
+2(4a + 1). If ev(K) passes the unit test,
+[`resolvedFamily.similarCount`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSimilarCoverage.lean) gives split count one for ev(K).
+The family fixes the depth before K or its change of basis is chosen.
 
 #### Evaluating products and intertwining equations
 
