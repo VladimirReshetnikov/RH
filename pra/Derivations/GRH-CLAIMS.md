@@ -6953,6 +6953,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSpanSlotTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSpanSlotTrace.lean) | For a regular span with basis B and reader L, `slotRestriction.basis` gives PB = BQ. With T = XᵘYʷ⁺¹, the two factorizations UJ = SR and RS = (QT)ᵀ and the restricted links yield the exact trace for (BXL)ᵘ(BYL)ʷ⁺¹ by `restrictedSlotLinks.spanPowers`, under the same field, index, action and test hypotheses. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTests`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTests.lean) | For p ≥ 2 and m ≥ 1, `residueProgram_multiplicative` supplies the product law for the residue action. Theorem `residueProgram_commuting` turns any operator commuting with all tuple translations into a commuting test. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalClasses.lean) | For prime p and m ≥ 1 at signature depth, `tupleDisplacement_kernel` puts the packed word of each tuple displacement in the identity fiber modulo p. By `tupleBase_of_kernel`, every code in that fiber has tuple rank reducing to zero. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOrbitRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitRecovery.lean) | Let left multiplication by each Uᵢ permute a nonempty family. If each row of VS agrees with that row of some Uᵢ, `orbitRepresentatives.recover` gives W = V(SW) for every matrix W fixed by all Uᵢ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38258,6 +38259,12 @@ word of i t(i)⁻¹ reduces to the identity modulo p.
 For each packed code reducing to the identity,
 [`tupleBase_of_kernel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalClasses.lean) shows that its tuple rank reduces
 to zero, the rank of the identity.
+
+Suppose left multiplication by each Uᵢ permutes a nonempty
+family of matrices. For every row r of VS, require agreement
+with row r of some Uᵢ, allowing i to depend on r. Then
+[`orbitRepresentatives.recover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitRecovery.lean) gives W = V(SW) whenever
+all Uᵢ fix W. The reader S need not commute with the actions.
 
 #### Evaluating products and intertwining equations
 

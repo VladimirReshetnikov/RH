@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,801 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,802 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -325,6 +325,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalFixedColumnsSum`](Matrices/RationalFixedColumnsSum.lean) | Retractions and power tests | If UᵢV = V for every i < N, `fixedColumns_sum` gives (∑ᵢ Uᵢ)V = NV. For N ≥ 1, `fixedColumns_avg` shows that the average fixes V. |
 | [`Analysis/LinearAlgebra/Matrices/RationalOrbitRetraction`](Matrices/RationalOrbitRetraction.lean) | Retractions and power tests | Suppose left multiplication by each Uᵢ permutes the family and row r of VS equals row r of some Uᵢ. With this witness for every row, `orbitRepresentatives_project` gives V(SC) = C for C = ∑ᵢ Uᵢ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRefinementAverage`](Matrices/RationalRefinementAverage.lean) | Retractions and power tests | Let E be the average of the Uᵢ and L = SE. If N ≥ 1, SV = I and all Uᵢ fix V, then `averageReader_left` gives LV = I. The left action and row representative hypotheses give VL = E by `averageReader_right`. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOrbitRecovery`](Matrices/RationalOrbitRecovery.lean) | Retractions and power tests | Let left multiplication by each Uᵢ permute a nonempty family. If each row of VS agrees with that row of some Uᵢ, `orbitRepresentatives.recover` gives W = V(SW) for every matrix W fixed by all Uᵢ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRefinementTrace`](Matrices/RationalRefinementTrace.lean) | Retractions and power tests | If VL = E, XV = VY and LOV = B, `compressed_action_trace` gives tr(YB) = tr(OXE). Under the action and row representative hypotheses, `refinement_trace` computes tr(YB) as the finite average of tr(OXUᵢ) using L = SE. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFixedClassFunctions`](Matrices/RationalFixedClassFunctions.lean) | Retractions and power tests | For a class map q, let V pull functions back along q. If each Pᵢ stays in range and preserves q, `class_fixedColumns` gives UᵢV = V for every pullback matrix Uᵢ of Pᵢ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalClassRepresentatives`](Matrices/RationalClassRepresentatives.lean) | Retractions and power tests | Suppose q(r) < d for every r < m and some i < N sends r to a(q(r)). The witness may vary with r. Then `class_orbitRepresentatives` supplies the row representative condition for V = R(q) and S = R(a). |
