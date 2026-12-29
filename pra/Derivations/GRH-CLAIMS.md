@@ -6886,6 +6886,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionMarginals`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionMarginals.lean) | For prime p and m ≥ 1, assume the m × m inputs and their class representatives are p-integral and agree in characteristic polynomial within each class. Theorem `characteristicClasses.masked` equates the filtered sum of class weights with the filtered sum of residue weights. |
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalComplementMask`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalComplementMask.lean) | For any binary mask, `tailMask.partition` splits a rational sum into the omitted and retained sums. Theorem `tailMask.omitted` gives the exact code of the omitted sum by subtracting the retained sum from the full sum. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionTotals`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionTotals.lean) | For a family with characteristic classes at prime p, `characteristicClasses.totals` equates the unfiltered total of the class weights with that of the residue weights. Theorem `signatureMask.bits` verifies that each signature test is a binary mask without any required prefix. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalOmissionError`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalOmissionError.lean) | For T ≥ 1, suppose filtering an auxiliary sum changes its value by at most 1/(2T). On omitted indices bound the absolute differences from the original terms by a nonnegative envelope of total at most 1/(2T). Then `selectedError.retain` bounds the change in the original sum by 1/T. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37793,6 +37794,14 @@ each term once. By [`signatureMask.bits`](Lean/IPRADerivations/AnalyticNumberThe
 test always gives a binary mask, even with no assumptions
 on the prefix. For m ≥ 1 the equalities for full and retained
 sums therefore identify the omitted sums as well.
+
+For T ≥ 1, [`selectedError.retain`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalOmissionError.lean) bounds the effect of
+filtering a rational sum F by comparing it with an auxiliary
+sum G using the same binary mask. Suppose the absolute change
+in G is at most 1/(2T). Let Eᵢ ≥ 0 at every index with total
+at most 1/(2T), and require Eᵢ ≥ |Fᵢ − Gᵢ| only at omitted
+indices. Then filtering changes F by at most 1/T. The
+retained terms of F and G can differ arbitrarily.
 
 #### Evaluating products and intertwining equations
 
