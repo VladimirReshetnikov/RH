@@ -6739,6 +6739,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyFibers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyFibers.lean) | For prime p and a selected cell with balanced keys, `balancedKeys.targetFull` proves full retention and equal raw sums on both fibers at the key of a retained target. For p-integral polynomial coefficients, `balancedKeys.sourceFull` gives the result starting from a retained source. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBalancedMass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBalancedMass.lean) | For prime p, a selected shear cell j with p-integral coefficients and balanced keys, `balancedKeys.mass` proves exact equality of the filtered masses in the scaled and original coordinates at j. Both lists run over all matrix codes at signature precision. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartBalances`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartBalances.lean) | The condition `chartBalances` requires balance only for cell codes accepted at their own residues. For prime p, an in-range row, p-integral selected coefficients and raw weights central on units at signature precision, `chartBalances.mass` identifies the scaled mass at each accepted code with the original mass at its least conjugate. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableBalances`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableBalances.lean) | For prime p and p-integral selected coefficients, suppose the input weights are central on units at signature precision and satisfy `tableBalances` over all chart records. Theorem `tableBalances.comparison` gives the lattice comparison for the filtered weights at every precision T ≥ 1. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36853,6 +36854,12 @@ are central on units at signature precision. In any in-range
 row, [`chartBalances.mass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartBalances.lean) gives exact equality of the
 scaled mass at each accepted j and the original mass at its
 least conjugate. The chart test ensures that j is a unit.
+
+Assume these balance conditions across all L·pieceLimit(p,a,m)
+records. For prime p, p-integral selected coefficients and a
+table central on units at signature precision,
+[`tableBalances.comparison`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableBalances.lean) supplies the lattice comparison
+for any T ≥ 1. The error in each required cell is zero.
 
 #### Evaluating products and intertwining equations
 
