@@ -6219,6 +6219,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalLatticePatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticePatch.lean) | For p-integral X with X² = 0, p ∤ D and k ≥ 1, `patchMove_at` gives inverse shears I ± N with (I + p⁻ᵃX)(I − N) ≡ (I + N)(I − p⁻ᵃX) ≡ I modulo pᵏ. For every prime q ≠ p with qˢ dividing D, `patchMove_away` gives I ± N ≡ I modulo qˢ. |
 | [`Analysis/LinearAlgebra/Local/RationalSquareZeroChart`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareZeroChart.lean) | For p-integral B, C and Y with CB = I and Y² = 0, `square_zero_chart` gives p-integral X = BYC with X² = 0 and CXB = Y. Under CB = I alone, `chart_patched_shears` gives C(I ± p⁻ᵃℓX)B = I ± p⁻ᵃℓY for X = BYC. |
 | [`Analysis/LinearAlgebra/Local/RationalChartCorrection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChartCorrection.lean) | For square A and p-integral B with AB ≡ I modulo pˢ and s ≥ 1, `corrected_inverse` gives a p-integral Z with AZ = ZA = I and Z ≡ B modulo pˢ. |
+| [`Analysis/LinearAlgebra/Local/RationalDualSquareZero`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDualSquareZero.lean) | The involution `dualMove` sends Y to Z = −Yᵀ and preserves p-integrality and the square-zero condition. For Y² = 0, `dualMove_scaled_shears` gives (I ± tY)ᵀ(I ± tZ) = I for either sign. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33845,6 +33846,15 @@ p-integral right inverse Z of A. Since A is square, ZA = I too.
 Multiplying the original congruence on the left by Z gives
 B ≡ Z modulo pˢ, so [`corrected_inverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChartCorrection.lean)
 retains the full precision of B.
+
+#### The dual action of a shear
+
+Set Z = −Yᵀ. This operation is involutive and preserves
+p-integrality. If Y² = 0, then Z² = 0 as well. For either
+sign the linear terms in (I ± tY)ᵀ(I ± tZ) cancel and the
+quadratic term vanishes. Thus the product is I.
+[`dualMove_patched_shears`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDualSquareZero.lean) gives
+the same identity for the patched scalar p⁻ᵃℓ.
 
 #### Weighted row tests by reversible shears
 
