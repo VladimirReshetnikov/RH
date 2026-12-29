@@ -6652,6 +6652,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseTransfer.lean) | At prime q, let T ≥ 1 and D ≥ 2T. If the sample weight at each required residue differs from the fixed trace by at most 1/(2T), `coarseComparison.replace` gives a bound of 1/T after N sample replacements changing each weight by at most 1/((N + 1)D). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftShape`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftShape.lean) | Every entry of a lifted matrix is a natural number written as a normalized rational. By `wellFormed_rationalLift` the matrix is well formed for any modulus and input code. Theorem `deepLifts.wellFormed` applies this to each position in the list of canonical lifts. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCount`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCount.lean) | At prime p, two p-integral matrices that agree modulo p^(6a + 1) pass exactly the same record tests by `deepCode.splitBit_eq`. Hence `deepCode.splitCount_eq` gives the same split count for both, even before coverage has been established. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCountedWeights`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCountedWeights.lean) | At prime p with p-integral selected coefficients, set the weight of each uncovered code to zero. By `countedWeights.support`, every lift whose weight differs from the designated zero code is counted once. If each omitted weight has magnitude at most 1/D for D ≥ 1, `smallOutside.changes` bounds each weight change by 1/D. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36220,6 +36221,15 @@ frame needed to check the other. Thus [`deepCode.splitBit_eq`](Lean/IPRADerivati
 identifies the two decisions for every record, and
 [`deepCode.splitCount_eq`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepCount.lean) identifies their split counts.
 This argument applies even when no record accepts the matrices.
+
+Put one signed rational weight on each matrix code modulo p^(6a + 1).
+For prime p and p-integral selected coefficients, the canonical
+lift of each code has split count zero or one. Keep its weight
+when the count is one and set it to zero otherwise.
+By [`countedWeights.support`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCountedWeights.lean), the new weights satisfy the
+coverage requirement. For D ≥ 1, if each omitted weight has
+magnitude at most 1/D, [`smallOutside.changes`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCountedWeights.lean) gives the
+replacement conditions with tolerance 1/D.
 
 #### Evaluating products and intertwining equations
 
