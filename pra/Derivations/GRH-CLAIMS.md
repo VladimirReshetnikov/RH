@@ -6110,7 +6110,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalSmithProjector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithProjector.lean) | For p-integral A with A² ≡ cA modulo pᴺ⁺ᵏ, A nonzero modulo pᴺ and A ≢ cI modulo pᵏ, `projector_cut` gives a nonzero proper cut with AB ≡ cB modulo pᵏ and UA ≡ 0 modulo pᴺ. |
 | [`Analysis/LinearAlgebra/Local/RationalSlicedFrame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSlicedFrame.lean) | Cut the columns of a local basis into B, D and the rows of its inverse into C, U. Theorem `frame` gives p-integral slices with CB = I, UD = I, CD = 0, UB = 0 and BC + DU = I. |
 | [`Analysis/LinearAlgebra/Local/RationalPrecisionLoss`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrecisionLoss.lean) | For rational matrices, `cancelPowerAt` takes pᵉX ≡ pᵉY modulo pᵉ⁺ᵏ to X ≡ Y modulo pᵏ without any integrality hypothesis on X or Y. |
-| [`Analysis/LinearAlgebra/Local/RationalPlanePairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlanePairing.lean) | For p-integral U, B, Z with UA ≡ 0, ZA ≡ 0, AB ≡ pᵉB and AZ ≡ pᵉZ modulo pᵉ⁺ᵏ, `radical_blocks` gives UZ ≡ 0 and ZB ≡ 0 modulo pᵏ. For p-integral K commuting with A modulo pᵉ⁺ᵏ, `invariant_plane` uses just the U and B conditions to give UKB ≡ 0 modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalPlanePairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlanePairing.lean) | For p-integral U, B, S with UA ≡ 0, A′B ≡ pᵉB and AS ≡ SA′ at precision e + k, `transition_pairing` gives USB ≡ 0 at precision k. Taking A′ = A gives `invariant_plane`. With UA ≡ 0, AB ≡ pᵉB, AZ ≡ pᵉZ and ZA ≡ 0 at precision e + k, `radical_blocks` gives UZ ≡ 0 and ZB ≡ 0 at precision k for p-integral U, B, Z. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalCompression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalCompression.lean) | With BC + DU = I and p-integral C, D, K, suppose UZ ≡ 0 and ZB ≡ 0 modulo pᵏ. Then `compress_equation` sends KZ + Y ≡ ZK to (CKB)z + CYD ≡ z(UKD) at the same precision with z = CZD. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaneLabel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneLabel.lean) | For p-integral A, B, U, X and natural c with AB ≡ cB and UA ≡ 0 modulo pᵏ, `sandwich_embed` gives A(BXU)(cI − A) ≡ c²BXU modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalSylvester`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalSylvester.lean) | With p-integral complementary frames and the scaled projector and radical congruences, `local_sylvester` cancels two factors of pᵉ from the ambient equation at precision 2e + k to give (CKB)z + HX ≡ z(UKD) modulo pᵏ with z = CZD. |
@@ -6139,7 +6139,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalReadingTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalReadingTransfer.lean) | Suppose XU = UT and, at precision s, WU ≡ UT and UV ≡ pʳI. For p-integral pᶜX, W and V, `reading_transfer` gives pᶜ⁺ʳX ≡ pᶜ⁺ʳW at the same precision. |
 | [`Analysis/LinearAlgebra/Gram/RationalTensorReading`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTensorReading.lean) | From K(U ⊗ I) = (U ⊗ I)A, `evaluation_intertwines` derives ev(K)U = U ev(A) exactly for rational evaluation, without integrality assumptions on U. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingLink`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingLink.lean) | For K(U ⊗ I) = (U ⊗ I)A and a local reading of ev(A) through U at a normalized eigenrow, `reading_link` gives a p-integral W with ev(dK) ≡ dW at the row precision. The exponent of d adds the clearing exponent of K to the exponent of the scaled section. |
-| [`Analysis/LinearAlgebra/Local/RationalCommutingPlane`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCommutingPlane.lean) | For a p-integral intertwiner, `cancel_intertwining` removes a common factor p^ℓ from the two actions at a cost of ℓ digits. On a plane for A with AB ≡ pᵉB and UA ≡ 0 at precision 2e + k, `commuting_corner` gives UVB ≡ 0 at precision e + k if p-integral V commutes with A at precision 2e + k. |
+| [`Analysis/LinearAlgebra/Local/RationalTransitionPairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransitionPairing.lean) | For two planes at precision 2e + s and p-integral S with AS ≡ SA′ at precision e + k ≤ 2e + s, `transition_corner` gives USB′ ≡ 0 at precision k. Given p-integral T with ST and TS equal to p²ᵃ times the respective identities, `reverse_transition` turns AS ≡ SA′ at precision 2a + k into A′T ≡ TA at precision k. |
+| [`Analysis/LinearAlgebra/Local/RationalCommutingPlane`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCommutingPlane.lean) | For a p-integral intertwiner, `cancel_intertwining` removes a common factor p^ℓ from the two actions at a cost of ℓ digits. Applying the transition bound to a single plane, `commuting_corner` gives UVB ≡ 0 at precision e + k if p-integral V commutes with A at the plane precision 2e + k. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationCommuting`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationCommuting.lean) | In a resolved field splitting, let e cover both sides and let d = p^ℓ clear K. With p-integral V satisfying ev(dK) ≡ dV at a normalized eigenrow of precision ℓ + 2(2e + k) for k ≥ 1, `evaluation_smith_corner` shows that the lower left block of V in the Smith basis vanishes at precision e + k. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSplittingTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSplittingTransport.lean) | Given an algebra-linear intertwiner B with KB = BA and a rational left inverse, `resolved_transport` carries a resolved splitting of A to K with the same polynomial data. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorSplitting`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSplitting.lean) | For square U of full column rank, `resolved_inBasis` transports a resolved splitting to (U ⊗ I)A(U⁻¹ ⊗ I) using the inverse computed from U. |
@@ -33392,6 +33393,20 @@ gives the linear term ±p⁻ᵃ(YF + FZ) and the quadratic term
 p⁻²ᵃXy(VFB)zU. If YF + FZ vanishes at precision a + k and VFB
 at precision 2a + k, [`crossed_shears`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCrossedShears.lean)
 makes both products p-integral and congruent to F modulo pᵏ.
+
+#### Comparing the chosen columns of two planes
+
+For p-integral U, S and B′, suppose UA ≡ 0, A′B′ ≡ pᵉB′ and
+AS ≡ SA′ at precision e + k. Then A(SB′) ≡ pᵉSB′, so multiplying
+by U and cancelling pᵉ gives [USB′ ≡ 0 at precision k](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlanePairing.lean).
+For planes at precision 2e + s, [`transition_corner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransitionPairing.lean)
+applies whenever e + k ≤ 2e + s. The [commuting case](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCommutingPlane.lean)
+uses the same plane twice.
+
+Suppose ST and TS are p²ᵃ times their respective identities and
+T is p-integral. Multiplying AS ≡ SA′ at precision 2a + k by T
+on both sides and cancelling p²ᵃ gives A′T ≡ TA at precision k.
+This reversal requires no integrality assumption on S.
 
 #### Weighted row tests by reversible shears
 

@@ -1,6 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPlanePairing
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSmithFrame
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSylvesterCompression
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalTransitionPairing
 
 /-! # The lower left block of a commuting action
 
@@ -39,10 +37,8 @@ theorem cancel_intertwining (hp : Γ ⊢[PRAAx] prime p) (ix : Γ ⊢[PRAAx] int
 theorem commuting_corner (hp : Γ ⊢[PRAAx] prime p) (iv : Γ ⊢[PRAAx] integralRect p V m m)
     (f : Γ ⊢[PRAAx] plane p e k A m b r B C D U)
     (comm : Γ ⊢[PRAAx] modAt p (e+(e+k)) (matMul A V m m m) (matMul V A m m m) m m) :
-    Γ ⊢[PRAAx] bound p (compress U B V m r b) r b (ZT.ofNat (e+k)) := by
-  unfold plane at f
-  ipra_obtain ⟨ib,_,_,iu,_,_,_,_,_,ab,ua⟩ := f
-  exact of_equal hp (matMul_assoc U V B r m m b) (invariant_plane hp iv iu ib comm ua ab)
+    Γ ⊢[PRAAx] bound p (compress U B V m r b) r b (ZT.ofNat (e+k)) :=
+  transition_corner hp iv f f (le_refl _) comm
 
 #print axioms cancel_intertwining
 #print axioms commuting_corner
