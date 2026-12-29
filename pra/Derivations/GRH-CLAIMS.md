@@ -6307,6 +6307,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearChoice.lean) | Bounded search selects the least successful frame code. Theorem `shearChoice_exists` puts it in range under the scaled projector hypotheses. For p-integral matrices sharing a strengthened plane, success for one suffices for `shearChoice_eq` to identify their choices. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialMotion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialMotion.lean) | Assuming constant shear counts, `polynomialFibre.forward` and `polynomialFibre.backward` keep K in its polynomial fibre under both conjugations. For p-integral coefficients, `polynomialFibre.choice` identifies the frame codes throughout the fibre if one choice lies in range. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialCounts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialCounts.lean) | For p-integral coefficients, `polynomialFibre.counts` derives constant shear counts from fibre membership. A divided difference gives a solution of WZ + pᵃX = ZT modulo pᵃ⁺¹ for each X, even when pᵃ is a nonunit. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearPiece`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearPiece.lean) | For p-integral K with a successful frame search, `shearPiece.of_choice` gives a piece of width 1 ≤ b < m. Its index consists of the chosen frame code and the two packed diagonal blocks, all unique by `shearPiece.unique`. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33618,6 +33619,16 @@ supplies Z satisfying WZ + pᵃX = ZT. Translation by this
 solution identifies the count with the homogeneous count
 by [`scalar_affine_count_left`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialCounts.lean). Thus [`polynomialFibre.counts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialCounts.lean)
 supplies the required counts without dividing by pᵃ.
+
+Suppose K is p-integral and the frame search for F(K)
+succeeds. Since K commutes with F(K), [`polynomialFibre.of_plane`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearPiece.lean)
+gives the required corner bound in the selected frame.
+Record the least code z and both packed diagonal blocks W, T.
+By [`shearPiece.of_choice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearPiece.lean), K lies in the piece indexed by
+(z, W, T) with 1 ≤ b < m. The triples are unique by
+[`shearPiece.unique`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearPiece.lean). For p-integral coefficients,
+[`shearPiece.transport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearPiece.lean) puts every member of that polynomial
+fibre in the same piece.
 
 #### Comparing diagonal blocks in different frames
 
