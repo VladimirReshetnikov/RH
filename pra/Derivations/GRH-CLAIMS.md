@@ -6684,6 +6684,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalTracePrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTracePrecision.lean) | For p-integral matrices at prime p, `traceSignature_lower` passes equality of the first N power trace residues modulo pˢ to equality modulo pᵏ for every k ≤ s, keeping all N entries. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarRelationDepth`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarRelationDepth.lean) | Put k = 4a + 1 and s = 2k + (mh)². With row precision at least s and m + a ≥ (mh + 1)(deg(t) + 1), `relationAt.of_signature` derives the scalar characteristic relation modulo p^(2k) from equality of the first m + a power traces of Y and ev(B) modulo pˢ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarMatch`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarMatch.lean) | For a resolved family over a field with mh ≥ 1, choose a at least the shared depth and a unit basis eigenrow of precision at least s = 2(4a + 1) + (mh)². Then `resolvedFamily.highCount` counts a p-integral Y once if it is invertible modulo p and matches the first m + a power traces of a listed evaluation modulo pˢ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarWitness`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarWitness.lean) | For prime p and a resolved family at the shared depth or higher with mh ≥ 1, set s = 2(4a + 1) + (mh)² and take row precision at least s. Theorem `resolvedFamily.highWitness` certifies a code from a p-integral unit with that code and matching traces through m + a modulo pˢ. The predicate `scalarSupport` records existence of such a unit and a listed index. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36498,6 +36499,16 @@ the first m + a power traces of a listed evaluation modulo pˢ.
 Then [`resolvedFamily.highCount`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarMatch.lean) gives split count one for Y.
 The single signature match supplies both the lower precision
 signature and the selected characteristic relation.
+
+To certify a matrix code b modulo p^(6a + 1), it suffices
+to find a local Y with that code satisfying the preceding unit
+and signature tests. Then [`resolvedFamily.highWitness`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarWitness.lean)
+provides a witness for b. The condition
+[`scalarSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarWitness.lean) asks for a listed index and such
+a Y without referring to the family of splitting relations.
+Under the field, depth and row hypotheses above,
+[`scalarSupport.deepWitness`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarWitness.lean) turns this existence
+statement into a witness of coverage for b.
 
 #### Evaluating products and intertwining equations
 
