@@ -6650,6 +6650,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLatticeTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLatticeTransfer.lean) | For prime p and T ≥ 1, suppose the original lattice comparison has error at most 1/(4T). With N sample replacements changing each weight by at most 1/(4T(N + 1)), `latticeComparison.replace` bounds the new error by 1/T at every accepted code of every record. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepLifts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedDeepLifts.lean) | For prime p, `deepLifts.integral` and `deepLifts.deepCode` give a p-integral lift of each matrix code modulo p^(6a + 1) at its own index i. By `codedChanges.changes`, a replacement need only meet the weight tolerance and either be p-integral with code i or have the designated zero weight. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseTransfer.lean) | At prime q, let T ≥ 1 and D ≥ 2T. If the sample weight at each required residue differs from the fixed trace by at most 1/(2T), `coarseComparison.replace` gives a bound of 1/T after N sample replacements changing each weight by at most 1/((N + 1)D). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftShape`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftShape.lean) | Every entry of a lifted matrix is a natural number written as a normalized rational. By `wellFormed_rationalLift` the matrix is well formed for any modulus and input code. Theorem `deepLifts.wellFormed` applies this to each position in the list of canonical lifts. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36205,6 +36206,12 @@ Then [`coarseComparison.replace`](Lean/IPRADerivations/AnalyticNumberTheory/Modu
 by 1/T. For M records with S possible codes each,
 [`comparisonPrecision`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseTransfer.lean) at scale T is 8T(M + 1)(S + 1).
 This denominator works for both the trace and lattice comparisons.
+
+A lifted matrix has natural entries written as normalized
+rationals. By [`wellFormed_rationalLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftShape.lean), it is well formed
+for any modulus and input code. In particular,
+[`deepLifts.wellFormed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftShape.lean) supplies this check at every
+position in the list of canonical lifts.
 
 #### Evaluating products and intertwining equations
 
