@@ -6487,6 +6487,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitApproximation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitApproximation.lean) | For prime q, d ≥ 1, p ≥ 2, j < f and valid outer indices, `section_rows_of_split` gives exact row membership for the shifted section from a split table, a central unit weight and a uniform scalar trace error bound at the computed scale. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRecovery`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRecovery.lean) | For prime p and p-integral polynomial coefficients, `shearPiece_of_bit` recovers membership from a passing piece test when K is p-integral in both frames. Theorem `shearPiece_of_normalized` needs only well-formed entries in the original frame and p-integrality in the scaled frame. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceUnit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceUnit.lean) | For prime p, `unimodular_of_frameTest` corrects a packed inverse modulo pᵏ with k ≥ 1 to an exact p-integral inverse of a p-integral matrix. For a shear piece member, `shearPiece.unit_of_residue` transfers invertibility modulo p to the scaled code modulo p⁵ᵃ⁺¹. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitTest.lean) | For prime p and an in-range row of a split table, `splitPass_iff` characterizes a match for p-integral K by the mark, scaled integrality, piece test and signature read from the code. For well-formed K, `splitPass.integral` recovers p-integrality from these tests. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35199,6 +35200,13 @@ corrects a packed inverse modulo pᵏ with k ≥ 1 to an exact
 p-integral inverse. For a member of a shear piece, invertibility
 in the original frame modulo p gives [invertibility of the scaled code](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceUnit.lean)
 modulo p⁵ᵃ⁺¹.
+
+Fix prime p and an in-range row of a split table. For
+p-integral K, [`splitPass_iff`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitTest.lean) characterizes a match
+by the mark, preservation of the scaled lattice, the piece
+test and agreement of the signature read from the code.
+For well-formed K, [`splitPass.integral`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitTest.lean) derives p-integrality
+from these conditions.
 
 #### Evaluating products and intertwining equations
 
