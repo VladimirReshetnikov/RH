@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **778 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **779 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -743,6 +743,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 - [Power-remainder payment budgets and quantitative lower-floor arithmetic](PowerRemainderAndFloorBudgets.lean) collects pure `Foundations/` payment, allowance-splitting, and floor-margin bounds for modular power-remainder cell tests and sample-floor nonvanishing at arbitrary arity `n` (`strict_remainder_paid`, `strict_allowance_split`, `strict_cost_room_mono`, `double_floor_lt_den`, `query_margin_split`, `floor_product_den_pos`, `floor_mul_two_le`; 7 theorems, zero `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports; 6/7 `[propext, Quot.sound]`, 1/7 `[propext, Classical.choice, Quot.sound]`).
 - [Column Hadamard cap positivity, cleared-denominator bounds, and monotonicity](ColumnHadamardCapBudgets.lean) collects pure `Foundations/` squared-denominator positivity, cleared-ratio Hadamard price identities, and paired strict-allowance splitting bounds at arbitrary arity `n` (`sq_pos`, `sq_mul_one_pos`, `sq_pow_pos`, `column_cap_cleared_le`, `hadamard_power_cleared_le`, `strict_allowance_pair_rooms`, `column_cap_mono`).
 - [Reserve clock offsets, exception cutoffs, and product positivity](ReserveClockAndExceptionBounds.lean) collects pure `Foundations/` reserve-sum positivity, clock monotonicity, exception-range inclusion, triple-product positivity, and charge reserve bounds at arbitrary arity `n` (`reserve_sum_pos`, `reserve_clock_ge`, `lt_add_succ_of_lt`, `lt_add_succ_of_le`, `triple_pos`, `nonneg_zero_zt`, `charge_reserve_le`).
+- [Short-column shift monotonicity and zero-exponent budgets](ShortColumnShiftBudgets.lean) collects pure `Foundations/` sign-flip, zero-exponent, shift-monotonicity, and unit-multiplication helpers at arbitrary arity `n` (6 theorems, `0` `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports, `[propext, Quot.sound]`).
 - [Weighted shift and constant-factor valuation budgets](WeightedShiftAndConstantBudgets.lean) collects pure `Foundations/` add-succ bounds, nonneg-scaled negative-product monotonicity, and zero column-shift cost helpers at arbitrary arity `n` (6 theorems, `0` `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports, `[propext, Quot.sound]`).
 - [Factorized valuation budgets and product bounds](FactorizedValuationBudgets.lean) combines three signed valuation estimates, reassociates exponents, and derives p < N + AB + 1 from p ≤ AB.
 - [Power commutation, zero-slack cleared bounds, and unit-power helpers](PowerCommutationAndZeroSlack.lean) collects pure `Foundations/` exponent-commutation identities, zero-slack cleared fraction inequalities, unit-base power simplification, and paired power denominator positivity at arbitrary arity `n` (`pw_comm`, `zero_slack_cleared_le`, `zero_slack_den_pos`, `pw_one_base`, `le_mul_one_of_le`, `unit_power_cleared_le`, `pw_den_pos_pair`).
