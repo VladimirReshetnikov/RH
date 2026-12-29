@@ -6722,6 +6722,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIntertwiningKeys`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIntertwiningKeys.lean) | For prime p and p-integral P, R, X and Y, compare the pair of residues (PX, XR) with (YP, RY) modulo pᵏ. Theorems `keys_match` and `keys_eq` equate a match with both intertwining congruences. Both keys lie below `pairLimit` and depend only on the input residues. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameIntertwining`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameIntertwining.lean) | For a local frame at prime p with scale P and R = pᵃP⁻¹, `frameScale_links` turns X = P⁻¹YP into PX = YP and XR = RY. It also proves exact equality of the first m rational power traces for matrices of size m. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameKeys`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameKeys.lean) | For prime p and p-integral X and Y in a local frame, `frameKeys_eq` gives matching keys at any precision if X = P⁻¹YP. Conversely, if the keys match at precision k ≥ a + t, `frameKeys_recover` gives p-integral P⁻¹YP with the code of X modulo pᵗ and equal signatures for X and Y modulo pᵏ at any length. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedFrameKeys`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedFrameKeys.lean) | In a local frame at prime p with p-integral X and Y, `frameKeys_unit` gives equal unit tests modulo p if the keys match at precision k ≥ a + 1. At signature precision s = 2(4a + 1) + (mh)², `listedValue.of_frameKeys` gives equal filter outputs for any fixed input weight. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36734,6 +36735,14 @@ Conversely, if the keys match at k ≥ a + t,
 same code as X modulo pᵗ. The power signatures of X and Y
 agree modulo pᵏ at every length. Only the matrix comparison
 loses a digits.
+
+With k ≥ a + 1, recover the matrix modulo p. Theorem
+[`frameKeys_unit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedFrameKeys.lean) then gives the same unit test for X
+and Y. At s = 2(4a + 1) + (mh)², matching keys also give
+the same first m + a power traces modulo pˢ. Thus
+[`listedValue.of_frameKeys`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedFrameKeys.lean) gives the same filter decision
+on either side. The input weight is held fixed. Equality of the
+unfiltered sums on matched fibers remains a separate condition.
 
 #### Evaluating products and intertwining equations
 
