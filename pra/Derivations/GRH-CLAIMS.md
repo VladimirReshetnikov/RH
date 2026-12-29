@@ -6780,6 +6780,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRightTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceRightTranslation.lean) | For a selected shear cell at prime p and units X and Y with matching keys at signature precision, `pieceClass.sourceRightTranslation` and `pieceClass.targetRightTranslation` transport the source and target tag tests by right multiplication by X and Y, respectively. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMatrixSumRight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixSumRight.lean) | Let π permute the first N indices and suppose F(π(i)) = B(i)U for each i in range. Then `sum_corresponds_right` gives ∑ᵢ F(i) = (∑ᵢ B(i))U for square rational matrices, with no invertibility assumption on U. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKeptProducts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKeptProducts.lean) | If two tag tests give the same bit, `kept_mul_left` and `kept_mul_right` preserve the equations A(k) = X A(i) and A(k) = A(i)X, respectively, when each tested matrix is replaced by zero on a miss. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedActionTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedActionTranslation.lean) | For q ≥ 2 and a multiplicative action A, let H(X) sum A(Z) over the codes tagged like X. If left and right multiplication by a unit X both carry the identity test to the test at X, then H(X) = A(X)H(I) = H(I)A(X). Theorem `actionFiber.commutes` gives commutation of A(X) with H(I). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37113,6 +37114,13 @@ matrix by zero when its test fails. Theorems
 [`kept_mul_left` and `kept_mul_right`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKeptProducts.lean) show that either
 product identity A(k) = X A(i) or A(k) = A(i)X survives this
 selection. On a miss, both sides become the zero matrix.
+
+For a multiplicative action A modulo q ≥ 2 let H(X) be the
+sum of A(Z) over codes Z tagged like X. Suppose left and
+right multiplication by a unit X both transport the identity
+test to the test at X. The two permutations give
+H(X) = A(X)H(I) = H(I)A(X), so [`actionFiber.commutes`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedActionTranslation.lean)
+shows that A(X) commutes with the sum on the identity fiber.
 
 #### Evaluating products and intertwining equations
 
