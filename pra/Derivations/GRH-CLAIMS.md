@@ -6572,6 +6572,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedFamily`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedFamily.lean) | For a finite family of p-integral block actions over a field with mh ≥ 1 and a resolved relation per action, `resolvedFamily.accepted` reuses one test per evaluated signature. At or above the shared depth, a unit basis eigenrow of precision at least 2(4a + 1) suffices. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationUnit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationUnit.lean) | For prime p, let A be a p-integral block matrix over a commutative rational algebra with a p-integral right inverse. At a unit basis eigenrow of positive precision, `frameTest_of_evaluated_section` shows that ev(A) passes the unit test modulo p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionRows.lean) | Given a resolved family on the prefix and a p-integral right inverse for each prefix matrix, `resolvedFamily.expansionRows` supplies the unit checks on the prefix and well-formedness of all later evaluations at a unit basis eigenrow of positive precision. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResolvedExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResolvedExpansion.lean) | At sufficient depth and row precision, `traceApproximation_of_resolved` uses a resolved prefix with integral right inverses to supply the local record checks. A weight central on the units and a finite expansion meeting the prescribed trace error bounds then give the trace approximation for the residue program. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35700,6 +35701,13 @@ For a resolved family over a field, require a p-integral right inverse
 only on the prefix. At a unit basis eigenrow of positive precision,
 [`resolvedFamily.expansionRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionRows.lean) supplies the unit tests there.
 Every later evaluation is well formed because it is a matrix product.
+
+For a resolved prefix with integral right inverses, choose a at least
+the shared depth and a unit basis eigenrow of precision at least 2(4a + 1).
+This supplies the local coverage, coefficient integrality and matrix tests.
+Given a weight central on the units and the finite expansion with its
+tail bound at the required trace scale, [`traceApproximation_of_resolved`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResolvedExpansion.lean)
+gives the trace approximation for the residue program.
 
 #### Evaluating products and intertwining equations
 
