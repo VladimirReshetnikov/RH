@@ -6290,6 +6290,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedList`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedList.lean) | Use one frame per vertex and choose marks and reading parameters for each ordered pair. The rule multiplies the local marked test by two outside tests on the stored matrix codes. Exchanging both endpoints and codes preserves the outside product by `screen_swap`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalArrowTurns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowTurns.lean) | For each ordered pair, check reversal on all moves below the source degree and decorations below the pair width. Then `reversals_of_turns` supplies the decorated reversal for the resulting count rows. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedTurns`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedTurns.lean) | For prime p and e ≥ 2a, take shear frames at both ends. For each retained decoration of an in-range move, `turn` gives an accepted reverse pair in range, with the original move and decoration recovered on return. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedReversal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedReversal.lean) | For prime p and e ≥ 2a, shear frames at every vertex give reversal for the marked counts by `reversals`. The frame degrees are positive. From a nonzero count, `first` supplies a retained decoration and `same_degree` gives equal endpoint degrees. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33791,6 +33792,14 @@ With p prime, e ≥ 2a and a shear frame at each endpoint,
 [`MarkedList.turn`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedTurns.lean) gives an accepted reverse move with
 the exchanged matrix pair. Both coordinates lie in range,
 and reversal recovers the original move and decoration.
+
+With such a frame at every vertex, [`MarkedList.reversals`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedReversal.lean)
+gives the decorated reversal for the whole count table.
+The frame degrees are positive. Wherever a count is nonzero,
+[`MarkedList.first`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedReversal.lean) selects a retained decoration and
+[`MarkedList.same_degree`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedReversal.lean) gives equality of the endpoint
+degrees. Positivity of the total count for each move still
+requires a witness.
 
 #### Normalizing a row of counts
 
