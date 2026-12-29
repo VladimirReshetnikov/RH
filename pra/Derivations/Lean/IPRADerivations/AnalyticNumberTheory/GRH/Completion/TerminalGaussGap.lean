@@ -43,12 +43,8 @@ theorem unweight (p a b i j k l x y u v : PTm n)
     (h : Γ ⊢[PRAAx] zle (cost p a b i x+cost p a b j y+ZT.ofNat one)
       (cost p a b k u+cost p a b l v)) :
     Γ ⊢[PRAAx] zle (value p x+value p y+ZT.ofNat one) (value p u+value p v) := by
-  let w : ZT n := ⟨a,b⟩
-  have shift : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (i+j)*w) (ZT.ofNat (k+l)*w) := by
-    apply ZT.derive
-    rw [ZT.toZ_mul,ZT.toZ_mul,ZT.toZ_ofNat,ZT.toZ_ofNat,natEq eq]
   unfold cost at h
-  ipra_zle zsl h with ZT.toZ_eq shift
+  ipra_zle zsl h with ZT.toZ Γ (⟨a,b⟩ : ZT n) * natEq eq
 
 theorem other_product (p a b i j k l x y u v : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (eq : Γ ⊢[PRAAx] i+j ≐ k+l)
