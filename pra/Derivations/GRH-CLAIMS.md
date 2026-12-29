@@ -6808,6 +6808,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedMaps`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedMaps.lean) | Let E and D be inverse maps between the target and source fixed spaces. In a selected shear cell at prime p with a multiplicative action, `pieceClass.mapsFixedImages` applies these maps to the two identity sums to obtain the fixed image conditions. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedLinks.lean) | In a selected shear cell at prime p with a multiplicative action, assume PEX = EQX for every X fixed by the target identity fiber. Theorem `linksFixed.onTarget` gives PET = EQT for the target sum T. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitLinks.lean) | The condition `linksUnits` asks E to intertwine the actions of every pair of units with matching source and target keys on the target fixed space. Theorem `linksUnits.atPair` specializes it to any such pair at signature precision. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedLinks.lean) | For a chart hit at prime p in an in-range row with p-integral selected coefficients and a multiplicative action, `chartHit.linksCell` derives the action equation on the target sum for each lift and its partner from the equation on the target fixed space for all matching units. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37330,6 +37331,13 @@ same source and target key, respectively. For any such pair,
 [`linksUnits.atPair`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitLinks.lean) gives A(U)EX = E A(U′)X on the target
 fixed space. This condition depends on the frame and makes
 no choice of partner for a particular cell.
+
+For a chart hit at prime p in an in-range row with
+p-integral selected coefficients, the chart supplies a
+partner U′ for each lift U of the cell. Both are units
+with matching keys. For a multiplicative action,
+[`chartHit.linksCell`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedLinks.lean) therefore gives A(U)ET = E A(U′)T
+for every such lift with the same E.
 
 #### Evaluating products and intertwining equations
 
