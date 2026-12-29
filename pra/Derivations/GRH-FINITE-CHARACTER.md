@@ -1748,6 +1748,16 @@ $$
 LAV=Q_i,\qquad LXV=P.
 $$
 
+Because the retraction factors as $L = S e$ where $S$ reads the least
+representatives, [section compression](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSectionCompression.lean)
+and [`FrameSectionPowerLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameSectionPowerLift.lean)
+eliminate the mean average $e$ for every operator commuting with it, reducing
+both `chart_powerLift` and `chart_meanRestriction` (including the generator
+form `chart_meanRestriction_of_generator`) to direct evaluations $SAV = Q_i$ / $SKV = B$
+and $SXV = P$ at least representatives. For deterministic maps and pulled-back
+diagonal marks, [quotient compression](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuotientAction.lean)
+evaluates these restrictions directly on representatives.
+
 The [summand transport](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCutSummand.lean)
 passes a local lift to a common cut space given a split inclusion
 intertwining $A,T,S$, a common shift coefficient and a transported mark.
