@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **773 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **774 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -741,3 +741,4 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 - [Stacked row block indexing and Gram-rate amount bounds](StackedRowBlockIndexing.lean) collects pure `Foundations/` indexing identities for stacked row blocks and monotonicity/positivity bounds for paired Gram-rate product amounts at arbitrary arity `n` (`block_row_index_lt`, `block_row_div_mod`, `unit_row_index`, `unit_block_mul`, `gram_amount_pos`, `gram_amount_mono`, `stage_base_allowance_le`; 7 theorems, zero `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports; 4/7 `[propext, Quot.sound]`, 3/7 `[propext, Classical.choice, Quot.sound]`).
 - [Power-remainder payment budgets and quantitative lower-floor arithmetic](PowerRemainderAndFloorBudgets.lean) collects pure `Foundations/` payment, allowance-splitting, and floor-margin bounds for modular power-remainder cell tests and sample-floor nonvanishing at arbitrary arity `n` (`strict_remainder_paid`, `strict_allowance_split`, `strict_cost_room_mono`, `double_floor_lt_den`, `query_margin_split`, `floor_product_den_pos`, `floor_mul_two_le`; 7 theorems, zero `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports; 6/7 `[propext, Quot.sound]`, 1/7 `[propext, Classical.choice, Quot.sound]`).
 - [Column Hadamard cap positivity, cleared-denominator bounds, and monotonicity](ColumnHadamardCapBudgets.lean) collects pure `Foundations/` squared-denominator positivity, cleared-ratio Hadamard price identities, and paired strict-allowance splitting bounds at arbitrary arity `n` (`sq_pos`, `sq_mul_one_pos`, `sq_pow_pos`, `column_cap_cleared_le`, `hadamard_power_cleared_le`, `strict_allowance_pair_rooms`, `column_cap_mono`).
+- [Reserve clock offsets, exception cutoffs, and product positivity](ReserveClockAndExceptionBounds.lean) collects pure `Foundations/` reserve-sum positivity, clock monotonicity, exception-range inclusion, triple-product positivity, and charge reserve bounds at arbitrary arity `n` (`reserve_sum_pos`, `reserve_clock_ge`, `lt_add_succ_of_lt`, `lt_add_succ_of_le`, `triple_pos`, `nonneg_zero_zt`, `charge_reserve_le`).
