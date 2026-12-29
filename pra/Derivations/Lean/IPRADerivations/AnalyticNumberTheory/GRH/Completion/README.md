@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,965 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,966 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -752,6 +752,12 @@ proper width. Each test annihilates the corresponding seed matrix.
 With the supply guard and a width `1 ≤ b < d`, use
 `query_marked_ideals` for the two lifted ideal projectors and
 `query_marked_product` for idempotence and both tests on their product.
+
+[Compare two marked restrictions](OrdinaryQueryMarkedDeterminant.lean).
+Given the supply guard and `slotTraces` on the original translate
+table at the first prime, `query_marked_determinants` gives equal
+dimensions and equal determinants. The slot condition covers powers
+from zero through the first selected dimension and remains open.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

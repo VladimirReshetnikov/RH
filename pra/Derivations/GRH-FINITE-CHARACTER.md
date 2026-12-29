@@ -1500,6 +1500,34 @@ these identities for the `regularProduct` of the extended marked seeds
 at each $0<b<n$. Each test uses one common width across its slots.
 The identities alone give no lower bound on the rank of $P$.
 
+### A slot comparison sufficient for the restricted determinants
+
+For two regular witnesses, let $U_g,V_g$ be the action matrices and
+$A,B$ the test operators. For $0\le j\le a$, where $a$ is the first
+selected dimension, form the [trace difference](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedTraceColumn.lean)
+
+$$
+d_j(g)=\operatorname{tr}(U_g A^j)-\operatorname{tr}(V_g B^j).
+$$
+
+Write this as a row in tensor order on the first level prime. The
+[slot condition](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotTraceComparison.lean) asks that $d_j X_t=0$ for each
+position $t$, where $X_t$ acts by the original marked translate table
+$X$ in that position and by the identity everywhere else. It suffices
+to test the first level prime.
+
+Let $C$ project onto the columns of $X$. Then $d_j C_t=0$ by
+[passing to the image](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotImage.lean). Multiplying the factors $I-C_t$
+fixes $d_j$. [Undoing the permutation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSpan.lean) expresses the
+trace difference in the row span of a [test](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorComplementTest.lean) that
+annihilates the symmetric regular product $P$. Thus the two trace
+columns have the same image under $P$.
+
+Under the supply guard, [`query_marked_determinants`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedDeterminant.lean)
+uses the zeroth power for the selected dimensions and the remaining
+powers for the restricted determinants. This implication requires no
+prior moment estimates. The slot condition is still an open input.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.

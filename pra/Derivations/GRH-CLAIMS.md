@@ -5753,6 +5753,19 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalKernelIdealTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelIdealTest.lean) | Theorem `fromSeeds_keep` identifies the retained kernel with the ideal projector. The regular product is idempotent by `fromSeeds_product_idempotent`, and `fromSeeds_product_tests` transfers both annihilation tests to it. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnVanishingMotion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnVanishingMotion.lean) | Rotation of an admissible primary packet gives projector stability by `tuple_stable_part`. For the canonical packet, `canonical_stable_part` requires only `field p N`. |
 | [`GRH/Completion/OrdinaryQueryMarkedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedProduct.lean) | For a regular witness under the supply guard and `1 ≤ b < d`, `query_marked_ideals` gives the two tests on the lifted ideals. Theorem `query_marked_product` proves idempotence of the marked `regularProduct` and annihilation by both lifted tests. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotComplement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotComplement.lean) | When a row matrix annihilates C acting separately at every slot, `fixed_of_killsSlots` shows that the tensor power of I − C fixes the rows. An extra identity factor is allowed. |
+| [`Analysis/LinearAlgebra/Matrices/RationalWeightedTraceColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedTraceColumn.lean) | The column `traceColumn` stores the traces of individual products. For coefficients given by a matrix row, `weighted_trace_column` computes the trace of the weighted sum times a fixed matrix as a product entry. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowSpanComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowSpanComparison.lean) | If P is symmetric and SP = 0, `same_image_mod_rows` gives PX = PY whenever each column of X − Y belongs to the span of the rows of S. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTraceColumnComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceColumnComparison.lean) | Theorems `compare_trace_columns` and `compare_kernel_traces` compare weighted traces when the two trace columns agree modulo rows of a test annihilating the common symmetric matrix of coefficients. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowSpanDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowSpanDeterminant.lean) | Under the restriction and row hypotheses, `determinant_of_rows` uses the zeroth power to equate dimensions and powers through the first restricted dimension to equate determinants. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKernelPairAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelPairAction.lean) | For an isometric left action with positive definite metric, `pair_action` identifies the product of the two good projections with the action of the convolution of the retained coefficients. Theorem `fromSeeds_pair_central` gives centrality for seed projections. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKernelActionProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelActionProjection.lean) | Theorem `weighted_kernel_idempotent` transfers regular idempotence to a left action. For the product of good projections, `pair_action_idempotent` transfers idempotence and `commute_pair_action` gives commutation with every operator preserving the action. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKernelActionDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelActionDeterminant.lean) | Theorem `determinant_of_pair_rows` compares two isometric actions of the same central idempotent pair. A test annihilating the regular product and trace differences in its row span give equal image dimensions and restricted determinants. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorComplementTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorComplementTest.lean) | For stable idempotent marks, `complement_product` proves that each lifted tensor of complements annihilates the regular product of the two extended seed families. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotSpan`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSpan.lean) | Theorem `differByRows_of_killsSlots` converts separate cancellations in the first tuple factor into an explicit row combination for the lifted tensor of complements, accounting for the change of order. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotImage.lean) | Theorem `killsSlots_span` transfers separate slot cancellations from a square matrix to the projector onto its column space. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotTraceComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotTraceComparison.lean) | The predicate `slotTraces` tests the trace difference separately in each slot of the first factor, for powers from zero through a cutoff. Theorems `slotTraces_span` and `rows_of_slotTraces` give the corresponding row condition for the image projector. |
+| [`GRH/Completion/OrdinaryQueryMarkedDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedDeterminant.lean) | Under the supply guard, `query_marked_determinants` reduces equality of the selected dimensions and restricted determinants for two marked witnesses to `slotTraces` on the original translate table at the first level prime. The slot comparison remains open. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31557,6 +31570,36 @@ For a regular witness under the supply guard and `1 ≤ b < d`,
 annihilation identities for `regularProduct` formed from the extended
 marked seeds. Each test uses the same width b in every slot of its
 own level prime. The signed prime comparison remains open.
+
+#### Comparing marked determinants by traces at one slot
+
+Under the supply guard, [`query_marked_determinants`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedDeterminant.lean)
+compares two regular witnesses after inserting the canonical marked
+seeds. The conclusion gives equal column counts and rationally equal
+determinants of the projected tests. The remaining hypothesis is
+[`slotTraces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotTraceComparison.lean) on the original marked `tupleTable`
+at the first level prime. This reduction requires no prior moment
+estimates on the source columns.
+
+For each power from zero through the first selected dimension, form the
+two [trace columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedTraceColumn.lean). Each entry pairs an action matrix
+with that power of the test operator. Reorder the difference as a row
+in tensor order on the first factor. The hypothesis asks that this row
+annihilate the translate table acting in any one slot, with identities
+in all other positions.
+
+The test passes to the [projector onto the columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotImage.lean).
+The [tensor of complements](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotComplement.lean) then fixes the row, giving
+[explicit coefficients](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSpan.lean) in the row span of the lifted
+test. This [complementary test](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorComplementTest.lean) annihilates the
+regular product. Since the product is symmetric, the two columns
+[have the same image](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowSpanComparison.lean) and give [equal weighted traces](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceColumnComparison.lean).
+
+The [convolution of retained coefficients](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelPairAction.lean) acts as
+the product of the good projections. This product [is idempotent and
+commutes with the test operator](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelActionProjection.lean). The [power comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowSpanDeterminant.lean)
+therefore gives [equal dimensions and restricted determinants](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelActionDeterminant.lean).
+Proving the slot identities and the signed prime comparison remains open.
 
 #### A prime product for the selected progression
 
