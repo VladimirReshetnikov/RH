@@ -6277,6 +6277,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearExpansion.lean) | For q, p ≥ 2, assume each product pair has shifted sums with a common column and separate residual lists admitting finite presentations for each term and slot. Then `common_rows` cancels the common column and `product_rows` gives the shifted product tests. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearGenerators`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearGenerators.lean) | For q, p ≥ 2 and m the sum of the cut dimensions, `generator_rows` gives the shifted generator tests through degree k from shear expansions for products with exponents 0 ≤ a ≤ 2m⁴ and 1 ≤ b ≤ m². |
 | [`GRH/Completion/OrdinaryQueryShearDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShearDeterminant.lean) | Under the supply guard, `query_determinants_of_shears` gives equal selected dimensions and equal projected test determinants from two generator cuts with common c and δ, both mean restrictions and finite shear expansions through the first selected dimension. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBoundedArrowCode`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBoundedArrowCode.lean) | Left multiplication by the identity gives one matrix code per rational matrix. For a valid pair of canonical codes at most C, `valid.bound` bounds the pair, `swap_swap` recovers it after two exchanges and `valid.ext` gives equality of codes from equality of the two matrices. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33702,6 +33703,14 @@ Then [`indexedArrow_reverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularA
 below the target degree and verifies the test there with T
 and S exchanged. A second reversal gives back the original
 index exactly.
+
+An arrow can retain two square matrices as a single
+decoration. Multiply each by the identity on the left to
+obtain its [canonical code](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBoundedArrowCode.lean). A valid pair must equal the
+pairing of its projections, both canonical and at most C.
+It lies below 1 + ⟨C, C⟩. Exchanging the two components twice
+recovers the exact code by [`swap_swap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBoundedArrowCode.lean), and [`valid.ext`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBoundedArrowCode.lean)
+gives code equality whenever both matrices agree.
 
 #### Normalizing a row of counts
 
