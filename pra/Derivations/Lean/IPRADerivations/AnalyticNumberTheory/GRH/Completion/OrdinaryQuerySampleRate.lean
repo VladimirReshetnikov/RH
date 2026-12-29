@@ -65,25 +65,36 @@ theorem lift_scale_positive (guard : Γ ⊢[PRAAx] q.supplyGuard q.tailOrder) :
   exact Common.one_le_mul _ _ (Common.one_le_mul _ _ h.andE₂.andE₁
     (Common.one_le_mul _ _ (Common.one_le_succ (num 63)) h.andE₂.andE₂)) h.andE₁
 
-def sampleBudget :=
+def sampleBudgetAt (L : PTm 1) :=
   let w := clearingPair q r v e (chosenGram q r v e M N) (chosenLift q v e)
-  let T := B*fact (B*N)
-  let σ := (primeSignedPrices (sampleOrders q r v e M) B (B*N)).sum N (var 0)
+  let T := B*fact L
+  let σ := (primeSignedPrices (sampleOrders q r v e M) B L).sum N (var 0)
   let A := liftScale q
   zle (ZT.ofNat (w.factors.scale q).K*(ZT.ofNat A*σ+ZT.ofNat T*(liftOrder q v e+ZT.ofNat one)))
     (ZT.ofNat (T*A)*(w.framePrice q-ZT.ofNat one))
 
-theorem sample_comparison_of_budget (guard : Γ ⊢[PRAAx] q.supplyGuard q.tailOrder)
-    (hb : Γ ⊢[PRAAx] le one B) (budget : Γ ⊢[PRAAx] sampleBudget q r v e M N B) :
+theorem sample_comparison_of_budget_at (L : PTm 1)
+    (guard : Γ ⊢[PRAAx] q.supplyGuard q.tailOrder)
+    (hb : Γ ⊢[PRAAx] le one B) (hl : Γ ⊢[PRAAx] le (B*N) L)
+    (budget : Γ ⊢[PRAAx] sampleBudgetAt q r v e M N B L) :
     Γ ⊢[PRAAx] sampleComparison q r v e M N := by
   let w := clearingPair q r v e (chosenGram q r v e M N) (chosenLift q v e)
   have hd := (w.gram_scales q guard).andE₁
-  have ht := Common.one_le_mul _ _ hb (factorial_positive (B*N))
-  have rate := under_signed_prescribed (sampleOrders q r v e M) N B (B*N) hb (le_refl _)
+  have ht := Common.one_le_mul _ _ hb (factorial_positive L)
+  have rate := under_signed_prescribed (sampleOrders q r v e M) N B L hb hl
   exact fits _ _ _ (w.framePrice q-ZT.ofNat one) hd
     (under_divide_ceiling (X := sampleProduct q r v e M N) (price := liftOrder q v e)
       ht (lift_scale_positive q guard) hd rate budget)
 
+/-- The shortest horizon suffices when no other sum shares the mesh. -/
+def sampleBudget := sampleBudgetAt q r v e M N B (B*N)
+
+theorem sample_comparison_of_budget (guard : Γ ⊢[PRAAx] q.supplyGuard q.tailOrder)
+    (hb : Γ ⊢[PRAAx] le one B) (budget : Γ ⊢[PRAAx] sampleBudget q r v e M N B) :
+    Γ ⊢[PRAAx] sampleComparison q r v e M N :=
+  sample_comparison_of_budget_at q r v e M N B (B*N) guard hb (le_refl _) budget
+
+#print axioms sample_comparison_of_budget_at
 #print axioms lift_scale_positive
 #print axioms sample_comparison_of_budget
 
