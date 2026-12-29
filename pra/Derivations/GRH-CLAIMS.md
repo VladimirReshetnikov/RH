@@ -6691,6 +6691,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarRelationDepth`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarRelationDepth.lean) | Put k = 4a + 1 and s = 2k + (mh)². With row precision at least s and m + a ≥ (mh + 1)(deg(t) + 1), `relationAt.of_signature` derives the scalar characteristic relation modulo p^(2k) from equality of the first m + a power traces of Y and ev(B) modulo pˢ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarMatch`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarMatch.lean) | For a resolved family over a field with mh ≥ 1, choose a at least the shared depth and a unit basis eigenrow of precision at least s = 2(4a + 1) + (mh)². Then `resolvedFamily.highCount` counts a p-integral Y once if it is invertible modulo p and matches the first m + a power traces of a listed evaluation modulo pˢ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarWitness`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarWitness.lean) | For prime p and a resolved family at the shared depth or higher with mh ≥ 1, set s = 2(4a + 1) + (mh)² and take row precision at least s. Theorem `resolvedFamily.highWitness` certifies a code from a p-integral unit with that code and matching traces through m + a modulo pˢ. The predicate `scalarSupport` records existence of such a unit and a listed index. |
+| [`Foundations/FiniteKeyMembership`](Lean/IPRADerivations/Foundations/FiniteKeyMembership.lean) | The bit `contains` tests whether a key occurs among the first N rows. Any matching row makes it one by `contains_of_hit`. If it is one, `contains_spec` certifies that lookup returns an index below N with the requested key, even if the key occurs more than once. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36515,6 +36516,11 @@ a Y without referring to the family of splitting relations.
 Under the field, depth and row hypotheses above,
 [`scalarSupport.deepWitness`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarWitness.lean) turns this existence
 statement into a witness of coverage for b.
+
+A [finite membership test](Lean/IPRADerivations/Foundations/FiniteKeyMembership.lean) turns the search for a
+matching row into a bit. Any match sets the bit to one.
+If the bit is one, lookup returns an index in range with the
+requested key. Repeated keys are allowed.
 
 #### Evaluating products and intertwining equations
 
