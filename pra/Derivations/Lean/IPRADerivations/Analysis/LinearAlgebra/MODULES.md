@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,770 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,771 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -241,6 +241,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockScanTrace`](Matrices/RationalBlockScanTrace.lean) | Trace pairings | For a field-linear idempotent A and a scalar W in the regular representation, `weighted_trace_count` gives tr((I ⊗ W)A) = r·tr(W), where r is the block pivot count of A. |
 | [`Analysis/LinearAlgebra/Matrices/RationalProjectorPartialTrace`](Matrices/RationalProjectorPartialTrace.lean) | Trace pairings | For a field-linear idempotent A with r block pivots, `partialTrace_projector` identifies the sum of the diagonal blocks with rI. Theorem `partialTrace_pair` gives the same trace pairing against every scalar in the regular representation. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTraceConjugacy`](Matrices/RationalTraceConjugacy.lean) | Trace pairings | If AV = VB and V has a two-sided inverse, `trace_intertwine` gives tr(Aʲ) = tr(Bʲ) for every j. Theorem `sameTraces_intertwine` collects the equalities through the matrix dimension. |
+| [`Analysis/LinearAlgebra/Matrices/RationalIntertwinedTraceSums`](Matrices/RationalIntertwinedTraceSums.lean) | Trace pairings | Let rectangular matrices A and B satisfy AB = ∑ᵢ Uᵢ and BA = ∑ⱼ Vⱼ. When FA = AG, `test_sums_intertwine` gives ∑ᵢ tr(F Uᵢ) = ∑ⱼ tr(G Vⱼ). If also XA = AY, `actionTraceWeights.sum_intertwine` compares the sums with tests FX and GY and a common rational factor. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPartialTraceSimilarity`](Matrices/RationalPartialTraceSimilarity.lean) | Trace pairings | For similar field-linear matrices A and B with field-linear intertwiner V, `partialTrace_similar_pair` equates the trace pairings of their diagonal block sums with each field scalar. Theorem `partialTrace_similar` gives T(A) = T(B). |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockTraceSimilarity`](Matrices/RationalBlockTraceSimilarity.lean) | Trace pairings | For similar field-linear matrices, `blockSimilarity.power_trace` gives T(Aʲ) = T(Bʲ) for all j. Applying a monic block polynomial and scaling preserves the first mh ordinary power traces by `blockSimilarity.monic_traces`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockPowerTraces`](Matrices/RationalBlockPowerTraces.lean) | Trace pairings | For powers j from 1 to N, `sameBlockTraces` states T(Aʲ) = T(Bʲ). Field-linear similarity gives this for every N by `sameBlockTraces.of_similarity`. For N ≥ mh, `sameBlockTraces.rational` recovers equality of the first mh ordinary power traces. |

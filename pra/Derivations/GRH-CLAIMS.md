@@ -6713,6 +6713,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBasisSection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBasisSection.lean) | For p ≥ 2 and 1 ≤ d ≤ s, `basisChange.higher` lifts a basis change modulo pᵈ to one modulo pˢ. Reduction recovers both the matrix and its inverse. For positive q dividing Q, `changeBase_conjugate` commutes reduction from Q to q with conjugation. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStandardConjugate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStandardConjugate.lean) | For prime p and s ≥ 5a + 1, sum the weights of all matrix codes modulo pˢ over each code modulo p^(5a + 1). If the weights are central on units, `standardMass.conjugate` gives equal totals for conjugate units. By `standardMass.orbitMinimum`, a unit and its least conjugate have the same mass. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedCentral`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedCentral.lean) | For prime p and s = 2(4a + 1) + (mh)², `listedWeights.central` preserves centrality on units modulo pˢ. For unit products XY and YX, the unit tests pass and the two lists of power traces agree, so the signature filter makes the same decision on both products. |
+| [`Analysis/LinearAlgebra/Matrices/RationalIntertwinedTraceSums`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntertwinedTraceSums.lean) | Let rectangular matrices A and B satisfy AB = ∑ᵢ Uᵢ and BA = ∑ⱼ Vⱼ. When FA = AG, `test_sums_intertwine` gives ∑ᵢ tr(F Uᵢ) = ∑ⱼ tr(G Vⱼ). If also XA = AY, `actionTraceWeights.sum_intertwine` compares the sums with tests FX and GY and a common rational factor. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36659,6 +36660,14 @@ shows that the filter preserves centrality on units modulo pˢ.
 For any units X and Y, both XY and YX pass the unit test.
 Their power traces agree by cyclicity, so either both signatures
 pass the lookup or both fail.
+
+One way to prove equal totals of trace weights uses rectangular
+matrices A and B with AB = ∑ᵢ Uᵢ and BA = ∑ⱼ Vⱼ. If FA = AG,
+[`test_sums_intertwine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntertwinedTraceSums.lean) gives
+∑ᵢ tr(F Uᵢ) = ∑ⱼ tr(G Vⱼ). If also XA = AY, the tests can be
+FX and GY. Theorem [`actionTraceWeights.sum_intertwine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntertwinedTraceSums.lean)
+allows a common rational factor. The two lists can have
+different lengths and matrix dimensions.
 
 #### Evaluating products and intertwining equations
 
