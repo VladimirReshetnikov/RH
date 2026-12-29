@@ -6470,6 +6470,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerCompanion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerCompanion.lean) | For j < d, `hornerCompanion_column` gives column j of the companion matrix in Horner order. Shift the j-th basis vector forward, taking zero in the final column, then subtract coefficient j + 1 times the first basis vector. |
 | [`Analysis/LinearAlgebra/Matrices/RationalStandardColumns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalStandardColumns.lean) | For r × m rational matrices, `sameOnAxes.equal` derives matrix equality from agreement on the m standard basis vectors. For a packed list of columns, `apply_axis` recovers the column supplied by its program. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerColumns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerColumns.lean) | For a monic annihilator of degree d ≥ 1, `prefixMap_column` reads the first d partial Horner values applied to v. Theorem `prefixMap_first` gives v in the first column, and `prefixMap_next` uses zero for the next column at the final step. |
+| [`Analysis/LinearAlgebra/Matrices/RationalHornerIntertwiner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerIntertwiner.lean) | For a monic polynomial annihilating A with companion C, `prefixMap_intertwines` gives AX = XC, where the columns of X are the successive partial Horner evaluations applied to any fixed vector. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35076,6 +35077,11 @@ For a monic annihilator of degree d ≥ 1, form the
 Theorem [`prefixMap_first`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerColumns.lean) gives v in the first column.
 Theorem [`prefixMap_next`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerColumns.lean) advances to the next Horner
 value, which is zero at the terminal step.
+
+Let a monic polynomial annihilate A and let C be its
+companion matrix. Apply successive partial Horner evaluations
+to a fixed vector to form the columns of X. Then
+[`prefixMap_intertwines`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerIntertwiner.lean) gives AX = XC.
 
 #### Evaluating products and intertwining equations
 
