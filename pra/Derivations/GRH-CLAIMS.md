@@ -6804,6 +6804,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityInvariant`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityInvariant.lean) | In a selected shear cell at prime p with a multiplicative action at signature precision, `pieceClass.sourceFixed` and `pieceClass.targetFixed` show that every action in each identity fiber fixes all columns of the sum over that fiber. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSelectedColumns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedColumns.lean) | If AᵢW = W for all matrices in a chosen fiber, `selectedFixed.scale` and `selectedFixed.compose` give the same property for bW and WV. Theorem `selectedFixed.congr` transfers it across entrywise rational equality. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSelectedAverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedAverage.lean) | Let S be the sum over a nonempty fiber of r rational matrices. If each fixes S by left multiplication, `selectedAverage.idempotent` proves J = S/r is idempotent. Theorem `selectedAverage.fixed_iff` gives JW = W exactly when every matrix in the fiber fixes W. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityProjections`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityProjections.lean) | For a selected shear cell at prime p with a multiplicative action at signature precision, `pieceClass.sourceProjection` and `pieceClass.targetProjection` prove the normalized identity sums are idempotent. Each fixes X exactly when every action in its identity fiber fixes X. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37297,6 +37298,14 @@ every W fixed by all members of the fiber. If each also
 fixes S, then J is idempotent by [`selectedAverage.idempotent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedAverage.lean).
 Conversely, JW = W now implies every member fixes W by
 [`selectedAverage.fixed_iff`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedAverage.lean).
+
+In the selected shear cell, the two identity fibers have
+common size r ≥ 1. Theorems [`pieceClass.sourceProjection` and `pieceClass.targetProjection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityProjections.lean)
+show that S/r and T/r are idempotent. A matrix X satisfies
+(S/r)X = X exactly when each source action in its identity
+fiber fixes X. The same criterion holds for T/r on the
+target side. In particular, the two fixed image conditions
+on ET and DS can be tested with these projections.
 
 #### Evaluating products and intertwining equations
 
