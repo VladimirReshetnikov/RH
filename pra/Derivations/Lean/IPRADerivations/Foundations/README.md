@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **792 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **793 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -757,6 +757,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 - [Addressed-dictionary and split-tail valuation budgets](AddressedDictionaryBudgets.lean) collects pure `Foundations/` helpers for binary-dictionary and prefix-content addressed polynomial table valuation budgets (Wave 47, 6 theorems, `[propext, Quot.sound]`).
 - [Short/long split-rank valuation budgets](ShortLongSplitRankBudgets.lean) collects pure `Foundations/` helpers for direct short/long split-rank Gram valuation budgets (Wave 48, 6 theorems, `[propext, Quot.sound]`).
 - [Balanced-profile, split-diagonal, and relative-norm valuation budgets](BalancedSplitProfileBudgets.lean) collects pure `Foundations/` helpers for negated scaled valuation bounds across balanced profiles, split-diagonal valuations, relative-norm lower bounds, and quotient-norm differences (Wave 49, 6 theorems, `[propext, Quot.sound]`).
+- [Computed-radius archimedean, power-basis, and two-sided index budgets](ComputedRadiusAndBasisIndexBudgets.lean) collects pure `Foundations/` helpers for lifting computed-radius archimedean bounds and combining power-basis, index-loss, and two-sided index valuation bounds (Wave 50, 6 theorems, `[propext, Quot.sound]`).
 - [Weighted shift and constant-factor valuation budgets](WeightedShiftAndConstantBudgets.lean) collects pure `Foundations/` add-succ bounds, nonneg-scaled negative-product monotonicity, and zero column-shift cost helpers at arbitrary arity `n` (6 theorems, `0` `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports, `[propext, Quot.sound]`).
 - [Factorized valuation budgets and product bounds](FactorizedValuationBudgets.lean) combines three signed valuation estimates, reassociates exponents, and derives p < N + AB + 1 from p ≤ AB.
 - [Power commutation, zero-slack cleared bounds, and unit-power helpers](PowerCommutationAndZeroSlack.lean) collects pure `Foundations/` exponent-commutation identities, zero-slack cleared fraction inequalities, unit-base power simplification, and paired power denominator positivity at arbitrary arity `n` (`pw_comm`, `zero_slack_cleared_le`, `zero_slack_den_pos`, `pw_one_base`, `le_mul_one_of_le`, `unit_power_cleared_le`, `pw_den_pos_pair`).
