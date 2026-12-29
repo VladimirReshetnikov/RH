@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,591 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,592 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -136,6 +136,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalReadArrows`](Local/RationalReadArrows.lean) | Local coordinates and evaluation | For M = p⁻ᵃBzU with UB = 0, read G = (I + M)p⁻ᵃS and F = p⁻ᵃT(I − M). Theorem `read_arrows` recovers S and T exactly. Swapping the inputs and reading with N gives (I + N)F(I + M) and (I − M)G(I − N), with equality of the matrix codes by `read_crossed_code`. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameScale`](Local/RationalFrameScale.lean) | Local coordinates and evaluation | In a local frame, P = BC + pᵃDU fixes B and scales D by pᵃ. Theorem `frameScale_inverse` gives P⁻¹ = BC + p⁻ᵃDU, and `frameScale_shear` gives P⁻¹(I ± p⁻ᵃBzU)P = I ± BzU for either sign. |
 | [`Analysis/LinearAlgebra/Local/RationalFrameScaleTransition`](Local/RationalFrameScaleTransition.lean) | Local coordinates and evaluation | Let P = BC + pᵃDU and Q = XY + pᵃZV in two local frames. For p-integral G with UGX vanishing at precision a + k, `frameScale_transition` makes J = P⁻¹GQ p-integral with UJX vanishing at precision k. Theorem `frameScale_diagonal` gives CJX = CGX and UJZ = UGZ exactly. |
+| [`Analysis/LinearAlgebra/Local/RationalLevelMultiple`](Local/RationalLevelMultiple.lean) | Local coordinates and evaluation | For p-integral X, k ≥ 1 and p ∤ D, `patchFactor_residue` gives a natural multiplier ℓ ≡ 1 modulo pᵏ. Theorems `patchFactor_multiple` and `patchQuotient_integer` give ℓX = DY with Y an integer matrix. Thus ℓX is integral at every prime. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDetectingBlock`](Matrices/RationalDetectingBlock.lean) | Nonvanishing under local evaluation | For a nonzero square matrix P over a field in its rational block representation, `detects` selects an invertible block of P and gives a right inverse computed from P and its dimensions. |
 | [`Analysis/LinearAlgebra/Local/RationalSectionVisibility`](Local/RationalSectionVisibility.lean) | Nonvanishing under local evaluation | If p-integral L and U satisfy LU ≡ I modulo pᵏ in positive dimension with k ≥ 1, `section_visible` shows that UL is nonzero modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockDetection`](Local/RationalBlockDetection.lean) | Nonvanishing under local evaluation | If pᵉ clears the inverse of the selected block of a nonzero field matrix P, `recover_tensor_factor` takes vanishing of (I ⊗ D)(pᵉP) at precision 2e + k to vanishing of D at precision k. |

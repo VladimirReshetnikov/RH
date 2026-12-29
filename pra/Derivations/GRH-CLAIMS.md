@@ -6213,6 +6213,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalScaledSectionClearing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledSectionClearing.lean) | For square U, V with V p-integral and UV ≡ pʳI modulo pˢ for s ≥ r + 1, `scaled_section_cleared` makes pᵃU⁻¹ p-integral for any a ≥ r. Theorem `scaled_section_product_cleared` gives the same bound for XU⁻¹ with p-integral X. |
 | [`Analysis/LinearAlgebra/Local/RationalTensorClearing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTensorClearing.lean) | If pᵃX and Y are p-integral, `cleared_matKron` shows that pᵃ(X ⊗ Y) is p-integral. In particular, `cleared_tensorBasisChange` carries a clearing exponent for UV⁻¹ to (UV⁻¹) ⊗ I. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBoundedReadings`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBoundedReadings.lean) | For two readings of the same field action at common precision, `commonReading_change_of_le` obtains the pair of evaluated arrows at precision 2e + a + 1 when a bounds both section exponents. The section congruences supply the clearing bounds for both tensor changes of basis. |
+| [`Analysis/LinearAlgebra/Local/RationalLevelMultiple`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelMultiple.lean) | For p-integral X, k ≥ 1 and p ∤ D, `patchFactor_residue` gives a natural multiplier ℓ ≡ 1 modulo pᵏ. Theorems `patchFactor_multiple` and `patchQuotient_integer` give ℓX = DY with Y an integer matrix. Thus ℓX is integral at every prime. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33779,6 +33780,15 @@ code and normalized eigenrow at precision s ≥ ℓ + 2(2e + a + 1),
 bounds to the actual changes of basis. The section exponents
 r ≤ a and j ≤ a suffice for the two evaluated maps to satisfy
 the product, projector and action congruences at precision 2e + a + 1.
+
+#### Clearing a level while preserving a residue
+
+Let X be a p-integral rational matrix, let p ∤ D and take k ≥ 1.
+Choose the common denominator s of X prime to p and let i be the
+inverse of Ds modulo pᵏ. The [multiplier ℓ = iDs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelMultiple.lean)
+satisfies ℓ ≡ 1 modulo pᵏ. Moreover ℓX = DY exactly, where
+Y = i(sX) is an integer matrix. Thus ℓX is integral at every
+prime and agrees with X modulo pᵏ.
 
 #### Weighted row tests by reversible shears
 
