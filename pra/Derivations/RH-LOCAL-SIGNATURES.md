@@ -266,14 +266,53 @@ modulo $q^b$ and both matrices integral at $q$. For a target code
 the condition is $P^{-1}Y'P\equiv I$ with the same integrality
 requirements. The opposite lift is constrained only modulo $q^b$.
 
-To use an ambient local action, identify these finite descriptions
-with the desired subgroup quotients for $M=K_b(P^{-1}K_bP)$ and
-$M'=PMP^{-1}$. Check the action convention and realize
-$E=\rho(P^{-1})$ on the relevant fixed spaces, including compatibility
-with the away test. Here $P$ need not be an integral unit. One must
-still supply the rational action data and compare their traces with
-the actual traces. The finite proof needs no explicit formula for
-the common order $r$.
+The [principal congruence calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalConjugation.lean)
+shows that the integrality conditions hold automatically when we
+start from a principal matrix at depth $b$. In either direction
+the conjugate is congruent to $I$ to at least $b-a$ digits. Thus
+[the full principal subgroup acts on the opposite fixed space](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalAction.lean)
+through matrices fixing every column there.
+
+### Two embeddings at a higher level
+
+Write $\rho$ for the action at depth $b$ and $\sigma$ for operators
+on a common larger space indexed by residues at depth $b+a$.
+In this section $S,T$ denote embeddings. Let $C,D$ be retractions
+with $CS=DT=I$. For locally integral $X,Y$ satisfying $PX=YP$ with
+invertible residues, the [compatibility conditions](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientAction.lean)
+are
+
+$$
+\begin{aligned}
+\sigma(X)S &= S\rho(X), & C\sigma(X) &= \rho(X)C,\\
+\sigma(X)T &= T\rho(Y), & D\sigma(X) &= \rho(Y)D .
+\end{aligned}
+$$
+
+Require the analogous identities for a common away operator inducing
+the same test on both copies. The projection $SC$ must fix columns
+invariant under $\sigma(K_b)$ and $TD$ must fix columns invariant under
+$\sigma(P^{-1}K_bP)$. These conditions use rational matrix lifts.
+
+Take a target-fixed matrix $Z$. For any $X\in K_b$, the residue of
+$Y=PXP^{-1}$ belongs to the target identity fibre. Thus
+$\sigma(X)TZ=T\rho(Y)Z=TZ$, so $SCTZ=TZ$. Applying $D$ gives
+$(DS)(CT)Z=Z$. The [reverse calculation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientInverse.lean)
+starts at a source-fixed matrix. This constructs the
+[comparison maps $CT$ and $DS$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientEquivalence.lean)
+without requiring a matrix for $\rho(P^{-1})$ at the original level.
+
+A [level extension](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLevelExtension.lean)
+keeps $\sigma,S,C$ and the larger test fixed. Only the second copy
+$T,D$ needs to be supplied for each admissible frame. This works
+[throughout the table](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAmbientTransfers.lean).
+Theorem [`traceApproximation_of_extensions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnAmbientTrace.lean)
+uses one such extension per sign, together with the original
+multiplicative actions, commuting tests, signed weights, arithmetic
+data and coarse estimate. The remaining representation problem is
+to realize these hypotheses for the actual operators in the weak
+theory, with the correct dual action and normalized rational traces.
+The finite calculation alone supplies no coarse error estimate.
 
 For an extension of the finite action by zero off the units,
 the packed proofs already give [closure under multiplication](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFrame.lean)
