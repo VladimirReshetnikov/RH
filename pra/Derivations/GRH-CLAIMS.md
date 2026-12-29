@@ -6533,6 +6533,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalPaddedCharacteristic`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPaddedCharacteristic.lean) | For an m × m rational matrix A and any D ≥ m, `padded_annihilator` appends D − m zeros to the characteristic coefficients in descending degree order, giving a monic annihilator of degree D. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFinalRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFinalRows.lean) | For rational m × m matrices, `rowsFrom` requires agreement in rows k ≤ i < m. This condition is preserved by addition and scalar multiplication and holds vacuously for k ≥ m. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowPropagation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowPropagation.lean) | The relation `propagatesRows` sends agreement of X and Y from row k to agreement of AX and BY from row k + d. For any two Horner companions A and B of the same size, `propagatesRows.companions` gives d = 1. |
+| [`Analysis/LinearAlgebra/Matrices/RationalHornerPropagation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerPropagation.lean) | Suppose left multiplication by A and B increases the cutoff for row agreement by at most t. Then `horner_rows` bounds the increase by i·t after i Horner steps, and `horner_propagates` gives the bound (d + 1)·t for evaluation at degree d. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35451,6 +35452,12 @@ The relation [`propagatesRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matr
 whenever X and Y agree from row k onward, AX and BY agree
 from row k + d onward. For any pair of Horner companions of
 the same size, d = 1 suffices even when their first rows differ.
+
+Suppose agreement of X and Y from row k implies agreement
+of AX and BY from row k + t for all X, Y and k. After i Horner steps
+with the same coefficients, [`horner_rows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerPropagation.lean) gives agreement
+of Hᵢ(A)X and Hᵢ(B)Y from row k + i·t. For a full evaluation of
+degree d, [`horner_propagates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerPropagation.lean) gives the increase (d + 1)·t.
 
 #### Evaluating products and intertwining equations
 
