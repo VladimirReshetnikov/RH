@@ -6266,6 +6266,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalCountTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountTransport.lean) | For a source of degree kH with balanced moves, assume that every endpoint selected by move pH + a has raw row S(LₚT). Then `transportBlocks.factors` supplies the normalized factors for the label totals using a single list of moves. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEnumeration`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEnumeration.lean) | For k labels with the same homogeneous count H, `shearRead_spec` and `shearEncode_spec` give inverse maps between indices below kH and valid pairs of a label and a solution word. For q, P ≥ 1, `shearDegree_positive` gives kH ≥ 1. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTransport.lean) | For j < f, assume balanced counts, reversible decorated moves, the shear test on raw rows and D = WᵀF with F obtained by dividing the raw rows by ordinary counts. Then `weighted_of_transport` places D in the radical Gram row space at j. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEnumeration`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEnumeration.lean) | For prime p, e ≥ 2a, two shear frames and a pair of cleared arrows, `indexedArrow_reverse` sends each valid move index to a valid index with the arrows exchanged. Reversing again recovers the source index. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33674,6 +33675,14 @@ Then [`arrowMove_reverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArit
 and gives a valid move at L with label −HRJ modulo p and solution
 −HzJ modulo pᵃ⁺¹. The new basis changes agree with F and G
 respectively modulo p. Reversing again recovers R and z exactly.
+
+For prime p and e ≥ 2a, take two shear frames and a pair
+of cleared arrows S and T. Start with an index below the
+source degree whose decoded move passes the arrow test.
+Then [`indexedArrow_reverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedArrowEnumeration.lean) encodes the return move
+below the target degree and verifies the test there with T
+and S exchanged. A second reversal gives back the original
+index exactly.
 
 #### Normalizing a row of counts
 
