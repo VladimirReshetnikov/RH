@@ -6765,6 +6765,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellTransfer.lean) | For prime p and a multiplicative action, `transfersCell` requires the same pair E and D to satisfy the four matrix identities for every source code above j and its computed partner. Theorem `transfersCell.balance` then gives equality of the translated trace sums throughout that cell. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedBalance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedBalance.lean) | For prime p, assume two tables satisfy identity balance at the same cell. By `identityBalance.subtract`, any table agreeing in rational value with their difference at every code at signature precision also satisfies identity balance there. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedCentral`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignedCentral.lean) | For modulus q ≥ 1, `traceDifferenceWeights.central` preserves centrality on units under pointwise rational differences. Theorem `traceDifferenceWeights.centralActions` applies this to two multiplicative actions with commuting tests. The dimensions, tests and rational factors may differ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartTransfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartTransfers.lean) | At a prime p and for a multiplicative action, `hasTransfer.balance` derives identity balance from the existence of a pair of transfer matrices for one cell. The condition `chartTransfers` asks for such a pair only at codes accepted by the chart at their own residues. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37028,6 +37029,13 @@ central on units. In particular,
 multiplicative actions when each test commutes with its own
 action. Their dimensions, test matrices and normalization
 factors may differ.
+
+For a multiplicative action at prime p,
+[`hasTransfer.balance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartTransfers.lean) needs only existence in iPRA
+of a pair of transfer matrices for a given cell. The condition
+[`chartTransfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartTransfers.lean) asks for this existence at each code
+accepted by the chart at its own residue. The pair may depend
+on the cell, but it must work for every lift in that cell.
 
 #### Evaluating products and intertwining equations
 
