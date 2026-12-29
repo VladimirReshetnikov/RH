@@ -6703,6 +6703,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedInvariance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedInvariance.lean) | For prime p, m ≥ 1 and p-integral matrices with equal first m rational power traces, `listedValue.eq_of_traces` gives equal filter outputs for a fixed input weight. Theorem `listedValue.intertwine` applies this to a rational change of basis, even when the change of basis is not integral. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPiecePush`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPiecePush.lean) | For prime p and p-integral polynomial coefficients, `pieceClass.push` sends any p-integral lift of a selected code modulo p^(5a + 1) back into the shear piece. It preserves the scaled code and the first m rational power traces. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPush`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPush.lean) | For prime p, p-integral selected coefficients and a chart hit at an in-range row, `chartHit.push` sends any p-integral lift of the selected code to an integral matrix passing the split test with the prescribed residue modulo p. Scaling recovers the lift. Theorem `chartHit.roundTrip` gives the reverse identity. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedChart`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedChart.lean) | For prime p, m ≥ 1, p-integral selected coefficients and a chart hit at an in-range row, `chartHit.listed` evaluates the signature test on a p-integral lift in scaled coordinates. The lift already passes the unit test. The input weight is read at the original matrix code modulo p^(2(4a + 1) + (mh)²). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36618,6 +36619,14 @@ frame. It passes the split test, reduces to X modulo p and
 has the same first m rational power traces as Y. Scaling K
 recovers Y. Conversely, [`chartHit.roundTrip`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartPush.lean) returns any
 matrix to itself after scaling and changing back in that chart.
+
+For m ≥ 1, [`chartHit.localUnit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedChart.lean) supplies the unit test
+on Y. Set s = 2(4a + 1) + (mh)². Theorem
+[`chartHit.listed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedChart.lean) tests whether the first m + a power
+traces of Y modulo pˢ match a listed signature. On success it
+keeps the weight at the code of K modulo pˢ. On failure it
+gives zero. The cell code j specifies only 5a + 1 digits per
+entry, so the test uses the actual lift Y.
 
 #### Evaluating products and intertwining equations
 
