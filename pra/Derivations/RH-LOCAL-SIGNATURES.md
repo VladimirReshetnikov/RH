@@ -7,7 +7,9 @@ sums of those weights. A second criterion,
 [`traceApproximation_of_signatureEstimates`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureTrace.lean),
 computes the weights from two actions. Level extensions give the
 cell identities, and a finite expansion with explicit error bounds
-gives the coarse comparison. **Constructing these actions, extensions
+gives the coarse comparison. The [omitted-residue criterion](#comparing-only-the-omitted-residues)
+also works with a single total error bound on discarded residues.
+**Constructing these actions, extensions
 and estimates for the actual operators remains open.** This note
 records why a single height cutoff may suffice.
 
@@ -393,6 +395,50 @@ signature sum vanishes. This applies even when two classes collide
 at the chosen precision. An application to the geometric expansion
 still needs the classwise equalities for its actual weights and
 control of the omitted tail.
+
+## Comparing only the omitted residues
+
+Theorem [`traceApproximation_of_omissionEstimates`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOmissionTrace.lean)
+uses a finite expansion with one integral local matrix $X_i$, a
+class $c(i)<M$ and a signed rational weight $w_i(v)$ per term.
+Only the weights and the error bounds may vary with the tuple $v$.
+Let $W_r(v)$ be the unfiltered signed trace weight at deep residue $r$
+after applying the coarse selector at `tupleDual` of $v$. Form the
+two tables
+
+$$
+A_k(v)=\sum_{c(i)=k} w_i(v),\qquad
+B_r(v)=\sum_{X_i\bmod q^b=r} w_i(v).
+$$
+
+A single residue can contain terms from several different classes.
+The [unfiltered totals](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionTotals.lean) of the two
+tables agree. For $A$ use the class representatives $R_k$ as above.
+For $B$ use the canonical lifts of the residues. Their
+[filtered totals](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedExpansionMarginals.lean) agree too.
+Thus the omitted sum of $B$ equals the omitted sum of $A$.
+
+Keep the hypotheses on the actions, extensions and arithmetic
+data. For $k<\min(L,M)$ require that $R_k$ is a unit matching
+the signature of row $k$. At trace scale $T$, the
+[comparison for each tuple](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnOmissionEstimates.lean)
+then uses three bounds. Let $D$ be the set of discarded residues.
+
+| Quantity | Upper bound |
+| --- | --- |
+| Absolute difference between the fixed trace and $\sum_r W_r(v)$ | $1/(4T)$ |
+| $\sum_{L\le k<M}\lvert A_k(v)\rvert$ | $1/(8T)$ |
+| $\sum_{r\in D}\lvert W_r(v)-B_r(v)\rvert$ | $1/(8T)$ |
+
+The last two sums can use nonnegative rational upper bounds
+term by term. Absolute values on the class side come **after**
+summing the signed weights in each class. On the residue side
+[only discarded codes need comparison](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalOmissionError.lean).
+The [loss in the raw sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOmissionEstimate.lean) is at most
+$1/(4T)$, so the [filtered comparison](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOmissionComparison.lean)
+costs at most $1/(2T)$. This avoids a separate precision requirement
+for each signature. Establishing the three bounds for the geometric
+expansion remains an arithmetic problem.
 
 ## Proposed construction of the weights
 
