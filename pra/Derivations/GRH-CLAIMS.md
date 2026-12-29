@@ -5795,6 +5795,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMatrixSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMatrixSum.lean) | Under P(W) = 0 and DP(T) = hI, `shearWeights_constant` identifies all weights with the intertwiner count, and `shearMatrixSum_eq` factors that count out of a matrix sum. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTranslateEntries`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTranslateEntries.lean) | Under the field and index bounds with b ≤ d, `radicalTranslate_at` expresses entry (x,y) of the translated radical sum as a sum of indicators for u(U)⁻¹x = gy over the radical parameters U. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTestRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearTestRows.lean) | Under P(W) = 0 and DP(T) = hI, `shearTranslate_factor` expresses the weighted translate as the intertwiner count times the ordinary translate. For proper widths and in-range translates, `shearTranslate_rows` gives row membership in `radicalGram`. |
+| [`Analysis/RationalArithmetic/Powers/RationalPowerBounds/RationalPowerExponent`](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/RationalPowerBounds/RationalPowerExponent.lean) | For c > 0, `exponent_le_of_power_le` reflects the order of powers of 1 + c back to their natural exponents. In particular, `exponent_injective` recovers equality of the exponents. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSylvesterDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSylvesterDeterminant.lean) | For rectangular rational matrices X and Y of compatible sizes, `determinant_identity_add_matMul_comm` proves det(I + XY) = det(I + YX) by multiplying two block matrices in both orders. |
+| [`Analysis/LinearAlgebra/Matrices/RationalIdempotentDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdempotentDeterminant.lean) | For a rational idempotent Q, `determinant_shift` gives det(I + cQ) = (1 + c)^rank(Q). For c > 0, `trace_eq_of_determinant_shift` recovers equality of traces from equality of the shifted determinants. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31719,6 +31722,19 @@ is a scalar multiple of the ordinary translate. Its rows lie in
 
 The step from ordinary trace differences to sums of these contributions
 still requires a decomposition and compatible finite specializations.
+
+#### Recovering the trace of a projection from one shifted determinant
+
+Let Q be a rational idempotent. Split Q = BL with LB = I on a basis
+of its image. [Sylvester’s identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSylvesterDeterminant.lean) switches cB
+and L in the determinant, giving
+[det(I + cQ) = (1 + c)^rank(Q)](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdempotentDeterminant.lean). For a common c > 0,
+[the exponent is unique](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/RationalPowerBounds/RationalPowerExponent.lean). Thus equality of two shifted
+determinants implies equality of the traces of the idempotents, even
+in different dimensions.
+
+This step can be used in the comparison with an auxiliary line operator.
+It still requires the idempotents and equality of their shifted determinants.
 
 #### A prime product for the selected progression
 
