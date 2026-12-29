@@ -6161,6 +6161,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOppositeLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOppositeLift.lean) | For an in-range packed word z modulo pᵏ with k ≥ 1, `rationalLift_opposite` shows that the integer lifts of z and −z sum to zero modulo pᵏ. Theorem `embed_rationalLift_opposite` preserves this congruence after multiplication by p-integral B and U. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearReturn`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearReturn.lean) | For a valid move from a p-integral K in a fixed plane with UKB vanishing at precision 2a + 1, `frameMove_return` proves that the negated pair is valid at the destination, both resulting actions are p-integral and the second agrees with K modulo p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearIndex.lean) | When all shear counts equal the homogeneous count H, `shearSelect_spec` and `shearIndex_spec` identify each label’s solutions with ranks j < H. For P = hq with P, q ≥ 2, `shearReverseIndex_spec` makes reversal an involution on pairs of labels and ranks. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearClosure`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearClosure.lean) | For a valid move in a fixed shear frame, `shearFrame_step` preserves the frame conditions and validates the reverse move at the destination. Theorem `shearFrame_same_moves` transfers every other valid move there as well. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReadingFrame`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReadingFrame.lean) | Given a resolved field action and a local reading at the required precision, `reading_frame` constructs a shear frame with multiplier pᵃ and modulus pᵃ⁺¹ when a covers the response cost and e covers both a and the splitting cost. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33282,6 +33284,24 @@ taking the rank of −Z modulo P over the label −R modulo q.
 The rank may change. Theorem [`shearReverseIndex_spec`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearIndex.lean)
 shows that this new rank selects −Z and a second reversal recovers
 both R and j.
+
+#### Closing a shear frame under its moves
+
+A [shear frame](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearClosure.lean) combines a plane of dimension
+1 ≤ b < m with a p-integral action K, vanishing of UKB at
+precision 2a + 1 and constant shear counts for the multiplier pᵃ
+modulo pᵃ⁺¹. A permitted move preserves UKB and both packed diagonal
+blocks. Consequently `shearFrame_step` gives the same frame conditions
+and a valid reverse move at the destination. By `shearFrame_same_moves`,
+all previously valid moves remain available there.
+
+For a resolved field action, take a at least the response exponent
+and e at least both a and the splitting cost. Given a normalized
+eigenrow and a local reading at the required precision for k = a + 1,
+[`reading_frame`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReadingFrame.lean) raises the multiplier to pᵃ
+without changing the modulus. The lower left block vanishes at
+precision e + k ≥ 2a + 1, so the Smith cut supplies all the frame
+conditions.
 
 #### Weighted row tests by reversible shears
 
