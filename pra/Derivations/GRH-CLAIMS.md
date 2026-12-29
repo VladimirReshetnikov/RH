@@ -6614,6 +6614,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalNaturalIncidence`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalNaturalIncidence.lean) | Give each row of a finite table a rational weight. Each cell holds a nonnegative integer count. By `total_eq`, adding the weighted counts by column gives the same answer as multiplying each row total by its weight and adding those products. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIntegral`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIntegral.lean) | Give each matrix in a finite sample a signed rational weight. For prime p and p-integral selected coefficients, if each matrix is well formed and counted once, `chartIntegral_eq` says the sum over charts at X equals the sum of the weights of the matrices that reduce to X modulo p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchingSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchingSupport.lean) | Match each p-integral sample matrix with a p-integral right inverse to a member of a resolved family by comparing the first mh block power traces. If p splits at every precision and mh ≥ 1, `matchingSupport.chartSupport` shows that the charts count each evaluated sample once at any a at least the shared depth and row precision at least 2(4a + 1). |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformError`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformError.lean) | For D, T ≥ 1 and NT ≤ D, `uniformError.bound_of_le` shows that N errors of at most 1/D each give a total error of at most 1/T. The choice D = (N + 1)T in `uniformError.bound` includes the empty sum. By `near.join`, two successive errors of at most 1/(2T) also give an error of at most 1/T. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35963,6 +35964,13 @@ This choice can be made before selecting a depth a or a row.
 Once a reaches the shared depth and the unit basis eigenrow
 has precision at least 2(4a + 1), [`matchingSupport.chartSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchingSupport.lean)
 shows that each evaluated sample is well formed and counted once.
+
+Compare two sums of N rational numbers. If corresponding terms
+differ by at most 1/D, with D, T ≥ 1 and NT ≤ D, then the sums
+differ by at most 1/T by [`uniformError.bound_of_le`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformError.lean).
+Taking D = (N + 1)T works even for N = 0. To compare two values
+through an intermediate one, [`near.join`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalUniformError.lean) allows an
+error of 1/(2T) in each step.
 
 #### Evaluating products and intertwining equations
 
