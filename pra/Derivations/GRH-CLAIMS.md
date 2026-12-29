@@ -6202,6 +6202,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedIntertwiners`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedIntertwiners.lean) | At a normalized eigenrow of positive precision s, `scaledEvaluation_intertwine` allows different clearing exponents for the actions and the intertwiner. If the actions have common clearing exponent ℓ and local representatives V and W, `evaluation_action_map` gives VX ≡ XW modulo pᵏ for ℓ + k ≤ s, with X the evaluation of the cleared intertwiner. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedArrowPair`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluatedArrowPair.lean) | For two resolved actions with the same splitting code, exact inverse maps S, T and KS = SJ, `evaluation_arrowPair` produces the two local arrows at precision 2e + k. It uses a normalized eigenrow of positive precision s ≥ ℓ + 2e + k, common clearing exponents for each pair of maps, projectors and actions, and local representatives for both actions. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingCommon`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingCommon.lean) | For a local reading of ev(A) with section exponent r and K(U ⊗ I) = (U ⊗ I)A, `reading_link_common` gives ev(p^ℓK) ≡ p^ℓW at the original row precision whenever ℓ ≥ c + r, where c clears K. Theorem `reading_link_mono` raises the clearing exponent without changing W. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingRestriction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingRestriction.lean) | For s′ ≤ s, `unitBasisEigenrow_lower` and `rationalReading_lower` keep the normalized eigenrow and the same reading matrices at precision s′. Theorem `responsePrecision_le` bounds the precision for each frame by the one for a common upper bound on its clearing exponent. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33677,6 +33678,18 @@ Then [`reading_link_common`](Lean/IPRADerivations/AnalyticNumberTheory/ModularAr
 ev(p^ℓK) ≡ p^ℓW modulo pˢ with p^ℓK and W both p-integral.
 Thus several readings can use one upper bound on their exponents
 while keeping their local actions and row precision.
+
+#### Restricting a common reading to each frame
+
+For s′ ≤ s, [`unitBasisEigenrow_lower`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReadingRestriction.lean)
+uses the same normalized row at precision s′. Each basis matrix
+retains its eigenvalue witness. Theorem `rationalReading_lower`
+keeps U, V, W and the section exponent r by lowering the precision
+of UV ≡ pʳI and WU ≡ U ev(A).
+
+If ℓ ≤ ℓ′ and s ≥ ℓ′ + 2(2e + k), then `responsePrecision_le`
+gives ℓ + 2(2e + k) ≤ s. Hence the same row and reading work at
+the response precision required by each frame.
 
 #### Weighted row tests by reversible shears
 
