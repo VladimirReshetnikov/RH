@@ -6301,6 +6301,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibreInverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibreInverse.lean) | For the chosen fractional move M, `shearFibre.inverse` gives both inverse identities for I ± M. With constant shear counts, `shearFibre.backward` preserves the fibre under conjugation by I − M and gives the inverse right shear on K modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalShearFlagChoice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagChoice.lean) | The strengthened plane condition depends on A only to precision 3e + k by `strongPlane.congr`. If two p-integral matrices share a strengthened plane, `strongPlane.same_frames` makes every candidate frame test equivalent for them. |
 | [`Analysis/LinearAlgebra/Matrices/RationalHornerTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHornerTransport.lean) | Each partial scalar Horner evaluation respects rectangular intertwining by `scalarHorner_intertwines` and conjugation by `scalarHorner_conjugate`. For p-integral arguments and coefficients, `scalarHorner_intertwinesAt` preserves precision even for a rational intertwiner with denominators. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialFibre`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialFibre.lean) | The shear fibre test reads A to precision 4a + 1 and p-integral K to precision 2a + 1 by `shearFibre.congr`. For A = F(K) with p-integral coefficients, `polynomialFibre.congr` reduces membership to K modulo p^(4a + 1). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33559,6 +33560,14 @@ Thus the inverse conjugation uses the negative of this same
 lift. Under the same count and label hypotheses,
 [`shearFibre.backward`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFibreInverse.lean) keeps both matrices in the fibre and
 sends K to K(I − B lift(R) U) modulo p.
+
+For fixed frame and diagonal residues, [`shearFibre.congr`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialFibre.lean)
+allows changing A at precision 4a + 1 and the p-integral
+action K at precision 2a + 1. Set A = F(K) for a polynomial
+with p-integral coefficients. Horner evaluation preserves
+precision, so if p-integral K and L agree at precision
+4a + 1, [`polynomialFibre.congr`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialFibre.lean) transfers membership
+from (F(K), K) to (F(L), L).
 
 #### Comparing diagonal blocks in different frames
 
