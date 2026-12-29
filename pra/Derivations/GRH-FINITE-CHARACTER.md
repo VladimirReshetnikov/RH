@@ -1886,6 +1886,8 @@ $$
 
 The last equality follows by [testing the trace against every matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicIdentity.lean).
 
+Over $\mathbb{Q}(i)$, the [column-replacement recurrence](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicColumnRecurrence.lean) yields variable-size Cayley–Hamilton directly without trace pairing in [`cayley_hamilton_cell`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicCayleyHamilton.lean). For integer-cell tables, [`isIntCell_polynomial`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicInteger.lean) proves all characteristic coefficients are integer cells, and [`packed_cayley_hamilton`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCayleyHamilton.lean) descends directly to packed matrices modulo any $Q \ge 2$ (prime or composite), giving `liftedPath_not_intertwined_power`.
+
 ### Reduction at a prime power
 
 Let $p$ be prime. If the entries of $A$ have denominators prime to $p$,

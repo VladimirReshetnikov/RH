@@ -32418,6 +32418,8 @@ and its [constant term identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Mat
 [final trace pairing vanishes](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicIdentity.lean) for every W.
 Trace tests separate matrices, so the evaluated polynomial is zero.
 
+Over ℚ(i), [`GaussianCharacteristicColumnRecurrence`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicColumnRecurrence.lean) and [`cayley_hamilton_cell`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicCayleyHamilton.lean) derive variable-size Cayley–Hamilton directly from the column-replacement recurrence without trace pairing. For integer-cell tables, [`isIntCell_polynomial`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicInteger.lean) proves every characteristic coefficient is an integer cell, and [`packed_cayley_hamilton`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCayleyHamilton.lean) descends directly to packed matrices modulo any Q ≥ 2 (prime or composite), yielding `liftedPath_not_intertwined_power`.
+
 #### Reduction at a prime power
 
 Suppose p is prime and each entry of A has denominator prime to p.
