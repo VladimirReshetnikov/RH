@@ -615,6 +615,74 @@ for the arithmetic actions and the specified $X$, separately
 for the two signs. In particular the image condition only covers
 the tested sum $W$, which can have smaller rank than $J$.
 
+### Working on the selected span
+
+The test in [the residue generators](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueGenerators.lean)
+comes from two operators $X_0,Y_0$ on a selected span. Write $B$
+for its basis matrix and $L$ for the reader, so $LB=I$. For
+$T=X_0^uY_0^{w+1}$ the ambient test is
+
+$$
+X=(BX_0L)^u (BY_0L)^{w+1}=BTL .
+$$
+
+The [power identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExtensionProduct.lean)
+includes $u=0$. Here $B$ denotes the basis, so write $P$ for
+the complementary permutation at rank zero. Put $Q=LPB$ and
+$M_i$ for the action at the marked slot alone. The span
+gives $BQ=PB$. A [cyclic permutation of the trace](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRestrictedTraceProduct.lean)
+now gives
+
+$$
+\operatorname{tr}(M_i P X)=\operatorname{tr}((L M_i B)QT).
+$$
+
+Consequently the [span theorem](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSpanSlotTrace.lean)
+needs maps through the selected dimension satisfying
+
+$$
+UJ=SR,\qquad RS=(QT)^\top,\qquad
+A(g_i)S=S(LM_iB)^\top .
+$$
+
+This tests the product $UJ$ directly. It allows $U$ to kill
+directions in the image of $J$ outside the selected space.
+
+### The regular action at the deep level
+
+There is a second calculation for a specific choice of deep
+representation. Let $b$ be the signature depth and $Q=q^b$.
+Use the regular action on invertible matrix tuples at $Q$, with
+singular codes acting by zero. Let $E$ copy a function of the
+reduction modulo $q$ to the fine ranks. Let $C$ sample at the
+chosen lifts of the coarse ranks.
+
+* [Sampling undoes copying](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleCopy.lean),
+  so $CE=I$. Each fine translation acts on copies by its reduction.
+* [Displacements to representatives](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalClasses.lean)
+  reduce to the identity. Therefore $EC$ [recovers every fixed column](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalRetraction.lean).
+  In the other direction, [every copied column is fixed](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalCopy.lean).
+* For the normalized kernel sum $J$ these facts give
+  [$JE=E$, $J=E(CJ)$ and $(CJ)E=I$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalAverage.lean).
+  The reader $CJ$ includes the average. Sampling alone need not
+  yield that projection.
+
+For any $U$ commuting with the translations let $D=CUE$. The
+[coarse integral at a unit](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueCoarseTrace.lean)
+is the trace of its coarse action against $D$. At the inverse
+word for rank $i$ the result is
+[$\operatorname{tr}(\rho(i)D^\top)$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueDualTrace.lean)
+with $\rho$ the forward coarse action. In particular, for a
+tuple table $U$, [the column comparison is equivalent to the exact slot trace](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueColumnMatch.lean).
+Compare this one column against the specified entries of the
+shifted column of $X$ at all marked indices.
+
+This regular representation calculation does not identify the
+arithmetic action with the full regular space. A construction
+still has to supply the matching table or the selected-span
+maps for each sign, together with compatible level extensions
+and bounds on the omitted residues.
+
 ## Proposed construction of the weights
 
 1. **Work at the original level first.** Identify each fixed trace
