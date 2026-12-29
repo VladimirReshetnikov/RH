@@ -6552,6 +6552,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalEvaluatedTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEvaluatedTrace.lean) | For a column u, row L and diagonal block sum T, `trace_rationalEvaluation` gives tr(ev(A)) = tr(uL T(A)). Thus `trace_reading_difference` writes the difference between two evaluated traces as L(T(A) − T(B))u. |
 | [`Analysis/LinearAlgebra/Local/RationalScalarDetection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScalarDetection.lean) | Suppose Z is a p-integral matrix in the regular algebra of a field and e bounds the clearing exponent of the computed inverse. At a unit basis eigenrow of precision at least e + 1, `scalarEvaluation_zero` gives Z = 0 if LZu vanishes modulo p^(e + 1). |
 | [`Analysis/LinearAlgebra/Local/RationalTraceDetection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceDetection.lean) | For p-integral block matrices over a field and a unit basis eigenrow of precision at least k, agreement of evaluated traces modulo pᵏ at k ≥ `traceDepth` implies equality of their diagonal block sums by `partialTrace_of_readings`. Thus their full traces agree exactly. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceDetection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceDetection.lean) | For p-integral block matrices A and B over a field, `readingDepth` maximizes the required precision over powers 1 through mh. With a unit basis eigenrow of positive precision at least k, `sameTraces_of_readings` recovers equality of those power traces from matching evaluated signatures of length at least mh modulo pᵏ at or above this depth. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35591,6 +35592,13 @@ exponent of the computed inverse of T(A) − T(B). For k at least this
 depth, choose a unit basis eigenrow of precision at least k. If the
 evaluated traces agree modulo pᵏ, [`partialTrace_of_readings`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceDetection.lean)
 gives T(A) = T(B), and the full rational traces agree.
+
+For two p-integral block matrices over a field, take the largest
+trace detection depth over powers 1 through mh. Choose k at least
+this large and a unit basis eigenrow of positive precision at least k.
+If the evaluated signatures agree modulo pᵏ through at least mh powers,
+[`sameTraces_of_readings`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceDetection.lean) gives exact equality of the first mh
+power traces on the full block space.
 
 #### Evaluating products and intertwining equations
 
