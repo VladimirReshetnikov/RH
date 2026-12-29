@@ -6271,6 +6271,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalShiftedSummands`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedSummands.lean) | For q, p ≥ 2, take two shifted expansions with a common column. If every residual summand passes the row test for S at every slot, `slots_of_expansions` gives all slot tests for the reordered difference. The two lists can have different lengths. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDecoratedReversal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDecoratedReversal.lean) | Check the decoration bound, counts and reversal rule at every ordered pair. The same rule with endpoints exchanged gives the inverse. Then `decoratedReversal.reversible` supplies both directions and `normalizedCounts.symmetric_of_reversal` gives E = Eᵀ for normalized counts. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearPresentation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearPresentation.lean) | Assume a finite presentation exists for each summand and slot, with balanced counts, a reversal rule, raw shear tests and the trace identity. Then `each` gives all radical Gram row tests for each summand. The codes may vary with the summand and slot. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearExpansion.lean) | For q, p ≥ 2, assume each product pair has shifted sums with a common column and separate residual lists admitting finite presentations for each term and slot. Then `common_rows` cancels the common column and `product_rows` gives the shifted product tests. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34461,6 +34462,15 @@ depend on both D and j. From this existence hypothesis,
 [`Presentation.each`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearPresentation.lean) gives the radical Gram row tests
 for every summand at every slot. Constructing the presentations
 for the arithmetic trace terms remains open.
+
+For q, p ≥ 2, take a pair of shifted products and a single
+common column C for all slots. Assume each side admits an
+expansion as C plus its own list of residual terms. Supply a
+finite presentation for each term at each slot. Then
+[`Presentation.common_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearExpansion.lean) cancels C and gives all the
+radical Gram row tests for the difference. In
+[`Presentation.product_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearExpansion.lean) the column and lists may vary
+with the pair of exponents. The readers stay fixed.
 
 #### A prime product for the selected progression
 
