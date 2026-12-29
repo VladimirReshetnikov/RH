@@ -6841,6 +6841,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalAction.lean) | In a selected shear cell at prime p, take any p-integral X reducing to the identity at signature depth. By `fixedAtIdentity.pushed` and `fixedAtIdentity.pulled`, PXP⁻¹ and P⁻¹XP have invertible residues whose actions fix the target and source fixed spaces pointwise, respectively. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAmbientPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmbientPair.lean) | Suppose HS = SA, HT = TB, AC = CH and BD = DH. Then `ambientPair.forward` and `ambientPair.backward` give A(CT) = (CT)B and B(DS) = (DS)A. Matrices fixed by A or B lift via S or T to matrices fixed by H. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalRanges`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalRanges.lean) | Let k be the signature depth. For p-integral X ≡ I modulo pᵏ, read H at depth a + k on X or on P⁻¹XP. The conditions `sourceRange` and `targetRange` require SC and TD to recover columns invariant under all operators in the respective family. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientAction.lean) | For p-integral X = P⁻¹YP and Y with invertible residues at signature depth k, `ambientAction` requires H(X) at depth a + k to induce A(X) and A(Y) at depth k through S, T, C and D. Theorem `ambientAction.atPair` specializes these equations to a given pair. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37525,6 +37526,13 @@ p-integral matrices with X ≡ I modulo pᵏ. The condition
 [`sourceRange`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalRanges.lean) asks for SCZ = Z whenever H(X)Z = Z
 for every X. Similarly [`targetRange`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrincipalRanges.lean) asks for TDZ = Z
 whenever H(P⁻¹XP)Z = Z for every X.
+
+Take p-integral X and Y with X = P⁻¹YP and invertible
+residues at depth k. The condition [`ambientAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientAction.lean)
+requires the four equations of the ambient pair for H(X)
+at depth a + k and the two operators A(X) and A(Y) at
+depth k. Theorem [`ambientAction.atPair`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAmbientAction.lean) applies the
+condition to any such pair.
 
 #### Evaluating products and intertwining equations
 
