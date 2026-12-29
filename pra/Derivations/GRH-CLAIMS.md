@@ -6676,6 +6676,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalQuotientReplacement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalQuotientReplacement.lean) | For prime p and p-integral matrices with QJ ≡ I and QT ≡ WQ modulo pᵏ, put T′ = T + (JZ − TJ)Q. Then `replaceQuotient.integral` keeps T′ p-integral and `replaceQuotient.action` gives QT′ ≡ ZQ at the same precision. |
 | [`Analysis/LinearAlgebra/Local/RationalQuotientPowers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalQuotientPowers.lean) | For p-integral matrices with QJ ≡ I and QT ≡ WQ modulo pᵏ at prime p, take A = (T + VQ)ⁱ and B = Tⁱ. Then `quotientCorrection.power` gives A − B ≡ (A − B)JQ. Theorem `replaceQuotient.powerAt` applies this to V = JZ − TJ. |
 | [`Analysis/LinearAlgebra/Local/RationalQuotientPowerTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalQuotientPowerTrace.lean) | At prime p, let p-integral matrices satisfy QJ ≡ I and QT ≡ WQ modulo pᵏ. Let T′ = T + (JZ − TJ)Q. If tr(Zⁱ) ≡ tr(Wⁱ), then `replaceQuotient.traceAt` gives tr((T′)ⁱ) ≡ tr(Tⁱ) at the same precision. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicAgreement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicAgreement.lean) | For prime p and p-integral m × m matrices A and B, `coeff_of_traceSignature` gives matching characteristic coefficients modulo pᵏ if the first m power traces agree modulo p^(k + m²). Each Newton step reserves m digits for cancelling its index. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36429,6 +36430,13 @@ For any i, let Δ = (T′)ⁱ − Tⁱ. Then
 Cyclicity of the trace gives tr(ΔJQ) = tr(QΔJ). Thus whenever
 tr(Zⁱ) ≡ tr(Wⁱ), [`replaceQuotient.traceAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalQuotientPowerTrace.lean) gives
 tr((T′)ⁱ) ≡ tr(Tⁱ) at the same precision.
+
+For p-integral m × m matrices A and B at prime p, compare
+the first m power traces modulo p^(k + m²). Each application
+of Newton’s identity may lose up to m digits when cancelling
+the index, by [`next_coeff_agrees`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicAgreement.lean). Reserving m
+digits at each of the m steps, [`coeff_of_traceSignature`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacteristicAgreement.lean)
+gives agreement modulo pᵏ of every characteristic coefficient.
 
 #### Evaluating products and intertwining equations
 
