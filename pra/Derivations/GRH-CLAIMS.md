@@ -6224,6 +6224,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClearedPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClearedPatch.lean) | For prime p and the patched move N, clearing both shears by pᵃ gives the integer matrix codes pᵃI ± DZ with the same integer quotient Z. If X² = 0, `cleared_patch_products` gives p²ᵃI for both product orders. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedPatch.lean) | For disjoint p-integral charts and p-integral Y with Y² = 0, `paired_chart` embeds Y and −Yᵀ in one square-zero X. For each patched shear R, `patchMove_pairing` gives (CRB)ᵀ(DRF) = I and `patchMove_fixes` gives RW = W whenever XW = 0. |
 | [`Analysis/LinearAlgebra/Local/RationalChangeMarking`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChangeMarking.lean) | For q-integral P, A, Q with P and Q congruent to their identities modulo qˢ, `marked_product` gives PAQ ≡ A and `marked_pullback` gives QᵀAQ ≡ A for square A. For primes q ≠ p with qˢ dividing D, the patched action and form retain q-integrality and these congruences. |
+| [`Analysis/LinearAlgebra/Local/RationalSplitPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSplitPatch.lean) | For p-integral V and U with VU ≡ I modulo pˢ and s ≥ 1, `corrected_unimodular` gives a p-integral inverse L ≡ U modulo pˢ. In dimension 2b, `split_patch` uses the halves of V and L to patch p-integral square-zero Y and −Yᵀ with exact pairing on both shears. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33904,6 +33905,19 @@ At each prime q ≠ p with qˢ dividing D,
 [apply the two congruences](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalChangeMarking.lean) to the
 q-integral factors I ± N. For q-integral A, both (I + N)A(I − N)
 and (I − N)ᵀA(I − N) are q-integral and agree with A modulo qˢ.
+
+#### Obtaining both charts from one split basis
+
+For p-integral V and U with VU ≡ I modulo pˢ and s ≥ 1, correct
+U to a p-integral inverse L of V with L ≡ U modulo pˢ. In
+dimension 2b, split the columns of V into B and F and the rows
+of L into C and D. The identity LV = I gives CB = DF = I
+and CF = DB = 0.
+
+For p-integral Y of size b with Y² = 0,
+[`split_patch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSplitPatch.lean) gives the p-integral
+square-zero numerator with compressions Y and −Yᵀ. Both patched
+shears preserve the pairing of the two compressions exactly.
 
 #### Weighted row tests by reversible shears
 
