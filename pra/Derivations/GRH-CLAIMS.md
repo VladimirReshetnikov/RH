@@ -6346,6 +6346,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueAction.lean) | For prime p and m ≥ 1, `residueAction` uses the regular tuple operator on frames and zero on singular codes. If tuple j reads Y, then `residueAction_right` computes the action of XY for every in-range X by multiplying its action by the operator of j. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnConjugatedAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnConjugatedAction.lean) | For prime p and m ≥ 1, a basis change K, L and in-range X, `residueAction_conjugate` factors D(XKYL) through the tuple operator for Y. For b ≤ m, `residueAction_shear` varies only the middle operator with the shear label. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowAverages`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowAverages.lean) | Scaling preserves row containment by `inRows_scale`. If the sum has its rows in a fixed row space, `inRows_matAvg_of_matSum` puts the average there. Theorem `inRows_matAvg_rect` also handles an upper left block when every summand satisfies the block condition. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalAverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalAverage.lean) | If each term factors as A T(j(R)) T(g) with j(R) the radical tuple index and A, g fixed across labels, `radicalAverage_rows` puts the rows of the label average in the row space of the radical translate at g. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34259,6 +34260,13 @@ of its average by [`inRows_matAvg_of_matSum`](Lean/IPRADerivations/Analysis/Line
 [`inRows_matAvg_rect`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowAverages.lean) gives the same conclusion on the upper
 left r × m block of an M × M average when each summand has
 its corresponding block rows in the space.
+
+Let j(R) denote the [radical tuple index](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalAverage.lean) of label R.
+Assume B(R) = A T(j(R)) T(g) for all rectangular labels R,
+with A and g fixed. Then the sum of B(R) is A times the radical
+translate at g. Consequently [`radicalAverage_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalAverage.lean)
+puts the rows of the average of B in the row space of that
+single translate.
 
 #### Evaluating products and intertwining equations
 
