@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,454 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,455 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1287,6 +1287,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLocalConjugation`](ModularArithmetic/MatrixTuples/PackedLocalConjugation.lean) | Prime-power reduction | For a p-integral inverse pair G, H and k ≥ 1, `localPack_basisChange` gives a change of basis modulo pᵏ. On p-integral matrices, `localPack_conjugate` packs GAH by conjugation of the code of A, and `localPack_unconjugate` recovers that code. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledResidue`](ModularArithmetic/MatrixTuples/PackedScaledResidue.lean) | Prime-power reduction | Theorem `scaledResidue_sample` recovers every in-range code exactly. If P⁻¹KP is p-integral, `scaledSample_at` recovers K modulo pᵏ from its scaled residue at precision a + k. For p-integral K the sample is also p-integral. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedConjugationPermutation`](ModularArithmetic/MatrixTuples/PackedConjugationPermutation.lean) | Prime-power reduction | For any modulus q ≥ 2 and basis change G, H, `conjugate_permutation` gives a permutation of all square matrix codes by X ↦ GXH with inverse X ↦ HXG. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitTrace`](ModularArithmetic/MatrixTuples/PackedUnitTrace.lean) | Prime-power reduction | For a basis change G, H modulo q ≥ 2, assume V preserves the identity and left and right multiplication by G. Then `actsByUnit.conjugation` gives V(GjH) = V(G)V(j)V(H) for every code j in range. If O commutes with V(G), `actsByUnit.trace` preserves the trace weight. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedRationalTranslation`](ModularArithmetic/MatrixTuples/PackedRationalTranslation.lean) | Prime-power reduction | For p-integral A and a, `localPack_nilpotent_shift` carries (A + aI)ʲ = 0 over the rationals to the same vanishing power modulo p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPath`](ModularArithmetic/MatrixTuples/FrameRationalPath.lean) | Prime-power reduction | For t ≥ 1 and m ≥ 2, if a p-integral A reduces modulo pᵗ to a nonempty lifted path times B with ΔB = CΔ and BR = I, `liftedPath_translate_nonzero` gives (A + aI)ʲ ≠ 0 over the rationals for every p-integral a and j ≥ 0. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameCharacteristicPower`](ModularArithmetic/MatrixTuples/FrameCharacteristicPower.lean) | Characteristic powers | In prime dimension, `liftedPath_no_proper_power` excludes proper monic power presentations when a p-integral rational matrix reduces to the specified lifted path product. |

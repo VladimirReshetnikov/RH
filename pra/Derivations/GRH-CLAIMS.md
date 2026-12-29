@@ -6323,6 +6323,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceBit.lean) | The bounded membership test takes the polynomial value on the sample as an input. Theorems `pieceBit_cases` and `pieceBit_iff` show that `pieceBit` is 0 or 1 and equals 1 exactly on the selected codes. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPiecePermutation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPiecePermutation.lean) | Any selected code certifies a permutation of all codes by `pieceClass.permutation`. For p-integral coefficients and an in-range label, `pieceClass.conjugate_iff` and `pieceBit_conjugate` give membership and bit invariance even for an empty class. |
 | [`Analysis/LinearAlgebra/Matrices/RationalConjugateWeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConjugateWeight.lean) | If OA = AO, BA = I and Y = AXB, then `trace_conjugate_of_commute` gives tr(OY) = tr(OX). Theorem `traceWeights_conjugate` equates the corresponding entries of the trace weight list. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitTrace.lean) | For a basis change G, H modulo q ≥ 2, assume V preserves the identity and left and right multiplication by G. Then `actsByUnit.conjugation` gives V(GjH) = V(G)V(j)V(H) for every code j in range. If O commutes with V(G), `actsByUnit.trace` preserves the trace weight. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34094,6 +34095,14 @@ Cycling A past the weight O gives [`trace_conjugate_of_commute`](Lean/IPRADeriva
 namely tr(OY) = tr(OXBA) = tr(OX). If X and Y occur at two
 in-range indices of a list, [`traceWeights_conjugate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConjugateWeight.lean) equates
 their trace weights.
+
+For a change of basis G, H modulo q ≥ 2, suppose the matrix
+reader V preserves the identity and [multiplication by G on either side](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitTrace.lean).
+Applying these laws to H shows that [V(G) and V(H) are inverses](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitTrace.lean).
+Since (GjH)G = Gj, [`actsByUnit.conjugation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitTrace.lean) gives
+V(GjH) = V(G)V(j)V(H) for every in-range code j, including
+singular matrices. If O commutes with V(G), [`actsByUnit.trace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitTrace.lean)
+gives tr(O V(GjH)) = tr(O V(j)).
 
 #### Evaluating products and intertwining equations
 
