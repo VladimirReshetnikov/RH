@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,570 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,572 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -115,6 +115,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalShearReduction`](Local/RationalShearReduction.lean) | Local coordinates and evaluation | For p-integral K, B, C, D, U, Z, R with BC + DU = I, let W = CKB, T = UKD and pᵃM = BZU. If UKB vanishes at precision 2a + k and WZ + pᵃWR ≡ ZT at precision a + k, `shear_reduction` gives a p-integral (I + M)K(I − M) congruent to K(I + BRU) modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalMovedBlocks`](Local/RationalMovedBlocks.lean) | Local coordinates and evaluation | Assume CB = I, UD = I, UB = 0 and p-integral Z. If UKB vanishes at precision a + k, `moved_blocks` shows that conjugation by I + p⁻ᵃBZU preserves CKB and UKD modulo pᵏ and UKB exactly. |
 | [`Analysis/LinearAlgebra/Local/RationalShearReturn`](Local/RationalShearReturn.lean) | Local coordinates and evaluation | For UB = 0 and p-integral K, if BXU + BYU vanishes at precision a + k, `opposite_action` shows that successive conjugations by I + p⁻ᵃBXU and I + p⁻ᵃBYU return K modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalFrameComposition`](Local/RationalFrameComposition.lean) | Local coordinates and evaluation | For a product of p-integral maps between local frames, `top_composition` multiplies the top blocks modulo pᵏ when the right factor has zero lower left block modulo pᵏ. Theorem `bottom_composition` uses the corresponding condition on the left factor for the bottom blocks. |
+| [`Analysis/LinearAlgebra/Local/RationalFrameMaps`](Local/RationalFrameMaps.lean) | Local coordinates and evaluation | For p-integral maps preserving the chosen columns modulo pᵏ, `inverse_blocks` and `intertwining_blocks` pass GF ≡ I and KG ≡ GL respectively to both pairs of diagonal blocks, allowing different widths in the two frames. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDetectingBlock`](Matrices/RationalDetectingBlock.lean) | Nonvanishing under local evaluation | For a nonzero square matrix P over a field in its rational block representation, `detects` selects an invertible block of P and gives a right inverse computed from P and its dimensions. |
 | [`Analysis/LinearAlgebra/Local/RationalSectionVisibility`](Local/RationalSectionVisibility.lean) | Nonvanishing under local evaluation | If p-integral L and U satisfy LU ≡ I modulo pᵏ in positive dimension with k ≥ 1, `section_visible` shows that UL is nonzero modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalBlockDetection`](Local/RationalBlockDetection.lean) | Nonvanishing under local evaluation | If pᵉ clears the inverse of the selected block of a nonzero field matrix P, `recover_tensor_factor` takes vanishing of (I ⊗ D)(pᵉP) at precision 2e + k to vanishing of D at precision k. |

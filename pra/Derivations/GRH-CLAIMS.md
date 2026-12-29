@@ -6163,6 +6163,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearIndex.lean) | When all shear counts equal the homogeneous count H, `shearSelect_spec` and `shearIndex_spec` identify each label’s solutions with ranks j < H. For P = hq with P, q ≥ 2, `shearReverseIndex_spec` makes reversal an involution on pairs of labels and ranks. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearClosure`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearClosure.lean) | For a valid move in a fixed shear frame, `shearFrame_step` preserves the frame conditions and validates the reverse move at the destination. Theorem `shearFrame_same_moves` transfers every other valid move there as well. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReadingFrame`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnReadingFrame.lean) | Given a resolved field action and a local reading at the required precision, `reading_frame` constructs a shear frame with multiplier pᵃ and modulus pᵃ⁺¹ when a covers the response cost and e covers both a and the splitting cost. |
+| [`Analysis/LinearAlgebra/Local/RationalFrameComposition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameComposition.lean) | For a product of p-integral maps between local frames, `top_composition` multiplies the top blocks modulo pᵏ when the right factor has zero lower left block modulo pᵏ. Theorem `bottom_composition` uses the corresponding condition on the left factor for the bottom blocks. |
+| [`Analysis/LinearAlgebra/Local/RationalFrameMaps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameMaps.lean) | For p-integral maps preserving the chosen columns modulo pᵏ, `inverse_blocks` and `intertwining_blocks` pass GF ≡ I and KG ≡ GL respectively to both pairs of diagonal blocks, allowing different widths in the two frames. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockTransport.lean) | For maps preserving the chosen columns modulo pᵏ, `packedBlock_inverse` gives exact packed right inverse identities for k ≥ 1, and `packedBlock_intertwining` gives exact packed intertwining equations for both diagonal blocks. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33302,6 +33305,24 @@ eigenrow and a local reading at the required precision for k = a + 1,
 without changing the modulus. The lower left block vanishes at
 precision e + k ≥ 2a + 1, so the Smith cut supplies all the frame
 conditions.
+
+#### Comparing diagonal blocks in different frames
+
+For a product FG of p-integral maps, insert BC + DU = I at the
+intermediate frame. Modulo pᵏ the [top blocks multiply](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameComposition.lean)
+if the lower left block of G vanishes. The bottom blocks multiply
+if the lower left block of F vanishes.
+
+Take two local frames with respective columns B, D and X, Z and
+dual rows C, U and Y, V. A p-integral map G from the second frame
+to the first [preserves the chosen columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameMaps.lean)
+modulo pᵏ when UGX ≡ 0. Its diagonal blocks CGX and UGZ can be
+rectangular. For maps satisfying this condition in their respective
+frames, GF ≡ I gives right inverses YFB and VFD for these blocks.
+Likewise KG ≡ GL gives (CKB)(CGX) ≡ (CGX)(YLX) and
+(UKD)(UGZ) ≡ (UGZ)(VLZ). For k ≥ 1,
+[packing modulo pᵏ](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockTransport.lean) turns all these
+congruences into equalities of packed matrices.
 
 #### Weighted row tests by reversible shears
 
