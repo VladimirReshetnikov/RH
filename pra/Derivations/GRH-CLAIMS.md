@@ -6517,6 +6517,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalCompanionPolynomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompanionPolynomial.lean) | For a Horner companion C of size m ≥ 1 and any P commuting with C, `companion_polynomial` gives H(C) = P using the last row of P as the coefficients of H in descending order from degree m − 1 to zero. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFittingPolynomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingPolynomial.lean) | Let C be the companion of a monic F of degree m ≥ 1. From the last row of the Fitting projector of G(C), `fitting_polynomial` constructs one polynomial H of degree below m such that H(A) is the Fitting projector of G(A) for every m × m matrix A annihilated by F. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFittingCertificate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingCertificate.lean) | For an m × m matrix A with m ≥ 1 and any polynomial G, `fitting_projector_test` gives a characteristic projector test at scale one with trace equal to the Fitting rank of G(A). If G(A) is singular and G(A)^m is nonzero, `singularNonNilpotent.bounds` places this rank strictly between 0 and m. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFittingTable`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFittingTable.lean) | For m ≥ 1, suppose each prefix matrix A is p-integral and has a polynomial value G(A) that is singular with G(A)^m nonzero. Then `fittingTable.projectors` builds the projector table using the Fitting rank and coefficients from the companion projector for each row. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35358,6 +35359,12 @@ uses the characteristic polynomial of A to produce a projector test
 at scale one. Its trace equals the rank of the stable image of G(A).
 If G(A) is singular and G(A)^m is nonzero, [`singularNonNilpotent.bounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFittingCertificate.lean)
 puts this rank strictly between zero and m.
+
+Suppose m ≥ 1 and every prefix matrix A is p-integral.
+For each A, give a polynomial G such that G(A) is singular
+and G(A)^m is nonzero. Then [`fittingTable.projectors`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFittingTable.lean)
+builds the table of projector tests, using the Fitting rank of G(A)
+and the last row of the corresponding companion projector.
 
 #### Evaluating products and intertwining equations
 
