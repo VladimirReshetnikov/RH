@@ -6697,6 +6697,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedSupport.lean) | For prime p, a resolved family over a field with mh ≥ 1, a at least the shared depth and a unit basis eigenrow of precision at least 2(4a + 1) + (mh)², `listedWeights.support` proves that every nonzero filtered weight has a well-formed lift with split count one. The length and input weights are arbitrary. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnListedTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnListedTrace.lean) | For prime q, d ≥ 1, dh ≥ 1, a resolved family over a field, a at least the shared depth and a unit basis eigenrow of precision at least 2(4a + 1) + (dh)², `traceApproximation_of_listed` reduces trace approximation to a coarse residue bound and a lattice cell bound on the same filtered weights. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedResidue`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedResidue.lean) | For prime p, `listedValue.eq_of_code` shows that the filter has the same value on p-integral matrices with the same code modulo pˢ for s = 2(4a + 1) + (mh)². By `listedWeights.hit`, a unit with a listed signature keeps the entire input weight at its code. |
+| [`Analysis/LinearAlgebra/Local/RationalTraceUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceUnit.lean) | For prime p and p-integral m × m matrices A and B with the same first m rational power traces, `unimodular_of_traces` gives a p-integral Smith inverse for B whenever A has a p-integral inverse. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36572,6 +36573,12 @@ matrices with the same code modulo pˢ have the same unit test
 and power signature. If a representative is invertible modulo p
 and has a listed signature, [`listedWeights.hit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedResidue.lean) gives the
 entire input weight at that code.
+
+Let p be prime and A and B be p-integral m × m matrices.
+Assume their first m power traces agree over the rationals.
+Their determinants agree, so if A has a p-integral inverse,
+[`unimodular_of_traces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceUnit.lean) gives a p-integral inverse for B
+by Smith reduction.
 
 #### Evaluating products and intertwining equations
 
