@@ -6498,6 +6498,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/OrderBounds/RationalAbsoluteErrors`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalAbsoluteErrors.lean) | For rational codes, `two_errors` bounds the absolute difference of the endpoints by the sum of two consecutive error bounds. Theorem `three_errors` adds a third bound. |
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalTailMask`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalTailMask.lean) | A Boolean mask keeps all terms before the cutoff. If a nonnegative row bounds absolute values from the cutoff onward, `tailEnvelope.bound` bounds the error from any such deletion by the sum of that row. |
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalTailComparison`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalTailComparison.lean) | For positive T, `tailComparison.bound` proves the distance bound 1/T for two embedded rationals when the errors of their full and masked sums plus the sum of the tail bounds fit within 1/T. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceTail`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceTail.lean) | For a split table at sufficient depth, `traceMask_tail` shows that the table counts give a Boolean mask retaining the entire prefix when the prefix matrices pass the unit test modulo p and the later matrices are well formed. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35254,6 +35255,11 @@ The same bound works for every mask that keeps the prefix.
 Suppose a full sum S approximates A and the masked sum M approximates B.
 For T ≥ 1, [`tailComparison.bound`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalTailComparison.lean) gives the distance bound 1/T
 for the embedded difference A − B whenever |A − S| + ∑Eᵢ + |M − B| ≤ 1/T.
+
+For a split table at sufficient depth and prime p, [`traceMask_tail`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTraceTail.lean)
+turns the counts into a Boolean mask. It keeps every term before L
+if the prefix matrices pass the unit test modulo p. At indices
+from L to N − 1 it suffices that the matrices be well formed.
 
 #### Evaluating products and intertwining equations
 
