@@ -6170,6 +6170,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMoveTransport.lean) | For P = hq with P, q ≥ 2, LW = W′L and TQ = QT′, `shearMove_transport` sends a move (R, Z) to (LRQ modulo q, LZQ modulo P). With one-sided inverses, `through_reverse` recovers an in-range word even when each transport negates its result. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHomTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHomTransport.lean) | For any P ≥ 2, if L and Q have two-sided inverses and satisfy LW = W′L and TQ = QT′ modulo P, `homCount_transport` equates the counts of solutions to WZ = ZT and W′X = XT′. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearDegree`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearDegree.lean) | Two-sided inverses modulo P ≥ 2 force matching dimensions, so `size_of_inverse_pairs` gives equal label counts at every base q. With the intertwining equations, `shearDegree_eq` also equates the products of the label counts and the homogeneous counts. |
+| [`Analysis/LinearAlgebra/Local/RationalShearTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearTransport.lean) | For p-integral data with VFB ≡ 0 and UGX ≡ 0 modulo pᵏ in the frame (X, Y, Z, V), `embed_transport` gives F(BAU)G ≡ X(YFB)A(UGZ)V. If GF ≡ I and J + FHG ≡ 0, `cancel_conjugate` gives JF + FH ≡ 0 and HG + GJ ≡ 0 at the same precision. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTransportLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTransportLift.lean) | For an in-range word z modulo pᵏ and p-integral L and Q, `rationalLift_through` identifies the lift of LzQ with L lift(z) Q modulo pᵏ. For k ≥ 1 and maps preserving the chosen columns, `transported_opposite` proves that the embedded lift of the negated transported word cancels the transported embedding modulo pᵏ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33358,6 +33360,21 @@ agree at every base q. Theorem [`shearDegree_eq`](Lean/IPRADerivations/AnalyticN
 equates the products of the label count and the homogeneous count
 without assuming q divides P. When every label has the homogeneous
 count, this product counts all pairs of labels and solution ranks.
+
+#### Lifting a shear across two frames
+
+Let F and G preserve the chosen columns in their respective
+directions modulo pᵏ. Write L = YFB and Q = UGZ. For a p-integral
+rectangle A, set H = BAU. Then [`embed_transport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearTransport.lean)
+gives FHG ≡ X(LAQ)V modulo pᵏ.
+
+Take k ≥ 1 and let A be the lift of a packed word z modulo pᵏ.
+Form w = LzQ using the packed blocks at this modulus. Its lift
+agrees with LAQ modulo pᵏ. If J = X lift(−w) V, then
+[`transported_opposite`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTransportLift.lean) gives J + FHG ≡ 0
+modulo pᵏ. When GF ≡ I at the same precision, `cancel_conjugate`
+gives JF + FH ≡ 0 and HG + GJ ≡ 0. For k = a + 1 the sums
+therefore still vanish modulo p after division by pᵃ.
 
 #### Weighted row tests by reversible shears
 
