@@ -1803,6 +1803,26 @@ model to the query still requires the arithmetic realization, preservation
 of the actions by $K,T$, the two restriction identities on each side
 and the product rows.
 
+### Shifted diagonal sums for the two smaller tests
+
+On each cut space form $A_i=K^i+(K^i)^\dagger$ before extending it
+by the inclusion $B$ and reader $L$, with $LB=I$. In the ranges above,
+$M=(BA_iL)^a(BTL)^b=B(A_i^aT^b)L$ [because $b\ge 1$](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExtensionProduct.lean).
+For each group index $g$, let $\pi_g$ act within each regular copy.
+The [trace column](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExtendedTrace.lean) of the smaller product has entries
+
+$$
+s_g=\sum_t M_{\pi_g(t),t},
+$$
+
+where $t$ runs over all ambient indices. Compute [both columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedColumn.lean)
+and test their reordered difference for slot row membership using the
+radical Gram matrix. With the supply guard,
+[`query_generatorRows_of_shifted`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShiftedRows.lean) supplies the rows
+for [the determinant comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratorDeterminant.lean). This still requires
+the arithmetic path interpretation and the estimates or cancellations
+for the radical and irreducible contributions.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix

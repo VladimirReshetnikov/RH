@@ -5954,6 +5954,16 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLiftedPath`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLiftedPath.lean) | For p dividing Q, `formSteps_lift` constructs the raising steps from bounded normalized rows modulo p alone. For i < m, `liftedPath_reduce` identifies the reduced product with the corresponding word. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResidualIntertwine`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResidualIntertwine.lean) | Reduction preserves intertwining squares. If LV = I and P = I − VL satisfies PB = CP, `residual_intertwine` gives BV = V(LBV). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLiftedObstruction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLiftedObstruction.lean) | For a prime divisor p of Q, `lineScale_preserves` derives line preservation modulo p from ΔB = CΔ modulo Q. With BR = I modulo Q and prime dimension m = j deg H, `liftedPath_no_power_annihilator` excludes H(W)ʲ = 0 for W the lifted path times B, monic H and j ≥ 2. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSpanTraceColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSpanTraceColumn.lean) | For the action restricted by B and L, `traceColumn_restrict` identifies its trace column for X with the ambient trace column for BXL by cyclicity. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPermutationTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationTrace.lean) | For the matrix of a bounded index map π, `trace_mul` gives tr(PX) = ∑ₜ X[π(t),t]. Theorem `traceColumn_shifted` applies this to the repeated regular action. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotColumnRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotColumnRows.lean) | Given two columns equal to the corresponding trace columns, `slotOperatorRows_of_columns` transfers the slot test on their reordered difference to the operators. |
+| [`Analysis/LinearAlgebra/Matrices/RationalExtensionProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExtensionProduct.lean) | For LB = I, `extension_powers` gives B(XᵃYᵇ)L = (BXL)ᵃ(BYL)ᵇ for a ≥ 0 and b ≥ 1. |
+| [`Analysis/LinearAlgebra/Matrices/RationalExtendedTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExtendedTrace.lean) | With LB = I, `traceColumn_powers` computes the trace column of XᵃYᵇ on the smaller space using the extended factors on the ambient space, for a ≥ 0 and b ≥ 1. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotExtension`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotExtension.lean) | Given two retractions, `slotProductRows_of_extension` transfers product row tests for the extended factors to the two smaller spaces. |
+| [`Analysis/LinearAlgebra/Matrices/RationalShiftedColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedColumn.lean) | Theorem `traceColumn_eq_shifted` equates the trace column for the repeated regular action with the column of shifted diagonal sums, one sum per group index. |
+| [`Analysis/LinearAlgebra/Matrices/RationalShiftedProductRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedProductRows.lean) | Theorem `slotProductRows_of_shifted` derives product row tests on the two regular spaces from slot tests on the differences of shifted diagonal sums. |
+| [`Analysis/LinearAlgebra/Matrices/RationalShiftedGeneratorRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedGeneratorRows.lean) | Given the two retractions, `generatorRows_of_shifted` recovers generator rows from shifted sums for products of the extended symmetrized powers and the extended forward operators. |
+| [`GRH/Completion/OrdinaryQueryShiftedRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShiftedRows.lean) | Under the ordinary supply guard, `query_generatorRows_of_shifted` turns the shifted slot tests into the generator rows required by the fixed-generator determinant comparison. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32250,6 +32260,29 @@ cut spaces. The
 and a retraction from the computed chart classes. Identifying that
 model with the arithmetic actions, verifying the two compressions on
 each side and proving the product rows remain open.
+
+#### Computing generator rows from shifted diagonal sums
+
+On each smaller cut space first form Aᵢ = Kⁱ + (Kⁱ)† in its own
+metric. For the inclusion B and reader L with LB = I, [extend](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSpanTraceColumn.lean)
+Aᵢ and T separately. For a ≥ 0 and b ≥ 1 the [product](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExtensionProduct.lean)
+M = (BAᵢL)ᵃ(BTL)ᵇ equals B(AᵢᵃTᵇ)L. The positive exponent on T
+makes this valid even at a = 0. Thus the [trace column](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExtendedTrace.lean)
+for the smaller test can be read on the regular space.
+
+For each group index g, let π_g be the [permutation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationTrace.lean)
+acting within each copy of the regular action. Sum M[π_g(t),t] over
+all ambient indices t. Form this [column of sums](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedColumn.lean)
+on both sides and apply the [slot test](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotColumnRows.lean) to their
+reordered difference. These [product tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedProductRows.lean)
+[transfer to the smaller spaces](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotExtension.lean) and yield the
+[generator rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedGeneratorRows.lean) over the same degree ranges.
+
+With the supply guard and `queryShiftedRows`, [`query_generatorRows_of_shifted`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShiftedRows.lean)
+supplies the row hypothesis of [`query_determinants_of_generators`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratorDeterminant.lean).
+The cuts and coarse restrictions are still required. Identifying the
+extended tests with arithmetic path matrices and evaluating the radical
+and irreducible contributions to the sums remain open.
 
 #### An obstruction in prime dimension
 
