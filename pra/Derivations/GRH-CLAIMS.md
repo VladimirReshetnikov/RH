@@ -6809,6 +6809,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedLinks.lean) | In a selected shear cell at prime p with a multiplicative action, assume PEX = EQX for every X fixed by the target identity fiber. Theorem `linksFixed.onTarget` gives PET = EQT for the target sum T. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitLinks.lean) | The condition `linksUnits` asks E to intertwine the actions of every pair of units with matching source and target keys on the target fixed space. Theorem `linksUnits.atPair` specializes it to any such pair at signature precision. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedLinks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedLinks.lean) | For a chart hit at prime p in an in-range row with p-integral selected coefficients and a multiplicative action, `chartHit.linksCell` derives the action equation on the target sum for each lift and its partner from the equation on the target fixed space for all matching units. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedEquivalence`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedEquivalence.lean) | Assume prime p, p-integral selected coefficients, an in-range row, a multiplicative action and a commuting test. Given inverse maps of fixed spaces respecting the test and matching unit actions, `chartHit.transfer_of_equivalence` gives a transfer at one hit and `chartTransfers_of_equivalence` gives transfers for the entire chart. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37338,6 +37339,17 @@ partner U′ for each lift U of the cell. Both are units
 with matching keys. For a multiplicative action,
 [`chartHit.linksCell`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMatchedLinks.lean) therefore gives A(U)ET = E A(U′)T
 for every such lift with the same E.
+
+The condition [`fixedEquivalence`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedEquivalence.lean) combines inverse maps
+E and D between the two fixed spaces with two requirements
+on E. On the target fixed space it must commute with V and
+intertwine the actions of every pair of matching units.
+Assume prime p, p-integral selected coefficients, an in-range
+row, a multiplicative action and a commuting test. Then
+[`chartHit.transfer_of_equivalence`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedEquivalence.lean) gives the required transfer
+at a hit, and [`chartTransfers_of_equivalence`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedEquivalence.lean) covers all hits
+in the chart. It remains to construct E and D satisfying
+these conditions once for the frame.
 
 #### Evaluating products and intertwining equations
 
