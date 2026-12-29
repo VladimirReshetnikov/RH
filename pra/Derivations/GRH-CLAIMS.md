@@ -6190,6 +6190,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalTwoTransitions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwoTransitions.lean) | For p-integral G, F and cleared transitions S, T between two planes, suppose AS ≡ SA′ and A′T ≡ TA at precision 2e + k. Then `two_transitions_respect` gives UGX ≡ 0 and VFB ≡ 0 at precision a + k for e ≥ 2a, without requiring G and F to be inverses. |
 | [`Analysis/LinearAlgebra/Local/RationalClearedPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClearedPrecision.lean) | If pᵃC is p-integral, `leftAt_cleared` and `rightAt_cleared` carry a congruence at precision a + k to one at precision k after multiplication by C. Cancelling pᵃ in a product of two cleared matrices costs 2a digits in `cancel_cleared_product` and cancelling it in an intertwining equation costs a digits in `cancel_cleared_action`. |
 | [`Analysis/LinearAlgebra/Local/RationalShearPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearPrecision.lean) | For p-integral B, z, U with UB = 0, set M = p⁻ᵃBzU, S = pᵃ(I − M)G and T = pᵃF(I + M). From ST ≡ TS ≡ p²ᵃI at precision 4a + k and KS ≡ SL at precision 2a + k, `shear_precision` gives GF ≡ FG ≡ I and (I + M)K(I − M)G ≡ GL modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalArrowPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalArrowPair.lean) | The predicate `arrowPair` records both products and both directions of the projector and action comparisons at precision 2e + k. Theorem `arrowPair_swap` exchanges the endpoints. For two planes with e ≥ 2a and p-integral shear data, `arrowPair_comparison` gives the two corner bounds at precision a + k and the inverse and action equations modulo pᵏ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33545,6 +33546,19 @@ Theorem [`shear_precision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/Ra
 products at the common precision 4a + k and KS ≡ SL at precision
 2a + k. Cancelling pᵃ and multiplying on the left by I + M gives
 (I + M)K(I − M)G ≡ GL modulo pᵏ alongside GF ≡ FG ≡ I.
+
+#### Comparing both directions at one precision
+
+For p-integral S and T, [`arrowPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalArrowPair.lean) records
+ST ≡ TS ≡ p²ᵃI, AS ≡ SP, PT ≡ TA, KS ≡ SL and LT ≡ TK,
+all at precision 2e + k. Swapping S and T exchanges the endpoints
+(A, K) and (P, L) by `arrowPair_swap`.
+
+Take two planes with e ≥ 2a. Suppose M = p⁻ᵃBzU, S = pᵃ(I − M)G
+and T = pᵃF(I + M) with z, G and F p-integral. The two projector
+comparisons give UGX ≡ 0 and VFB ≡ 0 at precision a + k.
+Since 2e + k ≥ 4a + k, `arrowPair_comparison` also gives
+GF ≡ FG ≡ I and (I + M)K(I − M)G ≡ GL modulo pᵏ.
 
 #### Weighted row tests by reversible shears
 
