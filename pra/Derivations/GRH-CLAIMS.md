@@ -6483,6 +6483,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitDisjoint`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitDisjoint.lean) | For a given matrix, `splitMatch.unique` identifies any two marked rows and piece indices matching its signature and shear piece. Theorem `splitAt.unique` gives equality of the two list positions. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitCover`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitCover.lean) | For a split table, a prime p and a at least the family depth bound, `splitTable.cover` supplies an in-range position matching each matrix in the family. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitSum.lean) | For prime p and m ≥ 1, `splitTerms_point` evaluates one record at X as a coefficient times a restricted unit sum. Theorem `splitTerms_sum` gives the sum over all positions for arbitrary table data and weights. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitMember`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitMember.lean) | For prime p and a split table, `match_unitTerms` recovers C and the original unit value at the code of a matrix matching an in-range row. The equality concerns one term of the inner unit sum. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35170,6 +35171,12 @@ record at X as a coefficient times a unit sum restricted by
 signature, piece and residue. By [`splitTerms_sum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitSum.lean),
 the total is the sum of these scalar values over all positions.
 This evaluation works for arbitrary table data and weights.
+
+For prime p and a split table, suppose K matches a piece
+at an in-range row. At the residue of K modulo p,
+[`match_unitTerms`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitMember.lean) gives coefficient C and recovers the
+original unit value at the piece code of K. This evaluates
+[one summand](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSplitMember.lean) before adding other codes in that piece.
 
 #### Evaluating products and intertwining equations
 
