@@ -6153,6 +6153,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalShearEmbedding`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearEmbedding.lean) | Assume KB ≡ BW and UK ≡ TU modulo pᵏ with p-integral B, U, Z, R. For X = BZU and Y = BRU, `embed_shear_equation` sends WZ + HWR ≡ ZT to KX + HKY ≡ XK modulo pᵏ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearLift.lean) | For p-integral W and T and k ≥ 1, `solves_of_packed_shear` lifts an in-range packed solution modulo pᵏ to a p-integral Z with WZ + HWR ≡ ZT modulo pᵏ, lifting the label R at its own base q. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearWitness`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearWitness.lean) | For p-integral W and T and k ≥ 1, `solves_of_shearCount_positive` lifts the chosen packed solution from a positive shear count. When all counts equal the homogeneous count, `soluble_of_shear_counts` gives a solution for every in-range label. |
+| [`Analysis/LinearAlgebra/Local/RationalShearChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearChange.lean) | Set X = pᵃM. If KX + pᵃKY ≡ XK at precision a + k and XKX vanishes at precision 2a + k, `shear_change` gives (I + M)K(I − M) ≡ K(I + Y) modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalShearReduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearReduction.lean) | For p-integral K, B, C, D, U, Z, R with BC + DU = I, let W = CKB, T = UKD and pᵃM = BZU. If UKB vanishes at precision 2a + k and WZ + pᵃWR ≡ ZT at precision a + k, `shear_reduction` gives a p-integral (I + M)K(I − M) congruent to K(I + BRU) modulo pᵏ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33211,6 +33213,23 @@ Multiply on the left by B and on the right by U. With X = BZU
 and Y = BRU, [`embed_shear_equation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearEmbedding.lean)
 gives KX + HKY ≡ XK modulo pᵏ. The same multiplier H works in
 the full matrix equation.
+
+#### The precision needed for a rational shear
+
+Write X = pᵃM. Expanding (I + M)K(I − M) gives K + MK − KM − MKM.
+To recover KY from the linear term MK − KM, it suffices to know
+KX + pᵃKY ≡ XK at precision a + k. The quadratic term MKM contains
+two copies of M, so assume XKX vanishes at precision 2a + k.
+Then [`shear_change`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearChange.lean) gives
+(I + M)K(I − M) ≡ K(I + Y) modulo pᵏ.
+
+In the preceding embedding take H = pᵃ, X = BZU and Y = BRU.
+Assume K is p-integral and WZ + pᵃWR ≡ ZT at precision a + k.
+Vanishing of UKB at precision 2a + k suffices for the embedding
+and for the quadratic bound because XKX = BZ(UKB)ZU.
+Thus [`shear_reduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearReduction.lean) gives the
+congruence and proves (I + M)K(I − M) is p-integral even when
+M has denominators at p.
 
 #### Weighted row tests by reversible shears
 
