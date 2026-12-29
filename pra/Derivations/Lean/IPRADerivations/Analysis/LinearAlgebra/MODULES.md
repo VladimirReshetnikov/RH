@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,794 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,795 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -364,6 +364,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/GaussianCharacteristicBoundary`](Matrices/GaussianCharacteristicBoundary.lean) | Rational Cayley–Hamilton | Evaluating the Gaussian characteristic variation at zero gives `coefficient_end`, the final recurrence involving the constant coefficient. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicVariation`](Matrices/RationalCharacteristicVariation.lean) | Rational Cayley–Hamilton | Taking real parts gives the rational characteristic recurrence `value_succ` and its endpoint `value_end`. The trace multiplier is real and `coeff_zero` gives leading coefficient one. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicNewton`](Matrices/RationalCharacteristicNewton.lean) | Rational Cayley–Hamilton | For a rational m × m matrix A and j ≤ m, `newton_zero` and `newton_scaled` give Newton’s identity for the characteristic coefficient cⱼ. Keeping j as a multiplier expresses j·cⱼ in terms of earlier coefficients and power traces without dividing by j. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTracesFromCoefficients`](Matrices/RationalTracesFromCoefficients.lean) | Rational Cayley–Hamilton | For rational m × m matrices, `sameCharacteristic.traces` recovers equality of traces of powers 1 through m from equality of the characteristic coefficients. Theorem `sameCharacteristic.of_traces` proves the converse. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicHorner`](Matrices/RationalCharacteristicHorner.lean) | Rational Cayley–Hamilton | Theorem `coefficients_monic` reads the leading coefficient of det(XI − Ā) as one. Theorem `partial_succ` pairs each rational Horner prefix with a test matrix. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCharacteristicIdentity`](Matrices/RationalCharacteristicIdentity.lean) | Rational Cayley–Hamilton | For every rational test matrix W, `trace_characteristic` gives tr(P(A)W) = 0 for the polynomial P formed from the real parts of the characteristic coefficients. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCayleyHamilton`](Matrices/RationalCayleyHamilton.lean) | Rational Cayley–Hamilton | The closed iPRA theorem `cayley_hamilton_closed` quantifies over the rational matrix code A and dimension m. The real parts of the coefficients of det(XI − Ā) give a monic degree-m polynomial annihilating A. |

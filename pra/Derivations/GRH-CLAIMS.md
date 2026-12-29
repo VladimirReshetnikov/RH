@@ -6872,6 +6872,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureEstimate.lean) | For T ≥ 1, use a common signature list and a common prefix of matching unit representatives. Theorem `signatureEstimates.coarse` deduces the coarse comparisons at scale T from the three estimates for each tuple index. The expansion weights and envelope may vary with that index. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDifferenceTable`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDifferenceTable.lean) | Given two rational tables P and Q with independent parameters x and y, `differenceTable_at` evaluates their difference at i as P(i,x) − Q(i,y). Theorem `traceDifferenceWeights.canonical` certifies this table on any initial range. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureTrace.lean) | For prime q, d ≥ 1, dh ≥ 1 and a resolved family over a field, take a at least the shared depth and a unit basis eigenrow at signature precision or better. Theorem `traceApproximation_of_signatureEstimates` uses two multiplicative actions with commuting tests and level extensions, a matching prefix of units and signature estimates at twice the trace scale for their signed trace difference. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTracesFromCoefficients`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTracesFromCoefficients.lean) | For rational m × m matrices, `sameCharacteristic.traces` recovers equality of traces of powers 1 through m from equality of the characteristic coefficients. Theorem `sameCharacteristic.of_traces` proves the converse. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37701,6 +37702,13 @@ every tuple are 1/(4T) on the unfiltered error, 1/(8T) on
 the total tail envelope and 1/(8T(L+1)) on each of the first
 L grouped differences. These yield the coarse comparison
 with error at most 1/(2T), hence trace approximation.
+
+For rational m × m matrices, the characteristic coefficients
+and the first m power traces determine each other. Theorem
+[`sameCharacteristic.traces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTracesFromCoefficients.lean) applies Newton’s identities
+in increasing order. Each new trace occurs with coefficient
+one, so the known lower traces determine it. Theorem
+[`sameCharacteristic.of_traces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTracesFromCoefficients.lean) gives the converse.
 
 #### Evaluating products and intertwining equations
 
