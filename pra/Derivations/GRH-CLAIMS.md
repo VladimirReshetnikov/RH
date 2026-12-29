@@ -6929,6 +6929,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotProduct.lean) | For q,p ≥ 2, j < f and in-range ranks, `fixedIndex_mul` and `fixedIndex_move` change the marked q-rank h to i·h and i⁻¹·h under forward and inverse translation. The remaining coordinates and the p-tuple stay fixed. Theorem `fixedIndex_product` gives the forward case at h = 0. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRegularSlot`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRegularSlot.lean) | For q,p ≥ 2, j < f and in-range indices, let Lᵢ be the regular action with value i at j and Mᵢ the action with only this coordinate varying. Theorems `fixedAction_product` and `fixedAction_orthogonal` give Lᵢ = MᵢL₀ and LᵢLᵢᵀ = I for any number of copies. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSeparation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSeparation.lean) | For q,p ≥ 2, j < f and in-range indices, `fixedAction_strip` gives L₀Lᵢᵀ = Mᵢᵀ. Thus `slotLinks.insert` turns the equations A(gᵢ)E = RMᵢᵀ for the marked coordinate alone into A(gᵢ)E = (RL₀)Lᵢᵀ for all complementary coordinates. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotAxis`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotAxis.lean) | For q,p ≥ 2, j < f and in-range prefix and tail, assume UJ = HD, (DH)L₀ = Xᵀ and A(gᵢ)H = HMᵢᵀ for every lifted inverse gᵢ. Theorem `slotDuality.of_axis` obtains the full slot duality with maps H, D and HL₀. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38100,6 +38101,13 @@ by [`fixedAction_strip`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithm
 A(gᵢ)E = RMᵢᵀ for the lifted inverses gᵢ with all other
 coordinates set to the identity. For every admissible prefix
 and tail, [`slotLinks.insert`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSeparation.lean) gives A(gᵢ)E = (RL₀)Lᵢᵀ.
+
+Use one map H on both sides of the equation for the
+marked coordinate. Assume UJ = HD and A(gᵢ)H = HMᵢᵀ
+for every in-range i. For a given prefix and tail the
+remaining test equation is (DH)L₀ = Xᵀ. Under these
+hypotheses [`slotDuality.of_axis`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotAxis.lean) gives the full slot
+duality with maps H, D and HL₀.
 
 #### Evaluating products and intertwining equations
 
