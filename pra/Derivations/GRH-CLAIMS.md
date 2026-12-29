@@ -6319,6 +6319,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceCodes`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceCodes.lean) | The predicate `pieceClass` selects the codes modulo p⁵ᵃ⁺¹ whose samples lie in a fixed shear piece. For p-integral coefficients, `shearPiece.class_of_code` gives a sample in the same piece agreeing modulo p⁴ᵃ⁺¹. Theorem `pieceClass.read` recovers the code. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledShear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaledShear.lean) | For the lift Z of the first word and E = BZU, `shearFibre.scaled_unit` gives the inverse pair I ± E. For moves within the fibre, `shearFibre.scaled_forward` and `shearFibre.scaled_backward` compute the scaled residues by conjugation with these factors. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAction.lean) | On a nonempty piece, `pieceClass.basis` gives a common change of basis. For p-integral coefficients and an in-range label, `pieceClass.forward` and `pieceClass.backward` preserve membership and carry the samples to opposite right shears modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedConjugationPermutation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedConjugationPermutation.lean) | For any modulus q ≥ 2 and basis change G, H, `conjugate_permutation` gives a permutation of all square matrix codes by X ↦ GXH with inverse X ↦ HXG. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34065,6 +34066,11 @@ For any code j in the class, both GjH and HjG stay in the class.
 By [`pieceClass.forward`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAction.lean) and [`pieceClass.backward`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceAction.lean), their
 samples agree modulo p with the sample of j multiplied on
 the right by I + B lift(R) U and I − B lift(R) U respectively.
+
+At any modulus q ≥ 2, a change of basis G, H gives a
+[permutation of all square matrix codes](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedConjugationPermutation.lean). The forward
+map X ↦ GXH and the inverse X ↦ HXG use the same parameter
+recording the modulus, dimension and the pair G, H.
 
 #### Evaluating products and intertwining equations
 
