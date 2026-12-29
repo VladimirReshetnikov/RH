@@ -6801,6 +6801,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedTransfer.lean) | At prime p, for an in-range row with p-integral selected coefficients, a chart hit, a multiplicative action and a commuting test, `chartHit.hasTransfer` proves existence of cell transfers from E and D mapping the fixed images and intertwining the test and matched actions on the target range. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityUnits`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityUnits.lean) | For a selected shear cell at prime p, `pieceClass.sameUnitIndex` identifies the two keys at the identity. Theorems `pieceClass.sourceUnit` and `pieceClass.targetUnit` give an inverse at signature precision for every in-range code in either identity fiber. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedActionFixed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedActionFixed.lean) | Let X be invertible modulo q ≥ 2. If left translation by X carries the identity fiber to the fiber of X and X has the identity tag, `carriesIndex.fixes` gives A(X)S = S for a multiplicative action A and its sum S over the identity fiber. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityInvariant`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityInvariant.lean) | In a selected shear cell at prime p with a multiplicative action at signature precision, `pieceClass.sourceFixed` and `pieceClass.targetFixed` show that every action in each identity fiber fixes all columns of the sum over that fiber. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37274,6 +37275,13 @@ identity fiber to the fiber of X. These fibers coincide.
 For a multiplicative action A, [`carriesIndex.fixes`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedActionFixed.lean)
 therefore gives A(X)S = S for the sum S over the identity
 fiber.
+
+For a selected shear cell, matching each member with the
+opposite identity supplies the required translation.
+For a multiplicative action at signature precision,
+[`pieceClass.sourceFixed` and `pieceClass.targetFixed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityInvariant.lean)
+show that every source action in the identity fiber fixes S
+and every target action in its identity fiber fixes T.
 
 #### Evaluating products and intertwining equations
 
