@@ -6902,6 +6902,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedComparison`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedComparison.lean) | Given a slot compression for each sign at the same marked coordinate, `slotCompression.difference` identifies the raw signed coarse mass at tupleDual(q,d,i) with the fixed trace at i for every in-range i. Theorem `slotCompression.coarse` gives the coarse comparison at any scale T ≥ 1. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompressedTrace.lean) | Under the resolved family, eigenrow, depth, action, level extension and characteristic class hypotheses, `traceApproximation_of_slotCompressions` uses a compression for each sign and a matching unit prefix. Exact raw comparison raises each aggregate bound, for the absolute class tail and the comparison error on omitted codes, from 1/(8T) to 1/(4T) at trace scale T. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseTranslation.lean) | At prime p, `coarseTag.reduce` identifies the coarse tag with entrywise reduction modulo p. For a matrix X invertible at signature depth, `coarseTag.carries` shows that left multiplication by X carries the identity fiber to the fiber with the tag of X. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseLift.lean) | For any in-range matrix code x modulo a prime p, `coarseTag.section_eq` lifts its entries to signature depth with coarse tag x. If x is invertible modulo p, `coarseTag.lift` supplies an invertible representative and its inverse at that depth. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37938,6 +37939,13 @@ of a matrix modulo pᵏ with its reduction modulo p. For X
 invertible modulo pᵏ, the test XZ ≡ X modulo p is equivalent
 to Z ≡ I modulo p. Thus [`coarseTag.carries`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseTranslation.lean) translates the
 identity fiber to the fiber of X by left multiplication.
+
+To represent an in-range code x modulo p, take the same
+entries modulo pᵏ. Theorem [`coarseTag.section_eq`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseLift.lean) gives
+the original tag x on this lift. If x is invertible modulo p,
+[`coarseTag.lift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseLift.lean) gives an invertible representative X
+modulo pᵏ with an explicit inverse. The identity itself
+has the identity tag by [`coarseTag.identity`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseLift.lean).
 
 #### Evaluating products and intertwining equations
 
