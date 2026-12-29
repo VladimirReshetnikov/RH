@@ -6751,6 +6751,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedProductIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedProductIndex.lean) | Modulo q ≥ 2, set S(Z) = (PZ, ZR) and T(Z) = (ZP, RZ). For in-range P and R and left-invertible X and Y, `sourceIndex_translate` gives S(XZ) = S(X) exactly when S(Z) = (P, R) if PX = YP. With XR = RY, `targetIndex_translate` gives the analogous test for T(YZ). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyProducts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyProducts.lean) | For prime p and p-integral P and R, `forwardKey_lift` and `reverseKey_lift` compute the keys of an in-range canonical lift by packed products with the reductions of P and R modulo pᵏ. For k ≥ 1, both keys of the identity lift equal the pair of reductions. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyTranslation.lean) | For prime p, k ≥ 1 and p-integral P and R, suppose the forward key of the unit X matches the reverse key of the unit Y modulo pᵏ. Theorems `forwardKey_translate` and `reverseKey_translate` reduce the key tests on XZ and YZ to tests on Z against the corresponding identity key for every matrix code Z. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalFiberTranslation`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalFiberTranslation.lean) | Suppose f permutes the first N indices and t(f(i)) = a exactly when t(i) = b. Theorem `translated_sum` writes the sum of W over the fiber of a as the sum of W(f(i)) over the fiber of b. Arbitrary signed rational weights and encodings are allowed. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36918,6 +36919,12 @@ canonical lifts. Then [`forwardKey_translate` and `reverseKey_translate`](Lean/I
 reduce the two tests at this common key to tests against the
 identity key. The identities hold for every matrix code Z,
 including singular ones.
+
+For a permutation f of the first N indices, assume t(f(i)) = a
+exactly when t(i) = b. Then [`translated_sum`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalFiberTranslation.lean) writes
+the sum of W over the fiber of a as the sum of W(f(i)) over
+the fiber of b. The weights can have either sign and need no
+particular encoding.
 
 #### Evaluating products and intertwining equations
 
