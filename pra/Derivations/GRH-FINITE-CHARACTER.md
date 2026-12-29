@@ -1671,6 +1671,21 @@ and a common cut comparison with lifts on both sides for each degree
 through the first marked dimension, including zero. These witnesses
 remain to be constructed for the arithmetic data.
 
+### A local count at a prime
+
+Over $\mathbf{F}_p$ in dimension $t\ge 2$, let $W(Z)$ count linear forms
+taking value one at both $e_i$ and $Z$. The [total](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameIncidenceTotal.lean) is
+$p^{2t-2}$ and the [count off the line](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineIncidence.lean) is $p^{t-2}$.
+For a natural weight $F$ vanishing at zero with constant value $a$ on
+the nonzero multiples of $e_i$, [weighted incidence](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameWeightedIncidence.lean) gives
+
+$$
+\sum_Z W(Z)F(Z)=p^{t-2}\left(a+\sum_Z F(Z)\right).
+$$
+
+Realizing the full line action, including the change of lattice, and
+proving the required mixed trace rows remain open.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.

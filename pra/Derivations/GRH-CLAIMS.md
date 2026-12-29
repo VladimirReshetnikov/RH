@@ -5859,6 +5859,15 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalCoarsePowerTests`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoarsePowerTests.lean) | With positive metrics and self-adjoint marks, `traces_of_coarseTests` obtains equal mark traces and matching projected powers from a cut witness at each degree from zero through k. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCoarseDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoarseDeterminant.lean) | For orthogonal marks commuting with their respective generators in positive metrics, `determinants_of_coarseTests` derives equal ranks and restricted determinants from coarse tests through the first rank. |
 | [`GRH/Completion/OrdinaryQueryCoarseDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCoarseDeterminant.lean) | Given the ordinary supply guard and the coarse tests through the first selected dimension, `query_determinants_of_coarse_tests` compares the selected dimensions and projected test determinants of the original marked query. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameFiberCount`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameFiberCount.lean) | For p ≥ 2 and LX = I modulo p, `frame_matrix_fiber_count` shows that the number of solutions of UX = b times the number of targets equals the number of input matrices. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineCounts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineCounts.lean) | For a t × k matrix X with k ≤ t and a left inverse modulo p ≥ 2, `frame_value_count` counts p^(t−k) rows taking prescribed values on X. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineRetraction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineRetraction.lean) | Over a prime field, `lineRetraction_prime` constructs a left inverse of [eᵢ Z] from a nonzero coordinate of Z outside position i. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRowIncidence`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRowIncidence.lean) | For a row U with Ueᵢ = 1 modulo p ≥ 2, `row_incidence_sum` counts p^(t−1) vectors Z with UZ = 1. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineIncidence`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineIncidence.lean) | For prime p and t ≥ 2, `lineIncidence_off` counts p^(t−2) rows U satisfying Ueᵢ = UZ = 1 when Z lies outside the coordinate line. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameIncidenceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameIncidenceTotal.lean) | For every modulus p ≥ 2 and valid coordinate i, `line_incidence_total` counts p^(2t−2) pairs (U,Z) satisfying Ueᵢ = UZ = 1. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineSupport.lean) | For prime p and t ≥ 2, `lineIncidence_cases` confines deviations from p^(t−2) to the coordinate line. Theorem `line_incidence_mass` gives this mean for any modulus p ≥ 2. |
+| [`Combinatorics/WeightedTests/WeightedIncidence`](Lean/IPRADerivations/Combinatorics/WeightedTests/WeightedIncidence.lean) | Suppose W has mean d and W,F vanish at zero. If W = d or F = a at each other index, `weighted_incidence` gives W · F = d(a + ∑F). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameWeightedIncidence`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameWeightedIncidence.lean) | For prime p and t ≥ 2, let W(Z) count forms taking value one on eᵢ and Z. If F(0) = 0 and F = a on the nonzero line, `weighted_line_incidence` gives W · F = p^(t−2)(a + ∑F). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -31990,6 +31999,22 @@ dimension gives [equal ranks and restricted determinants](Lean/IPRADerivations/A
 For the original marked query, [`query_determinants_of_coarse_tests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCoarseDeterminant.lean)
 takes the supply guard and `coarseTests`. Constructing the arithmetic
 cut comparisons and the two lifts for each degree remains open.
+
+#### Incidence with a coordinate line
+
+Fix a coordinate vector eᵢ in dimension t ≥ 2 modulo p ≥ 2. Let W(Z)
+count rows U with Ueᵢ = UZ = 1. [Uniform fibers](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameFiberCount.lean) give
+[p^(t−1) choices of U](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineCounts.lean) with Ueᵢ = 1. Each such row
+admits [p^(t−1) choices of Z](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRowIncidence.lean). Summing in this
+order gives [total incidence](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameIncidenceTotal.lean) p^(2t−2).
+
+For prime p, a [left inverse of the two-column frame](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineRetraction.lean)
+gives [W(Z) = p^(t−2)](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineIncidence.lean) off the coordinate line. Thus W
+can differ from [its mean](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameLineSupport.lean) only on that line.
+If a natural weight F vanishes at zero and equals a on the nonzero
+line, the [weighted identity](Lean/IPRADerivations/Combinatorics/WeightedTests/WeightedIncidence.lean) gives
+[W · F = p^(t−2)(a + ∑F)](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameWeightedIncidence.lean). This local count still
+needs to be connected to the arithmetic line operators.
 
 #### A prime product for the selected progression
 
