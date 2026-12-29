@@ -6036,6 +6036,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalPowerEvaluationFactors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerEvaluationFactors.lean) | For h > 1 and roots of the specified periods, `cyclotomic_eigenrow` and `binary_eigenrow` give normalized common eigenrows modulo pᵏ for cyclotomic and negacyclic bases. |
 | [`Analysis/LinearAlgebra/Gram/RationalTensorEigenrow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTensorEigenrow.lean) | Theorem `unitBasisEigenrow_kron` tensors normalized common eigenrows at the same precision when the second multiplication table has integer entries. |
 | [`Analysis/LinearAlgebra/Gram/RationalPreciseSplitting`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPreciseSplitting.lean) | Theorem `PreciseRows.tensor` uses powers of a root of order MN to obtain roots of orders M and N, without a coprimality assumption. When M divides q−1 at a prime q, `PreciseRows.at_split_prime` gives a normalized common eigenrow modulo qᵏ for each k. |
+| [`AnalyticNumberTheory/ModularArithmetic/QuadraticConjugates`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticConjugates.lean) | For d + 1 = 4c and an odd modulus, `root_of_conjugates` converts a square root of −d into a root of X² − X + c using the sum and product of conjugates. |
+| [`AnalyticNumberTheory/ModularArithmetic/QuadraticNewton`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticNewton.lean) | For a modulus m = 2dt + 1, `lifted_square` lifts a square root of −d modulo m to a root modulo m². The modulus can be composite. |
+| [`AnalyticNumberTheory/ModularArithmetic/QuadraticLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticLift.lean) | At a prime p = 2dt + 1, `square_at_precision` lifts a square root of −d modulo p to any power pᵏ. Theorem `root_compatible` compares successive lifts. |
+| [`Analysis/LinearAlgebra/Gram/RationalEvaluatedOrder`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluatedOrder.lean) | Theorem `EvaluatedOrder.tensor` combines valid trace orders, integer unit columns and normalized rows, multiplying the required periods. |
+| [`Analysis/LinearAlgebra/Gram/RationalQuadraticEvaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticEvaluation.lean) | Given w² + c ≡ w modulo pᵏ, `quadratic_eigenrow` gives a normalized common eigenrow for the quadratic basis at that precision. |
+| [`Analysis/LinearAlgebra/Gram/RationalQuadraticSplitting`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticSplitting.lean) | For a valid quadratic order with d + 1 = 4c, prime p = 2dt + 1 and a square root of −d modulo p, `evaluated_quadratic` supplies rows at every precision with required period one. |
+| [`GRH/Completion/OrdinaryTraceEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceEvaluation.lean) | Theorem `tables_at_precision` gives a normalized common eigenrow modulo pᵏ for the ordinary trace tables of conductor q when p is prime and p ≡ 1 modulo 4·9239·q. |
+| [`GRH/Completion/OrdinaryTraceSplitPrime`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceSplitPrime.lean) | Theorem `split_at_level` gives a prime p above the bound F and a normalized common eigenrow modulo pᵏ for the ordinary level tables at x. The precision k may depend on p. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -13188,9 +13196,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadNeighborTraceClassSplitLevel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitLevel.lean) | Evaluate the split metric at ordinary level with the original degree and progression. |
 | [`GRH/Completion/SpreadNeighborTraceClassSplitSelected`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSelected.lean) | Select a prime past any cutoff and derive the cyclotomic trace comparison from the actual tower supply. |
 | [`GRH/Completion/SpreadNeighborTraceClassSplitResidue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitResidue.lean) | Find a square root of −9239 modulo the selected prime by reciprocity and bounded search. |
-| [`GRH/Completion/SpreadNeighborTraceClassSplitNewton`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitNewton.lean) | Lift a root of the negative discriminant to the prime square by an explicit polynomial correction. |
-| [`GRH/Completion/SpreadNeighborTraceClassSplitRadical`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitRadical.lean) | Construct the square root of −9239 modulo p² from the progression alone. |
-| [`GRH/Completion/SpreadNeighborTraceClassSplitConjugates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitConjugates.lean) | Compute the trace, difference and norm of the two natural representatives of the conjugate roots. |
+| [`GRH/Completion/SpreadNeighborTraceClassSplitNewton`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitNewton.lean) | Re-export the general Newton correction, including `newton_factor` and `lifted_square`, in the original split chart namespace. |
+| [`GRH/Completion/SpreadNeighborTraceClassSplitRadical`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitRadical.lean) | The progression gives the multiplier and a root of −9239 modulo p by `progression_seed_square`. Theorem `radical_square` keeps the lift modulo p². |
+| [`GRH/Completion/SpreadNeighborTraceClassSplitConjugates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitConjugates.lean) | Re-export the trace and difference formulas. Theorem `conjugate_product` specializes the general norm formula to discriminant −9239 and norm 2310. |
 | [`GRH/Completion/SpreadNeighborTraceClassSplitRoots`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitRoots.lean) | Produce the two conjugate residues modulo p² with trace one, product 2310 and distinct reductions modulo p. |
 | [`GRH/Completion/SpreadNeighborTraceClassSplitBlock`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitBlock.lean) | Recover the four entries of the quadratic block by conjugate row products. |
 | [`GRH/Completion/SpreadNeighborTraceClassSplitMetric`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitMetric.lean) | Read the binary and cyclotomic residue metrics, and show that the pairing is symmetric modulo the prime square. |
@@ -32569,8 +32577,21 @@ the packing rules for [scaling](Lean/IPRADerivations/AnalyticNumberTheory/Modula
 for the translated action. The [path test for W](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameResidualReading.lean)
 only needs residues modulo p. Together they
 [exclude the field power grid](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPowerGrid.lean).
-The application still needs to identify the field and maps, verify the
-residue tests and pass from a polynomial identity in E[X] to the grid.
+
+For the ordinary level q at x, [`prime_at_level`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSelected.lean)
+chooses a prime p above any given bound F with p ≡ 1 modulo 4·9239·q.
+The [progression](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitRadical.lean) gives a square root of −9239 modulo p.
+The [Newton correction](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticNewton.lean) lifts it to
+[any power of p](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticLift.lean). The [conjugate formulas](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticConjugates.lean)
+give a root of X² − X + 2310 and hence a [quadratic eigenrow](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticEvaluation.lean).
+The [quadratic order](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticSplitting.lean) adds no period
+condition. [Tensoring](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvaluatedOrder.lean) with the five
+[cyclotomic factors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceEvaluation.lean) gives a
+[normalized common eigenrow](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceSplitPrime.lean) for `levelTables x`
+modulo pᵏ. Theorem `split_at_level` allows k to depend on the chosen prime.
+The application still needs to match the evaluated action to the local
+matrices, verify the residue path and pass from a polynomial identity
+in E[X] to the grid.
 
 #### A prime product for the selected progression
 

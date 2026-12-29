@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,493 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,496 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1399,6 +1399,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalPowerEvaluationFactors`](Gram/RationalPowerEvaluationFactors.lean) | Evaluation on a quotient | For h > 1 and roots of the specified periods, `cyclotomic_eigenrow` and `binary_eigenrow` give normalized common eigenrows modulo pᵏ for cyclotomic and negacyclic bases. |
 | [`Analysis/LinearAlgebra/Gram/RationalTensorEigenrow`](Gram/RationalTensorEigenrow.lean) | Evaluation on a quotient | Theorem `unitBasisEigenrow_kron` tensors normalized common eigenrows at the same precision when the second multiplication table has integer entries. |
 | [`Analysis/LinearAlgebra/Gram/RationalPreciseSplitting`](Gram/RationalPreciseSplitting.lean) | Trace orders | Theorem `PreciseRows.tensor` uses powers of a root of order MN to obtain roots of orders M and N, without a coprimality assumption. When M divides q−1 at a prime q, `PreciseRows.at_split_prime` gives a normalized common eigenrow modulo qᵏ for each k. |
+| [`Analysis/LinearAlgebra/Gram/RationalEvaluatedOrder`](Gram/RationalEvaluatedOrder.lean) | Trace orders | Theorem `EvaluatedOrder.tensor` combines valid trace orders, integer unit columns and normalized rows, multiplying the required periods. |
+| [`Analysis/LinearAlgebra/Gram/RationalQuadraticEvaluation`](Gram/RationalQuadraticEvaluation.lean) | Trace orders | Given w² + c ≡ w modulo pᵏ, `quadratic_eigenrow` gives a normalized common eigenrow for the quadratic basis at that precision. |
+| [`Analysis/LinearAlgebra/Gram/RationalQuadraticSplitting`](Gram/RationalQuadraticSplitting.lean) | Trace orders | For a valid quadratic order with d + 1 = 4c, prime p = 2dt + 1 and a square root of −d modulo p, `evaluated_quadratic` supplies rows at every precision with required period one. |
 | [`Analysis/LinearAlgebra/Gram/RationalEvaluationTranslation`](Gram/RationalEvaluationTranslation.lean) | Evaluation on a quotient | For repeated row and column blocks, `evaluation_clear_translate` computes the rational compression of a cleared translate. The repeated shift gives a scalar matrix. |
 | [`Analysis/LinearAlgebra/Gram/RationalPowerBasisRows`](Gram/RationalPowerBasisRows.lean) | Trace orders | For prime q and dimension d = sm > 1 with s ≥ 1, `basis_rows` supplies the program of powers for period s(m+1) under the vanishing orbit condition. Theorems `cyclotomic_rows` and `binary_rows` give it for the cyclotomic and negacyclic bases at periods s(m+1) and 2d respectively. |
 | [`Analysis/LinearAlgebra/Gram/RationalTensorGenerator`](Gram/RationalTensorGenerator.lean) | Trace orders | Theorem `tensorBasis_pair` reads the Kronecker product of basis entries i,j at index ik+j for second dimension k. For a tensor algebra of positive dimension, `tensor_generator_regular` represents the Kronecker product of two regular multiplication matrices in its regular algebra. |

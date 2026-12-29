@@ -2007,9 +2007,16 @@ Then [`reading_translate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArit
 comparison for $Y=rW+sI$. A raising path for $W$ modulo $p$, with an
 invertible closing map preserving the distinguished line, suffices for
 [`reading_no_fieldPowerGrid`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRationalPowerGrid.lean).
-The precision may depend on $Z$. Identifying the field and maps for the application, verifying the
-residue tests and passing from a polynomial identity in $E[X]$
-to the grid remain open.
+The precision may depend on $Z$.
+
+For the ordinary level $q$ at $x$ and any bound $F$, choose a
+prime $p>F$ by [`split_at_level`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceSplitPrime.lean) with
+$p\equiv 1\pmod{4\cdot9239\cdot q}$. At this same prime the
+[ordinary trace tables](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceEvaluation.lean) have a normalized
+common eigenrow modulo $p^k$ at each precision $k$. The quadratic
+factor uses a [lift of a square root](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticLift.lean) of $-9239$.
+Matching the evaluated action to the local matrices, proving the residue
+path and passing from a polynomial identity in $E[X]$ to the grid remain open.
 
 ### Open inputs
 

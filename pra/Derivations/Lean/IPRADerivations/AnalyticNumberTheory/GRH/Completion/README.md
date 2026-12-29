@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,974 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,976 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -500,6 +500,14 @@ The rank conditions and real estimates remain required.
 
 [Compute the quadratic coefficient](OrdinaryTwistParameter.lean)
 from `d mod 18480 = 9239`. This gives `d+1 = 4c` and `d > 11`.
+
+For the fixed discriminant −9239 and level q at x,
+[choose a prime p above any given bound](OrdinaryTraceSplitPrime.lean)
+with p ≡ 1 modulo 4·9239·q. This gives the quadratic root and the
+required cyclotomic periods at the same prime. The
+[ordinary trace tables](OrdinaryTraceEvaluation.lean)
+then have a normalized common eigenrow modulo pᵏ. In `split_at_level`
+the precision k can depend on the chosen prime.
 
 [Adjoin the five conductor factors](OrdinaryTraceExtension.lean)
 over a tower with limit above `11`. They

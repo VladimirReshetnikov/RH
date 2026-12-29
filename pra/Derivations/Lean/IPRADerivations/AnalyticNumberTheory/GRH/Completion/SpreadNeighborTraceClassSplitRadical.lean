@@ -50,9 +50,9 @@ theorem progression_factor (hq : Γ ⊢[PRAAx] le one q)
   unfold multiplier progression
   ipra_ring
 
-theorem radical_square (hp : Γ ⊢[PRAAx] Primes.prime p) (hq : Γ ⊢[PRAAx] le one q)
+theorem progression_seed_square (hp : Γ ⊢[PRAAx] Primes.prime p) (hq : Γ ⊢[PRAAx] le one q)
     (a : Γ ⊢[PRAAx] rem p (progression q) ≐ one) :
-    Γ ⊢[PRAAx] dvd (p*p) (radical p q*radical p q + num 9239) := by
+    Γ ⊢[PRAAx] dvd p (seed p*seed p + num 9239) := by
   have h : Γ ⊢[PRAAx] le one (progression q) := by ipra_le! with [progression_large hq]
   have u := Common.pos_of_one_le h
   have b : Γ ⊢[PRAAx] le two (two*two) := by ipra_le!
@@ -63,8 +63,14 @@ theorem radical_square (hp : Γ ⊢[PRAAx] Primes.prime p) (hq : Γ ⊢[PRAAx] l
       ((congrAp2 remF a (.eqRefl _)).eqTrans (Euler.rem_small b b))
   have hD := (Division.rem_rem_of_mul (x := p) (Common.pos_of_two_le c) u e).eqSymm.eqTrans
     ((congrAp2 remF a (.eqRefl _)).eqTrans (Euler.rem_small c c))
-  exact lifted_square (prime_eq_succ_pred hp) (progression_factor hq a)
-    (seed_square hp h4 hD (above_disc hp hq a))
+  exact seed_square hp h4 hD (above_disc hp hq a)
+
+theorem radical_square (hp : Γ ⊢[PRAAx] Primes.prime p) (hq : Γ ⊢[PRAAx] le one q)
+    (a : Γ ⊢[PRAAx] rem p (progression q) ≐ one) :
+    Γ ⊢[PRAAx] dvd (p*p) (radical p q*radical p q + num 9239) :=
+  lifted_square (prime_eq_succ_pred hp) (progression_factor hq a) (progression_seed_square hp hq a)
+
+#print axioms progression_seed_square
 
 #print axioms radical_square
 
