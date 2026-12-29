@@ -29,7 +29,7 @@ open RationalMatrixTraceAndProjectors (matSub_eq_of_add matMul_sub_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {F : PTm 2} {A m d y j : PTm n}
 
-private theorem step (F : PTm 2) (A m y v : PTm n) (hj : Γ ⊢[PRAAx] lt j d) :
+theorem scalarHorner_vector_step (F : PTm 2) (A m y v : PTm n) (hj : Γ ⊢[PRAAx] lt j d) :
     let H := fun i => matMul (scalarHorner F A m d y i) v m m one
     Γ ⊢[PRAAx] matEq (H (succ (succ j))) (matAdd (matMul A (H (succ j)) m m one)
       (scaleMat (inst2 F (succ j) y) v m one) m one) m one := by
@@ -56,7 +56,7 @@ theorem prefixMap_shift (v : PTm n) (hj : Γ ⊢[PRAAx] lt j d)
     (matMul_congr_right A m m one (prefixMap_column F A m y v hj))
   refine matEq_trans a (matEq_symm (matEq_trans (matMul_assoc X C (axis d j) m d d one)
     (matEq_trans (matMul_congr_right X m d one col) (matEq_trans (matMul_sub_right _ _ _ _ _ _) ?_))))
-  exact matSub_eq_of_add (matEq_trans (prefixMap_next v hj h) (step F A m y v hj))
+  exact matSub_eq_of_add (matEq_trans (prefixMap_next v hj h) (scalarHorner_vector_step F A m y v hj))
     (matEq_trans (scaleMat_mul_left _ _ _ _ _ _) (scaleMat_congr_matEq (rationalEq_refl _) head))
 
 theorem prefixMap_intertwines (v : PTm n)
@@ -70,6 +70,7 @@ theorem prefixMap_intertwines (v : PTm n)
     subst_prefixMap,subst_hornerCompanion,subst_axis]
   exact prefixMap_shift _ hj h
 
+#print axioms scalarHorner_vector_step
 #print axioms prefixMap_shift
 #print axioms prefixMap_intertwines
 
