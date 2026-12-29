@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,747 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,748 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -487,6 +487,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalRowSelector`](Local/RationalRowSelector.lean) | Local matrix congruences | Given integer T and a q-integral row L with LT ≡ bL modulo a prime q, `actsLeft_selector` evaluates the shifted matrix power by (b−a)^(q−1) on L. The selector has integer entries and stays in the regular algebra when T belongs to it. |
 | [`Analysis/LinearAlgebra/Local/RationalEigenComplement`](Local/RationalEigenComplement.lean) | Local matrix congruences | If LA ≡ bL modulo p^k and a+b = 1, `actsLeft_complement` gives L(I−A) ≡ aL. Given a p-integral X with LX ≡ I, `read_normalized` reads the scalar from LAX at the same precision. |
 | [`Analysis/LinearAlgebra/Local/RationalMaskedProduct`](Local/RationalMaskedProduct.lean) | Matrix products | For a binary mask, `product_skip` preserves the exact code of the accumulated product and `product_take` multiplies by the selected factor on the left. Theorem `product_closed` preserves integer entries and membership in the regular algebra when the selected factors satisfy both properties. |
+| [`Analysis/LinearAlgebra/Local/RationalFactoredMask`](Local/RationalFactoredMask.lean) | Matrix products | For rational factors selected by bits, `multiply_condVal_pair` selects their product by the conjunction of the bits. Theorem `factored_mask` combines five tests on a coefficient, an indicator and a weight into a single mask on the coefficient times the weight. |
 | [`Analysis/LinearAlgebra/Local/RationalResidueProjector`](Local/RationalResidueProjector.lean) | Local projectors | For prime p and integer A, `projects_of_rows` proves (I−A)A ≡ 0 mod p when H has a p-integral left inverse modulo p and each row vanishes or is a p-integral left eigenrow of A with scalar zero or one modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectedDual`](Local/RationalSelectedDual.lean) | Local matrix congruences | For prime p and a valid list of row indices, `dual_modAt` assembles pairings equal to the Kronecker delta modulo p^e into a right inverse of the selected submatrix. Theorem `columns_integral` transfers p-integrality from individual columns to their table. |
 | [`Analysis/LinearAlgebra/Local/RationalIndexWitness`](Local/RationalIndexWitness.lean) | Field norm reduction | For integer m × m matrices with m ≥ 1, LB = uA and abs(det L) = tu with positive coprime t,u, `index_witness` gives abs(det A) = ts and abs(det B) = su^(m−1) with 1 ≤ s ≤ C if 1 ≤ abs(det A) ≤ C·root(t,m)^m. |
