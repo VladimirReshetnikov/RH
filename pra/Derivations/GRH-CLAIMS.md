@@ -6461,6 +6461,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCyclicResidue`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCyclicResidue.lean) | For prime p, `rationalLift_mul_modAt` shows that lifting a packed product agrees with multiplying the lifts modulo pᵏ. For in-range square codes X and Y, `liftedPowerTrace_cyclic` gives identical power trace residues modulo pˢ on XY and YX for every s ≤ k and every natural exponent. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSampleTrace.lean) | For prime p, `pieceClass.powerTrace` identifies each power trace of a decoded sample with that of the ordinary lift of its code. Given p-integral coefficients, `shearPiece.powerTraceResidue` recovers the original member’s power trace residues modulo p⁴ᵃ⁺¹ from this lift. |
 | [`Analysis/LinearAlgebra/Local/RationalPowerSignature`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerSignature.lean) | For prime p, `traceSignature` stores tr(Aⁱ) modulo pᵏ for 1 ≤ i ≤ N in a natural number below (pᵏ)ᴺ. Theorem `traceSignature_eq_of_modAt` gives equal signatures for p-integral matrices congruent modulo pᵏ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignature`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignature.lean) | For in-range square codes modulo pᵏ with p prime and s ≤ k, `liftedSignature_cyclic` gives equal signatures modulo pˢ for XY and YX. Given p-integral coefficients, `shearPiece.signature` recovers a member’s signature modulo p⁴ᵃ⁺¹ from its code modulo p⁵ᵃ⁺¹. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35016,6 +35017,12 @@ For prime p, [`traceSignature`](Lean/IPRADerivations/Analysis/LinearAlgebra/Loca
 power traces modulo pᵏ into a natural number below (pᵏ)ᴺ.
 Theorem [`traceSignature_eq_of_modAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerSignature.lean) gives equal signatures
 for p-integral matrices congruent modulo pᵏ, for any N.
+
+For in-range square codes X and Y modulo pᵏ with p prime,
+[`liftedSignature_cyclic`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignature.lean) gives equal signatures of XY and
+YX modulo pˢ whenever s ≤ k. With p-integral coefficients,
+[`shearPiece.signature`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignature.lean) recovers the signature of K modulo
+p⁴ᵃ⁺¹ from its piece code modulo p⁵ᵃ⁺¹.
 
 #### Evaluating products and intertwining equations
 
