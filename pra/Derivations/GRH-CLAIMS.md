@@ -6731,6 +6731,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalMatchedFibers`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalMatchedFibers.lean) | Suppose masks agree across two lists whenever the tags match. Given a retained left index, a matching right index and equal unmasked sums at that tag, `matchingMasks.full` certifies that both fibers are retained in full with equal sums. Theorem `fullFiber.swap` reverses the comparison. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedListedBit.lean) | The bit `listedBit` combines invertibility modulo p with membership in the list of signatures. For prime p, a selected shear cell and two p-integral matrices whose keys match at signature precision, `pieceClass.listedBit_eq` gives the same bit on both sides independently of the weight. |
 | [`Analysis/LinearAlgebra/Local/RationalBitProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBitProduct.lean) | By `masked_product`, selecting a weight v by A·B gives the same rational value as selecting by B and then multiplying by the bit A. Only A must be a bit. The weight can use any rational code. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyMaps`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyMaps.lean) | For prime p and s = 2(4a + 1) + (mh)², `sourceTag` and `targetTag` assign keys to the same (pˢ)^(m²) matrix codes. Both maps take values below the common bound for pairs of matrix codes. Theorem `rawWeight_at` recovers the original weight at each index. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36787,6 +36788,12 @@ For a bit A, [`masked_product`](Lean/IPRADerivations/Analysis/LinearAlgebra/Loca
 rational code of A with selection by B. The result has the same
 rational value as selection by A·B. This holds for any weight
 code even when multiplication changes its representation.
+
+Put s = 2(4a + 1) + (mh)² and enumerate all (pˢ)^(m²)
+matrix codes. The maps [`sourceTag` and `targetTag`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyMaps.lean) take
+the two keys of the canonical lift at each index. For prime p
+their values lie below the same bound. Both sides can read
+the same unfiltered weight at each index.
 
 #### Evaluating products and intertwining equations
 
