@@ -6449,6 +6449,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitSum.lean) | For p ≥ 2, m ≥ 1 and arbitrary weights A and values D, `massSum_density` identifies the normalized mass sum with `unitSum`, the sum of A(X) D(X) over packed units. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitRecord`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnUnitRecord.lean) | For prime p and m ≥ 1, `unitRecord_point` gives C times the sum of D over selected units of residue X. With p-integral coefficients, `unitRecord_valid` uses cyclic symmetry at level p⁵ᵃ⁺¹ and `unitRecord_of_conjugate` uses conjugation invariance there. |
 | [`Analysis/LinearAlgebra/Local/RationalTraceCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceCongruence.lean) | For prime p, `trace_bound` passes a common entry valuation bound to the trace and `trace_modAt` preserves congruence modulo pᵏ. By `trace_nontrivial`, excluding 0 and cm for the trace excludes 0 and cI for an m × m matrix. |
+| [`Analysis/LinearAlgebra/Local/RationalPowerTraceResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerTraceResidue.lean) | For prime p and p-integral square matrices A ≡ B modulo pᵏ, `power_modAt` gives Aⁱ ≡ Bⁱ for every natural i. By `powerTraceResidue_eq_of_modAt` their trace residues agree at the same precision. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34950,6 +34951,11 @@ Thus [`trace_modAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalT
 If tr(A) differs from both 0 and cm modulo pᵏ, then
 [`trace_nontrivial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTraceCongruence.lean) rules out A ≡ 0 and A ≡ cI at the
 same precision for an m × m matrix A and natural c.
+
+For p-integral matrices A ≡ B modulo pᵏ,
+[`power_modAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerTraceResidue.lean) gives Aⁱ ≡ Bⁱ for every natural i.
+By [`powerTraceResidue_eq_of_modAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerTraceResidue.lean), the residues of
+tr(Aⁱ) and tr(Bⁱ) agree modulo pᵏ.
 
 #### Evaluating products and intertwining equations
 
