@@ -6752,6 +6752,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyProducts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyProducts.lean) | For prime p and p-integral P and R, `forwardKey_lift` and `reverseKey_lift` compute the keys of an in-range canonical lift by packed products with the reductions of P and R modulo pᵏ. For k ≥ 1, both keys of the identity lift equal the pair of reductions. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyTranslation.lean) | For prime p, k ≥ 1 and p-integral P and R, suppose the forward key of the unit X matches the reverse key of the unit Y modulo pᵏ. Theorems `forwardKey_translate` and `reverseKey_translate` reduce the key tests on XZ and YZ to tests on Z against the corresponding identity key for every matrix code Z. |
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalFiberTranslation`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalFiberTranslation.lean) | Suppose f permutes the first N indices and t(f(i)) = a exactly when t(i) = b. Theorem `translated_sum` writes the sum of W over the fiber of a as the sum of W(f(i)) over the fiber of b. Arbitrary signed rational weights and encodings are allowed. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceTranslation.lean) | For a selected shear cell at prime p, take units X and Y with matching keys at signature precision. Theorems `pieceClass.sourceTranslation` and `pieceClass.targetTranslation` verify the test identities for the source and target tags under left multiplication by X and Y, respectively. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36925,6 +36926,13 @@ exactly when t(i) = b. Then [`translated_sum`](Lean/IPRADerivations/Analysis/Rat
 the sum of W over the fiber of a as the sum of W(f(i)) over
 the fiber of b. The weights can have either sign and need no
 particular encoding.
+
+In a selected shear cell at prime p, take a pair of units X
+and Y whose keys match at signature precision. Theorems
+[`pieceClass.sourceTranslation` and `pieceClass.targetTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceTranslation.lean)
+verify the required test identities for the two tag maps.
+The permutations multiply on the left by X and Y, respectively,
+on the full space of matrix codes.
 
 #### Evaluating products and intertwining equations
 
