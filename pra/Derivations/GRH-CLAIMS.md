@@ -6214,6 +6214,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalTensorClearing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTensorClearing.lean) | If pᵃX and Y are p-integral, `cleared_matKron` shows that pᵃ(X ⊗ Y) is p-integral. In particular, `cleared_tensorBasisChange` carries a clearing exponent for UV⁻¹ to (UV⁻¹) ⊗ I. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBoundedReadings`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBoundedReadings.lean) | For two readings of the same field action at common precision, `commonReading_change_of_le` obtains the pair of evaluated arrows at precision 2e + a + 1 when a bounds both section exponents. The section congruences supply the clearing bounds for both tensor changes of basis. |
 | [`Analysis/LinearAlgebra/Local/RationalLevelMultiple`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelMultiple.lean) | For p-integral X, k ≥ 1 and p ∤ D, `patchFactor_residue` gives a natural multiplier ℓ ≡ 1 modulo pᵏ. Theorems `patchFactor_multiple` and `patchQuotient_integer` give ℓX = DY with Y an integer matrix. Thus ℓX is integral at every prime. |
+| [`Analysis/LinearAlgebra/Local/RationalSquareZeroPatch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareZeroPatch.lean) | For p-integral X with X² = 0, take M = p⁻ᵃX and N = p⁻ᵃℓX. If a + k ≥ 1 and ℓ ≡ 1 modulo pᵃ⁺ᵏ, `square_zero_patch` gives (I + M)(I − N) ≡ (I + N)(I − M) ≡ I modulo pᵏ. The factors I + N and I − N are exact inverses. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33789,6 +33790,18 @@ inverse of Ds modulo pᵏ. The [multiplier ℓ = iDs](Lean/IPRADerivations/Analy
 satisfies ℓ ≡ 1 modulo pᵏ. Moreover ℓX = DY exactly, where
 Y = i(sX) is an integer matrix. Thus ℓX is integral at every
 prime and agrees with X modulo pᵏ.
+
+#### Rescaling a square-zero numerator
+
+Suppose X is p-integral with X² = 0. Take a + k ≥ 1 and
+ℓ ≡ 1 modulo pᵃ⁺ᵏ. Put M = p⁻ᵃX and N = p⁻ᵃℓX. The matrices
+I + N and I − N are exact inverses because N² = 0.
+
+The mixed products MN and NM vanish as well, so (I + M)(I − N)
+and (I + N)(I − M) differ from I by M − N and N − M respectively.
+Since pᵃ⁺ᵏ divides ℓ − 1, the factor p⁻ᵃ(ℓ − 1) is a multiple of pᵏ. Thus
+[`square_zero_patch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareZeroPatch.lean) gives both products
+congruent to I modulo pᵏ.
 
 #### Weighted row tests by reversible shears
 
