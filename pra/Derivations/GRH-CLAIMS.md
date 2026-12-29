@@ -6439,6 +6439,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassRecord`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassRecord.lean) | For prime p and m ≥ 1, `massLift_valid` turns a scalar record with p-integral coefficients and a central function at its refined level into a valid residue record. Theorem `massLift_point` preserves its contribution at every X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassList`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassList.lean) | For prime p and m ≥ 1, `massList_residueList` lifts a list of valid scalar records to a residue list of the same length using one action program. Each entry can select its own refinement level. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassPoints`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassPoints.lean) | For prime p and m ≥ 1, `massList_point` identifies each lifted contribution at X with its scalar value. By `massList_sum` the lifted point sum equals `massPointSum` at every X for the same valid list. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnScalarApproximation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnScalarApproximation.lean) | For prime q, d ≥ 1, p ≥ 2, j < f and valid outer indices, `section_rows_of_mass` gives exact membership of the shifted section in the radical Gram row space if a valid scalar list approximates the fixed trace difference within the computed tolerance at every local rank. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34889,6 +34890,19 @@ At every X, [`massList_point`](Lean/IPRADerivations/AnalyticNumberTheory/Modular
 contribution with its scalar value. Thus [`massList_sum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleMassPoints.lean)
 gives equality of the full point sums for the same list
 at every X, including for an empty list.
+
+Fix prime q and d ≥ 1. For each local rank v compare the
+fixed trace difference with the sum of a single valid
+scalar list at W(v)⁻¹. By [`massTraceError_lift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnScalarApproximation.lean), lifting
+the list preserves the error bound. At the tolerance
+1/T computed from the section and the radical Gram matrix,
+[`traceApproximation_of_mass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnScalarApproximation.lean) gives a trace approximation
+without separate action or commutation witnesses.
+
+For p ≥ 2, j < f and in-range outer indices r and t,
+[`section_rows_of_mass`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnScalarApproximation.lean) then places the shifted section
+in the radical Gram row space exactly. A valid list meeting
+the bound at every v remains a hypothesis.
 
 #### Evaluating products and intertwining equations
 
