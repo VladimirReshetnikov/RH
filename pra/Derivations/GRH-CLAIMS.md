@@ -6405,6 +6405,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalFixedColumnsSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFixedColumnsSum.lean) | If UᵢV = V for every i < N, `fixedColumns_sum` gives (∑ᵢ Uᵢ)V = NV. For N ≥ 1, `fixedColumns_avg` shows that the average fixes V. |
 | [`Analysis/LinearAlgebra/Matrices/RationalOrbitRetraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitRetraction.lean) | Suppose left multiplication by each Uᵢ permutes the family and row r of VS equals row r of some Uᵢ. With this witness for every row, `orbitRepresentatives_project` gives V(SC) = C for C = ∑ᵢ Uᵢ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRefinementAverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRefinementAverage.lean) | Let E be the average of the Uᵢ and L = SE. If N ≥ 1, SV = I and all Uᵢ fix V, then `averageReader_left` gives LV = I. The left action and row representative hypotheses give VL = E by `averageReader_right`. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRefinementTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRefinementTrace.lean) | If VL = E, XV = VY and LOV = B, `compressed_action_trace` gives tr(YB) = tr(OXE). Under the action and row representative hypotheses, `refinement_trace` computes tr(YB) as the finite average of tr(OXUᵢ) using L = SE. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34646,6 +34647,13 @@ The action and row representative hypotheses give VL = E
 by [`averageReader_right`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRefinementAverage.lean). If N ≥ 1, SV = I and each Uᵢ
 fixes V, then [`averageReader_left`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRefinementAverage.lean) gives LV = I. Together
 these equations make E a projection onto the column space of V.
+
+If VL = E, XV = VY and LOV = B, then [`compressed_action_trace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRefinementTrace.lean)
+gives tr(YB) = tr(OXE). With the action and row representative
+hypotheses and L = SE, [`refinement_trace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRefinementTrace.lean) computes this as
+the finite average of tr(OXUᵢ). When N ≥ 1, SV = I and UᵢV = V
+for every i, [`refinement_trace_of_lifts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRefinementTrace.lean) obtains LOV = B
+from OV = VB.
 
 #### Evaluating products and intertwining equations
 
