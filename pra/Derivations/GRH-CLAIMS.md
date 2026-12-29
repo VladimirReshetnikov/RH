@@ -6747,6 +6747,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartBalances`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartBalances.lean) | The condition `chartBalances` requires balance only for cell codes accepted at their own residues. For prime p, an in-range row, p-integral selected coefficients and raw weights central on units at signature precision, `chartBalances.mass` identifies the scaled mass at each accepted code with the original mass at its least conjugate. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableBalances`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTableBalances.lean) | For prime p and p-integral selected coefficients, suppose the input weights are central on units at signature precision and satisfy `tableBalances` over all chart records. Theorem `tableBalances.comparison` gives the lattice comparison for the filtered weights at every precision T ≥ 1. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnBalancedTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnBalancedTrace.lean) | Take prime q, d ≥ 1, dh ≥ 1, a resolved family over a field, a at least the shared depth and a unit basis eigenrow of precision at least s = 2(4a + 1) + (dh)². With raw weights central on units modulo qˢ and balanced at the selected cells, `traceApproximation_of_balances` needs only the coarse bound 1/(2T) on filtered masses for trace scale T. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTraceDifferenceSums`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceDifferenceSums.lean) | When each signed weight agrees in rational value with a difference of two traces, `traceDifferenceWeights.sum_eq` computes the total as a difference of sums. Theorem `traceDifferenceWeights.sum_intertwine` applies the rectangular intertwining identities separately to the two components, which may have different dimensions and normalizations. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -36883,6 +36884,16 @@ the fixed trace at v by 1/(2T). The theorem derives the trace
 approximation from these hypotheses. Constructing weights with
 the stated centrality, balances and coarse bound remains open
 in this argument.
+
+To compare signed weights expressed as differences of two
+traces, use [`traceDifferenceWeights.sum_eq`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceDifferenceSums.lean) to subtract
+the component sums. Each input need only agree in rational
+value with its difference. For each component, assume the
+rectangular product and intertwining identities for the two
+tables being compared. Then
+[`traceDifferenceWeights.sum_intertwine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceDifferenceSums.lean) gives equal signed
+totals. The two components can use different dimensions and
+normalizations.
 
 #### Evaluating products and intertwining equations
 
