@@ -5923,6 +5923,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalGeneratorDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGeneratorDeterminant.lean) | Given generator cuts and marks, slot data and fixed restrictions to coarse coordinates, `restricted_determinants_of_generatorRows` obtains equal dimensions and determinants of the marked restrictions from generator rows through the first selected dimension. |
 | [`GRH/Completion/OrdinaryQueryGeneratorDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratorDeterminant.lean) | With the ordinary supply guard, two compatible query generators, their restrictions to the specified coarse tests and marks, and the generator rows through the first selected dimension, `query_determinants_of_generators` gives equal column counts and projected test determinants. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameGeneratorCut`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameGeneratorCut.lean) | For prime p and t ≥ 2, compatible paths and charts, positive stabilizer sizes, labelled reversals and a generator commuting with both line operators give `stabilizer_generator_cut`. Theorem `chart_meanRestriction` uses the computed quotient and the two compression identities. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPowerIntertwine`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPowerIntertwine.lean) | Modulo p ≥ 2, `matrixPower_intertwine` carries AV = VB to AᵏV = VBᵏ and `matrixPower_cancel` carries AB = I to AᵏBᵏ = I. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarLine`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarLine.lean) | If AV = 0, `scalar_line_action` gives (A + aI)V = Va. For prime p and 0 < a < p, `scalar_line_unit` constructs the inverse scalar action. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPowerObstruction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPowerObstruction.lean) | For V nonzero, `matrixPower_ne_zero_of_subspace` rules out Aᵏ = 0 if AV = VB and B has a right inverse. Theorem `matrixPower_ne_zero_of_quotient` uses VA = BV and a left inverse. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLineFlag`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLineFlag.lean) | `lineFlag_product` composes the actions on a common line and quotient, preserving left invertibility on the quotient. A factor killing the line makes the product kill it. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLinePowers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLinePowers.lean) | Over a prime field, `lineFlag_shift_power_ne_zero` excludes nilpotence of every scalar shift of a matrix killing a nonzero line and inducing an invertible action on a nonzero quotient. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTriangularFlag`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTriangularFlag.lean) | For an upper block triangular matrix with invertible tail block, `triangular_lineFlag` reads the first coordinate and tail actions. Theorem `axis_and_tail` gives nonzero coordinate maps when the tail has positive dimension. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLineWord`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLineWord.lean) | Over a prime field, `translated_word_shift_power_ne_zero` rules out nilpotent scalar shifts of Aₖ⋯A₀B. Each Aᵢ kills the common line, B preserves it, and all factors act invertibly on the common quotient. The line and quotient must be nonzero. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrimeAnnihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrimeAnnihilator.lean) | For a reduced word C of this form on the first axis and tail in prime dimension n over a prime field, `translated_word_no_power_annihilator` gives H(C)ʲ ≠ 0 for a monic polynomial H of degree d with reduced coefficients when j ≥ 2 and jd = n. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32202,6 +32210,27 @@ cut spaces. The
 and a retraction from the computed chart classes. Identifying that
 model with the arithmetic actions, verifying the two compressions on
 each side and proving the product rows remain open.
+
+#### An obstruction in prime dimension
+
+Over a prime field, let C = Aₖ⋯A₀B act in dimension n = 1+t with
+t ≥ 1. Each Aᵢ kills the first coordinate line, B preserves it, and
+all factors induce invertible maps on the tail quotient. The
+[coordinate maps](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTriangularFlag.lean) are nonzero. The
+[product law](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLineFlag.lean) applies to a [nonempty word](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLineWord.lean)
+whose factors can vary along the path, including k = 0 for one step.
+
+For a nonzero residue a, C + aI acts [invertibly on the line](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScalarLine.lean).
+For a = 0 use the quotient. [Intertwining passes to powers](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPowerIntertwine.lean),
+so [either witness](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPowerObstruction.lean) rules out
+[a vanishing power of the shift](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLinePowers.lean).
+
+If n is prime, j ≥ 2 and jd = n, then d = 1. For a monic polynomial H
+of degree d over the residue field, H(C) is therefore a scalar shift.
+Theorem [`translated_word_no_power_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrimeAnnihilator.lean)
+gives H(C)ʲ ≠ 0 for the reduced matrix. The argument leaves
+Cayley–Hamilton, descent of an annihilating relation to this reduction
+and the global arithmetic application open.
 
 #### A prime product for the selected progression
 

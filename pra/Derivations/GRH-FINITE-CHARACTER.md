@@ -1793,6 +1793,21 @@ model to the query still requires the arithmetic realization, preservation
 of the actions by $K,T$, the two restriction identities on each side
 and the product rows.
 
+### A local obstruction to a power annihilator
+
+Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix
+$C=A_k\cdots A_0 B$ in prime dimension $n=1+t$ with $t\ge 1$.
+The [nonempty word](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLineWord.lean) allows a different factor at each
+step. Every $A_i$ kills the first coordinate line, $B$ preserves it
+and all factors act invertibly on the tail quotient.
+
+For a monic $H$ of degree $d$ over $\mathbf F_p$, the conditions
+$j\ge 2$ and $jd=n$ force $H(C)=C+aI$. With $a\ne 0$ the line
+action is invertible. With $a=0$ the quotient action is invertible.
+Thus [the reduced matrix satisfies $H(C)^j\ne 0$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrimeAnnihilator.lean).
+The local result leaves Cayley–Hamilton, descent of the annihilating
+relation and the arithmetic realization of the word open.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
