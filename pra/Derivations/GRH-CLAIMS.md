@@ -6821,6 +6821,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedEquivalence`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedEquivalence.lean) | Assume prime p, p-integral selected coefficients, an in-range row, a multiplicative action and a commuting test. Given inverse maps of fixed spaces respecting the test and matching unit actions, `chartHit.transfer_of_equivalence` gives a transfer at one hit and `chartTransfers_of_equivalence` gives transfers for the entire chart. |
 | [`Analysis/LinearAlgebra/Local/RationalIntertwiningCorrection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwiningCorrection.lean) | Suppose PR = RP = sI, with s possibly zero. Set X′ = XFP + RYG and Y′ = PXF + YGR. Then `corrected_intertwine` gives PX′ = Y′P and X′R = RY′. At prime p, `corrected_integral` gives p-integral outputs for p-integral inputs. |
 | [`Analysis/LinearAlgebra/Local/RationalCorrectionPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCorrectionPrecision.lean) | For prime p with p-integral F and G satisfying FP + RG = PF + GR = I, assume PX ≡ YP and XR ≡ RY modulo pᵏ. Then `corrected_precision` gives X′ ≡ X and Y′ ≡ Y modulo pᵏ. |
+| [`Analysis/LinearAlgebra/Local/RationalFrameCorrection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameCorrection.lean) | For a split local frame at prime p put P = BC + pᵃDU and R = pᵃP⁻¹. For p-integral X and Y with PX ≡ YP and XR ≡ RY modulo pᵏ, `corrected_frame` constructs p-integral X′ ≡ X and Y′ ≡ Y at full precision k with X′ = P⁻¹Y′P exactly. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37375,6 +37376,12 @@ are X′ − X = (RY − XR)G and Y′ − Y = (PX − YP)F. Thus if
 PX ≡ YP and XR ≡ RY modulo pᵏ, [`corrected_precision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCorrectionPrecision.lean)
 gives X′ ≡ X and Y′ ≡ Y at the same precision. Only F and G
 need to be p-integral for this estimate.
+
+For a split local frame at prime p take F = BC, G = DU,
+P = F + pᵃG and R = pᵃP⁻¹. Given p-integral X and Y satisfying
+both congruences, [`corrected_frame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFrameCorrection.lean) supplies p-integral
+X′ and Y′ in the original residue classes with X′ = P⁻¹Y′P.
+Changing both matrices preserves all k digits even when k < a.
 
 #### Evaluating products and intertwining equations
 
