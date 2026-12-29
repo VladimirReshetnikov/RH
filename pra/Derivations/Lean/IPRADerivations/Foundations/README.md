@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **784 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **785 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -749,6 +749,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 - [Degree-compression inequality budgets](CompressedDegreeBudgets.lean) collects pure `Foundations/` helpers for Horner degree compression bounds at arbitrary arity `n`: `le_succ_pred_of_one_le`, `le_succ_of_le_self`, `le_double_left`, `le_one_succ`, `zle_scale_shift_of_le`, and `le_pred_lt_of_one_le` (6 theorems, `0` `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports, `[propext, Quot.sound]`).
 - [Prefix-shift and frame-slice valuation budgets](PrefixShiftAndFrameBudgets.lean) collects pure `Foundations/` helpers for splitting signed valuation shifts across diagonal-prefix scaling and weakening degree bounds at arbitrary arity `n`: `zt_sub_add_cancel`, `zt_add_sub_cancel`, `zle_sub_of_le_add`, `zle_add_of_sub_le`, `zle_rank_shift_split`, and `le_succ_of_le` (6 theorems, `0` `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports, `[propext, Quot.sound]`).
 - [Diagonal-split and correction valuation budgets](DiagonalSplitAndCorrectionBudgets.lean) collects pure `Foundations/` helpers for nonnegative shift ordering and column-range transitivity at arbitrary arity `n`: `zle_zero_ofNat`, `zle_neg_of_zero_le`, `zle_sub_le_of_zero_le`, `le_trans_three`, `one_le_of_one_le_le`, and `zle_nonneg_add` (6 theorems, `0` `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports, `[propext, Quot.sound]`).
+- [Split-buffer and frame-product valuation budgets](SplitBufferAndFrameProductBudgets.lean) collects pure `Foundations/` complementary cancellation helpers at arbitrary arity `n`: `zt_neg_zero`, `zt_add_neg_cancel`, `zt_neg_add_cancel`, `zle_neg_add_of_le`, `zle_add_of_le_sub`, and `zle_zero_of_eq_zero` (6 theorems, `0` `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports, `[propext, Quot.sound]`).
 - [Weighted shift and constant-factor valuation budgets](WeightedShiftAndConstantBudgets.lean) collects pure `Foundations/` add-succ bounds, nonneg-scaled negative-product monotonicity, and zero column-shift cost helpers at arbitrary arity `n` (6 theorems, `0` `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports, `[propext, Quot.sound]`).
 - [Factorized valuation budgets and product bounds](FactorizedValuationBudgets.lean) combines three signed valuation estimates, reassociates exponents, and derives p < N + AB + 1 from p ≤ AB.
 - [Power commutation, zero-slack cleared bounds, and unit-power helpers](PowerCommutationAndZeroSlack.lean) collects pure `Foundations/` exponent-commutation identities, zero-slack cleared fraction inequalities, unit-base power simplification, and paired power denominator positivity at arbitrary arity `n` (`pw_comm`, `zero_slack_cleared_le`, `zero_slack_den_pos`, `pw_one_base`, `le_mul_one_of_le`, `unit_power_cleared_le`, `pw_den_pos_pair`).
