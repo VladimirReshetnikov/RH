@@ -6280,6 +6280,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalBoundedArrowCode`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBoundedArrowCode.lean) | Left multiplication by the identity gives one matrix code per rational matrix. For a valid pair of canonical codes at most C, `valid.bound` bounds the pair, `swap_swap` recovers it after two exchanges and `valid.ext` gives equality of codes from equality of the two matrices. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIndexedMark`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIndexedMark.lean) | For prime p, e ≥ 2a, two shear frames and a pair of cleared arrows, `markedArrow_reverse` reverses an in-range move and exchanges the prescribed forward and backward basis changes modulo p. Reversal twice returns the original index. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedCode`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMarkedCode.lean) | For prime p and e ≥ 2a, read a pair of cleared arrows from a bounded canonical matrix pair between two shear frames. A marked move gives equal frame degrees by `markedCode_degree`. For an in-range index, `markedCode_reverse` reverses the index and swaps the original pair, recovering both on the return. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBoundedArrowTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBoundedArrowTest.lean) | The bit test `validBit_iff` recognizes valid matrix pairs. For two m × m integer matrices with entries of absolute value at most H, `valid_of_entries` gives a valid pair of canonical codes with cap `matrixCap` computed from m and H. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33713,6 +33714,13 @@ pairing of its projections, both canonical and at most C.
 It lies below 1 + ⟨C, C⟩. Exchanging the two components twice
 recovers the exact code by [`swap_swap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBoundedArrowCode.lean), and [`valid.ext`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBoundedArrowCode.lean)
 gives code equality whenever both matrices agree.
+
+The bit test [`validBit_iff`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBoundedArrowTest.lean) recognizes exactly the
+valid pairs. For m × m integer matrices whose entries have
+absolute value at most H, [`canon_le_cap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBoundedArrowTest.lean) bounds each
+canonical code by a number computed from m and H. Thus
+[`valid_of_entries`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBoundedArrowTest.lean) supplies a valid pair at this cap.
+An arithmetic application must still give the entry bound.
 
 At the decoded move index, prescribe G and F as the forward
 and backward changes of basis modulo p. For prime p, e ≥ 2a,
