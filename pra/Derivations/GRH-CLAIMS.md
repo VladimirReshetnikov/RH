@@ -6336,6 +6336,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockShearConjugation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockShearConjugation.lean) | Modulo q ≥ 2 with m = b + r, `basisChange_of_partition` obtains inverse block matrices from BC + DU = I and in-range B, D. For a basis of this form and in-range B, U, R, `conjugate_blockShear` gives I + (BR)U. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPlaneBasis`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPlaneBasis.lean) | For a local plane at prime p, `localPack_plane_partition` preserves BC + DU = I modulo pᵗ for t ≥ 1. When m = b + r, `localPack_plane_basis_at` gives the packed basis and its inverse at that precision. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameLabel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameLabel.lean) | For p-integral B, Z and U at prime p, `localPack_shear_embed` computes I + (BZ)U modulo pᵗ for t ≥ 1. In a local plane with m = b + r, `localPack_frameLabel` identifies the shear of a lifted label modulo p with the conjugate of the standard block shear. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceColumns`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceColumns.lean) | Theorem `pieceAverage_columns` expresses the average of the translated trace sums as the weighted sum of column averages. For prime p, p-integral coefficients, a selected code and the simultaneous action and commutation laws, `pieceSum_columns` gives this expression for the unshifted sum. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34200,6 +34201,14 @@ factors. Take a local plane with m = b + r and let Z lift
 an in-range b × r label R modulo p. Then [`localPack_frameLabel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameLabel.lean)
 identifies the packed shear at t = 1 with K S(R) L, where
 S(R) is the standard block shear with the original label R.
+
+For each scaled code j, first average its matrix test over
+the labels R. Weight that column average by tr(O V(j)) and
+sum over j. By [`pieceAverage_columns`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceColumns.lean), this gives the average
+of the translated trace sums. If p is prime, the coefficients
+are p-integral, a code is selected and the action and commutation
+laws hold for every label, [`pieceSum_columns`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceColumns.lean) identifies this
+weighted sum of column averages with the unshifted trace sum.
 
 #### Evaluating products and intertwining equations
 
