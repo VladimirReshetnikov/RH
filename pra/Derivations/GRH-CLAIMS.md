@@ -6874,6 +6874,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSignatureTrace.lean) | For prime q, d ≥ 1, dh ≥ 1 and a resolved family over a field, take a at least the shared depth and a unit basis eigenrow at signature precision or better. Theorem `traceApproximation_of_signatureEstimates` uses two multiplicative actions with commuting tests and level extensions, a matching prefix of units and signature estimates at twice the trace scale for their signed trace difference. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTracesFromCoefficients`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTracesFromCoefficients.lean) | For rational m × m matrices, `sameCharacteristic.traces` recovers equality of traces of powers 1 through m from equality of the characteristic coefficients. Theorem `sameCharacteristic.of_traces` proves the converse. |
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalGroupingRefinement`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalGroupingRefinement.lean) | Suppose c(i) < K and u(i) = t(c(i)) for all inputs i below N. Theorem `regroup` computes the signed sum at any label j by summing first within classes c and then over the classes with t(c) = j. The final labels need no bound. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureInvariance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureInvariance.lean) | For p-integral m × m matrices at prime p, `signatureIndex.eq_of_code` gives the same selected index for equal codes at signature depth. If m ≥ 1, `signatureIndex.eq_of_traces` gives the same conclusion from equality of the first m power traces. Theorem `signatureIndex.at_code` permits using the canonical lift. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37716,6 +37717,15 @@ below N has a class c(i) below K and label u(i) = t(c(i)).
 Theorem [`regroup`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalGroupingRefinement.lean) gives the sum at any label j in two
 steps. Sum within each class, then sum the class totals for
 which t(c) = j. This requires no bound on the final labels.
+
+At prime p, take p-integral m × m matrices. Theorem
+[`signatureIndex.eq_of_code`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureInvariance.lean) shows that the selected
+index depends only on the residue code at signature depth.
+In particular, [`signatureIndex.at_code`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureInvariance.lean) permits replacing
+the matrix by the canonical lift of its code. For m ≥ 1,
+[`signatureIndex.eq_of_traces`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureInvariance.lean) also gives equal indices
+whenever the first m power traces agree. Both tests preserve
+the chosen index even with repeated signatures or rejection.
 
 #### Evaluating products and intertwining equations
 
