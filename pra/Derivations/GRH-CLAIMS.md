@@ -6421,6 +6421,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRestoration`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRestoration.lean) | For p ≥ 2, m ≥ 1 and valid ranks i, j, `tupleMul_restore` gives (ij⁻¹)j = i. Given ij = k, `tupleMove_of_mul` recovers j by inverse left translation of k. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleDisplacement`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleDisplacement.lean) | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `tupleRepresentative_spec` gives a valid lift t(i) of the reduction of i. Theorem `tupleDisplacement_reaches` sends i to t(i) by inverse left translation by i t(i)⁻¹. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTuplePrincipal`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTuplePrincipal.lean) | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `tupleDisplacement_zero` reduces each displacement to rank zero, the identity. By `tupleDisplacement_fibre`, left translation by the displacement and its inverse preserves every reduction class. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRepetition`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRepetition.lean) | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `tupleDisplacement_mul` gives s(s(i)j) = s(i)s(j). Theorem `displacement_routes` verifies the selector condition for relabelling by displacements over all fine ranks. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34770,6 +34771,12 @@ By [`tupleBase_inverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithm
 preserves inverses. Thus at Q = pᵃ, [`tupleDisplacement_zero`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTuplePrincipal.lean)
 reduces s(i) to rank zero, the identity. By [`tupleDisplacement_fibre`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTuplePrincipal.lean),
 both s(i)j and s(i)⁻¹j reduce to the same rank as j.
+
+As t(s(i)j) = t(j), [`tupleDisplacement_mul`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRepetition.lean) gives
+s(s(i)j) = s(i)s(j). Thus [`displacement_routes`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRepetition.lean) verifies
+the selector condition on all fine ranks. This permits a
+translation in the kernel at every index without enumerating
+the kernel or removing repeated labels.
 
 #### Evaluating products and intertwining equations
 
