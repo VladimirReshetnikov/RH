@@ -6540,6 +6540,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalIntegralComposition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralComposition.lean) | For prime p and p-integral F, G, `composition_integral` gives p-integral coefficients from the shift. Under the composition size bounds, `composition_modAt` gives H(A) ≡ F(B) modulo pᵏ whenever A and B are p-integral and G(A) ≡ B modulo pᵏ. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedComposedChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedComposedChoice.lean) | For p-integral A, B, F and G with G(A) ≡ B modulo p^(4a + 1), `polynomialChoice_compose` transfers a successful shear test by F on B to a p-integral polynomial test on A under the composition size bounds. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedTest.lean) | For a resolved field summand with the required trace match, depth and precision, suppose G(V) agrees with the evaluated cleared block polynomial modulo p^(4a + 1). Given p-integral V and G and the composition size bounds, `resolved_local_test` yields an in-range shear candidate on V with p-integral test coefficients independent of V. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationPowers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationPowers.lean) | For a p-integral block matrix K over a commutative rational algebra and any p-integral right factor D, `rationalEvaluation_power_product` gives ev(KʲD) ≡ ev(K)ʲ ev(D) modulo pᵏ at a unit basis eigenrow of precision k ≥ 1. If ev(D) ≡ sI, `rationalEvaluation_power_scalar` gives s ev(K)ʲ at the same precision. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35501,6 +35502,12 @@ V and G, and choose D ≥ mh(e + 1) with m ≤ D + 1 for a degree bound e
 on G. Under the trace, depth and precision hypotheses for the summand,
 [`resolved_local_test`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResolvedTest.lean) gives an in-range shear candidate on V.
 Its polynomial coefficients are p-integral and independent of V.
+
+At a unit basis eigenrow of precision k ≥ 1 for prime p, let K be
+a p-integral block matrix over a commutative rational algebra and
+D any p-integral right factor. For every exponent j,
+[`rationalEvaluation_power_product`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedEvaluationPowers.lean) gives ev(KʲD) ≡ ev(K)ʲ ev(D)
+modulo pᵏ. If ev(D) ≡ sI, the same precision gives s ev(K)ʲ.
 
 #### Evaluating products and intertwining equations
 
