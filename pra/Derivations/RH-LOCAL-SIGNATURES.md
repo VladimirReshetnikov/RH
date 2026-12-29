@@ -363,6 +363,37 @@ accuracy required per signature. The remaining arithmetic comparison
 must justify the grouped differences even when several polynomials
 share a signature.
 
+### Cancellation by characteristic polynomial
+
+For rational matrices, the first $d$ power traces determine the
+characteristic coefficients. The [converse](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTracesFromCoefficients.lean)
+also holds in iPRA. To recover the trace of power $j$, apply Newton's
+identity at $j$ and remove the terms involving powers $1$ through
+$j-1$. The remaining multiplier is the leading coefficient one.
+No invertibility hypothesis enters this argument.
+
+Let $X_i$ be the local matrix for term $i$ and let $c(i)<M$ be
+its class number. Give each
+occupied class $k$ a matrix $R_k$ integral at $q$. Require that the
+matrix of term $i$ is integral at $q$ and has the same characteristic
+coefficients as $R_{c(i)}$. Then the [signature index](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSignatureInvariance.lean)
+of term $i$ equals that of $R_{c(i)}$, including when the filter
+rejects the class. Write $s$ for this index. The
+[two-stage grouping](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCharacteristicClasses.lean) gives
+
+$$
+\sum_{i<N,\ s(X_i)=j} w_i =
+\sum_{k<M,\ s(R_k)=j}\ \sum_{i<N,\ c(i)=k} w_i .
+$$
+
+The [replacement and cancellation theorems](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedClassCancellation.lean)
+allow a single weight per class equal to its signed total. In
+particular, if the total is zero separately for each class, every
+signature sum vanishes. This applies even when two classes collide
+at the chosen precision. An application to the geometric expansion
+still needs the classwise equalities for its actual weights and
+control of the omitted tail.
+
 ## Proposed construction of the weights
 
 1. **Work at the original level first.** Identify each fixed trace
