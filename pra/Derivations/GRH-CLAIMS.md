@@ -6606,6 +6606,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartPoint`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChartPoint.lean) | For one record and a point X, `splitPoint_chart` writes the contribution as a sum over all matrix codes at the piece modulus. By `chartTerms_at`, code j contributes C times its weight if the chart bit is one, and zero otherwise. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitMinimum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitMinimum.lean) | For any modulus p ≥ 2, `orbitMinimum.spec` exhibits a change of basis attaining the computed conjugate. Theorem `orbitMinimum.le_conjugate` shows its code is least among all conjugates. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIndicator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIndicator.lean) | For prime p, p-integral selected coefficients, an in-range row and well-formed K, `chartIndicator_eq` identifies the chart bit at the piece code guarded by scaled integrality with the split bit for K guarded by equality of its residue modulo p to X. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitWeight`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitWeight.lean) | For any modulus p ≥ 2, `orbitMinimum_invariant` shows that conjugation preserves the least packed conjugate of every in-range code. Evaluating any table at that minimum gives a weight central on the units by `orbitWeight_central`. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35917,6 +35918,13 @@ and a well-formed matrix K. Combine the bit testing integrality
 of the scaled matrix with the chart bit at its piece code.
 By [`chartIndicator_eq`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedChartIndicator.lean), the result equals the split bit
 for K combined with the test that K reduces to X modulo p.
+
+For any modulus p ≥ 2, changing basis preserves the least packed
+conjugate of every in-range code by [`orbitMinimum_invariant`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitWeight.lean).
+The minimum of a unit also passes the unit test by
+[`orbitMinimum_frame`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitWeight.lean). Read any weight table at this
+minimum to get a weight central on the units by
+[`orbitWeight_central`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOrbitWeight.lean).
 
 #### Evaluating products and intertwining equations
 
