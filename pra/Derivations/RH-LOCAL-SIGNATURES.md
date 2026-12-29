@@ -90,6 +90,29 @@ $$
 \end{aligned}
 $$
 
+There is a stronger converse if both lifts may change. Keep $E=BC$
+and $H=DU$ in the following [simultaneous correction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwiningCorrection.lean).
+
+$$
+X'=XEP+RYH,\qquad Y'=PXE+YHR.
+$$
+
+Since $PR=RP=q^a I$, expanding gives $PX'=Y'P$ and $X'R=RY'$ exactly.
+By the two frame identities,
+
+$$
+X'-X=(RY-XR)H,\qquad Y'-Y=(PX-YP)E.
+$$
+
+Thus both changes [vanish modulo the full $q^b$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCorrectionPrecision.lean).
+The construction uses only integral sums and products. It works even
+when $b<a$. In particular, for bounded codes $x,y$ the theorem
+[`frameKeys_iff_conjugateLifts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedConjugateLifts.lean)
+proves in iPRA that their indices match exactly when they admit
+$q$-integral rational lifts $X',Y'$ satisfying $X'=P^{-1}Y'P$.
+This leaves the earlier cancellation estimate useful when the original
+lift $Y$ must stay unchanged.
+
 The [two tests](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySelection.lean)
 therefore agree at a common index. For every selected lift,
 [an opposite lift exists](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyPartners.lean).
@@ -207,24 +230,50 @@ through $T$ extends the two intertwining identities to all columns.
 The [chart theorem](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedEquivalence.lean)
 applies this construction simultaneously to every selected cell.
 
+## Constructing the inverse from the source projection
+
+[`chartTransfers_of_lifts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftTransfers.lean)
+requires only the forward map $E$ in addition to the chart, action and
+commuting test data. It suffices to check four conditions.
+
+1. $E$ is injective on target-fixed matrices.
+2. Every source-fixed matrix has a target-fixed preimage under $E$.
+3. $FE=EF$ on target-fixed columns.
+4. $\rho(X)E=E\rho(Y)$ on those columns for integral lifts with
+   $PX=YP$ and invertible residues. The action reads the residues.
+
+The [simultaneous correction](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftEquivariance.lean)
+extends the fourth condition to all matching unit codes. Pairing each
+source identity code with the target identity then
+[puts the image of $E$ in the source fixed space](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedImage.lean).
+Here $\rho(I)$ fixes target-fixed columns by definition.
+
+Let $J=S/r$ be the source projection. Use the second condition once,
+to find a target-fixed $D$ with $ED=J$. For each source-fixed $X$,
+the columns of $DX$ are target-fixed and $EDX=JX=X$. For each
+target-fixed $Y$, both $DEY$ and $Y$ are target-fixed with the
+same image $EY$. Injectivity gives $DEY=Y$. This
+[constructs the inverse](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedBijection.lean)
+needed for the two transfers.
+
 ## Application to the local representation
 
-A proposed construction at a split place uses the principal subgroup $K_b$ at depth $b$. Put
-$M=K_b(P^{-1}K_bP)$ and $M'=PMP^{-1}$. In the frame basis the expected
-identity fibres are $M/K_b$ and $M'/K_b$. Indeed, in coordinates
-$P=\operatorname{diag}(I_u,q^a I_v)$, the equations $PZ=P$ and
-$ZR=R$ modulo $q^b$ leave only the lower left block free. Its entries
-are multiples of $q^{b-a}$, so the expected order is $r=q^{auv}$.
-The other test leaves the upper right block free with the same order.
+Let $K_b$ be the principal subgroup at depth $b$. We now have an
+[exact description of both identity fibres](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityLifts.lean)
+in terms of rational lifts. A source code belongs to its identity
+fibre exactly when it has a lift $X'$ with $PX'P^{-1}\equiv I$
+modulo $q^b$ and both matrices integral at $q$. For a target code
+the condition is $P^{-1}Y'P\equiv I$ with the same integrality
+requirements. The opposite lift is constrained only modulo $q^b$.
 
-On the corresponding fixed spaces take $E=\rho(P^{-1})$ and
-$D=\rho(P)$. This needs an ambient local action since $P$ need not
-be an integral unit. The outstanding steps are to identify the two
-fibres with the subgroup quotients, prove that conjugation by $P$
-gives the required equivariance for matched units and the away test,
-check the action convention, and justify passing from the actual
-traces to rational data. The finite argument does not require the
-explicit formula for $r$.
+To use an ambient local action, identify these finite descriptions
+with the desired subgroup quotients for $M=K_b(P^{-1}K_bP)$ and
+$M'=PMP^{-1}$. Check the action convention and realize
+$E=\rho(P^{-1})$ on the relevant fixed spaces, including compatibility
+with the away test. Here $P$ need not be an integral unit. One must
+still supply the rational action data and compare their traces with
+the actual traces. The finite proof needs no explicit formula for
+the common order $r$.
 
 For an extension of the finite action by zero off the units,
 the packed proofs already give [closure under multiplication](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearFrame.lean)
