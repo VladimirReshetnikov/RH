@@ -6157,6 +6157,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalShearReduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearReduction.lean) | For p-integral K, B, C, D, U, Z, R with BC + DU = I, let W = CKB, T = UKD and pᵃM = BZU. If UKB vanishes at precision 2a + k and WZ + pᵃWR ≡ ZT at precision a + k, `shear_reduction` gives a p-integral (I + M)K(I − M) congruent to K(I + BRU) modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalMovedBlocks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMovedBlocks.lean) | Assume CB = I, UD = I, UB = 0 and p-integral Z. If UKB vanishes at precision a + k, `moved_blocks` shows that conjugation by I + p⁻ᵃBZU preserves CKB and UKD modulo pᵏ and UKB exactly. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMotion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMotion.lean) | For a p-integral action in a fixed plane with UKB vanishing at precision 2a + 1, `frameMove_action` gives a p-integral destination with the prescribed change modulo p and unchanged packed diagonal blocks modulo pᵃ⁺¹. Theorem `frameMove_reverse` makes the negated label and solution a valid pair at the destination. |
+| [`Analysis/LinearAlgebra/Local/RationalShearReturn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearReturn.lean) | For UB = 0 and p-integral K, if BXU + BYU vanishes at precision a + k, `opposite_action` shows that successive conjugations by I + p⁻ᵃBXU and I + p⁻ᵃBYU return K modulo pᵏ. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOppositeLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOppositeLift.lean) | For an in-range packed word z modulo pᵏ with k ≥ 1, `rationalLift_opposite` shows that the integer lifts of z and −z sum to zero modulo pᵏ. Theorem `embed_rationalLift_opposite` preserves this congruence after multiplication by p-integral B and U. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearReturn`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearReturn.lean) | For a valid move from a p-integral K in a fixed plane with UKB vanishing at precision 2a + 1, `frameMove_return` proves that the negated pair is valid at the destination, both resulting actions are p-integral and the second agrees with K modulo p. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33249,6 +33252,21 @@ lifts for R and Z in the shear formula. Then
 with K′ ≡ K(I + BRU) modulo p. The diagonal blocks agree modulo
 pᵃ⁺¹, so `frameMove_reverse` gives a valid move (−R, −z) at K′
 in the same frame. Double negation recovers both packed parameters.
+
+#### Returning to the original action modulo p
+
+Suppose UB = 0 and set M = p⁻ᵃBXU and N = p⁻ᵃBYU. If BXU + BYU
+vanishes at precision a + k, then M + N vanishes at precision k.
+Since NM = MN = 0, both (I + N)(I + M) and (I − M)(I − N)
+agree with the identity modulo pᵏ. Thus [`opposite_action`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearReturn.lean)
+returns a p-integral action K to its original residue modulo pᵏ.
+
+For a valid move in the preceding fixed plane, let X and Y be the
+[integer lifts of z and −z](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedOppositeLift.lean) modulo pᵃ⁺¹.
+Their sum vanishes at that precision, as does BXU + BYU. With k = 1,
+[`frameMove_return`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearReturn.lean) shows that the reverse
+pair is valid at the destination and both intermediate and returned
+actions are p-integral. The returned action agrees with K modulo p.
 
 #### Weighted row tests by reversible shears
 
