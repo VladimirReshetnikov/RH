@@ -6328,6 +6328,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceResidue`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceResidue.lean) | For prime p, p-integral coefficients and an in-range label R, `pieceClass.residue_forward` sends conjugation on selected codes to right multiplication of their sample residues by `pieceShift` modulo p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceTest.lean) | For prime p, p-integral coefficients and an in-range label R, `pieceTerm_conjugate` matches the unshifted matrix test on the conjugated code to the shifted test on the original code. Both tests vanish off the selected class. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceSum.lean) | Fix prime p, p-integral coefficients, a selected code and an in-range label R. Let G be its unit modulo p⁵ᵃ⁺¹. If V preserves the identity and multiplication on both sides by G and O commutes with V(G), `pieceSum_shift` equates the sums weighted by tr(O V(j)) for shifts I and the shear of R modulo p. |
+| [`Analysis/LinearAlgebra/Matrices/RationalConstantMatrixAverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstantMatrixAverage.lean) | If all N square matrices equal A entrywise over the rationals, `matSum_constant` gives the sum NA, including for N = 0. For N ≥ 1, `matAvg_constant` gives the average A. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34138,6 +34139,10 @@ Suppose also that O commutes with V(G). Weight each term
 by tr(O V(j)). For any matrix test J, [`pieceSum_shift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceSum.lean)
 equates the [finite sums](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceSum.lean) with shifts I and S. The selected
 code i certifies the permutation used to reindex the sum.
+
+Suppose all N square matrices agree entrywise with A over
+the rationals. Their [sum is NA](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstantMatrixAverage.lean) even for N = 0. If N ≥ 1,
+[`matAvg_constant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstantMatrixAverage.lean) divides this sum by N to recover A.
 
 #### Evaluating products and intertwining equations
 

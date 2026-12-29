@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,654 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,655 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -68,6 +68,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalCountTransport`](Matrices/RationalCountTransport.lean) | Weighted matrix sums | For a source of degree kH with balanced moves, assume that every endpoint selected by move pH + a has raw row S(LₚT). Then `transportBlocks.factors` supplies the normalized factors for the label totals using a single list of moves. |
 | [`Analysis/LinearAlgebra/Matrices/RationalConjugateWeight`](Matrices/RationalConjugateWeight.lean) | Weighted matrix sums | If OA = AO, BA = I and Y = AXB, then `trace_conjugate_of_commute` gives tr(OY) = tr(OX). Theorem `traceWeights_conjugate` equates the corresponding entries of the trace weight list. |
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedReindex`](Matrices/RationalWeightedReindex.lean) | Weighted matrix sums | If a permutation P preserves the weight codes and F(Pj) = G(j) for each j in range, `weighted_reindex` equates the two weighted matrix sums. The families can use different parameters. |
+| [`Analysis/LinearAlgebra/Matrices/RationalConstantMatrixAverage`](Matrices/RationalConstantMatrixAverage.lean) | Weighted matrix sums | If all N square matrices equal A entrywise over the rationals, `matSum_constant` gives the sum NA, including for N = 0. For N ≥ 1, `matAvg_constant` gives the average A. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSylvesterDeterminant`](Matrices/RationalSylvesterDeterminant.lean) | Shifted determinants | For rectangular rational matrices X and Y of compatible sizes, `determinant_identity_add_matMul_comm` proves det(I + XY) = det(I + YX) by multiplying two block matrices in both orders. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdempotentDeterminant`](Matrices/RationalIdempotentDeterminant.lean) | Shifted determinants | For a rational idempotent Q, `determinant_shift` gives det(I + cQ) = (1 + c)^rank(Q). For c > 0, `trace_eq_of_determinant_shift` recovers equality of traces from equality of the shifted determinants. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEqualRankImage`](Matrices/RationalEqualRankImage.lean) | Ranks of nested column spaces | For nested rational idempotents, `eq_of_nested_rank` gives equality from equal ranks. For nested column spaces with a common positive metric, `fixes_of_equal_rank` gives the reverse inclusion even for unequal widths. |
