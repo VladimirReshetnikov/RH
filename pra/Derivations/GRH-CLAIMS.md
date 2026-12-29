@@ -6262,6 +6262,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalCountAssembly`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountAssembly.lean) | Build `countMatrix` from the count rows at each source. Its entries are the natural column totals. From the normalization conditions on supported values, `countValues.counts` and `labelValues.factors` supply the normalized counts and the factors for each label. |
 | [`Analysis/LinearAlgebra/Matrices/RationalArrowMass`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowMass.lean) | For each source give a bijection between two bounded sets of arrow codes. Then `arrowComparison.mass` equates the two total counts. Given a positive entry, `arrowComparison.divide_supported` identifies the quotient codes for equal rational numerators divided by either total. |
 | [`Analysis/LinearAlgebra/Matrices/RationalArrowSupport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowSupport.lean) | Divide each raw row of V by its ordinary arrow count. If every positive entry of a moved count row of mass c selects a raw row U with ordinary mass c, then `rawSupport.normalize` gives the value U/c throughout that support. No positivity is required elsewhere. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCountNormalizer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountNormalizer.lean) | Assume positive degrees and move masses. At every supported endpoint require its ordinary mass to equal the move mass and its degree and weight row to agree with the source. Divide each weight row by its degree and then its ordinary mass. With this Z and the count matrix E, `balancedCounts.product` gives W = EZ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34312,6 +34313,15 @@ with positive count, require Dᵢ = c and row i of V equal to
 U. Then [`rawSupport.normalize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowSupport.lean) gives the quotient row U/c
 there. For a family of moves of positive mass with the same
 U, [`rawRows.normalize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowSupport.lean) supplies all the normalized rows.
+
+For the normalizer Z, divide each row of W first by its
+degree and then by its ordinary arrow count. Require every
+source to have positive degree and each move to have positive
+mass. Every supported endpoint must have the same degree and
+weight row as the source, and its ordinary count must equal
+the move mass. Thus a move from i contributes row i of W
+divided by the degree of i. With E assembled from the count
+rows, [`balancedCounts.product`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountNormalizer.lean) gives W = EZ.
 
 #### Weighted row tests by reversible shears
 
