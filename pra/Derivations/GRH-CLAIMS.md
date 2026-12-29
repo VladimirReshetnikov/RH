@@ -6495,6 +6495,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitCount`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitCount.lean) | For a split table, prime p and p-integral K, `splitCount_of_hit` shows that acceptance by any in-range record forces the sum of the acceptance bits to be one. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitPartition`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitPartition.lean) | For prime p and a split table at the required depth, `splitTable.count` counts every family matrix invertible modulo p exactly once. At any depth, `splitCount_cases` gives zero or one for each well-formed rational matrix and forces p-integrality when the count is one. |
 | [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumError`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumError.lean) | Given a bound on each absolute difference between corresponding rational terms, `errorRow.bound` bounds the absolute difference of the two finite sums by the sum of those bounds. The three rows may use different parameters and denominators. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalAbsoluteErrors`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalAbsoluteErrors.lean) | For rational codes, `two_errors` bounds the absolute difference of the endpoints by the sum of two consecutive error bounds. Theorem `three_errors` adds a third bound. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -35237,6 +35238,11 @@ For each i < N suppose |Fᵢ − Gᵢ| ≤ Eᵢ. Then
 [`errorRow.bound`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumError.lean) gives |∑Fᵢ − ∑Gᵢ| ≤ ∑Eᵢ.
 The three rational rows may use different parameters
 and denominators, and the bound includes N = 0.
+
+For rational codes, [`two_errors`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalAbsoluteErrors.lean) combines bounds e on
+|x − a| and f on |a − y| into the bound e + f on |x − y|.
+With two intermediate values, [`three_errors`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalAbsoluteErrors.lean) adds all
+three bounds.
 
 #### Evaluating products and intertwining equations
 
