@@ -6264,6 +6264,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalArrowSupport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalArrowSupport.lean) | Divide each raw row of V by its ordinary arrow count. If every positive entry of a moved count row of mass c selects a raw row U with ordinary mass c, then `rawSupport.normalize` gives the value U/c throughout that support. No positivity is required elsewhere. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCountNormalizer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountNormalizer.lean) | Assume positive degrees and move masses. At every supported endpoint require its ordinary mass to equal the move mass and its degree and weight row to agree with the source. Divide each weight row by its degree and then its ordinary mass. With this Z and the count matrix E, `balancedCounts.product` gives W = EZ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCountTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCountTransport.lean) | For a source of degree kH with balanced moves, assume that every endpoint selected by move pH + a has raw row S(LₚT). Then `transportBlocks.factors` supplies the normalized factors for the label totals using a single list of moves. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEnumeration`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEnumeration.lean) | For k labels with the same homogeneous count H, `shearRead_spec` and `shearEncode_spec` give inverse maps between indices below kH and valid pairs of a label and a solution word. For q, P ≥ 1, `shearDegree_positive` gives kH ≥ 1. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33379,6 +33380,13 @@ equation WZ = ZT modulo P. Write H for this common count.
 For every j < H, [`shearSelect_spec`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearIndex.lean) gives a
 solution Z at rank j over R. Conversely, `shearIndex_spec` assigns
 each solution a rank below H and recovers it by selection.
+
+Let k be the number of labels. Encode a move (R, Z) as
+R·H + j, where j is the rank of Z at label R. To read an
+index below kH, take its quotient and remainder by H and
+select the word at that rank. Theorems [`shearRead_spec`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEnumeration.lean)
+and [`shearEncode_spec`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEnumeration.lean) give both inverse laws. For q, P ≥ 1,
+[`shearDegree_positive`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearEnumeration.lean) gives kH ≥ 1.
 
 For P = hq with P, q ≥ 2, reverse (R, j) by selecting Z and
 taking the rank of −Z modulo P over the label −R modulo q.
