@@ -1826,6 +1826,24 @@ The [Cayley–Hamilton schema](Lean/IPRADerivations/Algebra/CayleyHamiltonGenera
 The variable-size packed theorem, descent to a relation modulo $Q$
 and the arithmetic construction of the frame remain open.
 
+### Checking the raising steps separately
+
+For $C=A_k\cdots A_0 B$ modulo $Q\ge 2$, fix a prime divisor $p$
+and $V=e_i$. Assume $BR=I$ modulo $Q$ and $BV=VD$ modulo $p$.
+Each [individual step](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisedReduction.lean) must satisfy, modulo $p$,
+
+$$
+U_rV=1,\qquad A_r=(I-V(U_r-V^\top))(I-VV^\top)=I-VU_r.
+$$
+
+The rows may vary. The [nonempty product](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedResidualWord.lean) before $B$
+equals $I-VU_k$ modulo $p$. A coordinate row other than $V^\top$
+detects nonzero powers [without a quotient basis](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisedWord.lean).
+In prime dimension $m=j\deg H$ with $j\ge 2$ and $H$ monic,
+[`raisingSteps_no_power_annihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/FrameRaisedAnnihilator.lean) gives
+$H(C)^j\ne 0\bmod Q$. The arithmetic application still needs these
+step identities and the descent of an annihilating relation to $Q$.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
