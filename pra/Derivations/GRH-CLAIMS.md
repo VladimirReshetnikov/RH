@@ -6324,6 +6324,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPiecePermutation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPiecePermutation.lean) | Any selected code certifies a permutation of all codes by `pieceClass.permutation`. For p-integral coefficients and an in-range label, `pieceClass.conjugate_iff` and `pieceBit_conjugate` give membership and bit invariance even for an empty class. |
 | [`Analysis/LinearAlgebra/Matrices/RationalConjugateWeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConjugateWeight.lean) | If OA = AO, BA = I and Y = AXB, then `trace_conjugate_of_commute` gives tr(OY) = tr(OX). Theorem `traceWeights_conjugate` equates the corresponding entries of the trace weight list. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitTrace.lean) | For a basis change G, H modulo q ≥ 2, assume V preserves the identity and left and right multiplication by G. Then `actsByUnit.conjugation` gives V(GjH) = V(G)V(j)V(H) for every code j in range. If O commutes with V(G), `actsByUnit.trace` preserves the trace weight. |
+| [`Analysis/LinearAlgebra/Matrices/RationalWeightedReindex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedReindex.lean) | If a permutation P preserves the weight codes and F(Pj) = G(j) for each j in range, `weighted_reindex` equates the two weighted matrix sums. The families can use different parameters. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34103,6 +34104,12 @@ Since (GjH)G = Gj, [`actsByUnit.conjugation`](Lean/IPRADerivations/AnalyticNumbe
 V(GjH) = V(G)V(j)V(H) for every in-range code j, including
 singular matrices. If O commutes with V(G), [`actsByUnit.trace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitTrace.lean)
 gives tr(O V(GjH)) = tr(O V(j)).
+
+To [reindex a weighted matrix sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedReindex.lean), take a permutation P of
+the indices below N. Suppose w(Pj) and w(j) have the same code
+and F(Pj) = G(j) as square matrices for every j below N.
+Then [`weighted_reindex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedReindex.lean) gives ∑ⱼ w(j) F(j) = ∑ⱼ w(j) G(j).
+The two families may have different parameters.
 
 #### Evaluating products and intertwining equations
 
