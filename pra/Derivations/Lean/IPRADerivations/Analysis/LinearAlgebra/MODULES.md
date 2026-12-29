@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,546 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,550 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -96,6 +96,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalLocalCompression`](Local/RationalLocalCompression.lean) | Local Sylvester equations | With BC + DU = I and p-integral C, D, K, suppose UZ ≡ 0 and ZB ≡ 0 modulo pᵏ. Then `compress_equation` sends KZ + Y ≡ ZK to (CKB)z + CYD ≡ z(UKD) at the same precision with z = CZD. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaneLabel`](Local/RationalPlaneLabel.lean) | Local Sylvester equations | For p-integral A, B, U, X and natural c with AB ≡ cB and UA ≡ 0 modulo pᵏ, `sandwich_embed` gives A(BXU)(cI − A) ≡ c²BXU modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalSylvester`](Local/RationalLocalSylvester.lean) | Local Sylvester equations | With p-integral complementary frames and the scaled projector and radical congruences, `local_sylvester` cancels two factors of pᵉ from the ambient equation at precision 2e + k to give (CKB)z + HX ≡ z(UKD) modulo pᵏ with z = CZD. |
+| [`Analysis/LinearAlgebra/Local/RationalClearedAction`](Local/RationalClearedAction.lean) | Local Sylvester equations | For c = pᵉ, A = cP and K = dK₀, `cleared_equation` takes K₀Z + H₀PY(I − P) = ZK₀ to c²KZ + dH₀AY(cI − A) = c²ZK. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaneResponses`](Local/RationalPlaneResponses.lean) | Local Sylvester equations | At fixed p, e, k and multiplier H, `allResponses` requires a p-integral Z for every p-integral square input Y, satisfying the radical congruences at precision e + k and the scaled equation at precision 2e + k. |
+| [`Analysis/LinearAlgebra/Local/RationalSmithFrame`](Local/RationalSmithFrame.lean) | Local Sylvester equations | Let c = pᵉ and n = 2e + k. For p-integral A with A² ≡ cA modulo p²ⁿ and A distinct from both zero and cI modulo pⁿ, `smith_plane` gives complementary p-integral frames of positive dimensions with AB ≡ cB and UA ≡ 0 modulo pⁿ. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaneSurjectivity`](Local/RationalPlaneSurjectivity.lean) | Local Sylvester equations | For p-integral A, K with a frame and an ambient response for every p-integral square input, `scaled_onto` gives a p-integral z solving (CKB)z + HX ≡ z(UKD) modulo pᵏ for each p-integral rectangle X, with the same H throughout. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMetricNormZero`](Matrices/RationalMetricNormZero.lean) | Tensor trace tests | For positive rational metrics and an orthogonal projector E, `zero_on_projector` gives AE = 0 from tr(A∗AE) ≤ 0, including rectangular A. Here A∗ is the metric adjoint. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdentityVector`](Matrices/RationalIdentityVector.lean) | Tensor trace tests | For row-major vectorization, `slide` gives (X ⊗ I)vec(I) = (I ⊗ Xᵀ)vec(I). Theorem `zero_of_left` recovers X = 0 if the left side vanishes. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEqualizerTrace`](Matrices/RationalEqualizerTrace.lean) | Tensor trace tests | For positive metrics G and H, let E be an orthogonal projector for G ⊗ H fixing vec(I). If X is self-adjoint for G and its left and right actions agree on the image of E, `zero_of_equalizer_trace` gives X = 0 from tr((X ⊗ Xᵀ)E) ≤ 0. |

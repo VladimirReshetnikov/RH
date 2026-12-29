@@ -6111,6 +6111,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalLocalCompression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalCompression.lean) | With BC + DU = I and p-integral C, D, K, suppose UZ ≡ 0 and ZB ≡ 0 modulo pᵏ. Then `compress_equation` sends KZ + Y ≡ ZK to (CKB)z + CYD ≡ z(UKD) at the same precision with z = CZD. |
 | [`Analysis/LinearAlgebra/Local/RationalPlaneLabel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneLabel.lean) | For p-integral A, B, U, X and natural c with AB ≡ cB and UA ≡ 0 modulo pᵏ, `sandwich_embed` gives A(BXU)(cI − A) ≡ c²BXU modulo pᵏ. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalSylvester`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalSylvester.lean) | With p-integral complementary frames and the scaled projector and radical congruences, `local_sylvester` cancels two factors of pᵉ from the ambient equation at precision 2e + k to give (CKB)z + HX ≡ z(UKD) modulo pᵏ with z = CZD. |
+| [`Analysis/LinearAlgebra/Local/RationalClearedAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClearedAction.lean) | For c = pᵉ, A = cP and K = dK₀, `cleared_equation` takes K₀Z + H₀PY(I − P) = ZK₀ to c²KZ + dH₀AY(cI − A) = c²ZK. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaneResponses`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneResponses.lean) | At fixed p, e, k and multiplier H, `allResponses` requires a p-integral Z for every p-integral square input Y, satisfying the radical congruences at precision e + k and the scaled equation at precision 2e + k. |
+| [`Analysis/LinearAlgebra/Local/RationalSmithFrame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithFrame.lean) | Let c = pᵉ and n = 2e + k. For p-integral A with A² ≡ cA modulo p²ⁿ and A distinct from both zero and cI modulo pⁿ, `smith_plane` gives complementary p-integral frames of positive dimensions with AB ≡ cB and UA ≡ 0 modulo pⁿ. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaneSurjectivity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneSurjectivity.lean) | For p-integral A, K with a frame and an ambient response for every p-integral square input, `scaled_onto` gives a p-integral z solving (CKB)z + HX ≡ z(UKD) modulo pᵏ for each p-integral rectangle X, with the same H throughout. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -32946,6 +32950,28 @@ precision, [compressing by C and D](Lean/IPRADerivations/Analysis/LinearAlgebra/
 gives [Wz + HX ≡ zT modulo pᵏ](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalSylvester.lean)
 with z = CZD. This retains H even when p divides H and permits
 a nonzero upper right block CKD.
+
+#### One multiplier for all rectangular inputs
+
+Set c = pᵉ, A = cP and K = dK₀. From an exact equation
+K₀Z + H₀PY(I − P) = ZK₀, [`cleared_equation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClearedAction.lean)
+gives c²KZ + HAY(cI − A) = c²ZK with H = dH₀. In particular,
+the scale d on the action contributes to H.
+
+Fix p-integral A and K and put n = 2e + k. The iPRA formula
+[`allResponses`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneResponses.lean) requires that for
+every p-integral square Y there be a p-integral Z satisfying this
+last equation modulo pⁿ and ZA ≡ 0, AZ ≡ cZ modulo pᵉ⁺ᵏ.
+Assume A² ≡ cA modulo p²ⁿ and A differs from both zero and cI
+modulo pⁿ. Then [`smith_plane`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithFrame.lean) selects
+complementary frames of dimensions b and m − b with 1 ≤ b < m,
+AB ≡ cB and UA ≡ 0 modulo pⁿ.
+
+With these frames fixed, [`scaled_onto`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaneSurjectivity.lean)
+applies the response hypothesis to Y = BXU for each p-integral
+b by (m − b) matrix X. The resulting p-integral z = CZD solves
+(CKB)z + HX ≡ z(UKD) modulo pᵏ. The frame and H are independent
+of X. This gives solvability for targets HX even when p divides H.
 
 #### A prime product for the selected progression
 
