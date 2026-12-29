@@ -6419,6 +6419,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleQuotient`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleQuotient.lean) | For p, Q ≥ 2 with p ∣ Q and m ≥ 1, `tupleBase_quotient` shows that `lowerRank` intertwines inverse left translation by a valid rank with translation by its reduction. For Q = pᵃ with a ≥ 1, `tupleBase_embeds` supplies `raiseRank` as a section. |
 | [`Analysis/LinearAlgebra/Matrices/RationalActionRelabel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionRelabel.lean) | For a finite left action with label translations L(i) and a selector s commuting with each L(s(i)), `routes_hom` gives a homomorphism from the relabelled action. Theorem `pointAction_reroute` gives the left action law for the selected point matrices. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRestoration`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRestoration.lean) | For p ≥ 2, m ≥ 1 and valid ranks i, j, `tupleMul_restore` gives (ij⁻¹)j = i. Given ij = k, `tupleMove_of_mul` recovers j by inverse left translation of k. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleDisplacement`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleDisplacement.lean) | For Q = pᵃ with p ≥ 2 and a, m ≥ 1, `tupleRepresentative_spec` gives a valid lift t(i) of the reduction of i. Theorem `tupleDisplacement_reaches` sends i to t(i) by inverse left translation by i t(i)⁻¹. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34757,6 +34758,12 @@ For valid tuple ranks i and j at modulus p ≥ 2 and m ≥ 1,
 [`tupleMul_restore`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRestoration.lean) gives (ij⁻¹)j = i. Conversely, if
 kj = i, [`tupleMove_of_mul`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleRestoration.lean) recovers j from i by inverse
 left translation by k.
+
+Take Q = pᵃ with p ≥ 2 and a, m ≥ 1. For each valid rank
+i modulo Q, reduce it modulo p and lift the result to obtain
+[a representative t(i)](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleDisplacement.lean) with the same reduction. The
+displacement s(i) = i t(i)⁻¹ is a valid rank. By
+[`tupleDisplacement_reaches`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleDisplacement.lean), s(i)⁻¹ i = t(i).
 
 #### Evaluating products and intertwining equations
 
