@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,827 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,828 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1218,6 +1218,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularInverse`](ModularArithmetic/MatrixTuples/ColumnModularInverse.lean) | Shear multiplicities | For p ≥ 2 and m ≥ 1, `tupleWord_zero_modular` reads rank zero as the identity. For each valid rank i, `tupleWord_basis` reads `tupleInv` as an inverse and `tupleWord_frame_modular` proves the word at i passes the frame test. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularOperators`](ModularArithmetic/MatrixTuples/ColumnModularOperators.lean) | Shear multiplicities | For p ≥ 2 and m ≥ 1, `tupleReads.acts_modular` identifies the action at a valid tuple word with its permutation operator. Theorem `residueAction_mul` gives multiplicativity on all in-range packed square matrices. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularUnitAction`](ModularArithmetic/MatrixTuples/ColumnModularUnitAction.lean) | Shear multiplicities | For p ≥ 2 and m ≥ 1, `residueAction_unit` gives the identity operator at the packed identity. Theorem `residueProgram_acts` supplies the unit and both product laws for any in-range multiplier. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueTests`](ModularArithmetic/MatrixTuples/ColumnResidueTests.lean) | Shear multiplicities | For p ≥ 2 and m ≥ 1, `residueProgram_multiplicative` supplies the product law for the residue action. Theorem `residueProgram_commuting` turns any operator commuting with all tuple translations into a commuting test. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleReduction`](ModularArithmetic/MatrixTuples/ColumnTupleReduction.lean) | Shear multiplicities | For p, Q ≥ 2, p ∣ Q and m ≥ 1, `tupleBase_read` reduces a valid rank modulo Q by reading its word modulo p. For Q = pᵃ with a ≥ 1, `tupleBase_section` gives a section of this reduction. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleReductionProduct`](ModularArithmetic/MatrixTuples/ColumnTupleReductionProduct.lean) | Shear multiplicities | For p, Q ≥ 2 with p ∣ Q and m ≥ 1, `tupleBase_mul` preserves products of valid ranks under reduction. Theorem `tupleBase_relative` preserves inverse left translation. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleQuotient`](ModularArithmetic/MatrixTuples/ColumnTupleQuotient.lean) | Shear multiplicities | For p, Q ≥ 2 with p ∣ Q and m ≥ 1, `tupleBase_quotient` shows that `lowerRank` intertwines inverse left translation by a valid rank with translation by its reduction. For Q = pᵃ with a ≥ 1, `tupleBase_embeds` supplies `raiseRank` as a section. |
