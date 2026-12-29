@@ -6914,6 +6914,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseInvariants`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseInvariants.lean) | For prime p, `coarseTag.kernelUnit` shows that every matrix code at signature depth reducing to I modulo p is invertible. For a multiplicative action A, `coarseTag.fixedSum` shows that each such A(X) fixes all columns of the sum over this fiber. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProjection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseProjection.lean) | The identity fiber has positive size r at prime p. For a multiplicative action, `identityOperator.fixed` gives fixed columns at any scale. At scale 1/r, `identityOperator.projection` gives an idempotent J with JW = W exactly when all actions in the fiber fix W. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseSplitting`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseSplitting.lean) | Suppose EDW = W whenever W is fixed by all actions in the identity fiber. For prime p and a multiplicative action, `kernelRetraction.factor` gives J = E(DJ) for any scaled identity sum J. A commuting test U satisfies UJ = JU by `commutingTest.coarseSum`, so JR = R implies J(UR) = UR. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSplitting`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSplitting.lean) | For q prime, d ≥ 1, a multiplicative action A and commuting test U, take ED equal to the identity on the common fixed space over the identity residue. With J the scaled sum over this fiber, assume JR = R, DUR = Xᵀ and A(gᵢ)E = RLᵢᵀ at every slot. Then `slotDuality.of_split` gives the duality maps UE, DJ and UR. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38019,6 +38020,18 @@ gives J = E(DJ). A commuting test U satisfies UJ = JU by
 [`commutingTest.coarseSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseSplitting.lean). Hence for any rectangular
 matrix R with JR = R, [`commutingTest.kernelImage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseSplitting.lean)
 gives J(UR) = UR.
+
+For q prime and d ≥ 1, let A be multiplicative and U a
+commuting test. Suppose ED fixes every common fixed column
+of the actions in the identity fiber modulo q, and JR = R
+for its scaled sum J. Require A(gᵢ)E = RLᵢᵀ for every lifted
+inverse gᵢ and corresponding regular slot action Lᵢ. These
+conditions on E, D and R are independent of U.
+
+If DUR = Xᵀ, [`slotDuality.of_split`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSplitting.lean) gives the dual
+transfer using UE, DJ and UR. Indeed UJ = (UE)(DJ) and
+(DJ)(UR) = Xᵀ. By [`slotDualRow.tested`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSplitting.lean), the action
+equations become A(gᵢ)(UE) = (UR)Lᵢᵀ.
 
 #### Evaluating products and intertwining equations
 
