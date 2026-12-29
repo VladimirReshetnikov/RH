@@ -6960,6 +6960,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalCopy`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalCopy.lean) | For prime p and m ≥ 1 at signature depth, `tupleCopy_fixed` shows that the residue action of every code reducing to the identity fixes V. Theorem `tupleCopy_fixed_square` gives the same fixed condition for the square matrix VS. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalAverage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalAverage.lean) | For prime p and m ≥ 1 at signature depth, let J average the residue actions in the identity fiber. Then `principalAverage.copy` gives JV = V. With reader R = SJ, `principalAverage.split` gives J = VR and RV = I. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleLift.lean) | For prime p and m ≥ 1 at signature depth, given an invertible code X modulo p with inverse Y, `tupleCopy_lift` shows that the lifted action on V equals V times the residue action of X. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueCoarseTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueCoarseTrace.lean) | For prime p and m ≥ 1 at signature depth, an invertible code X modulo p and a test O commuting with all fine tuple translations, `residue_coarse_trace` evaluates the normalized trace sum over X as tr(A_p(X) SOV). By `residue_table_trace`, any table of translates supplies such a test. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38310,6 +38311,15 @@ the residue action modulo u. Let X have inverse Y modulo p.
 Then [`tupleCopy_lift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleLift.lean) gives A_Q(lift X)V = V A_p(X).
 This uses invertibility and reduction of the lift, without
 assuming the lift preserves multiplication.
+
+For prime p and m ≥ 1 at signature depth, let X have
+inverse Y modulo p and let O commute with all fine tuple
+translations. Then [`residue_coarse_trace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueCoarseTrace.lean) evaluates the sum
+of tr(O A_Q(Z)) over packed codes Z reducing to X, divided
+by the size of the identity fiber, as tr(A_p(X) SOV).
+Commutation ensures that O preserves copied columns, so the
+sampler S suffices in this trace. Theorem [`residue_table_trace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueCoarseTrace.lean)
+applies the formula to any table of translates.
 
 #### Evaluating products and intertwining equations
 
