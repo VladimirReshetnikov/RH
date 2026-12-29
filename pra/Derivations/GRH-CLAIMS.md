@@ -6305,6 +6305,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalShearFlagTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShearFlagTest.lean) | For a supplied frame, `formula_planeB` and `formula_strongPlaneB` identify the bounded tests with the ordinary and strengthened plane conditions, including the extra precision on UAB. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearCandidate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearCandidate.lean) | For ℓ = 3e + k, lift each matrix code modulo p^(2ℓ) to obtain a candidate Smith frame. Under the scaled projector relation at precision 2ℓ and both exclusions at precision ℓ, `shearCandidate_localPack` gives a successful code for p-integral A. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearChoice.lean) | Bounded search selects the least successful frame code. Theorem `shearChoice_exists` puts it in range under the scaled projector hypotheses. For p-integral matrices sharing a strengthened plane, success for one suffices for `shearChoice_eq` to identify their choices. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialMotion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialMotion.lean) | Assuming constant shear counts, `polynomialFibre.forward` and `polynomialFibre.backward` keep K in its polynomial fibre under both conjugations. For p-integral coefficients, `polynomialFibre.choice` identifies the frame codes throughout the fibre if one choice lies in range. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -33596,6 +33597,17 @@ If p-integral A and A′ share a strengthened plane and
 the choice for A lies in range, that code also passes
 for A′. Minimality in both directions gives the same
 choice by [`shearChoice_eq`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearChoice.lean).
+
+#### Polynomial fibres and their disjoint pieces
+
+Set e = a, k = a + 1 and A = F(K). Horner evaluation gives
+F(SKS⁻¹) = SF(K)S⁻¹, so [`polynomialFibre.conjugate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialMotion.lean)
+allows recomputing A after conjugation. Assuming constant
+shear counts, [`polynomialFibre.forward`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialMotion.lean) and
+[`polynomialFibre.backward`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialMotion.lean) preserve the polynomial fibre
+for every label. If the coefficients are p-integral, an
+in-range frame choice is the same throughout the fibre by
+[`polynomialFibre.choice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPolynomialMotion.lean).
 
 #### Comparing diagonal blocks in different frames
 
