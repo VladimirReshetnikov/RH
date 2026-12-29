@@ -6373,6 +6373,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorStandardColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorStandardColumn.lean) | From i < ab, `tensorIndex_parts` gives i = rb + t with r < a and t < b by division by b. Theorem `matKron_stdCol` identifies the tensor product of the corresponding standard columns with column rb + t. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotInsertion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotInsertion.lean) | For the insertion E = eᵣ ⊗ (I(m) ⊗ eₜ), `slotInsertion_intertwine` gives (I(a) ⊗ (A ⊗ I(b))) E = E A. The two outer coordinates stay fixed. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotInsertionColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotInsertionColumn.lean) | For r < a, i < m and t < b, `slotInsertion_column` identifies column i of the insertion with the standard column at r(mb) + ib + t. Theorem `slotInsertion_stdCol` gives the same column by multiplication. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotSection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSection.lean) | A section of D fixes the outer coordinates r and t. By `slotSection_at`, column j reads column r(mb) + jb + t of D. By `slotSection_mul`, right multiplication in the middle slot acts on the section by the same matrix. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34445,6 +34446,12 @@ For r < a, i < m and t < b, [`slotInsertion_column`](Lean/IPRADerivations/Analys
 column i of E as the standard column at r(mb) + ib + t in
 dimension a(mb). [Multiplying E by the standard column at i](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotInsertionColumn.lean)
 selects the same column.
+
+For an ℓ × a(mb) matrix D, define its [section](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSection.lean) at r and t
+as D E. For in-range coordinates, [`slotSection_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSection.lean) reads
+column j of the section from column r(mb) + jb + t of D.
+By [`slotSection_mul`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSection.lean), right multiplication of D by the slot
+action of A multiplies every section on the right by A.
 
 #### Evaluating products and intertwining equations
 
