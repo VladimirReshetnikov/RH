@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionDistinct
 import IPRADerivations.Foundations.RadixUniqueness
+import IPRADerivations.Foundations.IntervalAdditive
 
 /-!
 # Different branches remove the eliminated row from different columns
@@ -56,18 +57,12 @@ private theorem hit_mask_at (p h j : PTm n) :
   simp [hitMask, inst2]
   ipra_congr (heightHit (var 0) (var 1) (var 2) : PTm 3) with [fst_pair p h, snd_pair p h, .eqRefl j]
 
-private theorem sg_of_le_one (v : PTm n) (h : Γ ⊢[PRAAx] le v one) : Γ ⊢[PRAAx] sg v ≐ v :=
-  .orE (lt_or_eq_of_le h)
-    (let z : (lt v one) :: Γ ⊢[PRAAx] v ≐ zero := le_antisymm (Order.le_of_lt_succ Prf.hyp0) (zero_le _)
-    ((Common.congrSg z).eqTrans sg_zero).eqTrans z.eqSymm)
-    (((Common.congrSg Prf.hyp0).eqTrans (sg_succ zero)).eqTrans Prf.hyp0.eqSymm)
-
 private theorem height_count_rank (p h j : PTm n) :
     Γ ⊢[PRAAx] rank hitMask j (pairT p h) ≐ heightCount p h j := by
   ipra_qfind_at j with (rank hitMask (var 0) (pairT (Syn.shift p) (Syn.shift h)) ≐ heightCount (Syn.shift p) (Syn.shift h) (var 0))
   · exact (rank_zero hitMask (pairT p h)).eqTrans (height_count_zero p h).eqSymm
   · ipra_step [ih]
-    exact (rank_succ hitMask _ _).eqTrans ((congrAdd ih ((sg_of_le_one _ (le_congr (hit_mask_at _ _ _).eqSymm (.eqRefl _)
+    exact (rank_succ hitMask _ _).eqTrans ((congrAdd ih ((LeanProofs.IPRA.Foundations.IntervalAdditive.sg_of_le_one (le_congr (hit_mask_at _ _ _).eqSymm (.eqRefl _)
       (by unfold heightHit; exact le_congr (.eqRefl _) (one_mul one) (Common.mul_le_mul (Common.eqb_le_one _ _) (Common.eqb_le_one _ _))))).eqTrans
       (hit_mask_at _ _ _))).eqTrans (height_count_succ _ _ _).eqSymm)
 
