@@ -6375,6 +6375,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotInsertionColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotInsertionColumn.lean) | For r < a, i < m and t < b, `slotInsertion_column` identifies column i of the insertion with the standard column at r(mb) + ib + t. Theorem `slotInsertion_stdCol` gives the same column by multiplication. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotSection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSection.lean) | A section of D fixes the outer coordinates r and t. By `slotSection_at`, column j reads column r(mb) + jb + t of D. By `slotSection_mul`, right multiplication in the middle slot acts on the section by the same matrix. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotSectionEquality`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSectionEquality.lean) | If two ℓ × a(mb) matrices agree on all sections for r < a and t < b, `matEq_of_slotSections` gives equality of the matrices, including when a dimension is zero. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSlotSectionRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSectionRows.lean) | If every section of D has its rows in the row space of S, `slotBlock_rows_of_sections` puts the rows of D in the row space of I(a) ⊗ (S ⊗ I(b)). Theorem `tensorSlot_rows_of_sections` applies this at any slot j < f. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34458,6 +34459,14 @@ Every column index below a(mb) determines r, j and t by
 division first by mb and then by b. Thus [agreement of the sections](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSectionEquality.lean)
 for all r < a and t < b [gives equality of the full matrices](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSectionEquality.lean).
 The argument covers zero dimensions.
+
+Suppose every section of D has its rows in the row space
+of an m × m matrix S. Let H be an inner inverse of S and
+write U(A) = I(a) ⊗ (A ⊗ I(b)). Each section of D agrees
+with the corresponding [section of D U(H) U(S)](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSectionRows.lean).
+It follows that [the rows of D lie in the row space of U(S)](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSectionRows.lean),
+even for singular S. At [tensor slot j < f](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSlotSectionRows.lean), take a = mʲ
+and b = m^(f − j − 1) B.
 
 #### Evaluating products and intertwining equations
 
