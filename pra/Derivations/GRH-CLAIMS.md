@@ -6835,6 +6835,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedBijection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFixedBijection.lean) | At prime p, suppose D is fixed by the target identity fiber and ED is the source average. Then `liftsProjection.backward` gives EDX = X for source fixed X. In a selected shear cell, equivariance on matching units and injectivity on the target fixed space give DEY = Y for target fixed Y by `liftsProjection.forward`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftTransfers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftTransfers.lean) | At prime p with p-integral selected coefficients, an in-range row, a multiplicative action and a commuting test, `chartTransfers_of_lifts` gives all transfers in a chart from a single map E. Require injectivity on the target fixed space, surjectivity onto the source fixed space, commutation with the test on the target fixed space and equivariance on exact lifts. |
 | [`Analysis/LinearAlgebra/Local/RationalPrincipalConjugation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalConjugation.lean) | For a split local frame with scale P = BC + pᵃDU at prime p, suppose X ≡ I modulo pᵏ and k ≥ a + t. Then `frameScale_push_principal` and `frameScale_pull_principal` show that PXP⁻¹ and P⁻¹XP are p-integral and agree with I modulo pᵗ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAmbientCompression`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmbientCompression.lean) | Given AC = CH and HT = TB, `compression_link` gives AE = EB for E = CT. If BX = X, `compression_fixes` gives H(TX) = TX. Under DT = I and SC(TX) = TX, `compression_inverse` gives (DS)EX = X. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37477,6 +37478,13 @@ in a split local frame at prime p. Suppose X ≡ I modulo
 pᵏ and k ≥ a + t. By [`frameScale_push_principal` and `frameScale_pull_principal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalConjugation.lean),
 both PXP⁻¹ and P⁻¹XP are p-integral and congruent to I
 modulo pᵗ.
+
+One way to obtain an intertwiner is to pass through a
+common ambient space. For AC = CH and HT = TB, put E = CT.
+Then [`compression_link`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmbientCompression.lean) gives AE = EB. If BX = X,
+[`compression_fixes`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmbientCompression.lean) gives H(TX) = TX. To recover X
+from EX, it suffices that DT = I and SC(TX) = TX. Under
+these hypotheses [`compression_inverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmbientCompression.lean) gives (DS)EX = X.
 
 #### Evaluating products and intertwining equations
 
