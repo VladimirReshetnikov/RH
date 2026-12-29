@@ -6762,6 +6762,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalKeptTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKeptTrace.lean) | Given a weight v = c·tr(F X Aᵢ), `kept_trace` shows that selecting v by a tag test gives the same code as first replacing Aᵢ by the zero matrix when the tag fails and then computing the trace weight. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityActions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedIdentityActions.lean) | For a multiplicative action A and an in-range X, `traceTable.identity` writes each translated summand as c·tr(F A(X) K(Z)), where K(Z) is A(Z) on the identity fiber and zero elsewhere. The retained matrices are independent of X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedActionBalance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedActionBalance.lean) | For a multiplicative action A and in-range X and Y, assume FE = EF, A(X)E = E A(Y) and that ED and DE are the sums of the retained actions on the source and target identity fibers, respectively. Theorem `transfersAction.identityMass_eq` gives equal translated trace sums. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellTransfer.lean) | For prime p and a multiplicative action, `transfersCell` requires the same pair E and D to satisfy the four matrix identities for every source code above j and its computed partner. Theorem `transfersCell.balance` then gives equality of the translated trace sums throughout that cell. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -37006,6 +37007,12 @@ Then [`transfersAction.identityMass_eq`](Lean/IPRADerivations/AnalyticNumberTheo
 translated trace sums. This comparison uses the sums themselves,
 so it requires neither division by fiber sizes nor a bijection
 between the two fibers.
+
+For a cell j at prime p, [`transfersCell`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellTransfer.lean) requires the same
+pair E and D to work for all source codes X above j, with Y
+the computed partner of X. Packing puts Y in range. For a
+multiplicative action, [`transfersCell.balance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCellTransfer.lean) now gives
+identity balance at j for the trace table.
 
 #### Evaluating products and intertwining equations
 
