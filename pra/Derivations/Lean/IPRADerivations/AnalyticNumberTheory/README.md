@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **13,812 Lean modules** on 29 December 2026, covering analytic number theory in `Prf PRAAx`, including the **work-in-progress formalization of Dirichlet GRH in iPRA** ([`GRH/`](GRH/README.md), about 11,000 modules).
+This directory contains **13,813 Lean modules** on 29 December 2026, covering analytic number theory in `Prf PRAAx`, including the **work-in-progress formalization of Dirichlet GRH in iPRA** ([`GRH/`](GRH/README.md), about 11,000 modules).
 
 ## Subdirectories
 
@@ -2036,6 +2036,6 @@ in the real and imaginary parts of the sum over a full period.
 
 ## Catalogs and ledgers
 
-- [`MODULES.md`](MODULES.md) — catalog of 1,576 non-GRH modules, including the Dirichlet character modules.
+- [`MODULES.md`](MODULES.md) — catalog of 1,577 non-GRH modules, including the Dirichlet character modules.
 - [`GRH/README.md`](GRH/README.md) — overview and family-by-family map of the WIP GRH formalization.
 - [`GRH-CLAIMS.md`](../../../GRH-CLAIMS.md) & [`NUMBER-THEORY-CLAIMS.md`](../../../NUMBER-THEORY-CLAIMS.md) — claim-level audits.
