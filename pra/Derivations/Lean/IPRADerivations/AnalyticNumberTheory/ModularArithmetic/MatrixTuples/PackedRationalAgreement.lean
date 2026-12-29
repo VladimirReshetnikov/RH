@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalNaturalReading
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.RationalResidueTriangle
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedRationalEntries
 
 /-! # Matrix congruence detected by packed residues
@@ -10,30 +11,6 @@ modulo p^k. This also covers k = 0 and empty rectangles. -/
 set_option autoImplicit false
 set_option maxHeartbeats 1250000
 set_option maxRecDepth 22000
-
-namespace LeanProofs.IPRA.Analysis.RationalPrimeDivisibility
-
-open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory
-open Primes (prime)
-open RationalDeterminantPrimeIntegral (denominator_valuation_zero)
-open RationalPrimeSumFloor (atLeast)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)} {p k x : PTm n}
-
-theorem atLeast_of_sDivisible (hp : Γ ⊢[PRAAx] prime p)
-    (h : Γ ⊢[PRAAx] sDivisible p k x) :
-    Γ ⊢[PRAAx] atLeast p (ZT.ofNat k) x := by
-  have den := denominator_valuation_zero p x hp h.andE₁
-  unfold atLeast
-  ipra_enter [nz] with [hp,h,den]
-  have bound := Valuation.exponent_le_of_dvd hp.andE₁ (Common.pos_of_one_le nz) h.andE₂
-  exact le_congr ((congrAdd (.eqRefl _) den).eqTrans (add_zero _)).eqSymm
-    (add_zero _).eqSymm bound
-
-#print axioms atLeast_of_sDivisible
-
-end LeanProofs.IPRA.Analysis.RationalPrimeDivisibility
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.PackedRectangle
 
