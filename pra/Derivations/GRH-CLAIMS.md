@@ -6416,6 +6416,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularUnitAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnModularUnitAction.lean) | For p ≥ 2 and m ≥ 1, `residueAction_unit` gives the identity operator at the packed identity. Theorem `residueProgram_acts` supplies the unit and both product laws for any in-range multiplier. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleReduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleReduction.lean) | For p, Q ≥ 2, p ∣ Q and m ≥ 1, `tupleBase_read` reduces a valid rank modulo Q by reading its word modulo p. For Q = pᵃ with a ≥ 1, `tupleBase_section` gives a section of this reduction. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleReductionProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleReductionProduct.lean) | For p, Q ≥ 2 with p ∣ Q and m ≥ 1, `tupleBase_mul` preserves products of valid ranks under reduction. Theorem `tupleBase_relative` preserves inverse left translation. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleQuotient`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleQuotient.lean) | For p, Q ≥ 2 with p ∣ Q and m ≥ 1, `tupleBase_quotient` shows that `lowerRank` intertwines inverse left translation by a valid rank with translation by its reduction. For Q = pᵃ with a ≥ 1, `tupleBase_embeds` supplies `raiseRank` as a section. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -34732,6 +34733,13 @@ For valid ranks i and j modulo Q, write r for reduction to
 p. By [`tupleBase_mul`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleReductionProduct.lean), r(ij) = r(i)r(j). Applying the same
 identity to i and i⁻¹j yields [`tupleBase_relative`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleReductionProduct.lean),
 which gives r(i⁻¹j) = r(i)⁻¹r(j).
+
+For fixed i, [`tupleBase_quotient`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleQuotient.lean) expresses this last
+identity as the quotient law for the map `lowerRank` and
+the two inverse left translations. The maps `lowerRank`
+and `raiseRank` use the same parameters (Q,p,m). For
+Q = pᵃ with a ≥ 1, [`tupleBase_embeds`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleQuotient.lean) supplies the
+section of the quotient map.
 
 #### Evaluating products and intertwining equations
 
