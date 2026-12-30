@@ -7040,6 +7040,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalMixedCharacterMoments`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedCharacterMoments.lean) | Given equal generator traces against P and Q, matching tables for right multiplication by A,B and T,S, common expansion coefficients for T,S and PT = TP, QS = SQ, `mixed_moments` gives tr(PAⁱTʲ) = tr(QBⁱSʲ) for i ≥ 0 and j ≥ 1. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotMixedMoments`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotMixedMoments.lean) | For prime q, d ≥ 1, p ≥ 2 and valid slot data, `slotComparison_of_transitions` gives the marked comparison for AⁱTʲ and BⁱSʲ for all i ≥ 0 and j ≥ 1 from the generator comparisons, shared multiplication tables and matching expansions of T,S commuting with the respective regular actions. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAdjointPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointPower.lean) | For invertible G, `rectMetricAdjoint_power` gives (Aᵏ)† = (A†)ᵏ. If GD = AᵀG, `powerTest_of_pair` computes the symmetrized test as Aᵏ + Dᵏ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPowerTestCharacters`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTestCharacters.lean) | For invertible metrics, `characters_powerTest` preserves matching generator traces under left multiplication of the tests by the symmetrized powers. It needs shared right multiplication tables for the bases and their adjoints. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38712,6 +38713,12 @@ work for every exponent pair.
 For invertible G, [`rectMetricAdjoint_power`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointPower.lean) gives
 (Aᵏ)† = (A†)ᵏ. Given GD = AᵀG, the symmetrized
 test Xₖ for A is Aᵏ + Dᵏ.
+
+Let Xₖ and Yₖ be the symmetrized tests for A and B in
+invertible metrics. Suppose tr(PUₙ) = tr(QVₙ) for each
+generator pair. Share a right multiplication table for
+A and B and another for their adjoints. Then
+[`characters_powerTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTestCharacters.lean) gives tr(XₖPUₙ) = tr(YₖQVₙ).
 
 #### Evaluating products and intertwining equations
 
