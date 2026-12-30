@@ -970,11 +970,49 @@ evaluates the exponent at the actual table addresses used by the
 ordinary series. Its hypotheses are admissibility, nonzero radius and
 the two integral presentations, one for each array.
 
-To pass from these integer arrays to rational points, the proof still
-needs the power-basis description of the trace dual and the equivalence
-between the two congruences and the finite-place support condition.
-It also needs the identification of the trace parity with the finite
-character of the translated vacuum.
+### Which lattice the series enumerates
+
+The lattice test in iPRA can now be stated without the lifted root
+$r$ or the radix encoding. In each slot it requires
+
+$$
+\beta^k(a+b\beta)\equiv 0\pmod P,\qquad
+h^{\mathsf T}Ra\equiv h^{\mathsf T}Rb\equiv0\pmod P
+\quad\text{for every } h\in\mathbb Z^N .
+$$
+
+The first congruence means that **both** coefficients vanish
+modulo $P$ in the quadratic algebra with $\beta^2=\beta-t$.
+The theorem [`kernel_closed`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticGeneratorAnnihilation.lean)
+proves that this is equivalent to $a+(1-r)b\equiv0\pmod P$.
+Indeed, multiplication by $\beta$ sends $(a,b)$ to $(-tb,a+b)$.
+It multiplies the value at $1-r$ by $1-r$, a unit modulo $P$
+since $r$ is nilpotent. When the value vanishes modulo $P$,
+each step multiplies the second coefficient by $r$ modulo $P$,
+and $r^k$ vanishes.
+
+[Unit vectors](Lean/IPRADerivations/Foundations/SignedDotProbes.lean)
+recover each coordinate from the universal tests. Conversely,
+coordinate divisibility suffices for every integral probe. Since
+$a\equiv(r-1)b\pmod P$, the condition on $Rb$ implies the one on
+$Ra$. This proves the [equivalence for all slots](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxDualSupport.lean)
+with the two tests on $A=2a+b$ and $B=b$, including for even $P$.
+
+At the ordinary conductor,
+[`address_law_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceLattice.lean)
+places each such nonzero array at its canonical address and proves
+that every occurrence has this address. In the other direction,
+[`point_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTracePoints.lean)
+constructs $a,b$ from the selected word and proves the lattice
+conditions. In the same file `table_on_points_closed` evaluates
+the exponent on the two decoded points. Its only hypotheses are
+that each rank is below the size of its shell.
+
+To identify this lattice with the rational support of the vacuum,
+it remains to relate $P\mid Rb$ to $\delta b\in PO$ in the
+cyclotomic power basis, justify the reduction from all finite
+places to the two integrality conditions, and identify the computed
+trace parity with the finite character of the translated vacuum.
 
 ## Open steps for the theta construction
 
