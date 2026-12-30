@@ -7591,6 +7591,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`ArithmeticFunctions/Ramanujan/TraceBoxDualSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxDualSupport.lean) | The theorem `lattice_of_admissible` characterizes admission in every slot by a quadratic power and integral pairings with all signed vectors for the Ramanujan matrix. |
 | [`ArithmeticFunctions/Ramanujan/TraceBoxWordData`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordData.lean) | The theorem `word_represents` decodes a word into the original signed array. The same module reads its two integral columns. |
 | [`ArithmeticFunctions/Ramanujan/TraceBoxWordLayout`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordLayout.lean) | The theorem `word_layout` constructs an integral presentation of every accepted word and proves the lattice conditions for its columns. |
+| [`GRH/Completion/TerminalVacuumTraceLattice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceLattice.lean) | The iPRA theorem `address_law_closed` characterizes ordinary shell addresses by nonzero radius, annihilation by a quadratic power and integral trace pairings. |
+| [`GRH/Completion/TerminalVacuumTracePoints`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTracePoints.lean) | The iPRA theorem `table_on_points_closed` evaluates the sign exponent on the integral points decoded at two occupied addresses using just the two rank bounds. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40457,6 +40459,10 @@ The theorem [`lattice_of_admissible`](Lean/IPRADerivations/AnalyticNumberTheory/
 The theorem [`word_represents`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordData.lean) decodes a word into the original signed array. The same module reads its two integral columns.
 
 The theorem [`word_layout`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordLayout.lean) constructs an integral presentation of every accepted word and proves the lattice conditions for its columns.
+
+The iPRA theorem [`address_law_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceLattice.lean) characterizes ordinary shell addresses by nonzero radius, annihilation by a quadratic power and integral trace pairings.
+
+The iPRA theorem [`table_on_points_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTracePoints.lean) evaluates the sign exponent on the integral points decoded at two occupied addresses using just the two rank bounds.
 
 #### Evaluating products and intertwining equations
 
