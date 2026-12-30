@@ -2163,6 +2163,14 @@ Under the supply hypothesis the phase selection has graph divisor one, so its ro
 
 The inequality [`pay_cutoff_exact`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalCutoffLoss.lean) compares the principal contribution and the loss at a single prime. Its sufficient condition includes the truncated difference between the far cutoff and the prime. Each partner has a minimum weight, which gives this same factor for every power of the prime. It can therefore be kept through the sum over places. Applying the bound to enough primes to settle the full comparison remains open.
 
+### A single size comparison for the phase product
+
+Let g be the measured phase Gram determinant, e a positive power, T the product of the three allowed level factors, X the prescribed multiplier and Y the chosen lift. The product used in [`rh_of_phase_price_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseProduct.lean) is (g^e/T)·X. Its rank and local comparisons follow from the supply hypothesis. For grid scale C, the reserve R satisfies C² R ≤ A, where A is the source bound. Write s and a for the sampled short and auxiliary ratios, r for the selected rank and v for the number of columns. The remaining sufficient inequality is
+
+    |X/Y| ≤ T · (R s)^(e r) · a^(e (v−r)).
+
+The grid and the positive power may depend on the dominant generated model. The implication leaves the existence of such choices open.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix

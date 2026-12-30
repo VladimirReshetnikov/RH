@@ -7183,6 +7183,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryPhaseScale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseScale.lean) | With C the grid scale and f the number of places, `phase_integer_scale` bounds the positive integer Gram determinant by (C² · 4^f)^r at the selected rank r. |
 | [`GRH/Completion/OrdinaryQueryPhasePrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhasePrice.lean) | The estimate `ranked_order_bound` counts three rounding units per selected prime regardless of rank and retains both pooled deductions. |
 | [`GRH/Completion/OrdinaryQueryPhaseUnder`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseUnder.lean) | For B ≥ 1 and L ≥ B times the far cutoff, `GaussianWitness.phase_multiplier_under` bounds the phase multiplier at the clearing power by the difference of the two weighted prime sums on that mesh. |
+| [`GRH/Completion/OrdinaryQueryPhaseAllowance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseAllowance.lean) | Given the scalar comparison, `phase_bound` proves that the product of the divided phase determinant and the multiplier is nonzero and fits the two column bounds. |
+| [`GRH/Completion/OrdinaryQueryPhaseProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseProduct.lean) | The implication `rh_of_phase_price_at_cutoff` requires a grid and a positive power satisfying the multiplier inequality in each dominant generated model. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39227,6 +39229,10 @@ With C the grid scale and f the number of places, [`phase_integer_scale`](Lean/I
 The estimate [`ranked_order_bound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhasePrice.lean) counts three rounding units per selected prime regardless of rank and retains both pooled deductions.
 
 For B ≥ 1 and L ≥ B times the far cutoff, [`GaussianWitness.phase_multiplier_under`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseUnder.lean) bounds the phase multiplier at the clearing power by the difference of the two weighted prime sums on that mesh.
+
+Given the scalar comparison, [`phase_bound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseAllowance.lean) proves that the product of the divided phase determinant and the multiplier is nonzero and fits the two column bounds.
+
+The implication [`rh_of_phase_price_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseProduct.lean) requires a grid and a positive power satisfying the multiplier inequality in each dominant generated model.
 
 #### Evaluating products and intertwining equations
 
