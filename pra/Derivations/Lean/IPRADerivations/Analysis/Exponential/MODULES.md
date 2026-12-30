@@ -1,6 +1,6 @@
 # `Analysis/Exponential` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 128 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 131 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -109,6 +109,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Exponential/Estimates/Shells/GaussianNamedTimeRadius`](Estimates/Shells/GaussianNamedTimeRadius.lean) | Gaussian decay and shell sums | The theorem `input_of_order` supplies all sample bounds for the time evaluator from regularity, nonnegative observations and a real lower bound. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianOrderedTimeBudget`](Estimates/Shells/GaussianOrderedTimeBudget.lean) | Gaussian decay and shell sums | The lemma `slot_input` computes both natural bounds for the time at a shell entry and verifies them using a margin of one in real order. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianOrderedTimeInverse`](Estimates/Shells/GaussianOrderedTimeInverse.lean) | Gaussian decay and shell sums | The closed derivation `inverse_closed` constructs a reciprocal for signed Gaussian shells with no tables of radius or decay bounds. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianEnergyBudget`](Estimates/Shells/GaussianEnergyBudget.lean) | Gaussian decay and shell sums | The theorem `time_order` bounds a quarter of the energy below by (2N+1)r+1 from a box test when r ≥ 16B²(2N+3). |
+| [`Analysis/Exponential/Estimates/Shells/GaussianEnergyEntry`](Estimates/Shells/GaussianEnergyEntry.lean) | Gaussian decay and shell sums | The lemma `slot_of_vector` certifies the time at one entry from coordinate regularity and the existence of a precision witnessing escape from a box. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianEnergyInverse`](Estimates/Shells/GaussianEnergyInverse.lean) | Gaussian decay and shell sums | The closed theorem `inverse_closed` supplies a reciprocal of the signed Gaussian series from a box test on each tail vector. |
 | [`Analysis/Exponential/Names/LocalEstimates/GaussianNamedConstantExponentialSmallTail`](Names/LocalEstimates/GaussianNamedConstantExponentialSmallTail.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Transports the factored tail to the original named exponential of a rational constant. |
 | [`Analysis/Exponential/IntegerPowers/GaussianRobinOddExponential`](IntegerPowers/GaussianRobinOddExponential.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Identifies the exponential of the original Robin odd series with the exact canonical rational quotient. |
 | [`Analysis/Exponential/IntegerPowers/GaussianRobinIntegerExponential`](IntegerPowers/GaussianRobinIntegerExponential.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves the exponential of the actual scaled Robin base component is the exact power of two. |

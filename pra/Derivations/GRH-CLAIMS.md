@@ -7483,6 +7483,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyCoordinate`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyCoordinate.lean) | The lemma `coordinate_le` bounds a sampled squared modulus by an observation of the energy at the corresponding precision. |
 | [`Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyBox`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyBox.lean) | The theorem `outside_lower` bounds all energy observations from below when the vector at one common precision lies outside a given box. |
 | [`Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyOrderTest`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyOrderTest.lean) | The theorem `order_of_outside` translates a rational box test at one precision into a real inequality for scaled energy. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianEnergyBudget`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianEnergyBudget.lean) | The theorem `time_order` bounds a quarter of the energy below by (2N+1)r+1 from a box test when r ≥ 16B²(2N+3). |
+| [`Analysis/Exponential/Estimates/Shells/GaussianEnergyEntry`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianEnergyEntry.lean) | The lemma `slot_of_vector` certifies the time at one entry from coordinate regularity and the existence of a precision witnessing escape from a box. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianEnergyInverse`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianEnergyInverse.lean) | The closed theorem `inverse_closed` supplies a reciprocal of the signed Gaussian series from a box test on each tail vector. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40127,6 +40130,12 @@ The lemma [`coordinate_le`](Lean/IPRADerivations/Analysis/Names/FiniteOperations
 The theorem [`outside_lower`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyBox.lean) bounds all energy observations from below when the vector at one common precision lies outside a given box.
 
 The theorem [`order_of_outside`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyOrderTest.lean) translates a rational box test at one precision into a real inequality for scaled energy.
+
+The theorem [`time_order`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianEnergyBudget.lean) bounds a quarter of the energy below by (2N+1)r+1 from a box test when r ≥ 16B²(2N+3).
+
+The lemma [`slot_of_vector`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianEnergyEntry.lean) certifies the time at one entry from coordinate regularity and the existence of a precision witnessing escape from a box.
+
+The closed theorem [`inverse_closed`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianEnergyInverse.lean) supplies a reciprocal of the signed Gaussian series from a box test on each tail vector.
 
 #### Evaluating products and intertwining equations
 

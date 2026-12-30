@@ -29004,3 +29004,6 @@ import IPRADerivations.Analysis.Names.Order.GaussianInitialObservationOrder
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianEnergyCoordinate
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianEnergyBox
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianEnergyOrderTest
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianEnergyBudget
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianEnergyEntry
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianEnergyInverse
