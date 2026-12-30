@@ -7593,6 +7593,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`ArithmeticFunctions/Ramanujan/TraceBoxWordLayout`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordLayout.lean) | The theorem `word_layout` constructs an integral presentation of every accepted word and proves the lattice conditions for its columns. |
 | [`GRH/Completion/TerminalVacuumTraceLattice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceLattice.lean) | The iPRA theorem `address_law_closed` characterizes ordinary shell addresses by nonzero radius, annihilation by a quadratic power and integral trace pairings. |
 | [`GRH/Completion/TerminalVacuumTracePoints`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTracePoints.lean) | The iPRA theorem `table_on_points_closed` evaluates the sign exponent on the integral points decoded at two occupied addresses using just the two rank bounds. |
+| [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceDiagonal`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceDiagonal.lean) | Theorem `diag_step` computes the change between consecutive diagonal entries of multiplication by XG, including the zero boundary term. |
+| [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceShift`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceShift.lean) | Theorem `stage_shift` shows that restarting the companion orbit adds the two shift indices at each evaluated coefficient. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40463,6 +40465,10 @@ The theorem [`word_layout`](Lean/IPRADerivations/AnalyticNumberTheory/Arithmetic
 The iPRA theorem [`address_law_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceLattice.lean) characterizes ordinary shell addresses by nonzero radius, annihilation by a quadratic power and integral trace pairings.
 
 The iPRA theorem [`table_on_points_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTracePoints.lean) evaluates the sign exponent on the integral points decoded at two occupied addresses using just the two rank bounds.
+
+Theorem [`diag_step`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceDiagonal.lean) computes the change between consecutive diagonal entries of multiplication by XG, including the zero boundary term.
+
+Theorem [`stage_shift`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceShift.lean) shows that restarting the companion orbit adds the two shift indices at each evaluated coefficient.
 
 #### Evaluating products and intertwining equations
 
