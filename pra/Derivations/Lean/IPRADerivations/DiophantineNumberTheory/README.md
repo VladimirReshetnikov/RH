@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **261 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **264 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
 
 For `c ≥ 1`, [write `2c−1` as four squares](FourSquaresTwice.lean) using
 the witnesses for the predecessor of `2c`.
@@ -106,6 +106,12 @@ The theorem [`readDigit_congr`](QuadraticTraceDigitCongruence.lean) makes the tr
 The theorem [`recover_pair`](QuadraticTraceRecovery.lean) recovers any independent integral presentation of a pair of accepted columns.
 
 The theorem [`check_of_split`](QuadraticTraceSufficiency.lean) deduces both column tests from a quadratic decomposition and a dual vector.
+
+The theorem [`multiple_of_zero`](SignedMultiples.lean) constructs an exact signed quotient when the Euclidean remainder vanishes modulo a positive integer.
+
+The theorem [`step`](QuadraticGenerator.lean) computes the two coefficients after another multiplication by β in the ring with β² = β − T.
+
+The theorem [`nilpotent_cancel`](SignedNilpotent.lean) cancels the factor 1 − r modulo P when a power of r is divisible by P.
 
 ## Catalog and ledgers
 

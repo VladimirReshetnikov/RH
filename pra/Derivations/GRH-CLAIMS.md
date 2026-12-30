@@ -7576,6 +7576,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`ArithmeticFunctions/Ramanujan/TraceBoxCharacter`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxCharacter.lean) | The theorem `pairing_on_arrays` identifies the binary exponent on supported words with the sum of trace digits computed directly from their integral coordinates, reduced modulo two. |
 | [`GRH/Completion/TerminalVacuumTraceAddresses`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceAddresses.lean) | The iPRA theorem `enumeration_closed` assigns each admissible nonzero coefficient array a unique radius and rank in the ordinary series. |
 | [`GRH/Completion/TerminalVacuumTraceCharacter`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceCharacter.lean) | The iPRA theorem `character_closed` evaluates the sign-table exponent on two supported arrays from their integral coordinates. |
+| [`DiophantineNumberTheory/SignedMultiples`](Lean/IPRADerivations/DiophantineNumberTheory/SignedMultiples.lean) | The theorem `multiple_of_zero` constructs an exact signed quotient when the Euclidean remainder vanishes modulo a positive integer. |
+| [`DiophantineNumberTheory/QuadraticGenerator`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticGenerator.lean) | The theorem `step` computes the two coefficients after another multiplication by β in the ring with β² = β − T. |
+| [`DiophantineNumberTheory/SignedNilpotent`](Lean/IPRADerivations/DiophantineNumberTheory/SignedNilpotent.lean) | The theorem `nilpotent_cancel` cancels the factor 1 − r modulo P when a power of r is divisible by P. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40412,6 +40415,12 @@ The theorem [`pairing_on_arrays`](Lean/IPRADerivations/AnalyticNumberTheory/Arit
 The iPRA theorem [`enumeration_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceAddresses.lean) assigns each admissible nonzero coefficient array a unique radius and rank in the ordinary series.
 
 The iPRA theorem [`character_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceCharacter.lean) evaluates the sign-table exponent on two supported arrays from their integral coordinates.
+
+The theorem [`multiple_of_zero`](Lean/IPRADerivations/DiophantineNumberTheory/SignedMultiples.lean) constructs an exact signed quotient when the Euclidean remainder vanishes modulo a positive integer.
+
+The theorem [`step`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticGenerator.lean) computes the two coefficients after another multiplication by β in the ring with β² = β − T.
+
+The theorem [`nilpotent_cancel`](Lean/IPRADerivations/DiophantineNumberTheory/SignedNilpotent.lean) cancels the factor 1 − r modulo P when a power of r is divisible by P.
 
 #### Evaluating products and intertwining equations
 

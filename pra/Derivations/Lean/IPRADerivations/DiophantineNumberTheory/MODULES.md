@@ -1,6 +1,6 @@
 # `DiophantineNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 240 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 243 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -86,6 +86,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`DiophantineNumberTheory/QuadraticTraceDigitCongruence`](QuadraticTraceDigitCongruence.lean) | Signed trace pairings | The theorem `readDigit_congr` makes the trace digit independent of the natural representatives chosen for each of the four input columns. |
 | [`DiophantineNumberTheory/QuadraticTraceRecovery`](QuadraticTraceRecovery.lean) | Signed trace pairings | The theorem `recover_pair` recovers any independent integral presentation of a pair of accepted columns. |
 | [`DiophantineNumberTheory/QuadraticTraceSufficiency`](QuadraticTraceSufficiency.lean) | Signed trace pairings | The theorem `check_of_split` deduces both column tests from a quadratic decomposition and a dual vector. |
+| [`DiophantineNumberTheory/SignedMultiples`](SignedMultiples.lean) | Signed trace pairings | The theorem `multiple_of_zero` constructs an exact signed quotient when the Euclidean remainder vanishes modulo a positive integer. |
+| [`DiophantineNumberTheory/QuadraticGenerator`](QuadraticGenerator.lean) | Signed trace pairings | The theorem `step` computes the two coefficients after another multiplication by β in the ring with β² = β − T. |
+| [`DiophantineNumberTheory/SignedNilpotent`](SignedNilpotent.lean) | Signed trace pairings | The theorem `nilpotent_cancel` cancels the factor 1 − r modulo P when a power of r is divisible by P. |
 | [`DiophantineNumberTheory/Divisibility/SignedScaling`](Divisibility/SignedScaling.lean) | Signed divisibility | For m > 0 and Kf = z + mr in signed integers, `dvd_of_scaled` gives m ∣ z from m ∣ f. Theorem `not_dvd_of_scaled` transfers nondivisibility in the reverse direction for arbitrary natural K. |
 | [`DiophantineNumberTheory/Divisibility/SignedSumDivisibility`](Divisibility/SignedSumDivisibility.lean) | Signed divisibility | For positive m, `exists_not_dvd_of_sum` extracts an index j < N whose signed summand is nonzero modulo m whenever the sum is nonzero modulo m. |
 | [`DiophantineNumberTheory/Divisibility/SignedCyclicImage`](Divisibility/SignedCyclicImage.lean) | Signed divisibility | For m ≥ 1 and d ∣ A, `cyclic_image` deduces Az ≡ 0 modulo m from dz ≡ r(ds) and As ≡ 0. Theorem `zero_image` handles dz ≡ 0 directly. |
