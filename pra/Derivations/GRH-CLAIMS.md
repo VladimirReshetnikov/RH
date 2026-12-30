@@ -7335,6 +7335,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalReferenceKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalReferenceKernel.lean) | The theorem `coefficients_full_of_reference_samples` combines approximate kernel sums with weighted recovery of a fixed matrix. Its required accuracy can be chosen before the sample count. |
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRelativeSample`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRelativeSample.lean) | The estimate `twice_of_nearby` obtains a relative factor of two by allowing half the reference magnitude for sampling error. The nearby value can have up to twice the squared reference magnitude. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPairedCover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedCover.lean) | The theorem `comparisons_of_cover` derives the translated value bounds from approximations at half the tolerance by values no larger in magnitude than paired samples. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianCountedDistance`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianCountedDistance.lean) | The bound `count_distance` multiplies a distance tolerance by the number of samples when clearing a mean. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianFixedKernelSum`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianFixedKernelSum.lean) | The identity `kernelSum_fixed` writes a sum against a fixed kernel as a weighted sum of rotation totals. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianWeightedError`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianWeightedError.lean) | The estimate `weighted_errors` bounds the error in a weighted sum by the common tolerance times the sum of the weight bounds. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianFixedKernelError`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianFixedKernelError.lean) | The theorem `fixed_error` adds the error in the central values to the error from replacing rotation sums by their centers. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianReproducingSum`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianReproducingSum.lean) | The estimate `reproducing_error` reduces reconstruction of a common factor to a scalar sum close to one. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39683,6 +39688,16 @@ The theorem [`coefficients_full_of_reference_samples`](Lean/IPRADerivations/Anal
 The estimate [`twice_of_nearby`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRelativeSample.lean) obtains a relative factor of two by allowing half the reference magnitude for sampling error. The nearby value can have up to twice the squared reference magnitude.
 
 The theorem [`comparisons_of_cover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedCover.lean) derives the translated value bounds from approximations at half the tolerance by values no larger in magnitude than paired samples.
+
+The bound [`count_distance`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianCountedDistance.lean) multiplies a distance tolerance by the number of samples when clearing a mean.
+
+The identity [`kernelSum_fixed`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianFixedKernelSum.lean) writes a sum against a fixed kernel as a weighted sum of rotation totals.
+
+The estimate [`weighted_errors`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianWeightedError.lean) bounds the error in a weighted sum by the common tolerance times the sum of the weight bounds.
+
+The theorem [`fixed_error`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianFixedKernelError.lean) adds the error in the central values to the error from replacing rotation sums by their centers.
+
+The estimate [`reproducing_error`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianReproducingSum.lean) reduces reconstruction of a common factor to a scalar sum close to one.
 
 #### Evaluating products and intertwining equations
 
