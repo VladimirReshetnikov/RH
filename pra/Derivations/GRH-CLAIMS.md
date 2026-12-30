@@ -6996,6 +6996,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseMaskRead`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseMaskRead.lean) | For each valid tuple rank i, `coarseRow_product` identifies row i of the matrix product with the listed coarse integral at the inverse word. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskProduct.lean) | At each chart hit, the two mask matrices applied to the weight column give the original and scaled cell masses. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassConstraints`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassConstraints.lean) | If W lies in the kernel of the difference D of the two mask matrices, the scaled and original masses match at every chart hit. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMassLattice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMassLattice.lean) | The kernel equation DW = 0 gives the lattice comparison for the listed weights at every precision T ≥ 1. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38465,6 +38466,10 @@ at the least conjugate and the scaled mass at the hit.
 Take D to be the difference of the two mask matrices.
 Then [the homogeneous equation DW = 0](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassConstraints.lean) forces the selected
 cell masses to agree at every chart hit.
+
+Because the cell masses agree exactly, DW = 0 implies
+[the lattice comparison at every precision T ≥ 1](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMassLattice.lean).
+No estimate of the individual weights is needed here.
 
 #### Evaluating products and intertwining equations
 
