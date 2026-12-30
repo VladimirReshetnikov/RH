@@ -7423,6 +7423,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotatedSampleCover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedSampleCover.lean) | The theorem `rotated_cover` turns a cover of the original sums into a cover of the exponential samples at the same accuracy. |
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianReflectedKernelSum`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianReflectedKernelSum.lean) | The identity `reflect_kernel` conjugates a double sum by transferring the multiplier from each sample to its weight. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotatedKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedKernel.lean) | The formula `rotated_kernel` expresses the aggregate on the original determinant sums using a single circle character in the weights. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowShift`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowShift.lean) | The estimate `window_mean_distance` controls the change in a finite average under translation by comparing just the endpoint pairs. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowDyadicOrbit`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowDyadicOrbit.lean) | The theorem `turn_distance` bounds the discrepancy one turn later on a rational dyadic orbit. The bound holds for every starting index. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39947,6 +39949,10 @@ The theorem [`rotated_cover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matric
 The identity [`reflect_kernel`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianReflectedKernelSum.lean) conjugates a double sum by transferring the multiplier from each sample to its weight.
 
 The formula [`rotated_kernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedKernel.lean) expresses the aggregate on the original determinant sums using a single circle character in the weights.
+
+The estimate [`window_mean_distance`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowShift.lean) controls the change in a finite average under translation by comparing just the endpoint pairs.
+
+The theorem [`turn_distance`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowDyadicOrbit.lean) bounds the discrepancy one turn later on a rational dyadic orbit. The bound holds for every starting index.
 
 #### Evaluating products and intertwining equations
 
