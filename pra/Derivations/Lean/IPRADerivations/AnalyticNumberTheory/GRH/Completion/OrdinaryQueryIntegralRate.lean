@@ -33,18 +33,17 @@ open SpreadLinkChosenPrime (rank)
 open SpreadLinkFilling (interval)
 open TerminalGainArchCofinal (level)
 
-private theorem budget {Γ : List (Fm PTm 1)} {b f c x : PTm 1}
-    (hb : Γ ⊢[PRAAx] le one b) (hx : Γ ⊢[PRAAx] le one x) (read : Γ ⊢[PRAAx] f ≐ c) :
-    Γ ⊢[PRAAx] zle (ZT.ofNat (b*f)) (clearingBudget c (x*b)) := by
-  have cap : Γ ⊢[PRAAx] le (b*f+c) (num 50*c*(x*b)) := by
-    ipra_rw [read]
+private theorem budget {Γ : List (Fm PTm 1)} {b c x : PTm 1}
+    (hb : Γ ⊢[PRAAx] le one b) (hx : Γ ⊢[PRAAx] le one x) :
+    Γ ⊢[PRAAx] zle (ZT.ofNat (b*c)) (clearingBudget c (x*b)) := by
+  have cap : Γ ⊢[PRAAx] le (b*c+c) (num 50*c*(x*b)) := by
     ipra_le! with [mul_le_mul_left c hb,mul_le_mul_left (num 50*c*b) hx]
   unfold clearingBudget
   ipra_zle sl cap
 
 variable (u : GaussianWitness) (r : Request)
 
-theorem integer_rate (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
+theorem grid_scale_bounds (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
     let S := r.movingInputs
     let t := movingOrder r.tailOrder
     let x := cutoffCoordinate
@@ -54,7 +53,8 @@ theorem integer_rate (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
     let k := sourceRank x
     let R := pw e.q (pred (upper g k*e.f)) * pw e.p (pred (upper g k*e.f))
     let d := gridDenominator e.q e.p R
-    [r.supplyGuard r.tailOrder] ⊢[PRAAx] under (e.N*d) one one (clearingBudget o.placeCount (x*o.base)) := by
+    [r.supplyGuard r.tailOrder] ⊢[PRAAx] le one x ⋏ le one o.base ⋏ le one (e.N*d) ⋏
+      le (e.N*d) (pw two (o.base*o.placeCount)) := by
   intro S t x o e g k R d
   have src := r.supply_sources r.tailOrder
   have six : [r.supplyGuard r.tailOrder] ⊢[PRAAx] dvd (num 6) r.movingInputs.leftModulus := by
@@ -81,7 +81,24 @@ theorem integer_rate (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
   have read : [r.supplyGuard r.tailOrder] ⊢[PRAAx] e.f ≐ o.placeCount :=
     period_places r r.tailOrder (succ u.data.M) (level S x t (fieldDiscriminant S))
   have hb := le_trans (pw_one_le (le_trans Common.one_le_two far) _) width
-  exact under_dyadic pos cap (budget hb hx read)
+  have upper := le_congr (.eqRefl _) (congrAp2 powF (congrMul (.eqRefl o.base) read)
+    (.eqRefl two)) cap
+  exact .andI hx (.andI hb (.andI pos upper))
+
+theorem integer_rate (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
+    let S := r.movingInputs
+    let t := movingOrder r.tailOrder
+    let x := cutoffCoordinate
+    let o := TerminalGainCofinalSource.data S x t (succ u.data.M) (level S x t (fieldDiscriminant S))
+    let e := querySpan r u.data.projection.span
+    let g := rank (nearRank x)
+    let k := sourceRank x
+    let R := pw e.q (pred (upper g k*e.f)) * pw e.p (pred (upper g k*e.f))
+    let d := gridDenominator e.q e.p R
+    [r.supplyGuard r.tailOrder] ⊢[PRAAx] under (e.N*d) one one (clearingBudget o.placeCount (x*o.base)) := by
+  intro S t x o e g k R d
+  ipra_rcases u.grid_scale_bounds r hN as ⟨hx,hb,pos,cap⟩
+  exact under_dyadic pos cap (budget hb hx)
 
 theorem integer_scale_rate (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
     let S := r.movingInputs
@@ -98,6 +115,7 @@ theorem integer_scale_rate (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) 
       (clearingBudget o.placeCount (x*o.base)) :=
   under_normalize (u.integer_rate r hN)
 
+#print axioms grid_scale_bounds
 #print axioms integer_rate
 #print axioms integer_scale_rate
 
