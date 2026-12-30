@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 444 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 445 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -116,6 +116,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteAlgebra/CyclicConjugation`](FiniteAlgebra/CyclicConjugation.lean) | Cyclic rational algebras | Theorem `cyclic_conjugate_dilate` identifies conjugation with negating the index and reducing. Applying it twice reduces the input. Theorem `cyclic_mul_conjugate_basis` inverts each in-range basis vector. |
 | [`Algebra/FiniteAlgebra/CyclicRingDilation`](FiniteAlgebra/CyclicRingDilation.lean) | Cyclic rational algebras | Theorems `dilate_add` and `dilate_reduce` hold for any multiplier. For d ≥ 2, each unit modulo d induces a ring endomorphism by `of_dilate`. |
 | [`Algebra/FiniteAlgebra/CyclicRingConjugation`](FiniteAlgebra/CyclicRingConjugation.lean) | Cyclic rational algebras | For d ≥ 2, `adjoint_involutive` and `adjoint_dilation` give an involution commuting with all unit dilations. Theorem `basis_mul_adjoint` identifies the adjoint of a basis element with its inverse. |
+| [`Algebra/FiniteAlgebra/CyclicPeriodEmbedding`](FiniteAlgebra/CyclicPeriodEmbedding.lean) | [`grh_ipra_proof`](../../../../docs/reports/grh_ipra_proof/single_place_packets.md) (§"Rational arithmetic for the packets", item 5) | Canonical period-refinement ring homomorphism `[a mod M] ↦ [a·F mod (M·F)]` (`embedVector_*`, `CyclicRing.embedHom`) preserving addition, scaling, convolution products, conjugation/adjoint, unit dilations (`gcd(u, M·F) = 1`), and embedding composition (`embedVector_comp`). |
 | [`Algebra/FiniteAlgebra/CyclicCorrelation`](FiniteAlgebra/CyclicCorrelation.lean) | Cyclic rational algebras | For N ≥ 1, `cyclic_product_zero_of_entries` reads a dot product as the constant coefficient of W*Y. For N ≥ 2, `correlation_eq_product` takes Y to be any dilation of V. |
 | [`Algebra/FiniteAlgebra/CyclicRingPowers`](FiniteAlgebra/CyclicRingPowers.lean) | Cyclic rational algebras | Starting at the reduced identity, `reduce_power` gives canonical powers and `power_add` splits a sum of arbitrary iPRA exponents into an exact product of packed powers. |
 | [`Algebra/FiniteAlgebra/CyclicCauchy`](FiniteAlgebra/CyclicCauchy.lean) | Cyclic rational algebras | For N ≥ 1, `cyclic_cauchy` gives nonnegative diagonal coefficients and C² ≤ AB, where A, B and C are the constant coefficients of `X* X`, `Y* Y` and `X* Y` respectively. |

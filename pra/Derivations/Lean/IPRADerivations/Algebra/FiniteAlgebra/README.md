@@ -401,6 +401,10 @@ multiplication and identity of the ring.
 For periods at least two it preserves products and commutes with
 unit dilations.
 
+[Period-refinement embedding](CyclicPeriodEmbedding.lean) maps `[a mod M]`
+to `[a·F mod (M·F)]` as a ring homomorphism `CyclicRing.embedHom` that
+commutes with scaling, adjoints, unit dilations, and refinement composition.
+
 [Read the dot product of W and Y](CyclicCorrelation.lean) at coefficient
 zero of `W* Y`. Taking `Y = PᵤV` gives a residue correlation.
 

@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,384 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,385 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -494,6 +494,9 @@ for periods at least two.
 
 [Pass conjugation to the cyclic ring](FiniteAlgebra/CyclicRingConjugation.lean) as an involution
 commuting with the unit action.
+
+[Embed a cyclic rational ring into a refined period](FiniteAlgebra/CyclicPeriodEmbedding.lean)
+via `[a mod M] ↦ [a·F mod (M·F)]`, preserving products, adjoints, unit dilations, and composition.
 
 [Add two projected reciprocals](ProjectedReciprocals.lean) for a unit and its inverse
 in an arbitrary commutative ring, allowing zero divisors.
