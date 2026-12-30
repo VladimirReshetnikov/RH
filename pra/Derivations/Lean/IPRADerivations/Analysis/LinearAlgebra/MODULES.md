@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,875 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,877 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -144,6 +144,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalFrameRestriction`](Matrices/RationalFrameRestriction.lean) | Invariant subspaces | The theorem `det_nonzero` proves that a frame operator is nonsingular on any stable subspace of the column span, including for a dependent generating family. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRegularResponse`](Matrices/RationalRegularResponse.lean) | Invariant subspaces | The theorem `Span.compression_preserves` allows an equivariant rectangular return map before compression to a regular span. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFrameVolume`](Matrices/RationalFrameVolume.lean) | Invariant subspaces | The identity `volume_order` separates the determinant of a frame action from the original Gram determinant and the contribution of the change of basis. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFrameLengths`](Matrices/RationalFrameLengths.lean) | Invariant subspaces | The bound `completion_from_pool` selects independent short columns from a pool and derives the required positivity and diagonal bounds from squared lengths. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFrameProjectionCap`](Matrices/RationalFrameProjectionCap.lean) | Invariant subspaces | The estimate `selected_frame_cap` bounds squared lengths after basis selection and commuting projection by those of the original Gram matrix columns. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

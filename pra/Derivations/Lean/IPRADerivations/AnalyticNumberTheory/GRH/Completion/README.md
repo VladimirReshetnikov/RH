@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,084 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,086 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1068,6 +1068,10 @@ The bound [`principal_level_cap`](TerminalPrincipalLevelCap.lean) excludes all p
 The bound [`unmasked_cubic_loss`](OrdinaryQueryUnmasked.lean) retains the whole principal sum and deducts a cubic term in the numerator of the base logarithm.
 
 The implication [`rh_of_unmasked_balance_at_cutoff`](OrdinaryQueryUnmaskedBalance.lean) uses the full principal sum with a cubic deduction and leaves a signed inequality in one positive mesh.
+
+The implication [`short_basis_of_frame_pool`](OrdinaryQueryFrameLengths.lean) turns length bounds for the analysis matrix and its product with a pool of sufficient rank into the real comparison hypotheses.
+
+The theorem [`frame_cap_of_table`](OrdinaryQueryFrameTableCap.lean) reduces the auxiliary length bound to a column estimate for WᵀW on the generating table.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

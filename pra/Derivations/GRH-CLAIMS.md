@@ -7228,6 +7228,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalPrincipalLevelCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalLevelCap.lean) | The bound `principal_level_cap` excludes all primes below eleven using the twist congruence at the ordinary level and applies the parity estimate above that threshold. |
 | [`GRH/Completion/OrdinaryQueryUnmasked`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnmasked.lean) | The bound `unmasked_cubic_loss` retains the whole principal sum and deducts a cubic term in the numerator of the base logarithm. |
 | [`GRH/Completion/OrdinaryQueryUnmaskedBalance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnmaskedBalance.lean) | The implication `rh_of_unmasked_balance_at_cutoff` uses the full principal sum with a cubic deduction and leaves a signed inequality in one positive mesh. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFrameLengths`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFrameLengths.lean) | The bound `completion_from_pool` selects independent short columns from a pool and derives the required positivity and diagonal bounds from squared lengths. |
+| [`GRH/Completion/OrdinaryQueryFrameLengths`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLengths.lean) | The implication `short_basis_of_frame_pool` turns length bounds for the analysis matrix and its product with a pool of sufficient rank into the real comparison hypotheses. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFrameProjectionCap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFrameProjectionCap.lean) | The estimate `selected_frame_cap` bounds squared lengths after basis selection and commuting projection by those of the original Gram matrix columns. |
+| [`GRH/Completion/OrdinaryQueryFrameTableCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameTableCap.lean) | The theorem `frame_cap_of_table` reduces the auxiliary length bound to a column estimate for WᵀW on the generating table. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39362,6 +39366,14 @@ The bound [`principal_level_cap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/
 The bound [`unmasked_cubic_loss`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnmasked.lean) retains the whole principal sum and deducts a cubic term in the numerator of the base logarithm.
 
 The implication [`rh_of_unmasked_balance_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnmaskedBalance.lean) uses the full principal sum with a cubic deduction and leaves a signed inequality in one positive mesh.
+
+The bound [`completion_from_pool`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFrameLengths.lean) selects independent short columns from a pool and derives the required positivity and diagonal bounds from squared lengths.
+
+The implication [`short_basis_of_frame_pool`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLengths.lean) turns length bounds for the analysis matrix and its product with a pool of sufficient rank into the real comparison hypotheses.
+
+The estimate [`selected_frame_cap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFrameProjectionCap.lean) bounds squared lengths after basis selection and commuting projection by those of the original Gram matrix columns.
+
+The theorem [`frame_cap_of_table`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameTableCap.lean) reduces the auxiliary length bound to a column estimate for WᵀW on the generating table.
 
 #### Evaluating products and intertwining equations
 
