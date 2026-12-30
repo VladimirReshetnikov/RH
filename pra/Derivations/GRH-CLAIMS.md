@@ -6977,6 +6977,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotRightProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotRightProduct.lean) | For q,p ≥ 2, j < f and in-range indices, `fixedIndex_mul_right` replaces i by i·h in the marked slot and preserves the prefix and tail. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSpanPowerPreservation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSpanPowerPreservation.lean) | For q,p ≥ 2 and operators K,T commuting with the regular span action, `preserves_generatorProduct` shows that the ambient action commutes with E(Kⁿ + (Kⁿ)†)ᵘ E(T)ʷ⁺¹, where E extends by zero. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotRotation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotRotation.lean) | For q,p ≥ 2, j < f and valid ranks, if X commutes with the regular action, `shiftedTrace_rotate` gives equal shifted traces at i·h and h·i in slot j. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCharacter`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCharacter.lean) | For q,p ≥ 2, j < f, a valid prefix and tail and a commuting test X, `slotCharacter_central` makes the marked trace a class function. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38370,6 +38371,10 @@ E(Kⁿ + (Kⁿ)†)ᵘ E(T)ʷ⁺¹.
 For q,p ≥ 2 and j < f, let X commute with the regular action.
 With the prefix and tail fixed, [`shiftedTrace_rotate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotRotation.lean) uses
 cyclicity of trace to swap i·h with h·i in the marked slot.
+
+The function [`slotCharacter`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCharacter.lean) sends i to the shifted trace
+at the marked index. Under the same hypotheses,
+[`slotCharacter_central`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCharacter.lean) proves this is a class function.
 
 #### Evaluating products and intertwining equations
 
