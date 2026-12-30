@@ -7307,6 +7307,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalPairedBounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedBounds.lean) | The theorem `small_of_paired` converts one complex estimate per column into bounds on every real coordinate of the samples. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdempotentGap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdempotentGap.lean) | The theorem `rank_bound_of_small_entries` bounds the rank of any rational idempotent by bounding its trace, including for oblique projections. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSelectedKernelGap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedKernelGap.lean) | The test `full_of_small_diagonal` uses only the diagonal of the computed kernel projector. Its diagonal entry in every nonzero column equals one. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFractionalOperations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFractionalOperations.lean) | The inequalities `smallEntries_left_mul` and `smallEntries_add` preserve the common denominator when applying a bounded matrix and adding a second error. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSampleReader`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampleReader.lean) | The estimate `read_samples` combines an approximation to a left inverse with a bound on sampled columns. The error from the reader depends on the original matrix height. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSampledKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampledKernel.lean) | The results `sampled_rank` and `full_of_samples` control the rank of the kernel and certify full column rank from an approximate left inverse to the sample map. |
+| [`Analysis/LinearAlgebra/Matrices/RationalNoisyRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNoisyRecovery.lean) | The theorem `full_of_complex_samples` proves full column rank from tests at significant complex samples and an approximate left inverse with a sufficient precision bound. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39599,6 +39603,14 @@ The theorem [`small_of_paired`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matr
 The theorem [`rank_bound_of_small_entries`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdempotentGap.lean) bounds the rank of any rational idempotent by bounding its trace, including for oblique projections.
 
 The test [`full_of_small_diagonal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedKernelGap.lean) uses only the diagonal of the computed kernel projector. Its diagonal entry in every nonzero column equals one.
+
+The inequalities [`smallEntries_left_mul`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFractionalOperations.lean) and `smallEntries_add` preserve the common denominator when applying a bounded matrix and adding a second error.
+
+The estimate [`read_samples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampleReader.lean) combines an approximation to a left inverse with a bound on sampled columns. The error from the reader depends on the original matrix height.
+
+The results [`sampled_rank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampledKernel.lean) and `full_of_samples` control the rank of the kernel and certify full column rank from an approximate left inverse to the sample map.
+
+The theorem [`full_of_complex_samples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNoisyRecovery.lean) proves full column rank from tests at significant complex samples and an approximate left inverse with a sufficient precision bound.
 
 #### Evaluating products and intertwining equations
 
