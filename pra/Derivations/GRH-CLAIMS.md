@@ -7510,6 +7510,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/GaussianNamedInverseBox`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedInverseBox.lean) | The theorem `backwards` pulls a box bound through a named matrix using a uniform majorant for the radii of the inverse rows. |
 | [`Combinatorics/SignedBoxShell`](Lean/IPRADerivations/Combinatorics/SignedBoxShell.lean) | The theorem `complete` places each supported word of positive radius at its rank on the shell of a signed box. |
 | [`Combinatorics/SignedBoxGrid`](Lean/IPRADerivations/Combinatorics/SignedBoxGrid.lean) | The theorem `selected` locates a cell attaining the radius in one of two rectangular tables of signed digits. |
+| [`Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianNamedQuadraticTable`](Lean/IPRADerivations/Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianNamedQuadraticTable.lean) | The theorem `regular` gives a common approximation clock for all rows of a table of quadratic polynomials with signed coefficients. |
+| [`Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianQuadraticBoxTable`](Lean/IPRADerivations/Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianQuadraticBoxTable.lean) | The theorem `bounds_of_block` bounds every signed coefficient in a rectangular block of digits, giving the common clock for a quadratic polynomial table. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicVector`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicVector.lean) | The theorem `samples_at` reads all primitive phase values for one polynomial from a vector indexed by slot and phase. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40208,6 +40211,12 @@ The theorem [`backwards`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/G
 The theorem [`complete`](Lean/IPRADerivations/Combinatorics/SignedBoxShell.lean) places each supported word of positive radius at its rank on the shell of a signed box.
 
 The theorem [`selected`](Lean/IPRADerivations/Combinatorics/SignedBoxGrid.lean) locates a cell attaining the radius in one of two rectangular tables of signed digits.
+
+The theorem [`regular`](Lean/IPRADerivations/Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianNamedQuadraticTable.lean) gives a common approximation clock for all rows of a table of quadratic polynomials with signed coefficients.
+
+The theorem [`bounds_of_block`](Lean/IPRADerivations/Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianQuadraticBoxTable.lean) bounds every signed coefficient in a rectangular block of digits, giving the common clock for a quadratic polynomial table.
+
+The theorem [`samples_at`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicVector.lean) reads all primitive phase values for one polynomial from a vector indexed by slot and phase.
 
 #### Evaluating products and intertwining equations
 
