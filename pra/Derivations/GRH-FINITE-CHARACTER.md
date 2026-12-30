@@ -931,7 +931,7 @@ The [energy bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/Spre
 gives a norm bound of two for each scaled projection coefficient.
 Take $W=1+2dG$. Each entry of the [Hermitian correction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselModel.lean)
 divided by 32 has norm at most $1/d$. Summing the squares over
-all $d^2$ entries costs [at most one](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselBudget.lean).
+all $d^2$ entries costs [at most one](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianFrobeniusBound.lean).
 
 Write $A$ for the Gram matrix, $B$ for the original Hermitian model
 and $C$ for the model with the corrected diagonal. The
