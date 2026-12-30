@@ -29052,3 +29052,4 @@ import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Gaussi
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedBoxSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumQuadraticGaussGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumQuadraticGaussSeries
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.GaussianCyclotomicProjection
