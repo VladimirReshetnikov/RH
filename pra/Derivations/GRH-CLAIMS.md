@@ -7014,6 +7014,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalColumnSquareBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnSquareBound.lean) | For T ≥ 1, a column of squared norm at most 1/T² has every entry bounded by 1/T in absolute value. |
 | [`Analysis/LinearAlgebra/Matrices/RationalConstrainedAccuracy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstrainedAccuracy.lean) | For T ≥ 1, any column Z with DZ = 0 and ‖H − CZ‖² ≤ 1/T² bounds every computed residual entry by 1/T in absolute value. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredEnergy`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredEnergy.lean) | For a resolved family at sufficient depth and a unit basis eigenrow at signature precision, a weight column satisfying the mass constraints and total squared trace error at most 1/(4T²) suffices for the filtered trace approximation at trace scale T. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceProducts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceProducts.lean) | For prime q, d ≥ 1 and p ≥ 2, `traceProduct_rows` gives the shifted row conditions for the products AⁱTʲ on both sides, for i < N and 1 ≤ j ≤ M, from trace approximations in every slot section. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38565,6 +38566,14 @@ Let T be the trace scale. For the [filtered trace approximation](Lean/IPRADeriva
 it suffices to find a signed column Z with DZ = 0 and
 ‖H − CZ‖² ≤ 1/(4T²). This bounds each computed trace
 error by 1/(2T) while the cell identities remain exact.
+
+For prime q, d ≥ 1 and p ≥ 2, compare the products AⁱTʲ on
+the two sides for 0 ≤ i < N and 1 ≤ j ≤ M. Supply an
+approximation to the trace difference in every section
+of every slot, at its computed precision. The residue
+lists may vary between sections and exponent pairs.
+Then [`traceProduct_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceProducts.lean) gives the exact shifted row
+conditions for the entire range of products.
 
 #### Evaluating products and intertwining equations
 
