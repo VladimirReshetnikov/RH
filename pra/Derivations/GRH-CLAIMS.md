@@ -7388,6 +7388,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialSelectors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialSelectors.lean) | The lemmas `selector_det` and `selected_dot` replace an initial column selector and commute row selection with dot products. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianIncreasingDisplacement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianIncreasingDisplacement.lean) | The estimate `displacement_le` bounds the excess of an increasing selection of N indices below b by N times the difference b − N. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialWord`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialWord.lean) | The lemma `first_of_zero` identifies the unique increasing word with zero total displacement. |
+| [`Analysis/Polynomials/Evaluation/GaussianMonomialSum`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/GaussianMonomialSum.lean) | The construction `polynomial_evaluation` sums monomials at a fixed width and allows arbitrary exponents for zero coefficients. |
+| [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianDiagonalRotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianDiagonalRotation.lean) | The identity `selected_rotation` factors the weight of an increasing minor into an initial power and a displacement power. |
+| [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorPolynomial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorPolynomial.lean) | The theorem `polynomial_length` bounds the stored width of the displaced Cauchy–Binet sum independently of the word count. |
+| [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorProjection.lean) | The identity `at_zero` evaluates the displaced polynomial as the product of the two leading minors, including singular blocks. |
+| [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianRotatedCauchyBinet`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianRotatedCauchyBinet.lean) | The identity `determinant_rotation` extracts a common power of the rotation parameter from a rectangular product determinant without division. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39842,6 +39847,16 @@ The lemmas [`selector_det`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determin
 The estimate [`displacement_le`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianIncreasingDisplacement.lean) bounds the excess of an increasing selection of N indices below b by N times the difference b − N.
 
 The lemma [`first_of_zero`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialWord.lean) identifies the unique increasing word with zero total displacement.
+
+The construction [`polynomial_evaluation`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/GaussianMonomialSum.lean) sums monomials at a fixed width and allows arbitrary exponents for zero coefficients.
+
+The identity [`selected_rotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianDiagonalRotation.lean) factors the weight of an increasing minor into an initial power and a displacement power.
+
+The theorem [`polynomial_length`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorPolynomial.lean) bounds the stored width of the displaced Cauchy–Binet sum independently of the word count.
+
+The identity [`at_zero`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorProjection.lean) evaluates the displaced polynomial as the product of the two leading minors, including singular blocks.
+
+The identity [`determinant_rotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianRotatedCauchyBinet.lean) extracts a common power of the rotation parameter from a rectangular product determinant without division.
 
 #### Evaluating products and intertwining equations
 
