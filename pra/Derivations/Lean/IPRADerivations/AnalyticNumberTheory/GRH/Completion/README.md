@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,005 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,006 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -910,6 +910,8 @@ Theorem [`signed_gain`](SpreadIndexSignedGain.lean) bounds the twisted norm from
 Theorem [`coset_twist_gain`](OrdinaryQueryCosetTwist.lean) permits weaker coefficients when positive lattice orders or unused graph allowance cover the deficit.
 
 Theorem [`rh_of_coset_stacks_at_cutoff`](OrdinaryQueryCosetStacks.lean) uses the computed selection and prime-dependent maps on its original columns, with explicit remaining real and local tests.
+
+[`GaussianWitness.coset_image_gram`](OrdinaryQueryCosetReadout.lean) bounds the determinant for a second measurement of the selected coset columns using translated column estimates.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

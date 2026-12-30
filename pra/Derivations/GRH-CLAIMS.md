@@ -7106,6 +7106,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalSeparateIndices`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSeparateIndices.lean) | `separate_floor` subtracts the sum of two independent determinant orders in a lower bound for the original norm valuation. |
 | [`Analysis/LinearAlgebra/Matrices/RationalProjectedReadout`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedReadout.lean) | `projected_greedy_rank` gives full column rank after a second measurement with a left inverse on the projected space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalConstantGramIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstantGramIndex.lean) | `frame_norm` evaluates the monic Gram norm of two constant polynomial frames as the cross determinant raised to the degree of the modulus. |
+| [`GRH/Completion/OrdinaryQueryCosetReadout`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetReadout.lean) | `GaussianWitness.coset_image_gram` bounds the determinant for a second measurement of the selected coset columns using translated column estimates. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38992,6 +38993,8 @@ Theorem [`rh_of_coset_stacks_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheo
 [`projected_greedy_rank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedReadout.lean) gives full column rank after a second measurement with a left inverse on the projected space.
 
 [`frame_norm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstantGramIndex.lean) evaluates the monic Gram norm of two constant polynomial frames as the cross determinant raised to the degree of the modulus.
+
+[`GaussianWitness.coset_image_gram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetReadout.lean) bounds the determinant for a second measurement of the selected coset columns using translated column estimates.
 
 #### Evaluating products and intertwining equations
 
