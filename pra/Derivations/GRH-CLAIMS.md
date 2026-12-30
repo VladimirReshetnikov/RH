@@ -7360,6 +7360,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Exponential/Polynomials/GaussianExponentialPolynomialBounds`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialPolynomialBounds.lean) | The theorem `cost_bound` bounds every row on the unit disk by the maximum of the rounded Horner sizes. |
 | [`Analysis/Exponential/Polynomials/GaussianExponentialPolynomialTail`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialPolynomialTail.lean) | The estimate `cutoff_distance` uses one exponential order on the whole unit disk. It grows linearly with the argument bound and logarithmically with the row count, amplitude bound and precision denominator. |
 | [`Analysis/Exponential/Polynomials/GaussianExponentialPolynomialCenter`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialPolynomialCenter.lean) | If each exponent vanishes at zero, `values_center` recovers the sum of the amplitudes there at every exponential order. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialObservations`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialObservations.lean) | The theorem `exponential_observations` turns approximations by later exponential sums into polynomial estimates on the same grid. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianCountedMeanDistance`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianCountedMeanDistance.lean) | The theorem `mean_distance` divides a total error by the positive sample count and recovers the original error per sample. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialOrbit`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialOrbit.lean) | The identity `reading_at` gives the conjugate of the exponential sum at each rational rotation of the sampling grid. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialCircularMean`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialCircularMean.lean) | The estimate `exponential_mean` computes a finite grid whose mean recovers the conjugate central value to any requested precision, uniformly over all later exponential orders. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39758,6 +39762,14 @@ The theorem [`cost_bound`](Lean/IPRADerivations/Analysis/Exponential/Polynomials
 The estimate [`cutoff_distance`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialPolynomialTail.lean) uses one exponential order on the whole unit disk. It grows linearly with the argument bound and logarithmically with the row count, amplitude bound and precision denominator.
 
 If each exponent vanishes at zero, [`values_center`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialPolynomialCenter.lean) recovers the sum of the amplitudes there at every exponential order.
+
+The theorem [`exponential_observations`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialObservations.lean) turns approximations by later exponential sums into polynomial estimates on the same grid.
+
+The theorem [`mean_distance`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianCountedMeanDistance.lean) divides a total error by the positive sample count and recovers the original error per sample.
+
+The identity [`reading_at`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialOrbit.lean) gives the conjugate of the exponential sum at each rational rotation of the sampling grid.
+
+The estimate [`exponential_mean`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialCircularMean.lean) computes a finite grid whose mean recovers the conjugate central value to any requested precision, uniformly over all later exponential orders.
 
 #### Evaluating products and intertwining equations
 

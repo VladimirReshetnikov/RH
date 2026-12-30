@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **928 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **931 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 ## Cyclotomic polynomials
 
@@ -523,7 +523,7 @@ give [overlap estimates](Translation/ChartOverlap.lean) at a half step and
 | `Determinants/` | 29 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
 | `Division/` | 5 | Polynomial division with remainder. |
 | `Elimination/` | 46 | Bivariate Gaussian/rational elimination, Vandermonde, and superelliptic elimination. |
-| `Evaluation/` | 51 | [Reorder weighted means](Evaluation/Circle/GaussianWeightedKernel.lean) and [bound coefficients from a circle estimate](Evaluation/Circle/GaussianCauchyCoefficientBound.lean). [Compute the radius of a rectangular rational polynomial matrix](Evaluation/RationalPolynomialTableRadius.lean). [Bound a polynomial table uniformly on a disk](Evaluation/GaussianPolynomialTableBounds.lean). Named polynomial evaluations, majorants, Lipschitz bounds and [search for a nonzero coefficient](Evaluation/RationalCoefficientSearch.lean) from [a nonzero evaluation](Evaluation/RationalCoefficientEvaluation.lean). |
+| `Evaluation/` | 54 | [Reorder weighted means](Evaluation/Circle/GaussianWeightedKernel.lean) and [bound coefficients from a circle estimate](Evaluation/Circle/GaussianCauchyCoefficientBound.lean). [Compute the radius of a rectangular rational polynomial matrix](Evaluation/RationalPolynomialTableRadius.lean). [Bound a polynomial table uniformly on a disk](Evaluation/GaussianPolynomialTableBounds.lean). Named polynomial evaluations, majorants, Lipschitz bounds and [search for a nonzero coefficient](Evaluation/RationalCoefficientSearch.lean) from [a nonzero evaluation](Evaluation/RationalCoefficientEvaluation.lean). |
 | `FiniteDifferences/` | 12 | Forward differences of polynomials on grids. |
 | `GridSums/` | 5 | Polynomial sums over finite grids. |
 | `Horner/` | 87 | [Translate every ordered matrix variable](Horner/MultivariateMatrices/Translation/Evaluation.lean). [Translate one matrix variable by the identity](Horner/MultivariateMatrices/Translation/Coordinate.lean). [Evaluate a character sum at matrix increments](Horner/MultivariateMatrices/Increment.lean). [Recover coordinates from products of commuting matrices](Horner/MultivariateMatrices/CharacterExtraction.lean). [Commute substitutions through matrix evaluation](Horner/MultivariateMatrices/Commutation.lean). [Reduce a polynomial substitution and preserve constants](Horner/MonicDivision/RationalReducedComposition.lean). [Transport multivariate matrix evaluation by equal entries](Horner/MultivariateMatrices/Congruence.lean). [Isolate one variable in a sparse matrix polynomial](Horner/MultivariateMatrices/Slices.lean). [Collect sparse matrix monomials](Horner/SparseMatrices/Evaluation.lean). [Transfer matrix evaluations at a prescribed point](Horner/MatrixTables/PointTransfer.lean). [Preserve commutation through matrix evaluation](Horner/MatrixTables/Commutation.lean). [Control a matrix evaluation by the lattice gauge](Horner/MatrixTables/Lattice.lean). [Evaluate a synthetic quotient at a second commuting matrix](Horner/MatrixTables/TwoPoints.lean). [Compute successive quotients and divided differences for commuting matrix nodes](Horner/MatrixTables/Slices.lean). [Read rational remainder coordinates](Horner/MonicDivision/RationalResidueCoordinates.lean) and [update one input coefficient](Horner/MonicDivision/RationalResidueUpdate.lean). [Evaluate polynomial matrices congruent to the identity](Horner/MonicDivision/GaussianIdentityRemainder.lean). Monic division, perturbation, and Lipschitz bounds via Horner evaluation. |
@@ -551,6 +551,12 @@ The construction [`shorten`](Evaluation/Circle/GaussianPrescribedDegree.lean) gi
 The bound [`shorten_error`](Evaluation/Circle/GaussianCircleCutoff.lean) computes a sufficient degree from the radius gap, the outer circle bound and the target accuracy.
 
 The estimate [`shorten_observations`](Evaluation/Circle/GaussianCircleObservations.lean) shortens the coefficient list on a fixed grid while increasing the pointwise error by at most the reciprocal of the target denominator.
+
+The theorem [`exponential_observations`](Evaluation/Circle/GaussianExponentialObservations.lean) turns approximations by later exponential sums into polynomial estimates on the same grid.
+
+The identity [`reading_at`](Evaluation/Circle/GaussianExponentialOrbit.lean) gives the conjugate of the exponential sum at each rational rotation of the sampling grid.
+
+The estimate [`exponential_mean`](Evaluation/Circle/GaussianExponentialCircularMean.lean) computes a finite grid whose mean recovers the conjugate central value to any requested precision, uniformly over all later exponential orders.
 
 ## Catalog and related ledgers
 
