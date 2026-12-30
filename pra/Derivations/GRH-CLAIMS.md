@@ -6980,6 +6980,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCharacter`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCharacter.lean) | For q,p ≥ 2, j < f, a valid prefix and tail and a commuting test X, `slotCharacter_central` makes the marked trace a class function. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTupleDualPreservation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleDualPreservation.lean) | For p ≥ 2, `tuple_preserves_scaled_transpose` shows that the transpose of any scaled tuple table commutes with every regular tuple translation. |
 | [`Analysis/LinearAlgebra/Matrices/RationalNormalizedDiagonal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalizedDiagonal.lean) | If N ≥ 1 and every diagonal entry of AB is tr(X), `trace_normalized_diagonal` gives tr(A(B/N)) = tr(X) for N × N matrices A and B. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTest.lean) | For q,p ≥ 2 and valid slot data, let C be the D × D table of translates of i ↦ tr(LᵢX) for a commuting test X. For V = (C/D)ᵀ, `slotTest.preserves` gives commutation with tuple translations and `slotTest.trace` gives tr(TᵢVᵀ) = tr(LᵢX). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38385,6 +38386,12 @@ any scalar s and any table C of translates.
 Let A and B have size N × N with N ≥ 1. If AB has constant
 diagonal tr(X), then [`trace_normalized_diagonal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalizedDiagonal.lean) gives
 tr(A(B/N)) = tr(X). The size of X is unrestricted.
+
+For q,p ≥ 2, j < f and a valid prefix and tail, take X
+commuting with the regular action. Let C be the D × D
+table of translates of the marked character i ↦ tr(LᵢX).
+The [coarse test V = (C/D)ᵀ](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTest.lean) commutes with tuple translations
+Tᵢ. The constant diagonal of TᵢC gives tr(TᵢVᵀ) = tr(LᵢX).
 
 #### Evaluating products and intertwining equations
 
