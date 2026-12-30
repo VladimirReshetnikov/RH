@@ -7379,6 +7379,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianMidpointDistance`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianMidpointDistance.lean) | The estimates `midpoint_left` and `midpoint_right` give a common comparison point at half the allowed distance between two Gaussian rational weights. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDirectSampleCover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectSampleCover.lean) | The theorem `cover_of_direct` turns a bound on the change of the weights under rotation into a paired sample cover. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAggregatePeriod`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAggregatePeriod.lean) | The estimate `aggregate_period_bound` uses one pair of rows for an entire average before projection onto the kernel. |
+| [`Analysis/LinearAlgebra/Matrices/RationalExponentialKernelTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExponentialKernelTest.lean) | The theorem `exponential_kernel_test` generates the fixed weights and tests the translated sum against one aggregate period. |
+| [`Analysis/LinearAlgebra/Matrices/RationalExponentialColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExponentialColumn.lean) | The theorem `paired_of_exponential` controls a significant column peak on a grid computed for this column. |
+| [`Analysis/LinearAlgebra/Matrices/RationalExponentialChecks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExponentialChecks.lean) | The estimate `small_of_exponential` bounds every entry using normalized exponential averages with independent column data. |
+| [`Analysis/LinearAlgebra/Matrices/RationalExponentialRank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExponentialRank.lean) | The theorem `coefficients_full_of_exponential_samples` derives column rank from geometric estimates for the computed averages and recovery of a fixed reference matrix. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39815,6 +39819,14 @@ The estimates [`midpoint_left`](Lean/IPRADerivations/Analysis/RationalArithmetic
 The theorem [`cover_of_direct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectSampleCover.lean) turns a bound on the change of the weights under rotation into a paired sample cover.
 
 The estimate [`aggregate_period_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAggregatePeriod.lean) uses one pair of rows for an entire average before projection onto the kernel.
+
+The theorem [`exponential_kernel_test`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExponentialKernelTest.lean) generates the fixed weights and tests the translated sum against one aggregate period.
+
+The theorem [`paired_of_exponential`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExponentialColumn.lean) controls a significant column peak on a grid computed for this column.
+
+The estimate [`small_of_exponential`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExponentialChecks.lean) bounds every entry using normalized exponential averages with independent column data.
+
+The theorem [`coefficients_full_of_exponential_samples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExponentialRank.lean) derives column rank from geometric estimates for the computed averages and recovery of a fixed reference matrix.
 
 #### Evaluating products and intertwining equations
 
