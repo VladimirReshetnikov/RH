@@ -7517,6 +7517,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalVacuumQuadraticGaussGrid`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussGrid.lean) | The theorem `shell_vector` proves the energy estimate for each supported word from a left inverse and its quadratic Gauss evaluations. |
 | [`GRH/Completion/TerminalVacuumQuadraticGaussSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussSeries.lean) | The theorem `reciprocal_closed` constructs an inverse for the supported signed Gaussian series from a fixed matrix and a left inverse, with explicit shell counts and cutoff. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicProjection`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicProjection.lean) | The theorem `measure` uses coordinate projection to read primitive phase measurements directly from the evaluation vector. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianNamedMatrixFamily`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedMatrixFamily.lean) | The theorem `at_phase` supplies one matrix, its left inverse and a uniform row bound from a phase-indexed family. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianNamedAxisAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedAxisAction.lean) | The theorem `regular` constructs the vector of regular Gaussian names obtained by applying phase matrices along one array axis. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianNamedAxisBox`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedAxisBox.lean) | The theorem `transport` propagates an escape estimate on a flat array through the phase matrices by recovering each input line. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40232,6 +40235,12 @@ The theorem [`reciprocal_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/
 The theorem [`split`](Lean/IPRADerivations/Combinatorics/AxisIndex.lean) recovers all three array indices from the flat address and its bound, with no separate positivity assumptions.
 
 The theorem [`measure`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicProjection.lean) uses coordinate projection to read primitive phase measurements directly from the evaluation vector.
+
+The theorem [`at_phase`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedMatrixFamily.lean) supplies one matrix, its left inverse and a uniform row bound from a phase-indexed family.
+
+The theorem [`regular`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedAxisAction.lean) constructs the vector of regular Gaussian names obtained by applying phase matrices along one array axis.
+
+The theorem [`transport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedAxisBox.lean) propagates an escape estimate on a flat array through the phase matrices by recovering each input line.
 
 #### Evaluating products and intertwining equations
 
