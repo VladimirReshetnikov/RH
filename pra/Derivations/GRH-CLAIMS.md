@@ -7266,6 +7266,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalAdjointOperator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointOperator.lean) | The estimate `adjoint_operator` transfers a squared norm bound to the metric adjoint. The theorem `scaled_energy_operator` bounds a scaled product with the adjoint. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTupleProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleProjection.lean) | The projection `read_contraction` controls a tuple component independently of the number of components. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorComponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorComponent.lean) | The estimate `component_bound` reads a tuple component, tensors with a vector and applies a linear map. The estimate `deposit_bound` places the result at one weighted class. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSumOperator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSumOperator.lean) | The theorem `sum_bound` bounds the squared norm of a sum of N rectangular maps by N² times their common squared norm bound. It also applies to an empty sum. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSynthesisSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSynthesisSum.lean) | The identity `synthesis_sum` writes a matrix of weighted columns as a sum of rectangular maps, filling the ends of shorter lists with zero. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSynthesisBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSynthesisBound.lean) | The estimate `assembly_bound` controls the scaled product of a weighted sum with its metric adjoint using the maximum list length and a common bound for the summands. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOperatorPieces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorPieces.lean) | The test `pieceBounds_of_slots` handles empty slots and maps supported on a single tuple component and a single output class. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRealifiedTuple`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRealifiedTuple.lean) | The identity `realify_tuple` equates the tuple of realified metrics with the realification of the tuple metric. The theorem `realify_tuple_pieces` transfers the bounds without permuting columns. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39476,6 +39481,16 @@ The estimate [`adjoint_operator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Ma
 The projection [`read_contraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleProjection.lean) controls a tuple component independently of the number of components.
 
 The estimate [`component_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorComponent.lean) reads a tuple component, tensors with a vector and applies a linear map. The estimate `deposit_bound` places the result at one weighted class.
+
+The theorem [`sum_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSumOperator.lean) bounds the squared norm of a sum of N rectangular maps by N² times their common squared norm bound. It also applies to an empty sum.
+
+The identity [`synthesis_sum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSynthesisSum.lean) writes a matrix of weighted columns as a sum of rectangular maps, filling the ends of shorter lists with zero.
+
+The estimate [`assembly_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSynthesisBound.lean) controls the scaled product of a weighted sum with its metric adjoint using the maximum list length and a common bound for the summands.
+
+The test [`pieceBounds_of_slots`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorPieces.lean) handles empty slots and maps supported on a single tuple component and a single output class.
+
+The identity [`realify_tuple`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRealifiedTuple.lean) equates the tuple of realified metrics with the realification of the tuple metric. The theorem `realify_tuple_pieces` transfers the bounds without permuting columns.
 
 #### Evaluating products and intertwining equations
 

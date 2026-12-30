@@ -28785,3 +28785,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalClassInsertion
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalAdjointOperator
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTupleProjection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTensorComponent
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSumOperator
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSynthesisSum
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSynthesisBound
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOperatorPieces
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRealifiedTuple

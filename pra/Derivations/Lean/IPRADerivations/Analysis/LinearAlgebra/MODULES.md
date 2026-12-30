@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,907 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,912 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -166,6 +166,11 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalAdjointOperator`](Matrices/RationalAdjointOperator.lean) | Invariant subspaces | The estimate `adjoint_operator` transfers a squared norm bound to the metric adjoint. The theorem `scaled_energy_operator` bounds a scaled product with the adjoint. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTupleProjection`](Matrices/RationalTupleProjection.lean) | Invariant subspaces | The projection `read_contraction` controls a tuple component independently of the number of components. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorComponent`](Matrices/RationalTensorComponent.lean) | Invariant subspaces | The estimate `component_bound` reads a tuple component, tensors with a vector and applies a linear map. The estimate `deposit_bound` places the result at one weighted class. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSumOperator`](Matrices/RationalSumOperator.lean) | Invariant subspaces | The theorem `sum_bound` bounds the squared norm of a sum of N rectangular maps by N² times their common squared norm bound. It also applies to an empty sum. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSynthesisSum`](Matrices/RationalSynthesisSum.lean) | Invariant subspaces | The identity `synthesis_sum` writes a matrix of weighted columns as a sum of rectangular maps, filling the ends of shorter lists with zero. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSynthesisBound`](Matrices/RationalSynthesisBound.lean) | Invariant subspaces | The estimate `assembly_bound` controls the scaled product of a weighted sum with its metric adjoint using the maximum list length and a common bound for the summands. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOperatorPieces`](Matrices/RationalOperatorPieces.lean) | Invariant subspaces | The test `pieceBounds_of_slots` handles empty slots and maps supported on a single tuple component and a single output class. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRealifiedTuple`](Matrices/RationalRealifiedTuple.lean) | Invariant subspaces | The identity `realify_tuple` equates the tuple of realified metrics with the realification of the tuple metric. The theorem `realify_tuple_pieces` transfers the bounds without permuting columns. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |
