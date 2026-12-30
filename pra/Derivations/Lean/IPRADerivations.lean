@@ -28815,3 +28815,4 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTensorSchedule
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTensorEvaluations
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTensorScheduleBounds
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTensorClassTables
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryRepresentativeEstimate

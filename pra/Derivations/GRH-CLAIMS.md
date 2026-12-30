@@ -7296,6 +7296,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorEvaluations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorEvaluations.lean) | The theorem `values_input` derives the entire list of evaluations for any choice of first vectors from tests on the full tensor maps. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorScheduleBounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorScheduleBounds.lean) | The lemma `caps_input` transports bounds on the individual maps at fixed vectors into the list of local tests. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorClassTables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorClassTables.lean) | The construction `comparison_tables` produces both the normalized factorization and the real operator estimate for the same tensor data. |
+| [`GRH/Completion/OrdinaryQueryRepresentativeEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRepresentativeEstimate.lean) | The theorem `reference_estimate` gives the nonsingular pairing, nonzero correction and short basis bounds from the two table tests, a rank test and the real estimates. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39566,6 +39567,8 @@ The theorem [`values_input`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrice
 The lemma [`caps_input`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorScheduleBounds.lean) transports bounds on the individual maps at fixed vectors into the list of local tests.
 
 The construction [`comparison_tables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorClassTables.lean) produces both the normalized factorization and the real operator estimate for the same tensor data.
+
+The theorem [`reference_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRepresentativeEstimate.lean) gives the nonsingular pairing, nonzero correction and short basis bounds from the two table tests, a rank test and the real estimates.
 
 #### Evaluating products and intertwining equations
 

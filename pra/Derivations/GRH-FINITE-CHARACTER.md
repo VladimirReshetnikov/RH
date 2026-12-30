@@ -2201,6 +2201,14 @@ The comparison operator cBB* therefore has norm at most cN²t for positive c. Wi
 
 The test for individual components allows an empty slot or a map from a single tuple component to a single weighted class. Such a map can be bounded after fixing its first factor. This avoids a dimension factor for the other components. The application still needs a common indexing of the actual terms, bounds on their number and norms, the two ambient length estimates and a verification of the scalar inequality for the same data as the prime tests.
 
+### One representative per term
+
+The construction used in [`reference_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRepresentativeEstimate.lean) places each contribution in a single class. Suppose the stabilizer has order q and the class metric has weight 1/q. Multiply the transported contribution by q. When paired against an equivariant value, the weight cancels q and the isometry cancels from the two arguments. For squared lengths the factor is q²/q = q. The proof only needs this pairing and a norm bound, so it does not require a sum of all transporters to produce an invariant vector.
+
+The tensor construction computes the first table by fixing a vector and inserting its contraction into one tuple component. The input test on the full tensor map is independent of that vector. The second factors depend on the component and the second tensor coordinate. These factors survive contraction and insertion. Normalization is checked on the sum of the first tables. If there are N terms, the orders are at most g and the squared norm of each local map is at most t, the squared norm bound for the sum is N²gt.
+
+To use the result for the ordinary query one must still supply the actual class and tensor data, equivariant values, the uncontracted evaluation identities, the common normalized sum and its rank test, and the numerical bounds. The corresponding comparison primes require their own local arithmetic and congruences.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix
