@@ -7372,6 +7372,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialSampleMatrix`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialSampleMatrix.lean) | The identity `sample_at` reads one translated exponential sum at a rational point of the grid. |
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialSampleCenters`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialSampleCenters.lean) | The theorem `sample_centers` separates the conjugate central values into a reference independent of the grid and row scalars. |
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialGridSchedule`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialGridSchedule.lean) | The estimate `sample_total_error` compares each row total with its center times the sample count, uniformly over later orders. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialGridWeights`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialGridWeights.lean) | The theorem `sample_weighted_errors` applies the original weight bounds after rotation and exponential truncation. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialGridRecovery`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialGridRecovery.lean) | The estimate `fixed_recovery` recovers the reference to a prescribed precision per sample when the scalar pairing is one. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianNormalizedExponentialAverage`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianNormalizedExponentialAverage.lean) | The theorem `normalized_recovery` computes the weights and the rotation grid from a nonzero scalar pairing and the requested precision. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialReferenceEstimate`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialReferenceEstimate.lean) | The estimate `track_reference` adds the error in the reference value to the computed average error per point. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39794,6 +39798,14 @@ The identity [`sample_at`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/
 The theorem [`sample_centers`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialSampleCenters.lean) separates the conjugate central values into a reference independent of the grid and row scalars.
 
 The estimate [`sample_total_error`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialGridSchedule.lean) compares each row total with its center times the sample count, uniformly over later orders.
+
+The theorem [`sample_weighted_errors`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialGridWeights.lean) applies the original weight bounds after rotation and exponential truncation.
+
+The estimate [`fixed_recovery`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialGridRecovery.lean) recovers the reference to a prescribed precision per sample when the scalar pairing is one.
+
+The theorem [`normalized_recovery`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianNormalizedExponentialAverage.lean) computes the weights and the rotation grid from a nonzero scalar pairing and the requested precision.
+
+The estimate [`track_reference`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialReferenceEstimate.lean) adds the error in the reference value to the computed average error per point.
 
 #### Evaluating products and intertwining equations
 
