@@ -7408,6 +7408,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/GaussianPositiveMatrixRotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPositiveMatrixRotation.lean) | The formula `twist_at` multiplies each matrix entry by a positive power indexed by its row and column. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotatedTraceExponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedTraceExponent.lean) | The theorem `trace_exponent` computes a polynomial with zero constant term whose value is the trace of the rotated product. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianQuadraticPairingExponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianQuadraticPairingExponent.lean) | The theorem `pairing_exponent` identifies that polynomial with a Frobenius pairing after a right multiplication. |
+| [`Analysis/LinearAlgebra/Gram/Frobenius/GaussianEnergyScaling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianEnergyScaling.lean) | The result `energy_scale_of` transfers entrywise scaling of squared magnitudes to rectangular matrix energy, including empty matrices. |
+| [`Analysis/LinearAlgebra/Gram/Frobenius/GaussianRotationEnergy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianRotationEnergy.lean) | The identity `rotate_energy` preserves matrix energy when each column is multiplied by a power of a unit scalar. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39902,6 +39904,10 @@ The formula [`twist_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/Ga
 The theorem [`trace_exponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedTraceExponent.lean) computes a polynomial with zero constant term whose value is the trace of the rotated product.
 
 The theorem [`pairing_exponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianQuadraticPairingExponent.lean) identifies that polynomial with a Frobenius pairing after a right multiplication.
+
+The result [`energy_scale_of`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianEnergyScaling.lean) transfers entrywise scaling of squared magnitudes to rectangular matrix energy, including empty matrices.
+
+The identity [`rotate_energy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianRotationEnergy.lean) preserves matrix energy when each column is multiplied by a power of a unit scalar.
 
 #### Evaluating products and intertwining equations
 

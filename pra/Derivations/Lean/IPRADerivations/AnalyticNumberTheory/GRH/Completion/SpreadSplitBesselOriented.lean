@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianEnergyScaling
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselPart
 
 /-! Use a single scaled combination of matrix coefficients. Its
@@ -13,8 +14,6 @@ open_ipra exports
 open SpreadSingular (survivors subst_survivors)
 open SpreadDualVolume (dimension matrices subst_dimension subst_matrices)
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table_lookup subst_table)
 open GaussianRationalHorner (qmul qadd subst_qmul subst_qadd)
 open GaussianRationalConjugation (point point_congr point_mul point_sub)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natural_point_add)
@@ -23,22 +22,6 @@ open SpreadGramError (quotient subst_quotient real_fraction real_natural sub_con
 open SpreadClassPairing (reflect)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def scaledEntry : PTm 3 :=
-  qmul (naturalPoint (fstT (var 2))) (cell (sndT (var 2)) (var 0) (var 1))
-
-def dilate (A d s : PTm n) := GaussianRationalFiberVandermonde.table scaledEntry d d (pairT s A)
-
-ipra_subst dilate
-
-theorem dilate_at (A d s i j : PTm n) (hi : Γ ⊢[PRAAx] lt i d) (hj : Γ ⊢[PRAAx] lt j d) :
-    Γ ⊢[PRAAx] cell (dilate A d s) i j ≐ qmul (naturalPoint s) (cell A i j) := by
-  refine (table_lookup scaledEntry _ _ _ _ _ hi hj).eqTrans ?_
-  simp only [scaledEntry,subst_qmul,subst_naturalPoint,subst_cell,subst_fstT,subst_sndT,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  refine qmul_congr ?_ ?_
-  · ipra_congr (naturalPoint (var 0) : PTm 1) with [fst_pair s A]
-  · ipra_rw [snd_pair s A] using [subst_cell]
 
 theorem reverse_quotient (t s x y u : PTm n) (ht : Γ ⊢[PRAAx] le one t)
     (hx : Γ ⊢[PRAAx] point x ≐ u) :
@@ -61,7 +44,6 @@ theorem oriented_mean (t c x y z : PTm n) :
   unfold u quotient reflect
   ipra_gauss_eq
 
-#print axioms dilate_at
 #print axioms reverse_quotient
 #print axioms oriented_mean
 

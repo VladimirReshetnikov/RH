@@ -54,7 +54,7 @@ theorem projected (V : PTm 2) (b d P R F G J y Y : PTm n)
   have h := price_drop _ _ _ _ a (restrict_rows R Z _ _ _ _ hr (same_self _ _ _))
   have copies := copies_of_translated V Z Y J d y hd rows
   have den := pw_one_le (le_trans (Common.one_le_succ one) hb) (num 12)
-  exact positive_congr (sub_congr (.eqRefl _) (dilation_energy _ _ _ hd).eqSymm)
+  exact positive_congr (sub_congr (.eqRefl _) (dilation_energy _ _ _).eqSymm)
     (rescale d J _ _ _ _ hj den (coefficient_fits b hb) h (repeated _ _ _ _ copies))
 
 #print axioms coefficient_fits
