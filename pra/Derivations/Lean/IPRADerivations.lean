@@ -28824,3 +28824,5 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeakTolerance
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairedPeak
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairedTolerance
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairedBounds
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIdempotentGap
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSelectedKernelGap

@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,944 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,946 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -203,6 +203,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalPairedPeak`](Matrices/RationalPairedPeak.lean) | Invariant subspaces | The inequality `paired_peak_bound` shows that pairing the largest real coordinate with its companion gives a complex sample of squared modulus at least half that of any sample in the column. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPairedTolerance`](Matrices/RationalPairedTolerance.lean) | Invariant subspaces | The test `pairedTolerances` allows tiny complex samples and requires a squared contraction with an additive error only on the selected significant samples. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPairedBounds`](Matrices/RationalPairedBounds.lean) | Invariant subspaces | The theorem `small_of_paired` converts one complex estimate per column into bounds on every real coordinate of the samples. |
+| [`Analysis/LinearAlgebra/Matrices/RationalIdempotentGap`](Matrices/RationalIdempotentGap.lean) | Invariant subspaces | The theorem `rank_bound_of_small_entries` bounds the rank of any rational idempotent by bounding its trace, including for oblique projections. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSelectedKernelGap`](Matrices/RationalSelectedKernelGap.lean) | Invariant subspaces | The test `full_of_small_diagonal` uses only the diagonal of the computed kernel projector. Its diagonal entry in every nonzero column equals one. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

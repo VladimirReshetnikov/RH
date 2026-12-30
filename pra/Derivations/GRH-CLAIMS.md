@@ -7305,6 +7305,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalPairedPeak`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedPeak.lean) | The inequality `paired_peak_bound` shows that pairing the largest real coordinate with its companion gives a complex sample of squared modulus at least half that of any sample in the column. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPairedTolerance`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedTolerance.lean) | The test `pairedTolerances` allows tiny complex samples and requires a squared contraction with an additive error only on the selected significant samples. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPairedBounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedBounds.lean) | The theorem `small_of_paired` converts one complex estimate per column into bounds on every real coordinate of the samples. |
+| [`Analysis/LinearAlgebra/Matrices/RationalIdempotentGap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdempotentGap.lean) | The theorem `rank_bound_of_small_entries` bounds the rank of any rational idempotent by bounding its trace, including for oblique projections. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSelectedKernelGap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedKernelGap.lean) | The test `full_of_small_diagonal` uses only the diagonal of the computed kernel projector. Its diagonal entry in every nonzero column equals one. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39593,6 +39595,10 @@ The inequality [`paired_peak_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra
 The test [`pairedTolerances`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedTolerance.lean) allows tiny complex samples and requires a squared contraction with an additive error only on the selected significant samples.
 
 The theorem [`small_of_paired`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedBounds.lean) converts one complex estimate per column into bounds on every real coordinate of the samples.
+
+The theorem [`rank_bound_of_small_entries`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdempotentGap.lean) bounds the rank of any rational idempotent by bounding its trace, including for oblique projections.
+
+The test [`full_of_small_diagonal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedKernelGap.lean) uses only the diagonal of the computed kernel projector. Its diagonal entry in every nonzero column equals one.
 
 #### Evaluating products and intertwining equations
 
