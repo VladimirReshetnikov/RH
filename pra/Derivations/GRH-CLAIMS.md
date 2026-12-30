@@ -7046,6 +7046,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalRestrictedMixedTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRestrictedMixedTrace.lean) | If LB = I and E(X) = BXL, `trace_extension_powers` gives tr(W E(A)ⁱ E(T)ʲ) = tr((LWB) Aⁱ Tʲ) for i ≥ 0 and j ≥ 1. If W commutes with E(T), then LWB commutes with T. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRestrictedPowerTables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRestrictedPowerTables.lean) | Given left inverses, invertible metrics, shared test tables and matching generator traces for the compressed tests, `compare_on_summands` equates the ambient mixed traces if the tests commute with the extended last factors. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotWeightTests`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotWeightTests.lean) | At a fixed slot, prefix and tail, `testsAt` requires equal generator traces against the compressed slot actions for every common weight column with vanishing proper radical sums. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotModel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotModel.lean) | A `slotModel` supplies LB = I, an invertible metric, tables for A, its adjoint and T, an expansion of T and commutation of BTL with the regular action. For q,p ≥ 2 and valid indices, `slotModel.commutes` gives commutation with every weighted slot action. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38752,6 +38753,12 @@ slot action with the same column W and compress it to the
 selected coordinates. The predicate [`testsAt`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotWeightTests.lean) requires equal
 traces on corresponding generators for every W with zero
 sums over all translates of proper radicals.
+
+A [`slotModel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotModel.lean) supplies LB = I, an invertible metric,
+right multiplication tables for A, its adjoint and T, and
+an expansion of T. Require BTL to commute with the regular
+action. For q,p ≥ 2 and valid slot data it then commutes
+with every weighted slot action by [`slotModel.commutes`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotModel.lean).
 
 #### Evaluating products and intertwining equations
 
