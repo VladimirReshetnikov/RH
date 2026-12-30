@@ -7398,6 +7398,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianProductOfMinors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianProductOfMinors.lean) | The laws `chain_rotation` and `chain_center` normalize a product of rotated minors and separate its value at zero into two leading products. |
 | [`Analysis/Polynomials/Representation/GaussianPolynomialRecovery`](Lean/IPRADerivations/Analysis/Polynomials/Representation/GaussianPolynomialRecovery.lean) | The identity `recover` rebuilds polynomial values from the positive powers and the value at zero. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorAmplitude`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorAmplitude.lean) | The identity `amplitude_rotation` supplies the higher amplitude coefficients of a product of rotated minors for the exponential sampling argument. |
+| [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorFamilyDimensions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorFamilyDimensions.lean) | The lemma `shared_fits` transfers a common dimension bound to every summand and sample row. |
+| [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorFamilyProfiles`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorFamilyProfiles.lean) | The identities `left_profile` and `right_profile` separate the two sets of leading minors according to the sample indices. |
+| [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianUniformMinorAmplitudes`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianUniformMinorAmplitudes.lean) | The theorem `uniform_rotation` gives one degree budget and rotation weight for a whole family of minor products, with computed amplitudes. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39872,6 +39875,12 @@ The laws [`chain_rotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determin
 The identity [`recover`](Lean/IPRADerivations/Analysis/Polynomials/Representation/GaussianPolynomialRecovery.lean) rebuilds polynomial values from the positive powers and the value at zero.
 
 The identity [`amplitude_rotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorAmplitude.lean) supplies the higher amplitude coefficients of a product of rotated minors for the exponential sampling argument.
+
+The lemma [`shared_fits`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorFamilyDimensions.lean) transfers a common dimension bound to every summand and sample row.
+
+The identities [`left_profile`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorFamilyProfiles.lean) and `right_profile` separate the two sets of leading minors according to the sample indices.
+
+The theorem [`uniform_rotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianUniformMinorAmplitudes.lean) gives one degree budget and rotation weight for a whole family of minor products, with computed amplitudes.
 
 #### Evaluating products and intertwining equations
 
