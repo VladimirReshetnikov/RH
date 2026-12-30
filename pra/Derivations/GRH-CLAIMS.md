@@ -7496,6 +7496,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/Horner/GaussianSignedQuadraticPolynomial`](Lean/IPRADerivations/Analysis/Polynomials/Horner/GaussianSignedQuadraticPolynomial.lean) | The theorem `evaluation` splits a polynomial of signed quadratic coefficients into two ordinary Horner values evaluated at the same point. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianNamedCyclotomicMeasure`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianNamedCyclotomicMeasure.lean) | The theorem `observations` reads all named primitive phase measurements as observations of one sampled coefficient table. |
 | [`Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianNamedQuadraticPolynomial`](Lean/IPRADerivations/Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianNamedQuadraticPolynomial.lean) | The theorem `sample_eq` uses a common clock for every signed quadratic coefficient and identifies the resulting Horner polynomial exactly. |
+| [`GRH/Completion/TerminalVacuumQuadraticGaussName`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussName.lean) | The theorem `point_name` constructs the quadratic Gauss generator as a regular name whose samples are literal Gauss sums. |
+| [`GRH/Completion/TerminalVacuumQuadraticGaussBox`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussBox.lean) | The theorem `vector_of_measurements` supplies the shell energy test from named measurements of one extremal polynomial at the primitive phases. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40166,6 +40168,10 @@ The theorem [`evaluation`](Lean/IPRADerivations/Analysis/Polynomials/Horner/Gaus
 The theorem [`observations`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianNamedCyclotomicMeasure.lean) reads all named primitive phase measurements as observations of one sampled coefficient table.
 
 The theorem [`sample_eq`](Lean/IPRADerivations/Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianNamedQuadraticPolynomial.lean) uses a common clock for every signed quadratic coefficient and identifies the resulting Horner polynomial exactly.
+
+The theorem [`point_name`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussName.lean) constructs the quadratic Gauss generator as a regular name whose samples are literal Gauss sums.
+
+The theorem [`vector_of_measurements`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussBox.lean) supplies the shell energy test from named measurements of one extremal polynomial at the primitive phases.
 
 #### Evaluating products and intertwining equations
 
