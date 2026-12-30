@@ -7348,6 +7348,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalPeriodApproximation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeriodApproximation.lean) | The estimate `period_error_bound` controls the varying kernel sum by allowing a different linear combination of the same period rows at each rotation. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPeriodComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeriodComparison.lean) | The theorem `kernel_test_of_profiles` derives the comparison test from a sample cover, polynomial approximations on a common grid, a scalar normalization estimate and period row approximations. |
 | [`Analysis/LinearAlgebra/Matrices/RationalProfileChecks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProfileChecks.lean) | The theorem `kernel_checks_of_profiles` supplies all the kernel comparisons in the rank test with a single sample count and precision chosen separately for each significant column. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianNormalizedWeights`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianNormalizedWeights.lean) | The identity `normalize_sum` divides the weights by the computed nonzero scalar sum to recover one exactly. The resulting reconstruction has arbitrarily small error. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39722,6 +39723,8 @@ The estimate [`period_error_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra/
 The theorem [`kernel_test_of_profiles`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeriodComparison.lean) derives the comparison test from a sample cover, polynomial approximations on a common grid, a scalar normalization estimate and period row approximations.
 
 The theorem [`kernel_checks_of_profiles`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProfileChecks.lean) supplies all the kernel comparisons in the rank test with a single sample count and precision chosen separately for each significant column.
+
+The identity [`normalize_sum`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianNormalizedWeights.lean) divides the weights by the computed nonzero scalar sum to recover one exactly. The resulting reconstruction has arbitrarily small error.
 
 #### Evaluating products and intertwining equations
 

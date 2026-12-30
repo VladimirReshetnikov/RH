@@ -28867,3 +28867,4 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeriodKernel
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeriodApproximation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeriodComparison
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProfileChecks
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianNormalizedWeights
