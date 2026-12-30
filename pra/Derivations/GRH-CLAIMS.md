@@ -7600,6 +7600,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceRationalShift`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceRationalShift.lean) | Theorem `embedded_stage` compares the evaluated coefficients obtained from rational rows with those of any corresponding Gaussian rows, at every companion stage. |
 | [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceFactors`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceFactors.lean) | Theorem `different_column` identifies the first column of the matrix for the reduced Euler derivative in the ascending power basis. |
 | [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceSums`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceSums.lean) | Theorem `trace_step` updates the partial diagonal sum for multiplication by XG. The same module updates the corresponding matrix product entry. |
+| [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceBalance`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceBalance.lean) | Theorem `trace_dot` pairs the top row for G with the constant-input column for the reduced Euler derivative to obtain the trace for XG. |
+| [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceDerivative`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceDerivative.lean) | Theorem `trace_derivative_closed` identifies the trace for XG with the coefficient of degree m−1 in G X F′ modulo a monic polynomial F of positive degree m. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40484,6 +40486,10 @@ Theorem [`embedded_stage`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMa
 Theorem [`different_column`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceFactors.lean) identifies the first column of the matrix for the reduced Euler derivative in the ascending power basis.
 
 Theorem [`trace_step`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceSums.lean) updates the partial diagonal sum for multiplication by XG. The same module updates the corresponding matrix product entry.
+
+Theorem [`trace_dot`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceBalance.lean) pairs the top row for G with the constant-input column for the reduced Euler derivative to obtain the trace for XG.
+
+Theorem [`trace_derivative_closed`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceDerivative.lean) identifies the trace for XG with the coefficient of degree m−1 in G X F′ modulo a monic polynomial F of positive degree m.
 
 #### Evaluating products and intertwining equations
 
