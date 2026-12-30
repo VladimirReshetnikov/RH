@@ -7145,6 +7145,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryUnitClassTest`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitClassTest.lean) | Under the supply and positivity hypotheses, `unit_net_iff_class` reduces the signed test for the rational unit to an equivalent natural inequality. The class-one sum stops at the far cutoff while the loss includes the exceptional prime. |
 | [`Foundations/GeneratedModels/UniformBound`](Lean/IPRADerivations/Foundations/GeneratedModels/UniformBound.lean) | The theorem `uniform_bound_iff` equates the existence of a single sufficient bound in iPRA with quantifier-free truth at every generated point above all the bounds in a directed family. |
 | [`GRH/Completion/OrdinaryQueryUnitEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitEndpoint.lean) | The theorem `rh_of_eventual_unit_class` reduces ordinary RH derivability to a single natural inequality at the diagonal query above one primitive recursive bound. |
+| [`GRH/Completion/OrdinaryQueryUnitLoss`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitLoss.lean) | The identity `unit_loss_split` separates the exceptional prime from the loss below the far cutoff. Every intervening term vanishes. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39111,6 +39112,8 @@ For a residual mHX − Y, [`unit_net_iff`](Lean/IPRADerivations/Foundations/Sign
 Under the supply and positivity hypotheses, [`unit_net_iff_class`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitClassTest.lean) reduces the signed test for the rational unit to an equivalent natural inequality. The class-one sum stops at the far cutoff while the loss includes the exceptional prime.
 
 The theorem [`uniform_bound_iff`](Lean/IPRADerivations/Foundations/GeneratedModels/UniformBound.lean) equates the existence of a single sufficient bound in iPRA with quantifier-free truth at every generated point above all the bounds in a directed family.
+
+The identity [`unit_loss_split`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitLoss.lean) separates the exceptional prime from the loss below the far cutoff. Every intervening term vanishes.
 
 #### Evaluating products and intertwining equations
 
