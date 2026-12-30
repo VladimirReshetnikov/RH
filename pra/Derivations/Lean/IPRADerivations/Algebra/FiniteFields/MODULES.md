@@ -194,3 +194,4 @@ Back to the [proof guide](README.md).
 | [`QuadraticNormOrder`](QuadraticNormOrder.lean) | Prove that the norm has order p − 1 for an arbitrary defining constant. |
 | [`QuadraticNormInverse`](QuadraticNormInverse.lean) | Produce a pair of positive digits and an inverse of the quadratic form modulo p. |
 | [`ScalarOrder`](ScalarOrder.lean) | Read powers of a scalar word as residues and test an inverse for early returns. |
+| [`FiniteFieldSubspaceSplitting`](FiniteFieldSubspaceSplitting.lean) | Concrete `𝔽_p^N` subspace lattice in `PackedRectangle` coordinates (41 theorems): pivot functionals, Steinitz frame extension, greedy basis & relative complement, cardinality `p^d`, dimension uniqueness/monotonicity, full-frame `basisChange`, modular law, Grassmann identity, and 2D two-flag cell dimension identity. |
