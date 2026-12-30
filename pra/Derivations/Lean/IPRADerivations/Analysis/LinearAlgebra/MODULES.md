@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,809 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,810 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -60,6 +60,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalConstrainedImage`](Matrices/RationalConstrainedImage.lean) | Gram sums and row spaces | Let P project onto the kernel of D. By `constrainedImage.of_solution` and `constrainedImage.solve`, CW = H and DW = 0 are solvable exactly when the columns of H lie in the image of CP. |
 | [`Analysis/LinearAlgebra/Matrices/RationalConstrainedResidual`](Matrices/RationalConstrainedResidual.lean) | Gram sums and row spaces | For the computed W, `constrainedResidual_eq` identifies H − CW with (I − BB⁻)H where B = CP and P projects onto ker D. By `constrainedImage_iff_zero`, the image test is equivalent to vanishing of this residual. |
 | [`Analysis/LinearAlgebra/Matrices/RationalResidualDistance`](Matrices/RationalResidualDistance.lean) | Gram sums and row spaces | For T ≥ 1, `near_of_small_residual` bounds the error in each computed entry by 1/T given the same bound on the absolute residual entries. |
+| [`Analysis/LinearAlgebra/Matrices/RationalImageResidualEnergy`](Matrices/RationalImageResidualEnergy.lean) | Gram sums and row spaces | For the computed inner inverse B⁻, `annihilator_orthogonal` shows that I − BB⁻ is an orthogonal projector. By `annihilator_contracts`, applying it to H cannot increase the squared Hilbert–Schmidt norm. |
 | [`Analysis/LinearAlgebra/Matrices/RationalReversibleRows`](Matrices/RationalReversibleRows.lean) | Gram sums and row spaces | If E is symmetric and W = EZ, `aggregate_of_symmetry` uses WᵀF = Zᵀ(EF) to transfer individual row tests for EF to the weighted sum WᵀF. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotRowSums`](Matrices/RationalSlotRowSums.lean) | Gram sums and row spaces | Theorem `tensorSlot_rows` lifts row containment to a single tensor position. Theorem `slot_of_sum` combines terms that factor through possibly different matrices at that position, each with rows in a common space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTranslatedGramRows`](Matrices/RationalTranslatedGramRows.lean) | Gram sums and row spaces | Theorem `translatedGram_le` bounds the energy of each translated Gram matrix by that of the orbit sum. Theorem `translated_rows` puts the translated rows in the row space of that sum. |
