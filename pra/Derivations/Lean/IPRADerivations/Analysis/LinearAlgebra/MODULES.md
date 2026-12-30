@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,997 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,000 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -238,6 +238,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotationThroughProduct`](Matrices/GaussianRotationThroughProduct.lean) | Rotated minors and quadratic exponentials | The identity `factor_twist` separates a rotated matrix product into column rotations before and after the original map. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotationContraction`](Matrices/GaussianRotationContraction.lean) | Rotated minors and quadratic exponentials | The theorem `twist_contraction` transfers an energy estimate on the rotated input to the full product. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianQuadraticExponentialRadius`](Matrices/GaussianQuadraticExponentialRadius.lean) | Rotated minors and quadratic exponentials | The theorem `quadratic_radius` bounds the computed quadratic argument and every exponential partial sum at a common rational radius. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianMinorExponentialTerm`](Matrices/GaussianMinorExponentialTerm.lean) | Rotated minors and quadratic exponentials | The identity `term_rotation` factors a common power from the product of rotated determinants and a truncated quadratic exponential. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianMinorExponentialSum`](Matrices/GaussianMinorExponentialSum.lean) | Rotated minors and quadratic exponentials | The theorem `sum_rotation` extracts the same power from the entire sum, including at zero. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianMinorExponentialSample`](Matrices/GaussianMinorExponentialSample.lean) | Rotated minors and quadratic exponentials | The theorem `rotated_sample` computes a grid entry by conjugating the original sum and multiplying by the common power. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |
