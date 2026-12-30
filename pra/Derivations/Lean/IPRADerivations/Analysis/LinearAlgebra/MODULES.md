@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,932 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,936 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -191,6 +191,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalInjectionSupport`](Matrices/RationalInjectionSupport.lean) | Invariant subspaces | The support tests `insert_support` and `inject_support` identify the possible nonzero entries of tensor and tuple insertions. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorRowAction`](Matrices/RationalTensorRowAction.lean) | Invariant subspaces | The lemmas `inject_carries` and `contraction_carries` identify the row factors that pass through component insertion and tensor contraction. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTransportedTensor`](Matrices/RationalTransportedTensor.lean) | Invariant subspaces | The theorem `fixed_pairing` pulls a first vector and a tuple injection through the factorization of a tensor evaluation, preserving the second factors. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorSchedule`](Matrices/RationalTensorSchedule.lean) | Invariant subspaces | The functions `fixedMap`, `leftTable` and `rightTable` compute the map at a fixed vector and the two coefficient tables. The theorem `actions` proves their row factorization. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorEvaluations`](Matrices/RationalTensorEvaluations.lean) | Invariant subspaces | The theorem `values_input` derives the entire list of evaluations for any choice of first vectors from tests on the full tensor maps. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorScheduleBounds`](Matrices/RationalTensorScheduleBounds.lean) | Invariant subspaces | The lemma `caps_input` transports bounds on the individual maps at fixed vectors into the list of local tests. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorClassTables`](Matrices/RationalTensorClassTables.lean) | Invariant subspaces | The construction `comparison_tables` produces both the normalized factorization and the real operator estimate for the same tensor data. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

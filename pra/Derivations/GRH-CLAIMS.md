@@ -7292,6 +7292,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalInjectionSupport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInjectionSupport.lean) | The support tests `insert_support` and `inject_support` identify the possible nonzero entries of tensor and tuple insertions. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorRowAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorRowAction.lean) | The lemmas `inject_carries` and `contraction_carries` identify the row factors that pass through component insertion and tensor contraction. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTransportedTensor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTransportedTensor.lean) | The theorem `fixed_pairing` pulls a first vector and a tuple injection through the factorization of a tensor evaluation, preserving the second factors. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorSchedule`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSchedule.lean) | The functions `fixedMap`, `leftTable` and `rightTable` compute the map at a fixed vector and the two coefficient tables. The theorem `actions` proves their row factorization. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorEvaluations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorEvaluations.lean) | The theorem `values_input` derives the entire list of evaluations for any choice of first vectors from tests on the full tensor maps. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorScheduleBounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorScheduleBounds.lean) | The lemma `caps_input` transports bounds on the individual maps at fixed vectors into the list of local tests. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorClassTables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorClassTables.lean) | The construction `comparison_tables` produces both the normalized factorization and the real operator estimate for the same tensor data. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39554,6 +39558,14 @@ The support tests [`insert_support`](Lean/IPRADerivations/Analysis/LinearAlgebra
 The lemmas [`inject_carries`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorRowAction.lean) and `contraction_carries` identify the row factors that pass through component insertion and tensor contraction.
 
 The theorem [`fixed_pairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTransportedTensor.lean) pulls a first vector and a tuple injection through the factorization of a tensor evaluation, preserving the second factors.
+
+The functions [`fixedMap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSchedule.lean), `leftTable` and `rightTable` compute the map at a fixed vector and the two coefficient tables. The theorem `actions` proves their row factorization.
+
+The theorem [`values_input`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorEvaluations.lean) derives the entire list of evaluations for any choice of first vectors from tests on the full tensor maps.
+
+The lemma [`caps_input`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorScheduleBounds.lean) transports bounds on the individual maps at fixed vectors into the list of local tests.
+
+The construction [`comparison_tables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorClassTables.lean) produces both the normalized factorization and the real operator estimate for the same tensor data.
 
 #### Evaluating products and intertwining equations
 
