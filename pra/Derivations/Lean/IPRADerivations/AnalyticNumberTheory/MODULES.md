@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,877 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,879 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1881,3 +1881,5 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiApproxNormPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiApproxNormPackage.lean) | Harmonic sums | Zero-`GRH` direct approximate-norm triangularization general-rank `(r, v)` Voronoi witness packages (`6` theorems). |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiPairingResidualPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiPairingResidualPackage.lean) | Harmonic sums | Zero-`GRH` matrix-pairing evaluation-residual general-rank `(r, v)` Voronoi witness packages (`6` theorems). |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiRoundedPairPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiRoundedPairPackage.lean) | Harmonic sums | Zero-`GRH` rounded prime-product pair general-rank `(r, v)` Voronoi witness packages (`6` theorems). |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiCyclotomicNormPackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiCyclotomicNormPackage.lean) | HarmonicSums | Zero-`GRH` cyclotomic-average norm general-rank `(r, v)` Voronoi witness packages discharging both scalar nonvanishing obligations from `CyclotomicAverage.norm_at` and `cyclotomic_specialize_with_norms`. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiCyclotomicLinePackage`](HarmonicSums/PrimeReciprocals/GeneralRankVoronoiCyclotomicLinePackage.lean) | HarmonicSums | Zero-`GRH` cyclotomic-line group-norm general-rank `(r, v)` Voronoi witness packages discharging both scalar nonvanishing obligations from `CyclotomicLine.norm_bound` and `line_select_and_bounds`. |
