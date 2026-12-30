@@ -1,6 +1,6 @@
 # `Analysis/Names` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 95 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 96 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -93,6 +93,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Names/ImaginaryParts/GaussianNamedImaginaryNaturalScale`](ImaginaryParts/GaussianNamedImaginaryNaturalScale.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves exact sample commutation and named sine transport for multiplication by i and natural scaling. |
 | [`Analysis/Names/Rates/Order/GaussianNamedRealOrderTransport`](Rates/Order/GaussianNamedRealOrderTransport.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Transports exact independent-observation real order through cross-equivalent original programs. |
 | [`Analysis/Names/Order/GaussianNamedRealOrderEnvelope`](Order/GaussianNamedRealOrderEnvelope.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Derives exact independent-clock real order from a uniform rational upper envelope. |
+| [`Analysis/Names/Order/GaussianNaturalSampleLower`](Order/GaussianNaturalSampleLower.lean) | Real order of Gaussian names | The lemma `constant_below_sample` removes the error from a constant name in real order. A margin of one then covers every observation of the other name. |
 | [`Analysis/Names/RightHalfPlane/GaussianNamedRightHalfPlane`](RightHalfPlane/GaussianNamedRightHalfPlane.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Derives the complete native Euler source at sufficiently late observations of a fixed regular complex name with a represented positive real margin. |
 | [`Analysis/Names/RightHalfPlane/GaussianNamedHalfPlaneCorrection`](RightHalfPlane/GaussianNamedHalfPlaneCorrection.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Move each decoded regular sample towards the positive real boundary of the original disk to certify its exact original real-part margin and a vanishing correction. |
 | [`Analysis/Names/Scaling/GaussianNamedNaturalScale`](Scaling/GaussianNamedNaturalScale.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Constructs the actual bounded-cap natural-scaling name and proves its exact addition and regularity. |
