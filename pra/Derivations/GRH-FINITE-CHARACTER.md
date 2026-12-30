@@ -1930,6 +1930,28 @@ the cuts and both mean restrictions,
 dimensions and projected test determinants. The arithmetic
 application still needs these data and the slot identities.
 
+### Choosing auxiliary cuts for each correspondence
+
+At a model point satisfying the supply guard, fix the two coarse
+marked spaces. For each degree from zero through the first
+selected dimension, let $x,y$ be the target projected moments.
+Seek paired matrices with common weights whose two weighted
+projected traces approximate $x,y$, each with error at most
+$1/D$ for $D=2\,\mathrm{den}(x)\,\mathrm{den}(y)+1$.
+
+After choosing a degree and a list index, choose two auxiliary
+generator cuts. They must share $c,\delta$ within that pair.
+Give both mean restrictions to the coarse matrices and the
+[shared tables and slot tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTableDeterminant.lean) for those cuts. The
+degree-one trace comparison for each index makes the two
+weighted traces equal. [Rational separation](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalCommonApproximation.lean) now
+equates the target moments.
+
+[`query_determinants_of_correspondences`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCorrespondences.lean) uses
+[these moment comparisons](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedMomentModels.lean) to equate the selected
+dimensions and projected test determinants. Constructing the
+paired approximations for the arithmetic query remains open.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix

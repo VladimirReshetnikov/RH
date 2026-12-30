@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,983 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,984 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -857,6 +857,15 @@ Check paired generator traces in every slot section for
 each weight column with zero sums on all translates of
 proper radicals. These hypotheses suffice for equality of
 the selected dimensions and projected test determinants.
+
+[`query_determinants_of_correspondences`](OrdinaryQueryCorrespondences.lean)
+fixes the coarse marked spaces at a model point satisfying the
+supply guard. Each degree through the first selected dimension,
+including zero, can use its own weighted list. Each index can use
+different auxiliary cuts, subject to both mean restrictions,
+shared parameters within the pair, matching tables and slot tests.
+The arithmetic application still needs such lists with both
+weighted trace errors bounded at the target separation scale.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
