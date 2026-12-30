@@ -6974,6 +6974,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueDualTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueDualTrace.lean) | For prime p, m ≥ 1 and O commuting with fine translations, `residue_dual_trace` evaluates the normalized sum at the inverse word as tr(T(p,i)(SOV)ᵀ). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueColumnMatch`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueColumnMatch.lean) | For prime q, d ≥ 1, p ≥ 2, j < f and valid prefix and tail, `residueColumnMatch.iff_exact` equates the exact slot trace for a tuple table with matching its coarse trace column to the marked rows of the shifted column. |
 | [`Combinatorics/WeightedTests/MatrixTupleSlotRightProduct`](Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleSlotRightProduct.lean) | For q ≥ 2, j < f and in-range ranks, `slotRank_mul_right` gives (r,i,u)·(0,h,0) = (r,i·h,u). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotRightProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotRightProduct.lean) | For q,p ≥ 2, j < f and in-range indices, `fixedIndex_mul_right` replaces i by i·h in the marked slot and preserves the prefix and tail. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38352,6 +38353,10 @@ column with marked value i and the given prefix and tail.
 For q ≥ 2, j < f and in-range tuple ranks, [`slotRank_mul_right`](Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleSlotRightProduct.lean)
 gives (r,i,u)·(0,h,0) = (r,i·h,u). Only the marked coordinate
 changes under this right multiplication.
+
+For q,p ≥ 2 and j < f, [`fixedIndex_mul_right`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotRightProduct.lean) applies the
+same rule to the paired index. Right multiplication by h
+at j keeps the prefix, suffix and p-tuple unchanged.
 
 #### Evaluating products and intertwining equations
 
