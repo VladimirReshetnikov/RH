@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,886 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,888 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -664,6 +664,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeWindowWeight`](HarmonicSums/PrimeReciprocals/PrimeWindowWeight.lean) | Harmonic sums | `prime_difference` bounds the change of a weighted Mangoldt summand from below by the prime indicator times the harmonic logarithm and the integer width, with the same natural weights on both sides. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierTransfer`](HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierTransfer.lean) | Harmonic sums | With a local comparison, a real multiplier bound, a nonnegative tail and enough room on the harmonic mesh, `transfer_on_mesh` transfers a signed height estimate using a bound on the row difference or on the multiplier alone. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierBudget`](HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierBudget.lean) | Harmonic sums | For two rational multipliers and positive dimensions, `transfer_meshes` supplies both mesh allowances when the mesh reaches `multiplierBudget`. The budget depends only on the two numerators and denominators. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeSplitBudget`](HarmonicSums/PrimeReciprocals/SignedPrimeSplitBudget.lean) | Harmonic sums | `split_iff` expresses two signed height bounds in terms of their combined total and the first row’s share. By `increase_first`, any larger affordable share still works. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeNormRow`](HarmonicSums/PrimeReciprocals/SignedPrimeNormRow.lean) | Harmonic sums | For a rational norm `q` and clearing `c = gd` with `g ≥ 1`, `normRow_read` gives the exact signed fee `Bₚ + d vₚ(q)`. With a real bound for `q`, a nonnegative tail and a mesh allowance, `normRow_price` transfers the residual row bound with one mesh error. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeNormColumn`](HarmonicSums/PrimeReciprocals/SignedPrimeNormColumn.lean) | Harmonic sums | For any positive number of entries, `normColumn_at` reads the sum of the column as `Bₚ + d vₚ(q)` by storing the aggregate at entry zero. Theorem `normColumn_bounds` gives the local comparison on the entire finite prime range. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeConstantSums`](HarmonicSums/PrimeReciprocals/SignedPrimeConstantSums.lean) | Harmonic sums | For a constant family with m entries of real price KJ, `constant_arch` gives the sum mKJ and `constant_fees` gives zero at every finite index. |
