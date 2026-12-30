@@ -7280,6 +7280,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalScheduledProducts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScheduledProducts.lean) | The lemmas `scheduled_factors` and `scheduled_split` transfer matrix products and row factorizations at each list position to the coordinate tables. |
 | [`Analysis/LinearAlgebra/Matrices/RationalScheduledOperator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScheduledOperator.lean) | The identity `scheduled_piece` identifies the operator at one position with the transpose of the corresponding matrix. The estimate `scheduled_bound` transfers the operator bounds to the tables. |
 | [`Analysis/LinearAlgebra/Matrices/RationalScheduledSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScheduledSum.lean) | The identity `scheduled_sum` computes the combined table as the matrix sum of the original list, also allowing a different encoding of the parameters. |
+| [`Analysis/LinearAlgebra/Matrices/RationalClassRestriction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRestriction.lean) | The identity `deposit_evaluation` evaluates a map supported on one class using its local metric, its reciprocal weight and the appropriate component of the value table. |
+| [`Analysis/LinearAlgebra/Matrices/RationalClassRepresentative`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRepresentative.lean) | The identities `classMap_evaluation` and `classMap_gram` show that multiplying a representative by its stabilizer order cancels the class weight in the pairing and leaves just one factor of the order in the squared norm. |
+| [`Analysis/LinearAlgebra/Matrices/RationalClassTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassTransport.lean) | The identity `transport_evaluation` removes an isometry from an equivariant pairing. The estimate `transport_bound` charges the class order once in the squared norm. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39518,6 +39521,12 @@ The lemmas [`scheduled_factors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Mat
 The identity [`scheduled_piece`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScheduledOperator.lean) identifies the operator at one position with the transpose of the corresponding matrix. The estimate `scheduled_bound` transfers the operator bounds to the tables.
 
 The identity [`scheduled_sum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScheduledSum.lean) computes the combined table as the matrix sum of the original list, also allowing a different encoding of the parameters.
+
+The identity [`deposit_evaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRestriction.lean) evaluates a map supported on one class using its local metric, its reciprocal weight and the appropriate component of the value table.
+
+The identities [`classMap_evaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRepresentative.lean) and `classMap_gram` show that multiplying a representative by its stabilizer order cancels the class weight in the pairing and leaves just one factor of the order in the squared norm.
+
+The identity [`transport_evaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassTransport.lean) removes an isometry from an equivariant pairing. The estimate `transport_bound` charges the class order once in the squared norm.
 
 #### Evaluating products and intertwining equations
 

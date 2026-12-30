@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,920 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,923 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -179,6 +179,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalScheduledProducts`](Matrices/RationalScheduledProducts.lean) | Invariant subspaces | The lemmas `scheduled_factors` and `scheduled_split` transfer matrix products and row factorizations at each list position to the coordinate tables. |
 | [`Analysis/LinearAlgebra/Matrices/RationalScheduledOperator`](Matrices/RationalScheduledOperator.lean) | Invariant subspaces | The identity `scheduled_piece` identifies the operator at one position with the transpose of the corresponding matrix. The estimate `scheduled_bound` transfers the operator bounds to the tables. |
 | [`Analysis/LinearAlgebra/Matrices/RationalScheduledSum`](Matrices/RationalScheduledSum.lean) | Invariant subspaces | The identity `scheduled_sum` computes the combined table as the matrix sum of the original list, also allowing a different encoding of the parameters. |
+| [`Analysis/LinearAlgebra/Matrices/RationalClassRestriction`](Matrices/RationalClassRestriction.lean) | Invariant subspaces | The identity `deposit_evaluation` evaluates a map supported on one class using its local metric, its reciprocal weight and the appropriate component of the value table. |
+| [`Analysis/LinearAlgebra/Matrices/RationalClassRepresentative`](Matrices/RationalClassRepresentative.lean) | Invariant subspaces | The identities `classMap_evaluation` and `classMap_gram` show that multiplying a representative by its stabilizer order cancels the class weight in the pairing and leaves just one factor of the order in the squared norm. |
+| [`Analysis/LinearAlgebra/Matrices/RationalClassTransport`](Matrices/RationalClassTransport.lean) | Invariant subspaces | The identity `transport_evaluation` removes an isometry from an equivariant pairing. The estimate `transport_bound` charges the class order once in the squared norm. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

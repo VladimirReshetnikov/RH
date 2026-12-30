@@ -28799,3 +28799,6 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScheduledRows
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScheduledProducts
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScheduledOperator
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScheduledSum
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalClassRestriction
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalClassRepresentative
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalClassTransport
