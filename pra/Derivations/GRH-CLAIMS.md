@@ -7085,6 +7085,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryScanProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScanProduct.lean) | Theorem `rh_of_scan_estimates_at_cutoff` suffices for ordinary RH derivability given the ranks, short columns, metric bounds and a real bound on the computed multiplier. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCyclicClearance`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicClearance.lean) | Theorem `divide_cyclic_power_bound` removes a common clearing from a powered cyclic bound and retains a specified allowance. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMeasuredLattice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredLattice.lean) | Theorem `gram_order` splits the local Gram order into twice the signed row lattice order and a nonnegative residual from the integral span. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMeasuredContent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredContent.lean) | Theorem `normalized_order` accounts for the clearing once per column in the signed order and leaves the integral Gram residual unchanged. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38929,6 +38930,8 @@ Theorem [`rh_of_scan_estimates_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTh
 Theorem [`divide_cyclic_power_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicClearance.lean) removes a common clearing from a powered cyclic bound and retains a specified allowance.
 
 Theorem [`gram_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredLattice.lean) splits the local Gram order into twice the signed row lattice order and a nonnegative residual from the integral span.
+
+Theorem [`normalized_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredContent.lean) accounts for the clearing once per column in the signed order and leaves the integral Gram residual unchanged.
 
 #### Evaluating products and intertwining equations
 
