@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,955 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,958 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -214,6 +214,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalRotatedSamples`](Matrices/RationalRotatedSamples.lean) | Invariant subspaces | The rank criterion `rank_of_rotations` uses a finite average at each significant complex sample and pointwise bounds for the factors of each weighted sum. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKernelSamples`](Matrices/RationalKernelSamples.lean) | Invariant subspaces | Theorem `paired_of_kernels` deduces the complex sample bounds from two approximate kernel identities at each significant paired maximum. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKernelCoefficients`](Matrices/RationalKernelCoefficients.lean) | Invariant subspaces | The test `coefficients_full_of_kernels` proves independence of the normalized coefficient columns from kernel comparisons for the raw row action and approximate recovery of the samples. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowMass`](Matrices/RationalRowMass.lean) | Invariant subspaces | The estimate `smallEntries_left_mass` bounds the product using the sum of the absolute weights in each left row, independently of the inner dimension. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSampleMassRecovery`](Matrices/RationalSampleMassRecovery.lean) | Invariant subspaces | The criterion `full_of_reference_recovery` recovers the action of a fixed injection on the kernel from a small sample table and a matrix with bounded row sums. |
+| [`Analysis/LinearAlgebra/Matrices/RationalReferenceKernel`](Matrices/RationalReferenceKernel.lean) | Invariant subspaces | The theorem `coefficients_full_of_reference_samples` combines approximate kernel sums with weighted recovery of a fixed matrix. Its required accuracy can be chosen before the sample count. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

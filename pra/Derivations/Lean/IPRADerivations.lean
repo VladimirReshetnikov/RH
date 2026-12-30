@@ -28848,3 +28848,7 @@ import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.Gaussian
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianKernelContraction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelSamples
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelCoefficients
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedTotal
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowMass
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSampleMassRecovery
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalReferenceKernel
