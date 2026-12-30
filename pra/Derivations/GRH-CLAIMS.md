@@ -7126,6 +7126,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeSplitBudget`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeSplitBudget.lean) | `split_iff` expresses two signed height bounds in terms of their combined total and the first row’s share. By `increase_first`, any larger affordable share still works. |
 | [`GRH/Completion/OrdinaryQueryJointCharge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJointCharge.lean) | `joint_charge_eq` cancels the two scalar multipliers at each prime by adding one gamma fee per auxiliary column to the exact volume fee. |
 | [`GRH/Completion/OrdinaryQueryJointTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJointTotal.lean) | `joint_total` computes the weighted sum of the two fee rows for every logarithm column. `unit_fee_total` recovers the prescribed gamma total when the multiplier is one. |
+| [`GRH/Completion/OrdinaryQueryFeeLimits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFeeLimits.lean) | `split_fees_iff` rewrites the two chart bounds using the combined charge and the signed total of the gamma row. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39052,6 +39053,8 @@ Theorem [`rh_of_coset_stacks_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheo
 [`joint_charge_eq`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJointCharge.lean) cancels the two scalar multipliers at each prime by adding one gamma fee per auxiliary column to the exact volume fee.
 
 [`joint_total`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJointTotal.lean) computes the weighted sum of the two fee rows for every logarithm column. `unit_fee_total` recovers the prescribed gamma total when the multiplier is one.
+
+[`split_fees_iff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFeeLimits.lean) rewrites the two chart bounds using the combined charge and the signed total of the gamma row.
 
 #### Evaluating products and intertwining equations
 
