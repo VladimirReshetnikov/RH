@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,980 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,981 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1835,6 +1835,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorPolynomial`](Determinants/CauchyBinet/GaussianMinorPolynomial.lean) | Cauchy–Binet and rotation weights | The theorem `polynomial_length` bounds the stored width of the displaced Cauchy–Binet sum independently of the word count. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorProjection`](Determinants/CauchyBinet/GaussianMinorProjection.lean) | Cauchy–Binet and rotation weights | The identity `at_zero` evaluates the displaced polynomial as the product of the two leading minors, including singular blocks. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianRotatedCauchyBinet`](Determinants/CauchyBinet/GaussianRotatedCauchyBinet.lean) | Cauchy–Binet and rotation weights | The identity `determinant_rotation` extracts a common power of the rotation parameter from a rectangular product determinant without division. |
+| [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianProductOfMinors`](Determinants/CauchyBinet/GaussianProductOfMinors.lean) | Cauchy–Binet and rotation weights | The laws `chain_rotation` and `chain_center` normalize a product of rotated minors and separate its value at zero into two leading products. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/RowWeightedCauchyBinet`](Determinants/CauchyBinet/RowWeightedCauchyBinet.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (A, B, C0–C2) | object iPRA. Identifies the actual terminal weighted Gram determinant with the once-counted sum of weighted squared row minors. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/RowWeightedFiber`](Determinants/CauchyBinet/RowWeightedFiber.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (A, B, C0–C2) | object iPRA. Identifies each actual signed Gram fiber with the original support weight product times the squared modulus of its unweighted row minor. Reads the fiber as a nonnegative real fraction with the explicit squared raw minor denominator. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/RowFiberWords`](Determinants/CauchyBinet/RowFiberWords.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (A, B, C0–C2) | object iPRA. Reconstructs a bounded distinct ordered row-selection word from its increasing representative and the corresponding retained permutation. |
