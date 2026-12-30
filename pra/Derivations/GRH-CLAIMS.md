@@ -7025,6 +7025,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalKernel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalKernel.lean) | For any column H, `radicalTest.zero` puts the computed weights in the kernel of the radical Gram matrix. Theorem `radicalTest.translate` gives zero for every translated radical sum of proper width. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotKernelTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotKernelTest.lean) | For q,p ≥ 2 and valid slot data, `slotComparison_rows` puts the section in the radical Gram row space if the two weighted product traces agree for the single column computed from the trace difference. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotKernelSections`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotKernelSections.lean) | For q,p ≥ 2, `compareSlots_rows` derives the tensor slot row conditions from one weighted trace comparison for each slot, prefix and tail. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMatrixSumProductEntry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixSumProductEntry.lean) | Theorem `matSum_mul_cell_eq_sum_of_rationalEq` computes entry (i,j) of (∑ₖ Fₖ)X by summing values rationally equal to the corresponding entries of FₖX. The right factor may be rectangular. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38643,6 +38644,12 @@ The weights are computed separately for each section.
 For q,p ≥ 2, [`compareSlots_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotKernelSections.lean) then gives all the
 tensor slot row conditions. The scalar trace equalities
 remain hypotheses.
+
+For square matrices Fₖ and a rectangular matrix X, read
+entry (i,j) of (∑ₖ Fₖ)X by summing the corresponding entries
+of FₖX. Theorem [`matSum_mul_cell_eq_sum_of_rationalEq`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixSumProductEntry.lean)
+allows any rational code for each summand and gives the
+exact normalized code for the result.
 
 #### Evaluating products and intertwining equations
 
