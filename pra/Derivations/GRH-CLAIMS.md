@@ -7021,6 +7021,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalKernelTestComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelTestComparison.lean) | With P = I − R⁻R and W = PPᵀ(X − Y), `inRows_of_kernelTest_eq` puts the rows of (X − Y)ᵀ in the row space of R if WᵀX = WᵀY. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTraceKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceKernel.lean) | Compute one weight column from the difference of two trace columns. By `traceGap_rows`, equality of the two weighted product traces puts the transposed difference in the row space of R. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTraceGap`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTraceGap.lean) | For every valid marked rank i, `slotTraceGap_at` identifies entry i of the difference of the two action trace columns with the fixed trace at i. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTraceRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTraceRows.lean) | For q,p ≥ 2, j < f and a valid prefix and tail, `shiftedSection_eq_traceGap` identifies the shifted section with the transpose of the trace difference column. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38619,6 +38620,10 @@ Fix the prefix and tail and vary the rank i at the marked
 slot. Theorem [`slotTraceGap_at`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTraceGap.lean) writes the signed trace at i
 as entry i of a column H of trace differences. The two
 regular actions may use different numbers of copies.
+
+For q,p ≥ 2 and an in-range slot, prefix and tail,
+[`shiftedSection_eq_traceGap`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTraceRows.lean) gives equality of the shifted
+section and Hᵀ entry by entry as rational values.
 
 #### Evaluating products and intertwining equations
 

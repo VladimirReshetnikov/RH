@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,869 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,870 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1346,6 +1346,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearCancellation`](ModularArithmetic/MatrixTuples/ColumnShearCancellation.lean) | Shear multiplicities | Theorem `shearRadicalSum_zero` transfers cancellation to the sum with shear multiplicities assuming P(W) = 0 and DP(T) = hI. Theorem `vanishing_shear_sum` applies this to each proper width and pair of translates for a packet with vanishing radical sums. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTestRows`](ModularArithmetic/MatrixTuples/ColumnRadicalTestRows.lean) | Radical row spaces | For every proper width and in-range translate, `radicalTranslate_rows` proves that the rows of the translated radical sum belong to the row space of `radicalGram`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTraceGap`](ModularArithmetic/MatrixTuples/ColumnSlotTraceGap.lean) | Radical row spaces | For every valid marked rank i, `slotTraceGap_at` identifies entry i of the difference of the two action trace columns with the fixed trace at i. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTraceRows`](ModularArithmetic/MatrixTuples/ColumnSlotTraceRows.lean) | Radical row spaces | For q,p ≥ 2, j < f and a valid prefix and tail, `shiftedSection_eq_traceGap` identifies the shifted section with the transpose of the trace difference column. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalContributions`](ModularArithmetic/MatrixTuples/ColumnRadicalContributions.lean) | Radical row spaces | At a fixed position j, `rows_of_radical_contributions` proves row membership for a finite sum in the inserted `radicalGram`. Each summand can use its own proper width, translate and coefficients. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMatrixSum`](ModularArithmetic/MatrixTuples/PackedShearMatrixSum.lean) | Shear weights and radical rows | Under P(W) = 0 and DP(T) = hI, `shearWeights_constant` identifies all weights with the intertwiner count, and `shearMatrixSum_eq` factors that count out of a matrix sum. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTranslateEntries`](ModularArithmetic/MatrixTuples/ColumnRadicalTranslateEntries.lean) | Shear weights and radical rows | Under the field and index bounds with b ≤ d, `radicalTranslate_at` expresses entry (x,y) of the translated radical sum as a sum of indicators for u(U)⁻¹x = gy over the radical parameters U. |
