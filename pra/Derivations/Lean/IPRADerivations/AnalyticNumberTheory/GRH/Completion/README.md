@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,041 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,043 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -982,6 +982,10 @@ By [`unit_special_primes`](OrdinaryQuerySpecialPrimes.lean), deleting both speci
 The implication [`unit_class_of_ordinary`](OrdinaryQueryUnitOrdinary.lean) leaves only primes outside the two special residue classes in the paired sums and keeps the exceptional prime credit intact.
 
 At each prime, [`phase_orders`](OrdinaryQueryPhaseOrders.lean) bounds the sum of the determinant and multiplier orders from below by the requested order plus the power times a nonnegative residual.
+
+Under the supply hypothesis, [`phase_ranks`](OrdinaryQueryPhaseRanks.lean) verifies all five rank and positivity tests for the measured phase selection at any positive exponent.
+
+For arbitrary ranks and powers, [`far_order_credit`](OrdinaryQueryPhaseCredit.lean) bounds the required order at every prime above or at the far cutoff, keeping the full deduction at the exceptional prime.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

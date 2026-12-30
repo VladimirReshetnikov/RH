@@ -7160,6 +7160,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryUnitOrdinary`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitOrdinary.lean) | The implication `unit_class_of_ordinary` leaves only primes outside the two special residue classes in the paired sums and keeps the exceptional prime credit intact. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIntegralMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralMultiplier.lean) | For a full column rank matrix with unit graph divisor, `integral_residual_floor` pays the prescribed orders using a multiplier supported below the cutoff. It retains the entire residual order of the Gram determinant. |
 | [`GRH/Completion/OrdinaryQueryPhaseOrders`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseOrders.lean) | At each prime, `phase_orders` bounds the sum of the determinant and multiplier orders from below by the requested order plus the power times a nonnegative residual. |
+| [`GRH/Completion/OrdinaryQueryPhaseRanks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseRanks.lean) | Under the supply hypothesis, `phase_ranks` verifies all five rank and positivity tests for the measured phase selection at any positive exponent. |
+| [`Foundations/SignedCeilingLevel`](Lean/IPRADerivations/Foundations/SignedCeilingLevel.lean) | At a negative threshold, `scaled_level_credit` retains both the contribution of the threshold and the divisible part of the index after rounding. |
+| [`GRH/Completion/OrdinaryQueryPhaseCredit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseCredit.lean) | For arbitrary ranks and powers, `far_order_credit` bounds the required order at every prime above or at the far cutoff, keeping the full deduction at the exceptional prime. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39156,6 +39159,12 @@ The implication [`unit_class_of_ordinary`](Lean/IPRADerivations/AnalyticNumberTh
 For a full column rank matrix with unit graph divisor, [`integral_residual_floor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralMultiplier.lean) pays the prescribed orders using a multiplier supported below the cutoff. It retains the entire residual order of the Gram determinant.
 
 At each prime, [`phase_orders`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseOrders.lean) bounds the sum of the determinant and multiplier orders from below by the requested order plus the power times a nonnegative residual.
+
+Under the supply hypothesis, [`phase_ranks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseRanks.lean) verifies all five rank and positivity tests for the measured phase selection at any positive exponent.
+
+At a negative threshold, [`scaled_level_credit`](Lean/IPRADerivations/Foundations/SignedCeilingLevel.lean) retains both the contribution of the threshold and the divisible part of the index after rounding.
+
+For arbitrary ranks and powers, [`far_order_credit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseCredit.lean) bounds the required order at every prime above or at the far cutoff, keeping the full deduction at the exceptional prime.
 
 #### Evaluating products and intertwining equations
 
