@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,936 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,938 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -195,6 +195,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorEvaluations`](Matrices/RationalTensorEvaluations.lean) | Invariant subspaces | The theorem `values_input` derives the entire list of evaluations for any choice of first vectors from tests on the full tensor maps. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorScheduleBounds`](Matrices/RationalTensorScheduleBounds.lean) | Invariant subspaces | The lemma `caps_input` transports bounds on the individual maps at fixed vectors into the list of local tests. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorClassTables`](Matrices/RationalTensorClassTables.lean) | Invariant subspaces | The construction `comparison_tables` produces both the normalized factorization and the real operator estimate for the same tensor data. |
+| [`Analysis/LinearAlgebra/Matrices/RationalColumnPeak`](Matrices/RationalColumnPeak.lean) | Invariant subspaces | The function `peak` chooses a row of maximal squared value in a specified column. The lemma `zero_of_peak` propagates vanishing from that row to any other row of the column. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPeakDecrease`](Matrices/RationalPeakDecrease.lean) | Invariant subspaces | The theorem `zero_of_decrease` proves that equal matrices vanish when the second has a strictly smaller relative bound at one selected maximum of each column of the first. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

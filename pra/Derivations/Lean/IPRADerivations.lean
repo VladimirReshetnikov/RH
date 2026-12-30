@@ -28816,3 +28816,5 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTensorEvaluations
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTensorScheduleBounds
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTensorClassTables
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryRepresentativeEstimate
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnPeak
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeakDecrease

@@ -7297,6 +7297,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorScheduleBounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorScheduleBounds.lean) | The lemma `caps_input` transports bounds on the individual maps at fixed vectors into the list of local tests. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorClassTables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorClassTables.lean) | The construction `comparison_tables` produces both the normalized factorization and the real operator estimate for the same tensor data. |
 | [`GRH/Completion/OrdinaryQueryRepresentativeEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRepresentativeEstimate.lean) | The theorem `reference_estimate` gives the nonsingular pairing, nonzero correction and short basis bounds from the two table tests, a rank test and the real estimates. |
+| [`Analysis/LinearAlgebra/Matrices/RationalColumnPeak`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnPeak.lean) | The function `peak` chooses a row of maximal squared value in a specified column. The lemma `zero_of_peak` propagates vanishing from that row to any other row of the column. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPeakDecrease`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeakDecrease.lean) | The theorem `zero_of_decrease` proves that equal matrices vanish when the second has a strictly smaller relative bound at one selected maximum of each column of the first. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39569,6 +39571,10 @@ The lemma [`caps_input`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/Ra
 The construction [`comparison_tables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorClassTables.lean) produces both the normalized factorization and the real operator estimate for the same tensor data.
 
 The theorem [`reference_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRepresentativeEstimate.lean) gives the nonsingular pairing, nonzero correction and short basis bounds from the two table tests, a rank test and the real estimates.
+
+The function [`peak`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnPeak.lean) chooses a row of maximal squared value in a specified column. The lemma `zero_of_peak` propagates vanishing from that row to any other row of the column.
+
+The theorem [`zero_of_decrease`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeakDecrease.lean) proves that equal matrices vanish when the second has a strictly smaller relative bound at one selected maximum of each column of the first.
 
 #### Evaluating products and intertwining equations
 
