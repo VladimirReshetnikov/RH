@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,030 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,031 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -960,6 +960,8 @@ Under the supply and positivity hypotheses, [`unit_net_iff_class`](OrdinaryQuery
 The theorem [`rh_of_eventual_unit_class`](OrdinaryQueryUnitEndpoint.lean) reduces ordinary RH derivability to a single natural inequality at the diagonal query above one primitive recursive bound.
 
 The identity [`unit_loss_split`](OrdinaryQueryUnitLoss.lean) separates the exceptional prime from the loss below the far cutoff. Every intervening term vanishes.
+
+By [`unit_level_power_credit`](OrdinaryQueryUnitLevel.lean), the selected prime contributes at least one base logarithm per lift. The resulting bound `unit_loss_at_price` pays 64 units per place, even after discarding the entire ordinary loss.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
