@@ -745,10 +745,10 @@ table on the actual word at every radius.
 
 ### Identifying the support and signs
 
-The following calculation motivates the two programs still needed.
-The quadratic root and conductor divisibility are proved in iPRA.
-The identification with the lattice, its enumeration and the finite
-character remains open.
+The following calculation explains the arithmetic programs used
+below. The iPRA derivations cover the integer tests, the binary
+pairing and the reciprocal. The connection to the adelic support
+and finite character is a separate open step.
 
 In [ProductsSpan](../../grh/Lean/grh/src/New/OneLift/ComparisonOperator/ProductsSpan.lean)
 take the signed carrier $S$ and the padded space $T$. The latter is a
@@ -854,8 +854,8 @@ Each mixed coefficient is $2P(\lambda\pm1)$, again a multiple of
 $4P$, and the pairing with either $B$ supplies $P$. The last term
 has coefficient $4P^2$. Thus the bit for the whole matrix can be
 computed by summing $N_{ij}$ over the entries, taking the nonnegative
-remainder modulo $8P^2$ and dividing by $4P^2$. Proving these tests
-correct in iPRA would give explicit programs for the reciprocal above.
+remainder modulo $8P^2$ and dividing by $4P^2$. The implementation uses the
+smaller binary calculation below.
 
 ### Computing the same bit with two binary vectors
 
@@ -889,8 +889,49 @@ The iPRA lemma
 [`SignedEuclidean.exact_digit`](Lean/IPRADerivations/DiophantineNumberTheory/SignedRemainders.lean)
 justifies computing each binary coordinate by reducing the signed
 numerator modulo $4P$ and dividing by $2P$, given exact divisibility.
-The reduction of the trace pairing to this binary dot product and its
-identification with the finite character still require iPRA proofs.
+
+### How the arithmetic proof is checked
+
+The [signed slot decoder](Lean/IPRADerivations/Combinatorics/SignedBoxColumns.lean)
+reads each coefficient from the same two blocks as the Gaussian
+sampler. The [support program](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxSupport.lean)
+applies both tests to each slot. For a signed vector, the
+[divisibility test](Lean/IPRADerivations/Foundations/SignedRowDivisibility.lean)
+checks that the sum of the nonnegative remainders is zero.
+The [column proof](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceSupport.lean)
+then recovers $A=2a+B$. It constructs $U$ by Euclidean division,
+sets $a=(r-1)B+PU$ and uses $V=RB/P$ to
+[compute the dual vector](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceDual.lean)
+as $Z=(r-1)V+RU$.
+
+The [trace matrix](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceKernel.lean)
+is symmetric. The [expansion](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTracePairing.lean)
+moves this matrix across a signed dot product and uses the exact
+divisions just obtained. For any positive $m\mid t$ and $P\mid t^k$,
+the [extra congruence](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticRootPrecision.lean)
+gives $m\mid r$ and $Pm\mid r^2-r+t$. The
+[quotient theorem](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceDigit.lean)
+therefore factors out $P^2$ before reducing modulo $m$. It gives
+the same digit as reducing the
+[dot product of the natural digits](Lean/IPRADerivations/Foundations/SignedDotRemainder.lean)
+of $Z_i$ and $U_j$.
+
+With $m=2$ the theorem
+[`TraceBox.trace_at`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPairing.lean)
+identifies each summand of the exponent on two accepted words with
+the corresponding trace digit. The program adds the digits and reduces
+modulo two. It evaluates each pair separately. Precomputing a sum of
+selected $Z_i$ vectors would be a further optimization.
+
+The closed theorem
+[`TerminalVacuumTracePrograms.inverse_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTracePrograms.lean)
+now quantifies only over $L,u,v$. It uses the explicit support and
+exponent programs above, with $k=u+v+3$. Its conclusion is about the
+coded series. To apply it to the theta construction, prove that every
+nonzero supported rational point has exactly one boundary word, that
+every accepted boundary word gives a supported point and that the
+computed character is the one in the translated vacuum. The series
+accounts for the origin separately.
 
 ## Open steps for the theta construction
 
@@ -914,10 +955,10 @@ $$
 $$
 
 The vector $y_\gamma$ is the adelic image of the rational vector
-$\gamma$. For the binary construction above, derive the finite
-coordinates, the parity table and the decay weights from the
-arithmetic data in iPRA. Verify the signed shell hypotheses for the
-common reference. Construct the mixed sums and
+$\gamma$. For the binary construction above, identify
+the finite coordinates and their pairing with the arithmetic
+programs and show that the common reference has the coded Gaussian
+weights. Construct the mixed sums and
 control the error in the normalized product. All mixed sums in that
 identity must use the same translate.
 
