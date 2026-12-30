@@ -7301,6 +7301,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalPeakDecrease`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeakDecrease.lean) | The theorem `zero_of_decrease` proves that equal matrices vanish when the second has a strictly smaller relative bound at one selected maximum of each column of the first. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPeakRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeakRecovery.lean) | The criterion `full_of_peaks` gives full column rank when samples separate the source and their reconstruction error contracts at a maximum of each sampled kernel column. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPeakCoefficients`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeakCoefficients.lean) | The theorem `coefficients_full_of_peaks` tests the unweighted row action on the right factor before applying the inverse metric. This gives the rank condition for the normalized coefficient product. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPeakTolerance`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeakTolerance.lean) | The theorem `small_of_tolerances` bounds every entry when a reconstruction error agrees with the samples and satisfies a squared bound with an additive tolerance at each column maximum. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPairedPeak`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedPeak.lean) | The inequality `paired_peak_bound` shows that pairing the largest real coordinate with its companion gives a complex sample of squared modulus at least half that of any sample in the column. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPairedTolerance`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedTolerance.lean) | The test `pairedTolerances` allows tiny complex samples and requires a squared contraction with an additive error only on the selected significant samples. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPairedBounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedBounds.lean) | The theorem `small_of_paired` converts one complex estimate per column into bounds on every real coordinate of the samples. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39581,6 +39585,14 @@ The theorem [`zero_of_decrease`](Lean/IPRADerivations/Analysis/LinearAlgebra/Mat
 The criterion [`full_of_peaks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeakRecovery.lean) gives full column rank when samples separate the source and their reconstruction error contracts at a maximum of each sampled kernel column.
 
 The theorem [`coefficients_full_of_peaks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeakCoefficients.lean) tests the unweighted row action on the right factor before applying the inverse metric. This gives the rank condition for the normalized coefficient product.
+
+The theorem [`small_of_tolerances`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeakTolerance.lean) bounds every entry when a reconstruction error agrees with the samples and satisfies a squared bound with an additive tolerance at each column maximum.
+
+The inequality [`paired_peak_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedPeak.lean) shows that pairing the largest real coordinate with its companion gives a complex sample of squared modulus at least half that of any sample in the column.
+
+The test [`pairedTolerances`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedTolerance.lean) allows tiny complex samples and requires a squared contraction with an additive error only on the selected significant samples.
+
+The theorem [`small_of_paired`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedBounds.lean) converts one complex estimate per column into bounds on every real coordinate of the samples.
 
 #### Evaluating products and intertwining equations
 

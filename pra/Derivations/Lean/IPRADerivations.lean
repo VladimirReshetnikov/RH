@@ -28820,3 +28820,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnPeak
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeakDecrease
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeakRecovery
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeakCoefficients
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeakTolerance
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairedPeak
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairedTolerance
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairedBounds

@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,940 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,944 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -199,6 +199,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalPeakDecrease`](Matrices/RationalPeakDecrease.lean) | Invariant subspaces | The theorem `zero_of_decrease` proves that equal matrices vanish when the second has a strictly smaller relative bound at one selected maximum of each column of the first. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPeakRecovery`](Matrices/RationalPeakRecovery.lean) | Invariant subspaces | The criterion `full_of_peaks` gives full column rank when samples separate the source and their reconstruction error contracts at a maximum of each sampled kernel column. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPeakCoefficients`](Matrices/RationalPeakCoefficients.lean) | Invariant subspaces | The theorem `coefficients_full_of_peaks` tests the unweighted row action on the right factor before applying the inverse metric. This gives the rank condition for the normalized coefficient product. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPeakTolerance`](Matrices/RationalPeakTolerance.lean) | Invariant subspaces | The theorem `small_of_tolerances` bounds every entry when a reconstruction error agrees with the samples and satisfies a squared bound with an additive tolerance at each column maximum. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPairedPeak`](Matrices/RationalPairedPeak.lean) | Invariant subspaces | The inequality `paired_peak_bound` shows that pairing the largest real coordinate with its companion gives a complex sample of squared modulus at least half that of any sample in the column. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPairedTolerance`](Matrices/RationalPairedTolerance.lean) | Invariant subspaces | The test `pairedTolerances` allows tiny complex samples and requires a squared contraction with an additive error only on the selected significant samples. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPairedBounds`](Matrices/RationalPairedBounds.lean) | Invariant subspaces | The theorem `small_of_paired` converts one complex estimate per column into bounds on every real coordinate of the samples. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |
