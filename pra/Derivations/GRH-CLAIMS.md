@@ -6993,6 +6993,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskRows.lean) | Decode a single row index into the chart and piece indices used by the masks for the cell masses. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMaskedColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMaskedColumn.lean) | Multiplying a matrix of indicators by a rational weight column gives the sum of the selected weights in each row. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskRead`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskRead.lean) | At a chart hit on code j, `massRow_reads_target` reads the scaled cell mask at j. Theorem `massRow_reads_source` reads the original mask at the least conjugate of j. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseMaskRead`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseMaskRead.lean) | For each valid tuple rank i, `coarseRow_product` identifies row i of the matrix product with the listed coarse integral at the inverse word. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38450,6 +38451,10 @@ Each row index encodes a chart, a piece and a matrix code j.
 At a chart hit, [read the two masks](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskRead.lean) on the same list of
 weights. The target uses j and the source uses the least
 code in its conjugacy class.
+
+For the coarse comparison, [the row at tuple rank i](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseMaskRead.lean)
+selects listed units reducing to the inverse word of i.
+It uses the same column of raw weights as the cell masks.
 
 #### Evaluating products and intertwining equations
 
