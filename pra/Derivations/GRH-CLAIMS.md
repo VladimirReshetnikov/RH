@@ -7063,6 +7063,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalActionAdjointTables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionAdjointTables.lean) | For an action closed under adjoints by a permutation, `testTables_of_adjoint_action` constructs all three transition tables from expansions of just the two original operators and a nonsingular form. |
 | [`Analysis/RationalArithmetic/PrimeDivisibility/AbsolutePrimeSupport`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/AbsolutePrimeSupport.lean) | For nonzero x, y and z in a generated model, `absCross_divide_of_support` proves abs(x/z) ≤ abs(y/z) from vₚ(x) ≤ vₚ(y) at the primes dividing abs(num x) · den y. |
 | [`GRH/Completion/OrdinaryQueryShortSample`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShortSample.lean) | For q.N ≥ 100 under the supply guard, `short_sample_ratio` constructs a rational factor satisfying the short column estimate at the first admissible π and center samples. |
+| [`GRH/Completion/OrdinaryQueryShortRate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShortRate.lean) | Theorem `frame_cap_rate` prices the first er columns at the sampled short ratio times the cyclic cap and the remaining e(v − r) at the auxiliary ratio. Both ratios depend only on the query. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38861,6 +38862,8 @@ abs(num x) · den y. In a generated model, if the same inequality
 holds at those primes, [`absCross_divide_of_support`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/AbsolutePrimeSupport.lean)
 gives abs(x/z) ≤ abs(y/z) for any nonzero z. The common
 division introduces no further tests.
+
+Theorem [`frame_cap_rate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShortRate.lean) prices the first er columns at the sampled short ratio times the cyclic cap and the remaining e(v − r) at the auxiliary ratio. Both ratios depend only on the query.
 
 #### Evaluating products and intertwining equations
 

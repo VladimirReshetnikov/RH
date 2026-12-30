@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,985 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,986 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -870,6 +870,8 @@ different auxiliary cuts, subject to both mean restrictions,
 shared parameters within the pair, matching tables and slot tests.
 The arithmetic application still needs such lists with both
 weighted trace errors bounded at the target separation scale.
+
+Theorem [`frame_cap_rate`](OrdinaryQueryShortRate.lean) prices the first er columns at the sampled short ratio times the cyclic cap and the remaining e(v − r) at the auxiliary ratio. Both ratios depend only on the query.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
