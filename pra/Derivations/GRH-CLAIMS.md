@@ -7072,6 +7072,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryIntegralProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIntegralProduct.lean) | Theorem `rh_of_integral_products_at_cutoff` reduces the arithmetic estimate to local changes of basis. The transformed matrix must be integral at the prime and the two outside determinants must fit the sampled order. |
 | [`Analysis/LinearAlgebra/Matrices/RationalDiagonalScaling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDiagonalScaling.lean) | Theorem `scaled_integral` proves prime integrality of a matrix after diagonal row and column scaling. Each nonzero entry must offset the valuations of its two multipliers. |
 | [`GRH/Completion/OrdinaryQueryEntryOrders`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryEntryOrders.lean) | Theorem `MarkedTest.changes_of_entries` supplies the local changes of basis from two lists of nonzero multipliers. The entry bounds use individual valuations and the total charge uses the two valuation sums. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowScales`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowScales.lean) | Theorem `rowScales_spec` constructs a nonsingular diagonal scaling from the least order of each row, computes its signed determinant valuation and proves integrality of the scaled matrix. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38890,6 +38891,8 @@ Theorem [`rh_of_integral_products_at_cutoff`](Lean/IPRADerivations/AnalyticNumbe
 Theorem [`scaled_integral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDiagonalScaling.lean) proves prime integrality of a matrix after diagonal row and column scaling. Each nonzero entry must offset the valuations of its two multipliers.
 
 Theorem [`MarkedTest.changes_of_entries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryEntryOrders.lean) supplies the local changes of basis from two lists of nonzero multipliers. The entry bounds use individual valuations and the total charge uses the two valuation sums.
+
+Theorem [`rowScales_spec`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowScales.lean) constructs a nonsingular diagonal scaling from the least order of each row, computes its signed determinant valuation and proves integrality of the scaled matrix.
 
 #### Evaluating products and intertwining equations
 
