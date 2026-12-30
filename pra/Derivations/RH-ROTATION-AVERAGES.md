@@ -576,10 +576,40 @@ up to an error of at most $r^2/2$. The theorem
 observations. It suffices to find one extremal coefficient for each
 entry, so only the corresponding polynomial needs measurements.
 
-For the common vacuum we still need the actual coordinates, support
-enumeration, sign table and count. The measurement hypotheses remain
-to be verified from the inverse action with the correct denominator
-and a bound on its weights uniform over the shells.
+### Using the quadratic Gauss sum in the shell test
+
+For $d$ prime with $d\equiv7\pmod 8$, take $W$ to be the
+[quadratic Gauss name](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussName.lean).
+Each observation is a finite Gauss sum. The [signed coefficient
+program](Lean/IPRADerivations/Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianNamedQuadraticPolynomial.lean)
+uses the same sample of $W$ for all powers. Bounding $|c_i|$ by $r$ for
+every index suffices to prove regularity of the polynomial value names.
+
+The [simultaneous observation theorem](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianNamedCyclotomicMeasure.lean)
+evaluates the same sampled polynomial at all primitive phases. The
+coefficient precision depends on the polynomial and the common disk
+bound, independently of the phase. Each identity of names with a
+weighted sum therefore supplies the required comparison within two.
+
+The [shell theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussBox.lean)
+`vector_of_measurements` chooses a query late enough for both phase
+separation and $|W^2+d|\le1/2$. It takes $M$ from the finite Gauss
+bound and uses $b=1+L(P)(H+1)\,2(1+M)$. Below the cutoff only regularity
+of the coordinates is needed. From the cutoff onward it suffices to
+give one polynomial, a pair attaining $r$ in that polynomial, and
+identities at its primitive phases with regular linear forms of total
+weight radius at most $H$.
+
+For a fixed inverse action we can compute $H$ by summing the radii
+of all rows over all slots and phases. The theorem
+`measurements_of_identities` proves that this one choice works for
+every selected slot and every shell. It requires the regularity of
+the rows and their identities with the corresponding evaluations.
+
+For the common vacuum we still need to construct the coordinates,
+enumerate the support, derive the sign table and prove the count.
+We also need to specify the inverse rows, account for the common
+denominator and prove the stated identities.
 
 ## Open steps for the theta construction
 
