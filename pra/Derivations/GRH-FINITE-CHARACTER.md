@@ -1908,6 +1908,28 @@ dimensions and of the projected test determinants by
 [`query_determinants_of_traceApproximations`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTraceDeterminant.lean).
 Constructing these inputs for the arithmetic traces remains open.
 
+### Determinants from shared multiplication tables
+
+For the two [generator cuts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratorDeterminant.lean), choose paired families on
+the selected spans. Give them the same [three tables](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTestTables.lean) for
+right multiplication by $K,K^\dagger,T$ on one side and the
+corresponding operators on the other. Expand the two last
+factors with the same coefficients. The cuts provide the
+commutation required to [build both slot models](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSpanModel.lean).
+
+At every slot, prefix and tail, weight both regular actions
+by any common column with vanishing sums on all translates
+of proper radicals. Compress each weighted action to its
+selected span. The [slot tests](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotFamilyTests.lean) require the resulting
+traces on corresponding generators to agree. This one
+family of tests covers every degree and exponent pair.
+
+Under the ordinary supply guard, with common $c,\delta$ for
+the cuts and both mean restrictions,
+[`query_determinants_of_tables`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTableDeterminant.lean) equates the selected
+dimensions and projected test determinants. The arithmetic
+application still needs these data and the slot identities.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix

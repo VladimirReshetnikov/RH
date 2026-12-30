@@ -7051,6 +7051,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotFamilyTests`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotFamilyTests.lean) | For prime q, d ≥ 1, p ≥ 2 and paired models sharing the tables and final coefficients, `slotTests.compare` uses generator tests at every section to compare all slots for each mixed product. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotGeneratorRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotGeneratorRows.lean) | For prime q, d ≥ 1 and p ≥ 2, `slotTests.generatorRows` gives the shifted generator row conditions through any degree k from two models sharing tables and final expansion coefficients and the tests at every section. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSpanModel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSpanModel.lean) | For q,p ≥ 2 on a regular span, `slotModel_of_span` builds the slot model from the three test tables, the expansion of T and commutation of T with the span action. |
+| [`GRH/Completion/OrdinaryQueryTableDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTableDeterminant.lean) | Under the supply guard, two generator cuts with common c and δ and both mean restrictions, `query_determinants_of_tables` gives equal selected dimensions and projected test determinants from matching right multiplication tables, common expansion coefficients for the last factors and all slot tests. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38787,6 +38788,21 @@ For q,p ≥ 2 the regular span supplies the reader identity
 and an invertible metric. Given the tables, the expansion
 of T and commutation of T with the span action,
 [`slotModel_of_span`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSpanModel.lean) constructs the required slot model.
+
+For an ordinary query, assume the supply guard and two
+[generator cuts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratorDeterminant.lean) with common c and δ. On their selected
+spans, supply matching [right multiplication tables](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTestTables.lean) for
+the bases, their adjoints and the last factors. Use common
+coefficients to expand the last factors. The cuts give the
+commutation needed for the [span models](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSpanModel.lean).
+
+Require [the generator trace tests](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotFamilyTests.lean) at every slot, prefix
+and tail for all weights with vanishing proper radical sums.
+Then [`query_shiftedRows_of_tables`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTableDeterminant.lean) gives the shifted rows
+through every degree. With both mean restrictions,
+[`query_determinants_of_tables`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTableDeterminant.lean) gives equal selected
+dimensions and rationally equal projected test determinants.
+The tables and slot tests are hypotheses for the arithmetic query.
 
 #### Evaluating products and intertwining equations
 
