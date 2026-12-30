@@ -7376,6 +7376,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialGridRecovery`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialGridRecovery.lean) | The estimate `fixed_recovery` recovers the reference to a prescribed precision per sample when the scalar pairing is one. |
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianNormalizedExponentialAverage`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianNormalizedExponentialAverage.lean) | The theorem `normalized_recovery` computes the weights and the rotation grid from a nonzero scalar pairing and the requested precision. |
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialReferenceEstimate`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialReferenceEstimate.lean) | The estimate `track_reference` adds the error in the reference value to the computed average error per point. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianMidpointDistance`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianMidpointDistance.lean) | The estimates `midpoint_left` and `midpoint_right` give a common comparison point at half the allowed distance between two Gaussian rational weights. |
+| [`Analysis/LinearAlgebra/Matrices/RationalDirectSampleCover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectSampleCover.lean) | The theorem `cover_of_direct` turns a bound on the change of the weights under rotation into a paired sample cover. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAggregatePeriod`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAggregatePeriod.lean) | The estimate `aggregate_period_bound` uses one pair of rows for an entire average before projection onto the kernel. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39806,6 +39809,12 @@ The estimate [`fixed_recovery`](Lean/IPRADerivations/Analysis/Polynomials/Evalua
 The theorem [`normalized_recovery`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianNormalizedExponentialAverage.lean) computes the weights and the rotation grid from a nonzero scalar pairing and the requested precision.
 
 The estimate [`track_reference`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialReferenceEstimate.lean) adds the error in the reference value to the computed average error per point.
+
+The estimates [`midpoint_left`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianMidpointDistance.lean) and `midpoint_right` give a common comparison point at half the allowed distance between two Gaussian rational weights.
+
+The theorem [`cover_of_direct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDirectSampleCover.lean) turns a bound on the change of the weights under rotation into a paired sample cover.
+
+The estimate [`aggregate_period_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAggregatePeriod.lean) uses one pair of rows for an entire average before projection onto the kernel.
 
 #### Evaluating products and intertwining equations
 

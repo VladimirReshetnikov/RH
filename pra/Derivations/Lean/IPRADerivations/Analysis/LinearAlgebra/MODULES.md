@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,965 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,967 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -224,6 +224,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalProfileChecks`](Matrices/RationalProfileChecks.lean) | Invariant subspaces | The theorem `kernel_checks_of_profiles` supplies all the kernel comparisons in the rank test with a single sample count and precision chosen separately for each significant column. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPeriodResidual`](Matrices/RationalPeriodResidual.lean) | Invariant subspaces | The theorem `period_fit` turns a bound on the difference of the original rows into an error bound for a complex sample on a kernel column. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPeriodRotationRows`](Matrices/RationalPeriodRotationRows.lean) | Invariant subspaces | The theorem `period_errors_of_rows` derives all rotation tests from entrywise period approximations and the bound on the kernel matrix. |
+| [`Analysis/LinearAlgebra/Matrices/RationalDirectSampleCover`](Matrices/RationalDirectSampleCover.lean) | Invariant subspaces | The theorem `cover_of_direct` turns a bound on the change of the weights under rotation into a paired sample cover. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAggregatePeriod`](Matrices/RationalAggregatePeriod.lean) | Invariant subspaces | The estimate `aggregate_period_bound` uses one pair of rows for an entire average before projection onto the kernel. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |
