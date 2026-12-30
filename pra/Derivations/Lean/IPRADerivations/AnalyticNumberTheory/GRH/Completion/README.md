@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,066 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,069 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1032,6 +1032,12 @@ The estimate [`under_inverse`](TerminalRateDiagramInverse.lean) eliminates the a
 The theorem [`short_inverse`](OrdinaryQueryShortInverse.lean) supplies the reciprocal short-column bound on the same mesh as the lift.
 
 The theorem [`phase_window_off`](OrdinaryQueryPhaseSupport.lean) excludes the two special residue classes and an explicit interval near the upper cutoff.
+
+The inequality [`joint_lift_price`](OrdinaryQueryJointLift.lean) cancels the copies of the common jet estimate for all selected columns.
+
+The estimate [`reciprocal_savings`](OrdinaryQueryReciprocalSavings.lean) keeps the logarithmic contributions from the level factors and the unused grid power.
+
+The inequality [`inverse_allowance`](OrdinaryQueryInverseAllowance.lean) accounts for the level factors, grid reserve and auxiliary columns in the reciprocal bound.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

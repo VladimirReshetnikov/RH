@@ -7195,6 +7195,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalRateDiagramInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramInverse.lean) | The estimate `under_inverse` eliminates the auxiliary diagram power and gives a reciprocal column estimate at the requested scale. |
 | [`GRH/Completion/OrdinaryQueryShortInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShortInverse.lean) | The theorem `short_inverse` supplies the reciprocal short-column bound on the same mesh as the lift. |
 | [`GRH/Completion/OrdinaryQueryPhaseSupport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseSupport.lean) | The theorem `phase_window_off` excludes the two special residue classes and an explicit interval near the upper cutoff. |
+| [`GRH/Completion/OrdinaryQueryJointLift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJointLift.lean) | The inequality `joint_lift_price` cancels the copies of the common jet estimate for all selected columns. |
+| [`GRH/Completion/OrdinaryQueryReciprocalSavings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryReciprocalSavings.lean) | The estimate `reciprocal_savings` keeps the logarithmic contributions from the level factors and the unused grid power. |
+| [`GRH/Completion/OrdinaryQueryInverseAllowance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryInverseAllowance.lean) | The inequality `inverse_allowance` accounts for the level factors, grid reserve and auxiliary columns in the reciprocal bound. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39263,6 +39266,12 @@ The estimate [`under_inverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Com
 The theorem [`short_inverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShortInverse.lean) supplies the reciprocal short-column bound on the same mesh as the lift.
 
 The theorem [`phase_window_off`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseSupport.lean) excludes the two special residue classes and an explicit interval near the upper cutoff.
+
+The inequality [`joint_lift_price`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJointLift.lean) cancels the copies of the common jet estimate for all selected columns.
+
+The estimate [`reciprocal_savings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryReciprocalSavings.lean) keeps the logarithmic contributions from the level factors and the unused grid power.
+
+The inequality [`inverse_allowance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryInverseAllowance.lean) accounts for the level factors, grid reserve and auxiliary columns in the reciprocal bound.
 
 #### Evaluating products and intertwining equations
 
