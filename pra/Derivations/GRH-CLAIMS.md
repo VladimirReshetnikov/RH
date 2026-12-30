@@ -7333,6 +7333,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalRowMass`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowMass.lean) | The estimate `smallEntries_left_mass` bounds the product using the sum of the absolute weights in each left row, independently of the inner dimension. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSampleMassRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampleMassRecovery.lean) | The criterion `full_of_reference_recovery` recovers the action of a fixed injection on the kernel from a small sample table and a matrix with bounded row sums. |
 | [`Analysis/LinearAlgebra/Matrices/RationalReferenceKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalReferenceKernel.lean) | The theorem `coefficients_full_of_reference_samples` combines approximate kernel sums with weighted recovery of a fixed matrix. Its required accuracy can be chosen before the sample count. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRelativeSample`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRelativeSample.lean) | The estimate `twice_of_nearby` obtains a relative factor of two by allowing half the reference magnitude for sampling error. The nearby value can have up to twice the squared reference magnitude. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPairedCover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedCover.lean) | The theorem `comparisons_of_cover` derives the translated value bounds from approximations at half the tolerance by values no larger in magnitude than paired samples. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39677,6 +39679,10 @@ The estimate [`smallEntries_left_mass`](Lean/IPRADerivations/Analysis/LinearAlge
 The criterion [`full_of_reference_recovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampleMassRecovery.lean) recovers the action of a fixed injection on the kernel from a small sample table and a matrix with bounded row sums.
 
 The theorem [`coefficients_full_of_reference_samples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalReferenceKernel.lean) combines approximate kernel sums with weighted recovery of a fixed matrix. Its required accuracy can be chosen before the sample count.
+
+The estimate [`twice_of_nearby`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRelativeSample.lean) obtains a relative factor of two by allowing half the reference magnitude for sampling error. The nearby value can have up to twice the squared reference magnitude.
+
+The theorem [`comparisons_of_cover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedCover.lean) derives the translated value bounds from approximations at half the tolerance by values no larger in magnitude than paired samples.
 
 #### Evaluating products and intertwining equations
 

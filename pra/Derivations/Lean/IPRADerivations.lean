@@ -28852,3 +28852,5 @@ import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.Gaussian
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowMass
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSampleMassRecovery
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalReferenceKernel
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRelativeSample
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairedCover
