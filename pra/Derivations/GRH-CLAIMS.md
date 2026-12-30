@@ -7502,6 +7502,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedFiniteSumLift`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedFiniteSumLift.lean) | Theorem `lift_sum` lifts an entire family to a common parameter through an arbitrary projection. |
 | [`Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedCoordinateProjection`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedCoordinateProjection.lean) | Theorem `project` recovers a coordinate of a named vector by a linear form with a single unit entry. |
 | [`Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedLinearFactor`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedLinearFactor.lean) | Theorem `left` distributes a scalar over a named linear form and regroups it with each weight. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianNamedMatrixAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedMatrixAction.lean) | Theorem `regular` constructs the regular vector obtained by applying a rectangular matrix of Gaussian names. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianNamedRowRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedRowRecovery.lean) | Theorem `recover` recovers a single input coordinate of a named matrix action using one row of a left inverse. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicMatrixMeasurement`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicMatrixMeasurement.lean) | Theorem `measure` turns inverse rows on a named matrix into simultaneous polynomial measurements at the primitive phases. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40184,6 +40187,12 @@ Theorem [`lift_sum`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/F
 Theorem [`project`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedCoordinateProjection.lean) recovers a coordinate of a named vector by a linear form with a single unit entry.
 
 Theorem [`left`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedLinearFactor.lean) distributes a scalar over a named linear form and regroups it with each weight.
+
+Theorem [`regular`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedMatrixAction.lean) constructs the regular vector obtained by applying a rectangular matrix of Gaussian names.
+
+Theorem [`recover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedRowRecovery.lean) recovers a single input coordinate of a named matrix action using one row of a left inverse.
+
+Theorem [`measure`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicMatrixMeasurement.lean) turns inverse rows on a named matrix into simultaneous polynomial measurements at the primitive phases.
 
 #### Evaluating products and intertwining equations
 

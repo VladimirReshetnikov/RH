@@ -29037,3 +29037,6 @@ import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNam
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNamedFiniteSumLift
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNamedCoordinateProjection
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNamedLinearFactor
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedMatrixAction
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedRowRecovery
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.GaussianCyclotomicMatrixMeasurement
