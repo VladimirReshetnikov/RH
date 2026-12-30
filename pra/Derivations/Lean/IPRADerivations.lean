@@ -29078,3 +29078,4 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedVectorScale
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedScaleEscape
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedBoxPoints
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedBoxPairing
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticRootLift

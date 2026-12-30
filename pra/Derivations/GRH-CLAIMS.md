@@ -7541,6 +7541,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/GaussianNamedScaleEscape`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedScaleEscape.lean) | The theorem `transport` carries the escape estimate through a common nonzero scalar with no dependence on the length of the vector in the extra bound. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianSignedBoxPoints`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedBoxPoints.lean) | The theorem `point_at` recovers the radius and supported word at any valid sign-table address, even across unbounded gaps between shells. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianSignedBoxPairing`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedBoxPairing.lean) | The theorem `weight_on_word` evaluates each weight from the pairing of supported words and one chosen character for the whole series. |
+| [`ModularArithmetic/QuadraticRootLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticRootLift.lean) | The theorem `lift` constructs a nilpotent root of X² − X + t modulo any divisor of tᵏ by iterating x ↦ t + x² from zero k times. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40304,6 +40305,8 @@ The theorem [`transport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/G
 The theorem [`point_at`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedBoxPoints.lean) recovers the radius and supported word at any valid sign-table address, even across unbounded gaps between shells.
 
 The theorem [`weight_on_word`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedBoxPairing.lean) evaluates each weight from the pairing of supported words and one chosen character for the whole series.
+
+The theorem [`lift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticRootLift.lean) constructs a nilpotent root of X² − X + t modulo any divisor of tᵏ by iterating x ↦ t + x² from zero k times.
 
 #### Evaluating products and intertwining equations
 
