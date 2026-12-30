@@ -7056,6 +7056,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSpanModel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSpanModel.lean) | For q,p ≥ 2 on a regular span, `slotModel_of_span` builds the slot model from the three test tables, the expansion of T and commutation of T with the span action. |
 | [`GRH/Completion/OrdinaryQueryTableDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTableDeterminant.lean) | Under the supply guard, two generator cuts with common c and δ and both mean restrictions, `query_determinants_of_tables` gives equal selected dimensions and projected test determinants from matching right multiplication tables, common expansion coefficients for the last factors and all slot tests. |
 | [`Analysis/RationalArithmetic/PrimeDivisibility/RationalCommonApproximation`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalCommonApproximation.lean) | For well-formed rational targets x,y, set D = 2·den(x)·den(y) + 1. If equal rational values approximate x,y within 1/D, `eq_of_common_approximation` gives equality of the target codes. The approximants need no denominator bound. |
+| [`Analysis/LinearAlgebra/Matrices/RationalProjectedTraceApproximation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedTraceApproximation.lean) | For projected traces x,y at a fixed degree, `projectedTrace_of_approximations` proves x = y from paired generators with equal tested traces and a common weighted list approximating both targets within 1/(2·den(x)·den(y) + 1). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38812,6 +38813,13 @@ For well-formed rational targets x and y, let D = 2·den(x)·den(y) + 1.
 If u and v have equal rational value and each is within 1/D of
 its target, [`eq_of_common_approximation`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalCommonApproximation.lean) proves x = y.
 Only the target denominators enter the precision.
+
+At degree i let x = tr(AⁱP) and y = tr(BⁱQ). Require
+tr(UₖP) = tr(VₖQ) for every generator pair and use the
+same coefficients on both sides. If the weighted traces
+approximate x,y within 1/(2·den(x)·den(y) + 1), then
+[`projectedTrace_of_approximations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedTraceApproximation.lean) proves x = y. The list
+may vary with the degree.
 
 #### Evaluating products and intertwining equations
 
