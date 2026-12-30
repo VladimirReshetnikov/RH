@@ -28972,3 +28972,4 @@ import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianShellPrefix
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianWeightedSquare
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianShellSuffix
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianShellSeries
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianWeightedDecay

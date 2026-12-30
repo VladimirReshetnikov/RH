@@ -7453,6 +7453,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Names/Arithmetic/GaussianWeightedSquare`](Lean/IPRADerivations/Analysis/Names/Arithmetic/GaussianWeightedSquare.lean) | The theorem `regular` constructs a fast name for a weighted squared modulus on the unit disk. Its clock depends only on the precision and weight cap. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianShellSuffix`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellSuffix.lean) | The estimate `suffix_bound` controls a change in cutoff at a fixed precision using bounds only on shells from the threshold to the row clock. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianShellSeries`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellSeries.lean) | The theorem `regular_closed` constructs a fast name for a series from regular shells and a geometric bound above a threshold. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianWeightedDecay`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianWeightedDecay.lean) | The estimate `shell_bound` proves decay for a weighted squared Gaussian and allows zero weights outside the shell. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40037,6 +40038,8 @@ The theorem [`regular`](Lean/IPRADerivations/Analysis/Names/Arithmetic/GaussianW
 The estimate [`suffix_bound`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellSuffix.lean) controls a change in cutoff at a fixed precision using bounds only on shells from the threshold to the row clock.
 
 The theorem [`regular_closed`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellSeries.lean) constructs a fast name for a series from regular shells and a geometric bound above a threshold.
+
+The estimate [`shell_bound`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianWeightedDecay.lean) proves decay for a weighted squared Gaussian and allows zero weights outside the shell.
 
 #### Evaluating products and intertwining equations
 
