@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,818 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,819 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -13,6 +13,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalKroneckerIdentityLeft`](Matrices/RationalKroneckerIdentityLeft.lean) | Kronecker products | For a rational `b × N` matrix `F`, `scalar_dot_id_left` computes row `bp+r` of `(I_c ⊗ F) Y` from block `p` of the input column, including `N = 0`. The theorem `full_columns_id_left` preserves full column rank under this repetition. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTupleCosetSum`](Matrices/RationalTupleCosetSum.lean) | Tuple actions and tensor powers | For `p ≥ 2` and a list of in-range tuples g, `tuple_action_coset_sum` identifies entry (i,j) of the action sum times the translate table with the sum of `f(i⁻¹ g j)`, allowing repeated tuples. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTupleDualPreservation`](Matrices/RationalTupleDualPreservation.lean) | Tuple actions and tensor powers | For p ≥ 2, `tuple_preserves_scaled_transpose` shows that the transpose of any scaled tuple table commutes with every regular tuple translation. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTupleActionEntries`](Matrices/RationalTupleActionEntries.lean) | Tuple actions and tensor powers | For p ≥ 2 and valid indices, `tuple_action_mul_at` reads row i of G X at row g⁻¹i of X. Theorem `tuple_actions_mul_at` reads row i of G(HX) at h⁻¹g⁻¹i. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorSeedAnnihilation`](Matrices/RationalTensorSeedAnnihilation.lean) | Tuple actions and tensor powers | If `SC = 0`, `annihilate_aggregate` shows that the tensor power of S annihilates the difference of the tensor powers of A and A − C. For `q ≥ 2`, `annihilate_tensorSeeds` transfers the result to the tuple row order. |
 | [`Analysis/LinearAlgebra/Matrices/RationalJointNumbering`](Matrices/RationalJointNumbering.lean) | Tuple actions and tensor powers | Theorem `permutes_joint` combines column permutations in the two factors with the change from simultaneous tuple ranks to product order. Theorem `jointNumber_at` computes a column from its two component ranks. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorCell`](Matrices/RationalTensorCell.lean) | Tuple actions and tensor powers | For `m ≥ 1` and indices below `m^f`, `power_cell_congr` proves rational equality of two tensor entries from `sameFactors`, equality at each pair of corresponding base-m digits. |
