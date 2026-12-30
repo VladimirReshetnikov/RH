@@ -7530,6 +7530,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/GaussianNamedAxisDual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedAxisDual.lean) | The theorem `ready_dual` turns an inverse pair into a transposed inverse pair, swapping the two phase tables. |
 | [`Analysis/Names/Apartness/GaussianNamedFractionApart`](Lean/IPRADerivations/Analysis/Names/Apartness/GaussianNamedFractionApart.lean) | The theorem `apart` bounds a positive rational name away from zero using the binary length of its denominator. |
 | [`Analysis/Names/FiniteOperations/Products/Identities/GaussianNamedProductRoot`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Products/Identities/GaussianNamedProductRoot.lean) | The theorem `product` multiplies two named roots while retaining their lower bounds and identifying the square of the result. |
+| [`Analysis/Gamma/HalfInteger/SquareRoots/GaussianGammaHalfSqrtApart`](Lean/IPRADerivations/Analysis/Gamma/HalfInteger/SquareRoots/GaussianGammaHalfSqrtApart.lean) | The theorem `apart` transfers a lower bound from Γ(1/2) to the dyadic square root of π. The square agrees with the π quadrature. |
+| [`Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianNamedQuarterPower`](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianNamedQuarterPower.lean) | The theorem `square` identifies the square of the nonnegative reciprocal fourth root with the reciprocal half-power. |
+| [`Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianReciprocalRootBounds`](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianReciprocalRootBounds.lean) | The theorem `quarter` derives an explicit lower bound and square identity for the reciprocal fourth root of a positive integer. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40271,6 +40274,12 @@ The theorem [`ready_dual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/
 The theorem [`apart`](Lean/IPRADerivations/Analysis/Names/Apartness/GaussianNamedFractionApart.lean) bounds a positive rational name away from zero using the binary length of its denominator.
 
 The theorem [`product`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Products/Identities/GaussianNamedProductRoot.lean) multiplies two named roots while retaining their lower bounds and identifying the square of the result.
+
+The theorem [`apart`](Lean/IPRADerivations/Analysis/Gamma/HalfInteger/SquareRoots/GaussianGammaHalfSqrtApart.lean) transfers a lower bound from Γ(1/2) to the dyadic square root of π. The square agrees with the π quadrature.
+
+The theorem [`square`](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianNamedQuarterPower.lean) identifies the square of the nonnegative reciprocal fourth root with the reciprocal half-power.
+
+The theorem [`quarter`](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianReciprocalRootBounds.lean) derives an explicit lower bound and square identity for the reciprocal fourth root of a positive integer.
 
 #### Evaluating products and intertwining equations
 
