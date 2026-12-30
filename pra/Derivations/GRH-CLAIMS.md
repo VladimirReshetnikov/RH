@@ -7214,6 +7214,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalFrameRestriction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFrameRestriction.lean) | The theorem `det_nonzero` proves that a frame operator is nonsingular on any stable subspace of the column span, including for a dependent generating family. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRegularResponse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularResponse.lean) | The theorem `Span.compression_preserves` allows an equivariant rectangular return map before compression to a regular span. |
 | [`GRH/Completion/OrdinaryQueryFrameAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameAction.lean) | The theorem `frame_nonzero` constructs a nonzero ordinary marked determinant by composing the span table with its transpose. |
+| [`Analysis/LinearAlgebra/Local/RationalRestrictionCorrection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRestrictionCorrection.lean) | The bound `restriction_of_scaled_correction` charges a local denominator only in the dimensions needed to factor the correction on the saturated input space. |
+| [`Analysis/LinearAlgebra/Local/RationalRestrictionRank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRestrictionRank.lean) | The estimate `computed_order_of_rank` uses the rank of the correction on the chosen columns and a computed clearing exponent. |
+| [`Analysis/LinearAlgebra/Local/RationalModularFactorCost`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalModularFactorCost.lean) | The bound `cost_of_mod_factor` uses a factorization of the cleared matrix modulo a prime power to pay for just the intermediate dimension. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39320,6 +39323,12 @@ The theorem [`det_nonzero`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices
 The theorem [`Span.compression_preserves`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularResponse.lean) allows an equivariant rectangular return map before compression to a regular span.
 
 The theorem [`frame_nonzero`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameAction.lean) constructs a nonzero ordinary marked determinant by composing the span table with its transpose.
+
+The bound [`restriction_of_scaled_correction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRestrictionCorrection.lean) charges a local denominator only in the dimensions needed to factor the correction on the saturated input space.
+
+The estimate [`computed_order_of_rank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRestrictionRank.lean) uses the rank of the correction on the chosen columns and a computed clearing exponent.
+
+The bound [`cost_of_mod_factor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalModularFactorCost.lean) uses a factorization of the cleared matrix modulo a prime power to pay for just the intermediate dimension.
 
 #### Evaluating products and intertwining equations
 

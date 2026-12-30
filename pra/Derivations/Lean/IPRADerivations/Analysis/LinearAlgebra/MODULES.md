@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,866 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,869 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -146,6 +146,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |
+| [`Analysis/LinearAlgebra/Local/RationalRestrictionCorrection`](Local/RationalRestrictionCorrection.lean) | Local restrictions | The bound `restriction_of_scaled_correction` charges a local denominator only in the dimensions needed to factor the correction on the saturated input space. |
+| [`Analysis/LinearAlgebra/Local/RationalRestrictionRank`](Local/RationalRestrictionRank.lean) | Local restrictions | The estimate `computed_order_of_rank` uses the rank of the correction on the chosen columns and a computed clearing exponent. |
+| [`Analysis/LinearAlgebra/Local/RationalModularFactorCost`](Local/RationalModularFactorCost.lean) | Local restrictions | The bound `cost_of_mod_factor` uses a factorization of the cleared matrix modulo a prime power to pay for just the intermediate dimension. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSingleRowSum`](Matrices/RationalSingleRowSum.lean) | Weighted matrix sums | For i < m, `singleRowSum_matEq` identifies D with row i of a weighted matrix sum from a scalar identity at each column. If every summand has its rows in a common space, `inRows_singleRowSum` puts D in that space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMaskedColumn`](Matrices/RationalMaskedColumn.lean) | Weighted matrix sums | Multiplying a matrix of indicators by a rational weight column gives the sum of the selected weights in each row. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSylvesterDeterminant`](Matrices/RationalSylvesterDeterminant.lean) | Shifted determinants | For rectangular rational matrices X and Y of compatible sizes, `determinant_identity_add_matMul_comm` proves det(I + XY) = det(I + YX) by multiplying two block matrices in both orders. |
