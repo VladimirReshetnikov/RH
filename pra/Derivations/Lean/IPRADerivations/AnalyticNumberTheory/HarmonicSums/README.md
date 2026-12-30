@@ -2,14 +2,14 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **463 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
+This directory contains **464 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Elementary/` | 61 | [Weighted harmonic-mean level targets, upper-window readback, and class-one balance](Elementary/WeightedLevelTargetAndClassBalance.lean). [Round harmonic weights](Elementary/HarmonicWeightRounding.lean) and [compare two meshes](Elementary/HarmonicWeightMesh.lean). Harmonic sum identities, Abel summation, and logarithmic power-of-two bounds. |
-| `PrimeReciprocals/` | 402 | [Direct approximate-norm triangularization general-rank `(r, v)` Voronoi witness packages](PrimeReciprocals/GeneralRankVoronoiApproxNormPackage.lean) and [pure logarithmic-sign and cancelled-log packages](PrimeReciprocals/GeneralRankVoronoiLogSignPackage.lean).
+| `PrimeReciprocals/` | 403 | [Matrix-pairing evaluation-residual general-rank `(r, v)` Voronoi witness packages](PrimeReciprocals/GeneralRankVoronoiPairingResidualPackage.lean) and [direct approximate-norm triangularization packages](PrimeReciprocals/GeneralRankVoronoiApproxNormPackage.lean).
 
 ## The endpoint of a harmonic interval
 
