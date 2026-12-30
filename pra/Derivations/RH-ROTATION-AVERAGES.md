@@ -145,13 +145,69 @@ $e_{ijt}\le d(x)$. The count, coefficients and individual exponents
 may vary across the samples. The width parameter for the exponential
 family is $r=1+d(x)$, so $D_{ij}(0)=0$ by construction.
 
+## From the quadratic pairing to samples
+
+Take Gaussian rational matrices $X$ of size $A\times B$, $U$ of size
+$C\times A$ and $P$ of size $C\times B$. The matrices may depend on
+$i,j$. Only their dimensions need to be common. Put
+
+$$
+X(z)_{ab}=z^{1+a+b}X_{ab},\qquad
+D_{ij}(z)=\operatorname{tr}(P^* U X(z)).
+$$
+
+The [pairing calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianQuadraticPairingExponent.lean)
+computes the coefficients by summing $X_{ab}(P^* U)_{ba}$ at the
+corresponding powers. It uses $r=1+\max(A-1,0)+\max(B-1,0)$, also
+when the rectangle is empty. The positive powers ensure that the
+exponential contributes exactly one at the center.
+
+Let $H_{ij}(z)$ denote the product of rotated determinants above.
+Write $R_i(z)$ for the sum of the original expressions at any fixed
+truncation order $h$. The [sum identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMinorExponentialSum.lean)
+gives
+
+$$
+R_i(z)=\sum_{j<N}H_{ij}(z)E_h(D_{ij}(z))
+      =z^w\sum_{j<N} C_{ij}(z) E_h(D_{ij}(z)).
+$$
+
+This holds even at zero. At a unit grid point $z_s$ the
+[actual sample](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMinorExponentialSample.lean)
+at order $h=K+t$ is therefore $P_{si}=z_s^w\overline{R_i(z_s)}$.
+The [cover transfer](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedSampleCover.lean)
+applies the same map $v\mapsto z_s^w\overline v$ to a comparison
+value for $R_i(z_s)$. It preserves the index of the paired sample,
+the magnitude bound, the tolerance $B_0/(2T)$ and the weight budget.
+Thus the geometric comparison can be done directly on the original sums.
+
+There is also a conditional [bound for all truncations](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianQuadraticExponentialRadius.lean).
+Write $\mathcal E$ for the squared Frobenius norm. For $|z|=1$ set
+$U'=U\,\mathrm{diag}(z^{1+a})$. Suppose $d,t_0\ge1$ and
+
+$$
+d\mathcal E(P)\le p,\qquad d\mathcal E(U)\le f,\qquad
+t_0^2\mathcal E(U'X)\le s_0^2\mathcal E(U').
+$$
+
+The [factorization](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotationThroughProduct.lean)
+$U X(z)=U'X\,\mathrm{diag}(z^b)$ preserves the output energy of $U'X$.
+[Frobenius Cauchy–Schwarz](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianScaledPairingCaps.lean)
+then gives a rational bound, including when either energy vanishes.
+
+$$
+|D_{ij}(z)|\le \rho=\frac{s_0(p+f)}{2t_0d},\qquad
+|E_h(D_{ij}(z))|\le E_h(\rho)\quad\text{for every }h.
+$$
+
 ## Open steps for the theta construction
 
-**Identify the action.** Show that the translated oscillator action
-has these leading-minor factors and the quadratic exponential has
-strictly positive circle weights. Include the scalar prefactor, its
-normalization and all errors from approximating the data by rationals.
-The matrix identities alone give no estimate for the theta series.
+**Identify the action.** Derive the determinant products and the
+specific pairing above for the translated oscillator action. Prove the
+energy and contraction estimates for its matrices. Account for the
+scalar prefactor, its normalization and all errors from approximating
+the data by rationals. Bounding a single exponential does not yet
+bound the tails of the theta series.
 
 **Replace a functional by samples.** For a common translated vacuum
 $f'=\rho(x)\mathrm{vac}$ the ordinary Lean lemmas
