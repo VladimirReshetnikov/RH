@@ -7095,6 +7095,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryCosetProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetProduct.lean) | Theorem `rh_of_coset_price_at_cutoff` reduces ordinary RH derivability to a sufficient scalar estimate for a choice of grid and degree in each dominant generated model. |
 | [`GRH/Completion/OrdinaryQueryCosetSchedule`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetSchedule.lean) | Theorem `GaussianWitness.coset_multiplier_ceiling` bounds the multiplier order below the comparison limit by the graph schedule and the common clearing. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMeasuredInverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredInverse.lean) | Theorem `inverse_spec` normalizes a rectangular lattice by a prime-dependent inverse whose determinant order is the negative signed lattice order. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSliceTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSliceTransport.lean) | Theorem `weighted_images` transports all polynomial coefficient maps through one rectangular change that makes the input columns integral. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38959,6 +38960,8 @@ Theorem [`rh_of_coset_price_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheor
 Theorem [`GaussianWitness.coset_multiplier_ceiling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetSchedule.lean) bounds the multiplier order below the comparison limit by the graph schedule and the common clearing.
 
 Theorem [`inverse_spec`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredInverse.lean) normalizes a rectangular lattice by a prime-dependent inverse whose determinant order is the negative signed lattice order.
+
+Theorem [`weighted_images`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSliceTransport.lean) transports all polynomial coefficient maps through one rectangular change that makes the input columns integral.
 
 #### Evaluating products and intertwining equations
 
