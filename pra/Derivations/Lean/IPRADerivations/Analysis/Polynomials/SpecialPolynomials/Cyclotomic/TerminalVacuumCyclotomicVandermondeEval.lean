@@ -79,6 +79,20 @@ theorem row_value (C L m i : PTm n) (hm : Γ ⊢[PRAAx] le one m) (hC : Γ ⊢[P
       ((qmul_commutative _ _).eqTrans ((qmul_congr powers.eqSymm entries.eqSymm).eqTrans
         (dot_body_at (W (N L) (N m)) (coefficients (N C) (N m)) (N i) j).eqSymm))
 
+/-- Convert bounds on polynomial values to bounds on all Vandermonde row products. -/
+theorem residual_of_values (C L m E D : PTm n)
+    (hm : Γ ⊢[PRAAx] le one m) (hC : Γ ⊢[PRAAx] length C ≐ m) (hL : Γ ⊢[PRAAx] length L ≐ m)
+    (values : Γ ⊢[PRAAx] valuesBounded C L m E D) :
+    Γ ⊢[PRAAx] GaussianScalarCramerBound.residual (W L m) (coefficients C m) m E D := by
+  unfold GaussianScalarCramerBound.residual
+  ipra_enter [hj] with [hm,hC,hL,values] using [subst_valuesBounded,subst_coefficients,subst_W,subst_length,
+    GaussianRationalHorner.subst_evaluate,subst_bounded,subst_entry]
+  let N (a : PTm n) := Syn.shift a
+  let j : PTm (n+1) := var 0
+  have read := row_value (N C) (N L) (N m) j hm hC hL hj
+  exact bound_congr read (.eqRefl _) (.eqRefl _)
+    (value_at (N C) (N L) (N m) (N E) (N D) j values hj)
+
 /-- Smallness of the actual sampled Horner values yields a bound on
  each original coefficient through the matrix's Cramer estimate. -/
 theorem coefficient_estimate (C L m B E D R i : PTm n)
@@ -89,19 +103,14 @@ theorem coefficient_estimate (C L m B E D R i : PTm n)
     Γ ⊢[PRAAx] bounded (coefficient C (pred m) i) (cost m B E R) D := by
   let A := W L m
   let v := coefficients C m
-  have rows : Γ ⊢[PRAAx] GaussianScalarCramerBound.residual A v m E D := by
-    unfold GaussianScalarCramerBound.residual A v
-    ipra_enter [hj] with [hm,hC,hL,values] using [subst_valuesBounded,subst_coefficients,subst_W,subst_length,
-      GaussianRationalHorner.subst_evaluate,subst_bounded,subst_entry]
-    let N (a : PTm n) := Syn.shift a
-    let j : PTm (n+1) := var 0
-    have read := row_value (N C) (N L) (N m) j hm hC hL hj
-    exact bound_congr read (.eqRefl _) (.eqRefl _)
-      (value_at (N C) (N L) (N m) (N E) (N D) j values hj)
+  have rows := residual_of_values C L m E D hm hC hL values
   exact bound_congr (coefficient_at C m i hi) (.eqRefl _) (.eqRefl _)
     (GaussianScalarCramerBound.bound A v m B E D R i hi mat hD pay rows det)
 
+#print axioms coefficient_at
+#print axioms value_at
 #print axioms row_value
+#print axioms residual_of_values
 #print axioms coefficient_estimate
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumCyclotomicVandermondeEval

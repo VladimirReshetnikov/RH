@@ -7486,6 +7486,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Exponential/Estimates/Shells/GaussianEnergyBudget`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianEnergyBudget.lean) | The theorem `time_order` bounds a quarter of the energy below by (2N+1)r+1 from a box test when r ≥ 16B²(2N+3). |
 | [`Analysis/Exponential/Estimates/Shells/GaussianEnergyEntry`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianEnergyEntry.lean) | The lemma `slot_of_vector` certifies the time at one entry from coordinate regularity and the existence of a precision witnessing escape from a box. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianEnergyInverse`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianEnergyInverse.lean) | The closed theorem `inverse_closed` supplies a reciprocal of the signed Gaussian series from a box test on each tail vector. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianLinearRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianLinearRecovery.lean) | The theorem `recover` bounds each original input coordinate linearly in the observed radius using a bounded left inverse. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicRecovery`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicRecovery.lean) | The theorem `coefficient_bound` recovers polynomial coefficients from primitive phases with a linear factor depending only on the conductor. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40136,6 +40138,10 @@ The theorem [`time_order`](Lean/IPRADerivations/Analysis/Exponential/Estimates/S
 The lemma [`slot_of_vector`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianEnergyEntry.lean) certifies the time at one entry from coordinate regularity and the existence of a precision witnessing escape from a box.
 
 The closed theorem [`inverse_closed`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianEnergyInverse.lean) supplies a reciprocal of the signed Gaussian series from a box test on each tail vector.
+
+The theorem [`recover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianLinearRecovery.lean) bounds each original input coordinate linearly in the observed radius using a bounded left inverse.
+
+The theorem [`coefficient_bound`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicRecovery.lean) recovers polynomial coefficients from primitive phases with a linear factor depending only on the conductor.
 
 #### Evaluating products and intertwining equations
 

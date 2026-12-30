@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,007 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,008 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -243,6 +243,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/GaussianMinorExponentialSample`](Matrices/GaussianMinorExponentialSample.lean) | Rotated minors and quadratic exponentials | The theorem `rotated_sample` computes a grid entry by conjugating the original sum and multiplying by the common power. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotatedComparison`](Matrices/GaussianRotatedComparison.lean) | Rotated minors and quadratic exponentials | The theorem `reflect_comparison` transfers a comparison with a paired sample through conjugation and a unit multiplier. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotatedSampleCover`](Matrices/GaussianRotatedSampleCover.lean) | Rotated minors and quadratic exponentials | The theorem `rotated_cover` turns a cover of the original sums into a cover of the exponential samples at the same accuracy. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianLinearRecovery`](Matrices/GaussianLinearRecovery.lean) | Matrix products and inverses | The theorem `recover` bounds each original input coordinate linearly in the observed radius using a bounded left inverse. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotatedKernel`](Matrices/GaussianRotatedKernel.lean) | Rotated minors and quadratic exponentials | The formula `rotated_kernel` expresses the aggregate on the original determinant sums using a single circle character in the weights. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotatedAverage`](Matrices/GaussianRotatedAverage.lean) | Rotated minors and quadratic exponentials | The theorem `average_tracking` bounds the difference between a scaled reference and the weighted sum of rotated determinants with truncated exponentials. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotatedPeriodTest`](Matrices/GaussianRotatedPeriodTest.lean) | Rotated minors and quadratic exponentials | The theorem `column_test` reduces a kernel estimate to a comparison on the original rotated sums and one aggregate period. |
