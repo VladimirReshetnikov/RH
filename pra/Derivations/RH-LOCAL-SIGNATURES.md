@@ -11,9 +11,10 @@ gives the coarse comparison. The [omitted-residue criterion](#comparing-only-the
 also works with a single total error bound on discarded residues.
 The [regular test](#an-explicit-test-for-the-generator-powers)
 achieves the exact unfiltered comparison for the generator powers.
-**Compatible level extensions and arithmetic error bounds for
-the same weights remain open.** This note
-records why a single height cutoff may suffice.
+A [direct matrix test](#computing-the-weights-from-the-filtered-equations)
+also gives both comparisons from a single residual bound.
+**The arithmetic data and a proof of the bound for the actual
+generator traces remain open.**
 
 ## What the filter proves
 
@@ -68,6 +69,47 @@ For all tested slots and the specified products of operators,
 [the finite precision argument](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTracePrecision.lean)
 then gives exact shifted row membership. This is one input to the
 [determinant route](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantInputs.lean).
+
+## Computing the weights from the filtered equations
+
+Fix the family, its depth, the eigenrow and the first $N$ deep
+matrix codes. Let $H$ be the column of signed fixed traces, one
+entry per coarse tuple. Two rational matrices act on the same
+column $W$ of $N$ unknown signed weights.
+
+* In the [coarse matrix $C$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseConstraints.lean)
+  a row selects the listed codes that reduce to the dual tuple.
+  Its [product with $W$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseMaskRead.lean)
+  is the filtered coarse integral.
+* In the [constraint matrix $D$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassConstraints.lean)
+  a row subtracts the standard cell selector at the least conjugate
+  from the scaled cell selector. Both selectors include the listed
+  filter. A row with no chart hit is zero. Thus $DW=0$ gives the
+  [cell comparison at every positive precision](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMassLattice.lean).
+
+Write $A^-$ for the computed inner inverse, so $AA^-A=A$. Set
+
+$$
+K=I-D^-D,\qquad B=CK,\qquad W=KB^-H,\qquad E=(I-BB^-)H.
+$$
+
+Then $DW=0$ and $H-CW=E$. The
+[general solution theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstrainedImage.lean)
+also proves necessity for the exact system. Any solution $W'$ with
+$DW'=0$ satisfies $KW'=W'$, so $CW'=H$ implies $H$ lies in the
+image of $B$. Hence the [exact image test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredImage.lean)
+is equivalent to $E=0$.
+
+For the RH application the weaker condition $|E_i|\le 1/(2T)$
+for every $i$ suffices. The theorem
+[traceApproximation_of_filteredResidual](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredResidual.lean)
+uses this bound directly. It retains the field, precision, eigenrow,
+family and depth hypotheses. This route needs neither a level
+extension nor an estimate for discarded classes. The remaining
+problem is to choose arithmetic data and prove the bound for every
+required signed trace column. The projection need not minimize the
+largest entry of the error, so failure of this bound alone would
+leave open the possibility of other admissible weights.
 
 ## Comparing cells by paired matrix products
 
