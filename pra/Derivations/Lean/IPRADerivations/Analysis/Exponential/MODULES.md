@@ -1,6 +1,6 @@
 # `Analysis/Exponential` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 120 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 122 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -101,6 +101,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Exponential/Estimates/Shells/GaussianSignedShellObservation`](Estimates/Shells/GaussianSignedShellObservation.lean) | Gaussian decay and shell sums | The theorem `exact_anchor` identifies observation three of the signed shell series, including the origin, with the selected finite value. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianSignedShellInput`](Estimates/Shells/GaussianSignedShellInput.lean) | Gaussian decay and shell sums | The bound `geometric` controls the tail of a signed series from shell sizes, positive denominators and a quadratic lower bound on the times. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianSignedShellInverse`](Estimates/Shells/GaussianSignedShellInverse.lean) | Gaussian decay and shell sums | The closed derivation `inverse_closed` constructs a reciprocal of the signed Gaussian series for any sign table satisfying the diagonal sign convention. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianNamedTimeLower`](Estimates/Shells/GaussianNamedTimeLower.lean) | Gaussian decay and shell sums | The lemma `sample_lower` bounds every positive exponential sample below by 2ᴶ when all observations of its real input are at least J and the radius covers J. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianNamedTimeDecay`](Estimates/Shells/GaussianNamedTimeDecay.lean) | Gaussian decay and shell sums | The theorem `decay_bound_closed` bounds each reciprocal sample by 2⁻ᴶ. The sampler represents the exponential of the negated time. |
 | [`Analysis/Exponential/Names/LocalEstimates/GaussianNamedConstantExponentialSmallTail`](Names/LocalEstimates/GaussianNamedConstantExponentialSmallTail.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Transports the factored tail to the original named exponential of a rational constant. |
 | [`Analysis/Exponential/IntegerPowers/GaussianRobinOddExponential`](IntegerPowers/GaussianRobinOddExponential.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Identifies the exponential of the original Robin odd series with the exact canonical rational quotient. |
 | [`Analysis/Exponential/IntegerPowers/GaussianRobinIntegerExponential`](IntegerPowers/GaussianRobinIntegerExponential.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves the exponential of the actual scaled Robin base component is the exact power of two. |

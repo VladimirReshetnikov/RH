@@ -28984,3 +28984,5 @@ import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedShell
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedShellObservation
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedShellInput
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedShellInverse
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianNamedTimeLower
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianNamedTimeDecay
