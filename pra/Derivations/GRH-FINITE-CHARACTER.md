@@ -2183,6 +2183,10 @@ The implication [`rh_of_divided_balance_at_cutoff`](Lean/IPRADerivations/Analyti
 
 In [`rh_of_frame_tests_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameProduct.lean) the real estimate concerns the Gram form of WᵀV for the span table W and the marked inclusion V. At a prime p where W is integral, a factorization through s columns modulo pʲ contributes at least 2j(k − s) to the order of the frame determinant on k marked columns. The estimate also accounts for the original Gram volume and the chosen completion of the short columns. The existence of a table and columns satisfying all these estimates remains a hypothesis.
 
+### Proportional pairings on the short columns
+
+In [`rh_of_paired_tests_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairedProduct.lean) the real product uses a single completed basis and a multiplier from a compressed operator. At each comparison prime p one may choose a different lift Z and form D. The pullback ZᵀDZ must equal the reference pairing times a scalar ρ. The local estimate then uses only Z on the initial short columns X, a denominator for Z, the cost of D on the saturated span, and a scalar correction for ρ. The proof still needs inputs that meet the real estimates and all of these prime tests simultaneously.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix

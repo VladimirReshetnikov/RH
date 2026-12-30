@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,881 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,883 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -161,6 +161,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalKernelCongruence`](Local/RationalKernelCongruence.lean) | Local restrictions | The bound `block_cost` uses the rank of the table indexed by copies when the entries of a regular kernel are independent of relative position modulo a prime power. |
 | [`Analysis/LinearAlgebra/Local/RationalSaturatedMetric`](Local/RationalSaturatedMetric.lean) | Local restrictions | The identity `metric_order` splits the order of a nonsingular pullback into twice the row lattice order and the order of the form on the saturated span. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedOrder`](Local/RationalPairedOrder.lean) | Local restrictions | The identity `paired_lattice_order` evaluates a fixed Gram determinant times a multiplier through a proportional local pairing and retains its entire residual order. |
+| [`Analysis/LinearAlgebra/Local/RationalCompletionOrder`](Local/RationalCompletionOrder.lean) | Local restrictions | The bound `completion_order` measures the initial columns after a local map and charges a common denominator only for the extra columns. |
+| [`Analysis/LinearAlgebra/Local/RationalPairedShortBlock`](Local/RationalPairedShortBlock.lean) | Local restrictions | The estimate `paired_short_floor` cancels the order of the local lift against the completion and charges the form only on the saturated span. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSingleRowSum`](Matrices/RationalSingleRowSum.lean) | Weighted matrix sums | For i < m, `singleRowSum_matEq` identifies D with row i of a weighted matrix sum from a scalar identity at each column. If every summand has its rows in a common space, `inRows_singleRowSum` puts D in that space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMaskedColumn`](Matrices/RationalMaskedColumn.lean) | Weighted matrix sums | Multiplying a matrix of indicators by a rational weight column gives the sum of the selected weights in each row. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSylvesterDeterminant`](Matrices/RationalSylvesterDeterminant.lean) | Shifted determinants | For rectangular rational matrices X and Y of compatible sizes, `determinant_identity_add_matMul_comm` proves det(I + XY) = det(I + YX) by multiplying two block matrices in both orders. |

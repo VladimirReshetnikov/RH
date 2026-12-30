@@ -7237,6 +7237,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryFrameBlocks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameBlocks.lean) | The test `framePrime_of_blocks` pays j times the rank of the table of blocks when the integral generating kernel is constant on each block modulo pʲ. |
 | [`Analysis/LinearAlgebra/Local/RationalSaturatedMetric`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSaturatedMetric.lean) | The identity `metric_order` splits the order of a nonsingular pullback into twice the row lattice order and the order of the form on the saturated span. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedOrder`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedOrder.lean) | The identity `paired_lattice_order` evaluates a fixed Gram determinant times a multiplier through a proportional local pairing and retains its entire residual order. |
+| [`Analysis/LinearAlgebra/Local/RationalCompletionOrder`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCompletionOrder.lean) | The bound `completion_order` measures the initial columns after a local map and charges a common denominator only for the extra columns. |
+| [`Analysis/LinearAlgebra/Local/RationalPairedShortBlock`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedShortBlock.lean) | The estimate `paired_short_floor` cancels the order of the local lift against the completion and charges the form only on the saturated span. |
+| [`GRH/Completion/OrdinaryQueryPairedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairedProduct.lean) | The reduction `rh_of_paired_tests_at_cutoff` fixes the real Gram form and permits a different proportional pairing at every comparison prime. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39389,6 +39392,12 @@ The test [`framePrime_of_blocks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/
 The identity [`metric_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSaturatedMetric.lean) splits the order of a nonsingular pullback into twice the row lattice order and the order of the form on the saturated span.
 
 The identity [`paired_lattice_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedOrder.lean) evaluates a fixed Gram determinant times a multiplier through a proportional local pairing and retains its entire residual order.
+
+The bound [`completion_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCompletionOrder.lean) measures the initial columns after a local map and charges a common denominator only for the extra columns.
+
+The estimate [`paired_short_floor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedShortBlock.lean) cancels the order of the local lift against the completion and charges the form only on the saturated span.
+
+The reduction [`rh_of_paired_tests_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairedProduct.lean) fixes the real Gram form and permits a different proportional pairing at every comparison prime.
 
 #### Evaluating products and intertwining equations
 

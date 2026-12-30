@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,087 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,088 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1074,6 +1074,8 @@ The implication [`short_basis_of_frame_pool`](OrdinaryQueryFrameLengths.lean) tu
 The theorem [`frame_cap_of_table`](OrdinaryQueryFrameTableCap.lean) reduces the auxiliary length bound to a column estimate for WᵀW on the generating table.
 
 The test [`framePrime_of_blocks`](OrdinaryQueryFrameBlocks.lean) pays j times the rank of the table of blocks when the integral generating kernel is constant on each block modulo pʲ.
+
+The reduction [`rh_of_paired_tests_at_cutoff`](OrdinaryQueryPairedProduct.lean) fixes the real Gram form and permits a different proportional pairing at every comparison prime.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
