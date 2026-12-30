@@ -17,7 +17,6 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalMatrixFiniteSums (scalarFields subst_scalarFields)
 open TerminalFillingProductAction (dimension height subst_dimension subst_height fillingValid
   subst_fillingValid valid_at selection_transport sameColumnShape subst_sameColumnShape)
-open TerminalFillingMinorAction (selectionIn selection_in_at)
 open TerminalFillingMarkedPairedRows (initialColumns subst_initialColumns)
 open TerminalFillingDiagramRows (same_shape_at)
 open MinorSubst (fitsSource subst_fitsSource shape_at subst_shape)
@@ -48,15 +47,7 @@ theorem shape_match (D E m S V r : PTm n) (h : Γ ⊢[PRAAx] matchesDiagram D E 
   have c := match_at _ _ _ _ _ _ j h hj
   exact .andI (e.fstE.eqTrans c.andE₁.eqSymm) (e.sndE.eqTrans c.andE₂.andE₁.eqSymm)
 
-theorem initial_at (P h k : PTm n) (p : Γ ⊢[PRAAx] initialColumns P h)
-    (hk : Γ ⊢[PRAAx] lt k h) : Γ ⊢[PRAAx] entry P k ≐ k := by
-  ipra_elim p at k with [hk] using [initialColumns,subst_entry]
-
-theorem initial_bound (P h m : PTm n) (p : Γ ⊢[PRAAx] initialColumns P h)
-    (valid : Γ ⊢[PRAAx] selectionIn P h m) : Γ ⊢[PRAAx] le h m := by
-  ipra_cases (lt_or_le m h) as [hm,ok] with [p,valid]
-  · exact .botE _ (lt_irrefl m _ (lt_congr (initial_at P h m p hm) (.eqRefl _) (selection_in_at valid hm)))
-  · exact ok
+export GaussianInitialMinor (initial_at initial_bound)
 
 theorem fits (D E m S V r : PTm n) (h : Γ ⊢[PRAAx] matchesDiagram D E m S V r)
     (valid : Γ ⊢[PRAAx] fillingValid D r) : Γ ⊢[PRAAx] fitsSource m V r := by

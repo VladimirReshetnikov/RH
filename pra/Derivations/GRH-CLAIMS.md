@@ -7383,6 +7383,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalExponentialColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExponentialColumn.lean) | The theorem `paired_of_exponential` controls a significant column peak on a grid computed for this column. |
 | [`Analysis/LinearAlgebra/Matrices/RationalExponentialChecks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExponentialChecks.lean) | The estimate `small_of_exponential` bounds every entry using normalized exponential averages with independent column data. |
 | [`Analysis/LinearAlgebra/Matrices/RationalExponentialRank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExponentialRank.lean) | The theorem `coefficients_full_of_exponential_samples` derives column rank from geometric estimates for the computed averages and recovery of a fixed reference matrix. |
+| [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialMinor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialMinor.lean) | The identities `selected_initial` and `minor_initial` recover leading determinants for any selector that agrees with the initial segment. |
+| [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianRowSelectors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianRowSelectors.lean) | The lemma `selected_source_rows_distinct` preserves distinct row labels under composition with an injective selector. |
+| [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialSelectors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialSelectors.lean) | The lemmas `selector_det` and `selected_dot` replace an initial column selector and commute row selection with dot products. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39827,6 +39830,12 @@ The theorem [`paired_of_exponential`](Lean/IPRADerivations/Analysis/LinearAlgebr
 The estimate [`small_of_exponential`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExponentialChecks.lean) bounds every entry using normalized exponential averages with independent column data.
 
 The theorem [`coefficients_full_of_exponential_samples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExponentialRank.lean) derives column rank from geometric estimates for the computed averages and recovery of a fixed reference matrix.
+
+The identities [`selected_initial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialMinor.lean) and `minor_initial` recover leading determinants for any selector that agrees with the initial segment.
+
+The lemma [`selected_source_rows_distinct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianRowSelectors.lean) preserves distinct row labels under composition with an injective selector.
+
+The lemmas [`selector_det`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialSelectors.lean) and `selected_dot` replace an initial column selector and commute row selection with dot products.
 
 #### Evaluating products and intertwining equations
 

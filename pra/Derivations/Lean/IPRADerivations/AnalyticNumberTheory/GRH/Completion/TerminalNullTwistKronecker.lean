@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cel
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_lookup)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (identity identity_lookup identity_tuple)
 open TerminalBorderingSelectedLabel (pairedPrefix)
-open private labelRow from IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorderingSelectedLabel
+open private labelRow from IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.GaussianRowSelectors
 open HeckeColengthMonicResidueRepack (packResidueVector subst_packResidueVector)
 open HeckeColengthResidueUnitSearch (subst_coordinateVector)
 open Primes (prime)

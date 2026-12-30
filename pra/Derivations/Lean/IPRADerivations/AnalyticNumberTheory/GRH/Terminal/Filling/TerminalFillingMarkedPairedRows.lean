@@ -17,8 +17,8 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarFields subst_scalarFields)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (distinct subst_distinct distinctFrom distinct_at)
-open TerminalBorderingSelectedLabel (pairedPrefix subst_pairedPrefix paired_prefix_at source_row_injective)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (distinct subst_distinct)
+open TerminalBorderingSelectedLabel (pairedPrefix subst_pairedPrefix paired_prefix_at)
 open TerminalDiagramRadix (marked_label_at)
 open TerminalFillingDiagramGrid (markedRowsValid marked_rows_at)
 open TerminalFillingDiagramRows (diagramPolynomials subst_diagramPolynomials diagram_row_at)
@@ -32,20 +32,9 @@ set_option maxHeartbeats 330000
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def selectRowsBody : PTm 2 := entry (fstT (var 1)) (entry (sndT (var 1)) (var 0))
-
-/-- Select global labels from one fibre, using actual local row
-ordinals. -/
-def selectedSourceRows (U S h : PTm n) : PTm n := sequence selectRowsBody h (pairT U S)
-
-ipra_subst selectedSourceRows [subst_sequence, subst_pairT]
-
-theorem selected_source_row_at (U S h r : PTm n) (hr : Γ ⊢[PRAAx] lt r h) :
-    Γ ⊢[PRAAx] entry (selectedSourceRows U S h) r ≐ entry U (entry S r) := by
-  refine (sequence_decode selectRowsBody hr).eqTrans ?_
-  simp only [selectRowsBody, inst2, subst_entry, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact entry_congr (fst_pair U S) (entry_congr (snd_pair U S) (.eqRefl r))
+export LeanProofs.IPRA.Analysis.GaussianRowSelectors
+  (selectedSourceRows subst_selectedSourceRows selected_source_row_at selected_source_rows_distinct)
+export LeanProofs.IPRA.Analysis.GaussianInitialMinor (initialColumns subst_initialColumns)
 
 private def globalRowsBody : PTm 2 :=
   let j := var 0
@@ -79,19 +68,6 @@ ipra_subst originalLabelMatrix [subst_scalarFields, subst_fstT, subst_entry]
 ipra_subst originalColumnSelector [subst_scalarFields, subst_fstT, subst_entry]
 ipra_subst markedLabelMatrix [subst_fstT, subst_entry, subst_diagramPolynomials]
 
-/-- The column selector chooses its initial ordinal positions. -/
-def initialColumns (Q h : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift h) ⟶ entry (Syn.shift Q) (var 0) ≐ var 0)
-
-ipra_subst initialColumns [Syn.subst_shift, Syn.shift_subst, subst_lt, subst_entry]
-
-private theorem initial_column_at (Q h c : PTm n) (initial : Γ ⊢[PRAAx] initialColumns Q h)
-    (hc : Γ ⊢[PRAAx] lt c h) : Γ ⊢[PRAAx] entry Q c ≐ c := by
-  have gate : Γ ⊢[PRAAx] lt c h ⟶ entry Q c ≐ c := by
-    unfold initialColumns at initial
-    ipra_simpa_inst [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_entry] using initial.allE c
-  exact .impE gate hc
-
 /-- The original fibre matrix pairs its global row labels with column
 ordinals, and the column selector reads the first columns. -/
 def originalSourcePairs (D U j : PTm n) : Fm PTm n :=
@@ -123,7 +99,7 @@ theorem marked_source_pair_at (D P U d C i j r c : PTm n)
     (entry_congr (marked_source_rows_at D P U d i j hj) (.eqRefl r)).eqTrans
       (selected_source_row_at (entry U j) S h r hr)
   exact (marked_label_at D P d C i j r c hi hj hr hc).eqTrans
-    (paired.eqTrans (congrPairT global.eqSymm (initial_column_at Q h c pairs.andE₂ hc)))
+    (paired.eqTrans (congrPairT global.eqSymm (LeanProofs.IPRA.Analysis.GaussianInitialMinor.initial_at Q h c pairs.andE₂ hc)))
 
 /-- The actual marked factor is a paired prefix, with its global
 row word computed from the fibre map and marking selectors. -/
@@ -133,41 +109,9 @@ theorem marked_source_paired_prefix (D P U d C i j : PTm n)
     (pairs : Γ ⊢[PRAAx] originalSourcePairs D U j) :
     Γ ⊢[PRAAx] pairedPrefix (markedLabelMatrix D P d C i j) (entry (markedSourceRows D P U d i) j)
       (height (entry D j)) := by
-  have hi' := hi.shift.shift; have hj' := hj.shift.shift
-  have valid' := valid.shift.shift; have marking' := marking.shift.shift; have pairs' := pairs.shift.shift
   unfold pairedPrefix
-  refine .allI (.impI (.allI (.impI ?_)))
-  simp [Fm.shift, Syn.shift] at hi' hj' valid' marking' pairs' ⊢
-  exact marked_source_pair_at _ _ _ _ _ _ _ _ _
-    hi'.wk.wk hj'.wk.wk valid'.wk.wk marking'.wk.wk pairs'.wk.wk Prf.hyp1 Prf.hyp0
-
-private theorem selected_source_rows_different (U S h m i j : PTm n)
-    (range : Γ ⊢[PRAAx] selectionIn S h m)
-    (fibre : Γ ⊢[PRAAx] distinct U m) (selectors : Γ ⊢[PRAAx] distinct S h)
-    (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j i) :
-    Γ ⊢[PRAAx] neg (entry (selectedSourceRows U S h) i ≐ entry (selectedSourceRows U S h) j) := by
-  let G := selectedSourceRows U S h
-  let Δ := (entry G i ≐ entry G j) :: Γ
-  refine .impI (.impE (distinct_at S h i j selectors.wk hi.wk hj.wk) ?_)
-  have hj' := lt_of_lt_of_le hj (LeanProofs.IPRA.le_of_lt hi)
-  have encoded : Δ ⊢[PRAAx] entry U (entry S i) ≐ entry U (entry S j) :=
-    (selected_source_row_at U S h i hi.wk).eqSymm.eqTrans
-      (Prf.hyp0.eqTrans (selected_source_row_at U S h j hj'.wk))
-  exact source_row_injective U m (entry S i) (entry S j) fibre.wk
-    (selection_in_at range.wk hi.wk) (selection_in_at range.wk hj'.wk) encoded
-
-/-- Distinct local selectors into an injective original fibre map
-give distinct global rows. Range validity alone does not assert
-that the local selectors are distinct. -/
-theorem selected_source_rows_distinct (U S h m : PTm n)
-    (range : Γ ⊢[PRAAx] selectionIn S h m)
-    (fibre : Γ ⊢[PRAAx] distinct U m) (selectors : Γ ⊢[PRAAx] distinct S h) :
-    Γ ⊢[PRAAx] distinct (selectedSourceRows U S h) h := by
-  have range' := range.shift.shift; have fibre' := fibre.shift.shift; have selectors' := selectors.shift.shift
-  unfold distinct distinctFrom
-  refine .allI (.impI (.allI (.impI ?_)))
-  simp [Fm.shift, Syn.shift] at range' fibre' selectors' ⊢
-  exact selected_source_rows_different _ _ _ _ _ _ range'.wk.wk fibre'.wk.wk selectors'.wk.wk Prf.hyp1 Prf.hyp0
+  ipra_enter [hr,hc] with [hi,hj,valid,marking,pairs]
+  exact marked_source_pair_at _ _ _ _ _ _ _ _ _ hi hj valid marking pairs hr hc
 
 /-- The compiled marking inherits distinctness of its global row word
 when the original fibre map and actual local selectors are distinct. -/

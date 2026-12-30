@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorderingProjectedExponent
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialMinor
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.GaussianRowSelectors
 
 /-!
 # The restored-row choice in the actual determinant degree
@@ -35,29 +36,8 @@ set_option maxHeartbeats 260000
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def labelRow (E R m r : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift m) ⟶ cell (Syn.shift E) (Syn.shift r) (var 0) ≐
-    pairT (entry (Syn.shift R) (Syn.shift r)) (var 0))
-
-/-- The source row labels of the chosen prefix are stored in R. Each
-label's second component is the prefix column. -/
-def pairedPrefix (E R m : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift m) ⟶ labelRow (Syn.shift E) (Syn.shift R) (Syn.shift m) (var 0))
-
-ipra_subst labelRow [Syn.subst_shift, Syn.shift_subst, subst_cell, subst_pairT, subst_entry]
-ipra_subst pairedPrefix [Syn.subst_shift, Syn.shift_subst, subst_labelRow]
-
-theorem paired_prefix_at (E R m r c : PTm n) (h : Γ ⊢[PRAAx] pairedPrefix E R m)
-    (hr : Γ ⊢[PRAAx] lt r m) (hc : Γ ⊢[PRAAx] lt c m) :
-    Γ ⊢[PRAAx] cell E r c ≐ pairT (entry R r) c := by
-  have row : Γ ⊢[PRAAx] lt r m ⟶ labelRow E R m r := by
-    unfold pairedPrefix at h
-    ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_labelRow] using h.allE r
-  have exactCell : Γ ⊢[PRAAx] lt c m ⟶ cell E r c ≐ pairT (entry R r) c := by
-    have cells := Prf.impE row hr
-    unfold labelRow at cells
-    ipra_simpa_inst [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_cell, subst_pairT, subst_entry] using cells.allE c
-  exact .impE exactCell hc
+export LeanProofs.IPRA.Analysis.GaussianRowSelectors
+  (pairedPrefix subst_pairedPrefix paired_prefix_at source_row_injective)
 
 private theorem column_layout (E R m W : PTm n) (h : Γ ⊢[PRAAx] pairedPrefix E R m) :
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
@@ -73,14 +53,6 @@ private theorem column_layout (E R m W : PTm n) (h : Γ ⊢[PRAAx] pairedPrefix 
   have pair := paired_prefix_at E' R' m' (digit m' W' c) c hs (digit_bound m' W' c hc) hc
   simpa only [Δ, E', m', W', c, Syn.shift, subst_selectedLabelWord] using
     (congrSnd (label.eqTrans pair)).eqTrans (snd_pair (entry R' (digit m' W' c)) c)
-
-theorem source_row_injective (R m i j : PTm n) (h : Γ ⊢[PRAAx] distinct R m)
-    (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m)
-    (same : Γ ⊢[PRAAx] entry R i ≐ entry R j) : Γ ⊢[PRAAx] i ≐ j := by
-  refine .orE (lt_or_le i j) ?_ ?_
-  · exact .botE _ (.impE (distinct_at R m j i h.wk hj.wk Prf.hyp0) same.wk.eqSymm)
-  · refine .orE (lt_or_le j i) ?_ (le_antisymm Prf.hyp0 Prf.hyp1)
-    exact .botE _ (.impE (distinct_at R m i j h.wk.wk hi.wk.wk Prf.hyp0) same.wk.wk)
 
 private theorem restored_height (p w j : PTm n) (chosen : Γ ⊢[PRAAx] removed p w j ≐ one) :
     Γ ⊢[PRAAx] heightAt p j ≐ succ (shorterHeight p w j) :=

@@ -17,8 +17,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open SiteRead (labeledRow labeledRows subst_labeledRow subst_labeledRows)
 open TerminalBorderingSelectedLabel (pairedPrefix subst_pairedPrefix paired_prefix_at)
-open private labelRow from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorderingSelectedLabel
+open private labelRow from IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.GaussianRowSelectors
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (identity subst_identity identity_lookup)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open SourceCoefficientReductionCellDiagram (cellDiagram subst_cellDiagram)
