@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Exactness
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicProgramCofactor
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SelectedLevelDiscriminant
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicCofactorNorm
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PlusPower
 import IPRADerivations.DiophantineNumberTheory.GcdList
 

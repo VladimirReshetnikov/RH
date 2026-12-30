@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerNormColumns
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsIntegerCompanion
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FinalLevelDifferentNorm
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicCofactorNorm
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FinalLevelTargetPower
 
 /-! The exact integer norm and discriminant factors contributed by a common divisor of all coefficients in a monic quotient. -/
 

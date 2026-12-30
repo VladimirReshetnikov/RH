@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory/GRH/Arithmetic` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../../README.md). This catalog lists 45 modules. For newer additions see [`PROGRESS.md`](../../../../../PROGRESS.md). For live obligation status, see [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../../README.md). This catalog lists 44 modules. For newer additions see [`PROGRESS.md`](../../../../../PROGRESS.md). For live obligation status, see [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -26,7 +26,6 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../.
 | [`AnalyticNumberTheory/GRH/Arithmetic/Finite/FinalLevelPlaceCount`](Finite/FinalLevelPlaceCount.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | For `U` selected markings, tower degree `C`, full count `f` and cofinal scale `W`, `cofinal_place_bounds` gives `1 ≤ U ≤ C ≤ U W^4` and `cofinal_full_count_bound` gives `f ≤ U W^5`. |
 | [`AnalyticNumberTheory/GRH/Arithmetic/Finite/FinalLevelLogTarget`](Finite/FinalLevelLogTarget.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Uses both actual weight logarithms to compute the cleared final level target and proves its original two inequalities. |
 | [`AnalyticNumberTheory/GRH/Arithmetic/Finite/FinalLevelTargetPower`](Finite/FinalLevelTargetPower.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Clears the full place-average and half-power denominators of the original final-level target. |
-| [`AnalyticNumberTheory/GRH/Arithmetic/Finite/FinalLevelDifferentNorm`](Finite/FinalLevelDifferentNorm.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Computes the discriminant from an integral relative-different norm and its cofactor, and derives the original conductor bound from the constant remainder. |
 | [`AnalyticNumberTheory/GRH/Arithmetic/Finite/PrimeWindowRealCharacterKernel`](Finite/PrimeWindowRealCharacterKernel.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Computes a unit square root on the reduction kernel at a variable conductor power and reads its exact real-character digit. |
 | [`AnalyticNumberTheory/GRH/Arithmetic/Finite/PrimeWindowRealReciprocalMargin`](Finite/PrimeWindowRealReciprocalMargin.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Reads the exact high-level real-character digits with a fixed period and derives the reciprocal margin with that period. |
 | [`AnalyticNumberTheory/GRH/Arithmetic/Finite/PrimeWindowRealAxisCenter`](Finite/PrimeWindowRealAxisCenter.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | The retained Taylor name has norm at least `1/(4M²)` at one from the prescribed stage. The general `apart_of_eventual_lower` theorem gives its clock. |
