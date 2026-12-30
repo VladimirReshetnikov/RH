@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,999 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,000 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -898,6 +898,8 @@ Theorem [`rh_of_scan_estimates_at_cutoff`](OrdinaryQueryScanProduct.lean) suffic
 Theorem [`GaussianWitness.measured_power`](OrdinaryQueryMeasuredLattice.lean) gives a nonzero normalized Gram power and the cyclic bound for the actual selected columns.
 
 Theorem [`GaussianWitness.coset_split`](OrdinaryQueryCosetOrders.lean) meets all prime constraints with the normalized Gram power and a multiplier computed from the selected lattice.
+
+Theorem [`GaussianWitness.coset_bound`](OrdinaryQueryCosetPrice.lean) isolates a scalar estimate for the multiplier after the cyclic Gram bound.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
