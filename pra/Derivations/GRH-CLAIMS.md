@@ -7353,6 +7353,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalPeriodResidual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeriodResidual.lean) | The theorem `period_fit` turns a bound on the difference of the original rows into an error bound for a complex sample on a kernel column. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPeriodRotationRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeriodRotationRows.lean) | The theorem `period_errors_of_rows` derives all rotation tests from entrywise period approximations and the bound on the kernel matrix. |
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianCircleTruncation`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCircleTruncation.lean) | The estimate `circle_ratio_tail` controls a polynomial tail after rational rescaling from an outer circle. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianPrescribedDegree`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianPrescribedDegree.lean) | The construction `shorten` gives exactly the requested number of coefficients and preserves the value at zero even for an empty input. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianCircleCutoff`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCircleCutoff.lean) | The bound `shorten_error` computes a sufficient degree from the radius gap, the outer circle bound and the target accuracy. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianCircleObservations`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCircleObservations.lean) | The estimate `shorten_observations` shortens the coefficient list on a fixed grid while increasing the pointwise error by at most the reciprocal of the target denominator. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39737,6 +39740,12 @@ The theorem [`period_fit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/
 The theorem [`period_errors_of_rows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeriodRotationRows.lean) derives all rotation tests from entrywise period approximations and the bound on the kernel matrix.
 
 The estimate [`circle_ratio_tail`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCircleTruncation.lean) controls a polynomial tail after rational rescaling from an outer circle.
+
+The construction [`shorten`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianPrescribedDegree.lean) gives exactly the requested number of coefficients and preserves the value at zero even for an empty input.
+
+The bound [`shorten_error`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCircleCutoff.lean) computes a sufficient degree from the radius gap, the outer circle bound and the target accuracy.
+
+The estimate [`shorten_observations`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCircleObservations.lean) shortens the coefficient list on a fixed grid while increasing the pointwise error by at most the reciprocal of the target denominator.
 
 #### Evaluating products and intertwining equations
 

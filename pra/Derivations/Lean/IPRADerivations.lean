@@ -28872,3 +28872,6 @@ import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.Gaussian
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeriodResidual
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeriodRotationRows
 import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCircleTruncation
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianPrescribedDegree
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCircleCutoff
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCircleObservations
