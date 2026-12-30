@@ -7311,6 +7311,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalSampleReader`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampleReader.lean) | The estimate `read_samples` combines an approximation to a left inverse with a bound on sampled columns. The error from the reader depends on the original matrix height. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSampledKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampledKernel.lean) | The results `sampled_rank` and `full_of_samples` control the rank of the kernel and certify full column rank from an approximate left inverse to the sample map. |
 | [`Analysis/LinearAlgebra/Matrices/RationalNoisyRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNoisyRecovery.lean) | The theorem `full_of_complex_samples` proves full column rank from tests at significant complex samples and an approximate left inverse with a sufficient precision bound. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianUniformSumNorm`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianUniformSumNorm.lean) | The estimate `twice_norm_sum` bounds twice the squared modulus of a sum by the common bound for each term times the square of the term count. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianUniformMeanNorm`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianUniformMeanNorm.lean) | The theorem `twice_mean_bound` preserves a common squared norm bound under a nonempty finite mean of Gaussian rationals. The mean is specified after clearing the term count. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39611,6 +39613,10 @@ The estimate [`read_samples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matric
 The results [`sampled_rank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampledKernel.lean) and `full_of_samples` control the rank of the kernel and certify full column rank from an approximate left inverse to the sample map.
 
 The theorem [`full_of_complex_samples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNoisyRecovery.lean) proves full column rank from tests at significant complex samples and an approximate left inverse with a sufficient precision bound.
+
+The estimate [`twice_norm_sum`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianUniformSumNorm.lean) bounds twice the squared modulus of a sum by the common bound for each term times the square of the term count.
+
+The theorem [`twice_mean_bound`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianUniformMeanNorm.lean) preserves a common squared norm bound under a nonempty finite mean of Gaussian rationals. The mean is specified after clearing the term count.
 
 #### Evaluating products and intertwining equations
 

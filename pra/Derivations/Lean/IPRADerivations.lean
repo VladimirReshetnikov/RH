@@ -28830,3 +28830,5 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFractionalOperati
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSampleReader
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSampledKernel
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalNoisyRecovery
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianUniformSumNorm
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianUniformMeanNorm
