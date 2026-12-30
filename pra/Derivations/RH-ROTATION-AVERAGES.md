@@ -1,10 +1,12 @@
 # Rotation averages in the ordinary RH determinant argument
 
 The conclusion of
+[`coefficients_full_of_rotations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedRank.lean)
+and the earlier
 [`coefficients_full_of_exponential_samples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalExponentialRank.lean)
 has the form of the column rank hypothesis in
 [`reference_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRepresentativeEstimate.lean).
-It is a conditional iPRA derivation. Producing its inputs from the ordinary
+Both iPRA derivations are conditional. Producing their inputs from the ordinary
 theta construction remains open, as do the other hypotheses of that estimate.
 
 ## What the derivation computes
@@ -77,7 +79,7 @@ $\Lambda$ is the comparison denominator and $B_0/T$ the sample tolerance.
   and sample error $A/Q$ must satisfy $A+2kEH_K\le 4LSB_0$,
   where $k$ is the number of columns and $H_K$ bounds the kernel entries.
 
-The rank theorem takes $S=Rc$ and $\Lambda=R(c^e-2)$ with
+The earlier rank theorem takes $S=Rc$ and $\Lambda=R(c^e-2)$ with
 $R\ge1,c\ge6,e\ge3$. It also needs a nonsingular metric and a
 [recovery estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampleMassRecovery.lean)
 for a fixed full-column-rank matrix. The recovery error must fit the
@@ -200,6 +202,71 @@ $$
 |E_h(D_{ij}(z))|\le E_h(\rho)\quad\text{for every }h.
 $$
 
+## Rank from the original sums
+
+The [weighted identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedKernel.lean)
+moves the common character into the weights. For any $W_{si}$, even
+when it depends on the rotation, we have
+
+$$
+\sum_{s,i} P_{si} W_{si}
+=\overline{\sum_{s,i} R_i(z_s)\,\overline{z_s^w W_{si}}}.
+$$
+
+This is exact in iPRA. Thus the geometric estimate for one period
+can use the original sums, with the indicated conjugations.
+
+There is a better precision choice when the quadrature weights shrink
+with the mesh. Suppose $\sum_i\overline{b_i}w_i=1$ and $|w_i|\le g_i/R$
+with $R\ge1$ and $\sum_i g_i\le GR$.
+[Mass recovery](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialMassRecovery.lean)
+uses $q=1+3GQ$. This target can stay fixed when splitting each
+weight into many equal parts. For example, duplicating a node $u$
+times and dividing each weight by $u$ allows the same $G$ by
+replacing $R$ by $uR$ and repeating the old numerators. The costs of
+the amplitude and exponent, and the precision of the rotation itself,
+still have to be controlled.
+
+The [column test](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedPeriodTest.lean)
+combines this estimate with the original sample cover and the aggregate
+period. The [rank theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedRank.lean)
+allows a different choice of dimensions, $M,N,t,R,G$ and period
+witnesses for each column. It uses $\Lambda\ge1$, $32S\le\Lambda$
+directly. The reference estimate, cover, period, metric and recovery
+requirements above still apply.
+
+## Two finite estimates for the theta construction
+
+**Selecting a translate.** Given a degree bound $d$ and an index
+$e\le d$ with $[z^e]P=1$, the
+[peak theorem](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeak.lean)
+computes a unit Gaussian rational $z$ with $|P(z)|\ge 3/4$.
+It maximizes the squared norm on the finite orbit used in the
+coefficient bound. If every value were at most $3/4$, that bound
+would give $1\le3/4$. Only one approximation at the chosen node is
+needed for the [inverse estimate](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeakInverse.lean).
+
+$$
+\left|P(z)-z^e v\overline v\right|\le 1/4
+\quad\Longrightarrow\quad |v|\ge 1/2,\qquad
+v\,v^{-1}=1,\qquad |v^{-1}|\le 2.
+$$
+
+**Translating an average.** For any finite progression $f$ write
+$A(s,M)=\sum_{a<M}f(s+a)$. Splitting the prefix of length $s+M$
+in two ways gives $A(s,M)-A(0,M)=A(M,s)-A(0,s)$.
+The [window estimate](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowShift.lean)
+therefore bounds the change in the average by $sA/(MD)$ if
+$|f(M+a)-f(a)|\le A/D$ for $a<s$ and $M,D\ge1$. The same estimate
+works with $A=2H$ when the two endpoint values are bounded by $H/D$.
+There is no requirement that $s\le M$.
+
+For the [rational rotation](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowDyadicOrbit.lean)
+of depth $k$ and precision $t$, put $M=2^{k+1}$. The bound
+$|z^{M+a}-z^a|\le M/2^t$ holds for every $a$. A Lipschitz estimate
+with constant $H$ for the integrand at these pairs would give
+$|A(s,M)-A(0,M)|/M\le sH/2^t$.
+
 ## Open steps for the theta construction
 
 **Identify the action.** Derive the determinant products and the
@@ -222,11 +289,27 @@ $$
 $$
 
 The vector $y_\gamma$ is the adelic image of the rational vector
-$\gamma$. The same vacuum must work throughout the comparison.
-A possible lower bound for its theta value comes from averaging the
-squared norm over a finite dual lattice grid. This requires finite
-character cancellation, a tail estimate for the surviving sublattice,
-and control of phases across the chosen representatives.
+$\gamma$. The same translated vacuum must work throughout the comparison.
+Here is a candidate construction for the missing lower bound.
+
+1. Take $f=f'$ and use the commutator to express the squared magnitude
+   in terms of the [vacuum function](../../grh/Lean/grh/src/Lib/Weil/Construction/WeilData.lean)
+   and characters of the translation. The vacuum function at zero
+   is exactly one.
+2. Identify lattice coordinates on the support of the finite indicator.
+   Truncate to $|a_i|\le R$ in $n$ coordinates. With $b=2R+1$ encode
+   the point by $j=\sum_{i<n}(a_i+R)b^i$. The zero vector has index
+   $e=\sum_{i<n}Rb^i$. Base $b$ digits distinguish these points for
+   $R\ge1$. Choosing a real dual direction with coordinates proportional
+   to $1,b,\ldots,b^{n-1}$ should realize the character $z^{j-e}$.
+   The exact sign and normalization must match
+   [the squared bicharacter](../../grh/Lean/grh/src/Lib/Weil/Construction/AdelicRepresentation.lean).
+3. Form a polynomial from the truncated vacuum coefficients in this
+   order, keeping its coefficient at $e$ exactly one. Apply the peak
+   construction above. Prove the tail and rational approximation
+   errors at its chosen node sum to at most $1/4$ in the estimate
+   for $z^e v\overline v$. The inverse bound then applies to the
+   corresponding rational approximation $v$ of the translated theta value.
 
 **Approximate one period.** The comparison in
 [the argument for products of forms](../../grh/Lean/grh/src/New/OneLift/ComparisonOperator/ProductsSpan.lean)
@@ -235,7 +318,8 @@ suggest taking the fixed weights from the datum at the peak and the
 varying weights from its rotations with inverse character. Prove the
 weight difference by cancellation of the zero-lattice terms. Then
 compare the entire rotated integral with one period using invariance of
-the measure. Rational rotations do not generally form an exact finite
-cyclic group. A reindexing argument must account for the error when an
-angle wraps around. The proof must also show that all cutoffs and
-quadrature meshes can be chosen without a circular precision requirement.
+the measure. For the angular part, exhibit the translated integrand as
+a shifted progression. Prove the endpoint comparison above, or use a
+longer window with a uniform bound on the integrand. Show that the
+cutoffs, grid and quadrature mesh can be chosen in that order without
+a circular precision requirement.
