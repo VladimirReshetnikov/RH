@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,007 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,008 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -914,6 +914,8 @@ Theorem [`rh_of_coset_stacks_at_cutoff`](OrdinaryQueryCosetStacks.lean) uses the
 [`GaussianWitness.coset_image_gram`](OrdinaryQueryCosetReadout.lean) bounds the determinant for a second measurement of the selected coset columns using translated column estimates.
 
 [`gain_of_cost`](OrdinaryQuerySeparateGain.lean) applies different left and right minimizing matrices to the corrected stacks and derives the required twisted norm gain.
+
+[`cost_of_coset_maps`](OrdinaryQueryCostAt.lean) shows that every successful pair of local coefficient maps passes the computed cost test.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
