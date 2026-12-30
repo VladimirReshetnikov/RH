@@ -28915,3 +28915,5 @@ import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.GaussianR
 import IPRADerivations.Analysis.Polynomials.Products.GaussianPolynomialProductFold
 import IPRADerivations.Analysis.Polynomials.Products.GaussianPolynomialWeightedFold
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.GaussianProductOfMinors
+import IPRADerivations.Analysis.Polynomials.Representation.GaussianPolynomialRecovery
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.GaussianMinorAmplitude
