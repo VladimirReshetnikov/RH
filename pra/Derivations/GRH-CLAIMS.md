@@ -7568,6 +7568,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Combinatorics/SignedBoxAddresses`](Lean/IPRADerivations/Combinatorics/SignedBoxAddresses.lean) | The theorem `at_position` represents every nonzero signed array whose canonical encoding passes the support test. |
 | [`Combinatorics/SignedBoxInputColumns`](Lean/IPRADerivations/Combinatorics/SignedBoxInputColumns.lean) | The theorem `recoverColumn` recovers the signed input values of either column of a slot from the two blocks stored by the sampler. |
 | [`ArithmeticFunctions/Ramanujan/TraceBoxArrays`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxArrays.lean) | The theorem `accepts_of_admissible` carries both congruences from the original coefficient array to any representing word. The converse recovers both tests on the array. |
+| [`DiophantineNumberTheory/QuadraticTraceDigitCongruence`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceDigitCongruence.lean) | The theorem `readDigit_congr` makes the trace digit independent of the natural representatives chosen for each of the four input columns. |
+| [`DiophantineNumberTheory/QuadraticTraceRecovery`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceRecovery.lean) | The theorem `recover_pair` recovers any independent integral presentation of a pair of accepted columns. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40388,6 +40390,10 @@ The theorem [`at_position`](Lean/IPRADerivations/Combinatorics/SignedBoxAddresse
 The theorem [`recoverColumn`](Lean/IPRADerivations/Combinatorics/SignedBoxInputColumns.lean) recovers the signed input values of either column of a slot from the two blocks stored by the sampler.
 
 The theorem [`accepts_of_admissible`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxArrays.lean) carries both congruences from the original coefficient array to any representing word. The converse recovers both tests on the array.
+
+The theorem [`readDigit_congr`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceDigitCongruence.lean) makes the trace digit independent of the natural representatives chosen for each of the four input columns.
+
+The theorem [`recover_pair`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceRecovery.lean) recovers any independent integral presentation of a pair of accepted columns.
 
 #### Evaluating products and intertwining equations
 

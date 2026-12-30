@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **258 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **260 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
 
 For `c ≥ 1`, [write `2c−1` as four squares](FourSquaresTwice.lean) using
 the witnesses for the predecessor of `2c`.
@@ -100,6 +100,10 @@ The theorem [`z_at`](QuadraticTraceColumns.lean) computes the dual column from a
 The theorem [`digit_at`](QuadraticTraceSupport.lean) derives the digit formula on two raw columns that pass both congruence tests.
 
 The theorem [`check_congr`](QuadraticTraceCongruence.lean) transfers both quadratic support tests between columns that represent the same integers.
+
+The theorem [`readDigit_congr`](QuadraticTraceDigitCongruence.lean) makes the trace digit independent of the natural representatives chosen for each of the four input columns.
+
+The theorem [`recover_pair`](QuadraticTraceRecovery.lean) recovers any independent integral presentation of a pair of accepted columns.
 
 ## Catalog and ledgers
 
