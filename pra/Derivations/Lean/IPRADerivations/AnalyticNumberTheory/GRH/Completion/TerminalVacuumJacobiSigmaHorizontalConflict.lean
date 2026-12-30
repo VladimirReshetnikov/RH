@@ -37,7 +37,6 @@ open TerminalVacuumJacobiNormalizer (phaseFloor)
 open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (remainder remainder_range)
 open TerminalVacuumSignedPhaseMod (same_residue)
 open TerminalVacuumSignedPhaseAdd (budget phase_product)
-open private reduced_natural from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumSignedPhaseAdd
 open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (euclidean quotient)
 open TerminalVacuumJacobiSigmaBandOrbit (band)
 open TerminalVacuumJacobiSigmaCoordinates (halfAddress)

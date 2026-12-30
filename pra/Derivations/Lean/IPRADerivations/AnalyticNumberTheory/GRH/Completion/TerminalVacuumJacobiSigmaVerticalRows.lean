@@ -15,7 +15,6 @@ open TerminalVacuumJacobiSigmaDoubleClock (times)
 open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (euclidean remainder quotient)
 open TerminalVacuumSignedPhaseMod (same_residue)
 open TerminalVacuumJacobiSigmaHalfWave (midway)
-open private reduced_natural from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumSignedPhaseAdd
 open TerminalVacuumJacobiSigmaDyadicRemainder (residue_zero multiple detect)
 open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (subst_remainder)
 open TerminalVacuumJacobiSigmaDoubleClock (subst_times)

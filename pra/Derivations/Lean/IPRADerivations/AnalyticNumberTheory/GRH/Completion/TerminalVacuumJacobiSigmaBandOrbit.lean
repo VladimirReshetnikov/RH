@@ -12,10 +12,9 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 open TerminalVacuumJacobiSigmaDoubleClock (times)
-open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (euclidean remainder quotient)
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (euclidean remainder quotient reduced_natural)
 open TerminalVacuumJacobiSigmaBandScale (level reach middle)
 open TerminalVacuumSignedPhaseMod (same_residue)
-open private reduced_natural from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumSignedPhaseAdd
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

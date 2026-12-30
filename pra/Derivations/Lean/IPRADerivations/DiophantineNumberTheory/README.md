@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **251 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **252 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
 
 For `c ≥ 1`, [write `2c−1` as four squares](FourSquaresTwice.lean) using
 the witnesses for the predecessor of `2c`.
@@ -86,6 +86,8 @@ The [scalar solver](LinearCongruenceSolver.lean) computes a bounded representati
 The necessary divisibility tests also hold when the modulus, the scalar or the required divisor is zero. For a scalar equation, use `multiple_necessary_all`. For a [packed vector](../AnalyticNumberTheory/ModularArithmetic/VectorDivisibility.lean), `vector_necessary_all` checks any prefix. The [coordinate lemmas](../AnalyticNumberTheory/ModularArithmetic/VectorScaling.lean) `scalar_solution_at` and `scalar_comparison_at` recover the congruences directly from equality of vector codes.
 
 [Cancelling a scale factor](LinearCongruenceScale.lean) can change the modulus. If `t ≥ 1` and `g t ∣ q`, then `t x ≡ t y (mod q)` implies `x ≡ y (mod g)`. The proof of `rem_of_scaled_all` first reduces modulo `g t`, then cancels `t` from an equality of natural numbers. It also covers zero moduli.
+
+The theorem [`exact_digit`](SignedRemainders.lean) recovers a signed quotient modulo m by reducing its numerator modulo the divisor times m before dividing exactly.
 
 ## Catalog and ledgers
 

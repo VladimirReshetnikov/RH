@@ -11022,6 +11022,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalVacuumFourierPeriodProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierPeriodProduct.lean) | `observed_product` bounds the error of the integral row action as complex multiplication by the sampled basis element. |
 | [`GRH/Completion/TerminalVacuumFourierPeriodObservation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierPeriodObservation.lean) | `matrix_period` applies the common period address and error estimate to the stored Fourier matrix. |
 | [`GRH/Completion/TerminalVacuumPeriodPhase`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumPeriodPhase.lean) | `unit_phase` computes the period correction phase exactly from the even alternating pairing. |
+| [`DiophantineNumberTheory/SignedRemainders`](Lean/IPRADerivations/DiophantineNumberTheory/SignedRemainders.lean) | The theorem `exact_digit` recovers a signed quotient modulo m by reducing its numerator modulo the divisor times m before dividing exactly. |
 | [`GRH/Completion/TerminalVacuumSignedPhaseMod`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumSignedPhaseMod.lean) | Signed phase samples agree for equal residues at the same order. |
 | [`GRH/Completion/TerminalVacuumJacobiSummand`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSummand.lean) | `TerminalVacuumJacobiSummand.sample_shift` proves exact lattice translation for the rational Gaussian and the sampled root in each Jacobi summand. |
 | [`GRH/Completion/TerminalVacuumThetaCharacteristic`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumThetaCharacteristic.lean) | `TerminalVacuumThetaCharacteristic.half_period` deduces the characteristic from the two nonintegrality tests. |
@@ -40313,6 +40314,8 @@ The theorem [`lift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic
 The theorem [`reciprocal_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumUnmovedSeries.lean) constructs a reciprocal at the original point with denominator 2P, given a support program and a pairing on signed words.
 
 For the ordinary conductor, [`reciprocal_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumOrdinary.lean) gives the signed series reciprocal at discriminant −9239. The same module computes a nilpotent quadratic root at this conductor.
+
+The theorem [`exact_digit`](Lean/IPRADerivations/DiophantineNumberTheory/SignedRemainders.lean) recovers a signed quotient modulo m by reducing its numerator modulo the divisor times m before dividing exactly.
 
 #### Evaluating products and intertwining equations
 

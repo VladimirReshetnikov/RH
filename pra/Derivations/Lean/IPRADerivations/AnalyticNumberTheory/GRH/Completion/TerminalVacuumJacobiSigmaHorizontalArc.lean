@@ -34,10 +34,9 @@ open GaussianRationalLowerOrder (lower_mono)
 open TerminalVacuumJacobiSigmaHorizontalSquare (square)
 open TerminalVacuumJacobiSigmaHorizontalSum (arc phase)
 open TerminalVacuumJacobiNormalizer (phaseFloor)
-open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (remainder remainder_range)
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (remainder remainder_range reduced_natural)
 open TerminalVacuumSignedPhaseMod (same_residue)
 open TerminalVacuumSignedPhaseAdd (budget phase_product)
-open private reduced_natural from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumSignedPhaseAdd
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
