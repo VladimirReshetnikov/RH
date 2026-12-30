@@ -1,6 +1,6 @@
 # `Analysis/Trigonometry` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 147 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 148 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -60,6 +60,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Trigonometry/Cyclic/ExponentialRoots/GaussianCyclicGeometricPolynomial`](Cyclic/ExponentialRoots/GaussianCyclicGeometricPolynomial.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves the finite monic geometric polynomial recurrence and bounds its value at the actual nontrivial cyclic roots. |
 | [`Analysis/Trigonometry/Cyclic/SineProducts/GaussianCyclicRootProduct`](Cyclic/SineProducts/GaussianCyclicRootProduct.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Reconstructs the value at one from the actual cofinal cyclic-root list with a finite explicit error. |
 | [`Analysis/Trigonometry/Cyclic/ExponentialRoots/GaussianCyclicExponentialSamples`](Cyclic/ExponentialRoots/GaussianCyclicExponentialSamples.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Controls the actual cyclic row samples and product errors uniformly. |
+| [`Analysis/Trigonometry/Cyclic/ExponentialRoots/TerminalVacuumJacobiPhaseName`](Cyclic/ExponentialRoots/TerminalVacuumJacobiPhaseName.lean) | Roots of unity | The theorem `point_name` constructs a regular name for a root of unity using the original phase observations. |
 | [`Analysis/Trigonometry/Sine/GaussianNamedSineFromExponential`](Sine/GaussianNamedSineFromExponential.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Constructs the named sine from original exponentials and transports exact values and equality. |
 | [`Analysis/Trigonometry/Arctangent/Turns/GaussianArctangentNamedSine`](Arctangent/Turns/GaussianArctangentNamedSine.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Derives sine periodicity, signed integer zeros, and the quarter-turn value for the original π name. |
 | [`Analysis/Trigonometry/Arctangent/Turns/GaussianArctangentNamedPhase`](Arctangent/Turns/GaussianArctangentNamedPhase.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Identifies the actual integer and quarter phase products with the exact sine arguments. |
