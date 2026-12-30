@@ -7364,6 +7364,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianCountedMeanDistance`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianCountedMeanDistance.lean) | The theorem `mean_distance` divides a total error by the positive sample count and recovers the original error per sample. |
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialOrbit`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialOrbit.lean) | The identity `reading_at` gives the conjugate of the exponential sum at each rational rotation of the sampling grid. |
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialCircularMean`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialCircularMean.lean) | The estimate `exponential_mean` computes a finite grid whose mean recovers the conjugate central value to any requested precision, uniformly over all later exponential orders. |
+| [`Analysis/Polynomials/Representation/GaussianPolynomialConstantTerm`](Lean/IPRADerivations/Analysis/Polynomials/Representation/GaussianPolynomialConstantTerm.lean) | The identity `attach_evaluation` appends a constant term to a Horner table, multiplying the original polynomial by the variable and adding that constant. |
+| [`Analysis/Exponential/Polynomials/GaussianExponentialCentralFactor`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialCentralFactor.lean) | The identity `point_central_product` factors the conjugate central amplitude sum into a common reference and a row scalar. |
+| [`Analysis/Exponential/Polynomials/GaussianExponentialFamily`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialFamily.lean) | The construction `family` supplies amplitudes with prescribed constant terms and exponents vanishing at zero. Arbitrary coefficient generators give the higher terms. |
+| [`Analysis/Exponential/Polynomials/GaussianExponentialFamilyBounds`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialFamilyBounds.lean) | The maximum in `largest` bounds the polynomial costs across all rows before a common exponential order is chosen. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39770,6 +39774,14 @@ The theorem [`mean_distance`](Lean/IPRADerivations/Analysis/RationalArithmetic/N
 The identity [`reading_at`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialOrbit.lean) gives the conjugate of the exponential sum at each rational rotation of the sampling grid.
 
 The estimate [`exponential_mean`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialCircularMean.lean) computes a finite grid whose mean recovers the conjugate central value to any requested precision, uniformly over all later exponential orders.
+
+The identity [`attach_evaluation`](Lean/IPRADerivations/Analysis/Polynomials/Representation/GaussianPolynomialConstantTerm.lean) appends a constant term to a Horner table, multiplying the original polynomial by the variable and adding that constant.
+
+The identity [`point_central_product`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialCentralFactor.lean) factors the conjugate central amplitude sum into a common reference and a row scalar.
+
+The construction [`family`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialFamily.lean) supplies amplitudes with prescribed constant terms and exponents vanishing at zero. Arbitrary coefficient generators give the higher terms.
+
+The maximum in [`largest`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialFamilyBounds.lean) bounds the polynomial costs across all rows before a common exponential order is chosen.
 
 #### Evaluating products and intertwining equations
 

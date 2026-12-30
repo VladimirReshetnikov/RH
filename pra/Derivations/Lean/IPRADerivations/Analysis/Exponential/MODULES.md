@@ -1,6 +1,6 @@
 # `Analysis/Exponential` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 101 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 104 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -39,6 +39,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Exponential/Polynomials/GaussianExponentialPolynomialBounds`](Polynomials/GaussianExponentialPolynomialBounds.lean) | Polynomial exponentials | The theorem `cost_bound` bounds every row on the unit disk by the maximum of the rounded Horner sizes. |
 | [`Analysis/Exponential/Polynomials/GaussianExponentialPolynomialTail`](Polynomials/GaussianExponentialPolynomialTail.lean) | Polynomial exponentials | The estimate `cutoff_distance` uses one exponential order on the whole unit disk. It grows linearly with the argument bound and logarithmically with the row count, amplitude bound and precision denominator. |
 | [`Analysis/Exponential/Polynomials/GaussianExponentialPolynomialCenter`](Polynomials/GaussianExponentialPolynomialCenter.lean) | Polynomial exponentials | If each exponent vanishes at zero, `values_center` recovers the sum of the amplitudes there at every exponential order. |
+| [`Analysis/Exponential/Polynomials/GaussianExponentialCentralFactor`](Polynomials/GaussianExponentialCentralFactor.lean) | Polynomial exponentials | The identity `point_central_product` factors the conjugate central amplitude sum into a common reference and a row scalar. |
+| [`Analysis/Exponential/Polynomials/GaussianExponentialFamily`](Polynomials/GaussianExponentialFamily.lean) | Polynomial exponentials | The construction `family` supplies amplitudes with prescribed constant terms and exponents vanishing at zero. Arbitrary coefficient generators give the higher terms. |
+| [`Analysis/Exponential/Polynomials/GaussianExponentialFamilyBounds`](Polynomials/GaussianExponentialFamilyBounds.lean) | Polynomial exponentials | The maximum in `largest` bounds the polynomial costs across all rows before a common exponential order is chosen. |
 | [`Analysis/Exponential/Polynomials/Coefficients/GaussianRationalPolynomialExponentialStability`](Polynomials/Coefficients/GaussianRationalPolynomialExponentialStability.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves that the actual finite exponential coefficient at exponent e stabilizes at the actual fixed-cap stage e. Includes the original logarithm composition. |
 | [`Analysis/Exponential/Polynomials/Coefficients/GaussianRationalPolynomialExponentialCoefficients`](Polynomials/Coefficients/GaussianRationalPolynomialExponentialCoefficients.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Derives the exact finite sum of scaled power coefficients for the original finite logarithm composition, with the actual low-exponent cutoff. |
 | [`Analysis/Exponential/Polynomials/GaussianRationalFactorialEulerSums`](Polynomials/GaussianRationalFactorialEulerSums.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Carries the original factorial weights through the finite Euler coefficient sum, removes the zero power term, and derives the shifted sum for the original logarithm composition. |
