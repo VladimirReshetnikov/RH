@@ -2,14 +2,14 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **474 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
+This directory contains **475 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Elementary/` | 61 | [Weighted harmonic-mean level targets, upper-window readback, and class-one balance](Elementary/WeightedLevelTargetAndClassBalance.lean). [Round harmonic weights](Elementary/HarmonicWeightRounding.lean) and [compare two meshes](Elementary/HarmonicWeightMesh.lean). Harmonic sum identities, Abel summation, and logarithmic power-of-two bounds. |
-| `PrimeReciprocals/` | 413 | [Beta-kernel and series general-rank `(r, v)` Voronoi witness packages](PrimeReciprocals/GeneralRankVoronoiBetaAndSeriesPackage.lean), [Right-half-plane logarithm and factorial-power majorant general-rank `(r, v)` Voronoi witness packages](PrimeReciprocals/GeneralRankVoronoiLogarithmMajorantPackage.lean), [cyclotomic-line packages](PrimeReciprocals/GeneralRankVoronoiCyclotomicLinePackage.lean), and [cyclotomic-average norm packages](PrimeReciprocals/GeneralRankVoronoiCyclotomicNormPackage.lean). |
+| `PrimeReciprocals/` | 414 | [Beta-kernel and series general-rank `(r, v)` Voronoi witness packages](PrimeReciprocals/GeneralRankVoronoiBetaAndSeriesPackage.lean), [Right-half-plane logarithm and factorial-power majorant general-rank `(r, v)` Voronoi witness packages](PrimeReciprocals/GeneralRankVoronoiLogarithmMajorantPackage.lean), [cyclotomic-line packages](PrimeReciprocals/GeneralRankVoronoiCyclotomicLinePackage.lean), and [cyclotomic-average norm packages](PrimeReciprocals/GeneralRankVoronoiCyclotomicNormPackage.lean). |
 
 ## The endpoint of a harmonic interval
 
@@ -153,6 +153,8 @@ For a natural first budget, [`fits_iff_exists`](PrimeReciprocals/SignedPrimeOpti
 Use [`prime_power_entry`](PrimeReciprocals/SignedPrimePowerEntry.lean) to replace the valuation row of (qⁿ)ᴾ on primes by a single entry nP at q. Theorem `prime_power_nonzero` certifies that qⁿ is nonzero.
 
 For the logarithmic weights, [`same_on_primes`](PrimeReciprocals/SignedPrimeLinearTotal.lean) permits arbitrary changes away from the primes. Use `linear_prime_total` when the prime entries have the form uf − g with f and g natural. It suffices to compute the two natural weighted sums.
+
+The theorem [`factorial_pair_range`](PrimeReciprocals/HarmonicFactorialRange.lean) bounds a sum of two harmonic factorial prices uniformly over the mesh and horizon.
 
 ## A rational multiplier on a fixed mesh
 

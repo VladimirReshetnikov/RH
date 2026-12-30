@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,069 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,072 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1038,6 +1038,12 @@ The inequality [`joint_lift_price`](OrdinaryQueryJointLift.lean) cancels the cop
 The estimate [`reciprocal_savings`](OrdinaryQueryReciprocalSavings.lean) keeps the logarithmic contributions from the level factors and the unused grid power.
 
 The inequality [`inverse_allowance`](OrdinaryQueryInverseAllowance.lean) accounts for the level factors, grid reserve and auxiliary columns in the reciprocal bound.
+
+The estimate [`jet_gap`](OrdinaryQueryJetGap.lean) bounds the cost of the missing columns using the rank fraction.
+
+After charging the unselected columns and rounding, [`joint_lift_upper`](OrdinaryQueryJointUpper.lean) retains the principal jet, level powers and a residual source term.
+
+The implication [`rh_of_phase_balance_at_cutoff`](OrdinaryQueryPhaseBalance.lean) reduces the size condition for the phase construction to a signed inequality on a common mesh.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

@@ -2171,6 +2171,10 @@ Let g be the measured phase Gram determinant, e a positive power, T the product 
 
 The grid and the positive power may depend on the dominant generated model. The implication leaves the existence of such choices open.
 
+### Paying the phase comparison on a common mesh
+
+The theorem [`rh_of_phase_balance_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseBalance.lean) fixes the power and compares the signed sum over the remaining primes with the column costs. The reciprocal estimates preserve the savings from the level factors and the unused grid power. The hypothesis still asks for a grid and sampling parameters satisfying this inequality in each dominant generated model.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix

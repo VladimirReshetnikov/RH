@@ -7198,6 +7198,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryJointLift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJointLift.lean) | The inequality `joint_lift_price` cancels the copies of the common jet estimate for all selected columns. |
 | [`GRH/Completion/OrdinaryQueryReciprocalSavings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryReciprocalSavings.lean) | The estimate `reciprocal_savings` keeps the logarithmic contributions from the level factors and the unused grid power. |
 | [`GRH/Completion/OrdinaryQueryInverseAllowance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryInverseAllowance.lean) | The inequality `inverse_allowance` accounts for the level factors, grid reserve and auxiliary columns in the reciprocal bound. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/HarmonicFactorialRange`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/HarmonicFactorialRange.lean) | The theorem `factorial_pair_range` bounds a sum of two harmonic factorial prices uniformly over the mesh and horizon. |
+| [`GRH/Completion/OrdinaryQueryJetGap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJetGap.lean) | The estimate `jet_gap` bounds the cost of the missing columns using the rank fraction. |
+| [`GRH/Completion/OrdinaryQueryJointUpper`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJointUpper.lean) | After charging the unselected columns and rounding, `joint_lift_upper` retains the principal jet, level powers and a residual source term. |
+| [`GRH/Completion/OrdinaryQueryPhaseBalance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseBalance.lean) | The implication `rh_of_phase_balance_at_cutoff` reduces the size condition for the phase construction to a signed inequality on a common mesh. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39272,6 +39276,14 @@ The inequality [`joint_lift_price`](Lean/IPRADerivations/AnalyticNumberTheory/GR
 The estimate [`reciprocal_savings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryReciprocalSavings.lean) keeps the logarithmic contributions from the level factors and the unused grid power.
 
 The inequality [`inverse_allowance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryInverseAllowance.lean) accounts for the level factors, grid reserve and auxiliary columns in the reciprocal bound.
+
+The theorem [`factorial_pair_range`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/HarmonicFactorialRange.lean) bounds a sum of two harmonic factorial prices uniformly over the mesh and horizon.
+
+The estimate [`jet_gap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJetGap.lean) bounds the cost of the missing columns using the rank fraction.
+
+After charging the unselected columns and rounding, [`joint_lift_upper`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJointUpper.lean) retains the principal jet, level powers and a residual source term.
+
+The implication [`rh_of_phase_balance_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseBalance.lean) reduces the size condition for the phase construction to a signed inequality on a common mesh.
 
 #### Evaluating products and intertwining equations
 
