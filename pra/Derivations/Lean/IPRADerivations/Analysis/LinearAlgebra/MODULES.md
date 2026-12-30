@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,901 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,904 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -160,6 +160,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalTwistedPairing`](Matrices/RationalTwistedPairing.lean) | Invariant subspaces | The comparison `twisted_pairing` computes the ratio between paired forms of two weighted assemblies from their first sums, allowing different ambient dimensions and class counts. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEvaluationGram`](Matrices/RationalEvaluationGram.lean) | Invariant subspaces | The formula `evaluation_gram` represents a weighted pairing in the dual metric on evaluation columns before applying the inverse form. |
 | [`Analysis/LinearAlgebra/Matrices/RationalNormalizedEvaluations`](Matrices/RationalNormalizedEvaluations.lean) | Invariant subspaces | The comparison `twisted_evaluations` uses the weighted tables directly at the second twist, avoiding the construction of a second ambient metric and lift. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorColumn`](Matrices/RationalTensorColumn.lean) | Invariant subspaces | The identity `insertion_gram` computes the pullback of a product metric along the map that tensors with one fixed vector. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOperatorBound`](Matrices/RationalOperatorBound.lean) | Invariant subspaces | The bound `compose` multiplies squared operator bounds when two maps use the same metric in the intermediate space. |
+| [`Analysis/LinearAlgebra/Matrices/RationalClassInsertion`](Matrices/RationalClassInsertion.lean) | Invariant subspaces | The identity `class_gram` computes the metric on a vector inserted at a single class. The reciprocal stabilizer weight makes this map a contraction. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

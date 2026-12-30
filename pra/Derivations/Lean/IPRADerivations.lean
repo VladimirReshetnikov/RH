@@ -28779,3 +28779,6 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalNormalizedEvaluat
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRowCongruence
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalEvaluationCongruence
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryTwistedEvaluations
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTensorColumn
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOperatorBound
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalClassInsertion

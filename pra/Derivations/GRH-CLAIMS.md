@@ -7260,6 +7260,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalRowCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowCongruence.lean) | The rule `combine_mod_factor` combines separate table congruences with a common right factor. Each row pays only for the prime power that clears its own weights. |
 | [`Analysis/LinearAlgebra/Local/RationalEvaluationCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEvaluationCongruence.lean) | The test `evaluation_test` deduces integrality and a congruence for the restricted evaluation columns from the individual tables and an integral comparison matrix. |
 | [`GRH/Completion/OrdinaryQueryTwistedEvaluations`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwistedEvaluations.lean) | The test `pairedPrime_of_twisted_evaluations` uses congruences on the individual tables and a shared second factor to check a comparison prime in the dual metric. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorColumn.lean) | The identity `insertion_gram` computes the pullback of a product metric along the map that tensors with one fixed vector. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOperatorBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorBound.lean) | The bound `compose` multiplies squared operator bounds when two maps use the same metric in the intermediate space. |
+| [`Analysis/LinearAlgebra/Matrices/RationalClassInsertion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassInsertion.lean) | The identity `class_gram` computes the metric on a vector inserted at a single class. The reciprocal stabilizer weight makes this map a contraction. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39458,6 +39461,12 @@ The rule [`combine_mod_factor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Loca
 The test [`evaluation_test`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEvaluationCongruence.lean) deduces integrality and a congruence for the restricted evaluation columns from the individual tables and an integral comparison matrix.
 
 The test [`pairedPrime_of_twisted_evaluations`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwistedEvaluations.lean) uses congruences on the individual tables and a shared second factor to check a comparison prime in the dual metric.
+
+The identity [`insertion_gram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorColumn.lean) computes the pullback of a product metric along the map that tensors with one fixed vector.
+
+The bound [`compose`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorBound.lean) multiplies squared operator bounds when two maps use the same metric in the intermediate space.
+
+The identity [`class_gram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassInsertion.lean) computes the metric on a vector inserted at a single class. The reciprocal stabilizer weight makes this map a contraction.
 
 #### Evaluating products and intertwining equations
 
