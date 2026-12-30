@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.GeneralRankVoronoiApproxNormPackage
 import IPRADerivations.Core.Basic
 import IPRADerivations.Core.BindTactic
 import IPRADerivations.Core.Chain
@@ -1397,6 +1398,7 @@ import IPRADerivations.Algebra.FiniteSeries.PackedTrace
 import IPRADerivations.Algebra.FiniteSeries.CyclicWeightedTrace
 import IPRADerivations.Algebra.FiniteSeries.CyclicSelection
 import IPRADerivations.Algebra.FiniteSeries.CyclicGridSelection
+import IPRADerivations.Foundations.ApproxNormAndCompanionBudgets
 import IPRADerivations.Foundations.AutoDyadicRootAndFinitePartBudgets
 import IPRADerivations.Foundations.BitEnumeration
 import IPRADerivations.Foundations.ComparisonBits
@@ -16649,6 +16651,7 @@ import IPRADerivations.Algebra.FiniteFields.ConjugateSquare
 import IPRADerivations.Algebra.FiniteFields.ConjugateNorm
 import IPRADerivations.Algebra.FiniteFields.QuadraticNorm
 import IPRADerivations.Algebra.FiniteFields.QuadraticNormOrder
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.ApproxNormAndCompanionCertificates
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.InversePowers
 import IPRADerivations.Algebra.FiniteFields.ScalarOrder
 import IPRADerivations.Algebra.FiniteFields.QuadraticNormInverse
