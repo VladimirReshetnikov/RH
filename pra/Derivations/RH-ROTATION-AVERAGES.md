@@ -925,13 +925,56 @@ selected $Z_i$ vectors would be a further optimization.
 
 The closed theorem
 [`TerminalVacuumTracePrograms.inverse_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTracePrograms.lean)
-now quantifies only over $L,u,v$. It uses the explicit support and
-exponent programs above, with $k=u+v+3$. Its conclusion is about the
-coded series. To apply it to the theta construction, prove that every
-nonzero supported rational point has exactly one boundary word, that
-every accepted boundary word gives a supported point and that the
-computed character is the one in the translated vacuum. The series
-accounts for the origin separately.
+quantifies only over $L,u,v$. It uses the explicit support and
+exponent programs above, with $k=u+v+3$.
+
+### Exact enumeration and evaluation of the sign table
+
+Take two $L$ by $N$ blocks $A,B$ with $N=\varphi(P)$. Read them
+in row-major order as a vector of $2LN$ integers. A pair of
+naturals $(u,v)$ represents $u-v$, so the same vector has many
+possible inputs. The
+[admissibility condition](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxArrays.lean)
+applies the two congruences to the original rows. It agrees with
+the test on every word representing that vector.
+
+The [radius](Lean/IPRADerivations/Foundations/SignedRadius.lean) $s$
+is the largest absolute entry. For a nonzero vector, pack each pair
+as the [digit](Lean/IPRADerivations/Combinatorics/SignedBoxPacking.lean)
+$u+s-v$ in base $2s+1$. An index attaining the maximum gives a
+[boundary witness](Lean/IPRADerivations/Combinatorics/SignedBoxBoundary.lean)
+in one of the two blocks. Thus a nonzero admissible vector occurs at
+the rank of its packed word. Conversely a boundary witness forces
+the radius of every other representation to be at least as large.
+Applying this in both directions gives the same radius, and then the
+digits, word and rank are
+[unique](Lean/IPRADerivations/Combinatorics/SignedBoxUnique.lean).
+The origin is counted separately. An empty vector has radius zero.
+
+The iPRA theorem
+[`enumeration_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceAddresses.lean)
+gives this correspondence at the ordinary conductor. The theorem
+`decode` in the same file constructs a nonzero admissible array
+from every selected address. Its canonical address is the one we
+started with.
+
+For a presentation $A=2a+b$, $B=b$, the identities
+$a=(r-1)b+PU$ and $Rb=PV$ are
+[sufficient for admission](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceSufficiency.lean).
+The [recovery theorem](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceRecovery.lean)
+identifies the computed integral pair with the given $a,b$.
+Consequently the [character on the input arrays](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxCharacter.lean)
+agrees with the pairing on the two words. The closed iPRA theorem
+[`character_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceCharacter.lean)
+evaluates the exponent at the actual table addresses used by the
+ordinary series. Its hypotheses are admissibility, nonzero radius and
+the two integral presentations, one for each array.
+
+To pass from these integer arrays to rational points, the proof still
+needs the power-basis description of the trace dual and the equivalence
+between the two congruences and the finite-place support condition.
+It also needs the identification of the trace parity with the finite
+character of the translated vacuum.
 
 ## Open steps for the theta construction
 
