@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **823 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **824 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -734,6 +734,8 @@ The theorem [`dot_action`](SignedSymmetricAction.lean) moves a symmetric integer
 The theorem [`dot_remainder`](SignedDotRemainder.lean) reduces a signed dot product to a sum of products of natural digits modulo any positive integer.
 
 The theorem [`divides_at`](SignedRowDivisibility.lean) reads each zero remainder certified by a single test on a signed row.
+
+The theorem [`radius_spec`](SignedRadius.lean) computes the largest absolute entry of a nonempty signed vector and an index attaining it.
 
 ## Catalog and ledgers
 

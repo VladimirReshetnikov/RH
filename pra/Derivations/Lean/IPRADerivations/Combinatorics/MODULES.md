@@ -1,6 +1,6 @@
 # `Combinatorics` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 193 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 194 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -196,4 +196,5 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Combinatorics/SignedBoxShell`](SignedBoxShell.lean) | Signed box shells | The theorem `complete` places each supported word of positive radius at its rank on the shell of a signed box. |
 | [`Combinatorics/SignedBoxGrid`](SignedBoxGrid.lean) | Signed box shells | The theorem `selected` locates a cell attaining the radius in one of two rectangular tables of signed digits. |
 | [`Combinatorics/SignedBoxColumns`](SignedBoxColumns.lean) | Signed box shells | The theorem `column_digit` identifies each signed coefficient of a box slot with its digit minus the radius. |
+| [`Combinatorics/SignedBoxPacking`](SignedBoxPacking.lean) | Signed box shells | The theorem `pack_at` recovers a signed entry from the radix word whenever its magnitude is within the specified bound. |
 | [`Combinatorics/AxisIndex`](AxisIndex.lean) | Array indexing | The theorem `split` recovers all three array indices from the flat address and its bound, with no separate positivity assumptions. |

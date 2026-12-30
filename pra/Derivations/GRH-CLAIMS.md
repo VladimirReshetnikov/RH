@@ -7559,6 +7559,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`ArithmeticFunctions/Ramanujan/TraceBoxSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxSupport.lean) | The theorem `coefficients` recovers the integral coefficients from each accepted slot using the Ramanujan matrix. |
 | [`ArithmeticFunctions/Ramanujan/TraceBoxPairing`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPairing.lean) | The theorem `trace_at` identifies each binary summand for two supported words with the reduced quadratic trace quotient. |
 | [`GRH/Completion/TerminalVacuumTracePrograms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTracePrograms.lean) | The iPRA theorem `inverse_closed` derives the reciprocal of the ordinary signed series with explicit support and sign programs from the slot count and conductor exponents. |
+| [`Combinatorics/SignedBoxPacking`](Lean/IPRADerivations/Combinatorics/SignedBoxPacking.lean) | The theorem `pack_at` recovers a signed entry from the radix word whenever its magnitude is within the specified bound. |
+| [`Foundations/SignedRadius`](Lean/IPRADerivations/Foundations/SignedRadius.lean) | The theorem `radius_spec` computes the largest absolute entry of a nonempty signed vector and an index attaining it. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40361,6 +40363,10 @@ The theorem [`coefficients`](Lean/IPRADerivations/AnalyticNumberTheory/Arithmeti
 The theorem [`trace_at`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPairing.lean) identifies each binary summand for two supported words with the reduced quadratic trace quotient.
 
 The iPRA theorem [`inverse_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTracePrograms.lean) derives the reciprocal of the ordinary signed series with explicit support and sign programs from the slot count and conductor exponents.
+
+The theorem [`pack_at`](Lean/IPRADerivations/Combinatorics/SignedBoxPacking.lean) recovers a signed entry from the radix word whenever its magnitude is within the specified bound.
+
+The theorem [`radius_spec`](Lean/IPRADerivations/Foundations/SignedRadius.lean) computes the largest absolute entry of a nonempty signed vector and an index attaining it.
 
 #### Evaluating products and intertwining equations
 
