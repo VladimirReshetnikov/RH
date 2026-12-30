@@ -9,8 +9,10 @@ computes the weights from two actions. Level extensions give the
 cell identities, and a finite expansion with explicit error bounds
 gives the coarse comparison. The [omitted-residue criterion](#comparing-only-the-omitted-residues)
 also works with a single total error bound on discarded residues.
-**Constructing these actions, extensions
-and estimates for the actual operators remains open.** This note
+The [regular test](#an-explicit-test-for-the-generator-powers)
+achieves the exact unfiltered comparison for the generator powers.
+**Compatible level extensions and arithmetic error bounds for
+the same weights remain open.** This note
 records why a single height cutoff may suffice.
 
 ## What the filter proves
@@ -677,11 +679,37 @@ tuple table $U$, [the column comparison is equivalent to the exact slot trace](L
 Compare this one column against the specified entries of the
 shifted column of $X$ at all marked indices.
 
-This regular representation calculation does not identify the
-arithmetic action with the full regular space. A construction
-still has to supply the matching table or the selected-span
-maps for each sign, together with compatible level extensions
-and bounds on the omitted residues.
+### An explicit test for the generator powers
+
+Fix the other coordinates and write $\chi(i)=\operatorname{tr}(L_i X)$.
+When $X$ commutes with the regular action, the
+[marked trace is central](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCharacter.lean).
+Indeed the other coordinates commute with multiplication in this
+slot, and rotating the marked factor gives $\chi(ig)=\chi(gi)$.
+
+Let $B$ be the table of translates of $\chi$ on the $D$ coarse
+ranks. Every diagonal entry of $\rho(i)B$ is $\chi(i)$.
+Consequently the [normalized test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTest.lean)
+$V=(B/D)^\top$ commutes with the coarse action and satisfies
+
+$$
+\operatorname{tr}(\rho(i)V^\top)=\chi(i).
+$$
+
+Using the maps from the preceding section, take
+[$U=EV(CJ)$](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalExtension.lean).
+This commutes with the deep action and $CUE=V$. In fact,
+[any commuting $U$ with that reading](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotReading.lean)
+gives the exact unfiltered comparison. Thus there is freedom
+to change the action on the complement of the copied columns.
+
+For the [generator products](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnGeneratorTrace.lean)
+the two commutation hypotheses on the selected span imply the
+required commutation of $X$, even when the first exponent is zero.
+Apply the construction to each sign and subtract. This removes
+the unfiltered error for these weights. The proof uses no information
+about which residues are retained. It leaves open the level extensions
+for the cell identities and the two bounds on discarded contributions.
 
 ## Proposed construction of the weights
 
