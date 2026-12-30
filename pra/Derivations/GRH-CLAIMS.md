@@ -7240,6 +7240,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCompletionOrder`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCompletionOrder.lean) | The bound `completion_order` measures the initial columns after a local map and charges a common denominator only for the extra columns. |
 | [`Analysis/LinearAlgebra/Local/RationalPairedShortBlock`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedShortBlock.lean) | The estimate `paired_short_floor` cancels the order of the local lift against the completion and charges the form only on the saturated span. |
 | [`GRH/Completion/OrdinaryQueryPairedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairedProduct.lean) | The reduction `rh_of_paired_tests_at_cutoff` fixes the real Gram form and permits a different proportional pairing at every comparison prime. |
+| [`GRH/Completion/OrdinaryQueryPairedCongruence`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairedCongruence.lean) | The test `pairedPrime_of_mod_factor` obtains a contribution of 2d(u − s) when the local form is integral and the u lifted short columns factor through s columns modulo pᵈ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39398,6 +39399,8 @@ The bound [`completion_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local
 The estimate [`paired_short_floor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedShortBlock.lean) cancels the order of the local lift against the completion and charges the form only on the saturated span.
 
 The reduction [`rh_of_paired_tests_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairedProduct.lean) fixes the real Gram form and permits a different proportional pairing at every comparison prime.
+
+The test [`pairedPrime_of_mod_factor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairedCongruence.lean) obtains a contribution of 2d(u − s) when the local form is integral and the u lifted short columns factor through s columns modulo pᵈ.
 
 #### Evaluating products and intertwining equations
 

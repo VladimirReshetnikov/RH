@@ -28759,3 +28759,4 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPairedOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCompletionOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPairedShortBlock
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPairedProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPairedCongruence

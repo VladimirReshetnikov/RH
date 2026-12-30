@@ -48,15 +48,29 @@ theorem cost_after_division (hp : Γ ⊢[PRAAx] prime p)
   ipra_rw [← pPow_code p e] using [subst_integralRect,subst_scaleMat]
   exact integralRect_congr_matEq _ _ _ _ _ hp (wellFormedRect_scaleMat _ _ _ _) eq hw
 
+private theorem inverse_power_code (e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
+    Γ ⊢[PRAAx] pInvPow p e ≐ ratio p zero e := by
+  unfold pInvPow ratio
+  have pos := pw_one_le (le_trans Common.one_le_two hp.andE₁) e
+  ipra_rw [pPow_code,reciprocal_natCode pos,pw_zero]
+    using [subst_reciprocal,RationalIntegerNormalization.subst_normalize,ZT.subst_ofNat]
+
+theorem gain_of_mod_factor (hp : Γ ⊢[PRAAx] prime p)
+    (hw : Γ ⊢[PRAAx] integralRect p W m b)
+    (cong : Γ ⊢[PRAAx] modAt p e W (matMul B C m s b) m b) :
+    Γ ⊢[PRAAx] zle (ZT.ofNat (b*e))
+      (optCarryGain p W m b (ZT.ofNat e) + ZT.ofNat (s*e)) := by
+  have fee := cost_after_division hp hw cong
+  have eq := scaleMat_congr_matEq (rationalEq_of_eq (inverse_power_code e hp)) (matEq_refl W m b)
+  have bound : Γ ⊢[PRAAx] le (optCarryCost p W m b (ZT.ofNat e)) (s*e) :=
+    le_congr (clearCost_congr_matEq _ _ _ _ _ hp eq) (.eqRefl _) fee
+  ipra_zle [optCarryGain] sl bound
+
 theorem cost_on_saturation (e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hv : Γ ⊢[PRAAx] fullColumns V b k) (W m : PTm n) :
     Γ ⊢[PRAAx] le (optCarryCost p (onSaturation p W V m b k) m k (ZT.ofNat e))
       (clearCost p (scaleMat (pInvPow p e) W m b) m b) := by
-  have inv : Γ ⊢[PRAAx] pInvPow p e ≐ ratio p zero e := by
-    unfold pInvPow ratio
-    have pos := pw_one_le (le_trans Common.one_le_two hp.andE₁) e
-    ipra_rw [pPow_code,reciprocal_natCode pos,pw_zero]
-      using [subst_reciprocal,RationalIntegerNormalization.subst_normalize,ZT.subst_ofNat]
+  have inv := inverse_power_code e hp
   let S := rowBasisSpan p V b k
   let A := scaleMat (pInvPow p e) W m b
   have eq := matEq_trans (scaleMat_mul_right (pInvPow p e) W S m b k)
@@ -96,6 +110,7 @@ theorem frame_order (hp : Γ ⊢[PRAAx] prime p) (hv : Γ ⊢[PRAAx] fullColumns
   ipra_zle zsl low
 
 #print axioms cost_after_division
+#print axioms gain_of_mod_factor
 #print axioms cost_on_saturation
 #print axioms frame_order_of_cost
 #print axioms frame_order
