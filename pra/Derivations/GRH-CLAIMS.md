@@ -7002,6 +7002,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredImage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredImage.lean) | For a resolved family at sufficient depth and a unit basis eigenrow at signature precision, membership of the fixed trace column H in the image of C restricted to ker D suffices for the trace approximation. |
 | [`Analysis/LinearAlgebra/Matrices/RationalConstrainedResidual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstrainedResidual.lean) | For the computed W, `constrainedResidual_eq` identifies H − CW with (I − BB⁻)H where B = CP and P projects onto ker D. By `constrainedImage_iff_zero`, the image test is equivalent to vanishing of this residual. |
 | [`Analysis/LinearAlgebra/Matrices/RationalResidualDistance`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalResidualDistance.lean) | For T ≥ 1, `near_of_small_residual` bounds the error in each computed entry by 1/T given the same bound on the absolute residual entries. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseResidual`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseResidual.lean) | For T ≥ 1 and any homogeneous constraints DW = 0, `coarseComparison_of_residual` gives the coarse comparison from an entrywise bound of 1/T on the absolute residual. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38501,6 +38502,11 @@ vanishes exactly when the image condition holds.
 For T ≥ 1, a bound of 1/T on the absolute values of the
 residual entries gives [a uniform comparison of the target and computed values](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalResidualDistance.lean)
 at that precision.
+
+For the coarse mask C and fixed trace column H, each row of
+CW gives a listed coarse integral. Thus [the coarse comparison at precision T ≥ 1](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseResidual.lean)
+follows from a bound of 1/T on the absolute residual at
+each tuple rank.
 
 #### Evaluating products and intertwining equations
 

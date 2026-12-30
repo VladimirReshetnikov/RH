@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,861 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,862 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1537,6 +1537,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseConstraints`](ModularArithmetic/MatrixTuples/ColumnCoarseConstraints.lean) | Evaluation on a quotient | Index the coarse mask matrix C and target column H by tuple rank. Each row of CW gives the filtered coarse sum to compare with the fixed trace in H. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseImage`](ModularArithmetic/MatrixTuples/ColumnCoarseImage.lean) | Evaluation on a quotient | The column equation CW = H gives the coarse comparison for the listed weights at every precision T ≥ 1. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredImage`](ModularArithmetic/MatrixTuples/ColumnFilteredImage.lean) | Evaluation on a quotient | For a resolved family at sufficient depth and a unit basis eigenrow at signature precision, membership of the fixed trace column H in the image of C restricted to ker D suffices for the trace approximation. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseResidual`](ModularArithmetic/MatrixTuples/ColumnCoarseResidual.lean) | Evaluation on a quotient | For T ≥ 1 and any homogeneous constraints DW = 0, `coarseComparison_of_residual` gives the coarse comparison from an entrywise bound of 1/T on the absolute residual. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySum`](ModularArithmetic/MatrixTuples/PackedKeySum.lean) | Evaluation on a quotient | At a fixed frame and precision, `keySum` adds the raw weights of all matrix codes with a given tag. Theorems `sourceTag_sum` and `targetTag_sum` show that for either map the sum is independent of the cell code, signature list and lookup parameters. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyBalance`](ModularArithmetic/MatrixTuples/PackedKeyBalance.lean) | Evaluation on a quotient | For every source lift whose code modulo p^(5a + 1) is j, `balancedKeys` requires equality of the two unfiltered sums at its source key. Theorem `balancedKeys.atIndex` recovers this equality for any signature list and lookup parameters. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyFibers`](ModularArithmetic/MatrixTuples/PackedKeyFibers.lean) | Evaluation on a quotient | For prime p and a selected cell with balanced keys, `balancedKeys.targetFull` proves full retention and equal raw sums on both fibers at the key of a retained target. For p-integral polynomial coefficients, `balancedKeys.sourceFull` gives the result starting from a retained source. |
