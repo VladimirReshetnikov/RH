@@ -7210,6 +7210,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryDividedBalance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDividedBalance.lean) | The implication `rh_of_divided_balance_at_cutoff` fixes the rank and dimension from one positive mesh and reduces the full-rank approach to a single signed inequality. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledRestriction.lean) | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |
 | [`GRH/Completion/OrdinaryQueryRestrictionOrder`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRestrictionOrder.lean) | The implication `MarkedTest.split_of_restriction` proves the required local inequality by bounding the denominator cost on the marked span. |
+| [`Analysis/LinearAlgebra/Matrices/RationalGeneratedRestriction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGeneratedRestriction.lean) | The identity `generated_action` removes the coordinate readers from the action of a factored operator on a stable subspace of its image. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFrameRestriction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFrameRestriction.lean) | The theorem `det_nonzero` proves that a frame operator is nonsingular on any stable subspace of the column span, including for a dependent generating family. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRegularResponse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularResponse.lean) | The theorem `Span.compression_preserves` allows an equivariant rectangular return map before compression to a regular span. |
+| [`GRH/Completion/OrdinaryQueryFrameAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameAction.lean) | The theorem `frame_nonzero` constructs a nonzero ordinary marked determinant by composing the span table with its transpose. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39308,6 +39312,14 @@ The implication [`rh_of_divided_balance_at_cutoff`](Lean/IPRADerivations/Analyti
 The bound [`scaled_restriction_floor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledRestriction.lean) deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order.
 
 The implication [`MarkedTest.split_of_restriction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRestrictionOrder.lean) proves the required local inequality by bounding the denominator cost on the marked span.
+
+The identity [`generated_action`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGeneratedRestriction.lean) removes the coordinate readers from the action of a factored operator on a stable subspace of its image.
+
+The theorem [`det_nonzero`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFrameRestriction.lean) proves that a frame operator is nonsingular on any stable subspace of the column span, including for a dependent generating family.
+
+The theorem [`Span.compression_preserves`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularResponse.lean) allows an equivariant rectangular return map before compression to a regular span.
+
+The theorem [`frame_nonzero`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameAction.lean) constructs a nonzero ordinary marked determinant by composing the span table with its transpose.
 
 #### Evaluating products and intertwining equations
 

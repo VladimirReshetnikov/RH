@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,863 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,866 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -140,6 +140,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalIntegralMultiplier`](Matrices/RationalIntegralMultiplier.lean) | Gram determinants | For a full column rank matrix with unit graph divisor, `integral_residual_floor` pays the prescribed orders using a multiplier supported below the cutoff. It retains the entire residual order of the Gram determinant. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIntegralDivisor`](Matrices/RationalIntegralDivisor.lean) | Gram determinants | The theorem `integral_divisor_floor` lets an integral selection use a divisor supported at or above the cutoff, provided the target orders there allow its multiplicities. The residual Gram order is retained at every prime. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMultiplierSaving`](Matrices/RationalMultiplierSaving.lean) | Gram determinants | The inequality `multiplier_le_power` preserves local savings in the comparison with a power of the prescribed product for a matrix of full column rank and unit graph divisor. |
+| [`Analysis/LinearAlgebra/Matrices/RationalGeneratedRestriction`](Matrices/RationalGeneratedRestriction.lean) | Invariant subspaces | The identity `generated_action` removes the coordinate readers from the action of a factored operator on a stable subspace of its image. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFrameRestriction`](Matrices/RationalFrameRestriction.lean) | Invariant subspaces | The theorem `det_nonzero` proves that a frame operator is nonsingular on any stable subspace of the column span, including for a dependent generating family. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRegularResponse`](Matrices/RationalRegularResponse.lean) | Invariant subspaces | The theorem `Span.compression_preserves` allows an equivariant rectangular return map before compression to a regular span. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |
