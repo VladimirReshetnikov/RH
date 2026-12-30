@@ -1,6 +1,6 @@
 # `Analysis/Names` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 94 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 95 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -64,6 +64,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Names/Approximation/GaussianShrinkingGridValueRecovery`](Approximation/GaussianShrinkingGridValueRecovery.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Derives the original coefficient error directly from full polynomial observations and ordinary coefficient norms. |
 | [`Analysis/Names/Arithmetic/RationalReciprocalPowerName`](Arithmetic/RationalReciprocalPowerName.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Constructs the cofinal reciprocal-power and shifted tail names, retains the exact C17 bound, and reconstructs zeta from the actual prefix and tail. |
 | [`Analysis/Names/Arithmetic/GaussianWeightedSquare`](Arithmetic/GaussianWeightedSquare.lean) | Arithmetic of Gaussian names | The theorem `regular` constructs a fast name for a weighted squared modulus on the unit disk. Its clock depends only on the precision and weight cap. |
+| [`Analysis/Names/Arithmetic/GaussianFixedTranslation`](Arithmetic/GaussianFixedTranslation.lean) | Arithmetic of Gaussian names | The theorem `regular` adds a fixed Gaussian rational to a fast name without changing the observation clock. |
 | [`Analysis/Names/FiniteOperations/Products/Bounds/GaussianBoundedConstantProductName`](FiniteOperations/Products/Bounds/GaussianBoundedConstantProductName.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Derives a uniform-clock product with a bounded constant, exact sample equation and agreement with ordinary named multiplication. |
 | [`Analysis/Names/Scaling/GaussianNamedNaturalScaleOrder`](Scaling/GaussianNamedNaturalScaleOrder.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Reflects named order through the positive natural scalar with certified observation rates. |
 | [`Analysis/Names/Differences/GaussianNamedStrictOrderDifference`](Differences/GaussianNamedStrictOrderDifference.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Transports strict order through named subtraction and comparison of differences. |
