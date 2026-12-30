@@ -28992,3 +28992,6 @@ import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianNamedTimeSh
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianNamedTimeInverse
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianNaturalCoordinate
 import IPRADerivations.Analysis.Names.Order.GaussianNaturalSampleLower
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianNamedTimeRadius
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianOrderedTimeBudget
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianOrderedTimeInverse

@@ -7472,6 +7472,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Exponential/Estimates/Shells/GaussianNamedTimeInverse`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeInverse.lean) | The closed derivation `inverse_closed` constructs a reciprocal for signed Gaussian shells whose times are given by fast real names with certified sample bounds. |
 | [`Analysis/RationalArithmetic/OrderBounds/GaussianNaturalCoordinate`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianNaturalCoordinate.lean) | The lemma `of_succ_upper` gives an exact lower bound J on a rational coordinate from a comparison with J+1 allowing one unit of error. |
 | [`Analysis/Names/Order/GaussianNaturalSampleLower`](Lean/IPRADerivations/Analysis/Names/Order/GaussianNaturalSampleLower.lean) | The lemma `constant_below_sample` removes the error from a constant name in real order. A margin of one then covers every observation of the other name. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianNamedTimeRadius`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeRadius.lean) | The theorem `input_of_order` supplies all sample bounds for the time evaluator from regularity, nonnegative observations and a real lower bound. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianOrderedTimeBudget`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianOrderedTimeBudget.lean) | The lemma `slot_input` computes both natural bounds for the time at a shell entry and verifies them using a margin of one in real order. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianOrderedTimeInverse`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianOrderedTimeInverse.lean) | The closed derivation `inverse_closed` constructs a reciprocal for signed Gaussian shells with no tables of radius or decay bounds. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40094,6 +40097,12 @@ The closed derivation [`inverse_closed`](Lean/IPRADerivations/Analysis/Exponenti
 The lemma [`of_succ_upper`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianNaturalCoordinate.lean) gives an exact lower bound J on a rational coordinate from a comparison with J+1 allowing one unit of error.
 
 The lemma [`constant_below_sample`](Lean/IPRADerivations/Analysis/Names/Order/GaussianNaturalSampleLower.lean) removes the error from a constant name in real order. A margin of one then covers every observation of the other name.
+
+The theorem [`input_of_order`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeRadius.lean) supplies all sample bounds for the time evaluator from regularity, nonnegative observations and a real lower bound.
+
+The lemma [`slot_input`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianOrderedTimeBudget.lean) computes both natural bounds for the time at a shell entry and verifies them using a margin of one in real order.
+
+The closed derivation [`inverse_closed`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianOrderedTimeInverse.lean) constructs a reciprocal for signed Gaussian shells with no tables of radius or decay bounds.
 
 #### Evaluating products and intertwining equations
 
