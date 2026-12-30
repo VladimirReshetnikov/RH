@@ -7202,6 +7202,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryJetGap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJetGap.lean) | The estimate `jet_gap` bounds the cost of the missing columns using the rank fraction. |
 | [`GRH/Completion/OrdinaryQueryJointUpper`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJointUpper.lean) | After charging the unselected columns and rounding, `joint_lift_upper` retains the principal jet, level powers and a residual source term. |
 | [`GRH/Completion/OrdinaryQueryPhaseBalance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseBalance.lean) | The implication `rh_of_phase_balance_at_cutoff` reduces the size condition for the phase construction to a signed inequality on a common mesh. |
+| [`Analysis/RationalArithmetic/PrimeDivisibility/RationalPrescribedDivisor`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalPrescribedDivisor.lean) | The theorem `prescribed_divisor` allows division of a prescribed product by a positive integer supported above the cutoff, subject to the prescribed orders there. |
+| [`GRH/Completion/OrdinaryQueryDividedSample`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDividedSample.lean) | The theorem `divided_product` gives a full-rank product with the prescribed local orders assuming a size bound after division by the level factors. |
+| [`GRH/Completion/OrdinaryQuerySampleWindow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampleWindow.lean) | At equal rank and dimension, `sample_window_under` bounds the prescribed product using the signed sum over the remaining interval. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39284,6 +39287,12 @@ The estimate [`jet_gap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completio
 After charging the unselected columns and rounding, [`joint_lift_upper`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJointUpper.lean) retains the principal jet, level powers and a residual source term.
 
 The implication [`rh_of_phase_balance_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseBalance.lean) reduces the size condition for the phase construction to a signed inequality on a common mesh.
+
+The theorem [`prescribed_divisor`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalPrescribedDivisor.lean) allows division of a prescribed product by a positive integer supported above the cutoff, subject to the prescribed orders there.
+
+The theorem [`divided_product`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDividedSample.lean) gives a full-rank product with the prescribed local orders assuming a size bound after division by the level factors.
+
+At equal rank and dimension, [`sample_window_under`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampleWindow.lean) bounds the prescribed product using the signed sum over the remaining interval.
 
 #### Evaluating products and intertwining equations
 
