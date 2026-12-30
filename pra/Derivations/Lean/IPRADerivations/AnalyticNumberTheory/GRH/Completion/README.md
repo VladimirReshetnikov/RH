@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,995 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,996 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -890,6 +890,8 @@ Theorem [`product_of_short_basis`](OrdinaryQueryBasisProduct.lean) constructs a 
 Theorem [`MarkedTest.split_of_scan`](OrdinaryQueryGramScan.lean) uses the marked comparison to transfer a bound from a local Gram matrix with computed row and column costs.
 
 Theorem [`rh_of_gram_products_at_cutoff`](OrdinaryQueryGramProduct.lean) reduces ordinary RH derivability to short columns in a marked form and prime estimates in local metrics with the same basis.
+
+Theorem [`entryMultiplier_split`](OrdinaryQueryScanMultiplier.lean) supplies every sampled order inequality for a nonsingular matrix and a multiplier computed from its entries.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
