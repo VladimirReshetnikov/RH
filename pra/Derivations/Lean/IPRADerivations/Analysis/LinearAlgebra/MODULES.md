@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,860 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,862 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -138,6 +138,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalCoefficientGain`](Matrices/RationalCoefficientGain.lean) | Prime valuations | `pair_fits_of_maps` transfers the full signed lattice allowance to a single test on the two coefficient tables, even for maps at a lower exponent. |
 | [`Analysis/LinearAlgebra/Matrices/RationalUnitGraphGram`](Matrices/RationalUnitGraphGram.lean) | Gram determinants | For a well-formed rational matrix with graph divisor one, `gram_natural_bounds` converts a positive rational Gram bound into bounds on an integer with denominator one. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIntegralMultiplier`](Matrices/RationalIntegralMultiplier.lean) | Gram determinants | For a full column rank matrix with unit graph divisor, `integral_residual_floor` pays the prescribed orders using a multiplier supported below the cutoff. It retains the entire residual order of the Gram determinant. |
+| [`Analysis/LinearAlgebra/Matrices/RationalIntegralDivisor`](Matrices/RationalIntegralDivisor.lean) | Gram determinants | The theorem `integral_divisor_floor` lets an integral selection use a divisor supported at or above the cutoff, provided the target orders there allow its multiplicities. The residual Gram order is retained at every prime. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMultiplierSaving`](Matrices/RationalMultiplierSaving.lean) | Gram determinants | The inequality `multiplier_le_power` preserves local savings in the comparison with a power of the prescribed product for a matrix of full column rank and unit graph divisor. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSingleRowSum`](Matrices/RationalSingleRowSum.lean) | Weighted matrix sums | For i < m, `singleRowSum_matEq` identifies D with row i of a weighted matrix sum from a scalar identity at each column. If every summand has its rows in a common space, `inRows_singleRowSum` puts D in that space. |

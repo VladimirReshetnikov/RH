@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,048 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,050 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -996,6 +996,10 @@ The estimate [`pay_cutoff_exact`](TerminalPrincipalCutoffLoss.lean) covers the p
 The estimate [`level_pair_defect`](OrdinaryQueryLevelPair.lean) bounds the contribution from the valuation of the product of the two level primes. By `level_pair_early` this valuation vanishes below the far cutoff.
 
 For every prime at or above the far cutoff, [`far_order_pair_credit`](OrdinaryQueryPhaseDefect.lean) retains both the exceptional prime term and the valuation of the product of the level primes.
+
+The comparison [`required_order_saving`](OrdinaryQueryRankSaving.lean) retains the gain from the index and the extra columns when bounding the required order by repeated rank-one orders.
+
+At every prime, [`phase_multiplier_le_sample`](OrdinaryQueryPhaseSaving.lean) bounds the order of the phase multiplier by the order of the rank-one sample raised to the selected rank.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

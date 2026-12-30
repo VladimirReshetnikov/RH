@@ -7172,6 +7172,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/SignedCeilingDeductions`](Lean/IPRADerivations/Foundations/SignedCeilingDeductions.lean) | The bound `scaled_level_deductions` retains the whole units paid by a second input. The estimate `leastRow_deductions` also preserves the integral part of a fractional deduction. |
 | [`GRH/Completion/OrdinaryQueryLevelPair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLevelPair.lean) | The estimate `level_pair_defect` bounds the contribution from the valuation of the product of the two level primes. By `level_pair_early` this valuation vanishes below the far cutoff. |
 | [`GRH/Completion/OrdinaryQueryPhaseDefect`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseDefect.lean) | For every prime at or above the far cutoff, `far_order_pair_credit` retains both the exceptional prime term and the valuation of the product of the level primes. |
+| [`Foundations/SignedCeilingRank`](Lean/IPRADerivations/Foundations/SignedCeilingRank.lean) | For r ≤ v, `repeated_rank_credit` bounds a row at dimension v by r copies of a single row, retaining the excess from the index and the two dimension terms before rounding. |
+| [`GRH/Completion/OrdinaryQueryRankSaving`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRankSaving.lean) | The comparison `required_order_saving` retains the gain from the index and the extra columns when bounding the required order by repeated rank-one orders. |
+| [`Analysis/LinearAlgebra/Matrices/RationalIntegralDivisor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralDivisor.lean) | The theorem `integral_divisor_floor` lets an integral selection use a divisor supported at or above the cutoff, provided the target orders there allow its multiplicities. The residual Gram order is retained at every prime. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMultiplierSaving`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMultiplierSaving.lean) | The inequality `multiplier_le_power` preserves local savings in the comparison with a power of the prescribed product for a matrix of full column rank and unit graph divisor. |
+| [`GRH/Completion/OrdinaryQueryPhaseSaving`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseSaving.lean) | At every prime, `phase_multiplier_le_sample` bounds the order of the phase multiplier by the order of the rank-one sample raised to the selected rank. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39194,6 +39199,16 @@ The bound [`scaled_level_deductions`](Lean/IPRADerivations/Foundations/SignedCei
 The estimate [`level_pair_defect`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLevelPair.lean) bounds the contribution from the valuation of the product of the two level primes. By `level_pair_early` this valuation vanishes below the far cutoff.
 
 For every prime at or above the far cutoff, [`far_order_pair_credit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseDefect.lean) retains both the exceptional prime term and the valuation of the product of the level primes.
+
+For r ≤ v, [`repeated_rank_credit`](Lean/IPRADerivations/Foundations/SignedCeilingRank.lean) bounds a row at dimension v by r copies of a single row, retaining the excess from the index and the two dimension terms before rounding.
+
+The comparison [`required_order_saving`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRankSaving.lean) retains the gain from the index and the extra columns when bounding the required order by repeated rank-one orders.
+
+The theorem [`integral_divisor_floor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralDivisor.lean) lets an integral selection use a divisor supported at or above the cutoff, provided the target orders there allow its multiplicities. The residual Gram order is retained at every prime.
+
+The inequality [`multiplier_le_power`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMultiplierSaving.lean) preserves local savings in the comparison with a power of the prescribed product for a matrix of full column rank and unit graph divisor.
+
+At every prime, [`phase_multiplier_le_sample`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseSaving.lean) bounds the order of the phase multiplier by the order of the rank-one sample raised to the selected rank.
 
 #### Evaluating products and intertwining equations
 
