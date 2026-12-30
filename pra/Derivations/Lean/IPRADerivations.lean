@@ -28839,3 +28839,5 @@ import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.Gaussian
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedSlice
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRelativeAverages
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRotatedSamples
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianAbsoluteToRelative
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRelativeMean

@@ -7320,6 +7320,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianWeightedSlice`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianWeightedSlice.lean) | The estimate `slice_bound` gives a squared contraction when translated values have magnitude at most twice the reference magnitude and the other factors have total bound at most one quarter. |
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRelativeAverages`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRelativeAverages.lean) | The theorem `twice_of_slices` converts pointwise product estimates for a list of finite sums to the bound needed for averaging. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRotatedSamples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotatedSamples.lean) | The rank criterion `rank_of_rotations` uses a finite average at each significant complex sample and pointwise bounds for the factors of each weighted sum. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianAbsoluteToRelative`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianAbsoluteToRelative.lean) | The bound `relative_of_absolute` converts an absolute error at the tolerance scale into a relative error for any reference at least as large as the tolerance. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRelativeMean`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRelativeMean.lean) | The theorem `approximate_mean` combines a common relative bound for the summands with the error in the sum after clearing the sample count. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39638,6 +39640,10 @@ The estimate [`slice_bound`](Lean/IPRADerivations/Analysis/RationalArithmetic/No
 The theorem [`twice_of_slices`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRelativeAverages.lean) converts pointwise product estimates for a list of finite sums to the bound needed for averaging.
 
 The rank criterion [`rank_of_rotations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotatedSamples.lean) uses a finite average at each significant complex sample and pointwise bounds for the factors of each weighted sum.
+
+The bound [`relative_of_absolute`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianAbsoluteToRelative.lean) converts an absolute error at the tolerance scale into a relative error for any reference at least as large as the tolerance.
+
+The theorem [`approximate_mean`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRelativeMean.lean) combines a common relative bound for the summands with the error in the sum after clearing the sample count.
 
 #### Evaluating products and intertwining equations
 
