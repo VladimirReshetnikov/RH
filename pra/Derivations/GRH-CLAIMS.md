@@ -7082,6 +7082,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryGramProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramProduct.lean) | Theorem `rh_of_gram_products_at_cutoff` reduces ordinary RH derivability to short columns in a marked form and prime estimates in local metrics with the same basis. |
 | [`Analysis/LinearAlgebra/Matrices/RationalScanMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScanMultiplier.lean) | Theorems `scan_below` and `scan_above` certify determinant orders using a rational multiplier prescribed by signed row and column costs. |
 | [`GRH/Completion/OrdinaryQueryScanMultiplier`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScanMultiplier.lean) | Theorem `entryMultiplier_split` supplies every sampled order inequality for a nonsingular matrix and a multiplier computed from its entries. |
+| [`GRH/Completion/OrdinaryQueryScanProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScanProduct.lean) | Theorem `rh_of_scan_estimates_at_cutoff` suffices for ordinary RH derivability given the ranks, short columns, metric bounds and a real bound on the computed multiplier. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38920,6 +38921,8 @@ Theorem [`rh_of_gram_products_at_cutoff`](Lean/IPRADerivations/AnalyticNumberThe
 Theorems [`scan_below`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScanMultiplier.lean) and `scan_above` certify determinant orders using a rational multiplier prescribed by signed row and column costs.
 
 Theorem [`entryMultiplier_split`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScanMultiplier.lean) supplies every sampled order inequality for a nonsingular matrix and a multiplier computed from its entries.
+
+Theorem [`rh_of_scan_estimates_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScanProduct.lean) suffices for ordinary RH derivability given the ranks, short columns, metric bounds and a real bound on the computed multiplier.
 
 #### Evaluating products and intertwining equations
 

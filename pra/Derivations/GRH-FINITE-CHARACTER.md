@@ -2038,6 +2038,25 @@ Theorem [`rh_of_gram_products_at_cutoff`](Lean/IPRADerivations/AnalyticNumberThe
 The ranks, marked operator, metric, short columns, multiplier and
 local cost bounds still have to be supplied.
 
+### Prescribing the multiplier from the entries
+
+There is also a construction without local choices. Take the Gram
+matrix $B$ of the completed basis in a fixed positive definite form.
+For $N=1+\mathrm{far}+\operatorname{den}(\det B)$ form
+$$
+   y = \prod_{p<N,\ p\ \mathrm{prime}} p^{o_p+c_p(B)},
+$$
+where $c_p(B)$ is the signed row and column cost above.
+Below $N$ the scans prove $v_p(\det B)+v_p(y)\ge o_p$.
+Above or at $N$ the determinant has nonnegative order, $v_p(y)=0$
+and $o_p\le 0$. Thus all local inequalities hold by construction.
+
+In [`rh_of_scan_estimates_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScanProduct.lean) it remains to find the ranks,
+metric and initial short columns meeting the same real bounds and
+prove $|y/Z|\le1$. This last estimate depends on the entries of
+the completed Gram matrix. The scans can lose divisibility that
+would only be visible after a change of coordinates.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix
