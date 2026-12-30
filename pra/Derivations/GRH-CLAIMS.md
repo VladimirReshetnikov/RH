@@ -7010,6 +7010,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalImageResidualEnergy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalImageResidualEnergy.lean) | For the computed inner inverse B⁻, `annihilator_orthogonal` shows that I − BB⁻ is an orthogonal projector. By `annihilator_contracts`, applying it to H cannot increase the squared Hilbert–Schmidt norm. |
 | [`Analysis/LinearAlgebra/Matrices/RationalConstrainedLeastSquares`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstrainedLeastSquares.lean) | By `constrainedResidual_least`, the computed W minimizes the squared norm of H − CW subject to DW = 0. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredLeastSquares`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredLeastSquares.lean) | Among all weight columns in the kernel of the mass constraints, the computed column minimizes the sum of squared errors against the fixed trace column. |
+| [`Analysis/LinearAlgebra/Matrices/RationalColumnEnergy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnEnergy.lean) | For a rational column A with identity metrics, `column_energy` identifies its squared Hilbert–Schmidt norm with the sum of its squared entries. By `entry_square_le_energy`, this bounds each entry squared. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38539,6 +38540,10 @@ column H, [the filtered residual has minimum squared norm](Lean/IPRADerivations/
 among the errors H − CZ with DZ = 0. A bound on the sum
 of squared trace errors of any such Z therefore also bounds
 that of the computed weight column.
+
+For a column A with identity metrics, [`column_energy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnEnergy.lean)
+gives ‖A‖² = ∑ᵢ Aᵢ². Each summand is nonnegative, so
+[`entry_square_le_energy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnEnergy.lean) gives Aᵢ² ≤ ‖A‖² at every row.
 
 #### Evaluating products and intertwining equations
 
