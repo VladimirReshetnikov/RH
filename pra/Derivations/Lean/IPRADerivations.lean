@@ -28846,3 +28846,5 @@ import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.Gaussian
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianApproximateComparison
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianKernelComparison
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianKernelContraction
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelSamples
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelCoefficients

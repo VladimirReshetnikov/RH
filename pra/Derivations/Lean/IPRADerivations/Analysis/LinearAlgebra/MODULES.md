@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,953 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,955 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -212,6 +212,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalPairedMean`](Matrices/RationalPairedMean.lean) | Invariant subspaces | The result `paired_of_means` transfers estimates for individual terms of a finite mean to the selected complex samples. Only samples outside the tolerance require the mean identity. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMeanCoefficients`](Matrices/RationalMeanCoefficients.lean) | Invariant subspaces | The test `coefficients_full_of_means` certifies independence of normalized coefficient columns from finite averaging identities and a bounded approximate reader on the unweighted samples. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRotatedSamples`](Matrices/RationalRotatedSamples.lean) | Invariant subspaces | The rank criterion `rank_of_rotations` uses a finite average at each significant complex sample and pointwise bounds for the factors of each weighted sum. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKernelSamples`](Matrices/RationalKernelSamples.lean) | Invariant subspaces | Theorem `paired_of_kernels` deduces the complex sample bounds from two approximate kernel identities at each significant paired maximum. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKernelCoefficients`](Matrices/RationalKernelCoefficients.lean) | Invariant subspaces | The test `coefficients_full_of_kernels` proves independence of the normalized coefficient columns from kernel comparisons for the raw row action and approximate recovery of the samples. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

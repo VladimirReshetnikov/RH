@@ -7327,6 +7327,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianApproximateComparison`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianApproximateComparison.lean) | The estimate `comparison_contraction` allows two independently bounded errors in the sum identities, with pointwise control of the difference between their summands. |
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianKernelComparison`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianKernelComparison.lean) | The bound `kernel_differences` transfers estimates on two kernels and a reference to the differences of their inner sums at each outer sample. |
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianKernelContraction`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianKernelContraction.lean) | The theorem `kernel_contraction` uses the total weight allowance to control both the change in the inner sum and the errors in the two outer sums. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKernelSamples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelSamples.lean) | Theorem `paired_of_kernels` deduces the complex sample bounds from two approximate kernel identities at each significant paired maximum. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKernelCoefficients`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelCoefficients.lean) | The test `coefficients_full_of_kernels` proves independence of the normalized coefficient columns from kernel comparisons for the raw row action and approximate recovery of the samples. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39659,6 +39661,10 @@ The estimate [`comparison_contraction`](Lean/IPRADerivations/Analysis/RationalAr
 The bound [`kernel_differences`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianKernelComparison.lean) transfers estimates on two kernels and a reference to the differences of their inner sums at each outer sample.
 
 The theorem [`kernel_contraction`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianKernelContraction.lean) uses the total weight allowance to control both the change in the inner sum and the errors in the two outer sums.
+
+Theorem [`paired_of_kernels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelSamples.lean) deduces the complex sample bounds from two approximate kernel identities at each significant paired maximum.
+
+The test [`coefficients_full_of_kernels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelCoefficients.lean) proves independence of the normalized coefficient columns from kernel comparisons for the raw row action and approximate recovery of the samples.
 
 #### Evaluating products and intertwining equations
 
