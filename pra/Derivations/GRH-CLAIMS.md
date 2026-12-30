@@ -7551,6 +7551,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/SignedDotRemainder`](Lean/IPRADerivations/Foundations/SignedDotRemainder.lean) | The theorem `dot_remainder` reduces a signed dot product to a sum of products of natural digits modulo any positive integer. |
 | [`DiophantineNumberTheory/QuadraticTracePairing`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTracePairing.lean) | The theorem `expansion` expands the trace numerator using two exact column divisions for a symmetric integer matrix. |
 | [`DiophantineNumberTheory/QuadraticTraceDigit`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceDigit.lean) | The theorem `digit` computes the quadratic trace quotient modulo a divisor of the norm from two reduced vectors. |
+| [`Foundations/SignedRowDivisibility`](Lean/IPRADerivations/Foundations/SignedRowDivisibility.lean) | The theorem `divides_at` reads each zero remainder certified by a single test on a signed row. |
+| [`DiophantineNumberTheory/QuadraticTraceDual`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceDual.lean) | The theorem `dual_of_split` constructs the quotient of the first matrix image from a linear decomposition and the quotient of the second image. |
+| [`DiophantineNumberTheory/QuadraticTraceColumns`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceColumns.lean) | The theorem `z_at` computes the dual column from a signed quotient and a matrix product. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40337,6 +40340,12 @@ The theorem [`dot_remainder`](Lean/IPRADerivations/Foundations/SignedDotRemainde
 The theorem [`expansion`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTracePairing.lean) expands the trace numerator using two exact column divisions for a symmetric integer matrix.
 
 The theorem [`digit`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceDigit.lean) computes the quadratic trace quotient modulo a divisor of the norm from two reduced vectors.
+
+The theorem [`divides_at`](Lean/IPRADerivations/Foundations/SignedRowDivisibility.lean) reads each zero remainder certified by a single test on a signed row.
+
+The theorem [`dual_of_split`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceDual.lean) constructs the quotient of the first matrix image from a linear decomposition and the quotient of the second image.
+
+The theorem [`z_at`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceColumns.lean) computes the dual column from a signed quotient and a matrix product.
 
 #### Evaluating products and intertwining equations
 

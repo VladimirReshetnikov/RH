@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **254 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **256 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
 
 For `c ≥ 1`, [write `2c−1` as four squares](FourSquaresTwice.lean) using
 the witnesses for the predecessor of `2c`.
@@ -92,6 +92,10 @@ The theorem [`exact_digit`](SignedRemainders.lean) recovers a signed quotient mo
 The theorem [`expansion`](QuadraticTracePairing.lean) expands the trace numerator using two exact column divisions for a symmetric integer matrix.
 
 The theorem [`digit`](QuadraticTraceDigit.lean) computes the quadratic trace quotient modulo a divisor of the norm from two reduced vectors.
+
+The theorem [`dual_of_split`](QuadraticTraceDual.lean) constructs the quotient of the first matrix image from a linear decomposition and the quotient of the second image.
+
+The theorem [`z_at`](QuadraticTraceColumns.lean) computes the dual column from a signed quotient and a matrix product.
 
 ## Catalog and ledgers
 
