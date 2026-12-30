@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,851 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,852 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -131,6 +131,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalCoefficientWeights`](Matrices/RationalCoefficientWeights.lean) | Prime valuations | `weighted_of_coefficients` and `coefficients_of_weighted` prove both directions between weighted polynomial columns and integral scaled coefficient rows. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCoefficientCost`](Matrices/RationalCoefficientCost.lean) | Prime valuations | `coefficient_minimum` proves that the computed integral change of basis has least determinant order among all nonsingular integral changes clearing the table. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSeparateIndices`](Matrices/RationalSeparateIndices.lean) | Prime valuations | `separate_floor` subtracts the sum of two independent determinant orders in a lower bound for the original norm valuation. |
+| [`Analysis/LinearAlgebra/Matrices/RationalProjectedReadout`](Matrices/RationalProjectedReadout.lean) | Gram determinants | `projected_greedy_rank` gives full column rank after a second measurement with a left inverse on the projected space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSingleRowSum`](Matrices/RationalSingleRowSum.lean) | Weighted matrix sums | For i < m, `singleRowSum_matEq` identifies D with row i of a weighted matrix sum from a scalar identity at each column. If every summand has its rows in a common space, `inRows_singleRowSum` puts D in that space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMaskedColumn`](Matrices/RationalMaskedColumn.lean) | Weighted matrix sums | Multiplying a matrix of indicators by a rational weight column gives the sum of the selected weights in each row. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSylvesterDeterminant`](Matrices/RationalSylvesterDeterminant.lean) | Shifted determinants | For rectangular rational matrices X and Y of compatible sizes, `determinant_identity_add_matMul_comm` proves det(I + XY) = det(I + YX) by multiplying two block matrices in both orders. |

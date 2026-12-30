@@ -7104,6 +7104,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalCoefficientWeights`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoefficientWeights.lean) | `weighted_of_coefficients` and `coefficients_of_weighted` prove both directions between weighted polynomial columns and integral scaled coefficient rows. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCoefficientCost`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoefficientCost.lean) | `coefficient_minimum` proves that the computed integral change of basis has least determinant order among all nonsingular integral changes clearing the table. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSeparateIndices`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSeparateIndices.lean) | `separate_floor` subtracts the sum of two independent determinant orders in a lower bound for the original norm valuation. |
+| [`Analysis/LinearAlgebra/Matrices/RationalProjectedReadout`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedReadout.lean) | `projected_greedy_rank` gives full column rank after a second measurement with a left inverse on the projected space. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38986,6 +38987,8 @@ Theorem [`rh_of_coset_stacks_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheo
 [`coefficient_minimum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoefficientCost.lean) proves that the computed integral change of basis has least determinant order among all nonsingular integral changes clearing the table.
 
 [`separate_floor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSeparateIndices.lean) subtracts the sum of two independent determinant orders in a lower bound for the original norm valuation.
+
+[`projected_greedy_rank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedReadout.lean) gives full column rank after a second measurement with a left inverse on the projected space.
 
 #### Evaluating products and intertwining equations
 
