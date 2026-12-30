@@ -28782,3 +28782,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryTwistedE
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTensorColumn
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOperatorBound
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalClassInsertion
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalAdjointOperator
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTupleProjection
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTensorComponent

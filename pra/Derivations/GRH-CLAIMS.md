@@ -7263,6 +7263,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorColumn.lean) | The identity `insertion_gram` computes the pullback of a product metric along the map that tensors with one fixed vector. |
 | [`Analysis/LinearAlgebra/Matrices/RationalOperatorBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorBound.lean) | The bound `compose` multiplies squared operator bounds when two maps use the same metric in the intermediate space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalClassInsertion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassInsertion.lean) | The identity `class_gram` computes the metric on a vector inserted at a single class. The reciprocal stabilizer weight makes this map a contraction. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAdjointOperator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointOperator.lean) | The estimate `adjoint_operator` transfers a squared norm bound to the metric adjoint. The theorem `scaled_energy_operator` bounds a scaled product with the adjoint. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTupleProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleProjection.lean) | The projection `read_contraction` controls a tuple component independently of the number of components. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorComponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorComponent.lean) | The estimate `component_bound` reads a tuple component, tensors with a vector and applies a linear map. The estimate `deposit_bound` places the result at one weighted class. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39467,6 +39470,12 @@ The identity [`insertion_gram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matr
 The bound [`compose`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorBound.lean) multiplies squared operator bounds when two maps use the same metric in the intermediate space.
 
 The identity [`class_gram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassInsertion.lean) computes the metric on a vector inserted at a single class. The reciprocal stabilizer weight makes this map a contraction.
+
+The estimate [`adjoint_operator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointOperator.lean) transfers a squared norm bound to the metric adjoint. The theorem `scaled_energy_operator` bounds a scaled product with the adjoint.
+
+The projection [`read_contraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleProjection.lean) controls a tuple component independently of the number of components.
+
+The estimate [`component_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorComponent.lean) reads a tuple component, tensors with a vector and applies a linear map. The estimate `deposit_bound` places the result at one weighted class.
 
 #### Evaluating products and intertwining equations
 
