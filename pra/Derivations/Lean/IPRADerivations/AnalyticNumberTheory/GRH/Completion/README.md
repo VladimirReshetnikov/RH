@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,060 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,063 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1020,6 +1020,12 @@ The implication [`rh_of_phase_price_at_cutoff`](OrdinaryQueryPhaseProduct.lean) 
 The estimate [`factors_reciprocal`](TerminalRateDiagramReciprocal.lean) bounds the reciprocal of the full product of diagram factors by the sum of their negative logarithmic prices.
 
 The logarithmic estimate [`inverse_at_price`](TerminalRateDiagramInversePrice.lean) combines the reciprocal diagram factors, the period, the discriminant and the exceptional prime.
+
+The comparison [`ranked_price_le_places`](OrdinaryQueryPhasePlaces.lean) absorbs the endpoint correction at every positive rank and retains the projector and pooled deductions.
+
+The inequality [`weighted_cutoff_total`](TerminalPrincipalWeightedCutoff.lean) removes places for which the loss covers the weighted contribution of the principal class.
+
+The theorem [`GaussianWitness.phase_multiplier_window`](OrdinaryQueryPhaseWindow.lean) bounds the prescribed multiplier by the price on the remaining interval of primes.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

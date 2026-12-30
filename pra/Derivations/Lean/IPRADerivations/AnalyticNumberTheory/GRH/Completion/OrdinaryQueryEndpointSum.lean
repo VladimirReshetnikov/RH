@@ -15,6 +15,7 @@ set_option maxRecDepth 46000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
+
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GeneratedModels (theory sum_le_model)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
@@ -71,21 +72,31 @@ theorem endpoint_row_paid {Γ : List (Fm PTm 1)} (p : PTm 1)
     have h := endpoint_at q M B L p guard hm far hb hl (prime_of_isP yes)
     ipra_le [harmonicUpper,logNum] sl h
 
+theorem endpoints_paid_through (N : PTm 1) {D : PRAModel} {x : D.V}
+    (guard : q.supplyGuard q.tailOrder ∈ theory D x)
+    (hm : le one M ∈ theory D x)
+    (far : le (sampleSource q M).far (sampleSource q M).exceptionPrime ∈ theory D x)
+    (hb : le (cutoffCoordinate*(sampleSource q M).base) B ∈ theory D x)
+    (hl : le (B*orderLimit q M) L ∈ theory D x) :
+    endpointsPaid q M B L N ∈ theory D x := by
+  let z := sampleSource q M
+  refine sum_le_model (endpointRow q M B L) (z.signed.neg*column B L) (orderScale q M)
+    (B*z.rank) N (var 0) (var 0) ?_
+  intro p _
+  ipra_derive [guard,hm,far,hb,hl]
+  exact endpoint_row_paid q M B L p guard hm far hb hl
+
 theorem all_endpoints_paid {D : PRAModel} {x : D.V}
     (guard : q.supplyGuard q.tailOrder ∈ theory D x)
     (hm : le one M ∈ theory D x)
     (far : le (sampleSource q M).far (sampleSource q M).exceptionPrime ∈ theory D x)
     (hb : le (cutoffCoordinate*(sampleSource q M).base) B ∈ theory D x)
     (hl : le (B*orderLimit q M) L ∈ theory D x) :
-    endpointsPaid q M B L (orderLimit q M) ∈ theory D x := by
-  let z := sampleSource q M
-  refine sum_le_model (endpointRow q M B L) (z.signed.neg*column B L) (orderScale q M)
-    (B*z.rank) (orderLimit q M) (var 0) (var 0) ?_
-  intro p _
-  ipra_derive [guard,hm,far,hb,hl]
-  exact endpoint_row_paid q M B L p guard hm far hb hl
+    endpointsPaid q M B L (orderLimit q M) ∈ theory D x :=
+  endpoints_paid_through q M B L _ guard hm far hb hl
 
 #print axioms endpoint_row_paid
+#print axioms endpoints_paid_through
 #print axioms all_endpoints_paid
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

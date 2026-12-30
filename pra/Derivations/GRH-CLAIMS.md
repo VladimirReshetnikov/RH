@@ -7189,6 +7189,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Logarithm/PositiveAxis/Bounds/RationalReciprocalProductSum`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalReciprocalProductSum.lean) | The estimate `under_reciprocal_product` adds nonnegative lower bounds on the logarithms of positive factors without any rounding loss. |
 | [`GRH/Completion/TerminalRateDiagramReciprocal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramReciprocal.lean) | The estimate `factors_reciprocal` bounds the reciprocal of the full product of diagram factors by the sum of their negative logarithmic prices. |
 | [`GRH/Completion/TerminalRateDiagramInversePrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramInversePrice.lean) | The logarithmic estimate `inverse_at_price` combines the reciprocal diagram factors, the period, the discriminant and the exceptional prime. |
+| [`GRH/Completion/OrdinaryQueryPhasePlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhasePlaces.lean) | The comparison `ranked_price_le_places` absorbs the endpoint correction at every positive rank and retains the projector and pooled deductions. |
+| [`GRH/Completion/TerminalPrincipalWeightedCutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalWeightedCutoff.lean) | The inequality `weighted_cutoff_total` removes places for which the loss covers the weighted contribution of the principal class. |
+| [`GRH/Completion/OrdinaryQueryPhaseWindow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseWindow.lean) | The theorem `GaussianWitness.phase_multiplier_window` bounds the prescribed multiplier by the price on the remaining interval of primes. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39245,6 +39248,12 @@ The estimate [`under_reciprocal_product`](Lean/IPRADerivations/Analysis/Logarith
 The estimate [`factors_reciprocal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramReciprocal.lean) bounds the reciprocal of the full product of diagram factors by the sum of their negative logarithmic prices.
 
 The logarithmic estimate [`inverse_at_price`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramInversePrice.lean) combines the reciprocal diagram factors, the period, the discriminant and the exceptional prime.
+
+The comparison [`ranked_price_le_places`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhasePlaces.lean) absorbs the endpoint correction at every positive rank and retains the projector and pooled deductions.
+
+The inequality [`weighted_cutoff_total`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalWeightedCutoff.lean) removes places for which the loss covers the weighted contribution of the principal class.
+
+The theorem [`GaussianWitness.phase_multiplier_window`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseWindow.lean) bounds the prescribed multiplier by the price on the remaining interval of primes.
 
 #### Evaluating products and intertwining equations
 
