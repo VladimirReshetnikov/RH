@@ -543,9 +543,43 @@ Thus even the time observation at precision zero is at least
 $(2N+1)r+2$. Its [unit error allowance](Lean/IPRADerivations/Analysis/Names/Order/GaussianInitialObservationOrder.lean)
 leaves the required real lower bound $(2N+1)r+1$.
 
-For the common vacuum we still need to construct the actual
-coordinates, enumerate the support, derive the sign table and prove
-the count and box estimates for that enumeration.
+### A sufficient test using just one polynomial
+
+For a vector of regular coordinate names $Z$, the
+[phase measurement theorem](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicBox.lean)
+gives a way to fail the test at precision zero. Write $m=\varphi(P)$.
+Choose one polynomial $C$ with $m$ coefficients. At each primitive phase
+sample $z_j$ use a linear form in $Z$ whose weights have sum of radii
+at most $H$. Suppose an observation of that form is within two of
+$C(z_j)$. The phase table must be late enough for separation. The
+forms can use different clocks.
+
+Let $L(P)$ be the [recovery factor](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicRecovery.lean),
+the dimension $m$ times the certified entry bound of the inverse
+Vandermonde matrix. Suppose a coefficient has modulus at least $r/A$
+with $A\ge 1$. Choose $b>L(P)(H+1)A$ and take $r\ge 4b$.
+Then the box test fails with **$B=2b$**.
+
+Indeed, if every $|Z_i(0)|\le r/(2b)$, every observation of every
+coordinate is bounded by $r/b$. The
+[weighted estimate](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedLinearForm.lean)
+bounds every $|C(z_j)|$ by $(H+1)r/b$, including the two units of
+error. Applying the [left inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianLinearRecovery.lean)
+bounds the chosen coefficient by $L(P)(H+1)r/b<r/A$.
+
+For a coefficient $a+Wc$ with signed integers $a,c$ and
+$\max(|a|,|c|)=r$, the [quadratic estimate](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianQuadraticSeparation.lean)
+allows $A=2(1+M)$ when $|W|\le M$ and $|W^2+d|\le 1/2$ for some
+positive integer $d$. Multiplication by $a-Wc$ gives $a^2+dc^2$
+up to an error of at most $r^2/2$. The theorem
+`GaussianCyclotomicBox.signed_outside` combines these steps for rational
+observations. It suffices to find one extremal coefficient for each
+entry, so only the corresponding polynomial needs measurements.
+
+For the common vacuum we still need the actual coordinates, support
+enumeration, sign table and count. The measurement hypotheses remain
+to be verified from the inverse action with the correct denominator
+and a bound on its weights uniform over the shells.
 
 ## Open steps for the theta construction
 
