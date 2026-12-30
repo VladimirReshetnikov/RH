@@ -7074,6 +7074,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryEntryOrders`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryEntryOrders.lean) | Theorem `MarkedTest.changes_of_entries` supplies the local changes of basis from two lists of nonzero multipliers. The entry bounds use individual valuations and the total charge uses the two valuation sums. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowScales`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowScales.lean) | Theorem `rowScales_spec` constructs a nonsingular diagonal scaling from the least order of each row, computes its signed determinant valuation and proves integrality of the scaled matrix. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCompletedBasisBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompletedBasisBound.lean) | Theorem `completeBasis_gram_bounded` bounds the Gram determinant of a computed basis by separate powers of the initial column cap and the metric diagonal cap. |
+| [`Analysis/LinearAlgebra/Matrices/RationalGramVolume`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGramVolume.lean) | Theorem `change_metric` cancels the common basis from two Gram valuations when the operators have equal determinant, leaving exactly the change in metric volume. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38896,6 +38897,8 @@ Theorem [`MarkedTest.changes_of_entries`](Lean/IPRADerivations/AnalyticNumberThe
 Theorem [`rowScales_spec`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowScales.lean) constructs a nonsingular diagonal scaling from the least order of each row, computes its signed determinant valuation and proves integrality of the scaled matrix.
 
 Theorem [`completeBasis_gram_bounded`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCompletedBasisBound.lean) bounds the Gram determinant of a computed basis by separate powers of the initial column cap and the metric diagonal cap.
+
+Theorem [`change_metric`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGramVolume.lean) cancels the common basis from two Gram valuations when the operators have equal determinant, leaving exactly the change in metric volume.
 
 #### Evaluating products and intertwining equations
 
