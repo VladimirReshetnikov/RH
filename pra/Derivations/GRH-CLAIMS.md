@@ -7322,6 +7322,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalRotatedSamples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotatedSamples.lean) | The rank criterion `rank_of_rotations` uses a finite average at each significant complex sample and pointwise bounds for the factors of each weighted sum. |
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianAbsoluteToRelative`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianAbsoluteToRelative.lean) | The bound `relative_of_absolute` converts an absolute error at the tolerance scale into a relative error for any reference at least as large as the tolerance. |
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRelativeMean`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRelativeMean.lean) | The theorem `approximate_mean` combines a common relative bound for the summands with the error in the sum after clearing the sample count. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianWeightedDifference`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianWeightedDifference.lean) | The result `comparison_sum` bounds the change in a weighted sum when both sets of weights approximate a common reference. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianContractionScale`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianContractionScale.lean) | The estimate `room_of_cube` shows that subtracting two from any denominator at least the cube of a base of six or more leaves at least 32 times that base. Multiplication by a common scale preserves the inequality. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianApproximateComparison`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianApproximateComparison.lean) | The estimate `comparison_contraction` allows two independently bounded errors in the sum identities, with pointwise control of the difference between their summands. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianKernelComparison`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianKernelComparison.lean) | The bound `kernel_differences` transfers estimates on two kernels and a reference to the differences of their inner sums at each outer sample. |
+| [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianKernelContraction`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianKernelContraction.lean) | The theorem `kernel_contraction` uses the total weight allowance to control both the change in the inner sum and the errors in the two outer sums. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39644,6 +39649,16 @@ The rank criterion [`rank_of_rotations`](Lean/IPRADerivations/Analysis/LinearAlg
 The bound [`relative_of_absolute`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianAbsoluteToRelative.lean) converts an absolute error at the tolerance scale into a relative error for any reference at least as large as the tolerance.
 
 The theorem [`approximate_mean`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRelativeMean.lean) combines a common relative bound for the summands with the error in the sum after clearing the sample count.
+
+The result [`comparison_sum`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianWeightedDifference.lean) bounds the change in a weighted sum when both sets of weights approximate a common reference.
+
+The estimate [`room_of_cube`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianContractionScale.lean) shows that subtracting two from any denominator at least the cube of a base of six or more leaves at least 32 times that base. Multiplication by a common scale preserves the inequality.
+
+The estimate [`comparison_contraction`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianApproximateComparison.lean) allows two independently bounded errors in the sum identities, with pointwise control of the difference between their summands.
+
+The bound [`kernel_differences`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianKernelComparison.lean) transfers estimates on two kernels and a reference to the differences of their inner sums at each outer sample.
+
+The theorem [`kernel_contraction`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianKernelContraction.lean) uses the total weight allowance to control both the change in the inner sum and the errors in the two outer sums.
 
 #### Evaluating products and intertwining equations
 
