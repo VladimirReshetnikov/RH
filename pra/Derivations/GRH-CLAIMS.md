@@ -7527,6 +7527,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalVacuumQuadraticGaussInput`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussInput.lean) | The theorem `shell_vector` derives the escape estimate directly for the quadratic Gauss evaluations before any matrix action. |
 | [`GRH/Completion/TerminalVacuumQuadraticGaussAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussAction.lean) | The theorem `shell_vector` gives an escape estimate for a scaled two-sided action on each supported word, with a uniform cutoff. |
 | [`GRH/Completion/TerminalVacuumTwoSidedSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTwoSidedSeries.lean) | The theorem `reciprocal_closed` proves the signed Gaussian series invertible given the phase matrices and their individual left inverses. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianNamedAxisDual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedAxisDual.lean) | The theorem `ready_dual` turns an inverse pair into a transposed inverse pair, swapping the two phase tables. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40262,6 +40263,8 @@ The theorem [`shell_vector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Compl
 The theorem [`shell_vector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussAction.lean) gives an escape estimate for a scaled two-sided action on each supported word, with a uniform cutoff.
 
 The theorem [`reciprocal_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTwoSidedSeries.lean) proves the signed Gaussian series invertible given the phase matrices and their individual left inverses.
+
+The theorem [`ready_dual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedAxisDual.lean) turns an inverse pair into a transposed inverse pair, swapping the two phase tables.
 
 #### Evaluating products and intertwining equations
 
