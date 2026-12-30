@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,054 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,056 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1008,6 +1008,10 @@ The theorem [`outside_orders`](OrdinaryQueryOutsideDivisor.lean) verifies that t
 The local inequalities [`phase_quotient_split`](OrdinaryQueryPhaseQuotient.lean) apply to the powered phase determinant divided by the outside divisor and paired with the original multiplier.
 
 With C the grid scale and f the number of places, [`phase_integer_scale`](OrdinaryQueryPhaseScale.lean) bounds the positive integer Gram determinant by (C² · 4^f)^r at the selected rank r.
+
+The estimate [`ranked_order_bound`](OrdinaryQueryPhasePrice.lean) counts three rounding units per selected prime regardless of rank and retains both pooled deductions.
+
+For B ≥ 1 and L ≥ B times the far cutoff, [`GaussianWitness.phase_multiplier_under`](OrdinaryQueryPhaseUnder.lean) bounds the phase multiplier at the clearing power by the difference of the two weighted prime sums on that mesh.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
