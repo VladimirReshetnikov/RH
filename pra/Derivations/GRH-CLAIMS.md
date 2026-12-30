@@ -7022,6 +7022,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalTraceKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceKernel.lean) | Compute one weight column from the difference of two trace columns. By `traceGap_rows`, equality of the two weighted product traces puts the transposed difference in the row space of R. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTraceGap`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTraceGap.lean) | For every valid marked rank i, `slotTraceGap_at` identifies entry i of the difference of the two action trace columns with the fixed trace at i. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTraceRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTraceRows.lean) | For q,p ≥ 2, j < f and a valid prefix and tail, `shiftedSection_eq_traceGap` identifies the shifted section with the transpose of the trace difference column. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalKernel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalKernel.lean) | For any column H, `radicalTest.zero` puts the computed weights in the kernel of the radical Gram matrix. Theorem `radicalTest.translate` gives zero for every translated radical sum of proper width. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38624,6 +38625,11 @@ regular actions may use different numbers of copies.
 For q,p ≥ 2 and an in-range slot, prefix and tail,
 [`shiftedSection_eq_traceGap`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTraceRows.lean) gives equality of the shifted
 section and Hᵀ entry by entry as rational values.
+
+Let R be the radical Gram matrix and let P = I − R⁻R.
+Then [`radicalTest.zero`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalKernel.lean) gives RW = 0 for W = PPᵀH.
+By [`radicalTest.translate`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalKernel.lean), every translated radical sum
+of width 1 ≤ b < d also kills W.
 
 #### Evaluating products and intertwining equations
 
