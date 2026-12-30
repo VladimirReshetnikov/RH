@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,892 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,893 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -41,6 +41,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/Primes/Elementary/FactorialExcess`](Primes/Elementary/FactorialExcess.lean) | Factorial arithmetic | `factorial_excess` clears a truncated difference using `⌊X!/u⌋` for any positive denominator `u` under the bound `Y ≤ X W`. `same_fraction` compares two factorial scales. |
 | [`AnalyticNumberTheory/Primes/Elementary/FactorialWeights`](Primes/Elementary/FactorialWeights.lean) | Factorial arithmetic | `factorial_weighted_balance` uses `⌊N!/u⌋` on both adjustments to a scaled equality. Vanishing of the surcharge at `u ≥ N` suffices for the resulting inequality. |
 | [`AnalyticNumberTheory/Primes/Elementary/FactorialMinimum`](Primes/Elementary/FactorialMinimum.lean) | Factorial arithmetic | `factorial_removed` scales a removed minimum by `N!/p` for `1 ≤ p ≤ N`. When `a = NW ≤ NV` the resulting minimum is at least `N! W`, with equality for `V = W`. |
+| [`AnalyticNumberTheory/Primes/Elementary/FactorialCutoff`](Primes/Elementary/FactorialCutoff.lean) | Factorial arithmetic | For q ≥ 1, p ≤ q and Y ≤ N W, `cutoff_excess` bounds N times the positive part of ⌊F/q⌋ Y − F W by (N−p)₊ Y ⌊F/q⌋. |
 | [`AnalyticNumberTheory/Primes/Elementary/FactorialAvoidance`](Primes/Elementary/FactorialAvoidance.lean) | Factorial arithmetic | If b = tv with t,v positive and coprime and every prime p ≤ C that does not divide t is coprime to b, `quotient_not_dvd` excludes all primes p ≤ C from v. Hence `clean` gives gcd(v,C!) = 1. |
 | [`AnalyticNumberTheory/Primes/Elementary/PrimeQuotientDescent`](Primes/Elementary/PrimeQuotientDescent.lean) | Divisibility and descent | For prime m with 1 < d < m, q ≤ m and d ∣ (m − q), `advance` gives q′ ≥ 1 and d ∣ (m − q′) when q′ + d = q. Both this subtraction and a restart at q = m with smaller d decrease (m + 1)d + q by `fuel_remove` and `fuel_restart`. |
 | [`AnalyticNumberTheory/Primes/Progressions/BrunCounting`](Primes/Progressions/BrunCounting.lean) | [`brun_ipra_2026-11-15`](../../../../docs/proofs/analytic-number-theory/brun_ipra_2026-11-15/) (`lem:count-error`) | Counting along residue classes for a modulus `D = d' + 1` and a weight `f(t) ≥ 0` on residues (for Brun the indicator of the `ρ(D)` roots of `n(n + 2) ≡ 0`): with `A(X) = ∑_{n<X} f(n mod D)` and `ρ = A(D)`, the block identity `A(M + D) = A(M) + ρ` (period of `n ↦ n mod D`), `A(D q + r) = q ρ + A(r)`, `A(r) ≤ ρ` for `r ≤ D`, and the finite counting error `abs(D A(X) − X ρ) ≤ D ρ` as the two cleared inequalities. The window is `0 ≤ n < X` rather than `1 ≤ n ≤ X`; the sieve itself is not formalized. |

@@ -7163,6 +7163,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryPhaseRanks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseRanks.lean) | Under the supply hypothesis, `phase_ranks` verifies all five rank and positivity tests for the measured phase selection at any positive exponent. |
 | [`Foundations/SignedCeilingLevel`](Lean/IPRADerivations/Foundations/SignedCeilingLevel.lean) | At a negative threshold, `scaled_level_credit` retains both the contribution of the threshold and the divisible part of the index after rounding. |
 | [`GRH/Completion/OrdinaryQueryPhaseCredit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseCredit.lean) | For arbitrary ranks and powers, `far_order_credit` bounds the required order at every prime above or at the far cutoff, keeping the full deduction at the exceptional prime. |
+| [`AnalyticNumberTheory/Primes/Elementary/FactorialCutoff`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/FactorialCutoff.lean) | For q ≥ 1, p ≤ q and Y ≤ N W, `cutoff_excess` bounds N times the positive part of ⌊F/q⌋ Y − F W by (N−p)₊ Y ⌊F/q⌋. |
+| [`GRH/Completion/TerminalPrincipalCutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalCutoff.lean) | The estimate `cutoff_local` retains a common factor (N−p)₊/N across the positive exponents of a prime p. |
+| [`Foundations/DyadicSquareReserve`](Lean/IPRADerivations/Foundations/DyadicSquareReserve.lean) | For B ≥ 4 and C ≤ 2^d, `square_reserve` bounds C² times B^(N−d) by B^N when N ≥ d. It also bounds the retained fraction when N ≥ xd and x ≥ 1. |
+| [`GRH/Completion/TerminalPrincipalCutoffPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalCutoffPlaces.lean) | Summing over places, `cutoff_principal` bounds the principal contribution using the raw class count and the factor (N−p)₊/N. |
+| [`GRH/Completion/TerminalPrincipalCutoffLoss`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalCutoffLoss.lean) | The estimate `pay_cutoff_exact` covers the principal contribution when the remaining distance to the cutoff is small enough relative to the loss. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39165,6 +39170,16 @@ Under the supply hypothesis, [`phase_ranks`](Lean/IPRADerivations/AnalyticNumber
 At a negative threshold, [`scaled_level_credit`](Lean/IPRADerivations/Foundations/SignedCeilingLevel.lean) retains both the contribution of the threshold and the divisible part of the index after rounding.
 
 For arbitrary ranks and powers, [`far_order_credit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseCredit.lean) bounds the required order at every prime above or at the far cutoff, keeping the full deduction at the exceptional prime.
+
+For q ≥ 1, p ≤ q and Y ≤ N W, [`cutoff_excess`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/FactorialCutoff.lean) bounds N times the positive part of ⌊F/q⌋ Y − F W by (N−p)₊ Y ⌊F/q⌋.
+
+The estimate [`cutoff_local`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalCutoff.lean) retains a common factor (N−p)₊/N across the positive exponents of a prime p.
+
+For B ≥ 4 and C ≤ 2^d, [`square_reserve`](Lean/IPRADerivations/Foundations/DyadicSquareReserve.lean) bounds C² times B^(N−d) by B^N when N ≥ d. It also bounds the retained fraction when N ≥ xd and x ≥ 1.
+
+Summing over places, [`cutoff_principal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalCutoffPlaces.lean) bounds the principal contribution using the raw class count and the factor (N−p)₊/N.
+
+The estimate [`pay_cutoff_exact`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalCutoffLoss.lean) covers the principal contribution when the remaining distance to the cutoff is small enough relative to the loss.
 
 #### Evaluating products and intertwining equations
 

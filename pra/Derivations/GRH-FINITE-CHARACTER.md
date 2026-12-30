@@ -2159,6 +2159,10 @@ By [`unit_class_of_ordinary`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Comp
 
 Under the supply hypothesis the phase selection has graph divisor one, so its row lattice order is nonnegative at every prime. By [`phase_orders`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseOrders.lean), a multiplier supported below the far cutoff then suffices at every prime. The sum of its order and the order of the powered Gram determinant exceeds or equals the prescribed order plus the power times the residual Gram order. The remaining size comparison must control the multiplier as well as the determinant.
 
+### A bound for primes near the cutoff
+
+The inequality [`pay_cutoff_exact`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalCutoffLoss.lean) compares the principal contribution and the loss at a single prime. Its sufficient condition includes the truncated difference between the far cutoff and the prime. Each partner has a minimum weight, which gives this same factor for every power of the prime. It can therefore be kept through the sum over places. Applying the bound to enough primes to settle the full comparison remains open.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix

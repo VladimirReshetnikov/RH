@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,043 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,046 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -986,6 +986,12 @@ At each prime, [`phase_orders`](OrdinaryQueryPhaseOrders.lean) bounds the sum of
 Under the supply hypothesis, [`phase_ranks`](OrdinaryQueryPhaseRanks.lean) verifies all five rank and positivity tests for the measured phase selection at any positive exponent.
 
 For arbitrary ranks and powers, [`far_order_credit`](OrdinaryQueryPhaseCredit.lean) bounds the required order at every prime above or at the far cutoff, keeping the full deduction at the exceptional prime.
+
+The estimate [`cutoff_local`](TerminalPrincipalCutoff.lean) retains a common factor (N−p)₊/N across the positive exponents of a prime p.
+
+Summing over places, [`cutoff_principal`](TerminalPrincipalCutoffPlaces.lean) bounds the principal contribution using the raw class count and the factor (N−p)₊/N.
+
+The estimate [`pay_cutoff_exact`](TerminalPrincipalCutoffLoss.lean) covers the principal contribution when the remaining distance to the cutoff is small enough relative to the loss.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
