@@ -1008,11 +1008,39 @@ conditions. In the same file `table_on_points_closed` evaluates
 the exponent on the two decoded points. Its only hypotheses are
 that each rank is below the size of its shell.
 
-To identify this lattice with the rational support of the vacuum,
-it remains to relate $P\mid Rb$ to $\delta b\in PO$ in the
-cyclotomic power basis, justify the reduction from all finite
-places to the two integrality conditions, and identify the computed
-trace parity with the finite character of the translated vacuum.
+### Reading the trace numerators from a single multiplication matrix
+
+Let $F$ be monic of degree $m>0$. Write $\lambda(H)$ for the
+coefficient of $X^{m-1}$ in the remainder of $H$ modulo $F$.
+The iPRA theorem
+[`trace_derivative_closed`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceDerivative.lean)
+computes the trace of multiplication by $XG$ in the power basis.
+
+$$
+\operatorname{Tr}(XG)=\lambda(GXF').
+$$
+
+The proof takes differences of successive diagonal entries and
+sums them with linearly decreasing weights. This works directly on
+the companion matrix, without choosing roots of $F$.
+
+Now take $F=\Phi_P$, $m=\varphi(P)$ and $\delta=X\Phi'_P$.
+The [integral cofactor identity](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicDifferent.lean)
+gives $\delta C=P$ modulo $\Phi_P$. For $H=X^{P-m}G\delta$ the
+closed theorem
+[`moment_in_row_closed`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceRow.lean)
+identifies the original trace numerator at index $m-1-i$ with
+$\lambda(X^iH)$ for every $0\le i<m$. Thus the reversed list of
+numerators is the highest-degree row of multiplication by $H$.
+
+The next step is to recover divisibility of every coefficient of
+$H$ from divisibility of that row. Each successive entry tests one
+more coefficient, starting with the highest. Then cancel the unit
+$X^{P-m}$ and match the signed coordinates of $Rb$ to these tests.
+This would identify $P\mid Rb$ with $\delta b\in PO$. The reduction
+from all finite places to the two integrality conditions and the
+identification of trace parity with the finite character of the
+translated vacuum also remain open.
 
 ## Open steps for the theta construction
 
