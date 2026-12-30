@@ -28998,3 +28998,6 @@ import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianOrderedTime
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianOrderedTimeInverse
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNamedEnergy
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianScaledEnergy
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianEnergyOrder
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianPositiveSumOrder
+import IPRADerivations.Analysis.Names.Order.GaussianInitialObservationOrder

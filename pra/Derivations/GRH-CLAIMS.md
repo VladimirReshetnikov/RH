@@ -7477,6 +7477,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Exponential/Estimates/Shells/GaussianOrderedTimeInverse`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianOrderedTimeInverse.lean) | The closed derivation `inverse_closed` constructs a reciprocal for signed Gaussian shells with no tables of radius or decay bounds. |
 | [`Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedEnergy`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedEnergy.lean) | The theorem `nonnegative` proves that every observation of a finite sum of squared moduli is nonnegative. Coordinate regularity makes this a fast name. |
 | [`Analysis/Names/FiniteOperations/Sums/Families/GaussianScaledEnergy`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianScaledEnergy.lean) | The theorem `scaled_value` identifies the energy sampler divided by a positive natural with the ordinary product by its reciprocal. |
+| [`Analysis/RationalArithmetic/OrderBounds/GaussianEnergyOrder`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianEnergyOrder.lean) | The lemma `divided_lower` transfers a natural lower bound through exact multiplication by a positive unit fraction. |
+| [`Analysis/RationalArithmetic/OrderBounds/GaussianPositiveSumOrder`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianPositiveSumOrder.lean) | The lemma `term_le_sum` bounds each nonnegative Gaussian summand by the real coordinate of the sum. |
+| [`Analysis/Names/Order/GaussianInitialObservationOrder`](Lean/IPRADerivations/Analysis/Names/Order/GaussianInitialObservationOrder.lean) | The theorem `order_of_initial` certifies a real lower bound from a single observation at precision zero with a unit margin. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40109,6 +40112,12 @@ The closed derivation [`inverse_closed`](Lean/IPRADerivations/Analysis/Exponenti
 The theorem [`nonnegative`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedEnergy.lean) proves that every observation of a finite sum of squared moduli is nonnegative. Coordinate regularity makes this a fast name.
 
 The theorem [`scaled_value`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianScaledEnergy.lean) identifies the energy sampler divided by a positive natural with the ordinary product by its reciprocal.
+
+The lemma [`divided_lower`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianEnergyOrder.lean) transfers a natural lower bound through exact multiplication by a positive unit fraction.
+
+The lemma [`term_le_sum`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianPositiveSumOrder.lean) bounds each nonnegative Gaussian summand by the real coordinate of the sum.
+
+The theorem [`order_of_initial`](Lean/IPRADerivations/Analysis/Names/Order/GaussianInitialObservationOrder.lean) certifies a real lower bound from a single observation at precision zero with a unit margin.
 
 #### Evaluating products and intertwining equations
 
