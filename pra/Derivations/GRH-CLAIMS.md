@@ -6982,6 +6982,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalNormalizedDiagonal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalizedDiagonal.lean) | If N ≥ 1 and every diagonal entry of AB is tr(X), `trace_normalized_diagonal` gives tr(A(B/N)) = tr(X) for N × N matrices A and B. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTest.lean) | For q,p ≥ 2 and valid slot data, let C be the D × D table of translates of i ↦ tr(LᵢX) for a commuting test X. For V = (C/D)ᵀ, `slotTest.preserves` gives commutation with tuple translations and `slotTest.trace` gives tr(TᵢVᵀ) = tr(LᵢX). |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotReading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotReading.lean) | For prime q, d ≥ 1, p ≥ 2 and valid slot data, a fine operator commuting with tuple translations gives the exact marked trace if its coarse reading equals the normalized transposed character table for a commuting test X. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalExtension`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalExtension.lean) | For prime q and d ≥ 1, `principalExtension.read` recovers any coarse operator V after extending it by copying, sampling and principal averaging. By `principalExtension.preserves`, this extension preserves commutation with translations. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38399,6 +38400,13 @@ commuting test X. If a fine operator O commutes with all
 fine tuple translations and has coarse reading V, then
 [the normalized trace sum at each inverse word](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotReading.lean) equals
 tr(LᵢX). This gives the exact marked trace for O.
+
+For prime q and d ≥ 1, let E copy coarse coordinates, S
+sample at the lifts and J average over the identity fiber.
+The [`principalExtension`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalExtension.lean) of any coarse V is O = EVSJ.
+By [`principalExtension.read`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalExtension.lean), SOE = V. If V commutes with
+coarse translations, [`principalExtension.preserves`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalExtension.lean) gives
+commutation of O with fine translations.
 
 #### Evaluating products and intertwining equations
 
