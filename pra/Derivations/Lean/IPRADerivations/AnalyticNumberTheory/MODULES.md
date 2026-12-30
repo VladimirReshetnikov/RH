@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,855 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,856 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1531,6 +1531,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskRows`](ModularArithmetic/MatrixTuples/PackedMassMaskRows.lean) | Evaluation on a quotient | Decode a single row index into the chart and piece indices used by the masks for the cell masses. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskRead`](ModularArithmetic/MatrixTuples/PackedMassMaskRead.lean) | Evaluation on a quotient | At a chart hit on code j, `massRow_reads_target` reads the scaled cell mask at j. Theorem `massRow_reads_source` reads the original mask at the least conjugate of j. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseMaskRead`](ModularArithmetic/MatrixTuples/ColumnCoarseMaskRead.lean) | Evaluation on a quotient | For each valid tuple rank i, `coarseRow_product` identifies row i of the matrix product with the listed coarse integral at the inverse word. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskProduct`](ModularArithmetic/MatrixTuples/PackedMassMaskProduct.lean) | Evaluation on a quotient | At each chart hit, the two mask matrices applied to the weight column give the original and scaled cell masses. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeySum`](ModularArithmetic/MatrixTuples/PackedKeySum.lean) | Evaluation on a quotient | At a fixed frame and precision, `keySum` adds the raw weights of all matrix codes with a given tag. Theorems `sourceTag_sum` and `targetTag_sum` show that for either map the sum is independent of the cell code, signature list and lookup parameters. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyBalance`](ModularArithmetic/MatrixTuples/PackedKeyBalance.lean) | Evaluation on a quotient | For every source lift whose code modulo p^(5a + 1) is j, `balancedKeys` requires equality of the two unfiltered sums at its source key. Theorem `balancedKeys.atIndex` recovers this equality for any signature list and lookup parameters. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKeyFibers`](ModularArithmetic/MatrixTuples/PackedKeyFibers.lean) | Evaluation on a quotient | For prime p and a selected cell with balanced keys, `balancedKeys.targetFull` proves full retention and equal raw sums on both fibers at the key of a retained target. For p-integral polynomial coefficients, `balancedKeys.sourceFull` gives the result starting from a retained source. |
