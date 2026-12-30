@@ -7030,6 +7030,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalWeightSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalWeightSum.lean) | For prime q, b ≤ d, d ≥ 1 and valid g,x, `translateSum_at` reads row x of the translated radical sum applied to W as the sum of W at g⁻¹u(U)⁻¹x over all radical parameters U. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalWeightCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalWeightCancellation.lean) | For prime q and d ≥ 1, `radicalTest.cancels` proves that the computed weights give zero for every proper radical width, translate and row. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCommonTraceWeights`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommonTraceWeights.lean) | If X = ∑ᵢ cᵢFᵢ and Y = ∑ᵢ cᵢGᵢ with tr(PFᵢ) = tr(QGᵢ) at each i, `compare_common_weights` gives tr(PX) = tr(QY) even for different dimensions. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCommonWeights`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCommonWeights.lean) | For prime q and d ≥ 1, `slotComparison_of_commonWeights` gives the marked comparison if the two products have expansions with matching coefficients and the paired generators agree on every test with zero radical sums. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38673,6 +38674,14 @@ Suppose X = ∑ᵢ cᵢFᵢ and Y = ∑ᵢ cᵢGᵢ. If tr(PFᵢ) = tr(QGᵢ)
 for every i, [`compare_common_weights`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommonTraceWeights.lean) gives tr(PX) = tr(QY).
 The coefficients agree across the two families, which can
 act in different dimensions.
+
+For prime q and d ≥ 1, expand the two actual products X and Y
+with the same coefficients. Assume corresponding generators
+have equal traces against the two slot actions weighted by
+any column with vanishing proper radical sums. The computed
+test has this property, so [`slotComparison_of_commonWeights`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCommonWeights.lean)
+gives the marked comparison. The expansions and the generator
+equalities remain hypotheses.
 
 #### Evaluating products and intertwining equations
 
