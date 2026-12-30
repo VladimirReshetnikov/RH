@@ -267,6 +267,128 @@ $|z^{M+a}-z^a|\le M/2^t$ holds for every $a$. A Lipschitz estimate
 with constant $H$ for the integrand at these pairs would give
 $|A(s,M)-A(0,M)|/M\le sH/2^t$.
 
+## A common translate from a finite sign table
+
+The finite argument below avoids finding a basis of the support lattice.
+The iPRA proofs cover the sign table, the selection, and the error
+propagation. The identification of the table and of the remainder with
+the adelic data is a proposed application.
+
+### The finite theorem in iPRA
+
+Let $B$ be an arbitrary $N$ by $N$ table of natural numbers and $g$
+an arbitrary list of Gaussian rationals. For the binary digits $w_i$
+of a word $0\le w<2^N$, put $s_{ij}=(-1)^{B_{ij}}$ and
+
+$$
+D(w)=1+\sum_{j<N}|g_j|^2s_{jj}\prod_{i<N}s_{ij}^{w_i}.
+$$
+
+The [column sum](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryColumns.lean)
+over all words for a fixed $j$ is
+
+$$
+|g_j|^2 s_{jj} \prod_{i<N} (1+s_{ij}).
+$$
+
+If $s_{jj}=-1$, the factor at $i=j$ vanishes. Otherwise the product
+is zero or $2^N$, and the contribution is nonnegative. The constant
+one contributes exactly $2^N$. Hence the mean is at least one.
+[Maximizing the real part](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianRealMaximum.lean)
+gives a primitive recursive choice of a word $w_*$ with
+$\operatorname{Re}D(w_*)\ge1$. The
+[diagonal theorem](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalPeak.lean)
+also gives $D(w_*)D(w_*)^{-1}=1$ and $|D(w_*)^{-1}|\le1$.
+When $N=0$ there is one word and the value is one.
+
+The [general selection rule](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryPeak.lean)
+allows $M$ rows and $N$ columns. The coefficients may be complex.
+Each column with negative real coefficient needs a row with sign $-1$.
+The same row can serve several columns. This reduces the search to
+$2^M$ words when a short list of such rows is known.
+
+### Precision needed at the selected word
+
+Let $c_j=|g_j|^2s_{jj}$. For comparison coefficients $d_j$ assume
+$|c_j-d_j|\le a_j E/Q$ with $Q\ge1$. The
+[error bound](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryErrors.lean)
+for the sum at any fixed word is $(\sum_j a_j)E/Q$. For instance,
+replacing $g_j$ by $h_j$ with $|g_j| \le A$, $|h_j| \le C$ and
+$|g_j-h_j|\le R/Q$ costs at most $R(A+C)/Q$ for that term.
+
+Suppose a fast Cauchy name $f$ has an observation $f_k$ at $k\ge3$
+within $T/Q$ of the sum with coefficients $d_j$ at $w_*$. Then
+
+$$
+4\big((\sum_j a_j)E+T\big)\le Q
+$$
+
+suffices for [a reciprocal name](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalErrors.lean).
+The comparison costs at most $1/4$, and returning to $f_3$ costs
+at most $2^{-k}+2^{-3}\le1/4$. Thus $|f_3|\ge1/2$.
+[The name construction](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryReciprocal.lean)
+proves that the resulting reciprocal is fast and its product with $f$
+is equivalent to the constant one. Here $f$ can represent the squared
+theta magnitude itself. This uses a single observation after selection
+and requires no lower bound at the other words.
+
+### How the ordinary vacuum suggests the table
+
+Write $y_\gamma=V.\mathrm{vecAtPoint}(\gamma)$, $u_x=\rho(x)\mathrm{vac}$.
+In the ordinary proof, apply
+[`rho_swap`](../../grh/Lean/grh/src/Lib/Weil/Construction/VacuumProjections.lean)
+to $\rho(y_\gamma)\rho(x)$ in the second slot of the inner product.
+Then [unitarity and the vacuum coefficient](../../grh/Lean/grh/src/Lib/Weil/Construction/AdelicRepresentation.lean)
+give
+
+$$
+|\theta(u_x)|^2
+ = \sum_\gamma\langle u_x,\rho(y_\gamma)u_x\rangle
+ = \sum_\gamma \beta(y_\gamma,x)^2\,\mathrm{vacuumFn}(y_\gamma).
+$$
+
+Retain the origin exactly once, with weight one. List the other
+retained points as $y_j$. On the support of the vacuum write
+$Y_j=\mathrm{finCoord}(y_j)$ and $Z_j=\mathrm{realCoord}(y_j)$.
+Thus $Y_j$ is integral. With $c_0=\mathrm{traceOneAdele}$ and
+$\psi_0=\mathrm{selfDualAddChar}$, take
+
+$$
+x_i=\mathrm{finVec}((\overline{c_0}/2)Y_i),\qquad
+s_{ij}=\beta(y_j,x_i)^2
+      =\psi_0\big((c_0/2)Y_i^*Y_j\big).
+$$
+
+These formulas use the splitting in
+[adelicSum](../../grh/Lean/grh/src/Lib/Weil/Construction/AdelicRepresentation.lean)
+and the definitions of
+[finHeisenberg and semichar](../../grh/Lean/grh/src/Lib/Weil/Construction/FiniteMultiplier.lean).
+The square of $s_{ij}$ is one since $c_0Y_i^*Y_j$ is integral and
+$\psi_0$ is trivial there. On the diagonal $s_{jj}$ equals the finite
+vacuum factor. The [real factor](../../grh/Lean/grh/src/Lib/Weil/Fock/Basic.lean)
+is $\exp(-\|Z_j\|^2/2)$, so $g_j$ should approximate
+$\exp(-\|Z_j\|^2/4)$. At $x=\sum_i w_i x_i$ the bicharacter gives
+the product of signs in $D(w)$.
+
+The finite-only choice leaves real coordinates unchanged but may
+shift the finite support of mixed sums. There is a second choice if
+preserving that support is preferable. Take the infinite component
+of $V.\mathrm{vecAtPoint}((\overline{c_0}/2)\gamma_i)$ with zero finite
+component. Its squared character is the inverse of $s_{ij}$ by
+isotropy of rational points, hence the same sign. Controlling these
+real shifts would then be necessary.
+
+For any two data $p,q$, let $K(p,u)=\theta(p)\overline{\theta(u)}$.
+After proving $K(u,u)\ne0$ one can recover the product
+
+$$
+\theta(p)\overline{\theta(q)}
+=\frac{K(p,u)\overline{K(q,u)}}{K(u,u)}.
+$$
+
+This permits one common translate throughout a comparison of products,
+without taking a square root or choosing a phase for $\theta(u)$.
+
 ## Open steps for the theta construction
 
 **Identify the action.** Derive the determinant products and the
@@ -289,27 +411,20 @@ $$
 $$
 
 The vector $y_\gamma$ is the adelic image of the rational vector
-$\gamma$. The same translated vacuum must work throughout the comparison.
-Here is a candidate construction for the missing lower bound.
+$\gamma$. For the binary construction above, derive the finite
+coordinates, the parity table and the rational decay weights from the
+arithmetic data in iPRA. Bound the errors and the tail at the selected
+translate, retaining the origin exactly. Construct the mixed sums and
+control the error in the normalized product. All mixed sums in that
+identity must use the same translate.
 
-1. Take $f=f'$ and use the commutator to express the squared magnitude
-   in terms of the [vacuum function](../../grh/Lean/grh/src/Lib/Weil/Construction/WeilData.lean)
-   and characters of the translation. The vacuum function at zero
-   is exactly one.
-2. Identify lattice coordinates on the support of the finite indicator.
-   Truncate to $|a_i|\le R$ in $n$ coordinates. With $b=2R+1$ encode
-   the point by $j=\sum_{i<n}(a_i+R)b^i$. The zero vector has index
-   $e=\sum_{i<n}Rb^i$. Base $b$ digits distinguish these points for
-   $R\ge1$. Choosing a real dual direction with coordinates proportional
-   to $1,b,\ldots,b^{n-1}$ should realize the character $z^{j-e}$.
-   The exact sign and normalization must match
-   [the squared bicharacter](../../grh/Lean/grh/src/Lib/Weil/Construction/AdelicRepresentation.lean).
-3. Form a polynomial from the truncated vacuum coefficients in this
-   order, keeping its coefficient at $e$ exactly one. Apply the peak
-   construction above. Prove the tail and rational approximation
-   errors at its chosen node sum to at most $1/4$ in the estimate
-   for $z^e v\overline v$. The inverse bound then applies to the
-   corresponding rational approximation $v$ of the translated theta value.
+The earlier polynomial construction is an alternative when the
+coefficients lack the diagonal sign property. For a box
+$|a_i|\le R$ in lattice coordinates, set $b=2R+1$ and
+$j=\sum_{i<n}(a_i+R)b^i$. The origin has index $e=\sum_{i<n}Rb^i$.
+A translation realizing the character $z^{j-e}$ would allow use of
+the coefficient peak theorem. This requires a basis and control of
+the translation and of the approximation at the selected node.
 
 **Approximate one period.** The comparison in
 [the argument for products of forms](../../grh/Lean/grh/src/New/OneLift/ComparisonOperator/ProductsSpan.lean)
