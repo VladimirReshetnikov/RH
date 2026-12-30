@@ -7235,6 +7235,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalPulledFactor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPulledFactor.lean) | The theorem `pullback_factor_at` preserves the inner dimension of a matrix factorization under independent repetitions of rows and columns. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelCongruence.lean) | The bound `block_cost` uses the rank of the table indexed by copies when the entries of a regular kernel are independent of relative position modulo a prime power. |
 | [`GRH/Completion/OrdinaryQueryFrameBlocks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameBlocks.lean) | The test `framePrime_of_blocks` pays j times the rank of the table of blocks when the integral generating kernel is constant on each block modulo pʲ. |
+| [`Analysis/LinearAlgebra/Local/RationalSaturatedMetric`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSaturatedMetric.lean) | The identity `metric_order` splits the order of a nonsingular pullback into twice the row lattice order and the order of the form on the saturated span. |
+| [`Analysis/LinearAlgebra/Local/RationalPairedOrder`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedOrder.lean) | The identity `paired_lattice_order` evaluates a fixed Gram determinant times a multiplier through a proportional local pairing and retains its entire residual order. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39383,6 +39385,10 @@ The theorem [`pullback_factor_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/M
 The bound [`block_cost`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelCongruence.lean) uses the rank of the table indexed by copies when the entries of a regular kernel are independent of relative position modulo a prime power.
 
 The test [`framePrime_of_blocks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameBlocks.lean) pays j times the rank of the table of blocks when the integral generating kernel is constant on each block modulo pʲ.
+
+The identity [`metric_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSaturatedMetric.lean) splits the order of a nonsingular pullback into twice the row lattice order and the order of the form on the saturated span.
+
+The identity [`paired_lattice_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedOrder.lean) evaluates a fixed Gram determinant times a multiplier through a proportional local pairing and retains its entire residual order.
 
 #### Evaluating products and intertwining equations
 

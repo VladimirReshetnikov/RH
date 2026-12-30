@@ -28754,3 +28754,5 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameTab
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPulledFactor
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalKernelCongruence
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameBlocks
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSaturatedMetric
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPairedOrder
