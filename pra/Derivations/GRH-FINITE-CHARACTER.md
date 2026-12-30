@@ -2175,6 +2175,10 @@ The grid and the positive power may depend on the dominant generated model. The 
 
 The theorem [`rh_of_phase_balance_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseBalance.lean) fixes the power and compares the signed sum over the remaining primes with the column costs. The reciprocal estimates preserve the savings from the level factors and the unused grid power. The hypothesis still asks for a grid and sampling parameters satisfying this inequality in each dominant generated model.
 
+### A full-rank product with one free mesh
+
+The implication [`rh_of_divided_balance_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDividedBalance.lean) uses the prescribed product divided by the level factors. Set both rank and dimension to the denominator of the sampled base logarithm. The auxiliary exponent then vanishes and the entire cyclic allowance remains. It suffices to exhibit a positive mesh satisfying the stated arithmetic inequality in every dominant generated model. No such choice is assumed to exist unconditionally.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix

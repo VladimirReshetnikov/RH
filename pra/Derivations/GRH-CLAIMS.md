@@ -7205,6 +7205,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/PrimeDivisibility/RationalPrescribedDivisor`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalPrescribedDivisor.lean) | The theorem `prescribed_divisor` allows division of a prescribed product by a positive integer supported above the cutoff, subject to the prescribed orders there. |
 | [`GRH/Completion/OrdinaryQueryDividedSample`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDividedSample.lean) | The theorem `divided_product` gives a full-rank product with the prescribed local orders assuming a size bound after division by the level factors. |
 | [`GRH/Completion/OrdinaryQuerySampleWindow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampleWindow.lean) | At equal rank and dimension, `sample_window_under` bounds the prescribed product using the signed sum over the remaining interval. |
+| [`GRH/Completion/OrdinaryQueryCyclicSavings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCyclicSavings.lean) | The reciprocal estimate `cyclic_saving` uses the full source power and the factor of four per place. |
+| [`GRH/Completion/OrdinaryQueryDividedInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDividedInverse.lean) | The bound `divided_inverse` includes the level and cyclic contributions and eliminates the auxiliary exponent. |
+| [`GRH/Completion/OrdinaryQueryDividedBalance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDividedBalance.lean) | The implication `rh_of_divided_balance_at_cutoff` fixes the rank and dimension from one positive mesh and reduces the full-rank approach to a single signed inequality. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39293,6 +39296,12 @@ The theorem [`prescribed_divisor`](Lean/IPRADerivations/Analysis/RationalArithme
 The theorem [`divided_product`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDividedSample.lean) gives a full-rank product with the prescribed local orders assuming a size bound after division by the level factors.
 
 At equal rank and dimension, [`sample_window_under`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampleWindow.lean) bounds the prescribed product using the signed sum over the remaining interval.
+
+The reciprocal estimate [`cyclic_saving`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCyclicSavings.lean) uses the full source power and the factor of four per place.
+
+The bound [`divided_inverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDividedInverse.lean) includes the level and cyclic contributions and eliminates the auxiliary exponent.
+
+The implication [`rh_of_divided_balance_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDividedBalance.lean) fixes the rank and dimension from one positive mesh and reduces the full-rank approach to a single signed inequality.
 
 #### Evaluating products and intertwining equations
 
