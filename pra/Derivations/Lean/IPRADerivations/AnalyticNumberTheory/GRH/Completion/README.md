@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,997 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,998 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -894,6 +894,8 @@ Theorem [`rh_of_gram_products_at_cutoff`](OrdinaryQueryGramProduct.lean) reduces
 Theorem [`entryMultiplier_split`](OrdinaryQueryScanMultiplier.lean) supplies every sampled order inequality for a nonsingular matrix and a multiplier computed from its entries.
 
 Theorem [`rh_of_scan_estimates_at_cutoff`](OrdinaryQueryScanProduct.lean) suffices for ordinary RH derivability given the ranks, short columns, metric bounds and a real bound on the computed multiplier.
+
+Theorem [`GaussianWitness.measured_power`](OrdinaryQueryMeasuredLattice.lean) gives a nonzero normalized Gram power and the cyclic bound for the actual selected columns.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
