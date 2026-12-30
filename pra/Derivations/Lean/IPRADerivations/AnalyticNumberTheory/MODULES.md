@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,884 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,885 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1359,6 +1359,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotModelProduct`](ModularArithmetic/MatrixTuples/ColumnSlotModelProduct.lean) | Radical row spaces | For prime q, d ≥ 1, p ≥ 2 and a valid section, `slotComparison_of_models` gives the marked comparison at all degrees and powers with positive second exponent from two models sharing tables and expansion coefficients and the generator tests at that section. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotFamilyTests`](ModularArithmetic/MatrixTuples/ColumnSlotFamilyTests.lean) | Radical row spaces | For prime q, d ≥ 1, p ≥ 2 and paired models sharing the tables and final coefficients, `slotTests.compare` uses generator tests at every section to compare all slots for each mixed product. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotGeneratorRows`](ModularArithmetic/MatrixTuples/ColumnSlotGeneratorRows.lean) | Radical row spaces | For prime q, d ≥ 1 and p ≥ 2, `slotTests.generatorRows` gives the shifted generator row conditions through any degree k from two models sharing tables and final expansion coefficients and the tests at every section. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSpanModel`](ModularArithmetic/MatrixTuples/ColumnSlotSpanModel.lean) | Radical row spaces | For q,p ≥ 2 on a regular span, `slotModel_of_span` builds the slot model from the three test tables, the expansion of T and commutation of T with the span action. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalContributions`](ModularArithmetic/MatrixTuples/ColumnRadicalContributions.lean) | Radical row spaces | At a fixed position j, `rows_of_radical_contributions` proves row membership for a finite sum in the inserted `radicalGram`. Each summand can use its own proper width, translate and coefficients. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearMatrixSum`](ModularArithmetic/MatrixTuples/PackedShearMatrixSum.lean) | Shear weights and radical rows | Under P(W) = 0 and DP(T) = hI, `shearWeights_constant` identifies all weights with the intertwiner count, and `shearMatrixSum_eq` factors that count out of a matrix sum. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTranslateEntries`](ModularArithmetic/MatrixTuples/ColumnRadicalTranslateEntries.lean) | Shear weights and radical rows | Under the field and index bounds with b ≤ d, `radicalTranslate_at` expresses entry (x,y) of the translated radical sum as a sum of indicators for u(U)⁻¹x = gy over the radical parameters U. |
