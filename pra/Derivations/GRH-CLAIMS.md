@@ -6984,6 +6984,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotReading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotReading.lean) | For prime q, d ≥ 1, p ≥ 2 and valid slot data, a fine operator commuting with tuple translations gives the exact marked trace if its coarse reading equals the normalized transposed character table for a commuting test X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalExtension`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrincipalExtension.lean) | For prime q and d ≥ 1, `principalExtension.read` recovers any coarse operator V after extending it by copying, sampling and principal averaging. By `principalExtension.preserves`, this extension preserves commutation with translations. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotExtension`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotExtension.lean) | For prime q, d ≥ 1, p ≥ 2, valid slot data and a commuting test X, extending the coarse character test gives the exact marked trace. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnGeneratorTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnGeneratorTrace.lean) | For prime q, d ≥ 1, p ≥ 2 and valid slot data, the principal extension gives the exact marked trace for the generator power product built from two operators commuting with the regular span action. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38413,6 +38414,11 @@ Apply this extension to V = (C/D)ᵀ for the marked character.
 For prime q, d ≥ 1, p ≥ 2, valid slot data and a commuting X,
 [the resulting fine operator gives the exact marked trace](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotExtension.lean).
 The coarse reading condition follows from the construction.
+
+For prime q, d ≥ 1, p ≥ 2 and valid slot data, let K and T
+commute with the regular span action. The [exact marked trace for the generator product](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnGeneratorTrace.lean)
+uses the principal extension above. Commutation of the
+ambient product follows from that of K and T on the span.
 
 #### Evaluating products and intertwining equations
 
