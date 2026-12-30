@@ -7251,6 +7251,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalTwistCommutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTwistCommutation.lean) | The identity `scalarAction_realify` moves a complex scalar through any rectangular realified map. The square case extends to the inverse of a nonsingular form. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTwistSupport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTwistSupport.lean) | The support test `repeated_at` shows that complex scalar multiplication only mixes rows with a common right matrix when the matrix is repeated on each pair of coordinates. |
 | [`Analysis/LinearAlgebra/Matrices/RationalNormalizedImages`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalizedImages.lean) | The comparison `normalized_similarity` constructs Q⁻¹P from equal normalized images and computes its multiplier as a quotient of the two Gram multipliers. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTwistedRowSums`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTwistedRowSums.lean) | The identity `twisted_image` reduces the normalized adjoint image to a common table when the first sums agree after complex scaling and the second factors are shared. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTwistedPairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTwistedPairing.lean) | The comparison `twisted_pairing` computes the ratio between paired forms of two weighted assemblies from their first sums, allowing different ambient dimensions and class counts. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39431,6 +39433,10 @@ The identity [`scalarAction_realify`](Lean/IPRADerivations/Analysis/LinearAlgebr
 The support test [`repeated_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTwistSupport.lean) shows that complex scalar multiplication only mixes rows with a common right matrix when the matrix is repeated on each pair of coordinates.
 
 The comparison [`normalized_similarity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalizedImages.lean) constructs Q⁻¹P from equal normalized images and computes its multiplier as a quotient of the two Gram multipliers.
+
+The identity [`twisted_image`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTwistedRowSums.lean) reduces the normalized adjoint image to a common table when the first sums agree after complex scaling and the second factors are shared.
+
+The comparison [`twisted_pairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTwistedPairing.lean) computes the ratio between paired forms of two weighted assemblies from their first sums, allowing different ambient dimensions and class counts.
 
 #### Evaluating products and intertwining equations
 

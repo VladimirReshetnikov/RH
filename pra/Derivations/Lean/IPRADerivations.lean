@@ -28770,3 +28770,5 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalComplexSimilarity
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwistCommutation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwistSupport
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalNormalizedImages
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwistedRowSums
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwistedPairing
