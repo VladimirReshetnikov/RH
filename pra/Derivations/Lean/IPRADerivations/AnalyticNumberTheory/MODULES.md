@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,846 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,847 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1643,6 +1643,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotRotation`](ModularArithmetic/MatrixTuples/ColumnSlotRotation.lean) | Evaluation on a quotient | For q,p ≥ 2, j < f and valid ranks, if X commutes with the regular action, `shiftedTrace_rotate` gives equal shifted traces at i·h and h·i in slot j. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCharacter`](ModularArithmetic/MatrixTuples/ColumnSlotCharacter.lean) | Evaluation on a quotient | For q,p ≥ 2, j < f, a valid prefix and tail and a commuting test X, `slotCharacter_central` makes the marked trace a class function. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTest`](ModularArithmetic/MatrixTuples/ColumnSlotTest.lean) | Evaluation on a quotient | For q,p ≥ 2 and valid slot data, let C be the D × D table of translates of i ↦ tr(LᵢX) for a commuting test X. For V = (C/D)ᵀ, `slotTest.preserves` gives commutation with tuple translations and `slotTest.trace` gives tr(TᵢVᵀ) = tr(LᵢX). |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotReading`](ModularArithmetic/MatrixTuples/ColumnSlotReading.lean) | Evaluation on a quotient | For prime q, d ≥ 1, p ≥ 2 and valid slot data, a fine operator commuting with tuple translations gives the exact marked trace if its coarse reading equals the normalized transposed character table for a commuting test X. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSeparation`](ModularArithmetic/MatrixTuples/ColumnSlotSeparation.lean) | Evaluation on a quotient | For q,p ≥ 2, j < f and in-range indices, `fixedAction_strip` gives L₀Lᵢᵀ = Mᵢᵀ. Thus `slotLinks.insert` turns the equations A(gᵢ)E = RMᵢᵀ for the marked coordinate alone into A(gᵢ)E = (RL₀)Lᵢᵀ for all complementary coordinates. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotAxis`](ModularArithmetic/MatrixTuples/ColumnSlotAxis.lean) | Evaluation on a quotient | For q,p ≥ 2, j < f and in-range prefix and tail, assume UJ = HD, (DH)L₀ = Xᵀ and A(gᵢ)H = HMᵢᵀ for every lifted inverse gᵢ. Theorem `slotDuality.of_axis` obtains the full slot duality with maps H, D and HL₀. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseRepresentative`](ModularArithmetic/MatrixTuples/PackedCoarseRepresentative.lean) | Evaluation on a quotient | For prime p and a multiplicative action A, `coarseOperator.of_representative` gives B(x) = A(X)J for any invertible lift X of x at signature depth. By `identityOperator.congr_lifts`, A(X)J = A(Y)J for invertible X ≡ Y modulo p, at any scale for J. |
