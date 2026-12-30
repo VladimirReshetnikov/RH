@@ -7102,6 +7102,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryCosetStacks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetStacks.lean) | Theorem `rh_of_coset_stacks_at_cutoff` uses the computed selection and prime-dependent maps on its original columns, with explicit remaining real and local tests. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCoefficientRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoefficientRows.lean) | `changed_coefficient` identifies every coefficient after a constant right change with an entry of one rectangular product. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCoefficientWeights`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoefficientWeights.lean) | `weighted_of_coefficients` and `coefficients_of_weighted` prove both directions between weighted polynomial columns and integral scaled coefficient rows. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCoefficientCost`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoefficientCost.lean) | `coefficient_minimum` proves that the computed integral change of basis has least determinant order among all nonsingular integral changes clearing the table. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38980,6 +38981,8 @@ Theorem [`rh_of_coset_stacks_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheo
 [`changed_coefficient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoefficientRows.lean) identifies every coefficient after a constant right change with an entry of one rectangular product.
 
 [`weighted_of_coefficients`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoefficientWeights.lean) and `coefficients_of_weighted` prove both directions between weighted polynomial columns and integral scaled coefficient rows.
+
+[`coefficient_minimum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoefficientCost.lean) proves that the computed integral change of basis has least determinant order among all nonsingular integral changes clearing the table.
 
 #### Evaluating products and intertwining equations
 
