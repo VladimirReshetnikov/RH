@@ -6992,6 +6992,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseMask`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseMask.lean) | For any list length, `coarseIntegral.masked` sums raw weights selected by the unit test, signature list and requested residue modulo p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskRows.lean) | Decode a single row index into the chart and piece indices used by the masks for the cell masses. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMaskedColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMaskedColumn.lean) | Multiplying a matrix of indicators by a rational weight column gives the sum of the selected weights in each row. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskRead`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskRead.lean) | At a chart hit on code j, `massRow_reads_target` reads the scaled cell mask at j. Theorem `massRow_reads_source` reads the original mask at the least conjugate of j. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38444,6 +38445,11 @@ corresponding cell tests.
 A [matrix of indicators times a column of weights](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMaskedColumn.lean) computes
 all the masked sums at once. Each row contributes exactly
 the weights at the positions where its mask is one.
+
+Each row index encodes a chart, a piece and a matrix code j.
+At a chart hit, [read the two masks](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskRead.lean) on the same list of
+weights. The target uses j and the source uses the least
+code in its conjugacy class.
 
 #### Evaluating products and intertwining equations
 
