@@ -7247,6 +7247,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalRowSynthesis`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowSynthesis.lean) | The construction `synthesis` collects weighted sums into columns, including repeated contributions. A normalized factorization of the evaluations gives a rank test for the pairing. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowAction.lean) | The identity `combine_split` factors each table into a weighted first sum followed by a right matrix specific to that row. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowCommutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowCommutation.lean) | The rule `actRows_left` moves a left multiplier through separate right actions when every pair of rows it mixes uses equal right matrices. |
+| [`Analysis/LinearAlgebra/Matrices/RationalComplexSimilarity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalComplexSimilarity.lean) | The similarity `scalar_similarity` computes the squared norm multiplier for complex scalar multiplication on a realified form. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTwistCommutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTwistCommutation.lean) | The identity `scalarAction_realify` moves a complex scalar through any rectangular realified map. The square case extends to the inverse of a nonsingular form. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTwistSupport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTwistSupport.lean) | The support test `repeated_at` shows that complex scalar multiplication only mixes rows with a common right matrix when the matrix is repeated on each pair of coordinates. |
+| [`Analysis/LinearAlgebra/Matrices/RationalNormalizedImages`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalizedImages.lean) | The comparison `normalized_similarity` constructs Q⁻¹P from equal normalized images and computes its multiplier as a quotient of the two Gram multipliers. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39419,6 +39423,14 @@ The construction [`synthesis`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matri
 The identity [`combine_split`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowAction.lean) factors each table into a weighted first sum followed by a right matrix specific to that row.
 
 The rule [`actRows_left`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowCommutation.lean) moves a left multiplier through separate right actions when every pair of rows it mixes uses equal right matrices.
+
+The similarity [`scalar_similarity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalComplexSimilarity.lean) computes the squared norm multiplier for complex scalar multiplication on a realified form.
+
+The identity [`scalarAction_realify`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTwistCommutation.lean) moves a complex scalar through any rectangular realified map. The square case extends to the inverse of a nonsingular form.
+
+The support test [`repeated_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTwistSupport.lean) shows that complex scalar multiplication only mixes rows with a common right matrix when the matrix is repeated on each pair of coordinates.
+
+The comparison [`normalized_similarity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalizedImages.lean) constructs Q⁻¹P from equal normalized images and computes its multiplier as a quotient of the two Gram multipliers.
 
 #### Evaluating products and intertwining equations
 

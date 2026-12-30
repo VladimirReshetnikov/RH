@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,889 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,893 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -152,6 +152,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalRowSynthesis`](Matrices/RationalRowSynthesis.lean) | Invariant subspaces | The construction `synthesis` collects weighted sums into columns, including repeated contributions. A normalized factorization of the evaluations gives a rank test for the pairing. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowAction`](Matrices/RationalRowAction.lean) | Invariant subspaces | The identity `combine_split` factors each table into a weighted first sum followed by a right matrix specific to that row. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRowCommutation`](Matrices/RationalRowCommutation.lean) | Invariant subspaces | The rule `actRows_left` moves a left multiplier through separate right actions when every pair of rows it mixes uses equal right matrices. |
+| [`Analysis/LinearAlgebra/Matrices/RationalComplexSimilarity`](Matrices/RationalComplexSimilarity.lean) | Invariant subspaces | The similarity `scalar_similarity` computes the squared norm multiplier for complex scalar multiplication on a realified form. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTwistCommutation`](Matrices/RationalTwistCommutation.lean) | Invariant subspaces | The identity `scalarAction_realify` moves a complex scalar through any rectangular realified map. The square case extends to the inverse of a nonsingular form. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTwistSupport`](Matrices/RationalTwistSupport.lean) | Invariant subspaces | The support test `repeated_at` shows that complex scalar multiplication only mixes rows with a common right matrix when the matrix is repeated on each pair of coordinates. |
+| [`Analysis/LinearAlgebra/Matrices/RationalNormalizedImages`](Matrices/RationalNormalizedImages.lean) | Invariant subspaces | The comparison `normalized_similarity` constructs Q⁻¹P from equal normalized images and computes its multiplier as a quotient of the two Gram multipliers. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

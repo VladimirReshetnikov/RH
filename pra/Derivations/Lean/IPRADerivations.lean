@@ -28766,3 +28766,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowProducts
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowSynthesis
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowAction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowCommutation
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalComplexSimilarity
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwistCommutation
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwistSupport
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalNormalizedImages
