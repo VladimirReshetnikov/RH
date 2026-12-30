@@ -6990,6 +6990,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnGeneratorTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnGeneratorTrace.lean) | For prime q, d ≥ 1, p ≥ 2 and valid slot data, the principal extension gives the exact marked trace for the generator power product built from two operators commuting with the regular span action. |
 | [`Analysis/LinearAlgebra/Matrices/RationalConstrainedImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstrainedImage.lean) | Let P project onto the kernel of D. By `constrainedImage.of_solution` and `constrainedImage.solve`, CW = H and DW = 0 are solvable exactly when the columns of H lie in the image of CP. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseMask`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCoarseMask.lean) | For any list length, `coarseIntegral.masked` sums raw weights selected by the unit test, signature list and requested residue modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskRows.lean) | Decode a single row index into the chart and piece indices used by the masks for the cell masses. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38434,6 +38435,10 @@ Theorem [`coarseIntegral.masked`](Lean/IPRADerivations/AnalyticNumberTheory/Modu
 integral as a sum of the same raw weights used for the
 two cell masses. The mask selects units with a listed
 signature and the specified residue modulo p.
+
+The [rows of the mass masks](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMassMaskRows.lean) use a single index for each
+chart and piece. Decoding that index gives the data for the
+corresponding cell tests.
 
 #### Evaluating products and intertwining equations
 
