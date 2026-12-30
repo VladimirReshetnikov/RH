@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **182 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive logarithm: finite series, local/near-one Mercator comparisons, positive-axis values/increments/bounds (including rational-rate `under` calculus and Robin artanh bounds in `RationalLogarithmRate`), right-half-plane charts, and Robin logarithm estimates.
+This directory contains **183 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive logarithm: finite series, local/near-one Mercator comparisons, positive-axis values/increments/bounds (including rational-rate `under` calculus and Robin artanh bounds in `RationalLogarithmRate`), right-half-plane charts, and Robin logarithm estimates.
 
 The [square root bound](PositiveAxis/Bounds/LogSqrtBound.lean) for the real logarithm is a standard-model estimate used in the Euler series and contour sums.
 
@@ -150,7 +150,7 @@ upper bound on its absolute value.
 |---|---:|---|
 | `FiniteSeries/` | 19 | Exponential composition and finite-series remainders. |
 | `Local/` | 9 | Local logarithm estimates. |
-| `PositiveAxis/` | 136 | [Dyadic-logarithm, upper-time power, and rounded-prime-rate certificates](PositiveAxis/Bounds/DyadicLogAndRoundedRateCertificates.lean) and [characteristic-polynomial, evaluation-residual, and affine-residue certificates](PositiveAxis/Bounds/CharacteristicAndResidualCertificates.lean).
+| `PositiveAxis/` | 137 | [Clipped-valuation and cyclotomic-average norm certificates](PositiveAxis/Bounds/ClippedValuationAndAverageCertificates.lean) and [dyadic-logarithm, upper-time power, and rounded-prime-rate certificates](PositiveAxis/Bounds/DyadicLogAndRoundedRateCertificates.lean). |
 | `RightHalfPlane/` | 15 | Right-half-plane increments, continuity, and Mercator comparisons near one. |
 | `Robin/` | 3 | Logarithm estimates used by the Robin inequality development. |
 

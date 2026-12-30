@@ -2,14 +2,14 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **465 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
+This directory contains **466 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Elementary/` | 61 | [Weighted harmonic-mean level targets, upper-window readback, and class-one balance](Elementary/WeightedLevelTargetAndClassBalance.lean). [Round harmonic weights](Elementary/HarmonicWeightRounding.lean) and [compare two meshes](Elementary/HarmonicWeightMesh.lean). Harmonic sum identities, Abel summation, and logarithmic power-of-two bounds. |
-| `PrimeReciprocals/` | 404 | [Rounded prime-product pair general-rank `(r, v)` Voronoi witness packages](PrimeReciprocals/GeneralRankVoronoiRoundedPairPackage.lean) and [matrix-pairing evaluation-residual packages](PrimeReciprocals/GeneralRankVoronoiPairingResidualPackage.lean).
+| `PrimeReciprocals/` | 405 | [Cyclotomic-average norm general-rank `(r, v)` Voronoi witness packages](PrimeReciprocals/GeneralRankVoronoiCyclotomicNormPackage.lean) and [rounded prime-product pair packages](PrimeReciprocals/GeneralRankVoronoiRoundedPairPackage.lean). |
 
 ## The endpoint of a harmonic interval
 
