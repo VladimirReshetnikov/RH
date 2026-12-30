@@ -7257,6 +7257,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalDualIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDualIntegral.lean) | The criterion `integral_dual_metric` proves integrality of a scaled inverse metric from scaled dual columns without an ambient denominator test. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEvaluationGram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEvaluationGram.lean) | The formula `evaluation_gram` represents a weighted pairing in the dual metric on evaluation columns before applying the inverse form. |
 | [`Analysis/LinearAlgebra/Matrices/RationalNormalizedEvaluations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalizedEvaluations.lean) | The comparison `twisted_evaluations` uses the weighted tables directly at the second twist, avoiding the construction of a second ambient metric and lift. |
+| [`Analysis/LinearAlgebra/Local/RationalRowCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowCongruence.lean) | The rule `combine_mod_factor` combines separate table congruences with a common right factor. Each row pays only for the prime power that clears its own weights. |
+| [`Analysis/LinearAlgebra/Local/RationalEvaluationCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEvaluationCongruence.lean) | The test `evaluation_test` deduces integrality and a congruence for the restricted evaluation columns from the individual tables and an integral comparison matrix. |
+| [`GRH/Completion/OrdinaryQueryTwistedEvaluations`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwistedEvaluations.lean) | The test `pairedPrime_of_twisted_evaluations` uses congruences on the individual tables and a shared second factor to check a comparison prime in the dual metric. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39449,6 +39452,12 @@ The criterion [`integral_dual_metric`](Lean/IPRADerivations/Analysis/LinearAlgeb
 The formula [`evaluation_gram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEvaluationGram.lean) represents a weighted pairing in the dual metric on evaluation columns before applying the inverse form.
 
 The comparison [`twisted_evaluations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalizedEvaluations.lean) uses the weighted tables directly at the second twist, avoiding the construction of a second ambient metric and lift.
+
+The rule [`combine_mod_factor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowCongruence.lean) combines separate table congruences with a common right factor. Each row pays only for the prime power that clears its own weights.
+
+The test [`evaluation_test`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEvaluationCongruence.lean) deduces integrality and a congruence for the restricted evaluation columns from the individual tables and an integral comparison matrix.
+
+The test [`pairedPrime_of_twisted_evaluations`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwistedEvaluations.lean) uses congruences on the individual tables and a shared second factor to check a comparison prime in the dual metric.
 
 #### Evaluating products and intertwining equations
 

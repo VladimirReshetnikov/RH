@@ -2187,6 +2187,12 @@ In [`rh_of_frame_tests_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH
 
 In [`rh_of_paired_tests_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairedProduct.lean) the real product uses a single completed basis and a multiplier from a compressed operator. At each comparison prime p one may choose a different lift Z and form D. The pullback ZᵀDZ must equal the reference pairing times a scalar ρ. The local estimate then uses only Z on the initial short columns X, a denominator for Z, the cost of D on the saturated span, and a scalar correction for ρ. The proof still needs inputs that meet the real estimates and all of these prime tests simultaneously.
 
+### Weighted evaluations at a comparison prime
+
+The construction in [`pairedPrime_of_twisted_evaluations`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwistedEvaluations.lean) keeps the reference lift V and its ambient form G. Each column of the reference map B is a weighted sum. Its evaluation against GV factors through a common source L. In each summand table the second factor is shared by both real coordinates of a complex coordinate. Once complex scaling makes the first sums agree, the local pairing can be computed on the weighted evaluations Z with the scaled inverse of the common metric H. The correction ρ is the quotient of the squared norms of the two scalars.
+
+The local test needs scaled dual columns for H, a denominator for Z, and table congruences after restricting L to the short columns X. All congruences use the same right matrix with u rows. A row whose weights need pᵃ to clear their denominators needs a + l digits for a final comparison modulo pˡ. The integral comparison matrix then gives the gain 2l(er − u). The test still needs arithmetic data satisfying these conditions, including the normalization of the first sums. It does not establish the real bounds or the existence of such data for all comparison primes.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix

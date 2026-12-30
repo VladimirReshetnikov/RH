@@ -28776,3 +28776,6 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalEnergyIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDualIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEvaluationGram
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalNormalizedEvaluations
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRowCongruence
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalEvaluationCongruence
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryTwistedEvaluations
