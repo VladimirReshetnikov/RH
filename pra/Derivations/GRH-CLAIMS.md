@@ -7008,6 +7008,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseResidual`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseResidual.lean) | For T ≥ 1 and any homogeneous constraints DW = 0, `coarseComparison_of_residual` gives the coarse comparison from an entrywise bound of 1/T on the absolute residual. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredResidual`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredResidual.lean) | For a resolved family at sufficient depth and a unit basis eigenrow at signature precision, `traceApproximation_of_filteredResidual` uses an absolute bound of 1/(2T) per computed residual entry, where T is the trace scale. |
 | [`Analysis/LinearAlgebra/Matrices/RationalImageResidualEnergy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalImageResidualEnergy.lean) | For the computed inner inverse B⁻, `annihilator_orthogonal` shows that I − BB⁻ is an orthogonal projector. By `annihilator_contracts`, applying it to H cannot increase the squared Hilbert–Schmidt norm. |
+| [`Analysis/LinearAlgebra/Matrices/RationalConstrainedLeastSquares`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstrainedLeastSquares.lean) | By `constrainedResidual_least`, the computed W minimizes the squared norm of H − CW subject to DW = 0. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38526,6 +38527,11 @@ For the computed inner inverse B⁻, the columns of
 (I − BB⁻)H are [orthogonal to the image of B](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalImageResidualEnergy.lean).
 Applying this residual projection cannot increase the
 sum of squares of the entries.
+
+Let P project onto ker D and set B = CP. For any Z with
+DZ = 0, the residual projection sends H − CZ to H − CW
+for the computed W. Thus W [minimizes the sum of squared errors](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstrainedLeastSquares.lean)
+subject to DW = 0.
 
 #### Evaluating products and intertwining equations
 
