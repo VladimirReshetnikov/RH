@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **195 Lean modules** (mostly in `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
+This directory contains **199 Lean modules** (mostly in `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
 
 [Gaussian rational exponentials](StandardGaussianExponential.lean) interpret the finite scalar sum and its cutoff in the standard model. [Moving Taylor sums](ComplexExponentialTaylor.lean) converge as the inputs converge and the cutoff grows.
 
@@ -90,7 +90,7 @@ affine substitution to evaluate the same moment table at every displaced argumen
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Estimates/` | 20 | [Bound each sample of an exponential on a larger disk](Estimates/Magnitude/GaussianExponentialSampleBounds.lean). Lipschitz and magnitude bounds for the exponential function. |
+| `Estimates/` | 24 | [Bound each sample of an exponential on a larger disk](Estimates/Magnitude/GaussianExponentialSampleBounds.lean). Lipschitz and magnitude bounds for the exponential function. |
 | `FiniteSeries/` | 70 | Scalar terms, majorants, tails, binomial comparisons, and diagonal products. |
 | `IntegerPowers/` | 7 | Integer-power identities and estimates. |
 | `RationalPowers/` | 5 | [Dyadic weights](RationalPowers/RootWeight.lean) for reciprocal rational powers. [Compare adjacent weights](RationalPowers/RootWeightAdjacent.lean) for exponents up to one. |
@@ -154,6 +154,14 @@ The construction [`family`](Polynomials/GaussianExponentialFamily.lean) supplies
 The maximum in [`largest`](Polynomials/GaussianExponentialFamilyBounds.lean) bounds the polynomial costs across all rows before a common exponential order is chosen.
 
 The theorem [`positive_exponent`](Polynomials/GaussianPositiveExponent.lean) constructs exponent coefficients for sums of terms with strictly positive rotation weights and a shared degree bound.
+
+The theorem [`decay_bound`](Estimates/Shells/GaussianRationalDyadicDecay.lean) bounds every rational observation of the negative exponential by 2⁻ᴿ whenever its time is at least R.
+
+The bound [`polynomial_budget`](Estimates/Shells/GaussianShellBudget.lean) allows for every point of a box of variable rank and a polynomial weight while retaining geometric decay.
+
+The theorem [`tail_bound`](Estimates/Shells/GaussianDyadicTail.lean) sums a finite geometric majorant with a bound independent of the last index.
+
+The estimate [`sum_le`](Estimates/Shells/GaussianShellSum.lean) bounds a finite Gaussian shell by 2⁻ʳ using the enclosing box and a bound on each term.
 
 ## Catalog and related ledgers
 

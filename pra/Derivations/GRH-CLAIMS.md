@@ -7445,6 +7445,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryReciprocal`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryReciprocal.lean) | The proof `name_inverse` constructs a reciprocal for a fast Cauchy name from one comparison within a quarter at precision three or higher. |
 | [`Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryErrors`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryErrors.lean) | The estimate `value_error` transfers a sum of coefficient errors to the value at any fixed binary word. |
 | [`Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalErrors`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalErrors.lean) | The theorem `name_inverse_of_rows` uses a bound on the coefficient errors and the remainder at the selected word to certify the reciprocal of a fast Cauchy name. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianRationalDyadicDecay`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianRationalDyadicDecay.lean) | The theorem `decay_bound` bounds every rational observation of the negative exponential by 2⁻ᴿ whenever its time is at least R. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianShellBudget`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellBudget.lean) | The bound `polynomial_budget` allows for every point of a box of variable rank and a polynomial weight while retaining geometric decay. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianDyadicTail`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianDyadicTail.lean) | The theorem `tail_bound` sums a finite geometric majorant with a bound independent of the last index. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianShellSum`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellSum.lean) | The estimate `sum_le` bounds a finite Gaussian shell by 2⁻ʳ using the enclosing box and a bound on each term. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40013,6 +40017,14 @@ The proof [`name_inverse`](Lean/IPRADerivations/Analysis/RationalArithmetic/Fini
 The estimate [`value_error`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryErrors.lean) transfers a sum of coefficient errors to the value at any fixed binary word.
 
 The theorem [`name_inverse_of_rows`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalErrors.lean) uses a bound on the coefficient errors and the remainder at the selected word to certify the reciprocal of a fast Cauchy name.
+
+The theorem [`decay_bound`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianRationalDyadicDecay.lean) bounds every rational observation of the negative exponential by 2⁻ᴿ whenever its time is at least R.
+
+The bound [`polynomial_budget`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellBudget.lean) allows for every point of a box of variable rank and a polynomial weight while retaining geometric decay.
+
+The theorem [`tail_bound`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianDyadicTail.lean) sums a finite geometric majorant with a bound independent of the last index.
+
+The estimate [`sum_le`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellSum.lean) bounds a finite Gaussian shell by 2⁻ʳ using the enclosing box and a bound on each term.
 
 #### Evaluating products and intertwining equations
 

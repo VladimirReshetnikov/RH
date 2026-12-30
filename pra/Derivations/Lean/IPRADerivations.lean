@@ -28964,3 +28964,7 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.SignAverages.Gauss
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.SignAverages.GaussianBinaryReciprocal
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.SignAverages.GaussianBinaryErrors
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.SignAverages.GaussianDiagonalErrors
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianRationalDyadicDecay
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianShellBudget
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianDyadicTail
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianShellSum

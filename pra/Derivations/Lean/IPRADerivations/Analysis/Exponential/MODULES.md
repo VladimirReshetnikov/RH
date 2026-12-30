@@ -1,6 +1,6 @@
 # `Analysis/Exponential` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 105 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 109 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -86,6 +86,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Exponential/PositiveAxis/FiniteEstimates/GaussianPositiveRationalExponentialDecay`](PositiveAxis/FiniteEstimates/GaussianPositiveRationalExponentialDecay.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves the factorial-monomial norm bound for the original named negative exponential with explicit dyadic slack. |
 | [`Analysis/Exponential/IntegerPowers/GaussianNaturalExponentialDyadicBound`](IntegerPowers/GaussianNaturalExponentialDyadicBound.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Bounds the actual positive factorial exponential below by the dyadic power at an internal integer. |
 | [`Analysis/Exponential/Estimates/GaussianExponentialLinearRemainder`](Estimates/GaussianExponentialLinearRemainder.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves the exact finite and constant-input quadratic error of the original exponential. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianRationalDyadicDecay`](Estimates/Shells/GaussianRationalDyadicDecay.lean) | Gaussian decay and shell sums | The theorem `decay_bound` bounds every rational observation of the negative exponential by 2⁻ᴿ whenever its time is at least R. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianShellBudget`](Estimates/Shells/GaussianShellBudget.lean) | Gaussian decay and shell sums | The bound `polynomial_budget` allows for every point of a box of variable rank and a polynomial weight while retaining geometric decay. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianDyadicTail`](Estimates/Shells/GaussianDyadicTail.lean) | Gaussian decay and shell sums | The theorem `tail_bound` sums a finite geometric majorant with a bound independent of the last index. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianShellSum`](Estimates/Shells/GaussianShellSum.lean) | Gaussian decay and shell sums | The estimate `sum_le` bounds a finite Gaussian shell by 2⁻ʳ using the enclosing box and a bound on each term. |
 | [`Analysis/Exponential/Names/LocalEstimates/GaussianNamedConstantExponentialSmallTail`](Names/LocalEstimates/GaussianNamedConstantExponentialSmallTail.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Transports the factored tail to the original named exponential of a rational constant. |
 | [`Analysis/Exponential/IntegerPowers/GaussianRobinOddExponential`](IntegerPowers/GaussianRobinOddExponential.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Identifies the exponential of the original Robin odd series with the exact canonical rational quotient. |
 | [`Analysis/Exponential/IntegerPowers/GaussianRobinIntegerExponential`](IntegerPowers/GaussianRobinIntegerExponential.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves the exponential of the actual scaled Robin base component is the exact power of two. |
