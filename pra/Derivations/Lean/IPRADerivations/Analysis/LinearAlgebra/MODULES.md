@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,805 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,806 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -57,6 +57,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalRowPrecision`](Matrices/RationalRowPrecision.lean) | Gram sums and row spaces | For S of size k × m and D of size r × m, `rowScale` gives a positive threshold T. If G has all rows in the row space of S and D − G has entrywise absolute bound 1/T, `inRows_at_scale` puts the rows of D in that same space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIndividualRows`](Matrices/RationalIndividualRows.lean) | Gram sums and row spaces | Theorem `inRows_of_tests` combines separate membership tests for the rows of a matrix. For a product EF, `product_of_tests` only requires testing each row of E multiplied by F. |
 | [`Analysis/LinearAlgebra/Matrices/RationalJointSolution`](Matrices/RationalJointSolution.lean) | Gram sums and row spaces | The equations AD = W and DB = Y require the columns of W to lie in the image of A, the rows of Y to lie in the row space of B and WB = AY. Theorem `twoSidedTest.of_solution` verifies necessity and `twoSidedTest.solve` constructs a common solution under these conditions. |
+| [`Analysis/LinearAlgebra/Matrices/RationalConstrainedImage`](Matrices/RationalConstrainedImage.lean) | Gram sums and row spaces | Let P project onto the kernel of D. By `constrainedImage.of_solution` and `constrainedImage.solve`, CW = H and DW = 0 are solvable exactly when the columns of H lie in the image of CP. |
 | [`Analysis/LinearAlgebra/Matrices/RationalReversibleRows`](Matrices/RationalReversibleRows.lean) | Gram sums and row spaces | If E is symmetric and W = EZ, `aggregate_of_symmetry` uses WᵀF = Zᵀ(EF) to transfer individual row tests for EF to the weighted sum WᵀF. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotRowSums`](Matrices/RationalSlotRowSums.lean) | Gram sums and row spaces | Theorem `tensorSlot_rows` lifts row containment to a single tensor position. Theorem `slot_of_sum` combines terms that factor through possibly different matrices at that position, each with rows in a common space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTranslatedGramRows`](Matrices/RationalTranslatedGramRows.lean) | Gram sums and row spaces | Theorem `translatedGram_le` bounds the energy of each translated Gram matrix by that of the orbit sum. Theorem `translated_rows` puts the translated rows in the row space of that sum. |
