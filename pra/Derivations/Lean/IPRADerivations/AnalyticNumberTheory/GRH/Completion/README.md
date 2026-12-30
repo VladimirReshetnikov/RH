@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,101 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,103 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1102,6 +1102,10 @@ The theorem [`shell_vector`](TerminalVacuumQuadraticGaussAction.lean) gives an e
 The theorem [`reciprocal_closed`](TerminalVacuumTwoSidedSeries.lean) proves the signed Gaussian series invertible given the phase matrices and their individual left inverses.
 
 The theorem [`reciprocal_closed`](TerminalVacuumPiScaleSeries.lean) derives the signed Gaussian reciprocal from the two phasewise inverse pairs and a positive denominator, computing the scale from that denominator and the prime.
+
+The theorem [`reciprocal_closed`](TerminalVacuumUnmovedSeries.lean) constructs a reciprocal at the original point with denominator 2P, given a support program and a pairing on signed words.
+
+For the ordinary conductor, [`reciprocal_closed`](TerminalVacuumOrdinary.lean) gives the signed series reciprocal at discriminant −9239. The same module computes a nilpotent quadratic root at this conductor.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
