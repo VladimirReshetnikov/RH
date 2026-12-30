@@ -29076,3 +29076,5 @@ import IPRADerivations.Analysis.Gamma.HalfInteger.SquareRoots.GaussianNamedPiSca
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumPiScaleSeries
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedVectorScale
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedScaleEscape
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedBoxPoints
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedBoxPairing

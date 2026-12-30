@@ -7539,6 +7539,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalVacuumPiScaleSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumPiScaleSeries.lean) | The theorem `reciprocal_closed` derives the signed Gaussian reciprocal from the two phasewise inverse pairs and a positive denominator, computing the scale from that denominator and the prime. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianNamedVectorScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedVectorScale.lean) | The theorem `sample` evaluates each scaled coordinate as one product at a specified precision. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianNamedScaleEscape`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedScaleEscape.lean) | The theorem `transport` carries the escape estimate through a common nonzero scalar with no dependence on the length of the vector in the extra bound. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianSignedBoxPoints`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedBoxPoints.lean) | The theorem `point_at` recovers the radius and supported word at any valid sign-table address, even across unbounded gaps between shells. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianSignedBoxPairing`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedBoxPairing.lean) | The theorem `weight_on_word` evaluates each weight from the pairing of supported words and one chosen character for the whole series. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40298,6 +40300,10 @@ The theorem [`read_tag`](Lean/IPRADerivations/Foundations/VariableBlockTags.lean
 The theorem [`sample`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedVectorScale.lean) evaluates each scaled coordinate as one product at a specified precision.
 
 The theorem [`transport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedScaleEscape.lean) carries the escape estimate through a common nonzero scalar with no dependence on the length of the vector in the extra bound.
+
+The theorem [`point_at`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedBoxPoints.lean) recovers the radius and supported word at any valid sign-table address, even across unbounded gaps between shells.
+
+The theorem [`weight_on_word`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedBoxPairing.lean) evaluates each weight from the pairing of supported words and one chosen character for the whole series.
 
 #### Evaluating products and intertwining equations
 

@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **222 Lean modules** (mostly in `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
+This directory contains **224 Lean modules** (mostly in `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
 
 [Gaussian rational exponentials](StandardGaussianExponential.lean) interpret the finite scalar sum and its cutoff in the standard model. [Moving Taylor sums](ComplexExponentialTaylor.lean) converge as the inputs converge and the cutoff grows.
 
@@ -90,7 +90,7 @@ affine substitution to evaluate the same moment table at every displaced argumen
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Estimates/` | 47 | [Bound each sample of an exponential on a larger disk](Estimates/Magnitude/GaussianExponentialSampleBounds.lean). Lipschitz and magnitude bounds for the exponential function. |
+| `Estimates/` | 49 | [Bound each sample of an exponential on a larger disk](Estimates/Magnitude/GaussianExponentialSampleBounds.lean). Lipschitz and magnitude bounds for the exponential function. |
 | `FiniteSeries/` | 70 | Scalar terms, majorants, tails, binomial comparisons, and diagonal products. |
 | `IntegerPowers/` | 7 | Integer-power identities and estimates. |
 | `RationalPowers/` | 5 | [Dyadic weights](RationalPowers/RootWeight.lean) for reciprocal rational powers. [Compare adjacent weights](RationalPowers/RootWeightAdjacent.lean) for exponents up to one. |
@@ -208,6 +208,10 @@ The lemma [`slot_of_vector`](Estimates/Shells/GaussianEnergyEntry.lean) certifie
 The closed theorem [`inverse_closed`](Estimates/Shells/GaussianEnergyInverse.lean) supplies a reciprocal of the signed Gaussian series from a box test on each tail vector.
 
 The theorem [`inverse`](Estimates/Shells/GaussianSignedBoxSeries.lean) derives a reciprocal for a signed Gaussian series from vector estimates on the supported words of a signed box.
+
+The theorem [`point_at`](Estimates/Shells/GaussianSignedBoxPoints.lean) recovers the radius and supported word at any valid sign-table address, even across unbounded gaps between shells.
+
+The theorem [`weight_on_word`](Estimates/Shells/GaussianSignedBoxPairing.lean) evaluates each weight from the pairing of supported words and one chosen character for the whole series.
 
 ## Catalog and related ledgers
 
