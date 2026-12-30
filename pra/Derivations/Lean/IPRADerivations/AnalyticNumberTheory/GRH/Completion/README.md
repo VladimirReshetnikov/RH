@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,015 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,016 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -930,6 +930,8 @@ Theorem [`rh_of_coset_stacks_at_cutoff`](OrdinaryQueryCosetStacks.lean) uses the
 [`rh_of_exact_volume_at_cutoff`](OrdinaryQueryGlobalFees.lean) needs only the global fee and logarithm bounds and the dimension, repetition and nonvanishing hypotheses for the exact volume row.
 
 [`exact_volume_le`](OrdinaryQueryLeastVolume.lean) recovers a lower bound for any admissible volume row at every tested prime, including the inactive case with a unit denominator.
+
+[`chart_fees_mono`](OrdinaryQueryVolumeTransfer.lean) transfers the signed weighted height estimate to a smaller volume column at fixed degree, power and prime range.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
