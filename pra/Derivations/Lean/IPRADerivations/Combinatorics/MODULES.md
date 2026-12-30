@@ -1,6 +1,6 @@
 # `Combinatorics` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 192 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 193 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -195,4 +195,5 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Combinatorics/FlagPairingAndOrderAveraging`](FlagPairingAndOrderAveraging.lean) | [`grh_ipra_proof`](../../../../docs/reports/grh_ipra_proof/single_place_packets.md) (§"Squarefree labels by pairs of flags", lines 185–194 & item 5) | 18 theorems (`0` direct `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports; `0` transitive `GRH/` imports; `0` warnings; `0` `sorryAx`): flattened product-box signed sums & Levi/block-product box factorization (`flatZB_{val,sum_eq_rows,sum_zero_of_row_vanish,sum_const_left}`, `zb_sum_mul_split`, `iterated_product_box_factor`); orbit-stabilizer cleared pairing & multi-orbit Bruhat collapse (`orbit_partition_sum_eq`, `orbit_stabilizer_cleared_pairing`, `flag_pairing_{zero_of_all_orbits_vanish,unique_matched_orbit}`); `s!`-order-averaged flag functions & permutation/unit-action invariance (`orderAvg_{identity_value,bijection_invariant,cleared_gram}`, `packet_unit_action_invariant`); orthogonal packet linear combinations & exact Gram matrix (`packet_bilinear_gram_expansion`, `disjoint_packets_orthogonal`, `orthonormal_packet_sq_norm`, `grouped_packet_identity_and_norm`). |
 | [`Combinatorics/SignedBoxShell`](SignedBoxShell.lean) | Signed box shells | The theorem `complete` places each supported word of positive radius at its rank on the shell of a signed box. |
 | [`Combinatorics/SignedBoxGrid`](SignedBoxGrid.lean) | Signed box shells | The theorem `selected` locates a cell attaining the radius in one of two rectangular tables of signed digits. |
+| [`Combinatorics/SignedBoxColumns`](SignedBoxColumns.lean) | Signed box shells | The theorem `column_digit` identifies each signed coefficient of a box slot with its digit minus the radius. |
 | [`Combinatorics/AxisIndex`](AxisIndex.lean) | Array indexing | The theorem `split` recovers all three array indices from the flat address and its bound, with no separate positivity assumptions. |
