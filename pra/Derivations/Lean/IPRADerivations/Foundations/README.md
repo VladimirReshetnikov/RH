@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **819 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **821 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -726,6 +726,10 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 The decoder [`block_index`](VariableBlocks.lean) recovers the original block from its prefix sum plus an in-range slot, even with empty blocks.
 
 The theorem [`read_tag`](VariableBlockTags.lean) recovers the block and slot from an address that keeps a finite prefix contiguous and encodes all later pairs directly.
+
+The theorem [`dot_combination`](SignedDotLinearity.lean) extends a pointwise linear relation between three signed arrays to their dot products with a common array.
+
+The theorem [`dot_action`](SignedSymmetricAction.lean) moves a symmetric integer matrix from one side of a dot product to the other.
 
 ## Catalog and ledgers
 

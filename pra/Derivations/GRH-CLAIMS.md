@@ -7545,6 +7545,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalVacuumUnmovedSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumUnmovedSeries.lean) | The theorem `reciprocal_closed` constructs a reciprocal at the original point with denominator 2P, given a support program and a pairing on signed words. |
 | [`GRH/Completion/TerminalVacuumOrdinary`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumOrdinary.lean) | For the ordinary conductor, `reciprocal_closed` gives the signed series reciprocal at discriminant −9239. The same module computes a nilpotent quadratic root at this conductor. |
 | [`ModularArithmetic/QuadraticRootPrecision`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticRootPrecision.lean) | The theorem `corrected` exhibits a signed correction for the lifted root modulo P times any divisor of the quadratic norm. |
+| [`Foundations/SignedDotLinearity`](Lean/IPRADerivations/Foundations/SignedDotLinearity.lean) | The theorem `dot_combination` extends a pointwise linear relation between three signed arrays to their dot products with a common array. |
+| [`Foundations/SignedSymmetricAction`](Lean/IPRADerivations/Foundations/SignedSymmetricAction.lean) | The theorem `dot_action` moves a symmetric integer matrix from one side of a dot product to the other. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40319,6 +40321,10 @@ For the ordinary conductor, [`reciprocal_closed`](Lean/IPRADerivations/AnalyticN
 The theorem [`exact_digit`](Lean/IPRADerivations/DiophantineNumberTheory/SignedRemainders.lean) recovers a signed quotient modulo m by reducing its numerator modulo the divisor times m before dividing exactly.
 
 The theorem [`corrected`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticRootPrecision.lean) exhibits a signed correction for the lifted root modulo P times any divisor of the quadratic norm.
+
+The theorem [`dot_combination`](Lean/IPRADerivations/Foundations/SignedDotLinearity.lean) extends a pointwise linear relation between three signed arrays to their dot products with a common array.
+
+The theorem [`dot_action`](Lean/IPRADerivations/Foundations/SignedSymmetricAction.lean) moves a symmetric integer matrix from one side of a dot product to the other.
 
 #### Evaluating products and intertwining equations
 
