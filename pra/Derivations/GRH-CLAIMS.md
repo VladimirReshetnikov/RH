@@ -7113,6 +7113,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQuerySeparateGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySeparateGain.lean) | `gain_of_cost` applies different left and right minimizing matrices to the corrected stacks and derives the required twisted norm gain. |
 | [`GRH/Completion/OrdinaryQueryCostAt`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCostAt.lean) | `cost_of_coset_maps` shows that every successful pair of local coefficient maps passes the computed cost test. |
 | [`GRH/Completion/OrdinaryQueryCoefficientCosts`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCoefficientCosts.lean) | `rh_of_coefficient_costs_at_cutoff` reduces ordinary RH derivability to the column, nonvanishing and computed coefficient tests in every dominant generated model. |
+| [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFrame.lean) | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39013,6 +39014,8 @@ Theorem [`rh_of_coset_stacks_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheo
 [`cost_of_coset_maps`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCostAt.lean) shows that every successful pair of local coefficient maps passes the computed cost test.
 
 [`rh_of_coefficient_costs_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCoefficientCosts.lean) reduces ordinary RH derivability to the column, nonvanishing and computed coefficient tests in every dominant generated model.
+
+[`full_local_frame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFrame.lean) proves full column rank for a scaled local row basis completed by identity columns and zero rows.
 
 #### Evaluating products and intertwining equations
 
