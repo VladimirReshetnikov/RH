@@ -7110,6 +7110,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalPairClearing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairClearing.lean) | `pair_cost_floor` computes separate clearing matrices and charges only the sum of their determinant orders to the monic norm. |
 | [`Analysis/LinearAlgebra/Matrices/RationalShiftedImages`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedImages.lean) | `cost_shift` bounds the least coefficient cost by the cost of clearing a source matrix at a complementary exponent. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCoefficientGain`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoefficientGain.lean) | `pair_fits_of_maps` transfers the full signed lattice allowance to a single test on the two coefficient tables, even for maps at a lower exponent. |
+| [`GRH/Completion/OrdinaryQuerySeparateGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySeparateGain.lean) | `gain_of_cost` applies different left and right minimizing matrices to the corrected stacks and derives the required twisted norm gain. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39004,6 +39005,8 @@ Theorem [`rh_of_coset_stacks_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheo
 [`cost_shift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalShiftedImages.lean) bounds the least coefficient cost by the cost of clearing a source matrix at a complementary exponent.
 
 [`pair_fits_of_maps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoefficientGain.lean) transfers the full signed lattice allowance to a single test on the two coefficient tables, even for maps at a lower exponent.
+
+[`gain_of_cost`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySeparateGain.lean) applies different left and right minimizing matrices to the corrected stacks and derives the required twisted norm gain.
 
 #### Evaluating products and intertwining equations
 
