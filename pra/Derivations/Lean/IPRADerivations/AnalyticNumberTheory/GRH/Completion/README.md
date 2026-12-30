@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,001 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,002 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -902,6 +902,8 @@ Theorem [`GaussianWitness.coset_split`](OrdinaryQueryCosetOrders.lean) meets all
 Theorem [`GaussianWitness.coset_bound`](OrdinaryQueryCosetPrice.lean) isolates a scalar estimate for the multiplier after the cyclic Gram bound.
 
 Theorem [`rh_of_coset_price_at_cutoff`](OrdinaryQueryCosetProduct.lean) reduces ordinary RH derivability to a sufficient scalar estimate for a choice of grid and degree in each dominant generated model.
+
+Theorem [`GaussianWitness.coset_multiplier_ceiling`](OrdinaryQueryCosetSchedule.lean) bounds the multiplier order below the comparison limit by the graph schedule and the common clearing.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
