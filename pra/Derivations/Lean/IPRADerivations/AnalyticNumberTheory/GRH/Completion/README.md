@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,077 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,078 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1054,6 +1054,8 @@ The reciprocal estimate [`cyclic_saving`](OrdinaryQueryCyclicSavings.lean) uses 
 The bound [`divided_inverse`](OrdinaryQueryDividedInverse.lean) includes the level and cyclic contributions and eliminates the auxiliary exponent.
 
 The implication [`rh_of_divided_balance_at_cutoff`](OrdinaryQueryDividedBalance.lean) fixes the rank and dimension from one positive mesh and reduces the full-rank approach to a single signed inequality.
+
+The implication [`MarkedTest.split_of_restriction`](OrdinaryQueryRestrictionOrder.lean) proves the required local inequality by bounding the denominator cost on the marked span.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

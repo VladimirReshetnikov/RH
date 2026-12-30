@@ -7208,6 +7208,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryCyclicSavings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCyclicSavings.lean) | The reciprocal estimate `cyclic_saving` uses the full source power and the factor of four per place. |
 | [`GRH/Completion/OrdinaryQueryDividedInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDividedInverse.lean) | The bound `divided_inverse` includes the level and cyclic contributions and eliminates the auxiliary exponent. |
 | [`GRH/Completion/OrdinaryQueryDividedBalance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDividedBalance.lean) | The implication `rh_of_divided_balance_at_cutoff` fixes the rank and dimension from one positive mesh and reduces the full-rank approach to a single signed inequality. |
+| [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledRestriction.lean) | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |
+| [`GRH/Completion/OrdinaryQueryRestrictionOrder`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRestrictionOrder.lean) | The implication `MarkedTest.split_of_restriction` proves the required local inequality by bounding the denominator cost on the marked span. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39302,6 +39304,10 @@ The reciprocal estimate [`cyclic_saving`](Lean/IPRADerivations/AnalyticNumberThe
 The bound [`divided_inverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDividedInverse.lean) includes the level and cyclic contributions and eliminates the auxiliary exponent.
 
 The implication [`rh_of_divided_balance_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDividedBalance.lean) fixes the rank and dimension from one positive mesh and reduces the full-rank approach to a single signed inequality.
+
+The bound [`scaled_restriction_floor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledRestriction.lean) deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order.
+
+The implication [`MarkedTest.split_of_restriction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRestrictionOrder.lean) proves the required local inequality by bounding the denominator cost on the marked span.
 
 #### Evaluating products and intertwining equations
 
