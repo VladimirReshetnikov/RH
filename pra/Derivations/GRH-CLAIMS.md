@@ -7602,6 +7602,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceSums`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceSums.lean) | Theorem `trace_step` updates the partial diagonal sum for multiplication by XG. The same module updates the corresponding matrix product entry. |
 | [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceBalance`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceBalance.lean) | Theorem `trace_dot` pairs the top row for G with the constant-input column for the reduced Euler derivative to obtain the trace for XG. |
 | [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceDerivative`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceDerivative.lean) | Theorem `trace_derivative_closed` identifies the trace for XG with the coefficient of degree m−1 in G X F′ modulo a monic polynomial F of positive degree m. |
+| [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceRestart`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceRestart.lean) | Theorem `orbit_trace` extends the leading coefficient identity to multiplication by X^(s+1) G for arbitrary s. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceDerivative`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceDerivative.lean) | Theorem `reversed_moment_closed` reads the cyclotomic trace numerators in reverse order from consecutive powers starting at P−φ(P). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40490,6 +40492,10 @@ Theorem [`trace_step`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatric
 Theorem [`trace_dot`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceBalance.lean) pairs the top row for G with the constant-input column for the reduced Euler derivative to obtain the trace for XG.
 
 Theorem [`trace_derivative_closed`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceDerivative.lean) identifies the trace for XG with the coefficient of degree m−1 in G X F′ modulo a monic polynomial F of positive degree m.
+
+Theorem [`orbit_trace`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceRestart.lean) extends the leading coefficient identity to multiplication by X^(s+1) G for arbitrary s.
+
+Theorem [`reversed_moment_closed`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceDerivative.lean) reads the cyclotomic trace numerators in reverse order from consecutive powers starting at P−φ(P).
 
 #### Evaluating products and intertwining equations
 
