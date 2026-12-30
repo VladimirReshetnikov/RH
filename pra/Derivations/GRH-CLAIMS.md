@@ -7047,6 +7047,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalRestrictedPowerTables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRestrictedPowerTables.lean) | Given left inverses, invertible metrics, shared test tables and matching generator traces for the compressed tests, `compare_on_summands` equates the ambient mixed traces if the tests commute with the extended last factors. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotWeightTests`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotWeightTests.lean) | At a fixed slot, prefix and tail, `testsAt` requires equal generator traces against the compressed slot actions for every common weight column with vanishing proper radical sums. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotModel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotModel.lean) | A `slotModel` supplies LB = I, an invertible metric, tables for A, its adjoint and T, an expansion of T and commutation of BTL with the regular action. For q,p ≥ 2 and valid indices, `slotModel.commutes` gives commutation with every weighted slot action. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotModelProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotModelProduct.lean) | For prime q, d ≥ 1, p ≥ 2 and a valid section, `slotComparison_of_models` gives the marked comparison at all degrees and powers with positive second exponent from two models sharing tables and expansion coefficients and the generator tests at that section. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38759,6 +38760,13 @@ right multiplication tables for A, its adjoint and T, and
 an expansion of T. Require BTL to commute with the regular
 action. For q,p ≥ 2 and valid slot data it then commutes
 with every weighted slot action by [`slotModel.commutes`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotModel.lean).
+
+For prime q, d ≥ 1, p ≥ 2 and valid slot data, take two
+models with the same three tables and final expansion
+coefficients. Given the generator tests at this section,
+[`slotComparison_of_models`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotModelProduct.lean) compares the ambient products
+of the extended symmetrized powers and the extended last
+factors for all degrees and all positive second exponents.
 
 #### Evaluating products and intertwining equations
 
