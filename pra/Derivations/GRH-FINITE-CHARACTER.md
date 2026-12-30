@@ -1890,6 +1890,24 @@ equates the selected dimensions and the projected test determinants.
 It remains to construct the cuts and restrictions and prove the
 expansion identities and record conditions for the arithmetic traces.
 
+### Determinants from finite trace approximations
+
+Let $m$ be the sum of the two cut dimensions and $k$ the
+first selected dimension on the coarse side. For every
+degree $0 \le n \le k$, extend $K^n+(K^n)^\dagger$ and $T$
+separately on both sides. For their [power products](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceProducts.lean)
+with $0 \le i \le 2m^4$ and $1 \le j \le m^2$, give each
+section of each tensor slot a valid residue list meeting
+the [computed trace tolerance](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceApproximation.lean) throughout that section.
+The lists can vary across sections and exponents.
+
+Under the ordinary supply guard, two [generator cuts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratorDeterminant.lean)
+with common $c,\delta$ and both mean restrictions,
+these [generator tests](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceGenerators.lean) imply equality of the selected
+dimensions and of the projected test determinants by
+[`query_determinants_of_traceApproximations`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTraceDeterminant.lean).
+Constructing these inputs for the arithmetic traces remains open.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix

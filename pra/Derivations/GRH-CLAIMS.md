@@ -7016,6 +7016,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredEnergy`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredEnergy.lean) | For a resolved family at sufficient depth and a unit basis eigenrow at signature precision, a weight column satisfying the mass constraints and total squared trace error at most 1/(4T²) suffices for the filtered trace approximation at trace scale T. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceProducts`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceProducts.lean) | For prime q, d ≥ 1 and p ≥ 2, `traceProduct_rows` gives the shifted row conditions for the products AⁱTʲ on both sides, for i < N and 1 ≤ j ≤ M, from trace approximations in every slot section. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceGenerators`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceGenerators.lean) | For prime q, d ≥ 1 and p ≥ 2, `traceGenerator_rows` derives the shifted generator row tests through degree k from the finite product approximations. For combined span dimension m, the exponent ranges are 0 ≤ i ≤ 2m⁴ and 1 ≤ j ≤ m². |
+| [`GRH/Completion/OrdinaryQueryTraceDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTraceDeterminant.lean) | Under the supply guard, two generator cuts with common c and δ and both mean restrictions, `query_determinants_of_traceApproximations` gives equal selected dimensions and projected test determinants from trace approximations in every required section through the first selected dimension. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38582,6 +38583,17 @@ and its metric adjoint on each side. Use this extension
 as A and extend T separately. With exponents 0 ≤ i ≤ 2m⁴
 and 1 ≤ j ≤ m², [`traceGenerator_rows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceGenerators.lean) turns the product
 approximations into the shifted generator row conditions.
+
+For an ordinary query, assume the supply guard and two
+[generator cuts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratorDeterminant.lean) with common c and δ. Supply both mean
+restrictions and the [trace approximations](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceGenerators.lean) through the
+first selected dimension on the coarse side. The supply
+guard gives the field hypotheses for
+[`query_shiftedRows_of_traceApproximations`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTraceDeterminant.lean).
+Theorem [`query_determinants_of_traceApproximations`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTraceDeterminant.lean)
+then gives equal selected dimensions and rationally equal
+projected test determinants. Constructing the cuts and mean
+restrictions and proving the trace estimates remain open.
 
 #### Evaluating products and intertwining equations
 
