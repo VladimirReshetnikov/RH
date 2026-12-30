@@ -7087,6 +7087,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalMeasuredLattice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredLattice.lean) | Theorem `gram_order` splits the local Gram order into twice the signed row lattice order and a nonnegative residual from the integral span. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMeasuredContent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredContent.lean) | Theorem `normalized_order` accounts for the clearing once per column in the signed order and leaves the integral Gram residual unchanged. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCyclicGramPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicGramPower.lean) | Theorem `cleared_power_bound` bounds powers of the normalized Gram determinant by the cyclic factor alone. |
+| [`Analysis/LinearAlgebra/Matrices/RationalContentMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalContentMultiplier.lean) | Theorem `meets_target` prescribes a rational multiplier using signed orders of a rectangular lattice and proves the required order inequalities at all primes. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38935,6 +38936,8 @@ Theorem [`gram_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/Rati
 Theorem [`normalized_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredContent.lean) accounts for the clearing once per column in the signed order and leaves the integral Gram residual unchanged.
 
 Theorem [`cleared_power_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicGramPower.lean) bounds powers of the normalized Gram determinant by the cyclic factor alone.
+
+Theorem [`meets_target`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalContentMultiplier.lean) prescribes a rational multiplier using signed orders of a rectangular lattice and proves the required order inequalities at all primes.
 
 #### Evaluating products and intertwining equations
 
