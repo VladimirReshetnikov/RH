@@ -7524,6 +7524,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/GaussianNamedTwoSidedAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedTwoSidedAction.lean) | The theorem `apply_vector` combines scaling and left and right matrix multiplication separately at every phase. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianNamedScalarMatrix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedScalarMatrix.lean) | The theorem `of_apart` constructs the scalar action and every inverse row from one nonzero complex name and its reciprocal. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianNamedTwoSidedEntries`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedTwoSidedEntries.lean) | The theorem `left_at` identifies the column action at a flat address and verifies that it uses the same phase as the scaling and row operations. |
+| [`GRH/Completion/TerminalVacuumQuadraticGaussInput`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussInput.lean) | The theorem `shell_vector` derives the escape estimate directly for the quadratic Gauss evaluations before any matrix action. |
+| [`GRH/Completion/TerminalVacuumQuadraticGaussAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussAction.lean) | The theorem `shell_vector` gives an escape estimate for a scaled two-sided action on each supported word, with a uniform cutoff. |
+| [`GRH/Completion/TerminalVacuumTwoSidedSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTwoSidedSeries.lean) | The theorem `reciprocal_closed` proves the signed Gaussian series invertible given the phase matrices and their individual left inverses. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40253,6 +40256,12 @@ The theorem [`apply_vector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrice
 The theorem [`of_apart`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedScalarMatrix.lean) constructs the scalar action and every inverse row from one nonzero complex name and its reciprocal.
 
 The theorem [`left_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedTwoSidedEntries.lean) identifies the column action at a flat address and verifies that it uses the same phase as the scaling and row operations.
+
+The theorem [`shell_vector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussInput.lean) derives the escape estimate directly for the quadratic Gauss evaluations before any matrix action.
+
+The theorem [`shell_vector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussAction.lean) gives an escape estimate for a scaled two-sided action on each supported word, with a uniform cutoff.
+
+The theorem [`reciprocal_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTwoSidedSeries.lean) proves the signed Gaussian series invertible given the phase matrices and their individual left inverses.
 
 #### Evaluating products and intertwining equations
 

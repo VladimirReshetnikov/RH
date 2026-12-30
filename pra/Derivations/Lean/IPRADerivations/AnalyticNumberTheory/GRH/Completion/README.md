@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,097 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,100 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1094,6 +1094,12 @@ The theorem [`vector_of_inverse_rows`](TerminalVacuumQuadraticGaussMatrix.lean) 
 The theorem [`shell_vector`](TerminalVacuumQuadraticGaussGrid.lean) proves the energy estimate for each supported word from a left inverse and its quadratic Gauss evaluations.
 
 The theorem [`reciprocal_closed`](TerminalVacuumQuadraticGaussSeries.lean) constructs an inverse for the supported signed Gaussian series from a fixed matrix and a left inverse, with explicit shell counts and cutoff.
+
+The theorem [`shell_vector`](TerminalVacuumQuadraticGaussInput.lean) derives the escape estimate directly for the quadratic Gauss evaluations before any matrix action.
+
+The theorem [`shell_vector`](TerminalVacuumQuadraticGaussAction.lean) gives an escape estimate for a scaled two-sided action on each supported word, with a uniform cutoff.
+
+The theorem [`reciprocal_closed`](TerminalVacuumTwoSidedSeries.lean) proves the signed Gaussian series invertible given the phase matrices and their individual left inverses.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
