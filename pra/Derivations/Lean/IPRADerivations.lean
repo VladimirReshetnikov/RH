@@ -29056,3 +29056,7 @@ import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Gaussi
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedMatrixFamily
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedAxisAction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedAxisBox
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedAxisOperator
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedTwoSidedAction
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedScalarMatrix
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedTwoSidedEntries

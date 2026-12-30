@@ -7520,6 +7520,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/GaussianNamedMatrixFamily`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedMatrixFamily.lean) | The theorem `at_phase` supplies one matrix, its left inverse and a uniform row bound from a phase-indexed family. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianNamedAxisAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedAxisAction.lean) | The theorem `regular` constructs the vector of regular Gaussian names obtained by applying phase matrices along one array axis. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianNamedAxisBox`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedAxisBox.lean) | The theorem `transport` propagates an escape estimate on a flat array through the phase matrices by recovering each input line. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianNamedAxisOperator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedAxisOperator.lean) | The theorem `transport` keeps the flat dimension fixed and allows a different array shape for each successive square matrix action. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianNamedTwoSidedAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedTwoSidedAction.lean) | The theorem `apply_vector` combines scaling and left and right matrix multiplication separately at every phase. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianNamedScalarMatrix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedScalarMatrix.lean) | The theorem `of_apart` constructs the scalar action and every inverse row from one nonzero complex name and its reciprocal. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianNamedTwoSidedEntries`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedTwoSidedEntries.lean) | The theorem `left_at` identifies the column action at a flat address and verifies that it uses the same phase as the scaling and row operations. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40241,6 +40245,14 @@ The theorem [`at_phase`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/Ga
 The theorem [`regular`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedAxisAction.lean) constructs the vector of regular Gaussian names obtained by applying phase matrices along one array axis.
 
 The theorem [`transport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedAxisBox.lean) propagates an escape estimate on a flat array through the phase matrices by recovering each input line.
+
+The theorem [`transport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedAxisOperator.lean) keeps the flat dimension fixed and allows a different array shape for each successive square matrix action.
+
+The theorem [`apply_vector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedTwoSidedAction.lean) combines scaling and left and right matrix multiplication separately at every phase.
+
+The theorem [`of_apart`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedScalarMatrix.lean) constructs the scalar action and every inverse row from one nonzero complex name and its reciprocal.
+
+The theorem [`left_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedTwoSidedEntries.lean) identifies the column action at a flat address and verifies that it uses the same phase as the scaling and row operations.
 
 #### Evaluating products and intertwining equations
 
