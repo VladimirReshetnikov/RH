@@ -2,14 +2,14 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **467 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
+This directory contains **468 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Elementary/` | 61 | [Weighted harmonic-mean level targets, upper-window readback, and class-one balance](Elementary/WeightedLevelTargetAndClassBalance.lean). [Round harmonic weights](Elementary/HarmonicWeightRounding.lean) and [compare two meshes](Elementary/HarmonicWeightMesh.lean). Harmonic sum identities, Abel summation, and logarithmic power-of-two bounds. |
-| `PrimeReciprocals/` | 406 | [Cyclotomic-line group-norm general-rank `(r, v)` Voronoi witness packages](PrimeReciprocals/GeneralRankVoronoiCyclotomicLinePackage.lean), [cyclotomic-average norm packages](PrimeReciprocals/GeneralRankVoronoiCyclotomicNormPackage.lean), and [rounded prime-product pair packages](PrimeReciprocals/GeneralRankVoronoiRoundedPairPackage.lean). |
+| `PrimeReciprocals/` | 407 | [Right-half-plane logarithm and factorial-power majorant general-rank `(r, v)` Voronoi witness packages](PrimeReciprocals/GeneralRankVoronoiLogarithmMajorantPackage.lean), [cyclotomic-line packages](PrimeReciprocals/GeneralRankVoronoiCyclotomicLinePackage.lean), and [cyclotomic-average norm packages](PrimeReciprocals/GeneralRankVoronoiCyclotomicNormPackage.lean). |
 
 ## The endpoint of a harmonic interval
 

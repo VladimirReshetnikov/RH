@@ -1,6 +1,6 @@
 # `Analysis/Logarithm` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 119 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 120 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -123,3 +123,4 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`PositiveAxis/Bounds/DyadicLogAndRoundedRateCertificates`](PositiveAxis/Bounds/DyadicLogAndRoundedRateCertificates.lean) | Bounds | Zero-`GRH` dyadic-floor, `log x ≤ √x`, finite `log 2`, dyadic sample/order, factor-four, upper-time power, rounded prime-rate, and `CorrectedGramData` certificates (`17` theorems; completes 100% `grh=0` `PositiveAxis/Bounds/` coverage). |
 | [`PositiveAxis/Bounds/ClippedValuationAndAverageCertificates`](PositiveAxis/Bounds/ClippedValuationAndAverageCertificates.lean) | Bounds | Zero-`GRH` clipped-valuation, family row recovery, and cyclotomic-average norm certificates integrating `ClippedValue`, `ClippedFamily`, and all 13 `CyclotomicAverage/*` modules with `CorrectedGramData`. |
 | [`PositiveAxis/Bounds/CyclotomicLineAndHornerCertificates`](PositiveAxis/Bounds/CyclotomicLineAndHornerCertificates.lean) | Bounds | Zero-`GRH` cyclotomic-line, twist-action, and matrix-Horner certificates completing 100% (`85/85`) `grh=0` coverage of `Analysis/Polynomials/Valuations/` with `CorrectedGramData`. |
+| [`PositiveAxis/Bounds/RightHalfPlaneAndMercatorCertificates`](PositiveAxis/Bounds/RightHalfPlaneAndMercatorCertificates.lean) | Bounds | Zero-`GRH` right-half-plane logarithm, Mercator series, and factorial-power certificates completing 100% (`185/185`) `grh=0` coverage of `Analysis/Logarithm/` with `CorrectedGramData`. |
