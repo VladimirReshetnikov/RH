@@ -2193,6 +2193,14 @@ The construction in [`pairedPrime_of_twisted_evaluations`](Lean/IPRADerivations/
 
 The local test needs scaled dual columns for H, a denominator for Z, and table congruences after restricting L to the short columns X. All congruences use the same right matrix with u rows. A row whose weights need pᵃ to clear their denominators needs a + l digits for a final comparison modulo pˡ. The integral comparison matrix then gives the gain 2l(er − u). The test still needs arithmetic data satisfying these conditions, including the normalization of the first sums. It does not establish the real bounds or the existence of such data for all comparison primes.
 
+### Real bound for a weighted comparison map
+
+In [`short_basis_of_assembly`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAssemblyEstimate.lean) the same column lists used for the prime tests define a map B. At position j take the j-th term of each column, using zero past the end of a list. If all lengths are at most N and every resulting map has squared operator norm at most t, the sum has squared operator norm at most N²t. The proof compares each mixed term with the two corresponding diagonal terms. The estimate also holds for the metric adjoint.
+
+The comparison operator cBB* therefore has norm at most cN²t for positive c. With a nonsingular pairing the corrected determinant on k columns is nonzero and its absolute value is at most (cN²t |R|)ᵏ. The logarithmic test charges twice the logarithm of N per column and one rounding unit for the entire reciprocal ceiling. The two length caps can be checked on V and VX in the ambient metric.
+
+The test for individual components allows an empty slot or a map from a single tuple component to a single weighted class. Such a map can be bounded after fixing its first factor. This avoids a dimension factor for the other components. The application still needs a common indexing of the actual terms, bounds on their number and norms, the two ambient length estimates and a verification of the scalar inequality for the same data as the prime tests.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix

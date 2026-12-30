@@ -7271,6 +7271,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalSynthesisBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSynthesisBound.lean) | The estimate `assembly_bound` controls the scaled product of a weighted sum with its metric adjoint using the maximum list length and a common bound for the summands. |
 | [`Analysis/LinearAlgebra/Matrices/RationalOperatorPieces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorPieces.lean) | The test `pieceBounds_of_slots` handles empty slots and maps supported on a single tuple component and a single output class. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRealifiedTuple`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRealifiedTuple.lean) | The identity `realify_tuple` equates the tuple of realified metrics with the realification of the tuple metric. The theorem `realify_tuple_pieces` transfers the bounds without permuting columns. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMultiplierBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMultiplierBound.lean) | The bound `multiplier_bound_of_operator` tests a normalized determinant multiplier using a squared operator bound and a scalar inequality. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMultiplierRate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMultiplierRate.lean) | The bound `multiplier_bound_of_rates` uses logarithmic estimates for a compressed determinant and its scalar correction with one rounding charge for the reciprocal ceiling. |
+| [`Analysis/LinearAlgebra/Matrices/RationalLiftLengths`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftLengths.lean) | The theorem `completion_of_pairing` checks both column bounds in the ambient metric. The variant `completion_of_paired_pool` selects independent short columns from a larger pool. |
+| [`Analysis/LinearAlgebra/Matrices/RationalAssemblyRate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAssemblyRate.lean) | The estimate `multiplier_of_pieces` prices the list length, the squared operator bound of one piece and the two scalar factors in a normalized determinant. |
+| [`GRH/Completion/OrdinaryQueryAssemblyEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAssemblyEstimate.lean) | The estimate `short_basis_of_assembly` derives the short basis bounds from ambient column estimates and bounds on the pieces of the comparison map. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39491,6 +39496,16 @@ The estimate [`assembly_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matr
 The test [`pieceBounds_of_slots`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorPieces.lean) handles empty slots and maps supported on a single tuple component and a single output class.
 
 The identity [`realify_tuple`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRealifiedTuple.lean) equates the tuple of realified metrics with the realification of the tuple metric. The theorem `realify_tuple_pieces` transfers the bounds without permuting columns.
+
+The bound [`multiplier_bound_of_operator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMultiplierBound.lean) tests a normalized determinant multiplier using a squared operator bound and a scalar inequality.
+
+The bound [`multiplier_bound_of_rates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMultiplierRate.lean) uses logarithmic estimates for a compressed determinant and its scalar correction with one rounding charge for the reciprocal ceiling.
+
+The theorem [`completion_of_pairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftLengths.lean) checks both column bounds in the ambient metric. The variant `completion_of_paired_pool` selects independent short columns from a larger pool.
+
+The estimate [`multiplier_of_pieces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAssemblyRate.lean) prices the list length, the squared operator bound of one piece and the two scalar factors in a normalized determinant.
+
+The estimate [`short_basis_of_assembly`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAssemblyEstimate.lean) derives the short basis bounds from ambient column estimates and bounds on the pieces of the comparison map.
 
 #### Evaluating products and intertwining equations
 

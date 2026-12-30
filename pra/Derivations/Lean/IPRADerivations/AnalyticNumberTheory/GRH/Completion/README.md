@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,090 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,091 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1080,6 +1080,8 @@ The reduction [`rh_of_paired_tests_at_cutoff`](OrdinaryQueryPairedProduct.lean) 
 The test [`pairedPrime_of_mod_factor`](OrdinaryQueryPairedCongruence.lean) obtains a contribution of 2d(u − s) when the local form is integral and the u lifted short columns factor through s columns modulo pᵈ.
 
 The test [`pairedPrime_of_twisted_evaluations`](OrdinaryQueryTwistedEvaluations.lean) uses congruences on the individual tables and a shared second factor to check a comparison prime in the dual metric.
+
+The estimate [`short_basis_of_assembly`](OrdinaryQueryAssemblyEstimate.lean) derives the short basis bounds from ambient column estimates and bounds on the pieces of the comparison map.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
