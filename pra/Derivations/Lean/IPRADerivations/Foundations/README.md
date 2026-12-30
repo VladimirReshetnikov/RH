@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **815 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **816 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -623,6 +623,8 @@ At a negative threshold, [`scaled_level_credit`](SignedCeilingLevel.lean) retain
 
 For B ≥ 4 and C ≤ 2^d, [`square_reserve`](DyadicSquareReserve.lean) bounds C² times B^(N−d) by B^N when N ≥ d. It also bounds the retained fraction when N ≥ xd and x ≥ 1.
 
+The bound [`scaled_level_deductions`](SignedCeilingDeductions.lean) retains the whole units paid by a second input. The estimate `leastRow_deductions` also preserves the integral part of a fractional deduction.
+
 ## Nearest multiples
 
 [NearestMultiple](NearestMultiple.lean) compares two integer multiples
@@ -721,7 +723,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (609 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (610 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,046 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,048 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -992,6 +992,10 @@ The estimate [`cutoff_local`](TerminalPrincipalCutoff.lean) retains a common fac
 Summing over places, [`cutoff_principal`](TerminalPrincipalCutoffPlaces.lean) bounds the principal contribution using the raw class count and the factor (N−p)₊/N.
 
 The estimate [`pay_cutoff_exact`](TerminalPrincipalCutoffLoss.lean) covers the principal contribution when the remaining distance to the cutoff is small enough relative to the loss.
+
+The estimate [`level_pair_defect`](OrdinaryQueryLevelPair.lean) bounds the contribution from the valuation of the product of the two level primes. By `level_pair_early` this valuation vanishes below the far cutoff.
+
+For every prime at or above the far cutoff, [`far_order_pair_credit`](OrdinaryQueryPhaseDefect.lean) retains both the exceptional prime term and the valuation of the product of the level primes.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

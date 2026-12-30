@@ -7168,6 +7168,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/DyadicSquareReserve`](Lean/IPRADerivations/Foundations/DyadicSquareReserve.lean) | For B ≥ 4 and C ≤ 2^d, `square_reserve` bounds C² times B^(N−d) by B^N when N ≥ d. It also bounds the retained fraction when N ≥ xd and x ≥ 1. |
 | [`GRH/Completion/TerminalPrincipalCutoffPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalCutoffPlaces.lean) | Summing over places, `cutoff_principal` bounds the principal contribution using the raw class count and the factor (N−p)₊/N. |
 | [`GRH/Completion/TerminalPrincipalCutoffLoss`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalCutoffLoss.lean) | The estimate `pay_cutoff_exact` covers the principal contribution when the remaining distance to the cutoff is small enough relative to the loss. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalScaledProductBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalScaledProductBound.lean) | The inequality `scaled_product_bound` gives abs(((g/T)·y)/Z) ≤ A/B if abs(g) ≤ X, abs(y/Z) ≤ T·K/B and X·K ≤ A. |
+| [`Foundations/SignedCeilingDeductions`](Lean/IPRADerivations/Foundations/SignedCeilingDeductions.lean) | The bound `scaled_level_deductions` retains the whole units paid by a second input. The estimate `leastRow_deductions` also preserves the integral part of a fractional deduction. |
+| [`GRH/Completion/OrdinaryQueryLevelPair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLevelPair.lean) | The estimate `level_pair_defect` bounds the contribution from the valuation of the product of the two level primes. By `level_pair_early` this valuation vanishes below the far cutoff. |
+| [`GRH/Completion/OrdinaryQueryPhaseDefect`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseDefect.lean) | For every prime at or above the far cutoff, `far_order_pair_credit` retains both the exceptional prime term and the valuation of the product of the level primes. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39180,6 +39184,16 @@ For B ≥ 4 and C ≤ 2^d, [`square_reserve`](Lean/IPRADerivations/Foundations/D
 Summing over places, [`cutoff_principal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalCutoffPlaces.lean) bounds the principal contribution using the raw class count and the factor (N−p)₊/N.
 
 The estimate [`pay_cutoff_exact`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalCutoffLoss.lean) covers the principal contribution when the remaining distance to the cutoff is small enough relative to the loss.
+
+For positive T and B, [`scaled_product_bound`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalScaledProductBound.lean)
+bounds the absolute value of ((g/T)·y)/Z by A/B whenever |g| ≤ X,
+|y/Z| ≤ TK/B and XK ≤ A.
+
+The bound [`scaled_level_deductions`](Lean/IPRADerivations/Foundations/SignedCeilingDeductions.lean) retains the whole units paid by a second input. The estimate `leastRow_deductions` also preserves the integral part of a fractional deduction.
+
+The estimate [`level_pair_defect`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLevelPair.lean) bounds the contribution from the valuation of the product of the two level primes. By `level_pair_early` this valuation vanishes below the far cutoff.
+
+For every prime at or above the far cutoff, [`far_order_pair_credit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseDefect.lean) retains both the exceptional prime term and the valuation of the product of the level primes.
 
 #### Evaluating products and intertwining equations
 
