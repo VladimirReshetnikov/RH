@@ -28774,3 +28774,5 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwistedRowSums
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwistedPairing
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalEnergyIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDualIntegral
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEvaluationGram
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalNormalizedEvaluations

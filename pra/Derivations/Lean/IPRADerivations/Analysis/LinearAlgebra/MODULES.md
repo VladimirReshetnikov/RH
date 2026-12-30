@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,897 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,899 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -158,6 +158,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalNormalizedImages`](Matrices/RationalNormalizedImages.lean) | Invariant subspaces | The comparison `normalized_similarity` constructs Q⁻¹P from equal normalized images and computes its multiplier as a quotient of the two Gram multipliers. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTwistedRowSums`](Matrices/RationalTwistedRowSums.lean) | Invariant subspaces | The identity `twisted_image` reduces the normalized adjoint image to a common table when the first sums agree after complex scaling and the second factors are shared. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTwistedPairing`](Matrices/RationalTwistedPairing.lean) | Invariant subspaces | The comparison `twisted_pairing` computes the ratio between paired forms of two weighted assemblies from their first sums, allowing different ambient dimensions and class counts. |
+| [`Analysis/LinearAlgebra/Matrices/RationalEvaluationGram`](Matrices/RationalEvaluationGram.lean) | Invariant subspaces | The formula `evaluation_gram` represents a weighted pairing in the dual metric on evaluation columns before applying the inverse form. |
+| [`Analysis/LinearAlgebra/Matrices/RationalNormalizedEvaluations`](Matrices/RationalNormalizedEvaluations.lean) | Invariant subspaces | The comparison `twisted_evaluations` uses the weighted tables directly at the second twist, avoiding the construction of a second ambient metric and lift. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

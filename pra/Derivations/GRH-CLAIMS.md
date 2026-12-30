@@ -7255,6 +7255,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalTwistedPairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTwistedPairing.lean) | The comparison `twisted_pairing` computes the ratio between paired forms of two weighted assemblies from their first sums, allowing different ambient dimensions and class counts. |
 | [`Analysis/LinearAlgebra/Local/RationalEnergyIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEnergyIntegral.lean) | The bound `scaled_energy_form_cost` controls the cost of a weighted operator using scaled dual columns and a common denominator for the ambient metric. |
 | [`Analysis/LinearAlgebra/Local/RationalDualIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDualIntegral.lean) | The criterion `integral_dual_metric` proves integrality of a scaled inverse metric from scaled dual columns without an ambient denominator test. |
+| [`Analysis/LinearAlgebra/Matrices/RationalEvaluationGram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEvaluationGram.lean) | The formula `evaluation_gram` represents a weighted pairing in the dual metric on evaluation columns before applying the inverse form. |
+| [`Analysis/LinearAlgebra/Matrices/RationalNormalizedEvaluations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalizedEvaluations.lean) | The comparison `twisted_evaluations` uses the weighted tables directly at the second twist, avoiding the construction of a second ambient metric and lift. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39443,6 +39445,10 @@ The comparison [`twisted_pairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/M
 The bound [`scaled_energy_form_cost`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEnergyIntegral.lean) controls the cost of a weighted operator using scaled dual columns and a common denominator for the ambient metric.
 
 The criterion [`integral_dual_metric`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDualIntegral.lean) proves integrality of a scaled inverse metric from scaled dual columns without an ambient denominator test.
+
+The formula [`evaluation_gram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEvaluationGram.lean) represents a weighted pairing in the dual metric on evaluation columns before applying the inverse form.
+
+The comparison [`twisted_evaluations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalizedEvaluations.lean) uses the weighted tables directly at the second twist, avoiding the construction of a second ambient metric and lift.
 
 #### Evaluating products and intertwining equations
 
