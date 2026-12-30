@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,900 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,902 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -885,6 +885,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxSupport`](ArithmeticFunctions/Ramanujan/TraceBoxSupport.lean) | Ramanujan sums | The theorem `coefficients` recovers the integral coefficients from each accepted slot using the Ramanujan matrix. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPairing`](ArithmeticFunctions/Ramanujan/TraceBoxPairing.lean) | Ramanujan sums | The theorem `trace_at` identifies each binary summand for two supported words with the reduced quadratic trace quotient. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxArrays`](ArithmeticFunctions/Ramanujan/TraceBoxArrays.lean) | Ramanujan sums | The theorem `accepts_of_admissible` carries both congruences from the original coefficient array to any representing word. The converse recovers both tests on the array. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxComponents`](ArithmeticFunctions/Ramanujan/TraceBoxComponents.lean) | Ramanujan sums | The theorem `trace_on_input` computes one pairing summand on the integral columns that present the original arrays. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxCharacter`](ArithmeticFunctions/Ramanujan/TraceBoxCharacter.lean) | Ramanujan sums | The theorem `pairing_on_arrays` identifies the binary exponent on supported words with the sum of trace digits computed directly from their integral coordinates, reduced modulo two. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Convolution`](ArithmeticFunctions/Ramanujan/Convolution.lean) | Ramanujan sums | For fixed cutoff `q + 1` and frequency `k`, `total_product` proves multiplicativity on positive coprime arguments of the signed Möbius convolution with `h ↦ h [h ∣ k]`. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConvolutionRows`](ArithmeticFunctions/Ramanujan/ConvolutionRows.lean) | Ramanujan sums | Read the two signs of the convolution term by term. `total_parts` identifies `total q q k` with the signed Ramanujan sum at modulus `q`. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimePowerTerms`](ArithmeticFunctions/Ramanujan/PrimePowerTerms.lean) | Ramanujan sums | For prime `p ≤ q`, `term_delta` leaves just the positive term at divisor one and the negative term at divisor `p` in the convolution for `p^(e + 1)`. |

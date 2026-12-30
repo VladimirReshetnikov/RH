@@ -7571,6 +7571,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`DiophantineNumberTheory/QuadraticTraceDigitCongruence`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceDigitCongruence.lean) | The theorem `readDigit_congr` makes the trace digit independent of the natural representatives chosen for each of the four input columns. |
 | [`DiophantineNumberTheory/QuadraticTraceRecovery`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceRecovery.lean) | The theorem `recover_pair` recovers any independent integral presentation of a pair of accepted columns. |
 | [`Combinatorics/SignedBoxDecoded`](Lean/IPRADerivations/Combinatorics/SignedBoxDecoded.lean) | The theorem `canonical_address` identifies every selected address for a given array with its canonical radius and rank. |
+| [`DiophantineNumberTheory/QuadraticTraceSufficiency`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceSufficiency.lean) | The theorem `check_of_split` deduces both column tests from a quadratic decomposition and a dual vector. |
+| [`ArithmeticFunctions/Ramanujan/TraceBoxComponents`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxComponents.lean) | The theorem `trace_on_input` computes one pairing summand on the integral columns that present the original arrays. |
+| [`ArithmeticFunctions/Ramanujan/TraceBoxCharacter`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxCharacter.lean) | The theorem `pairing_on_arrays` identifies the binary exponent on supported words with the sum of trace digits computed directly from their integral coordinates, reduced modulo two. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40397,6 +40400,12 @@ The theorem [`readDigit_congr`](Lean/IPRADerivations/DiophantineNumberTheory/Qua
 The theorem [`recover_pair`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceRecovery.lean) recovers any independent integral presentation of a pair of accepted columns.
 
 The theorem [`canonical_address`](Lean/IPRADerivations/Combinatorics/SignedBoxDecoded.lean) identifies every selected address for a given array with its canonical radius and rank.
+
+The theorem [`check_of_split`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceSufficiency.lean) deduces both column tests from a quadratic decomposition and a dual vector.
+
+The theorem [`trace_on_input`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxComponents.lean) computes one pairing summand on the integral columns that present the original arrays.
+
+The theorem [`pairing_on_arrays`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxCharacter.lean) identifies the binary exponent on supported words with the sum of trace digits computed directly from their integral coordinates, reduced modulo two.
 
 #### Evaluating products and intertwining equations
 
