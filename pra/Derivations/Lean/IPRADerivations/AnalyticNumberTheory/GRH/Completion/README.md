@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,058 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,060 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1016,6 +1016,10 @@ For B ≥ 1 and L ≥ B times the far cutoff, [`GaussianWitness.phase_multiplier
 Given the scalar comparison, [`phase_bound`](OrdinaryQueryPhaseAllowance.lean) proves that the product of the divided phase determinant and the multiplier is nonzero and fits the two column bounds.
 
 The implication [`rh_of_phase_price_at_cutoff`](OrdinaryQueryPhaseProduct.lean) requires a grid and a positive power satisfying the multiplier inequality in each dominant generated model.
+
+The estimate [`factors_reciprocal`](TerminalRateDiagramReciprocal.lean) bounds the reciprocal of the full product of diagram factors by the sum of their negative logarithmic prices.
+
+The logarithmic estimate [`inverse_at_price`](TerminalRateDiagramInversePrice.lean) combines the reciprocal diagram factors, the period, the discriminant and the exceptional prime.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

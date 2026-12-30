@@ -7185,6 +7185,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryPhaseUnder`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseUnder.lean) | For B ≥ 1 and L ≥ B times the far cutoff, `GaussianWitness.phase_multiplier_under` bounds the phase multiplier at the clearing power by the difference of the two weighted prime sums on that mesh. |
 | [`GRH/Completion/OrdinaryQueryPhaseAllowance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseAllowance.lean) | Given the scalar comparison, `phase_bound` proves that the product of the divided phase determinant and the multiplier is nonzero and fits the two column bounds. |
 | [`GRH/Completion/OrdinaryQueryPhaseProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseProduct.lean) | The implication `rh_of_phase_price_at_cutoff` requires a grid and a positive power satisfying the multiplier inequality in each dominant generated model. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalColumnRates`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalColumnRates.lean) | For two groups of columns, `inverse_columns` combines the reciprocal rates with a shared divisor and a per-column saving. The lemma `under_drop_factor` cancels a common factor in the mesh. The theorem `bounded_divide_of_joint_rate` converts the combined rates to a size bound after division by a reciprocal ceiling. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalReciprocalProductSum`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalReciprocalProductSum.lean) | The estimate `under_reciprocal_product` adds nonnegative lower bounds on the logarithms of positive factors without any rounding loss. |
+| [`GRH/Completion/TerminalRateDiagramReciprocal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramReciprocal.lean) | The estimate `factors_reciprocal` bounds the reciprocal of the full product of diagram factors by the sum of their negative logarithmic prices. |
+| [`GRH/Completion/TerminalRateDiagramInversePrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramInversePrice.lean) | The logarithmic estimate `inverse_at_price` combines the reciprocal diagram factors, the period, the discriminant and the exceptional prime. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39233,6 +39237,14 @@ For B ≥ 1 and L ≥ B times the far cutoff, [`GaussianWitness.phase_multiplier
 Given the scalar comparison, [`phase_bound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseAllowance.lean) proves that the product of the divided phase determinant and the multiplier is nonzero and fits the two column bounds.
 
 The implication [`rh_of_phase_price_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseProduct.lean) requires a grid and a positive power satisfying the multiplier inequality in each dominant generated model.
+
+For two groups of columns, [`inverse_columns`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalColumnRates.lean) combines the reciprocal rates with a shared divisor and a per-column saving. The lemma `under_drop_factor` cancels a common factor in the mesh. The theorem `bounded_divide_of_joint_rate` converts the combined rates to a size bound after division by a reciprocal ceiling.
+
+The estimate [`under_reciprocal_product`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalReciprocalProductSum.lean) adds nonnegative lower bounds on the logarithms of positive factors without any rounding loss.
+
+The estimate [`factors_reciprocal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramReciprocal.lean) bounds the reciprocal of the full product of diagram factors by the sum of their negative logarithmic prices.
+
+The logarithmic estimate [`inverse_at_price`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramInversePrice.lean) combines the reciprocal diagram factors, the period, the discriminant and the exceptional prime.
 
 #### Evaluating products and intertwining equations
 
