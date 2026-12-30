@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **252 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **254 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
 
 For `c ≥ 1`, [write `2c−1` as four squares](FourSquaresTwice.lean) using
 the witnesses for the predecessor of `2c`.
@@ -88,6 +88,10 @@ The necessary divisibility tests also hold when the modulus, the scalar or the r
 [Cancelling a scale factor](LinearCongruenceScale.lean) can change the modulus. If `t ≥ 1` and `g t ∣ q`, then `t x ≡ t y (mod q)` implies `x ≡ y (mod g)`. The proof of `rem_of_scaled_all` first reduces modulo `g t`, then cancels `t` from an equality of natural numbers. It also covers zero moduli.
 
 The theorem [`exact_digit`](SignedRemainders.lean) recovers a signed quotient modulo m by reducing its numerator modulo the divisor times m before dividing exactly.
+
+The theorem [`expansion`](QuadraticTracePairing.lean) expands the trace numerator using two exact column divisions for a symmetric integer matrix.
+
+The theorem [`digit`](QuadraticTraceDigit.lean) computes the quadratic trace quotient modulo a divisor of the norm from two reduced vectors.
 
 ## Catalog and ledgers
 

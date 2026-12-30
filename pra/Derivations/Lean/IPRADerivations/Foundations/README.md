@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **821 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **822 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -730,6 +730,8 @@ The theorem [`read_tag`](VariableBlockTags.lean) recovers the block and slot fro
 The theorem [`dot_combination`](SignedDotLinearity.lean) extends a pointwise linear relation between three signed arrays to their dot products with a common array.
 
 The theorem [`dot_action`](SignedSymmetricAction.lean) moves a symmetric integer matrix from one side of a dot product to the other.
+
+The theorem [`dot_remainder`](SignedDotRemainder.lean) reduces a signed dot product to a sum of products of natural digits modulo any positive integer.
 
 ## Catalog and ledgers
 
