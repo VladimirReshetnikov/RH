@@ -7061,6 +7061,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryCorrespondences`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCorrespondences.lean) | At a model point under the supply guard, `query_determinants_of_correspondences` gives equal selected dimensions and projected test determinants from weighted trace approximations for each degree. The auxiliary cuts can vary with each list index. |
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedAdjoints`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedAdjoints.lean) | If a permutation pairs two lists of matrices by the adjoint law, `adjoints_weighted` transports the coefficients by its inverse, even for a singular form. |
 | [`Analysis/LinearAlgebra/Matrices/RationalActionAdjointTables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionAdjointTables.lean) | For an action closed under adjoints by a permutation, `testTables_of_adjoint_action` constructs all three transition tables from expansions of just the two original operators and a nonsingular form. |
+| [`Analysis/RationalArithmetic/PrimeDivisibility/AbsolutePrimeSupport`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/AbsolutePrimeSupport.lean) | For nonzero x, y and z in a generated model, `absCross_divide_of_support` proves abs(x/z) ≤ abs(y/z) from vₚ(x) ≤ vₚ(y) at the primes dividing abs(num x) · den y. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38845,6 +38846,13 @@ error bounds remain open.
 If a permutation pairs two lists of matrices by the adjoint law, [`adjoints_weighted`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedAdjoints.lean) transports the coefficients by its inverse, even for a singular form.
 
 For an action closed under adjoints by a permutation, [`testTables_of_adjoint_action`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionAdjointTables.lean) constructs all three transition tables from expansions of just the two original operators and a nonsingular form.
+
+For nonzero x and y, the inequality vₚ(x) ≤ vₚ(y)
+[holds automatically](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/AbsolutePrimeSupport.lean) outside the primes dividing
+abs(num x) · den y. In a generated model, if the same inequality
+holds at those primes, [`absCross_divide_of_support`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/AbsolutePrimeSupport.lean)
+gives abs(x/z) ≤ abs(y/z) for any nonzero z. The common
+division introduces no further tests.
 
 #### Evaluating products and intertwining equations
 
