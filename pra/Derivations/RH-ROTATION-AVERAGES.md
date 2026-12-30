@@ -453,10 +453,36 @@ the equality of observation three with $D(w_*)$. Its real part is at
 least one. The conclusion gives fast names for the series and its
 reciprocal and proves that their product is equivalent to one.
 
-This proves the arithmetic selection and inversion for rational times.
-Applying it to the common vacuum still requires the support enumeration,
-the sign identity, the quadratic lower bound and control of any
-approximation of the real times $\|Z_i\|^2/4$.
+### Varying observations of real times
+
+The second closed derivation
+[`GaussianNamedTimeShell.inverse_closed`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeInverse.lean)
+allows a time to be a fast name. A single primitive recursive program
+$f$ reads an address $t$ supplied by the entry and returns a rational
+observation at the requested precision. Give natural bounds $J\le U$
+at each entry. Every observation must lie on the nonnegative real
+axis, be at least $J$ and have modulus at most $2U$. Every shell
+$r\ge R$ must have at most $(2r+1)^N$ terms with $J\ge(2N+1)r$.
+
+For a requested exponential sample, the program reads the time at
+the precision prescribed by the exponential evaluator. Its Taylor
+degree is at least $U$. Comparing with the degree-$J$ sum at $J$
+gives a [lower bound of $2^J$](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeLower.lean).
+The [reciprocal sampler](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeDecay.lean)
+therefore has modulus at most $2^{-J}$ at every precision. The theorem
+`GaussianNamedTime.value` identifies it with the exponential of the
+negated time. Only $U$ and $t$ enter the sampler. The lower bound $J$
+is used in the proof.
+
+The finite sign selection works for either sampler because it reads
+the same amplitudes as the tested observation. Later calls may use
+different rational times. The regularity proof compares those calls
+with the word fixed.
+
+For the common vacuum, the outstanding work is to enumerate the
+support, identify the signs and construct the time names for
+$\|Z_i\|^2/4$ with the required bounds. A lower bound on the limiting
+real alone does not supply the bound on every observation.
 
 ## Open steps for the theta construction
 
@@ -481,7 +507,7 @@ $$
 
 The vector $y_\gamma$ is the adelic image of the rational vector
 $\gamma$. For the binary construction above, derive the finite
-coordinates, the parity table and the rational decay weights from the
+coordinates, the parity table and the decay weights from the
 arithmetic data in iPRA. Verify the signed shell hypotheses for the
 common reference. Construct the mixed sums and
 control the error in the normalized product. All mixed sums in that
