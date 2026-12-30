@@ -7069,6 +7069,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryProjectedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectedProduct.lean) | Theorem `rh_of_projected_products_at_cutoff` reduces the ordinary RH criterion to a single projected product in each dominant model. Correspondence comparisons let each prime use a separate marked test. |
 | [`Analysis/RationalArithmetic/OrderBounds/RationalNormalizedProduct`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalNormalizedProduct.lean) | For b ≥ 1, `normalized_product_bound` gives abs((g·y)/Z) ≤ a/b from abs(g) ≤ a/b and abs(y/Z) ≤ 1. |
 | [`GRH/Completion/OrdinaryQueryFramedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedProduct.lean) | Theorem `MarkedTest.product_of_frame` gives the required product bound from a weighted Gram presentation of the projected determinant and a bound on the multiplier relative to the prescribed lift. |
+| [`GRH/Completion/OrdinaryQueryIntegralProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIntegralProduct.lean) | Theorem `rh_of_integral_products_at_cutoff` reduces the arithmetic estimate to local changes of basis. The transformed matrix must be integral at the prime and the two outside determinants must fit the sampled order. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38881,6 +38882,8 @@ For the rational code u = (g·y)/Z, [`normalized_product_bound`](Lean/IPRADeriva
 gives |num(u)|·b ≤ den(u)·a.
 
 Theorem [`MarkedTest.product_of_frame`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedProduct.lean) gives the required product bound from a weighted Gram presentation of the projected determinant and a bound on the multiplier relative to the prescribed lift.
+
+Theorem [`rh_of_integral_products_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIntegralProduct.lean) reduces the arithmetic estimate to local changes of basis. The transformed matrix must be integral at the prime and the two outside determinants must fit the sampled order.
 
 #### Evaluating products and intertwining equations
 

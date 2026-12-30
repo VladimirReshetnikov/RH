@@ -1962,6 +1962,45 @@ equates the target moments.
 dimensions and projected test determinants. Constructing the
 paired approximations for the arithmetic query remains open.
 
+### One projected product for all primes
+
+Fix a dominant generated model and the ordinary query at the cutoff.
+Choose positive rank $r$, dimension $v$, degree $e$ and mesh parameter $M$.
+The rank must satisfy $r\le v$ and the ordinary rank fraction test.
+Let $g$ be the projected determinant of one marked test, $y$ a nonzero
+rational factor, $Q=gy$ and $Z$ the prescribed lift.
+
+For the real estimate, present $g$ as the Gram determinant of a
+nonsingular frame with positive weights. Bound the squared column
+norms by the short ratio $S$ on the first $er$ columns and the
+auxiliary ratio $A$ on the remaining $e(v-r)$ columns. Both ratios
+are determined by the query. Hadamard and $|y/Z|\le 1$ give
+$$
+  0 < |Q/Z| \le S^{er} A^{e(v-r)}.
+$$
+
+Let $N=1+\mathrm{far}+\operatorname{den}(Q)$ and let $X$ be the
+product with the least sampled order $o_p$ at each prime below $N$.
+Only primes below $N$ dividing
+$|\operatorname{num}(X)|\operatorname{den}(Q)$ need a local check.
+Among those, a prime outside the small nonsplit set is automatic
+if it does not divide $\operatorname{den}(Q)$.
+
+At each remaining prime use the original projected matrix or
+choose a new one $B$ with the correspondence comparisons above.
+In either case $\det B=g$. Find two nonsingular matrices $U,V$
+such that $UBV$ is integral at $p$ and
+$$
+  o_p + v_p(\det U)+v_p(\det V)\le v_p(y).
+$$
+Taking determinants gives $o_p\le v_p(Q)$. Thus $Q/X$ is a nonzero
+integer and $|X/Z|\le |Q/Z|$. The prescribed pair $(X/Z,Z)$ now
+has both the required real estimate and the sampled prime estimates.
+
+The theorem [`rh_of_integral_products_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIntegralProduct.lean) combines these steps.
+It still requires the ranks, the real frame and multiplier, and the local
+matrices with their comparison and integrality proofs in every such model.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix
