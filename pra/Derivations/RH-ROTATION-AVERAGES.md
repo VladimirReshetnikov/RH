@@ -83,34 +83,75 @@ $R\ge1,c\ge6,e\ge3$. It also needs a nonsingular metric and a
 for a fixed full-column-rank matrix. The recovery error must fit the
 rational separation bound. A large grid alone gives no such guarantee.
 
-## Proposed construction of the inputs
+## Leading minors as amplitude polynomials
 
-These steps are open in iPRA. They indicate where to use the ordinary
-Lean development and which quantitative bounds still need proofs.
-
-**Expand the leading minors before choosing a grid.** The source
+The source
 [order on the signed basis](../../grh/Lean/grh/src/New/OneLift/ComparisonOperator/ExchangeData.lean)
 assigns $-1-j$ on the positive side and $j$ on the negative side. The
 [highest vector](../../grh/Lean/grh/src/New/UpperBound/Objects/AuxiliaryPair.lean)
-is a product of leading minors. Consider an $s$-row factor $Y$ and an
-$n$-by-$s$ factor $M$ on one sign block. For a diagonal circle with
-column weights $j+\delta$ the normalized minor is
+is a product of leading minors. The following finite matrix identities
+are proved in iPRA for Gaussian rational entries.
+
+Let $Y$ be $s$ by $n$ and $M$ be $n$ by $s$, with $1\le n$ and $s\le n$.
+For a nonnegative integer $\delta$ put $w=\sum_{i<s}(i+\delta)$.
+The theorem
+[`determinant_rotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianRotatedCauchyBinet.lean)
+proves
 
 $$
-z^{-\sum_{i<s}(i+\delta)}
-  \det(Y\,\mathrm{diag}(z^{j+\delta})M)
-=\sum_{j_0<\cdots<j_{s-1}}
+\det(Y\,\mathrm{diag}(z^{j+\delta})M)=z^w P(z),\qquad
+P(z)=\sum_{0\le j_0<\cdots<j_{s-1}<n}
  z^{\sum_{i<s}(j_i-i)}\det(Y_{:,J})\det(M_{J,:}).
 $$
 
-For $z\ne0$ this follows by Cauchy–Binet. Each $j_i$ lies between
-$i$ and $n-s+i$. Thus the right side extends to a polynomial of degree
-at most $s(n-s)$ and its only constant contribution is the initial
-segment. This works even when an intermediate leading minor vanishes.
-Start from [`rectangular_cauchy_binet_all`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/RowCauchyBinet.lean)
-and [`minor_product`](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/TerminalFillingMinorAction.lean).
-One must still identify the translated oscillator action with these
-factors and show that the quadratic exponential has positive circle weights.
+The code computes $P$ before evaluating at $z$. It never divides by
+$z$ or by a minor. Here are the two bounds behind the construction.
+
+* Each $j_i$ lies between $i$ and $n-s+i$. The proof of
+  [`displacement_le`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianIncreasingDisplacement.lean)
+  gives the degree bound $s(n-s)$. The [coefficient list](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorPolynomial.lean)
+  uses $1+s(n-s)$ slots even though the sum scans $n^s$ words.
+* Only the [initial segment](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialWord.lean)
+  has displacement zero among increasing words. Thus
+  [`at_zero`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorProjection.lean)
+  gives $P(0)=\det(Y_{:,[s]})\det(M_{[s],:})$, where $[s]=\{0,\ldots,s-1\}$.
+  The statement includes singular leading blocks and the empty selection.
+
+For a [product of these determinants](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianProductOfMinors.lean),
+`chain_rotation` adds their initial weights and `chain_length` adds their
+degree bounds. At zero, `chain_center` separates the product of the
+left leading minors from the product of the right leading minors.
+If these two products equal $a_j$ and $b_i$ respectively,
+[`amplitude_rotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorAmplitude.lean)
+computes the higher amplitude coefficients for the exponential family
+above. The [uniform version](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianUniformMinorAmplitudes.lean)
+constructs both profiles when the left matrices depend on the summand
+$j$, the right matrices depend on the row $i$, and the dimensions and
+shifts depend only on the shared input. For factors indexed by $t$,
+its degree budget and initial weight are
+
+$$
+m=\sum_t s_t(n_t-s_t),\qquad
+w=\sum_t\sum_{l<s_t}(l+\delta_t).
+$$
+
+Thus the same amplitude width works across the family. This requires
+proving that the theta data admit this separation, including the
+finite-coordinate factors and phases.
+
+The [exponent constructor](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianPositiveExponent.lean)
+handles $D_{ij}(z)=\sum_{t<R_{ij}} c_{ijt} z^{1+e_{ijt}}$ when
+$e_{ijt}\le d(x)$. The count, coefficients and individual exponents
+may vary across the samples. The width parameter for the exponential
+family is $r=1+d(x)$, so $D_{ij}(0)=0$ by construction.
+
+## Open steps for the theta construction
+
+**Identify the action.** Show that the translated oscillator action
+has these leading-minor factors and the quadratic exponential has
+strictly positive circle weights. Include the scalar prefactor, its
+normalization and all errors from approximating the data by rationals.
+The matrix identities alone give no estimate for the theta series.
 
 **Replace a functional by samples.** For a common translated vacuum
 $f'=\rho(x)\mathrm{vac}$ the ordinary Lean lemmas
