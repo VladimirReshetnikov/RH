@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **212 Lean modules** (mostly in `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
+This directory contains **215 Lean modules** (mostly in `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
 
 [Gaussian rational exponentials](StandardGaussianExponential.lean) interpret the finite scalar sum and its cutoff in the standard model. [Moving Taylor sums](ComplexExponentialTaylor.lean) converge as the inputs converge and the cutoff grows.
 
@@ -90,7 +90,7 @@ affine substitution to evaluate the same moment table at every displaced argumen
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Estimates/` | 37 | [Bound each sample of an exponential on a larger disk](Estimates/Magnitude/GaussianExponentialSampleBounds.lean). Lipschitz and magnitude bounds for the exponential function. |
+| `Estimates/` | 40 | [Bound each sample of an exponential on a larger disk](Estimates/Magnitude/GaussianExponentialSampleBounds.lean). Lipschitz and magnitude bounds for the exponential function. |
 | `FiniteSeries/` | 70 | Scalar terms, majorants, tails, binomial comparisons, and diagonal products. |
 | `IntegerPowers/` | 7 | Integer-power identities and estimates. |
 | `RationalPowers/` | 5 | [Dyadic weights](RationalPowers/RootWeight.lean) for reciprocal rational powers. [Compare adjacent weights](RationalPowers/RootWeightAdjacent.lean) for exponents up to one. |
@@ -188,6 +188,12 @@ The closed derivation [`inverse_closed`](Estimates/Shells/GaussianSignedShellInv
 The lemma [`sample_lower`](Estimates/Shells/GaussianNamedTimeLower.lean) bounds every positive exponential sample below by 2ᴶ when all observations of its real input are at least J and the radius covers J.
 
 The theorem [`decay_bound_closed`](Estimates/Shells/GaussianNamedTimeDecay.lean) bounds each reciprocal sample by 2⁻ᴶ. The sampler represents the exponential of the negated time.
+
+The theorem [`entry_bound`](Estimates/Shells/GaussianNamedTimeEntries.lean) controls the weighted squared modulus of a sampled exponential using the lower bound supplied at its slot.
+
+The estimate [`shell_bound`](Estimates/Shells/GaussianNamedTimeShell.lean) absorbs the entire box volume when every time on shell r is at least (2N+1)r.
+
+The closed derivation [`inverse_closed`](Estimates/Shells/GaussianNamedTimeInverse.lean) constructs a reciprocal for signed Gaussian shells whose times are given by fast real names with certified sample bounds.
 
 ## Catalog and related ledgers
 

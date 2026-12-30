@@ -7467,6 +7467,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Exponential/Estimates/Shells/GaussianSignedShellInverse`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellInverse.lean) | The closed derivation `inverse_closed` constructs a reciprocal of the signed Gaussian series for any sign table satisfying the diagonal sign convention. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianNamedTimeLower`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeLower.lean) | The lemma `sample_lower` bounds every positive exponential sample below by 2ᴶ when all observations of its real input are at least J and the radius covers J. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianNamedTimeDecay`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeDecay.lean) | The theorem `decay_bound_closed` bounds each reciprocal sample by 2⁻ᴶ. The sampler represents the exponential of the negated time. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianNamedTimeEntries`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeEntries.lean) | The theorem `entry_bound` controls the weighted squared modulus of a sampled exponential using the lower bound supplied at its slot. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianNamedTimeShell`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeShell.lean) | The estimate `shell_bound` absorbs the entire box volume when every time on shell r is at least (2N+1)r. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianNamedTimeInverse`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeInverse.lean) | The closed derivation `inverse_closed` constructs a reciprocal for signed Gaussian shells whose times are given by fast real names with certified sample bounds. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40079,6 +40082,12 @@ The closed derivation [`inverse_closed`](Lean/IPRADerivations/Analysis/Exponenti
 The lemma [`sample_lower`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeLower.lean) bounds every positive exponential sample below by 2ᴶ when all observations of its real input are at least J and the radius covers J.
 
 The theorem [`decay_bound_closed`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeDecay.lean) bounds each reciprocal sample by 2⁻ᴶ. The sampler represents the exponential of the negated time.
+
+The theorem [`entry_bound`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeEntries.lean) controls the weighted squared modulus of a sampled exponential using the lower bound supplied at its slot.
+
+The estimate [`shell_bound`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeShell.lean) absorbs the entire box volume when every time on shell r is at least (2N+1)r.
+
+The closed derivation [`inverse_closed`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeInverse.lean) constructs a reciprocal for signed Gaussian shells whose times are given by fast real names with certified sample bounds.
 
 #### Evaluating products and intertwining equations
 
