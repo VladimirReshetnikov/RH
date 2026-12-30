@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,992 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,994 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1967,6 +1967,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalTraceRepresented`](Gram/RationalTraceRepresented.lean) | Trace orders | For trace order index data in a context true at a model point, `IndexData.represented_dvd` proves that every represented quotient size divides the computed index order there. |
 | [`Analysis/LinearAlgebra/Gram/Frobenius/GaussianEnergyScaling`](Gram/Frobenius/GaussianEnergyScaling.lean) | Frobenius norm estimates | The result `energy_scale_of` transfers entrywise scaling of squared magnitudes to rectangular matrix energy, including empty matrices. |
 | [`Analysis/LinearAlgebra/Gram/Frobenius/GaussianRotationEnergy`](Gram/Frobenius/GaussianRotationEnergy.lean) | Frobenius norm estimates | The identity `rotate_energy` preserves matrix energy when each column is multiplied by a power of a unit scalar. |
+| [`Analysis/LinearAlgebra/Gram/Frobenius/GaussianScaledPairingCaps`](Gram/Frobenius/GaussianScaledPairingCaps.lean) | Frobenius norm estimates | The estimate `pairing_square` bounds the squared magnitude of the Frobenius pairing by the product of energies without division. |
+| [`Analysis/LinearAlgebra/Gram/Frobenius/GaussianPairingRadius`](Gram/Frobenius/GaussianPairingRadius.lean) | Frobenius norm estimates | The lemma `contracted_radius` controls a pairing by a rational contraction factor and the arithmetic mean of two energy bounds. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/RowWeightedGram`](Determinants/CauchyBinet/RowWeightedGram.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (A, B, C0–C2) | object iPRA. Constructs the literal weighted conjugate transpose and Gram matrix for the terminal row table, with exact weighted finite-sum readback for every Gram entry. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/RowSubspaceSupport`](Determinants/CauchyBinet/RowSubspaceSupport.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (A, B, C0–C2) | object iPRA. Completes any presented full-rank Gaussian rational subspace by the actual free pivots, certifies a right inverse of its transposed frame, and reads the exact restricted table. The ambient weighted product bounds the nonzero minor support on this original subspace. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/RowRightMapMask`](Determinants/CauchyBinet/RowRightMapMask.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (A, B, C0–C2) | object iPRA. Reads masking and rectangular right maps through the same scalar cells and proves their computed ranks agree. A presented right inverse preserves each masked rank. |

@@ -7410,6 +7410,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/GaussianQuadraticPairingExponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianQuadraticPairingExponent.lean) | The theorem `pairing_exponent` identifies that polynomial with a Frobenius pairing after a right multiplication. |
 | [`Analysis/LinearAlgebra/Gram/Frobenius/GaussianEnergyScaling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianEnergyScaling.lean) | The result `energy_scale_of` transfers entrywise scaling of squared magnitudes to rectangular matrix energy, including empty matrices. |
 | [`Analysis/LinearAlgebra/Gram/Frobenius/GaussianRotationEnergy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianRotationEnergy.lean) | The identity `rotate_energy` preserves matrix energy when each column is multiplied by a power of a unit scalar. |
+| [`Analysis/LinearAlgebra/Gram/Frobenius/GaussianScaledPairingCaps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianScaledPairingCaps.lean) | The estimate `pairing_square` bounds the squared magnitude of the Frobenius pairing by the product of energies without division. |
+| [`Analysis/LinearAlgebra/Gram/Frobenius/GaussianPairingRadius`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianPairingRadius.lean) | The lemma `contracted_radius` controls a pairing by a rational contraction factor and the arithmetic mean of two energy bounds. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39908,6 +39910,10 @@ The theorem [`pairing_exponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Mat
 The result [`energy_scale_of`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianEnergyScaling.lean) transfers entrywise scaling of squared magnitudes to rectangular matrix energy, including empty matrices.
 
 The identity [`rotate_energy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianRotationEnergy.lean) preserves matrix energy when each column is multiplied by a power of a unit scalar.
+
+The estimate [`pairing_square`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianScaledPairingCaps.lean) bounds the squared magnitude of the Frobenius pairing by the product of energies without division.
+
+The lemma [`contracted_radius`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianPairingRadius.lean) controls a pairing by a rational contraction factor and the arithmetic mean of two energy bounds.
 
 #### Evaluating products and intertwining equations
 

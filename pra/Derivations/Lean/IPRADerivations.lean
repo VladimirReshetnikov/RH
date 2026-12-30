@@ -28929,3 +28929,5 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRotatedTraceExpon
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianQuadraticPairingExponent
 import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianEnergyScaling
 import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianRotationEnergy
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianScaledPairingCaps
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianPairingRadius
