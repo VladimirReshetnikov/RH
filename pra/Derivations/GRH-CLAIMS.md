@@ -6999,6 +6999,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMassLattice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMassLattice.lean) | The kernel equation DW = 0 gives the lattice comparison for the listed weights at every precision T ≥ 1. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseConstraints`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseConstraints.lean) | Index the coarse mask matrix C and target column H by tuple rank. Each row of CW gives the filtered coarse sum to compare with the fixed trace in H. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseImage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseImage.lean) | The column equation CW = H gives the coarse comparison for the listed weights at every precision T ≥ 1. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredImage`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredImage.lean) | For a resolved family at sufficient depth and a unit basis eigenrow at signature precision, membership of the fixed trace column H in the image of C restricted to ker D suffices for the trace approximation. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38480,6 +38481,14 @@ difference of shifted traces.
 
 The equation CW = H gives exact agreement at every tuple
 rank and hence [the coarse comparison for every T ≥ 1](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoarseImage.lean).
+
+Let q be prime, d ≥ 1 and dh ≥ 1. Take a resolved family
+over a rational field of dimension h, with a at least the
+shared depth and a unit basis eigenrow of precision at least
+the signature depth. The [trace approximation for listed weights](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredImage.lean)
+follows if H lies in the image of C restricted to ker D.
+One weight column W then satisfies both CW = H and DW = 0.
+The image condition remains to be proved for the given data.
 
 #### Evaluating products and intertwining equations
 
