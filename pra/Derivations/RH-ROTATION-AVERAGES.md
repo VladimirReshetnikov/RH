@@ -479,12 +479,33 @@ the same amplitudes as the tested observation. Later calls may use
 different rational times. The regularity proof compares those calls
 with the word fixed.
 
-For the common vacuum, the outstanding work is to enumerate the
-support, identify the signs and construct the time names for
-$\|Z_i\|^2/4$ with the required bounds. A lower bound on the limiting
-real alone does not supply the bound on every observation.
+### Bounds computed from the real time
 
-## Open steps for the theta construction
+The closed derivation
+[`GaussianOrderedTimeShell.inverse_closed`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianOrderedTimeInverse.lean)
+dispenses with both bound tables. Store the threshold and rank in
+$x=(R,(N,\ldots))$. Give the shell lengths, sign table and addresses
+for a fast time name with nonnegative real observations. Only for
+$r\ge R$ require the count bound above and the following inequality
+on the **real value** of each time.
+
+$$
+T_{r,j}\ge (2N+1)r+1.
+$$
+
+The [program](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianOrderedTimeBudget.lean)
+takes $J=0$ below the threshold and $J=(2N+1)r$ thereafter.
+[Comparison with a constant](Lean/IPRADerivations/Analysis/Names/Order/GaussianNaturalSampleLower.lean)
+eliminates the error attached to the constant, leaving at most
+$2^{-p}$ at observation $p$. The extra unit in the inequality covers
+even the first observation. Below the threshold the sign of the
+sample suffices. The [radius](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeRadius.lean)
+adds $J$ to the bound computed from the observation at precision zero.
+
+For the common vacuum, the outstanding work is to enumerate the
+support, identify the signs and construct nonnegative time names for
+$\|Z_i\|^2/4$. It suffices to prove the displayed inequality beyond a
+suitable threshold and the corresponding count bound.## Open steps for the theta construction
 
 **Identify the action.** Derive the determinant products and the
 specific pairing above for the translated oscillator action. Prove the
