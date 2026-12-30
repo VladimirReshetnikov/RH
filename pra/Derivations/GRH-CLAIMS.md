@@ -7062,6 +7062,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedAdjoints`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedAdjoints.lean) | If a permutation pairs two lists of matrices by the adjoint law, `adjoints_weighted` transports the coefficients by its inverse, even for a singular form. |
 | [`Analysis/LinearAlgebra/Matrices/RationalActionAdjointTables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionAdjointTables.lean) | For an action closed under adjoints by a permutation, `testTables_of_adjoint_action` constructs all three transition tables from expansions of just the two original operators and a nonsingular form. |
 | [`Analysis/RationalArithmetic/PrimeDivisibility/AbsolutePrimeSupport`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/AbsolutePrimeSupport.lean) | For nonzero x, y and z in a generated model, `absCross_divide_of_support` proves abs(x/z) ≤ abs(y/z) from vₚ(x) ≤ vₚ(y) at the primes dividing abs(num x) · den y. |
+| [`GRH/Completion/OrdinaryQueryShortSample`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShortSample.lean) | For q.N ≥ 100 under the supply guard, `short_sample_ratio` constructs a rational factor satisfying the short column estimate at the first admissible π and center samples. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18064,6 +18065,13 @@ nonsingular matrices and equality of the Gram determinant with
 use a ratio `λ/μ`. For the latter, [it suffices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIndependentColumns.lean)
 that `log(λ/μ) ≤ 2 far² b²`. Use [sample indices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampledVolume.lean)
 `i ≥ piPrecision`, `j ≥ precision(x)` and `G ≥ unit(precision(x))`.
+
+For q.N ≥ 100 under the supply guard, take all three sample
+parameters at their lower bounds. Theorem [`short_sample_ratio`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShortSample.lean)
+supplies α/β by applying the weighted logarithm witness to
+Yₛ and Uₛ in that order. The level power enters the scale,
+so this choice requires no rational root and depends on
+neither the Gram norm nor the lift norm.
 
 For the [lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourceVolume.lean) use the same `P,Q,θ`.
 Let `w` be the off weight, `u′ = f ∸ u`, `T = u b + u′ w`,
