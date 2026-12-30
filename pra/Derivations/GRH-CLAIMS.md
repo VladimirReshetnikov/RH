@@ -7043,6 +7043,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerTestCharacters`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTestCharacters.lean) | For invertible metrics, `characters_powerTest` preserves matching generator traces under left multiplication of the tests by the symmetrized powers. It needs shared right multiplication tables for the bases and their adjoints. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerTestMoments`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTestMoments.lean) | Given matching generator traces, invertible metrics and common tables for the bases, adjoints and T,S, `powerTest_mixed_moments` equates tr(PXₖⁱTʲ) and tr(QYₖⁱSʲ) for j ≥ 1 if T,S have matching expansions and PT = TP, QS = SQ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerTestTables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTestTables.lean) | The predicate `testTables` records right multiplication by A, its adjoint and T, and an expansion of T. For a left action, `testTables_of_action` constructs the tables from expansions of all three operators. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRestrictedMixedTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRestrictedMixedTrace.lean) | If LB = I and E(X) = BXL, `trace_extension_powers` gives tr(W E(A)ⁱ E(T)ʲ) = tr((LWB) Aⁱ Tʲ) for i ≥ 0 and j ≥ 1. If W commutes with E(T), then LWB commutes with T. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38731,6 +38732,11 @@ The predicate [`testTables`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrice
 and the expansion of the last factor. For a left action,
 [`testTables_of_action`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTestTables.lean) constructs them from expansions
 of the base, its adjoint and the last factor.
+
+For LB = I write E(X) = BXL. Then [`trace_extension_powers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRestrictedMixedTrace.lean)
+gives tr(W E(A)ⁱ E(T)ʲ) = tr((LWB) Aⁱ Tʲ) for i ≥ 0 and
+j ≥ 1. If W commutes with E(T), the compressed test LWB
+commutes with T.
 
 #### Evaluating products and intertwining equations
 
