@@ -1,6 +1,6 @@
 # `Analysis/Names` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 93 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 94 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -63,6 +63,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Names/Aggregation/AggregateEquality`](Aggregation/AggregateEquality.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) (equation (E), aggregate-name equality) | Original-coordinate rational covers define the exact unbounded name-equality predicate. Derives reflexivity, symmetry and transitivity for fixed PR list evaluators with internal dimension, precision and persistent data. Four actual covers give `2e_k+6e_v`; the explicit precision `v=6·2^k·D(S_k,U_k)` removes the auxiliary error by integer discreteness, using each pair's own computed scale. This does not decide equality of program indices or identify the separate distance-name construction. |
 | [`Analysis/Names/Approximation/GaussianShrinkingGridValueRecovery`](Approximation/GaussianShrinkingGridValueRecovery.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Derives the original coefficient error directly from full polynomial observations and ordinary coefficient norms. |
 | [`Analysis/Names/Arithmetic/RationalReciprocalPowerName`](Arithmetic/RationalReciprocalPowerName.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Constructs the cofinal reciprocal-power and shifted tail names, retains the exact C17 bound, and reconstructs zeta from the actual prefix and tail. |
+| [`Analysis/Names/Arithmetic/GaussianWeightedSquare`](Arithmetic/GaussianWeightedSquare.lean) | Arithmetic of Gaussian names | The theorem `regular` constructs a fast name for a weighted squared modulus on the unit disk. Its clock depends only on the precision and weight cap. |
 | [`Analysis/Names/FiniteOperations/Products/Bounds/GaussianBoundedConstantProductName`](FiniteOperations/Products/Bounds/GaussianBoundedConstantProductName.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Derives a uniform-clock product with a bounded constant, exact sample equation and agreement with ordinary named multiplication. |
 | [`Analysis/Names/Scaling/GaussianNamedNaturalScaleOrder`](Scaling/GaussianNamedNaturalScaleOrder.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Reflects named order through the positive natural scalar with certified observation rates. |
 | [`Analysis/Names/Differences/GaussianNamedStrictOrderDifference`](Differences/GaussianNamedStrictOrderDifference.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Transports strict order through named subtraction and comparison of differences. |

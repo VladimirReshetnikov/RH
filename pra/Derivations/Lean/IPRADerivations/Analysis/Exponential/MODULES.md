@@ -1,6 +1,6 @@
 # `Analysis/Exponential` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 109 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 112 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -90,6 +90,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Exponential/Estimates/Shells/GaussianShellBudget`](Estimates/Shells/GaussianShellBudget.lean) | Gaussian decay and shell sums | The bound `polynomial_budget` allows for every point of a box of variable rank and a polynomial weight while retaining geometric decay. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianDyadicTail`](Estimates/Shells/GaussianDyadicTail.lean) | Gaussian decay and shell sums | The theorem `tail_bound` sums a finite geometric majorant with a bound independent of the last index. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianShellSum`](Estimates/Shells/GaussianShellSum.lean) | Gaussian decay and shell sums | The estimate `sum_le` bounds a finite Gaussian shell by 2⁻ʳ using the enclosing box and a bound on each term. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianShellPrefix`](Estimates/Shells/GaussianShellPrefix.lean) | Gaussian decay and shell sums | The lemma `prefix_distance` bounds the cost of recomputing all retained shells at a later precision. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianShellSuffix`](Estimates/Shells/GaussianShellSuffix.lean) | Gaussian decay and shell sums | The estimate `suffix_bound` controls a change in cutoff at a fixed precision using bounds only on shells from the threshold to the row clock. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianShellSeries`](Estimates/Shells/GaussianShellSeries.lean) | Gaussian decay and shell sums | The theorem `regular_closed` constructs a fast name for a series from regular shells and a geometric bound above a threshold. |
 | [`Analysis/Exponential/Names/LocalEstimates/GaussianNamedConstantExponentialSmallTail`](Names/LocalEstimates/GaussianNamedConstantExponentialSmallTail.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Transports the factored tail to the original named exponential of a rational constant. |
 | [`Analysis/Exponential/IntegerPowers/GaussianRobinOddExponential`](IntegerPowers/GaussianRobinOddExponential.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Identifies the exponential of the original Robin odd series with the exact canonical rational quotient. |
 | [`Analysis/Exponential/IntegerPowers/GaussianRobinIntegerExponential`](IntegerPowers/GaussianRobinIntegerExponential.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves the exponential of the actual scaled Robin base component is the exact power of two. |
