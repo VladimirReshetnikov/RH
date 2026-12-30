@@ -7078,6 +7078,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalRowColumnFloor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowColumnFloor.lean) | Theorem `row_column_floor` bounds the determinant valuation by extracting common factors from the rows and then the residual columns. |
 | [`Analysis/LinearAlgebra/Matrices/RationalGramRowFloor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGramRowFloor.lean) | Theorem `changed_bound` transfers a prime estimate from a local Gram matrix after two changes of coordinates and successive row and column scans. |
 | [`GRH/Completion/OrdinaryQueryBasisProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBasisProduct.lean) | Theorem `product_of_short_basis` constructs a nonzero real comparison product from short columns, a diagonal cap and a bounded multiplier. |
+| [`GRH/Completion/OrdinaryQueryGramScan`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramScan.lean) | Theorem `MarkedTest.split_of_scan` uses the marked comparison to transfer a bound from a local Gram matrix with computed row and column costs. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38908,6 +38909,8 @@ Theorem [`row_column_floor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrice
 Theorem [`changed_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGramRowFloor.lean) transfers a prime estimate from a local Gram matrix after two changes of coordinates and successive row and column scans.
 
 Theorem [`product_of_short_basis`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBasisProduct.lean) constructs a nonzero real comparison product from short columns, a diagonal cap and a bounded multiplier.
+
+Theorem [`MarkedTest.split_of_scan`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramScan.lean) uses the marked comparison to transfer a bound from a local Gram matrix with computed row and column costs.
 
 #### Evaluating products and intertwining equations
 
