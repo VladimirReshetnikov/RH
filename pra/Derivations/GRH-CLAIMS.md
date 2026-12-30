@@ -7148,6 +7148,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryUnitLoss`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitLoss.lean) | The identity `unit_loss_split` separates the exceptional prime from the loss below the far cutoff. Every intervening term vanishes. |
 | [`GRH/Completion/OrdinaryQueryUnitLevel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitLevel.lean) | By `unit_level_power_credit`, the selected prime contributes at least one base logarithm per lift. The resulting bound `unit_loss_at_price` pays 64 units per place, even after discarding the entire ordinary loss. |
 | [`GRH/Completion/OrdinaryQueryUnitCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitCoverage.lean) | The exceptional prime covers the four units of additive error in the class estimate. The theorem `unit_class_of_observation` retains 60 units per place for the signed comparison, which remains a hypothesis. |
+| [`GRH/Completion/OrdinaryQueryGridSquare`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGridSquare.lean) | The bound `grid_square` pays for the square of the group order times the grid denominator within the given source allowance. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39120,6 +39121,8 @@ The identity [`unit_loss_split`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/C
 By [`unit_level_power_credit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitLevel.lean), the selected prime contributes at least one base logarithm per lift. The resulting bound `unit_loss_at_price` pays 64 units per place, even after discarding the entire ordinary loss.
 
 The exceptional prime covers the four units of additive error in the class estimate. The theorem [`unit_class_of_observation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitCoverage.lean) retains 60 units per place for the signed comparison, which remains a hypothesis.
+
+The bound [`grid_square`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGridSquare.lean) pays for the square of the group order times the grid denominator within the given source allowance.
 
 #### Evaluating products and intertwining equations
 
