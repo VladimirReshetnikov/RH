@@ -2,14 +2,14 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **471 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
+This directory contains **472 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Elementary/` | 61 | [Weighted harmonic-mean level targets, upper-window readback, and class-one balance](Elementary/WeightedLevelTargetAndClassBalance.lean). [Round harmonic weights](Elementary/HarmonicWeightRounding.lean) and [compare two meshes](Elementary/HarmonicWeightMesh.lean). Harmonic sum identities, Abel summation, and logarithmic power-of-two bounds. |
-| `PrimeReciprocals/` | 410 | [Beta-kernel and series general-rank `(r, v)` Voronoi witness packages](PrimeReciprocals/GeneralRankVoronoiBetaAndSeriesPackage.lean), [Right-half-plane logarithm and factorial-power majorant general-rank `(r, v)` Voronoi witness packages](PrimeReciprocals/GeneralRankVoronoiLogarithmMajorantPackage.lean), [cyclotomic-line packages](PrimeReciprocals/GeneralRankVoronoiCyclotomicLinePackage.lean), and [cyclotomic-average norm packages](PrimeReciprocals/GeneralRankVoronoiCyclotomicNormPackage.lean). |
+| `PrimeReciprocals/` | 411 | [Beta-kernel and series general-rank `(r, v)` Voronoi witness packages](PrimeReciprocals/GeneralRankVoronoiBetaAndSeriesPackage.lean), [Right-half-plane logarithm and factorial-power majorant general-rank `(r, v)` Voronoi witness packages](PrimeReciprocals/GeneralRankVoronoiLogarithmMajorantPackage.lean), [cyclotomic-line packages](PrimeReciprocals/GeneralRankVoronoiCyclotomicLinePackage.lean), and [cyclotomic-average norm packages](PrimeReciprocals/GeneralRankVoronoiCyclotomicNormPackage.lean). |
 
 ## The endpoint of a harmonic interval
 
@@ -145,6 +145,8 @@ derive the product, layer, class, and factorial comparison equivalences.
 When the combined total is T and the first row contributes x with multiplicity u, the second row must cover T − ux. Use [`split_iff`](PrimeReciprocals/SignedPrimeSplitBudget.lean) to apply the two bounds in this form.
 
 [`single_allocation_exact`](PrimeReciprocals/SignedPrimeSingleAllocation.lean) places a signed coefficient at one index below the cutoff. The unused budget is the remainder on division by the positive scaled weight at that index.
+
+For a natural first budget, [`fits_iff_exists`](PrimeReciprocals/SignedPrimeOptimalSplit.lean) tests whether any signed row satisfies both bounds with the given total. A scaled Bézout row realizes a feasible split whenever the inequality holds.
 
 ## A rational multiplier on a fixed mesh
 
