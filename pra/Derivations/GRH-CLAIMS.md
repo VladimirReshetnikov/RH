@@ -7097,6 +7097,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalMeasuredInverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredInverse.lean) | Theorem `inverse_spec` normalizes a rectangular lattice by a prime-dependent inverse whose determinant order is the negative signed lattice order. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSliceTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSliceTransport.lean) | Theorem `weighted_images` transports all polynomial coefficient maps through one rectangular change that makes the input columns integral. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMeasuredPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredPair.lean) | Theorem `paired_floor` adds the signed lattice order to the short column gain on both sides of a monic norm. |
+| [`GRH/Completion/SpreadIndexSignedGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSignedGain.lean) | Theorem `signed_gain` bounds the twisted norm from the two coefficient maps using a common local inverse of the selected row basis. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38965,6 +38966,8 @@ Theorem [`inverse_spec`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/Ra
 Theorem [`weighted_images`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSliceTransport.lean) transports all polynomial coefficient maps through one rectangular change that makes the input columns integral.
 
 Theorem [`paired_floor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredPair.lean) adds the signed lattice order to the short column gain on both sides of a monic norm.
+
+Theorem [`signed_gain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSignedGain.lean) bounds the twisted norm from the two coefficient maps using a common local inverse of the selected row basis.
 
 #### Evaluating products and intertwining equations
 
