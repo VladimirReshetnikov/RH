@@ -7090,6 +7090,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalContentMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalContentMultiplier.lean) | Theorem `meets_target` prescribes a rational multiplier using signed orders of a rectangular lattice and proves the required order inequalities at all primes. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCyclicProductPrice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicProductPrice.lean) | Theorem `product_price` combines a cyclic Gram bound with the remaining rational allowance for two groups of columns. |
 | [`GRH/Completion/OrdinaryQueryMeasuredLattice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMeasuredLattice.lean) | Theorem `GaussianWitness.measured_power` gives a nonzero normalized Gram power and the cyclic bound for the actual selected columns. |
+| [`GRH/Completion/OrdinaryQueryCosetOrders`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetOrders.lean) | Theorem `GaussianWitness.coset_split` meets all prime constraints with the normalized Gram power and a multiplier computed from the selected lattice. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38944,6 +38945,8 @@ Theorem [`meets_target`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/Ra
 Theorem [`product_price`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicProductPrice.lean) combines a cyclic Gram bound with the remaining rational allowance for two groups of columns.
 
 Theorem [`GaussianWitness.measured_power`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMeasuredLattice.lean) gives a nonzero normalized Gram power and the cyclic bound for the actual selected columns.
+
+Theorem [`GaussianWitness.coset_split`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetOrders.lean) meets all prime constraints with the normalized Gram power and a multiplier computed from the selected lattice.
 
 #### Evaluating products and intertwining equations
 
