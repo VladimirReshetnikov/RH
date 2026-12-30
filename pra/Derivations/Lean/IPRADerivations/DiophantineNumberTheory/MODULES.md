@@ -1,6 +1,6 @@
 # `DiophantineNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 243 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 244 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -89,6 +89,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`DiophantineNumberTheory/SignedMultiples`](SignedMultiples.lean) | Signed trace pairings | The theorem `multiple_of_zero` constructs an exact signed quotient when the Euclidean remainder vanishes modulo a positive integer. |
 | [`DiophantineNumberTheory/QuadraticGenerator`](QuadraticGenerator.lean) | Signed trace pairings | The theorem `step` computes the two coefficients after another multiplication by β in the ring with β² = β − T. |
 | [`DiophantineNumberTheory/SignedNilpotent`](SignedNilpotent.lean) | Signed trace pairings | The theorem `nilpotent_cancel` cancels the factor 1 − r modulo P when a power of r is divisible by P. |
+| [`DiophantineNumberTheory/QuadraticTraceIntrinsic`](QuadraticTraceIntrinsic.lean) | Signed trace pairings | The theorem `intrinsic_of_check` expresses the support tests on (2a + b, b) in integral coordinates, including when the modulus is even. |
 | [`DiophantineNumberTheory/Divisibility/SignedScaling`](Divisibility/SignedScaling.lean) | Signed divisibility | For m > 0 and Kf = z + mr in signed integers, `dvd_of_scaled` gives m ∣ z from m ∣ f. Theorem `not_dvd_of_scaled` transfers nondivisibility in the reverse direction for arbitrary natural K. |
 | [`DiophantineNumberTheory/Divisibility/SignedSumDivisibility`](Divisibility/SignedSumDivisibility.lean) | Signed divisibility | For positive m, `exists_not_dvd_of_sum` extracts an index j < N whose signed summand is nonzero modulo m whenever the sum is nonzero modulo m. |
 | [`DiophantineNumberTheory/Divisibility/SignedCyclicImage`](Divisibility/SignedCyclicImage.lean) | Signed divisibility | For m ≥ 1 and d ∣ A, `cyclic_image` deduces Az ≡ 0 modulo m from dz ≡ r(ds) and As ≡ 0. Theorem `zero_image` handles dz ≡ 0 directly. |

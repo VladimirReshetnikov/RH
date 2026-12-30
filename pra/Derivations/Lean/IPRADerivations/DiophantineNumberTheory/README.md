@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **264 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **265 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
 
 For `c ≥ 1`, [write `2c−1` as four squares](FourSquaresTwice.lean) using
 the witnesses for the predecessor of `2c`.
@@ -112,6 +112,8 @@ The theorem [`multiple_of_zero`](SignedMultiples.lean) constructs an exact signe
 The theorem [`step`](QuadraticGenerator.lean) computes the two coefficients after another multiplication by β in the ring with β² = β − T.
 
 The theorem [`nilpotent_cancel`](SignedNilpotent.lean) cancels the factor 1 − r modulo P when a power of r is divisible by P.
+
+The theorem [`intrinsic_of_check`](QuadraticTraceIntrinsic.lean) expresses the support tests on (2a + b, b) in integral coordinates, including when the modulus is even.
 
 ## Catalog and ledgers
 

@@ -7579,6 +7579,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`DiophantineNumberTheory/SignedMultiples`](Lean/IPRADerivations/DiophantineNumberTheory/SignedMultiples.lean) | The theorem `multiple_of_zero` constructs an exact signed quotient when the Euclidean remainder vanishes modulo a positive integer. |
 | [`DiophantineNumberTheory/QuadraticGenerator`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticGenerator.lean) | The theorem `step` computes the two coefficients after another multiplication by β in the ring with β² = β − T. |
 | [`DiophantineNumberTheory/SignedNilpotent`](Lean/IPRADerivations/DiophantineNumberTheory/SignedNilpotent.lean) | The theorem `nilpotent_cancel` cancels the factor 1 − r modulo P when a power of r is divisible by P. |
+| [`DiophantineNumberTheory/QuadraticTraceIntrinsic`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceIntrinsic.lean) | The theorem `intrinsic_of_check` expresses the support tests on (2a + b, b) in integral coordinates, including when the modulus is even. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40421,6 +40422,8 @@ The theorem [`multiple_of_zero`](Lean/IPRADerivations/DiophantineNumberTheory/Si
 The theorem [`step`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticGenerator.lean) computes the two coefficients after another multiplication by β in the ring with β² = β − T.
 
 The theorem [`nilpotent_cancel`](Lean/IPRADerivations/DiophantineNumberTheory/SignedNilpotent.lean) cancels the factor 1 − r modulo P when a power of r is divisible by P.
+
+The theorem [`intrinsic_of_check`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceIntrinsic.lean) expresses the support tests on (2a + b, b) in integral coordinates, including when the modulus is even.
 
 #### Evaluating products and intertwining equations
 

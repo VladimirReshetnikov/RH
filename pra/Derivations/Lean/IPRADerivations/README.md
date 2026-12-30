@@ -2,7 +2,7 @@
 
 Back to [`Lean/README.md`](../README.md) and [`pra/Derivations/README.md`](../../README.md).
 
-This directory contains **29,169 Lean modules** on 30 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
+This directory contains **29,170 Lean modules** on 30 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
 ## Architecture and reading distinctions
 
 The library is built bottom-up:
@@ -28,7 +28,7 @@ When reading any theorem, inspect its Lean type to distinguish four roles (expla
 | [`Analysis/`](Analysis/README.md) | 10,385 | Represented analysis across 23 topic subdirectories: Gamma, Barnes G, Beta, Euler, Stirling/Binet, polynomials & FTA, quadrature, exp/log/trig, regular names, quantum. |
 | [`AnalyticNumberTheory/`](AnalyticNumberTheory/README.md) | 14,268 | [Reduce a small number modulo a larger power](AnalyticNumberTheory/ModularArithmetic/LargePowerRemainder.lean). [Reduce a remainder to a smaller power of the base](AnalyticNumberTheory/ModularArithmetic/PowerRemainder.lean). Arithmetic functions, PNT, primes & Bertrand, sieves, Robin/Riemann criteria, zeta contracts, and **WIP Dirichlet GRH** in [`AnalyticNumberTheory/GRH/`](AnalyticNumberTheory/GRH/README.md) (about 11,000 files). |
 | [`Combinatorics/`](Combinatorics/README.md) | 586 | Binomial, Catalan, Fibonacci/Lucas, Bell identities; Legendre/Lucas/Kummer/Touchard congruences; [dyadic binomial Legendre transform and power-sensor activation bounds](Combinatorics/BinomialLegendreActivation.lean); [Hermite bit-sharpening and multihomogeneous window circuits](Combinatorics/HermiteBitSharpeningAndWindowCircuits.lean); [factorial doubling and quadrupling bounds](Combinatorics/FactorialQuadrupling.lean); finite Ramsey (`R(3,3)=6`, `R(3,3,3)=17`); finite graphs. |
-| [`DiophantineNumberTheory/`](DiophantineNumberTheory/README.md) | 264 | [Lift termwise congruence to signed sums at any model point](DiophantineNumberTheory/Divisibility/SignedResidueModels.lean). Quadratic reciprocity, two/four squares, FLT (small exponents), Pell, Diophantine approximation, Wilson, and Minkowski certificates. |
+| [`DiophantineNumberTheory/`](DiophantineNumberTheory/README.md) | 265 | [Lift termwise congruence to signed sums at any model point](DiophantineNumberTheory/Divisibility/SignedResidueModels.lean). Quadratic reciprocity, two/four squares, FLT (small exponents), Pell, Diophantine approximation, Wilson, and Minkowski certificates. |
 | [`Geometry/`](Geometry/README.md) | 155 | Desargues, Pascal, Heron, Brahmagupta, Euler–Rodrigues, spherical trig, Platonic solids, isoperimetric/cuboid/oloid extrema, tilings. |
 | [`Probability/`](Probability/README.md) | 99 | Finite probability, independence, non-identical product laws, perturbed-mesh band expectation enclosures, LOTUS, moments, `2^{-K}` Bernstein–Hoeffding concentration & dilation-net selection, CLT/normal bounds, medians, optional stopping, Kolmogorov iid gluing. |
 | [`Topology/`](Topology/README.md) | 79 | Simplicial carriers, approximate Brouwer/Sperner, Jordan curve, dimension invariance, hairy ball, knots, finite sheaves & rational homology. |
