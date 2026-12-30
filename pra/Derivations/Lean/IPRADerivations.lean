@@ -28832,3 +28832,5 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSampledKernel
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalNoisyRecovery
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianUniformSumNorm
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianUniformMeanNorm
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairedMean
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMeanCoefficients

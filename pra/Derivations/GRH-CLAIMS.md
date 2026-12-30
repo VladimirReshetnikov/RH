@@ -7313,6 +7313,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalNoisyRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNoisyRecovery.lean) | The theorem `full_of_complex_samples` proves full column rank from tests at significant complex samples and an approximate left inverse with a sufficient precision bound. |
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianUniformSumNorm`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianUniformSumNorm.lean) | The estimate `twice_norm_sum` bounds twice the squared modulus of a sum by the common bound for each term times the square of the term count. |
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianUniformMeanNorm`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianUniformMeanNorm.lean) | The theorem `twice_mean_bound` preserves a common squared norm bound under a nonempty finite mean of Gaussian rationals. The mean is specified after clearing the term count. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPairedMean`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedMean.lean) | The result `paired_of_means` transfers estimates for individual terms of a finite mean to the selected complex samples. Only samples outside the tolerance require the mean identity. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMeanCoefficients`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanCoefficients.lean) | The test `coefficients_full_of_means` certifies independence of normalized coefficient columns from finite averaging identities and a bounded approximate reader on the unweighted samples. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39617,6 +39619,10 @@ The theorem [`full_of_complex_samples`](Lean/IPRADerivations/Analysis/LinearAlge
 The estimate [`twice_norm_sum`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianUniformSumNorm.lean) bounds twice the squared modulus of a sum by the common bound for each term times the square of the term count.
 
 The theorem [`twice_mean_bound`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianUniformMeanNorm.lean) preserves a common squared norm bound under a nonempty finite mean of Gaussian rationals. The mean is specified after clearing the term count.
+
+The result [`paired_of_means`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairedMean.lean) transfers estimates for individual terms of a finite mean to the selected complex samples. Only samples outside the tolerance require the mean identity.
+
+The test [`coefficients_full_of_means`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanCoefficients.lean) certifies independence of normalized coefficient columns from finite averaging identities and a bounded approximate reader on the unweighted samples.
 
 #### Evaluating products and intertwining equations
 
