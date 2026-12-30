@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,858 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,859 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -136,6 +136,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalPairClearing`](Matrices/RationalPairClearing.lean) | Prime valuations | `pair_cost_floor` computes separate clearing matrices and charges only the sum of their determinant orders to the monic norm. |
 | [`Analysis/LinearAlgebra/Matrices/RationalShiftedImages`](Matrices/RationalShiftedImages.lean) | Prime valuations | `cost_shift` bounds the least coefficient cost by the cost of clearing a source matrix at a complementary exponent. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCoefficientGain`](Matrices/RationalCoefficientGain.lean) | Prime valuations | `pair_fits_of_maps` transfers the full signed lattice allowance to a single test on the two coefficient tables, even for maps at a lower exponent. |
+| [`Analysis/LinearAlgebra/Matrices/RationalUnitGraphGram`](Matrices/RationalUnitGraphGram.lean) | Gram determinants | For a well-formed rational matrix with graph divisor one, `gram_natural_bounds` converts a positive rational Gram bound into bounds on an integer with denominator one. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSingleRowSum`](Matrices/RationalSingleRowSum.lean) | Weighted matrix sums | For i < m, `singleRowSum_matEq` identifies D with row i of a weighted matrix sum from a scalar identity at each column. If every summand has its rows in a common space, `inRows_singleRowSum` puts D in that space. |
