@@ -7356,6 +7356,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianPrescribedDegree`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianPrescribedDegree.lean) | The construction `shorten` gives exactly the requested number of coefficients and preserves the value at zero even for an empty input. |
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianCircleCutoff`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCircleCutoff.lean) | The bound `shorten_error` computes a sufficient degree from the radius gap, the outer circle bound and the target accuracy. |
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianCircleObservations`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCircleObservations.lean) | The estimate `shorten_observations` shortens the coefficient list on a fixed grid while increasing the pointwise error by at most the reciprocal of the target denominator. |
+| [`Analysis/Exponential/Polynomials/GaussianExponentialPolynomialSum`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialPolynomialSum.lean) | The identity `table_evaluation` represents a sum of polynomial multiples of truncated exponentials by a single coefficient list. Its degree bound is independent of the number of rows. |
+| [`Analysis/Exponential/Polynomials/GaussianExponentialPolynomialBounds`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialPolynomialBounds.lean) | The theorem `cost_bound` bounds every row on the unit disk by the maximum of the rounded Horner sizes. |
+| [`Analysis/Exponential/Polynomials/GaussianExponentialPolynomialTail`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialPolynomialTail.lean) | The estimate `cutoff_distance` uses one exponential order on the whole unit disk. It grows linearly with the argument bound and logarithmically with the row count, amplitude bound and precision denominator. |
+| [`Analysis/Exponential/Polynomials/GaussianExponentialPolynomialCenter`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialPolynomialCenter.lean) | If each exponent vanishes at zero, `values_center` recovers the sum of the amplitudes there at every exponential order. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39746,6 +39750,14 @@ The construction [`shorten`](Lean/IPRADerivations/Analysis/Polynomials/Evaluatio
 The bound [`shorten_error`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCircleCutoff.lean) computes a sufficient degree from the radius gap, the outer circle bound and the target accuracy.
 
 The estimate [`shorten_observations`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCircleObservations.lean) shortens the coefficient list on a fixed grid while increasing the pointwise error by at most the reciprocal of the target denominator.
+
+The identity [`table_evaluation`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialPolynomialSum.lean) represents a sum of polynomial multiples of truncated exponentials by a single coefficient list. Its degree bound is independent of the number of rows.
+
+The theorem [`cost_bound`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialPolynomialBounds.lean) bounds every row on the unit disk by the maximum of the rounded Horner sizes.
+
+The estimate [`cutoff_distance`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialPolynomialTail.lean) uses one exponential order on the whole unit disk. It grows linearly with the argument bound and logarithmically with the row count, amplitude bound and precision denominator.
+
+If each exponent vanishes at zero, [`values_center`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialPolynomialCenter.lean) recovers the sum of the amplitudes there at every exponential order.
 
 #### Evaluating products and intertwining equations
 
