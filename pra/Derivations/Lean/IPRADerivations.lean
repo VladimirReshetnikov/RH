@@ -29033,3 +29033,4 @@ import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Gaussi
 import IPRADerivations.Analysis.Polynomials.Coefficients.NamedCoefficients.GaussianNamedQuadraticPolynomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumQuadraticGaussName
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumQuadraticGaussBox
+import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNamedRectangle

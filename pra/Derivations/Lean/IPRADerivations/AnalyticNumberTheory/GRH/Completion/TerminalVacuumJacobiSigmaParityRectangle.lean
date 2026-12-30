@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaParitySlice
+import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNamedRectangle
 
 /-! The complete finite parity rectangle is a determinant of two independent Gaussian columns. The two intervals may have different origins and lengths. -/
 
@@ -30,17 +31,15 @@ open TerminalVacuumJacobiSigmaParityTable (table params subst_params table_at sl
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def outer : PTm 2 := data (fstT (var 1)) (pairT (var 0) (sndT (var 1)))
+abbrev outer := GaussianNamedRectangle.outer
 def rectangleF := nameF sliceF outer
 def rectangle (B d L M N K : PTm n) (a b r s : ZT n) :=
   data K (pairT N (params B d L M a b r s))
 ipra_subst rectangle [subst_params]
 
 theorem outer_at (j N p : PTm n) :
-    Γ ⊢[PRAAx] inst2 outer j (pairT N p) ≐ data N (pairT j p) := by
-  simp only [outer,inst2,GaussianNamedFiniteSumFamily.subst_data,subst_fstT,subst_sndT,
-    subst_pairT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact congrPairT (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))
+    Γ ⊢[PRAAx] inst2 outer j (pairT N p) ≐ data N (pairT j p) :=
+  GaussianNamedRectangle.outer_at j N p
 
 theorem factor_at (B d L M N j : PTm n) (a b r s : ZT n)
     (hB : Γ ⊢[PRAAx] le one B) (hd : Γ ⊢[PRAAx] le (num 5) d) :

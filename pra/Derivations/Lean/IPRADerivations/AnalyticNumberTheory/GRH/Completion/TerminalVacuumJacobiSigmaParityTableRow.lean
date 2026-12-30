@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaParityTableBudget
+import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNamedRectangle
 
 /-! Control a full row of the transposed Plücker observation matrix using the common phase. -/
 
@@ -59,15 +60,11 @@ ipra_subst scalar [GaussianNameArithmetic.subst_multiplyData,ZT.subst_add,ZT.sub
 ipra_subst mass
 ipra_subst budget [subst_U,subst_count]
 
-def matrix : PTm 3 :=
-  ap2 blockF (fstT (var 2)) (inst2 table (var 0) (pairT (var 1) (sndT (var 2))))
+abbrev matrix := GaussianNamedRectangle.matrix blockF table
 
 theorem matrix_at (t u j x : PTm n) : Γ ⊢[PRAAx]
-    inst3 matrix t u (pairT j x) ≐ ap2 blockF j (inst2 table t (pairT u x)) := by
-  simp only [inst3,matrix,subst_ap2,subst_inst2,subst_fstT,subst_pairT,subst_sndT,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  exact congrAp2 _ (fst_pair _ _) (TerminalVacuumJacobiSigmaParityInterleave.inst_congr _
-    (.eqRefl _) (congrPairT (.eqRefl _) (snd_pair _ _)))
+    inst3 matrix t u (pairT j x) ≐ ap2 blockF j (inst2 table t (pairT u x)) :=
+  GaussianNamedRectangle.matrix_at blockF table t u j x
 
 theorem row (B d L t j : PTm n) (a b r s : ZT n)
     (hB : Γ ⊢[PRAAx] le one B) (hd : Γ ⊢[PRAAx] le (num 5) d)

@@ -1,6 +1,6 @@
 # `Analysis/Names` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 103 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 104 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -91,6 +91,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyCoordinate`](FiniteOperations/Sums/Families/GaussianEnergyCoordinate.lean) | Energy of finite vectors | The lemma `coordinate_le` bounds a sampled squared modulus by an observation of the energy at the corresponding precision. |
 | [`Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyBox`](FiniteOperations/Sums/Families/GaussianEnergyBox.lean) | Energy of finite vectors | The theorem `outside_lower` bounds all energy observations from below when the vector at one common precision lies outside a given box. |
 | [`Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedLinearForm`](FiniteOperations/Sums/Families/GaussianNamedLinearForm.lean) | Energy of finite vectors | The theorem `nearby` controls approximate linear measurements from one box test on the vector and a bound on the sum of the coefficient radii. |
+| [`Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedRectangle`](FiniteOperations/Sums/Families/GaussianNamedRectangle.lean) | Linear forms on finite families | Theorem `transpose_right` changes the order of a named rectangular sum inside a comparison by exact equality at every precision. |
 | [`Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyOrderTest`](FiniteOperations/Sums/Families/GaussianEnergyOrderTest.lean) | Energy of finite vectors | The theorem `order_of_outside` translates a rational box test at one precision into a real inequality for scaled energy. |
 | [`Analysis/Names/Rates/Scaling/GaussianBoundedConstantProductRate`](Rates/Scaling/GaussianBoundedConstantProductRate.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Preserve an exact two-observation rate when scaling an original name by a bounded canonical rational constant. |
 | [`Analysis/Names/Approximation/GaussianPositiveCompactInputDecoding`](Approximation/GaussianPositiveCompactInputDecoding.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Decodes a canonical real observation to an exact positive rational point on a certified compact panel. |
