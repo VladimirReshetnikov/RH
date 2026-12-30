@@ -606,10 +606,34 @@ of all rows over all slots and phases. The theorem
 every selected slot and every shell. It requires the regularity of
 the rows and their identities with the corresponding evaluations.
 
-For the common vacuum we still need to construct the coordinates,
+### Measuring a coordinate after a rectangular matrix action
+
+Write $X$ for the vector of input names, $G$ for a $K\times N$
+matrix of names and $Z=GX$. The
+[matrix program](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedMatrixAction.lean)
+computes the $K$ output names and proves their regularity. Its inputs
+are independent of the measuring rows.
+
+To recover $X_k$, supply one regular row $h$ of length $K$ and prove
+$\sum_{i<K} h_i G_{ij}=\delta_{kj}$ as an identity of names at each
+$j<N$. The [recovery theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedRowRecovery.lean)
+proves $X_k=hZ$ in iPRA. It uses the same rectangular table of
+$(h_iG_{ij})X_j$ in both orders and the [coordinate projection](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedCoordinateProjection.lean)
+on $X$. No hypothesis on the size of $X$ enters this identity.
+
+The [measurement theorem](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicMatrixMeasurement.lean)
+applies this result at every primitive phase of the selected
+polynomial. Its inputs separate the evaluation identities for $X$
+from the inverse row identities for $G$. The
+[shell specialization](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussMatrix.lean)
+combines these with the Gauss name and a signed pair attaining the
+shell radius. The resulting bound depends on the fixed measuring
+family and dimensions, the phase order and the quadratic prime.
+
+For the common vacuum we still need the concrete input and matrix
+programs, including the common denominator and archimedean scale.
+We must prove the evaluation and inverse row identities for them,
 enumerate the support, derive the sign table and prove the count.
-We also need to specify the inverse rows, account for the common
-denominator and prove the stated identities.
 
 ## Open steps for the theta construction
 
