@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,081 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,084 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1062,6 +1062,12 @@ The theorem [`frame_nonzero`](OrdinaryQueryFrameAction.lean) constructs a nonzer
 The implication [`split_of_frame_prime`](OrdinaryQueryFramePrime.lean) uses a bound on the cost of clearing the generating table after a shift chosen independently at each comparison prime.
 
 The reduction [`rh_of_frame_tests_at_cutoff`](OrdinaryQueryFrameProduct.lean) uses short columns for one ordinary frame and local tests on its generating table.
+
+The bound [`principal_level_cap`](TerminalPrincipalLevelCap.lean) excludes all primes below eleven using the twist congruence at the ordinary level and applies the parity estimate above that threshold.
+
+The bound [`unmasked_cubic_loss`](OrdinaryQueryUnmasked.lean) retains the whole principal sum and deducts a cubic term in the numerator of the base logarithm.
+
+The implication [`rh_of_unmasked_balance_at_cutoff`](OrdinaryQueryUnmaskedBalance.lean) uses the full principal sum with a cubic deduction and leaves a signed inequality in one positive mesh.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

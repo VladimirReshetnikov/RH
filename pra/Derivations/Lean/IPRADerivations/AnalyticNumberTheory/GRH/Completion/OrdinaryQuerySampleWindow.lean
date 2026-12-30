@@ -26,8 +26,15 @@ open RationalLogarithmRate (under under_drop_factor)
 open RationalSupMetric (numeratorOf denominatorOf)
 open SignedPrimeCeilingAndMultiModulusBounds (under_prescribed_of_row_bounds)
 
-theorem sample_window_under {D : PRAModel} {x : D.V}
-    (q : Request) (r M B L : PTm 1) (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
+def samplePriceComparison (q : Request) (r M B L : PTm 1) (σ : ZT 1) : Prop :=
+  ∀ {Γ : List (Fm PTm 1)}, (Γ ⊢[PRAAx] q.supplyGuard q.tailOrder) → (Γ ⊢[PRAAx] le one r) →
+    (Γ ⊢[PRAAx] endpointsPaid q M B L (sampleSource q M).far) →
+    (Γ ⊢[PRAAx] zle (rankedPrice q r r M B L (sampleSource q M).far) (ZT.ofNat B*σ))
+
+theorem sample_price_under {D : PRAModel} {x : D.V}
+    (q : Request) (r M B L : PTm 1) (σ : ZT 1)
+    (bound : samplePriceComparison q r M B L σ)
+    (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
     (guard : q.supplyGuard q.tailOrder ∈ theory D x)
     (hr : le one r ∈ theory D x) (hm : le one M ∈ theory D x)
     (hB : le one B ∈ theory D x)
@@ -35,8 +42,7 @@ theorem sample_window_under {D : PRAModel} {x : D.V}
     (hl : le (B*orderLimit q M) L ∈ theory D x) :
     let N := (sampleSource q M).far
     let X := sampleProduct q r r (samplePower q) M N
-    under (zabs (numeratorOf X)) (denominatorOf X) (orderScale q M*fact L)
-      (windowPrice q r r M B L) ∈ theory D x := by
+    under (zabs (numeratorOf X)) (denominatorOf X) (orderScale q M*fact L) σ ∈ theory D x := by
   intro N X
   let z := sampleSource q M
   have far : le z.far z.exceptionPrime ∈ theory D x := by
@@ -58,9 +64,25 @@ theorem sample_window_under {D : PRAModel} {x : D.V}
     have row := ranked_order_bound q r r M p hN guard hp (le_refl r)
     ipra_zle [requiredOrder] zsl row
   ipra_derive [guard,hr,paid,hB,rate]
-  have cmp := ranked_price_le_window q r r M B L guard hr paid
+  have cmp := bound guard hr paid
   exact under_drop_factor (order_scale_positive q M) hB (factorial_positive L) rate cmp
 
+theorem sample_window_under {D : PRAModel} {x : D.V}
+    (q : Request) (r M B L : PTm 1) (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
+    (guard : q.supplyGuard q.tailOrder ∈ theory D x)
+    (hr : le one r ∈ theory D x) (hm : le one M ∈ theory D x)
+    (hB : le one B ∈ theory D x)
+    (mesh : le (cutoffCoordinate*(principalData q q.tailOrder one).base) B ∈ theory D x)
+    (hl : le (B*orderLimit q M) L ∈ theory D x) :
+    let N := (sampleSource q M).far
+    let X := sampleProduct q r r (samplePower q) M N
+    under (zabs (numeratorOf X)) (denominatorOf X) (orderScale q M*fact L)
+      (windowPrice q r r M B L) ∈ theory D x :=
+  sample_price_under q r M B L (windowPrice q r r M B L)
+    (fun {_Γ} guard hr paid => ranked_price_le_window q r r M B L guard hr paid)
+    hN guard hr hm hB mesh hl
+
+#print axioms sample_price_under
 #print axioms sample_window_under
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

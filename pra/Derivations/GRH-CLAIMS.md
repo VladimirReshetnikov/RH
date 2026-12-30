@@ -7225,6 +7225,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalFrameVolume`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFrameVolume.lean) | The identity `volume_order` separates the determinant of a frame action from the original Gram determinant and the contribution of the change of basis. |
 | [`GRH/Completion/OrdinaryQueryFramePrime`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramePrime.lean) | The implication `split_of_frame_prime` uses a bound on the cost of clearing the generating table after a shift chosen independently at each comparison prime. |
 | [`GRH/Completion/OrdinaryQueryFrameProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameProduct.lean) | The reduction `rh_of_frame_tests_at_cutoff` uses short columns for one ordinary frame and local tests on its generating table. |
+| [`GRH/Completion/TerminalPrincipalLevelCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalLevelCap.lean) | The bound `principal_level_cap` excludes all primes below eleven using the twist congruence at the ordinary level and applies the parity estimate above that threshold. |
+| [`GRH/Completion/OrdinaryQueryUnmasked`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnmasked.lean) | The bound `unmasked_cubic_loss` retains the whole principal sum and deducts a cubic term in the numerator of the base logarithm. |
+| [`GRH/Completion/OrdinaryQueryUnmaskedBalance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnmaskedBalance.lean) | The implication `rh_of_unmasked_balance_at_cutoff` uses the full principal sum with a cubic deduction and leaves a signed inequality in one positive mesh. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39353,6 +39356,12 @@ The identity [`volume_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matric
 The implication [`split_of_frame_prime`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramePrime.lean) uses a bound on the cost of clearing the generating table after a shift chosen independently at each comparison prime.
 
 The reduction [`rh_of_frame_tests_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameProduct.lean) uses short columns for one ordinary frame and local tests on its generating table.
+
+The bound [`principal_level_cap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalLevelCap.lean) excludes all primes below eleven using the twist congruence at the ordinary level and applies the parity estimate above that threshold.
+
+The bound [`unmasked_cubic_loss`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnmasked.lean) retains the whole principal sum and deducts a cubic term in the numerator of the base logarithm.
+
+The implication [`rh_of_unmasked_balance_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnmaskedBalance.lean) uses the full principal sum with a cubic deduction and leaves a signed inequality in one positive mesh.
 
 #### Evaluating products and intertwining equations
 
