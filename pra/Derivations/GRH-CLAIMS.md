@@ -7580,6 +7580,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`DiophantineNumberTheory/QuadraticGenerator`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticGenerator.lean) | The theorem `step` computes the two coefficients after another multiplication by β in the ring with β² = β − T. |
 | [`DiophantineNumberTheory/SignedNilpotent`](Lean/IPRADerivations/DiophantineNumberTheory/SignedNilpotent.lean) | The theorem `nilpotent_cancel` cancels the factor 1 − r modulo P when a power of r is divisible by P. |
 | [`DiophantineNumberTheory/QuadraticTraceIntrinsic`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceIntrinsic.lean) | The theorem `intrinsic_of_check` expresses the support tests on (2a + b, b) in integral coordinates, including when the modulus is even. |
+| [`DiophantineNumberTheory/QuadraticGeneratorProjection`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticGeneratorProjection.lean) | The theorem `projection_step` computes the error in evaluating multiplication by β at the complementary root 1 − r. |
+| [`DiophantineNumberTheory/QuadraticGeneratorIteration`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticGeneratorIteration.lean) | The theorem `forward` propagates vanishing at the complementary root through powers of β and tracks the second coefficient modulo P. |
+| [`DiophantineNumberTheory/QuadraticGeneratorAnnihilation`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticGeneratorAnnihilation.lean) | The theorem `kernel_closed` characterizes the kernel of multiplication by βᵏ modulo any positive divisor P of Tᵏ by a single evaluation at the complementary root. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40424,6 +40427,12 @@ The theorem [`step`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticGener
 The theorem [`nilpotent_cancel`](Lean/IPRADerivations/DiophantineNumberTheory/SignedNilpotent.lean) cancels the factor 1 − r modulo P when a power of r is divisible by P.
 
 The theorem [`intrinsic_of_check`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceIntrinsic.lean) expresses the support tests on (2a + b, b) in integral coordinates, including when the modulus is even.
+
+The theorem [`projection_step`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticGeneratorProjection.lean) computes the error in evaluating multiplication by β at the complementary root 1 − r.
+
+The theorem [`forward`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticGeneratorIteration.lean) propagates vanishing at the complementary root through powers of β and tracks the second coefficient modulo P.
+
+The theorem [`kernel_closed`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticGeneratorAnnihilation.lean) characterizes the kernel of multiplication by βᵏ modulo any positive divisor P of Tᵏ by a single evaluation at the complementary root.
 
 #### Evaluating products and intertwining equations
 

@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **265 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **268 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
 
 For `c ≥ 1`, [write `2c−1` as four squares](FourSquaresTwice.lean) using
 the witnesses for the predecessor of `2c`.
@@ -114,6 +114,12 @@ The theorem [`step`](QuadraticGenerator.lean) computes the two coefficients afte
 The theorem [`nilpotent_cancel`](SignedNilpotent.lean) cancels the factor 1 − r modulo P when a power of r is divisible by P.
 
 The theorem [`intrinsic_of_check`](QuadraticTraceIntrinsic.lean) expresses the support tests on (2a + b, b) in integral coordinates, including when the modulus is even.
+
+The theorem [`projection_step`](QuadraticGeneratorProjection.lean) computes the error in evaluating multiplication by β at the complementary root 1 − r.
+
+The theorem [`forward`](QuadraticGeneratorIteration.lean) propagates vanishing at the complementary root through powers of β and tracks the second coefficient modulo P.
+
+The theorem [`kernel_closed`](QuadraticGeneratorAnnihilation.lean) characterizes the kernel of multiplication by βᵏ modulo any positive divisor P of Tᵏ by a single evaluation at the complementary root.
 
 ## Catalog and ledgers
 

@@ -1,6 +1,6 @@
 # `DiophantineNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 244 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 247 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -90,6 +90,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`DiophantineNumberTheory/QuadraticGenerator`](QuadraticGenerator.lean) | Signed trace pairings | The theorem `step` computes the two coefficients after another multiplication by β in the ring with β² = β − T. |
 | [`DiophantineNumberTheory/SignedNilpotent`](SignedNilpotent.lean) | Signed trace pairings | The theorem `nilpotent_cancel` cancels the factor 1 − r modulo P when a power of r is divisible by P. |
 | [`DiophantineNumberTheory/QuadraticTraceIntrinsic`](QuadraticTraceIntrinsic.lean) | Signed trace pairings | The theorem `intrinsic_of_check` expresses the support tests on (2a + b, b) in integral coordinates, including when the modulus is even. |
+| [`DiophantineNumberTheory/QuadraticGeneratorProjection`](QuadraticGeneratorProjection.lean) | Signed trace pairings | The theorem `projection_step` computes the error in evaluating multiplication by β at the complementary root 1 − r. |
+| [`DiophantineNumberTheory/QuadraticGeneratorIteration`](QuadraticGeneratorIteration.lean) | Signed trace pairings | The theorem `forward` propagates vanishing at the complementary root through powers of β and tracks the second coefficient modulo P. |
+| [`DiophantineNumberTheory/QuadraticGeneratorAnnihilation`](QuadraticGeneratorAnnihilation.lean) | Signed trace pairings | The theorem `kernel_closed` characterizes the kernel of multiplication by βᵏ modulo any positive divisor P of Tᵏ by a single evaluation at the complementary root. |
 | [`DiophantineNumberTheory/Divisibility/SignedScaling`](Divisibility/SignedScaling.lean) | Signed divisibility | For m > 0 and Kf = z + mr in signed integers, `dvd_of_scaled` gives m ∣ z from m ∣ f. Theorem `not_dvd_of_scaled` transfers nondivisibility in the reverse direction for arbitrary natural K. |
 | [`DiophantineNumberTheory/Divisibility/SignedSumDivisibility`](Divisibility/SignedSumDivisibility.lean) | Signed divisibility | For positive m, `exists_not_dvd_of_sum` extracts an index j < N whose signed summand is nonzero modulo m whenever the sum is nonzero modulo m. |
 | [`DiophantineNumberTheory/Divisibility/SignedCyclicImage`](Divisibility/SignedCyclicImage.lean) | Signed divisibility | For m ≥ 1 and d ∣ A, `cyclic_image` deduces Az ≡ 0 modulo m from dz ≡ r(ds) and As ≡ 0. Theorem `zero_image` handles dz ≡ 0 directly. |
