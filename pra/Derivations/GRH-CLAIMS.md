@@ -7403,6 +7403,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianUniformMinorAmplitudes`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianUniformMinorAmplitudes.lean) | The theorem `uniform_rotation` gives one degree budget and rotation weight for a whole family of minor products, with computed amplitudes. |
 | [`Analysis/Polynomials/Evaluation/GaussianPositiveMonomialSum`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/GaussianPositiveMonomialSum.lean) | The identity `positive_sum` shifts all exponents in a monomial sum by one with a single multiplication. |
 | [`Analysis/Exponential/Polynomials/GaussianPositiveExponent`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianPositiveExponent.lean) | The theorem `positive_exponent` constructs exponent coefficients for sums of terms with strictly positive rotation weights and a shared degree bound. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRectangularExponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRectangularExponent.lean) | The theorem `rectangle_exponent` bounds the exponent width of a rectangular sum using the two side lengths. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRectangularTrace`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRectangularTrace.lean) | The identity `trace_of_rectangle` computes a rectangular trace by a single sum of products. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianPositiveMatrixRotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPositiveMatrixRotation.lean) | The formula `twist_at` multiplies each matrix entry by a positive power indexed by its row and column. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRotatedTraceExponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedTraceExponent.lean) | The theorem `trace_exponent` computes a polynomial with zero constant term whose value is the trace of the rotated product. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianQuadraticPairingExponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianQuadraticPairingExponent.lean) | The theorem `pairing_exponent` identifies that polynomial with a Frobenius pairing after a right multiplication. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39887,6 +39892,16 @@ The theorem [`uniform_rotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Det
 The identity [`positive_sum`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/GaussianPositiveMonomialSum.lean) shifts all exponents in a monomial sum by one with a single multiplication.
 
 The theorem [`positive_exponent`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianPositiveExponent.lean) constructs exponent coefficients for sums of terms with strictly positive rotation weights and a shared degree bound.
+
+The theorem [`rectangle_exponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRectangularExponent.lean) bounds the exponent width of a rectangular sum using the two side lengths.
+
+The identity [`trace_of_rectangle`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRectangularTrace.lean) computes a rectangular trace by a single sum of products.
+
+The formula [`twist_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPositiveMatrixRotation.lean) multiplies each matrix entry by a positive power indexed by its row and column.
+
+The theorem [`trace_exponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedTraceExponent.lean) computes a polynomial with zero constant term whose value is the trace of the rotated product.
+
+The theorem [`pairing_exponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianQuadraticPairingExponent.lean) identifies that polynomial with a Frobenius pairing after a right multiplication.
 
 #### Evaluating products and intertwining equations
 
