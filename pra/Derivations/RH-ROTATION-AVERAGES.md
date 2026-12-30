@@ -420,18 +420,43 @@ and the added shells cost at most $2^{-p-1}$. The latter estimate
 uses a [finite geometric sum](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianDyadicTail.lean)
 for the actual difference of the cutoffs.
 
-### Application still to prove
+### A reciprocal from observation three
 
-For the common vacuum, try choosing the sign table from exactly the
-nonorigin entries used by observation three. If the counts, weight
-caps and rational times are independent of the word, every word uses
-the same clocks for the Gaussian factors. An exact reindexing, with
-the origin contributing one, would then identify that observation
-with $D(w_*)$. This would give zero comparison error in the
-[reciprocal theorem](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryReciprocal.lean).
-The series theorem proves regularity for rational times. Identifying
-the arithmetic lattice, proving the quadratic lower bound and handling
-any approximation of the real times $\|Z_j\|^2/4$ remain open.
+The closed iPRA theorem
+[`GaussianSignedShell.inverse_closed`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellInverse.lean)
+combines the shell sum with the finite sign selection. The input now
+consists of the lengths, the rational times and an arbitrary sign table
+$B$. Supply $c\ge1$ and a threshold $R\ge c(2N+1)$ with $R$ as the first
+component of the data. Require positive denominators everywhere. For $r\ge R$ require at most
+$(2r+1)^N$ entries and $r^2b\le ca$ for each entry. In this version
+the weights are signs of modulus one. Omit points off the support and
+list the origin separately.
+
+Write $m_r$ for the length of shell $r$, $L_r=\sum_{s<r}m_s$,
+$K=R+5$ and $M=L_K$. At precision three the program uses the first
+$K$ shells. Its [flat table](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellAmplitude.lean)
+reads the amplitude of term $j$ of shell $r$ at exactly the same
+precision and returns it at index $i=L_r+j$. The
+[decoder](Lean/IPRADerivations/Foundations/VariableBlocks.lean)
+finds the first block with $i<L_{r+1}$ and subtracts $L_r$. Empty
+blocks do not affect the computation.
+
+Select the word $w_*$ from those $M$ amplitudes and the first $M$
+rows and columns of $B$. The [weight program](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellTerms.lean)
+uses $s_{ii}\prod_{\ell<M}s_{\ell i}^{(w_*)_\ell}$ at **every** index
+$i$, including $i\ge M$. The same word is used at every precision.
+The [sum identity](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianVariableBlocks.lean)
+flattens these variable-length blocks in their original order.
+Adding one for the origin at the original clock yields
+[`exact_anchor`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellObservation.lean),
+the equality of observation three with $D(w_*)$. Its real part is at
+least one. The conclusion gives fast names for the series and its
+reciprocal and proves that their product is equivalent to one.
+
+This proves the arithmetic selection and inversion for rational times.
+Applying it to the common vacuum still requires the support enumeration,
+the sign identity, the quadratic lower bound and control of any
+approximation of the real times $\|Z_i\|^2/4$.
 
 ## Open steps for the theta construction
 
@@ -457,8 +482,8 @@ $$
 The vector $y_\gamma$ is the adelic image of the rational vector
 $\gamma$. For the binary construction above, derive the finite
 coordinates, the parity table and the rational decay weights from the
-arithmetic data in iPRA. Bound the errors and the tail at the selected
-translate, retaining the origin exactly. Construct the mixed sums and
+arithmetic data in iPRA. Verify the signed shell hypotheses for the
+common reference. Construct the mixed sums and
 control the error in the normalized product. All mixed sums in that
 identity must use the same translate.
 
