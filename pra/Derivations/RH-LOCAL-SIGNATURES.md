@@ -13,8 +13,9 @@ The [regular test](#an-explicit-test-for-the-generator-powers)
 achieves the exact unfiltered comparison for the generator powers.
 A [direct matrix test](#computing-the-weights-from-the-filtered-equations)
 also gives both comparisons from a single residual bound.
-**The arithmetic data and a proof of the bound for the actual
-generator traces remain open.**
+An [exact test per section](#one-exact-test-per-section) uses a single
+column of coefficients with zero sums on every proper radical.
+**Proving the comparison for the actual operators remains open.**
 
 ## What the filter proves
 
@@ -119,8 +120,94 @@ $$
 $$
 
 This comparison has no factor depending on $N$. It does not imply
-optimality for the largest absolute entry. Failure of the entrywise
-test would leave open the possibility of other admissible weights.
+optimality for the largest absolute entry. The
+[sum of rational squares](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnEnergy.lean)
+bounds each square separately. In particular
+[one feasible column suffices](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredEnergy.lean)
+if
+
+$$
+DW'=0,\qquad \sum_i |H_i-(CW')_i|^2\le\frac{1}{(2T)^2}.
+$$
+
+For the [ordinary determinant comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTraceDeterminant.lean),
+the two generator cuts and their restrictions to the means are
+still hypotheses. With those supplied, it suffices to obtain
+the [trace approximations for the generator powers](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceGenerators.lean).
+The lists may vary with the power, the slot and the other fixed
+coordinates. Each section uses its own precision $T$.
+
+## One exact test per section
+
+There is also a route that bypasses the choice of a filtered list.
+Fix the other coordinates. Let $U_i$ and $V_i$ act on the two spaces
+as the marked coordinate $i$ varies, and let $X,Y$ be the products
+to compare. Form the [signed trace column](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTraceGap.lean)
+
+$$
+H_i=\operatorname{tr}(U_iX)-\operatorname{tr}(V_iY).
+$$
+
+Write $R$ for the radical Gram matrix, $R^-$ for its inner inverse
+and $P=I-R^-R$. Choose the column $w=PP^\mathsf{T}H$.
+Then $Rw=0$. The order of these factors matters because $P$
+need not be symmetric. The [kernel test](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelTest.lean)
+reduces row membership of $H^\mathsf{T}$ in $R$ to one comparison,
+
+$$
+\operatorname{tr}\!\left(\left(\sum_i w_i U_i\right)X\right)
+=\operatorname{tr}\!\left(\left(\sum_i w_i V_i\right)Y\right).
+$$
+
+Indeed the difference is $H^\mathsf{T}w=\|P^\mathsf{T}H\|^2$.
+If this is zero then $H^\mathsf{T}=H^\mathsf{T}R^-R$.
+[Transposing the column](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotTraceRows.lean)
+gives the required section. Applying the test to all fixed
+coordinates supplies the [tensor slot rows](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotKernelSections.lean).
+
+The computed $w$ satisfies [all the radical cancellations](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalWeightCancellation.lean).
+For every $0<b<d$ and all $g,x$, the sum of $w_{g^{-1}u^{-1}x}$
+over the width-$b$ radical parameters $u$ vanishes.
+A [sufficient comparison on generators](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCommonWeights.lean)
+would identify the two weighted traces for each paired operator
+against every column with these cancellations. It then suffices to
+express $X,Y$ in the paired families with **the same coefficients**.
+Cyclicity and linearity of the trace give the comparison for $w$.
+
+### Reusing the comparison for every pair of powers
+
+The products in the determinant argument have the form $A^iT^{k+1}$
+and $B^iS^{k+1}$. For a fixed pair of families $(F_j,G_j)$, the
+[transition criterion](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotMixedMoments.lean)
+has three algebraic inputs.
+
+* Expand $T$ and $S$ with a common coefficient vector in the two
+  families. Both must commute with the respective regular actions.
+* Give a common table $D$ for right multiplication by $A,B$,
+  meaning $F_j A=\sum_h D_{jh} F_h$ and $G_j B=\sum_h D_{jh} G_h$.
+* Give a second common table for right multiplication by $T,S$.
+
+With the generator comparison above, these inputs work for every
+$i,k$. To see why the first operator needs no initial expansion,
+write $P_w=\sum_i w_i U_i$ and look at the first space. Cyclicity
+and $TP_w=P_wT$ give
+
+$
+\operatorname{tr}(P_w A^i T^{k+1})
+=\operatorname{tr}(T A^i T^k P_w).
+$
+
+Start with the expansion of $T$ and apply the two tables.
+[Mixed moments](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedCharacterMoments.lean)
+formalizes this argument without assuming $AT=TA$. The test column
+$w$ can still depend on both exponents.
+
+Two arithmetic steps remain on this route. Construct the common
+expansions or transition tables for the actual operators, including
+the adjoint and the extension from the selected span. Prove the
+trace identity on the paired generators using the radical
+cancellations. Commutation with the regular action alone allows
+different scalars on the two spaces, so it cannot establish the identity.
 
 ## Comparing cells by paired matrix products
 
