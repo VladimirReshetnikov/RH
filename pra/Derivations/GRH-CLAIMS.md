@@ -7136,6 +7136,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeOptimalSplit`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeOptimalSplit.lean) | `fits_iff_exists` replaces the choice of a signed row for two height bounds by one inequality using the gcd of the weights and a natural first budget. |
 | [`GRH/Completion/OrdinaryQueryPaidTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPaidTotal.lean) | `six_iff_joint` eliminates the width, repetition count and gamma row by choosing the full index allowance and a signed row that attains the greatest affordable weighted total. |
 | [`GRH/Completion/OrdinaryQuerySixParameters`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySixParameters.lean) | `six_iff_multiplier` preserves the whole multiplier test at fixed degree and column count. `rh_of_six_at_cutoff` reduces ordinary RH derivability to six arithmetic witnesses in each dominant generated model. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePowerEntry`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePowerEntry.lean) | For primes p and q, `prime_power_entry` computes the p-adic valuation of (qⁿ)ᴾ as nP if p = q and zero otherwise. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39082,6 +39083,8 @@ For a positive price and a natural budget, [`optimal`](Lean/IPRADerivations/Foun
 [`six_iff_joint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPaidTotal.lean) eliminates the width, repetition count and gamma row by choosing the full index allowance and a signed row that attains the greatest affordable weighted total.
 
 [`six_iff_multiplier`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySixParameters.lean) preserves the whole multiplier test at fixed degree and column count. `rh_of_six_at_cutoff` reduces ordinary RH derivability to six arithmetic witnesses in each dominant generated model.
+
+For primes p and q, [`prime_power_entry`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePowerEntry.lean) computes the p-adic valuation of (qⁿ)ᴾ as nP if p = q and zero otherwise.
 
 #### Evaluating products and intertwining equations
 
