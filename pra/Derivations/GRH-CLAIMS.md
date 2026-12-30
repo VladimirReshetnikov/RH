@@ -7439,6 +7439,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryColumnOrder`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryColumnOrder.lean) | The result `column_nonnegative` allows a distinct witness of cancellation for each column with a negative real coefficient. |
 | [`Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianRealMean`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianRealMean.lean) | The inequality `mean_one` applies to samples of the form one plus a correction whose total can be regrouped into terms with nonnegative real part. |
 | [`Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryPeak`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryPeak.lean) | The theorem `peak` computes a binary word at which the real part of the signed sum with constant term one is at least one. |
+| [`Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianRealPartLower`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianRealPartLower.lean) | The bound `inverse_of_real` gives a reciprocal of modulus at most two for any Gaussian rational within one half of a value whose real part is at least one. |
+| [`Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalSigns`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalSigns.lean) | The derivation `diagonal_valid` uses a table’s diagonal signs on squared weights. A negative coefficient supplies its own cancelling row. |
+| [`Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalPeak`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalPeak.lean) | For any parity table and weight vector, `denominator_inverse` bounds the reciprocal at the selected word by one. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39995,6 +39998,12 @@ The result [`column_nonnegative`](Lean/IPRADerivations/Analysis/RationalArithmet
 The inequality [`mean_one`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianRealMean.lean) applies to samples of the form one plus a correction whose total can be regrouped into terms with nonnegative real part.
 
 The theorem [`peak`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryPeak.lean) computes a binary word at which the real part of the signed sum with constant term one is at least one.
+
+The bound [`inverse_of_real`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianRealPartLower.lean) gives a reciprocal of modulus at most two for any Gaussian rational within one half of a value whose real part is at least one.
+
+The derivation [`diagonal_valid`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalSigns.lean) uses a table’s diagonal signs on squared weights. A negative coefficient supplies its own cancelling row.
+
+For any parity table and weight vector, [`denominator_inverse`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalPeak.lean) bounds the reciprocal at the selected word by one.
 
 #### Evaluating products and intertwining equations
 
