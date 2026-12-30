@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **158 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Regular Cauchy/rational names infrastructure: approximation, apartness, arithmetic, branches, differences, finite sums/products, order, rates, right-half-plane certificates, and scaling.
+This directory contains **160 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Regular Cauchy/rational names infrastructure: approximation, apartness, arithmetic, branches, differences, finite sums/products, order, rates, right-half-plane certificates, and scaling.
 
 ## Subdirectories
 
@@ -14,7 +14,7 @@ This directory contains **158 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Arithmetic/` | 15 | [Read and compare the samples of a constant Gaussian name](Arithmetic/GaussianConstantName.lean). Field/ring operations and equivalence of Gaussian/rational regular names. |
 | `Branches/` | 2 | Branch selection and continuity for regular names. |
 | `Differences/` | 8 | Difference bounds for regular names. |
-| `FiniteOperations/` | 35 | Finite sums and finite products of regular names. |
+| `FiniteOperations/` | 37 | Finite sums and finite products of regular names. |
 | `GoldenRatio/` | 6 | Regular-name constructions for the golden ratio. |
 | `ImaginaryParts/` | 4 | Imaginary-part extraction and bounds. |
 | `Order/` | 6 | Order comparisons on regular names. |
@@ -27,6 +27,10 @@ The theorem [`regular`](Arithmetic/GaussianWeightedSquare.lean) constructs a fas
 The theorem [`regular`](Arithmetic/GaussianFixedTranslation.lean) adds a fixed Gaussian rational to a fast name without changing the observation clock.
 
 The lemma [`constant_below_sample`](Order/GaussianNaturalSampleLower.lean) removes the error from a constant name in real order. A margin of one then covers every observation of the other name.
+
+The theorem [`nonnegative`](FiniteOperations/Sums/Families/GaussianNamedEnergy.lean) proves that every observation of a finite sum of squared moduli is nonnegative. Coordinate regularity makes this a fast name.
+
+The theorem [`scaled_value`](FiniteOperations/Sums/Families/GaussianScaledEnergy.lean) identifies the energy sampler divided by a positive natural with the ordinary product by its reciprocal.
 
 ## Catalog and related ledgers
 
