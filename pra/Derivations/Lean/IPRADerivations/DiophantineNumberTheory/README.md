@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **268 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **269 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
 
 For `c ≥ 1`, [write `2c−1` as four squares](FourSquaresTwice.lean) using
 the witnesses for the predecessor of `2c`.
@@ -120,6 +120,8 @@ The theorem [`projection_step`](QuadraticGeneratorProjection.lean) computes the 
 The theorem [`forward`](QuadraticGeneratorIteration.lean) propagates vanishing at the complementary root through powers of β and tracks the second coefficient modulo P.
 
 The theorem [`kernel_closed`](QuadraticGeneratorAnnihilation.lean) characterizes the kernel of multiplication by βᵏ modulo any positive divisor P of Tᵏ by a single evaluation at the complementary root.
+
+The theorem [`conditions_of_check`](QuadraticTraceAnnihilation.lean) deduces annihilation by the quadratic power and divisibility of both matrix images from the two support tests.
 
 ## Catalog and ledgers
 
