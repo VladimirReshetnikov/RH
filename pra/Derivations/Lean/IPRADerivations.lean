@@ -28859,3 +28859,7 @@ import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.Gaussian
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedError
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianFixedKernelError
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianReproducingSum
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianDyadicOrbitTotal
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianDyadicApproximation
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianSharedOrbit
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianRotationProfiles

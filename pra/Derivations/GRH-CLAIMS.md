@@ -7340,6 +7340,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianWeightedError`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianWeightedError.lean) | The estimate `weighted_errors` bounds the error in a weighted sum by the common tolerance times the sum of the weight bounds. |
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianFixedKernelError`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianFixedKernelError.lean) | The theorem `fixed_error` adds the error in the central values to the error from replacing rotation sums by their centers. |
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianReproducingSum`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianReproducingSum.lean) | The estimate `reproducing_error` reduces reconstruction of a common factor to a scalar sum close to one. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianDyadicOrbitTotal`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianDyadicOrbitTotal.lean) | The estimate `dyadic_total` bounds the error in summing a polynomial over dyadic rotations before dividing by the sample count. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianDyadicApproximation`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianDyadicApproximation.lean) | The estimate `approximation_total` allows errors at the center and at every rotated point in addition to the polynomial moment error. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianSharedOrbit`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianSharedOrbit.lean) | The bound `shared_loss` shows that one precision computed from the coefficient table suffices for all the polynomials on the rotation grid. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianRotationProfiles`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianRotationProfiles.lean) | The theorem `profile_errors` converts polynomial approximations on the common grid into bounds on every weighted rotation total. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39698,6 +39702,14 @@ The estimate [`weighted_errors`](Lean/IPRADerivations/Analysis/RationalArithmeti
 The theorem [`fixed_error`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianFixedKernelError.lean) adds the error in the central values to the error from replacing rotation sums by their centers.
 
 The estimate [`reproducing_error`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianReproducingSum.lean) reduces reconstruction of a common factor to a scalar sum close to one.
+
+The estimate [`dyadic_total`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianDyadicOrbitTotal.lean) bounds the error in summing a polynomial over dyadic rotations before dividing by the sample count.
+
+The estimate [`approximation_total`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianDyadicApproximation.lean) allows errors at the center and at every rotated point in addition to the polynomial moment error.
+
+The bound [`shared_loss`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianSharedOrbit.lean) shows that one precision computed from the coefficient table suffices for all the polynomials on the rotation grid.
+
+The theorem [`profile_errors`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianRotationProfiles.lean) converts polynomial approximations on the common grid into bounds on every weighted rotation total.
 
 #### Evaluating products and intertwining equations
 
