@@ -2133,6 +2133,16 @@ For the original weights w, put a = K·scale.U and b = K·h·H, where K is the d
 
 Both directions keep the original range and precision. To apply `rh_of_six_at_cutoff` one still has to find the six witnesses satisfying these inequalities at the same time in every dominant generated model.
 
+### The rational unit at full rank
+
+The theorem [`rh_of_eventual_unit_class`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitEndpoint.lean) uses the diagonal query with base mesh, rank, width, degree and norm all one. The price fixes the observation mesh and horizon. The remaining natural inequality is
+
+    E D H (m X + S a c p) ≤ D S H m c J + E D Y + E S H F (4 ℓ + 9 U).
+
+Here m is the lift count, c the total place count, a the cutoff times the base, and p the logarithm numerator of the exceptional prime. E is the level power and J is the scaled period jet. D is the clearing denominator, S and F are the factorials of the far cutoff and horizon, and H is the squared base logarithm denominator. X is the class-one sum up to the far cutoff. Y retains the weighted loss through the exceptional prime. The level and loss allowances are ℓ and U.
+
+The extra two units of U come from using full rank. The conversion from the signed inequality preserves the slack. This choice gives a sufficient condition for ordinary RH. The inequality still needs a proof beyond one primitive recursive bound in the query coordinate.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix
