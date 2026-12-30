@@ -25883,6 +25883,7 @@ import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching
 import IPRADerivations.Combinatorics.TwoFlagStabilizer
 import IPRADerivations.Combinatorics.SubspaceMobius
+import IPRADerivations.Combinatorics.FiniteFieldMatrixRank
 import IPRADerivations.Algebra.DividedPowers.ThetaTruncationSharpness
 import IPRADerivations.Algebra.FiniteSeries.IsogenyPrecisionLoss
 import IPRADerivations.Algebra.FiniteSeries.TowerLosslessRead
