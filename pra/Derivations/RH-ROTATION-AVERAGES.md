@@ -502,10 +502,52 @@ even the first observation. Below the threshold the sign of the
 sample suffices. The [radius](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianNamedTimeRadius.lean)
 adds $J$ to the bound computed from the observation at precision zero.
 
-For the common vacuum, the outstanding work is to enumerate the
-support, identify the signs and construct nonnegative time names for
-$\|Z_i\|^2/4$. It suffices to prove the displayed inequality beyond a
-suitable threshold and the corresponding count bound.## Open steps for the theta construction
+### A rational test for the vacuum energy
+
+The closed derivation
+[`GaussianEnergyShell.inverse_closed`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianEnergyInverse.lean)
+now constructs the time $T=\|Z\|^2/4$ from a vector of fast complex
+names. The dimension may vary across entries. Each coordinate must
+be regular. The [energy program](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedEnergy.lean)
+sums the squared moduli, and the [scaling theorem](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianScaledEnergy.lean)
+identifies division by four with ordinary multiplication by $1/4$.
+Every observation is nonnegative.
+
+Choose a natural $B\ge1$ and take $R\ge16B^2(2N+3)$. For each shell
+$r\ge R$ keep the count bound $(2r+1)^N$. For **each entry** prove
+that there exists a precision $k$ at which its coordinates fail the
+following simultaneous test.
+
+$$
+\forall i<m,\qquad |Z_i(k)|\le r/B .
+$$
+
+Here $Z_i(k)$ is a rational observation and $k$ is common to the
+coordinates of that entry. The sign selection and reciprocal programs
+do not need $B$, the witness precision or a choice of coordinate.
+
+To see why the test works, suppose that every coordinate at its own
+squaring precision had modulus at most $r/(2B)$. Moving to precision
+$k$ costs at most two per coordinate, and $r\ge4B$ puts all coordinates
+inside the box. The [box argument](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyBox.lean)
+turns this contradiction into a rational lower bound on the sum,
+using decidability only for the comparison of rational numbers.
+The [threshold inequality](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianEnergyBudget.lean)
+gives
+
+$$
+r^2\ge (2B)^2\cdot 4\big((2N+1)r+2\big).
+$$
+
+Thus even the time observation at precision zero is at least
+$(2N+1)r+2$. Its [unit error allowance](Lean/IPRADerivations/Analysis/Names/Order/GaussianInitialObservationOrder.lean)
+leaves the required real lower bound $(2N+1)r+1$.
+
+For the common vacuum we still need to construct the actual
+coordinates, enumerate the support, derive the sign table and prove
+the count and box estimates for that enumeration.
+
+## Open steps for the theta construction
 
 **Identify the action.** Derive the determinant products and the
 specific pairing above for the translated oscillator action. Prove the
