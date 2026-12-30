@@ -2143,6 +2143,14 @@ Here m is the lift count, c the total place count, a the cutoff times the base, 
 
 The extra two units of U come from using full rank. The conversion from the signed inequality preserves the slack. This choice gives a sufficient condition for ordinary RH. The inequality still needs a proof beyond one primitive recursive bound in the query coordinate.
 
+### The phase table gives a positive integer
+
+The theorem [`phase_gram_integer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseIntegral.lean) applies to the selected columns of the phase table under the supply hypothesis. Write f for the number of places, r for the selected rank and A for the source allowance. If g denotes the Gram determinant of the measured columns, then
+
+    denominator(g) = 1,     1 ≤ numerator(g) ≤ (A · 4^f)^r.
+
+The upper bound includes the square of the group order times the grid denominator. Integrality uses the zero cost of the level map and zero augmentation precision, then the divisor bound for that same selection. This does not establish the larger prime orders required in the signed comparison.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix

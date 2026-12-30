@@ -7153,6 +7153,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadIndexZeroCost`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexZeroCost.lean) | When both the level cost and the augmentation precision vanish, `all_budgets_zero` gives a zero clearing cost at every prime, including the level and the marked primes. |
 | [`GRH/Completion/SpreadIndexUnitDivisor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitDivisor.lean) | The theorem `selected_divisor_one` propagates zero local costs through translation and greedy selection. The selected columns have graph divisor one. |
 | [`Analysis/LinearAlgebra/Matrices/RationalUnitGraphGram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalUnitGraphGram.lean) | For a well-formed rational matrix with graph divisor one, `gram_natural_bounds` converts a positive rational Gram bound into bounds on an integer with denominator one. |
+| [`GRH/Completion/OrdinaryQueryPhaseIntegral`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseIntegral.lean) | The phase columns give a positive integer Gram determinant by `phase_gram_integer`. Its upper bound uses the source allowance and the cyclic differences at the selected rank. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39135,6 +39136,8 @@ When both the level cost and the augmentation precision vanish, [`all_budgets_ze
 The theorem [`selected_divisor_one`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitDivisor.lean) propagates zero local costs through translation and greedy selection. The selected columns have graph divisor one.
 
 For a well-formed rational matrix with graph divisor one, [`gram_natural_bounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalUnitGraphGram.lean) converts a positive rational Gram bound into bounds on an integer with denominator one.
+
+The phase columns give a positive integer Gram determinant by [`phase_gram_integer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseIntegral.lean). Its upper bound uses the source allowance and the cyclic differences at the selected rank.
 
 #### Evaluating products and intertwining equations
 

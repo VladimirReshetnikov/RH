@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,036 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,037 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -972,6 +972,8 @@ The bound [`phase_gram_cap`](OrdinaryQueryPhaseCap.lean) controls the positive G
 When both the level cost and the augmentation precision vanish, [`all_budgets_zero`](SpreadIndexZeroCost.lean) gives a zero clearing cost at every prime, including the level and the marked primes.
 
 The theorem [`selected_divisor_one`](SpreadIndexUnitDivisor.lean) propagates zero local costs through translation and greedy selection. The selected columns have graph divisor one.
+
+The phase columns give a positive integer Gram determinant by [`phase_gram_integer`](OrdinaryQueryPhaseIntegral.lean). Its upper bound uses the source allowance and the cyclic differences at the selected rank.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
