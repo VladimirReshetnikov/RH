@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,802 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,803 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -311,6 +311,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotProductTests`](Matrices/RationalSlotProductTests.lean) | Transported projectors and products | Under the slot comparison and intertwining hypotheses, `mixedTests_of_slotProducts` obtains mixed traces for transported marks from tests of products on the two original spaces. |
 | [`Analysis/LinearAlgebra/Matrices/RationalShiftProjector`](Matrices/RationalShiftProjector.lean) | Coarse traces and determinants | For a positive metric G with GS = δTᵀG and TS = I + ce, `orthProjector_of_shift` gives orthogonality of the idempotent e when c is positive. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTraceSymmetrization`](Matrices/RationalTraceSymmetrization.lean) | Coarse traces and determinants | For a self-adjoint mark P in a positive rational metric, `trace_adjointSum` gives tr((U + U†)P) = 2 tr(UP). Apply it separately to each power of the generator. |
+| [`Analysis/LinearAlgebra/Matrices/RationalSpanPowerPreservation`](Matrices/RationalSpanPowerPreservation.lean) | Coarse traces and determinants | For q,p ≥ 2 and operators K,T commuting with the regular span action, `preserves_generatorProduct` shows that the ambient action commutes with E(Kⁿ + (Kⁿ)†)ᵘ E(T)ʷ⁺¹, where E extends by zero. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSphericalTrace`](Matrices/RationalSphericalTrace.lean) | Coarse traces and determinants | Given a cut comparison and a lift of each symmetrized coarse power at the tested degree, `projectedTrace_of_cut` recovers equality of the original marked power traces for self-adjoint marks in positive metrics. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCoarsePowerTests`](Matrices/RationalCoarsePowerTests.lean) | Coarse traces and determinants | With positive metrics and self-adjoint marks, `traces_of_coarseTests` obtains equal mark traces and matching projected powers from a cut witness at each degree from zero through k. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCoarseDeterminant`](Matrices/RationalCoarseDeterminant.lean) | Coarse traces and determinants | For orthogonal marks commuting with their respective generators in positive metrics, `determinants_of_coarseTests` derives equal ranks and restricted determinants from coarse tests through the first rank. |
