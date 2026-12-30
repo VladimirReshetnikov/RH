@@ -7499,6 +7499,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalVacuumQuadraticGaussName`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussName.lean) | The theorem `point_name` constructs the quadratic Gauss generator as a regular name whose samples are literal Gauss sums. |
 | [`GRH/Completion/TerminalVacuumQuadraticGaussBox`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussBox.lean) | The theorem `vector_of_measurements` supplies the shell energy test from named measurements of one extremal polynomial at the primitive phases. |
 | [`Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedRectangle`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedRectangle.lean) | Theorem `transpose_right` changes the order of a named rectangular sum inside a comparison by exact equality at every precision. |
+| [`Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedFiniteSumLift`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedFiniteSumLift.lean) | Theorem `lift_sum` lifts an entire family to a common parameter through an arbitrary projection. |
+| [`Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedCoordinateProjection`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedCoordinateProjection.lean) | Theorem `project` recovers a coordinate of a named vector by a linear form with a single unit entry. |
+| [`Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedLinearFactor`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedLinearFactor.lean) | Theorem `left` distributes a scalar over a named linear form and regroups it with each weight. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40175,6 +40178,12 @@ The theorem [`point_name`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Complet
 The theorem [`vector_of_measurements`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussBox.lean) supplies the shell energy test from named measurements of one extremal polynomial at the primitive phases.
 
 Theorem [`transpose_right`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedRectangle.lean) changes the order of a named rectangular sum inside a comparison by exact equality at every precision.
+
+Theorem [`lift_sum`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedFiniteSumLift.lean) lifts an entire family to a common parameter through an arbitrary projection.
+
+Theorem [`project`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedCoordinateProjection.lean) recovers a coordinate of a named vector by a linear form with a single unit entry.
+
+Theorem [`left`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedLinearFactor.lean) distributes a scalar over a named linear form and regroups it with each weight.
 
 #### Evaluating products and intertwining equations
 

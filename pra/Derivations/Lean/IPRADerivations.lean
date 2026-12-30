@@ -29034,3 +29034,6 @@ import IPRADerivations.Analysis.Polynomials.Coefficients.NamedCoefficients.Gauss
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumQuadraticGaussName
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumQuadraticGaussBox
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNamedRectangle
+import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNamedFiniteSumLift
+import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNamedCoordinateProjection
+import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNamedLinearFactor
