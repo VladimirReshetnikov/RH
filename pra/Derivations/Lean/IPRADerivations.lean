@@ -29065,3 +29065,5 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumQuadrat
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumQuadraticGaussAction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumTwoSidedSeries
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedAxisDual
+import IPRADerivations.Analysis.Names.Apartness.GaussianNamedFractionApart
+import IPRADerivations.Analysis.Names.FiniteOperations.Products.Identities.GaussianNamedProductRoot
