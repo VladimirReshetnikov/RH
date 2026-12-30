@@ -657,10 +657,43 @@ it proves the signed series invertible for arbitrary support and sign
 programs. Its cutoff is computed from the inverse rows, dimensions,
 $P$ and $d$.
 
-For the common vacuum we still have to identify these programs with
-the lattice support and parity, prove the parametrization by words,
-and construct the matrix and inverse for the actual action, including
-the denominator and archimedean scale.
+### Computing the two-sided action one phase at a time
+
+For the space of homomorphisms the ordinary Lean identity
+[`Space.vecAtPoint_hom`](../../grh/Lean/grh/src/Lib/Weil/DualPair/WeilAction.lean)
+uses $T^{-1}XS$. The [real coordinates](../../grh/Lean/grh/src/Lib/Weil/Construction/AdelicRepresentation.lean)
+and [value of the imaginary generator](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean)
+give the common real multiplier $\sqrt{2\pi/\sqrt d}$. For numerator
+matrices $X_j$ with a common denominator $D$, the target at phase $j$ is
+
+$$
+Z_j = c\,T_j^{-1} X_j S_j,\qquad c=\sqrt{2\pi/\sqrt d}/D.
+$$
+
+Use $R$ rows and $C$ columns, so $L=RC$. The
+[flat index](Lean/IPRADerivations/Combinatorics/AxisIndex.lean)
+of entry $(a,b)$ at phase $j$ is $(aC+b)m+j$. The
+[three operations](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedTwoSidedAction.lean)
+apply $c$ on singleton lines, $T_j^{-1}$ along columns and $S_j^{\mathsf{T}}$
+along rows. The [lookup equalities](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedTwoSidedEntries.lean)
+verify the phase and the input addresses for all three shapes.
+
+[Coordinate projections](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicProjection.lean)
+first give the escape estimate for the input array. At each step, a
+[small output box](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedAxisBox.lean)
+would bound every input line via its phase inverse. The sum of the inverse
+row budgets over the phases provides a common bound. This gives the
+closed iPRA theorem [`reciprocal_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTwoSidedSeries.lean)
+from three families of matrix identities. Its specialization
+`scaled_reciprocal` uses a single complex name with a certified lower
+bound for the scalar. The [scalar matrix proof](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedScalarMatrix.lean)
+constructs the reciprocal and supplies every singleton inverse row.
+
+For the common vacuum we still need the arithmetic names for the
+specific scalar and place matrices with their bounds and inverse
+identities. We also have to justify the common denominator, prove the
+parametrization by words and identify the support and sign programs
+with the lattice and its parity.
 
 ## Open steps for the theta construction
 
