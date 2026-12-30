@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,050 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,054 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1000,6 +1000,14 @@ For every prime at or above the far cutoff, [`far_order_pair_credit`](OrdinaryQu
 The comparison [`required_order_saving`](OrdinaryQueryRankSaving.lean) retains the gain from the index and the extra columns when bounding the required order by repeated rank-one orders.
 
 At every prime, [`phase_multiplier_le_sample`](OrdinaryQueryPhaseSaving.lean) bounds the order of the phase multiplier by the order of the rank-one sample raised to the selected rank.
+
+The bound [`pair_saving`](OrdinaryQueryPairSaving.lean) converts the product of the level primes raised to its allowed exponent into a lower bound in powers of the base.
+
+The theorem [`outside_orders`](OrdinaryQueryOutsideDivisor.lean) verifies that the divisor formed from the exceptional prime and the two level primes leaves all earlier orders unchanged and fits the prescribed orders everywhere else.
+
+The local inequalities [`phase_quotient_split`](OrdinaryQueryPhaseQuotient.lean) apply to the powered phase determinant divided by the outside divisor and paired with the original multiplier.
+
+With C the grid scale and f the number of places, [`phase_integer_scale`](OrdinaryQueryPhaseScale.lean) bounds the positive integer Gram determinant by (C² · 4^f)^r at the selected rank r.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

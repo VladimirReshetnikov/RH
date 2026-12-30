@@ -7177,6 +7177,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalIntegralDivisor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralDivisor.lean) | The theorem `integral_divisor_floor` lets an integral selection use a divisor supported at or above the cutoff, provided the target orders there allow its multiplicities. The residual Gram order is retained at every prime. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMultiplierSaving`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMultiplierSaving.lean) | The inequality `multiplier_le_power` preserves local savings in the comparison with a power of the prescribed product for a matrix of full column rank and unit graph divisor. |
 | [`GRH/Completion/OrdinaryQueryPhaseSaving`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseSaving.lean) | At every prime, `phase_multiplier_le_sample` bounds the order of the phase multiplier by the order of the rank-one sample raised to the selected rank. |
+| [`GRH/Completion/OrdinaryQueryPairSaving`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairSaving.lean) | The bound `pair_saving` converts the product of the level primes raised to its allowed exponent into a lower bound in powers of the base. |
+| [`GRH/Completion/OrdinaryQueryOutsideDivisor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOutsideDivisor.lean) | The theorem `outside_orders` verifies that the divisor formed from the exceptional prime and the two level primes leaves all earlier orders unchanged and fits the prescribed orders everywhere else. |
+| [`GRH/Completion/OrdinaryQueryPhaseQuotient`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseQuotient.lean) | The local inequalities `phase_quotient_split` apply to the powered phase determinant divided by the outside divisor and paired with the original multiplier. |
+| [`GRH/Completion/OrdinaryQueryPhaseScale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseScale.lean) | With C the grid scale and f the number of places, `phase_integer_scale` bounds the positive integer Gram determinant by (C² · 4^f)^r at the selected rank r. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39209,6 +39213,14 @@ The theorem [`integral_divisor_floor`](Lean/IPRADerivations/Analysis/LinearAlgeb
 The inequality [`multiplier_le_power`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMultiplierSaving.lean) preserves local savings in the comparison with a power of the prescribed product for a matrix of full column rank and unit graph divisor.
 
 At every prime, [`phase_multiplier_le_sample`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseSaving.lean) bounds the order of the phase multiplier by the order of the rank-one sample raised to the selected rank.
+
+The bound [`pair_saving`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairSaving.lean) converts the product of the level primes raised to its allowed exponent into a lower bound in powers of the base.
+
+The theorem [`outside_orders`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOutsideDivisor.lean) verifies that the divisor formed from the exceptional prime and the two level primes leaves all earlier orders unchanged and fits the prescribed orders everywhere else.
+
+The local inequalities [`phase_quotient_split`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseQuotient.lean) apply to the powered phase determinant divided by the outside divisor and paired with the original multiplier.
+
+With C the grid scale and f the number of places, [`phase_integer_scale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseScale.lean) bounds the positive integer Gram determinant by (C² · 4^f)^r at the selected rank r.
 
 #### Evaluating products and intertwining equations
 
