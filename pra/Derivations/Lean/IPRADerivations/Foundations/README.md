@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **805 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **806 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -770,6 +770,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 - [Dyadic-logarithm and rounded-prime-rate budgets](DyadicLogAndRoundedRateBudgets.lean) collects pure `Foundations/` helpers for triple denominator positivity, factor-four scaling, precision guard scaling, and signed rounded-pair nonpositivity transfer (`[propext, Quot.sound]`, `grh=0`, `anal=0`).
 - [Clipped-valuation and cyclotomic-average charge guards](ClippedValuationAndAverageBudgets.lean) collects pure `Foundations/` helpers for degree, cap, denominator, and factor charge guards (`lt_charge_guard_of_deg_le`, `lt_charge_guard_of_cap_le`, `one_le_of_two_le`, `lt_charge_guard_of_le`, `one_le_charge_factor`, `lt_charge_guard_of_denom_le`).
 - [Cyclotomic-line and matrix-Horner arithmetic budgets](CyclotomicLineAndHornerBudgets.lean) collects pure `Foundations/` helpers for three-step transitivity, strict-upper-bound chaining, pairwise `2 ≤ N` weakening, quadrupling precision guards, interval widening, and positivity propagation.
+- [Right-half-plane logarithm and Mercator arithmetic budgets](RightHalfPlaneAndMercatorBudgets.lean) collects pure `Foundations/` helpers for compact right-half-plane and half-disk cross-bound normalization, factorial-power and radius slack, right-one positivity, and relative-step `4 * H ≤ A` monotonicity.
 - [Weighted shift and constant-factor valuation budgets](WeightedShiftAndConstantBudgets.lean) collects pure `Foundations/` add-succ bounds, nonneg-scaled negative-product monotonicity, and zero column-shift cost helpers at arbitrary arity `n` (6 theorems, `0` `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports, `[propext, Quot.sound]`).
 - [Factorized valuation budgets and product bounds](FactorizedValuationBudgets.lean) combines three signed valuation estimates, reassociates exponents, and derives p < N + AB + 1 from p ≤ AB.
 - [Power commutation, zero-slack cleared bounds, and unit-power helpers](PowerCommutationAndZeroSlack.lean) collects pure `Foundations/` exponent-commutation identities, zero-slack cleared fraction inequalities, unit-base power simplification, and paired power denominator positivity at arbitrary arity `n` (`pw_comm`, `zero_slack_cleared_le`, `zero_slack_den_pos`, `pw_one_base`, `le_mul_one_of_le`, `unit_power_cleared_le`, `pw_den_pos_pair`).
