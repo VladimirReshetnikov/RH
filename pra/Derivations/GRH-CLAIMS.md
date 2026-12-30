@@ -7150,6 +7150,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryUnitCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitCoverage.lean) | The exceptional prime covers the four units of additive error in the class estimate. The theorem `unit_class_of_observation` retains 60 units per place for the signed comparison, which remains a hypothesis. |
 | [`GRH/Completion/OrdinaryQueryGridSquare`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGridSquare.lean) | The bound `grid_square` pays for the square of the group order times the grid denominator within the given source allowance. |
 | [`GRH/Completion/OrdinaryQueryPhaseCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseCap.lean) | The bound `phase_gram_cap` controls the positive Gram determinant of the selected phase columns before division by the grid scale. |
+| [`GRH/Completion/SpreadIndexZeroCost`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexZeroCost.lean) | When both the level cost and the augmentation precision vanish, `all_budgets_zero` gives a zero clearing cost at every prime, including the level and the marked primes. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39126,6 +39127,8 @@ The exceptional prime covers the four units of additive error in the class estim
 The bound [`grid_square`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGridSquare.lean) pays for the square of the group order times the grid denominator within the given source allowance.
 
 The bound [`phase_gram_cap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseCap.lean) controls the positive Gram determinant of the selected phase columns before division by the grid scale.
+
+When both the level cost and the augmentation precision vanish, [`all_budgets_zero`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexZeroCost.lean) gives a zero clearing cost at every prime, including the level and the marked primes.
 
 #### Evaluating products and intertwining equations
 
