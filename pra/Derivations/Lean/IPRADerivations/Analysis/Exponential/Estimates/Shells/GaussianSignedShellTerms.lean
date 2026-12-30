@@ -1,11 +1,13 @@
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianShellAmplitude
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.SignAverages.GaussianDiagonalCharacter
+import IPRADerivations.Foundations.VariableBlockTags
 
 /-! # Sign selection from the exact Gaussian samples
 
 First compute the word from the flattened amplitudes. Then use that
 same word at every radius, including those beyond the selection table.
-The weight is computed only after the amplitude clocks have been fixed. -/
+The first blocks retain their original order. Later terms carry both
+the radius and slot, so that a sign program can still recover them. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2100000
@@ -16,7 +18,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianSignedShell
 open_ipra
 
 open LeanProofs.IPRA.Foundations.VariableBlocks (index start)
-open GaussianBinaryAverage (selected selected_lt signWeight signWeight_bound signedTable signedData
+open LeanProofs.IPRA.Foundations.VariableBlockTags (tag tag_head subst_tag)
+open GaussianBinaryAverage (subst_signWeight selected selected_lt signWeight signWeight_bound signedTable signedData
   signed_entry)
 open GaussianRationalConjugation (point_congr)
 open GaussianRationalMetric (bounded)
@@ -29,7 +32,7 @@ def choice (B : PTm 3) (len A : PTm 2) (f : PR 2) (t : PTm 2) (x : PTm n) :=
   selected B (flat len A f t) (size len x) x
 
 def coefficient (B : PTm 3) (len A : PTm 2) (f : PR 2) (t : PTm 2) (r j x : PTm n) :=
-  signWeight B (size len x) (choice B len A f t x) (index len r j x) x
+  signWeight B (size len x) (choice B len A f t x) (tag len (count x) r j x) x
 
 def weight (B : PTm 3) (len A : PTm 2) (f : PR 2) (t : PTm 2) : PTm 2 :=
   coefficient B len A f t (fstT (var 1)) (var 0) (sndT (var 1))
@@ -59,9 +62,14 @@ theorem term_eq (B : PTm 3) (len A : PTm 2) (f : PR 2) (t : PTm 2) (r j x : PTm 
     Γ ⊢[PRAAx] inst2 (terms A (weight B len A f t) f t) j (args len r x) ≐
       inst2 (target B len A f t) (index len r j x) (targetData B len A f t x) := by
   have e := flat_at len A f t r j x hr hj
+  have read : Γ ⊢[PRAAx] inst2 (weight B len A f t) j (pairT r x) ≐
+      signWeight B (size len x) (choice B len A f t x) (index len r j x) x := by
+    refine (weight_at B len A f t r j x).eqTrans ?_
+    unfold coefficient
+    ipra_rw [tag_head len (count x) r j x hr] using [subst_signWeight]
   exact (term_at len A _ f t r j x).eqTrans
     ((qmul_congr (qmul_congr (point_congr e.eqSymm) e.eqSymm)
-      (weight_at B len A f t r j x)).eqTrans
+      read).eqTrans
         (signed_entry B _ (size len x) (choice B len A f t x) _ _).eqSymm)
 
 #print axioms choice_lt

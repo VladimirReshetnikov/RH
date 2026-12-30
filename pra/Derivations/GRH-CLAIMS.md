@@ -7457,6 +7457,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Exponential/Estimates/Shells/GaussianShellTable`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellTable.lean) | The theorem `sample_bound` bounds every observation of a shell computed from a finite table of weights and rational times. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianShellExpansion`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellExpansion.lean) | The closed derivation `series_regular_closed` constructs a fast name for a series of weighted squared Gaussians from arithmetic bounds on the input tables. |
 | [`Foundations/VariableBlocks`](Lean/IPRADerivations/Foundations/VariableBlocks.lean) | The decoder `block_index` recovers the original block from its prefix sum plus an in-range slot, even with empty blocks. |
+| [`Foundations/VariableBlockTags`](Lean/IPRADerivations/Foundations/VariableBlockTags.lean) | The theorem `read_tag` recovers the block and slot from an address that keeps a finite prefix contiguous and encodes all later pairs directly. |
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianVariableBlocks`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianVariableBlocks.lean) | The derivation `flatten_closed` combines rows of different lengths into a single Gaussian rational sum in the same order. |
 | [`Analysis/Names/Arithmetic/GaussianFixedTranslation`](Lean/IPRADerivations/Analysis/Names/Arithmetic/GaussianFixedTranslation.lean) | The theorem `regular` adds a fixed Gaussian rational to a fast name without changing the observation clock. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianShellAmplitude`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellAmplitude.lean) | The rule `flat_at` reads the amplitude of a given shell entry at the precision used for the reciprocal test. |
@@ -40289,6 +40290,8 @@ The theorem [`certified`](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquation
 The theorem [`certified_closed`](Lean/IPRADerivations/Analysis/Gamma/HalfInteger/SquareRoots/GaussianNamedPiScale.lean) constructs a name for √(Nπ / √d) / D and proves both the square identity and a lower bound for all positive inputs.
 
 The theorem [`reciprocal_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumPiScaleSeries.lean) derives the signed Gaussian reciprocal from the two phasewise inverse pairs and a positive denominator, computing the scale from that denominator and the prime.
+
+The theorem [`read_tag`](Lean/IPRADerivations/Foundations/VariableBlockTags.lean) recovers the block and slot from an address that keeps a finite prefix contiguous and encodes all later pairs directly.
 
 #### Evaluating products and intertwining equations
 

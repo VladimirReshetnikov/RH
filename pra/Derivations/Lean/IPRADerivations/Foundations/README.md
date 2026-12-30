@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **818 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **819 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -724,6 +724,8 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 | `Transport/` | 4 | Affine carry, object rewriting, pair bounds, and resonance transport. |
 
 The decoder [`block_index`](VariableBlocks.lean) recovers the original block from its prefix sum plus an in-range slot, even with empty blocks.
+
+The theorem [`read_tag`](VariableBlockTags.lean) recovers the block and slot from an address that keeps a finite prefix contiguous and encodes all later pairs directly.
 
 ## Catalog and ledgers
 

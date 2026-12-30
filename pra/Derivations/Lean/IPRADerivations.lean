@@ -28994,6 +28994,7 @@ import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianWeightedDec
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianShellTable
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianShellExpansion
 import IPRADerivations.Foundations.VariableBlocks
+import IPRADerivations.Foundations.VariableBlockTags
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianVariableBlocks
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianFixedTranslation
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianShellAmplitude
