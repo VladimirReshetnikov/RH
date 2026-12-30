@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,095 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,097 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1090,6 +1090,10 @@ The theorem [`point_name`](TerminalVacuumQuadraticGaussName.lean) constructs the
 The theorem [`vector_of_measurements`](TerminalVacuumQuadraticGaussBox.lean) supplies the shell energy test from named measurements of one extremal polynomial at the primitive phases.
 
 The theorem [`vector_of_inverse_rows`](TerminalVacuumQuadraticGaussMatrix.lean) supplies the shell energy test for a matrix image using the inverse rows at the phases of one extremal polynomial.
+
+The theorem [`shell_vector`](TerminalVacuumQuadraticGaussGrid.lean) proves the energy estimate for each supported word from a left inverse and its quadratic Gauss evaluations.
+
+The theorem [`reciprocal_closed`](TerminalVacuumQuadraticGaussSeries.lean) constructs an inverse for the supported signed Gaussian series from a fixed matrix and a left inverse, with explicit shell counts and cutoff.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

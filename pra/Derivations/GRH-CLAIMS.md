@@ -7513,6 +7513,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianNamedQuadraticTable`](Lean/IPRADerivations/Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianNamedQuadraticTable.lean) | The theorem `regular` gives a common approximation clock for all rows of a table of quadratic polynomials with signed coefficients. |
 | [`Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianQuadraticBoxTable`](Lean/IPRADerivations/Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianQuadraticBoxTable.lean) | The theorem `bounds_of_block` bounds every signed coefficient in a rectangular block of digits, giving the common clock for a quadratic polynomial table. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicVector`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicVector.lean) | The theorem `samples_at` reads all primitive phase values for one polynomial from a vector indexed by slot and phase. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianSignedBoxSeries`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedBoxSeries.lean) | The theorem `inverse` derives a reciprocal for a signed Gaussian series from vector estimates on the supported words of a signed box. |
+| [`GRH/Completion/TerminalVacuumQuadraticGaussGrid`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussGrid.lean) | The theorem `shell_vector` proves the energy estimate for each supported word from a left inverse and its quadratic Gauss evaluations. |
+| [`GRH/Completion/TerminalVacuumQuadraticGaussSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussSeries.lean) | The theorem `reciprocal_closed` constructs an inverse for the supported signed Gaussian series from a fixed matrix and a left inverse, with explicit shell counts and cutoff. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40217,6 +40220,12 @@ The theorem [`regular`](Lean/IPRADerivations/Analysis/Polynomials/Coefficients/N
 The theorem [`bounds_of_block`](Lean/IPRADerivations/Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianQuadraticBoxTable.lean) bounds every signed coefficient in a rectangular block of digits, giving the common clock for a quadratic polynomial table.
 
 The theorem [`samples_at`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicVector.lean) reads all primitive phase values for one polynomial from a vector indexed by slot and phase.
+
+The theorem [`inverse`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedBoxSeries.lean) derives a reciprocal for a signed Gaussian series from vector estimates on the supported words of a signed box.
+
+The theorem [`shell_vector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussGrid.lean) proves the energy estimate for each supported word from a left inverse and its quadratic Gauss evaluations.
+
+The theorem [`reciprocal_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussSeries.lean) constructs an inverse for the supported signed Gaussian series from a fixed matrix and a left inverse, with explicit shell counts and cutoff.
 
 #### Evaluating products and intertwining equations
 
