@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,927 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,932 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -186,6 +186,11 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalRepresentativeBound`](Matrices/RationalRepresentativeBound.lean) | Invariant subspaces | The estimate `representative_bound` controls the list of transported maps using the class orders and bounds before transport. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRepresentativeValues`](Matrices/RationalRepresentativeValues.lean) | Invariant subspaces | The factorization `representative_factors` derives all the coordinate evaluations of a list of representatives from the local values and the maps before transport. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRepresentativePairing`](Matrices/RationalRepresentativePairing.lean) | Invariant subspaces | The theorem `representative_separated` reduces a normalized comparison to the sum of the first matrices, a family of shared right factors and evaluations at the original representatives. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFixedTensor`](Matrices/RationalFixedTensor.lean) | Invariant subspaces | The theorem `fixed_evaluation` computes the evaluation of a tensor map after fixing one vector by contracting that vector against slices of the full evaluation. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowTransfer`](Matrices/RationalRowTransfer.lean) | Invariant subspaces | The identity `transfer` carries a row action through a rectangular map when the right factors coincide at each pair of indices joined by a nonzero entry. |
+| [`Analysis/LinearAlgebra/Matrices/RationalInjectionSupport`](Matrices/RationalInjectionSupport.lean) | Invariant subspaces | The support tests `insert_support` and `inject_support` identify the possible nonzero entries of tensor and tuple insertions. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorRowAction`](Matrices/RationalTensorRowAction.lean) | Invariant subspaces | The lemmas `inject_carries` and `contraction_carries` identify the row factors that pass through component insertion and tensor contraction. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTransportedTensor`](Matrices/RationalTransportedTensor.lean) | Invariant subspaces | The theorem `fixed_pairing` pulls a first vector and a tuple injection through the factorization of a tensor evaluation, preserving the second factors. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

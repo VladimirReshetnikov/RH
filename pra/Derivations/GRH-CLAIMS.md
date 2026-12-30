@@ -7287,6 +7287,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalRepresentativeBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRepresentativeBound.lean) | The estimate `representative_bound` controls the list of transported maps using the class orders and bounds before transport. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRepresentativeValues`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRepresentativeValues.lean) | The factorization `representative_factors` derives all the coordinate evaluations of a list of representatives from the local values and the maps before transport. |
 | [`Analysis/LinearAlgebra/Matrices/RationalRepresentativePairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRepresentativePairing.lean) | The theorem `representative_separated` reduces a normalized comparison to the sum of the first matrices, a family of shared right factors and evaluations at the original representatives. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFixedTensor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFixedTensor.lean) | The theorem `fixed_evaluation` computes the evaluation of a tensor map after fixing one vector by contracting that vector against slices of the full evaluation. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowTransfer.lean) | The identity `transfer` carries a row action through a rectangular map when the right factors coincide at each pair of indices joined by a nonzero entry. |
+| [`Analysis/LinearAlgebra/Matrices/RationalInjectionSupport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInjectionSupport.lean) | The support tests `insert_support` and `inject_support` identify the possible nonzero entries of tensor and tuple insertions. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorRowAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorRowAction.lean) | The lemmas `inject_carries` and `contraction_carries` identify the row factors that pass through component insertion and tensor contraction. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTransportedTensor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTransportedTensor.lean) | The theorem `fixed_pairing` pulls a first vector and a tuple injection through the factorization of a tensor evaluation, preserving the second factors. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39539,6 +39544,16 @@ The estimate [`representative_bound`](Lean/IPRADerivations/Analysis/LinearAlgebr
 The factorization [`representative_factors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRepresentativeValues.lean) derives all the coordinate evaluations of a list of representatives from the local values and the maps before transport.
 
 The theorem [`representative_separated`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRepresentativePairing.lean) reduces a normalized comparison to the sum of the first matrices, a family of shared right factors and evaluations at the original representatives.
+
+The theorem [`fixed_evaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFixedTensor.lean) computes the evaluation of a tensor map after fixing one vector by contracting that vector against slices of the full evaluation.
+
+The identity [`transfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowTransfer.lean) carries a row action through a rectangular map when the right factors coincide at each pair of indices joined by a nonzero entry.
+
+The support tests [`insert_support`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInjectionSupport.lean) and `inject_support` identify the possible nonzero entries of tensor and tuple insertions.
+
+The lemmas [`inject_carries`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorRowAction.lean) and `contraction_carries` identify the row factors that pass through component insertion and tensor contraction.
+
+The theorem [`fixed_pairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTransportedTensor.lean) pulls a first vector and a tuple injection through the factorization of a tensor evaluation, preserving the second factors.
 
 #### Evaluating products and intertwining equations
 
