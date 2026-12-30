@@ -7595,6 +7595,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalVacuumTracePoints`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTracePoints.lean) | The iPRA theorem `table_on_points_closed` evaluates the sign exponent on the integral points decoded at two occupied addresses using just the two rank bounds. |
 | [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceDiagonal`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceDiagonal.lean) | Theorem `diag_step` computes the change between consecutive diagonal entries of multiplication by XG, including the zero boundary term. |
 | [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceShift`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceShift.lean) | Theorem `stage_shift` shows that restarting the companion orbit adds the two shift indices at each evaluated coefficient. |
+| [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceEuler`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceEuler.lean) | Theorem `different_entry` reads the coefficient of Xʲ in X F′ modulo a monic polynomial F of degree m as −(m−j) times the coefficient of Xʲ in F. |
+| [`Analysis/RationalArithmetic/FiniteSums/GaussianRationalAbelStep`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/GaussianRationalAbelStep.lean) | Theorem `advance` updates a Gaussian rational sum by parts when the consecutive differences are given as products. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40469,6 +40471,10 @@ The iPRA theorem [`table_on_points_closed`](Lean/IPRADerivations/AnalyticNumberT
 Theorem [`diag_step`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceDiagonal.lean) computes the change between consecutive diagonal entries of multiplication by XG, including the zero boundary term.
 
 Theorem [`stage_shift`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceShift.lean) shows that restarting the companion orbit adds the two shift indices at each evaluated coefficient.
+
+Theorem [`different_entry`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceEuler.lean) reads the coefficient of Xʲ in X F′ modulo a monic polynomial F of degree m as −(m−j) times the coefficient of Xʲ in F.
+
+Theorem [`advance`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/GaussianRationalAbelStep.lean) updates a Gaussian rational sum by parts when the consecutive differences are given as products.
 
 #### Evaluating products and intertwining equations
 
