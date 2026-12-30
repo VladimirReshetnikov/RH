@@ -7059,6 +7059,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalProjectedTraceApproximation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedTraceApproximation.lean) | For projected traces x,y at a fixed degree, `projectedTrace_of_approximations` proves x = y from paired generators with equal tested traces and a common weighted list approximating both targets within 1/(2·den(x)·den(y) + 1). |
 | [`Analysis/LinearAlgebra/Matrices/RationalProjectedMomentModels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedMomentModels.lean) | At any model point, `determinants_of_approximations` allows separate lists for each degree through the first dimension, including degree zero. Each list needs equality of only the first projected moment of each pair. |
 | [`GRH/Completion/OrdinaryQueryCorrespondences`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCorrespondences.lean) | At a model point under the supply guard, `query_determinants_of_correspondences` gives equal selected dimensions and projected test determinants from weighted trace approximations for each degree. The auxiliary cuts can vary with each list index. |
+| [`Analysis/LinearAlgebra/Matrices/RationalWeightedAdjoints`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedAdjoints.lean) | If a permutation pairs two lists of matrices by the adjoint law, `adjoints_weighted` transports the coefficients by its inverse, even for a singular form. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38839,6 +38840,8 @@ If the weighted traces approximate both target moments at the
 gives [`query_determinants_of_correspondences`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCorrespondences.lean).
 The arithmetic construction of the lists and the proof of both
 error bounds remain open.
+
+If a permutation pairs two lists of matrices by the adjoint law, [`adjoints_weighted`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedAdjoints.lean) transports the coefficients by its inverse, even for a singular form.
 
 #### Evaluating products and intertwining equations
 
