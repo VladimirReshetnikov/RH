@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **161 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Regular Cauchy/rational names infrastructure: approximation, apartness, arithmetic, branches, differences, finite sums/products, order, rates, right-half-plane certificates, and scaling.
+This directory contains **164 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Regular Cauchy/rational names infrastructure: approximation, apartness, arithmetic, branches, differences, finite sums/products, order, rates, right-half-plane certificates, and scaling.
 
 ## Subdirectories
 
@@ -14,7 +14,7 @@ This directory contains **161 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Arithmetic/` | 15 | [Read and compare the samples of a constant Gaussian name](Arithmetic/GaussianConstantName.lean). Field/ring operations and equivalence of Gaussian/rational regular names. |
 | `Branches/` | 2 | Branch selection and continuity for regular names. |
 | `Differences/` | 8 | Difference bounds for regular names. |
-| `FiniteOperations/` | 37 | Finite sums and finite products of regular names. |
+| `FiniteOperations/` | 40 | Finite sums and finite products of regular names. |
 | `GoldenRatio/` | 6 | Regular-name constructions for the golden ratio. |
 | `ImaginaryParts/` | 4 | Imaginary-part extraction and bounds. |
 | `Order/` | 7 | Order comparisons on regular names. |
@@ -33,6 +33,12 @@ The theorem [`nonnegative`](FiniteOperations/Sums/Families/GaussianNamedEnergy.l
 The theorem [`scaled_value`](FiniteOperations/Sums/Families/GaussianScaledEnergy.lean) identifies the energy sampler divided by a positive natural with the ordinary product by its reciprocal.
 
 The theorem [`order_of_initial`](Order/GaussianInitialObservationOrder.lean) certifies a real lower bound from a single observation at precision zero with a unit margin.
+
+The lemma [`coordinate_le`](FiniteOperations/Sums/Families/GaussianEnergyCoordinate.lean) bounds a sampled squared modulus by an observation of the energy at the corresponding precision.
+
+The theorem [`outside_lower`](FiniteOperations/Sums/Families/GaussianEnergyBox.lean) bounds all energy observations from below when the vector at one common precision lies outside a given box.
+
+The theorem [`order_of_outside`](FiniteOperations/Sums/Families/GaussianEnergyOrderTest.lean) translates a rational box test at one precision into a real inequality for scaled energy.
 
 ## Catalog and related ledgers
 

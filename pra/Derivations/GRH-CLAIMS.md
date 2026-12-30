@@ -7480,6 +7480,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/OrderBounds/GaussianEnergyOrder`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianEnergyOrder.lean) | The lemma `divided_lower` transfers a natural lower bound through exact multiplication by a positive unit fraction. |
 | [`Analysis/RationalArithmetic/OrderBounds/GaussianPositiveSumOrder`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianPositiveSumOrder.lean) | The lemma `term_le_sum` bounds each nonnegative Gaussian summand by the real coordinate of the sum. |
 | [`Analysis/Names/Order/GaussianInitialObservationOrder`](Lean/IPRADerivations/Analysis/Names/Order/GaussianInitialObservationOrder.lean) | The theorem `order_of_initial` certifies a real lower bound from a single observation at precision zero with a unit margin. |
+| [`Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyCoordinate`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyCoordinate.lean) | The lemma `coordinate_le` bounds a sampled squared modulus by an observation of the energy at the corresponding precision. |
+| [`Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyBox`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyBox.lean) | The theorem `outside_lower` bounds all energy observations from below when the vector at one common precision lies outside a given box. |
+| [`Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyOrderTest`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyOrderTest.lean) | The theorem `order_of_outside` translates a rational box test at one precision into a real inequality for scaled energy. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40118,6 +40121,12 @@ The lemma [`divided_lower`](Lean/IPRADerivations/Analysis/RationalArithmetic/Ord
 The lemma [`term_le_sum`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianPositiveSumOrder.lean) bounds each nonnegative Gaussian summand by the real coordinate of the sum.
 
 The theorem [`order_of_initial`](Lean/IPRADerivations/Analysis/Names/Order/GaussianInitialObservationOrder.lean) certifies a real lower bound from a single observation at precision zero with a unit margin.
+
+The lemma [`coordinate_le`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyCoordinate.lean) bounds a sampled squared modulus by an observation of the energy at the corresponding precision.
+
+The theorem [`outside_lower`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyBox.lean) bounds all energy observations from below when the vector at one common precision lies outside a given box.
+
+The theorem [`order_of_outside`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianEnergyOrderTest.lean) translates a rational box test at one precision into a real inequality for scaled energy.
 
 #### Evaluating products and intertwining equations
 

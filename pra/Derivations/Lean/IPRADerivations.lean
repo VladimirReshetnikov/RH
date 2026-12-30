@@ -29001,3 +29001,6 @@ import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianSca
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianEnergyOrder
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianPositiveSumOrder
 import IPRADerivations.Analysis.Names.Order.GaussianInitialObservationOrder
+import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianEnergyCoordinate
+import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianEnergyBox
+import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianEnergyOrderTest
