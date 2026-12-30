@@ -107,9 +107,20 @@ uses this bound directly. It retains the field, precision, eigenrow,
 family and depth hypotheses. This route needs neither a level
 extension nor an estimate for discarded classes. The remaining
 problem is to choose arithmetic data and prove the bound for every
-required signed trace column. The projection need not minimize the
-largest entry of the error, so failure of this bound alone would
-leave open the possibility of other admissible weights.
+required signed trace column.
+For a comparison with other weights, the particular inner inverse
+used here matters. It gives an [orthogonal projection](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalImageResidualEnergy.lean)
+$P=I-BB^-$. Whenever $DW'=0$, we have $PCW'=0$, hence
+$E=P(H-CW')$. By [contraction in the identity metric](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstrainedLeastSquares.lean),
+the [computed weights minimize total squared trace error](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredLeastSquares.lean),
+
+$$
+\sum_i |E_i|^2 \le \sum_i |H_i-(CW')_i|^2.
+$$
+
+This comparison has no factor depending on $N$. It does not imply
+optimality for the largest absolute entry. Failure of the entrywise
+test would leave open the possibility of other admissible weights.
 
 ## Comparing cells by paired matrix products
 
