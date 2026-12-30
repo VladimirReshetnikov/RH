@@ -7027,6 +7027,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotKernelSections`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotKernelSections.lean) | For q,p ≥ 2, `compareSlots_rows` derives the tensor slot row conditions from one weighted trace comparison for each slot, prefix and tail. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMatrixSumProductEntry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixSumProductEntry.lean) | Theorem `matSum_mul_cell_eq_sum_of_rationalEq` computes entry (i,j) of (∑ₖ Fₖ)X by summing values rationally equal to the corresponding entries of FₖX. The right factor may be rectangular. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTupleActionEntries`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleActionEntries.lean) | For p ≥ 2 and valid indices, `tuple_action_mul_at` reads row i of G X at row g⁻¹i of X. Theorem `tuple_actions_mul_at` reads row i of G(HX) at h⁻¹g⁻¹i. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalWeightSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalWeightSum.lean) | For prime q, b ≤ d, d ≥ 1 and valid g,x, `translateSum_at` reads row x of the translated radical sum applied to W as the sum of W at g⁻¹u(U)⁻¹x over all radical parameters U. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38656,6 +38657,11 @@ For p ≥ 2, let G and H act by tuple translations g and h.
 Then [`tuple_action_mul_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleActionEntries.lean) reads row i of GX at row g⁻¹i
 of X. For G(HX), [`tuple_actions_mul_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleActionEntries.lean) reads h⁻¹g⁻¹i.
 The number of columns of X is arbitrary.
+
+For prime q and d ≥ 1, fix a width b ≤ d and a translate g.
+By [`translateSum_at`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalWeightSum.lean), row x of the translated radical
+sum applied to W is the sum of W(g⁻¹u(U)⁻¹x). Each radical parameter
+U contributes once, preserving multiplicities.
 
 #### Evaluating products and intertwining equations
 
