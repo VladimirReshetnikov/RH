@@ -7012,6 +7012,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredLeastSquares`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFilteredLeastSquares.lean) | Among all weight columns in the kernel of the mass constraints, the computed column minimizes the sum of squared errors against the fixed trace column. |
 | [`Analysis/LinearAlgebra/Matrices/RationalColumnEnergy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnEnergy.lean) | For a rational column A with identity metrics, `column_energy` identifies its squared Hilbert–Schmidt norm with the sum of its squared entries. By `entry_square_le_energy`, this bounds each entry squared. |
 | [`Analysis/LinearAlgebra/Matrices/RationalColumnSquareBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnSquareBound.lean) | For T ≥ 1, a column of squared norm at most 1/T² has every entry bounded by 1/T in absolute value. |
+| [`Analysis/LinearAlgebra/Matrices/RationalConstrainedAccuracy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstrainedAccuracy.lean) | For T ≥ 1, any column Z with DZ = 0 and ‖H − CZ‖² ≤ 1/T² bounds every computed residual entry by 1/T in absolute value. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38549,6 +38550,12 @@ gives ‖A‖² = ∑ᵢ Aᵢ². Each summand is nonnegative, so
 For T ≥ 1, a bound ‖A‖² ≤ 1/T² on a column gives
 [an absolute bound of 1/T at every row](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnSquareBound.lean). This uses no
 factor depending on the number of rows.
+
+To [bound the computed residual at every row](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConstrainedAccuracy.lean), it suffices
+to exhibit any comparison column Z with DZ = 0 and
+‖H − CZ‖² ≤ 1/T² for T ≥ 1. Least squares gives the same
+bound for the computed column W, so every entry of H − CW
+has absolute value at most 1/T.
 
 #### Evaluating products and intertwining equations
 
