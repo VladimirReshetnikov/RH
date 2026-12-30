@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **971 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **974 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 ## Cyclotomic polynomials
 
@@ -527,7 +527,7 @@ give [overlap estimates](Translation/ChartOverlap.lean) at a half step and
 |---|---:|---|
 | `Annihilators/` | 4 | Polynomial annihilator constructions. |
 | `Coefficients/` | 22 | Finite norms, named coefficients, and coefficient operations/recursions. |
-| `CompanionMatrices/` | 153 | [Test the quotient domain in an arithmetic model](CompanionMatrices/RationalMonicModel.lean). [Clear a cyclic divisor with one small shift](CompanionMatrices/RationalMonicShiftDivisor.lean). [Estimate small powers of a prime power root in a monic quotient](CompanionMatrices/RationalMonicPrimePowerShifts.lean). Companion matrix constructions and bounds. |
+| `CompanionMatrices/` | 156 | [Test the quotient domain in an arithmetic model](CompanionMatrices/RationalMonicModel.lean). [Clear a cyclic divisor with one small shift](CompanionMatrices/RationalMonicShiftDivisor.lean). [Estimate small powers of a prime power root in a monic quotient](CompanionMatrices/RationalMonicPrimePowerShifts.lean). Companion matrix constructions and bounds. |
 | `Determinants/` | 29 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
 | `Division/` | 5 | Polynomial division with remainder. |
 | `Elimination/` | 46 | Bivariate Gaussian/rational elimination, Vandermonde, and superelliptic elimination. |
@@ -625,6 +625,12 @@ Theorem [`diag_step`](CompanionMatrices/GaussianMonicTraceDiagonal.lean) compute
 Theorem [`stage_shift`](CompanionMatrices/GaussianMonicTraceShift.lean) shows that restarting the companion orbit adds the two shift indices at each evaluated coefficient.
 
 Theorem [`different_entry`](CompanionMatrices/GaussianMonicTraceEuler.lean) reads the coefficient of Xʲ in X F′ modulo a monic polynomial F of degree m as −(m−j) times the coefficient of Xʲ in F.
+
+Theorem [`embedded_stage`](CompanionMatrices/GaussianMonicTraceRationalShift.lean) compares the evaluated coefficients obtained from rational rows with those of any corresponding Gaussian rows, at every companion stage.
+
+Theorem [`different_column`](CompanionMatrices/GaussianMonicTraceFactors.lean) identifies the first column of the matrix for the reduced Euler derivative in the ascending power basis.
+
+Theorem [`trace_step`](CompanionMatrices/GaussianMonicTraceSums.lean) updates the partial diagonal sum for multiplication by XG. The same module updates the corresponding matrix product entry.
 
 ## Catalog and related ledgers
 

@@ -7597,6 +7597,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceShift`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceShift.lean) | Theorem `stage_shift` shows that restarting the companion orbit adds the two shift indices at each evaluated coefficient. |
 | [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceEuler`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceEuler.lean) | Theorem `different_entry` reads the coefficient of Xʲ in X F′ modulo a monic polynomial F of degree m as −(m−j) times the coefficient of Xʲ in F. |
 | [`Analysis/RationalArithmetic/FiniteSums/GaussianRationalAbelStep`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/GaussianRationalAbelStep.lean) | Theorem `advance` updates a Gaussian rational sum by parts when the consecutive differences are given as products. |
+| [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceRationalShift`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceRationalShift.lean) | Theorem `embedded_stage` compares the evaluated coefficients obtained from rational rows with those of any corresponding Gaussian rows, at every companion stage. |
+| [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceFactors`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceFactors.lean) | Theorem `different_column` identifies the first column of the matrix for the reduced Euler derivative in the ascending power basis. |
+| [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceSums`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceSums.lean) | Theorem `trace_step` updates the partial diagonal sum for multiplication by XG. The same module updates the corresponding matrix product entry. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40475,6 +40478,12 @@ Theorem [`stage_shift`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatri
 Theorem [`different_entry`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceEuler.lean) reads the coefficient of Xʲ in X F′ modulo a monic polynomial F of degree m as −(m−j) times the coefficient of Xʲ in F.
 
 Theorem [`advance`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/GaussianRationalAbelStep.lean) updates a Gaussian rational sum by parts when the consecutive differences are given as products.
+
+Theorem [`embedded_stage`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceRationalShift.lean) compares the evaluated coefficients obtained from rational rows with those of any corresponding Gaussian rows, at every companion stage.
+
+Theorem [`different_column`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceFactors.lean) identifies the first column of the matrix for the reduced Euler derivative in the ascending power basis.
+
+Theorem [`trace_step`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceSums.lean) updates the partial diagonal sum for multiplication by XG. The same module updates the corresponding matrix product entry.
 
 #### Evaluating products and intertwining equations
 
