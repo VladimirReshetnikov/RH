@@ -7018,6 +7018,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceGenerators`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTraceGenerators.lean) | For prime q, d ≥ 1 and p ≥ 2, `traceGenerator_rows` derives the shifted generator row tests through degree k from the finite product approximations. For combined span dimension m, the exponent ranges are 0 ≤ i ≤ 2m⁴ and 1 ≤ j ≤ m². |
 | [`GRH/Completion/OrdinaryQueryTraceDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTraceDeterminant.lean) | Under the supply guard, two generator cuts with common c and δ and both mean restrictions, `query_determinants_of_traceApproximations` gives equal selected dimensions and projected test determinants from trace approximations in every required section through the first selected dimension. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKernelTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelTest.lean) | Let P = I − R⁻R and W = PPᵀH. Then RW = 0 by `kernelTest_zero`. If tr(HᵀW) = 0, `inRows_of_kernelTest_trace` puts every row of Hᵀ in the row space of R. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKernelTestComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelTestComparison.lean) | With P = I − R⁻R and W = PPᵀ(X − Y), `inRows_of_kernelTest_eq` puts the rows of (X − Y)ᵀ in the row space of R if WᵀX = WᵀY. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38600,6 +38601,11 @@ For the computed inner inverse R⁻, put P = I − R⁻R.
 The [test matrix W = PPᵀH](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelTest.lean) satisfies RW = 0 and
 tr(HᵀW) = ‖PᵀH‖². Thus a single zero trace puts every
 row of Hᵀ in the row space of R.
+
+For two families X and Y, form W from H = X − Y.
+By [`inRows_of_kernelTest_eq`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelTestComparison.lean), checking WᵀX = WᵀY
+with these same weights on both sides suffices for
+every row of (X − Y)ᵀ to lie in the row space of R.
 
 #### Evaluating products and intertwining equations
 

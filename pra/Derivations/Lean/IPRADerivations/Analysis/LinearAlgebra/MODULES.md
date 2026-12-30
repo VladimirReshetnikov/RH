@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,815 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,816 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -66,6 +66,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalColumnSquareBound`](Matrices/RationalColumnSquareBound.lean) | Gram sums and row spaces | For T ≥ 1, a column of squared norm at most 1/T² has every entry bounded by 1/T in absolute value. |
 | [`Analysis/LinearAlgebra/Matrices/RationalConstrainedAccuracy`](Matrices/RationalConstrainedAccuracy.lean) | Gram sums and row spaces | For T ≥ 1, any column Z with DZ = 0 and ‖H − CZ‖² ≤ 1/T² bounds every computed residual entry by 1/T in absolute value. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKernelTest`](Matrices/RationalKernelTest.lean) | Gram sums and row spaces | Let P = I − R⁻R and W = PPᵀH. Then RW = 0 by `kernelTest_zero`. If tr(HᵀW) = 0, `inRows_of_kernelTest_trace` puts every row of Hᵀ in the row space of R. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKernelTestComparison`](Matrices/RationalKernelTestComparison.lean) | Gram sums and row spaces | With P = I − R⁻R and W = PPᵀ(X − Y), `inRows_of_kernelTest_eq` puts the rows of (X − Y)ᵀ in the row space of R if WᵀX = WᵀY. |
 | [`Analysis/LinearAlgebra/Matrices/RationalReversibleRows`](Matrices/RationalReversibleRows.lean) | Gram sums and row spaces | If E is symmetric and W = EZ, `aggregate_of_symmetry` uses WᵀF = Zᵀ(EF) to transfer individual row tests for EF to the weighted sum WᵀF. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotRowSums`](Matrices/RationalSlotRowSums.lean) | Gram sums and row spaces | Theorem `tensorSlot_rows` lifts row containment to a single tensor position. Theorem `slot_of_sum` combines terms that factor through possibly different matrices at that position, each with rows in a common space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTranslatedGramRows`](Matrices/RationalTranslatedGramRows.lean) | Gram sums and row spaces | Theorem `translatedGram_le` bounds the energy of each translated Gram matrix by that of the orbit sum. Theorem `translated_rows` puts the translated rows in the row space of that sum. |
