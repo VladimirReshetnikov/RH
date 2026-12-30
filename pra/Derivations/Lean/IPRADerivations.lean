@@ -29109,3 +29109,4 @@ import IPRADerivations.Combinatorics.SignedBoxInputColumns
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.TraceBoxArrays
 import IPRADerivations.DiophantineNumberTheory.QuadraticTraceDigitCongruence
 import IPRADerivations.DiophantineNumberTheory.QuadraticTraceRecovery
+import IPRADerivations.Combinatorics.SignedBoxDecoded
