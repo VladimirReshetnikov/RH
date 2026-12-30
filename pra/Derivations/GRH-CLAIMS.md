@@ -7232,6 +7232,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryFrameLengths`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLengths.lean) | The implication `short_basis_of_frame_pool` turns length bounds for the analysis matrix and its product with a pool of sufficient rank into the real comparison hypotheses. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFrameProjectionCap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFrameProjectionCap.lean) | The estimate `selected_frame_cap` bounds squared lengths after basis selection and commuting projection by those of the original Gram matrix columns. |
 | [`GRH/Completion/OrdinaryQueryFrameTableCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameTableCap.lean) | The theorem `frame_cap_of_table` reduces the auxiliary length bound to a column estimate for WᵀW on the generating table. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPulledFactor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPulledFactor.lean) | The theorem `pullback_factor_at` preserves the inner dimension of a matrix factorization under independent repetitions of rows and columns. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelCongruence.lean) | The bound `block_cost` uses the rank of the table indexed by copies when the entries of a regular kernel are independent of relative position modulo a prime power. |
+| [`GRH/Completion/OrdinaryQueryFrameBlocks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameBlocks.lean) | The test `framePrime_of_blocks` pays j times the rank of the table of blocks when the integral generating kernel is constant on each block modulo pʲ. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39374,6 +39377,12 @@ The implication [`short_basis_of_frame_pool`](Lean/IPRADerivations/AnalyticNumbe
 The estimate [`selected_frame_cap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFrameProjectionCap.lean) bounds squared lengths after basis selection and commuting projection by those of the original Gram matrix columns.
 
 The theorem [`frame_cap_of_table`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameTableCap.lean) reduces the auxiliary length bound to a column estimate for WᵀW on the generating table.
+
+The theorem [`pullback_factor_at`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPulledFactor.lean) preserves the inner dimension of a matrix factorization under independent repetitions of rows and columns.
+
+The bound [`block_cost`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelCongruence.lean) uses the rank of the table indexed by copies when the entries of a regular kernel are independent of relative position modulo a prime power.
+
+The test [`framePrime_of_blocks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameBlocks.lean) pays j times the rank of the table of blocks when the integral generating kernel is constant on each block modulo pʲ.
 
 #### Evaluating products and intertwining equations
 
