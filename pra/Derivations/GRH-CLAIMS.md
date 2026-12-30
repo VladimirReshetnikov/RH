@@ -7401,6 +7401,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorFamilyDimensions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorFamilyDimensions.lean) | The lemma `shared_fits` transfers a common dimension bound to every summand and sample row. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorFamilyProfiles`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorFamilyProfiles.lean) | The identities `left_profile` and `right_profile` separate the two sets of leading minors according to the sample indices. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianUniformMinorAmplitudes`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianUniformMinorAmplitudes.lean) | The theorem `uniform_rotation` gives one degree budget and rotation weight for a whole family of minor products, with computed amplitudes. |
+| [`Analysis/Polynomials/Evaluation/GaussianPositiveMonomialSum`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/GaussianPositiveMonomialSum.lean) | The identity `positive_sum` shifts all exponents in a monomial sum by one with a single multiplication. |
+| [`Analysis/Exponential/Polynomials/GaussianPositiveExponent`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianPositiveExponent.lean) | The theorem `positive_exponent` constructs exponent coefficients for sums of terms with strictly positive rotation weights and a shared degree bound. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39881,6 +39883,10 @@ The lemma [`shared_fits`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinan
 The identities [`left_profile`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianMinorFamilyProfiles.lean) and `right_profile` separate the two sets of leading minors according to the sample indices.
 
 The theorem [`uniform_rotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianUniformMinorAmplitudes.lean) gives one degree budget and rotation weight for a whole family of minor products, with computed amplitudes.
+
+The identity [`positive_sum`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/GaussianPositiveMonomialSum.lean) shifts all exponents in a monomial sum by one with a single multiplication.
+
+The theorem [`positive_exponent`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianPositiveExponent.lean) constructs exponent coefficients for sums of terms with strictly positive rotation weights and a shared degree bound.
 
 #### Evaluating products and intertwining equations
 

@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **194 Lean modules** (mostly in `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
+This directory contains **195 Lean modules** (mostly in `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
 
 [Gaussian rational exponentials](StandardGaussianExponential.lean) interpret the finite scalar sum and its cutoff in the standard model. [Moving Taylor sums](ComplexExponentialTaylor.lean) converge as the inputs converge and the cutoff grows.
 
@@ -95,7 +95,7 @@ affine substitution to evaluate the same moment table at every displaced argumen
 | `IntegerPowers/` | 7 | Integer-power identities and estimates. |
 | `RationalPowers/` | 5 | [Dyadic weights](RationalPowers/RootWeight.lean) for reciprocal rational powers. [Compare adjacent weights](RationalPowers/RootWeightAdjacent.lean) for exponents up to one. |
 | `Names/` | 35 | [Sample a complex Dirichlet phase](Names/Phases/ComplexPhase.lean), [bound its variation](Names/Phases/ComplexPhaseVariation.lean) and [interpret the samples in the standard model](Names/Phases/ComplexPhaseReading.lean). Disk/radius/rational evaluators, addition/inversion identities, local perturbations, and Taylor/derivative transport. |
-| `Polynomials/` | 25 | Polynomial exponential coefficients and recomposition. |
+| `Polynomials/` | 26 | Polynomial exponential coefficients and recomposition. |
 | `PositiveAxis/` | 23 | Finite-series order/term estimates and regular values, order, and injectivity on the positive axis. |
 | `RightHalfPlane/` | 7 | Right-half-plane exponential bounds and evaluators. |
 
@@ -152,6 +152,8 @@ The identity [`point_central_product`](Polynomials/GaussianExponentialCentralFac
 The construction [`family`](Polynomials/GaussianExponentialFamily.lean) supplies amplitudes with prescribed constant terms and exponents vanishing at zero. Arbitrary coefficient generators give the higher terms.
 
 The maximum in [`largest`](Polynomials/GaussianExponentialFamilyBounds.lean) bounds the polynomial costs across all rows before a common exponential order is chosen.
+
+The theorem [`positive_exponent`](Polynomials/GaussianPositiveExponent.lean) constructs exponent coefficients for sums of terms with strictly positive rotation weights and a shared degree bound.
 
 ## Catalog and related ledgers
 
