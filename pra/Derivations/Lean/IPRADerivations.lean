@@ -29083,3 +29083,4 @@ import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedBoxPa
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticRootLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumUnmovedSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumOrdinary
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticRootPrecision

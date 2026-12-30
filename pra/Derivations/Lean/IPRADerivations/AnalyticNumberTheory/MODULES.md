@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,895 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,896 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -34,6 +34,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/LegendreCorrelation`](ModularArithmetic/LegendreCorrelation.lean) | Quadratic characters | Compute the complete Legendre correlation at an odd prime. |
 | [`AnalyticNumberTheory/ModularArithmetic/QuadraticOrthogonality`](ModularArithmetic/QuadraticOrthogonality.lean) | Quadratic characters | At an odd prime `p`, the two signs of the quadratic character occur `(p − 1)/2` times each. |
 | [`AnalyticNumberTheory/ModularArithmetic/QuadraticRootLift`](ModularArithmetic/QuadraticRootLift.lean) | Polynomial congruences | The theorem `lift` constructs a nilpotent root of X² − X + t modulo any divisor of tᵏ by iterating x ↦ t + x² from zero k times. |
+| [`AnalyticNumberTheory/ModularArithmetic/QuadraticRootPrecision`](ModularArithmetic/QuadraticRootPrecision.lean) | Polynomial congruences | The theorem `corrected` exhibits a signed correction for the lifted root modulo P times any divisor of the quadratic norm. |
 | [`AnalyticNumberTheory/ModularArithmetic/QuarticCharacter`](ModularArithmetic/QuarticCharacter.lean) | Quartic characters | For a prime `p = 4m + 1`, the four quartic indicator functions sum to the unit indicator (`qor_split_at`). The character is multiplicative and takes value one at one (`quartic_char`). |
 | [`AnalyticNumberTheory/ModularArithmetic/QuarticOrthogonality`](ModularArithmetic/QuarticOrthogonality.lean) | Quartic characters | Each of the four classes has `m` elements modulo a prime `p = 4m + 1` (`quart_orth`). Both the real and imaginary parts sum to zero (`quart_mean_re`, `quart_mean_im`). |
 | [`AnalyticNumberTheory/Primes/Elementary/Primes`](Primes/Elementary/Primes.lean) | the prime-counting packets (`pnt_ipra_constructive_2026-11-14`, `prime_distribution_ipra`, `brun_ipra_2026-11-15`) | For `z ≥ 2`, the least factor `lpf z ≥ 2` divides `z` and is prime. Euclid's theorem gives a prime `lpf(n! + 1) > n`. Splitting the factorial product at an earlier index gives `factorial_quotient` for `d ∣ L!` when `1 ≤ d ≤ L`, and `fact_dvd_fact` for `H! ∣ L!` when `H ≤ L`. Both give exact quotient equations. `not_dvd_one_of_prime` rules out `p ∣ 1` directly from primality. |

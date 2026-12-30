@@ -7544,6 +7544,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`ModularArithmetic/QuadraticRootLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticRootLift.lean) | The theorem `lift` constructs a nilpotent root of X² − X + t modulo any divisor of tᵏ by iterating x ↦ t + x² from zero k times. |
 | [`GRH/Completion/TerminalVacuumUnmovedSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumUnmovedSeries.lean) | The theorem `reciprocal_closed` constructs a reciprocal at the original point with denominator 2P, given a support program and a pairing on signed words. |
 | [`GRH/Completion/TerminalVacuumOrdinary`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumOrdinary.lean) | For the ordinary conductor, `reciprocal_closed` gives the signed series reciprocal at discriminant −9239. The same module computes a nilpotent quadratic root at this conductor. |
+| [`ModularArithmetic/QuadraticRootPrecision`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticRootPrecision.lean) | The theorem `corrected` exhibits a signed correction for the lifted root modulo P times any divisor of the quadratic norm. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40316,6 +40317,8 @@ The theorem [`reciprocal_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/
 For the ordinary conductor, [`reciprocal_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumOrdinary.lean) gives the signed series reciprocal at discriminant −9239. The same module computes a nilpotent quadratic root at this conductor.
 
 The theorem [`exact_digit`](Lean/IPRADerivations/DiophantineNumberTheory/SignedRemainders.lean) recovers a signed quotient modulo m by reducing its numerator modulo the divisor times m before dividing exactly.
+
+The theorem [`corrected`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticRootPrecision.lean) exhibits a signed correction for the lifted root modulo P times any divisor of the quadratic norm.
 
 #### Evaluating products and intertwining equations
 
