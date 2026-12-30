@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **208 Lean modules** (mostly in `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
+This directory contains **210 Lean modules** (mostly in `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
 
 [Gaussian rational exponentials](StandardGaussianExponential.lean) interpret the finite scalar sum and its cutoff in the standard model. [Moving Taylor sums](ComplexExponentialTaylor.lean) converge as the inputs converge and the cutoff grows.
 
@@ -90,7 +90,7 @@ affine substitution to evaluate the same moment table at every displaced argumen
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Estimates/` | 33 | [Bound each sample of an exponential on a larger disk](Estimates/Magnitude/GaussianExponentialSampleBounds.lean). Lipschitz and magnitude bounds for the exponential function. |
+| `Estimates/` | 35 | [Bound each sample of an exponential on a larger disk](Estimates/Magnitude/GaussianExponentialSampleBounds.lean). Lipschitz and magnitude bounds for the exponential function. |
 | `FiniteSeries/` | 70 | Scalar terms, majorants, tails, binomial comparisons, and diagonal products. |
 | `IntegerPowers/` | 7 | Integer-power identities and estimates. |
 | `RationalPowers/` | 5 | [Dyadic weights](RationalPowers/RootWeight.lean) for reciprocal rational powers. [Compare adjacent weights](RationalPowers/RootWeightAdjacent.lean) for exponents up to one. |
@@ -180,6 +180,10 @@ The rule [`flat_at`](Estimates/Shells/GaussianShellAmplitude.lean) reads the amp
 The identity [`term_eq`](Estimates/Shells/GaussianSignedShellTerms.lean) matches a signed shell term to its column in the finite sign table. The selected word defines the weights beyond the table as well.
 
 The theorem [`exact_anchor`](Estimates/Shells/GaussianSignedShellObservation.lean) identifies observation three of the signed shell series, including the origin, with the selected finite value.
+
+The bound [`geometric`](Estimates/Shells/GaussianSignedShellInput.lean) controls the tail of a signed series from shell sizes, positive denominators and a quadratic lower bound on the times.
+
+The closed derivation [`inverse_closed`](Estimates/Shells/GaussianSignedShellInverse.lean) constructs a reciprocal of the signed Gaussian series for any sign table satisfying the diagonal sign convention.
 
 ## Catalog and related ledgers
 

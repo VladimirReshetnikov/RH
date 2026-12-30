@@ -7463,6 +7463,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalCharacter`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalCharacter.lean) | The theorem `signed_entry` factors a table entry into a squared modulus and one signed weight. Matching the reciprocal observation then suffices to construct an inverse. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianSignedShellTerms`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellTerms.lean) | The identity `term_eq` matches a signed shell term to its column in the finite sign table. The selected word defines the weights beyond the table as well. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianSignedShellObservation`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellObservation.lean) | The theorem `exact_anchor` identifies observation three of the signed shell series, including the origin, with the selected finite value. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianSignedShellInput`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellInput.lean) | The bound `geometric` controls the tail of a signed series from shell sizes, positive denominators and a quadratic lower bound on the times. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianSignedShellInverse`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellInverse.lean) | The closed derivation `inverse_closed` constructs a reciprocal of the signed Gaussian series for any sign table satisfying the diagonal sign convention. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40067,6 +40069,10 @@ The theorem [`signed_entry`](Lean/IPRADerivations/Analysis/RationalArithmetic/Fi
 The identity [`term_eq`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellTerms.lean) matches a signed shell term to its column in the finite sign table. The selected word defines the weights beyond the table as well.
 
 The theorem [`exact_anchor`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellObservation.lean) identifies observation three of the signed shell series, including the origin, with the selected finite value.
+
+The bound [`geometric`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellInput.lean) controls the tail of a signed series from shell sizes, positive denominators and a quadratic lower bound on the times.
+
+The closed derivation [`inverse_closed`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellInverse.lean) constructs a reciprocal of the signed Gaussian series for any sign table satisfying the diagonal sign convention.
 
 #### Evaluating products and intertwining equations
 

@@ -28982,3 +28982,5 @@ import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianShellAmplit
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.SignAverages.GaussianDiagonalCharacter
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedShellTerms
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedShellObservation
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedShellInput
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedShellInverse
