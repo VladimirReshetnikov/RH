@@ -2006,6 +2006,38 @@ checks the two lists of multipliers directly. Each nonzero entry
 of $B$ must offset the combined valuations of its row and column
 multipliers. The cost only uses the sums over the lists.
 
+### Keeping the metric and basis in the comparison
+
+The projected determinant can also be one factor of a larger Gram
+determinant. Write $m=ev$, let $A$ be the marked operator of size $m$
+and choose a metric factor $H$. Require $HA$ to be symmetric positive
+definite. Give $er$ independent columns of squared length at most $S$
+in this form and bound its diagonal by $A_{\rm aux}$. Complete the
+columns with coordinate vectors to obtain $Y$. The real product is now
+$$
+  Q=y\det(Y^{\mathsf T}HAY)
+   = y\det H\det A(\det Y)^2.
+$$
+The two column bounds and $|y/Z|\le 1$ give the required estimate.
+
+At a comparison prime replace $A$ by a marked operator $B$ of equal
+determinant and $H$ by a nonsingular $K$. Set $G=Y^{\mathsf T}KBY$.
+In each row take the least valuation of a nonzero entry and scale by
+the inverse prime power. Repeat on the columns of the resulting matrix.
+Write $c$ for the sum of the valuations of the scaling factors.
+The scaled matrix is integral, so $v_p(\det G)\ge -c$. One can first
+replace $G$ by $UGV$ and add $v_p(\det U)+v_p(\det V)$ to $c$.
+
+The local inequality becomes
+$$
+  o_p + v_p(\det K) + c \le v_p(\det H) + v_p(y).
+$$
+Both Gram determinants contain the same squared basis determinant.
+Cancelling it and using $\det A=\det B$ gives $v_p(Q)\ge o_p$.
+Theorem [`rh_of_gram_products_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramProduct.lean) makes this reduction.
+The ranks, marked operator, metric, short columns, multiplier and
+local cost bounds still have to be supplied.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix
