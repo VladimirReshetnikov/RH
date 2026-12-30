@@ -7419,6 +7419,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/GaussianMinorExponentialSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMinorExponentialSum.lean) | The theorem `sum_rotation` extracts the same power from the entire sum, including at zero. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianMinorExponentialSample`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMinorExponentialSample.lean) | The theorem `rotated_sample` computes a grid entry by conjugating the original sum and multiplying by the common power. |
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianConjugateIsometry`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianConjugateIsometry.lean) | The equalities `conjugate_norm` and `unit_reflection_norm` preserve squared magnitude under conjugation and unit multiplication. The corresponding distance estimate retains its precision. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRotatedComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedComparison.lean) | The theorem `reflect_comparison` transfers a comparison with a paired sample through conjugation and a unit multiplier. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRotatedSampleCover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedSampleCover.lean) | The theorem `rotated_cover` turns a cover of the original sums into a cover of the exponential samples at the same accuracy. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39935,6 +39937,10 @@ The theorem [`sum_rotation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrice
 The theorem [`rotated_sample`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMinorExponentialSample.lean) computes a grid entry by conjugating the original sum and multiplying by the common power.
 
 The equalities [`conjugate_norm`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianConjugateIsometry.lean) and `unit_reflection_norm` preserve squared magnitude under conjugation and unit multiplication. The corresponding distance estimate retains its precision.
+
+The theorem [`reflect_comparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedComparison.lean) transfers a comparison with a paired sample through conjugation and a unit multiplier.
+
+The theorem [`rotated_cover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedSampleCover.lean) turns a cover of the original sums into a cover of the exponential samples at the same accuracy.
 
 #### Evaluating products and intertwining equations
 
