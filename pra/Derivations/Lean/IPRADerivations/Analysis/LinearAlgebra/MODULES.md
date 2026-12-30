@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,916 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,920 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -175,6 +175,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalMultiplierRate`](Matrices/RationalMultiplierRate.lean) | Invariant subspaces | The bound `multiplier_bound_of_rates` uses logarithmic estimates for a compressed determinant and its scalar correction with one rounding charge for the reciprocal ceiling. |
 | [`Analysis/LinearAlgebra/Matrices/RationalLiftLengths`](Matrices/RationalLiftLengths.lean) | Invariant subspaces | The theorem `completion_of_pairing` checks both column bounds in the ambient metric. The variant `completion_of_paired_pool` selects independent short columns from a larger pool. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAssemblyRate`](Matrices/RationalAssemblyRate.lean) | Invariant subspaces | The estimate `multiplier_of_pieces` prices the list length, the squared operator bound of one piece and the two scalar factors in a normalized determinant. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScheduledRows`](Matrices/RationalScheduledRows.lean) | Invariant subspaces | The construction `slices` tabulates one coordinate over a common list of rectangular matrices. The lemma `slice_row` recovers the row of the original matrix. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScheduledProducts`](Matrices/RationalScheduledProducts.lean) | Invariant subspaces | The lemmas `scheduled_factors` and `scheduled_split` transfer matrix products and row factorizations at each list position to the coordinate tables. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScheduledOperator`](Matrices/RationalScheduledOperator.lean) | Invariant subspaces | The identity `scheduled_piece` identifies the operator at one position with the transpose of the corresponding matrix. The estimate `scheduled_bound` transfers the operator bounds to the tables. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScheduledSum`](Matrices/RationalScheduledSum.lean) | Invariant subspaces | The identity `scheduled_sum` computes the combined table as the matrix sum of the original list, also allowing a different encoding of the parameters. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

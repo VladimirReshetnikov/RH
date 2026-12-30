@@ -7276,6 +7276,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalLiftLengths`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftLengths.lean) | The theorem `completion_of_pairing` checks both column bounds in the ambient metric. The variant `completion_of_paired_pool` selects independent short columns from a larger pool. |
 | [`Analysis/LinearAlgebra/Matrices/RationalAssemblyRate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAssemblyRate.lean) | The estimate `multiplier_of_pieces` prices the list length, the squared operator bound of one piece and the two scalar factors in a normalized determinant. |
 | [`GRH/Completion/OrdinaryQueryAssemblyEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAssemblyEstimate.lean) | The estimate `short_basis_of_assembly` derives the short basis bounds from ambient column estimates and bounds on the pieces of the comparison map. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScheduledRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScheduledRows.lean) | The construction `slices` tabulates one coordinate over a common list of rectangular matrices. The lemma `slice_row` recovers the row of the original matrix. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScheduledProducts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScheduledProducts.lean) | The lemmas `scheduled_factors` and `scheduled_split` transfer matrix products and row factorizations at each list position to the coordinate tables. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScheduledOperator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScheduledOperator.lean) | The identity `scheduled_piece` identifies the operator at one position with the transpose of the corresponding matrix. The estimate `scheduled_bound` transfers the operator bounds to the tables. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScheduledSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScheduledSum.lean) | The identity `scheduled_sum` computes the combined table as the matrix sum of the original list, also allowing a different encoding of the parameters. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39506,6 +39510,14 @@ The theorem [`completion_of_pairing`](Lean/IPRADerivations/Analysis/LinearAlgebr
 The estimate [`multiplier_of_pieces`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAssemblyRate.lean) prices the list length, the squared operator bound of one piece and the two scalar factors in a normalized determinant.
 
 The estimate [`short_basis_of_assembly`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAssemblyEstimate.lean) derives the short basis bounds from ambient column estimates and bounds on the pieces of the comparison map.
+
+The construction [`slices`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScheduledRows.lean) tabulates one coordinate over a common list of rectangular matrices. The lemma `slice_row` recovers the row of the original matrix.
+
+The lemmas [`scheduled_factors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScheduledProducts.lean) and `scheduled_split` transfer matrix products and row factorizations at each list position to the coordinate tables.
+
+The identity [`scheduled_piece`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScheduledOperator.lean) identifies the operator at one position with the transpose of the corresponding matrix. The estimate `scheduled_bound` transfers the operator bounds to the tables.
+
+The identity [`scheduled_sum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScheduledSum.lean) computes the combined table as the matrix sum of the original list, also allowing a different encoding of the parameters.
 
 #### Evaluating products and intertwining equations
 

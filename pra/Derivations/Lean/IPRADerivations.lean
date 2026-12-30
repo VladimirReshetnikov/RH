@@ -28795,3 +28795,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMultiplierRate
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftLengths
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalAssemblyRate
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryAssemblyEstimate
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScheduledRows
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScheduledProducts
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScheduledOperator
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScheduledSum
