@@ -1,6 +1,6 @@
 # `Analysis/Gamma` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 368 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md). For source-ledger coverage, see [`GAMMA-CLAIMS.md`](../../../../GAMMA-CLAIMS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 373 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md). For source-ledger coverage, see [`GAMMA-CLAIMS.md`](../../../../GAMMA-CLAIMS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|

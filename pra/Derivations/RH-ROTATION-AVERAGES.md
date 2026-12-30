@@ -689,11 +689,37 @@ from three families of matrix identities. Its specialization
 bound for the scalar. The [scalar matrix proof](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedScalarMatrix.lean)
 constructs the reciprocal and supplies every singleton inverse row.
 
-For the common vacuum we still need the arithmetic names for the
-specific scalar and place matrices with their bounds and inverse
-identities. We also have to justify the common denominator, prove the
-parametrization by words and identify the support and sign programs
-with the lattice and its parity.
+### The scale and the two inverse pairs
+
+For arbitrary positive integers $N,D,d$, the
+[scale program](Lean/IPRADerivations/Analysis/Gamma/HalfInteger/SquareRoots/GaussianNamedPiScale.lean)
+computes
+$$
+c = ((N/D)N^{-1/2})\,(\sqrt{\pi}\,d^{-1/4}).
+$$
+
+Every sample is real and nonnegative. The closed derivation
+`certified_closed` gives a regular name with an explicit lower bound
+and identifies its square with $(N/D^2)(\pi\,d^{-1/2})$. Here $\pi$
+comes from the independent arctangent quadrature. The
+[fourth root](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianNamedQuarterPower.lean)
+uses the product of $\exp(\log(1/d)/8)$ with its complex conjugate.
+The [product rule](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Products/Identities/GaussianNamedProductRoot.lean)
+combines the square identities and the lower bounds.
+
+Set $N=2$. Both matrix pairs can now use the same convention.
+Supply $T_j^{-1}$ and $S_j^{-1}$ with recovery matrices $T_j$ and
+$S_j$. The [transpose lemma](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedAxisDual.lean)
+turns $S_jS_j^{-1}=I$ into $(S_j^{-1})^{\mathsf{T}} S_j^{\mathsf{T}}=I$
+at each phase. The closed iPRA theorem
+[`reciprocal_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumPiScaleSeries.lean)
+therefore takes a positive denominator and the two phasewise inverse
+pairs. Neither the scalar nor its inverse is a premise.
+
+For the common vacuum we still have to supply the place matrices and
+prove these inverse identities for their arithmetic names. We also have
+to justify the common denominator, prove the parametrization by words
+and identify the support and sign programs with the lattice and its parity.
 
 ## Open steps for the theta construction
 
