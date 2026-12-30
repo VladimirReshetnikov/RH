@@ -7533,6 +7533,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Gamma/HalfInteger/SquareRoots/GaussianGammaHalfSqrtApart`](Lean/IPRADerivations/Analysis/Gamma/HalfInteger/SquareRoots/GaussianGammaHalfSqrtApart.lean) | The theorem `apart` transfers a lower bound from Γ(1/2) to the dyadic square root of π. The square agrees with the π quadrature. |
 | [`Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianNamedQuarterPower`](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianNamedQuarterPower.lean) | The theorem `square` identifies the square of the nonnegative reciprocal fourth root with the reciprocal half-power. |
 | [`Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianReciprocalRootBounds`](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianReciprocalRootBounds.lean) | The theorem `quarter` derives an explicit lower bound and square identity for the reciprocal fourth root of a positive integer. |
+| [`Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianNamedRationalRoot`](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianNamedRationalRoot.lean) | The theorem `certified` gives a regular nonnegative name for √N / D with a lower bound and a square equal to N / D² for positive N and D. |
+| [`Analysis/Gamma/HalfInteger/SquareRoots/GaussianNamedPiScale`](Lean/IPRADerivations/Analysis/Gamma/HalfInteger/SquareRoots/GaussianNamedPiScale.lean) | The theorem `certified_closed` constructs a name for √(Nπ / √d) / D and proves both the square identity and a lower bound for all positive inputs. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40280,6 +40282,10 @@ The theorem [`apart`](Lean/IPRADerivations/Analysis/Gamma/HalfInteger/SquareRoot
 The theorem [`square`](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianNamedQuarterPower.lean) identifies the square of the nonnegative reciprocal fourth root with the reciprocal half-power.
 
 The theorem [`quarter`](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianReciprocalRootBounds.lean) derives an explicit lower bound and square identity for the reciprocal fourth root of a positive integer.
+
+The theorem [`certified`](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianNamedRationalRoot.lean) gives a regular nonnegative name for √N / D with a lower bound and a square equal to N / D² for positive N and D.
+
+The theorem [`certified_closed`](Lean/IPRADerivations/Analysis/Gamma/HalfInteger/SquareRoots/GaussianNamedPiScale.lean) constructs a name for √(Nπ / √d) / D and proves both the square identity and a lower bound for all positive inputs.
 
 #### Evaluating products and intertwining equations
 

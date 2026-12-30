@@ -29070,3 +29070,5 @@ import IPRADerivations.Analysis.Names.FiniteOperations.Products.Identities.Gauss
 import IPRADerivations.Analysis.Gamma.HalfInteger.SquareRoots.GaussianGammaHalfSqrtApart
 import IPRADerivations.Analysis.Gamma.FunctionalEquations.Multiplication.Normalization.GaussianNamedQuarterPower
 import IPRADerivations.Analysis.Gamma.FunctionalEquations.Multiplication.Normalization.GaussianReciprocalRootBounds
+import IPRADerivations.Analysis.Gamma.FunctionalEquations.Multiplication.Normalization.GaussianNamedRationalRoot
+import IPRADerivations.Analysis.Gamma.HalfInteger.SquareRoots.GaussianNamedPiScale
