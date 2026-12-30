@@ -7589,6 +7589,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/SignedDotProbes`](Lean/IPRADerivations/Foundations/SignedDotProbes.lean) | The theorem `testDiv_of_allDots` recovers coordinate divisibility from divisibility of the dot products against all coded signed vectors. |
 | [`DiophantineNumberTheory/QuadraticTraceDualTests`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceDualTests.lean) | The theorem `dualSupport_of_check` derives the quadratic power condition and integrality against arbitrary test vectors from the support check. The converse recovers the check. |
 | [`ArithmeticFunctions/Ramanujan/TraceBoxDualSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxDualSupport.lean) | The theorem `lattice_of_admissible` characterizes admission in every slot by a quadratic power and integral pairings with all signed vectors for the Ramanujan matrix. |
+| [`ArithmeticFunctions/Ramanujan/TraceBoxWordData`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordData.lean) | The theorem `word_represents` decodes a word into the original signed array. The same module reads its two integral columns. |
+| [`ArithmeticFunctions/Ramanujan/TraceBoxWordLayout`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordLayout.lean) | The theorem `word_layout` constructs an integral presentation of every accepted word and proves the lattice conditions for its columns. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40451,6 +40453,10 @@ The theorem [`testDiv_of_allDots`](Lean/IPRADerivations/Foundations/SignedDotPro
 The theorem [`dualSupport_of_check`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceDualTests.lean) derives the quadratic power condition and integrality against arbitrary test vectors from the support check. The converse recovers the check.
 
 The theorem [`lattice_of_admissible`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxDualSupport.lean) characterizes admission in every slot by a quadratic power and integral pairings with all signed vectors for the Ramanujan matrix.
+
+The theorem [`word_represents`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordData.lean) decodes a word into the original signed array. The same module reads its two integral columns.
+
+The theorem [`word_layout`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordLayout.lean) constructs an integral presentation of every accepted word and proves the lattice conditions for its columns.
 
 #### Evaluating products and intertwining equations
 
