@@ -7429,6 +7429,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeakInverse`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeakInverse.lean) | The theorem `peak_inverse` bounds a reciprocal by two when a polynomial with a unit coefficient approximates the shifted squared magnitude at the selected node. |
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialMassRecovery`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialMassRecovery.lean) | The theorem `mass_recovery` sets the requested accuracy using a common denominator and a bound on the total mass of the fixed weights. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotatedAverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedAverage.lean) | The theorem `average_tracking` bounds the difference between a scaled reference and the weighted sum of rotated determinants with truncated exponentials. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRotatedPeriodTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedPeriodTest.lean) | The theorem `column_test` reduces a kernel estimate to a comparison on the original rotated sums and one aggregate period. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRotatedColumnChecks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedColumnChecks.lean) | The result `small_of_rotations` allows the grid, truncation, dimensions and weight bounds to vary across columns. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRotatedRank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedRank.lean) | The theorem `coefficients_full_of_rotations` obtains column rank from rotated determinant comparisons and a separate recovery estimate. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39965,6 +39968,12 @@ The theorem [`peak_inverse`](Lean/IPRADerivations/Analysis/Polynomials/Evaluatio
 The theorem [`mass_recovery`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialMassRecovery.lean) sets the requested accuracy using a common denominator and a bound on the total mass of the fixed weights.
 
 The theorem [`average_tracking`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedAverage.lean) bounds the difference between a scaled reference and the weighted sum of rotated determinants with truncated exponentials.
+
+The theorem [`column_test`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedPeriodTest.lean) reduces a kernel estimate to a comparison on the original rotated sums and one aggregate period.
+
+The result [`small_of_rotations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedColumnChecks.lean) allows the grid, truncation, dimensions and weight bounds to vary across columns.
+
+The theorem [`coefficients_full_of_rotations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedRank.lean) obtains column rank from rotated determinant comparisons and a separate recovery estimate.
 
 #### Evaluating products and intertwining equations
 

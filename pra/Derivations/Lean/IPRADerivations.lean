@@ -28948,3 +28948,6 @@ import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCoefficien
 import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCoefficientPeakInverse
 import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianExponentialMassRecovery
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRotatedAverage
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRotatedPeriodTest
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRotatedColumnChecks
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRotatedRank
