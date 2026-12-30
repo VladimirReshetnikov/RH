@@ -29021,3 +29021,5 @@ import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianEnergyInver
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianLinearRecovery
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.GaussianCyclotomicRecovery
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianQuadraticSeparation
+import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNamedLinearForm
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.GaussianCyclotomicBox

@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 427 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 428 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -331,6 +331,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/TerminalVacuumZetaCoordinate`](SpecialPolynomials/Cyclotomic/TerminalVacuumZetaCoordinate.lean) | Cyclotomic polynomials | Bound the error of the original negative reciprocal coordinate uniformly in the coprime phase. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/TerminalVacuumZetaCoordinateLinear`](SpecialPolynomials/Cyclotomic/TerminalVacuumZetaCoordinateLinear.lean) | Cyclotomic polynomials | The arithmetic zeta coordinate respects linear specialization of two coefficient rows. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicRecovery`](SpecialPolynomials/Cyclotomic/GaussianCyclotomicRecovery.lean) | Cyclotomic polynomials | The theorem `coefficient_bound` recovers polynomial coefficients from primitive phases with a linear factor depending only on the conductor. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicBox`](SpecialPolynomials/Cyclotomic/GaussianCyclotomicBox.lean) | Cyclotomic polynomials | The theorem `outside` excludes a small coordinate box if bounded linear forms recover the primitive phase values of a polynomial with a large coefficient. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/TerminalVacuumCyclotomicOriginalCoordinate`](SpecialPolynomials/Cyclotomic/TerminalVacuumCyclotomicOriginalCoordinate.lean) | Cyclotomic polynomials | Identify the normalized shifted companion trace with the original rational power-basis coordinate and read its unit-labelled observation. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicProgramQuotientUniqueness`](SpecialPolynomials/Cyclotomic/CyclotomicProgramQuotientUniqueness.lean) | Cyclotomic polynomials | Under the monic division length bounds, `quotient_entry_unique` identifies each entry of two canonical quotient lists giving the same decomposition with their respective remainders. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsHornerQuotient`](SpecialPolynomials/Cyclotomic/CyclotomicRowsHornerQuotient.lean) | Cyclotomic polynomials | For a monic divisor of positive degree, `full_decomposition` evaluates the polynomial as divisor times quotient plus remainder at every point, using the quotient from the Horner fold on rows. |

@@ -7489,6 +7489,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/GaussianLinearRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianLinearRecovery.lean) | The theorem `recover` bounds each original input coordinate linearly in the observed radius using a bounded left inverse. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicRecovery`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicRecovery.lean) | The theorem `coefficient_bound` recovers polynomial coefficients from primitive phases with a linear factor depending only on the conductor. |
 | [`Analysis/RationalArithmetic/OrderBounds/GaussianQuadraticSeparation`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianQuadraticSeparation.lean) | The theorem `signed_lower` bounds a signed quadratic coefficient away from zero when its generator squares to within one half of a negative integer. |
+| [`Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedLinearForm`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedLinearForm.lean) | The theorem `nearby` controls approximate linear measurements from one box test on the vector and a bound on the sum of the coefficient radii. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicBox`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicBox.lean) | The theorem `outside` excludes a small coordinate box if bounded linear forms recover the primitive phase values of a polynomial with a large coefficient. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40145,6 +40147,10 @@ The theorem [`recover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/Gau
 The theorem [`coefficient_bound`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicRecovery.lean) recovers polynomial coefficients from primitive phases with a linear factor depending only on the conductor.
 
 The theorem [`signed_lower`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianQuadraticSeparation.lean) bounds a signed quadratic coefficient away from zero when its generator squares to within one half of a negative integer.
+
+The theorem [`nearby`](Lean/IPRADerivations/Analysis/Names/FiniteOperations/Sums/Families/GaussianNamedLinearForm.lean) controls approximate linear measurements from one box test on the vector and a bound on the sum of the coefficient radii.
+
+The theorem [`outside`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicBox.lean) excludes a small coordinate box if bounded linear forms recover the primitive phase values of a polynomial with a large coefficient.
 
 #### Evaluating products and intertwining equations
 
