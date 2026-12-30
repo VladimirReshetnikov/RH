@@ -7508,6 +7508,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalVacuumQuadraticGaussMatrix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussMatrix.lean) | The theorem `vector_of_inverse_rows` supplies the shell energy test for a matrix image using the inverse rows at the phases of one extremal polynomial. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianNamedLeftInverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedLeftInverse.lean) | A named left inverse recovers every input coordinate by `roundtrip`, even when the matrix is rectangular. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianNamedInverseBox`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedInverseBox.lean) | The theorem `backwards` pulls a box bound through a named matrix using a uniform majorant for the radii of the inverse rows. |
+| [`Combinatorics/SignedBoxShell`](Lean/IPRADerivations/Combinatorics/SignedBoxShell.lean) | The theorem `complete` places each supported word of positive radius at its rank on the shell of a signed box. |
+| [`Combinatorics/SignedBoxGrid`](Lean/IPRADerivations/Combinatorics/SignedBoxGrid.lean) | The theorem `selected` locates a cell attaining the radius in one of two rectangular tables of signed digits. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40202,6 +40204,10 @@ The theorem [`vector_of_inverse_rows`](Lean/IPRADerivations/AnalyticNumberTheory
 A named left inverse recovers every input coordinate by [`roundtrip`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedLeftInverse.lean), even when the matrix is rectangular.
 
 The theorem [`backwards`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedInverseBox.lean) pulls a box bound through a named matrix using a uniform majorant for the radii of the inverse rows.
+
+The theorem [`complete`](Lean/IPRADerivations/Combinatorics/SignedBoxShell.lean) places each supported word of positive radius at its rank on the shell of a signed box.
+
+The theorem [`selected`](Lean/IPRADerivations/Combinatorics/SignedBoxGrid.lean) locates a cell attaining the radius in one of two rectangular tables of signed digits.
 
 #### Evaluating products and intertwining equations
 

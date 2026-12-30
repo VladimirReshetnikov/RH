@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **576 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **578 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 [Factorial growth](FactorialGrowth.lean) gives `m·2^K ≤ H!`
 whenever `1 ≤ m` and `m + K ≤ H`, using monotonicity of the factorial.
@@ -381,6 +381,10 @@ label count divides the computed order.
 At any model point, [test surjectivity on named labels](FiniteQuotients/CompletedLabelModels.lean)
 by bounded search.
 From a row-and-column completion witness, [prove Lagrange divisibility on finite quotient label counts](FiniteQuotients/CompletionLagrangeDivisibility.lean) (`sum_comp_injection`, `sum_rowMove_eq`, `size_eq_of_completion`, `dvd_size_of_completion`).
+
+The theorem [`complete`](SignedBoxShell.lean) places each supported word of positive radius at its rank on the shell of a signed box.
+
+The theorem [`selected`](SignedBoxGrid.lean) locates a cell attaining the radius in one of two rectangular tables of signed digits.
 
 ## Catalog
 
