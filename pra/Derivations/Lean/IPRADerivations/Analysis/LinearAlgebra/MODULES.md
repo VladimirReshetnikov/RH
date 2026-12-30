@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,974 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,976 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1829,6 +1829,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialMinor`](Determinants/CauchyBinet/GaussianInitialMinor.lean) | Cauchy–Binet and rotation weights | The identities `selected_initial` and `minor_initial` recover leading determinants for any selector that agrees with the initial segment. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianRowSelectors`](Determinants/CauchyBinet/GaussianRowSelectors.lean) | Cauchy–Binet and rotation weights | The lemma `selected_source_rows_distinct` preserves distinct row labels under composition with an injective selector. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialSelectors`](Determinants/CauchyBinet/GaussianInitialSelectors.lean) | Cauchy–Binet and rotation weights | The lemmas `selector_det` and `selected_dot` replace an initial column selector and commute row selection with dot products. |
+| [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianIncreasingDisplacement`](Determinants/CauchyBinet/GaussianIncreasingDisplacement.lean) | Cauchy–Binet and rotation weights | The estimate `displacement_le` bounds the excess of an increasing selection of N indices below b by N times the difference b − N. |
+| [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialWord`](Determinants/CauchyBinet/GaussianInitialWord.lean) | Cauchy–Binet and rotation weights | The lemma `first_of_zero` identifies the unique increasing word with zero total displacement. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/RowWeightedCauchyBinet`](Determinants/CauchyBinet/RowWeightedCauchyBinet.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (A, B, C0–C2) | object iPRA. Identifies the actual terminal weighted Gram determinant with the once-counted sum of weighted squared row minors. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/RowWeightedFiber`](Determinants/CauchyBinet/RowWeightedFiber.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (A, B, C0–C2) | object iPRA. Identifies each actual signed Gram fiber with the original support weight product times the squared modulus of its unweighted row minor. Reads the fiber as a nonnegative real fraction with the explicit squared raw minor denominator. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/RowFiberWords`](Determinants/CauchyBinet/RowFiberWords.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (A, B, C0–C2) | object iPRA. Reconstructs a bounded distinct ordered row-selection word from its increasing representative and the corresponding retained permutation. |

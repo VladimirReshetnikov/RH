@@ -7386,6 +7386,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialMinor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialMinor.lean) | The identities `selected_initial` and `minor_initial` recover leading determinants for any selector that agrees with the initial segment. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianRowSelectors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianRowSelectors.lean) | The lemma `selected_source_rows_distinct` preserves distinct row labels under composition with an injective selector. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialSelectors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialSelectors.lean) | The lemmas `selector_det` and `selected_dot` replace an initial column selector and commute row selection with dot products. |
+| [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianIncreasingDisplacement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianIncreasingDisplacement.lean) | The estimate `displacement_le` bounds the excess of an increasing selection of N indices below b by N times the difference b − N. |
+| [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialWord`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialWord.lean) | The lemma `first_of_zero` identifies the unique increasing word with zero total displacement. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39836,6 +39838,10 @@ The identities [`selected_initial`](Lean/IPRADerivations/Analysis/LinearAlgebra/
 The lemma [`selected_source_rows_distinct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianRowSelectors.lean) preserves distinct row labels under composition with an injective selector.
 
 The lemmas [`selector_det`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialSelectors.lean) and `selected_dot` replace an initial column selector and commute row selection with dot products.
+
+The estimate [`displacement_le`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianIncreasingDisplacement.lean) bounds the excess of an increasing selection of N indices below b by N times the difference b − N.
+
+The lemma [`first_of_zero`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianInitialWord.lean) identifies the unique increasing word with zero total displacement.
 
 #### Evaluating products and intertwining equations
 

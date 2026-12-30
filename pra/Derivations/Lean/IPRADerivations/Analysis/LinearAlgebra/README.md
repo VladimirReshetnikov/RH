@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **4,954 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates. See also [adjoint-pair trace transport](Matrices/RationalAdjointTraces.lean), [scaled projected traces](Matrices/RationalScaledProjectedTraces.lean), and [line-relation cut comparison](Matrices/RationalLineRelationCut.lean), [section compression without averaging](Matrices/RationalSectionCompression.lean), and [quotient transition/diagonal compression](Matrices/RationalQuotientAction.lean).
+This directory contains **4,956 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates. See also [adjoint-pair trace transport](Matrices/RationalAdjointTraces.lean), [scaled projected traces](Matrices/RationalScaledProjectedTraces.lean), and [line-relation cut comparison](Matrices/RationalLineRelationCut.lean), [section compression without averaging](Matrices/RationalSectionCompression.lean), and [quotient transition/diagonal compression](Matrices/RationalQuotientAction.lean).
 
 [Rectangular transpose](Matrices/RectangularTranspose.lean) compares two
 encoded tables on their given ranges, with rows and columns exchanged.
@@ -7837,7 +7837,7 @@ the ring `Groth (Q Γ)` into an iPRA derivation of that conjunction.
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Cofactors/` | 14 | Minor determinants, clearing, bounds, and cofactor annihilator vectors. |
-| `Determinants/` | 135 | [Bound a diagonal determinant from bounds on its entries](Determinants/SpecialMatrices/RationalDiagonalBounds.lean). [Compute a diagonal determinant and its prime valuations](Determinants/SpecialMatrices/RationalDiagonalDeterminant.lean). [Add signed logarithm bounds for diagonal entries](Determinants/SpecialMatrices/RationalDiagonalLogBound.lean). [Prove local integrality of a Gaussian determinant from its entries](Determinants/GaussianDeterminantPrimeIntegral.lean). Laplace/last-row expansions, special matrices, and determinant sign transport. |
+| `Determinants/` | 137 | [Bound a diagonal determinant from bounds on its entries](Determinants/SpecialMatrices/RationalDiagonalBounds.lean). [Compute a diagonal determinant and its prime valuations](Determinants/SpecialMatrices/RationalDiagonalDeterminant.lean). [Add signed logarithm bounds for diagonal entries](Determinants/SpecialMatrices/RationalDiagonalLogBound.lean). [Prove local integrality of a Gaussian determinant from its entries](Determinants/GaussianDeterminantPrimeIntegral.lean). Laplace/last-row expansions, special matrices, and determinant sign transport. |
 | `DifferenceTensor/` | 44 | Signed tensor differences on finite grids, line sums, entry bounds, Gaussian denominator clearing and full column rank. |
 | `Fillings/` | 43 | [Check column selections below their respective heights](Fillings/BoundedValidity.lean). [A repeated row label in one column](Fillings/SelectedFillingRepetition.lean) makes the whole filling product zero at every scalar substitution. Selected minors, their polynomial expansions and the Cauchy–Binet formula for products with varying column heights. |
 | `Gram/` | 1,697 | [Read squared magnitudes at a given denominator](Gram/Frobenius/GaussianSquareReading.lean). [Bound the Frobenius norm from entrywise estimates](Gram/Frobenius/GaussianFrobeniusBound.lean). Gram determinants, Hadamard bounds, pivot schedules, weighted covolumes, universal rational inverse `H⁻¹ = L⁻¹ D⁻¹ (L⁻¹)ᵀ`, root-free weighted & metric Cauchy–Schwarz, dual-coordinate short-vector box bounds (`RationalPositiveDefiniteInverse`), and general logarithmic Gram determinant bounds (`RationalGramLogBound`), and exact Gram-factor column & witness transformation with literal determinant-code preservation and `stackFee` invariance (`RationalGramTransformFee`). |
@@ -11038,6 +11038,10 @@ The identities [`selected_initial`](Determinants/CauchyBinet/GaussianInitialMino
 The lemma [`selected_source_rows_distinct`](Determinants/CauchyBinet/GaussianRowSelectors.lean) preserves distinct row labels under composition with an injective selector.
 
 The lemmas [`selector_det`](Determinants/CauchyBinet/GaussianInitialSelectors.lean) and `selected_dot` replace an initial column selector and commute row selection with dot products.
+
+The estimate [`displacement_le`](Determinants/CauchyBinet/GaussianIncreasingDisplacement.lean) bounds the excess of an increasing selection of N indices below b by N times the difference b − N.
+
+The lemma [`first_of_zero`](Determinants/CauchyBinet/GaussianInitialWord.lean) identifies the unique increasing word with zero total displacement.
 
 ## Catalog and related ledgers
 
