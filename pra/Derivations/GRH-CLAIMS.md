@@ -7029,6 +7029,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalTupleActionEntries`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleActionEntries.lean) | For p ≥ 2 and valid indices, `tuple_action_mul_at` reads row i of G X at row g⁻¹i of X. Theorem `tuple_actions_mul_at` reads row i of G(HX) at h⁻¹g⁻¹i. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalWeightSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalWeightSum.lean) | For prime q, b ≤ d, d ≥ 1 and valid g,x, `translateSum_at` reads row x of the translated radical sum applied to W as the sum of W at g⁻¹u(U)⁻¹x over all radical parameters U. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalWeightCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalWeightCancellation.lean) | For prime q and d ≥ 1, `radicalTest.cancels` proves that the computed weights give zero for every proper radical width, translate and row. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCommonTraceWeights`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommonTraceWeights.lean) | If X = ∑ᵢ cᵢFᵢ and Y = ∑ᵢ cᵢGᵢ with tr(PFᵢ) = tr(QGᵢ) at each i, `compare_common_weights` gives tr(PX) = tr(QY) even for different dimensions. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38667,6 +38668,11 @@ U contributes once, preserving multiplicities.
 For the test weights W computed from any column H,
 [`radicalTest.cancels`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalWeightCancellation.lean) proves that these sums vanish
 for every 1 ≤ b < d and every valid g and x.
+
+Suppose X = ∑ᵢ cᵢFᵢ and Y = ∑ᵢ cᵢGᵢ. If tr(PFᵢ) = tr(QGᵢ)
+for every i, [`compare_common_weights`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommonTraceWeights.lean) gives tr(PX) = tr(QY).
+The coefficients agree across the two families, which can
+act in different dimensions.
 
 #### Evaluating products and intertwining equations
 
