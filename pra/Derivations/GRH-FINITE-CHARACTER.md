@@ -1913,9 +1913,19 @@ Constructing these inputs for the arithmetic traces remains open.
 For the two [generator cuts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratorDeterminant.lean), choose paired families on
 the selected spans. Give them the same [three tables](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerTestTables.lean) for
 right multiplication by $K,K^\dagger,T$ on one side and the
-corresponding operators on the other. Expand the two last
-factors with the same coefficients. The cuts provide the
+corresponding operators on the other. Expand $T$ and its
+counterpart with the same coefficients. The cuts provide the
 commutation required to [build both slot models](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotSpanModel.lean).
+
+For two actions with the same group multiplication, it suffices to
+expand $K$ and $T$ with common coefficients if the same permutation
+$\sigma$ pairs the generators with their adjoints in both actions.
+Indeed, if $F_i^\dagger=F_{\sigma(i)}$ and $K=\sum_i a_iF_i$, then
+$K^\dagger=\sum_j a_{\sigma^{-1}(j)}F_j$. The
+[weighted adjoint identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedAdjoints.lean)
+holds as a pairing of the two sums even for a singular form. With a
+nonsingular metric, [translation of the three coefficient vectors](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionAdjointTables.lean)
+supplies all three tables.
 
 At every slot, prefix and tail, weight both regular actions
 by any common column with vanishing sums on all translates
