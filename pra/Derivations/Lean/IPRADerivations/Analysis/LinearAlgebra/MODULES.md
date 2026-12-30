@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,923 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,927 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -182,6 +182,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalClassRestriction`](Matrices/RationalClassRestriction.lean) | Invariant subspaces | The identity `deposit_evaluation` evaluates a map supported on one class using its local metric, its reciprocal weight and the appropriate component of the value table. |
 | [`Analysis/LinearAlgebra/Matrices/RationalClassRepresentative`](Matrices/RationalClassRepresentative.lean) | Invariant subspaces | The identities `classMap_evaluation` and `classMap_gram` show that multiplying a representative by its stabilizer order cancels the class weight in the pairing and leaves just one factor of the order in the squared norm. |
 | [`Analysis/LinearAlgebra/Matrices/RationalClassTransport`](Matrices/RationalClassTransport.lean) | Invariant subspaces | The identity `transport_evaluation` removes an isometry from an equivariant pairing. The estimate `transport_bound` charges the class order once in the squared norm. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRepresentativeList`](Matrices/RationalRepresentativeList.lean) | Invariant subspaces | The construction `matrices` places transported contributions at their chosen classes. The theorem `entry_evaluation` evaluates a contribution in its original coordinates. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRepresentativeBound`](Matrices/RationalRepresentativeBound.lean) | Invariant subspaces | The estimate `representative_bound` controls the list of transported maps using the class orders and bounds before transport. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRepresentativeValues`](Matrices/RationalRepresentativeValues.lean) | Invariant subspaces | The factorization `representative_factors` derives all the coordinate evaluations of a list of representatives from the local values and the maps before transport. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRepresentativePairing`](Matrices/RationalRepresentativePairing.lean) | Invariant subspaces | The theorem `representative_separated` reduces a normalized comparison to the sum of the first matrices, a family of shared right factors and evaluations at the original representatives. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

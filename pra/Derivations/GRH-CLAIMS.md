@@ -7283,6 +7283,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalClassRestriction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRestriction.lean) | The identity `deposit_evaluation` evaluates a map supported on one class using its local metric, its reciprocal weight and the appropriate component of the value table. |
 | [`Analysis/LinearAlgebra/Matrices/RationalClassRepresentative`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRepresentative.lean) | The identities `classMap_evaluation` and `classMap_gram` show that multiplying a representative by its stabilizer order cancels the class weight in the pairing and leaves just one factor of the order in the squared norm. |
 | [`Analysis/LinearAlgebra/Matrices/RationalClassTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassTransport.lean) | The identity `transport_evaluation` removes an isometry from an equivariant pairing. The estimate `transport_bound` charges the class order once in the squared norm. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRepresentativeList`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRepresentativeList.lean) | The construction `matrices` places transported contributions at their chosen classes. The theorem `entry_evaluation` evaluates a contribution in its original coordinates. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRepresentativeBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRepresentativeBound.lean) | The estimate `representative_bound` controls the list of transported maps using the class orders and bounds before transport. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRepresentativeValues`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRepresentativeValues.lean) | The factorization `representative_factors` derives all the coordinate evaluations of a list of representatives from the local values and the maps before transport. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRepresentativePairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRepresentativePairing.lean) | The theorem `representative_separated` reduces a normalized comparison to the sum of the first matrices, a family of shared right factors and evaluations at the original representatives. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39527,6 +39531,14 @@ The identity [`deposit_evaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/
 The identities [`classMap_evaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassRepresentative.lean) and `classMap_gram` show that multiplying a representative by its stabilizer order cancels the class weight in the pairing and leaves just one factor of the order in the squared norm.
 
 The identity [`transport_evaluation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassTransport.lean) removes an isometry from an equivariant pairing. The estimate `transport_bound` charges the class order once in the squared norm.
+
+The construction [`matrices`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRepresentativeList.lean) places transported contributions at their chosen classes. The theorem `entry_evaluation` evaluates a contribution in its original coordinates.
+
+The estimate [`representative_bound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRepresentativeBound.lean) controls the list of transported maps using the class orders and bounds before transport.
+
+The factorization [`representative_factors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRepresentativeValues.lean) derives all the coordinate evaluations of a list of representatives from the local values and the maps before transport.
+
+The theorem [`representative_separated`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRepresentativePairing.lean) reduces a normalized comparison to the sum of the first matrices, a family of shared right factors and evaluations at the original representatives.
 
 #### Evaluating products and intertwining equations
 
