@@ -630,10 +630,37 @@ combines these with the Gauss name and a signed pair attaining the
 shell radius. The resulting bound depends on the fixed measuring
 family and dimensions, the phase order and the quadratic prime.
 
-For the common vacuum we still need the concrete input and matrix
-programs, including the common denominator and archimedean scale.
-We must prove the evaluation and inverse row identities for them,
-enumerate the support, derive the sign table and prove the count.
+### From supported words to the signed Gaussian series
+
+Set $m=\varphi(P)$ and $H=Lm$, where $L$ is the number of polynomial
+slots. For $r>0$ the [shell enumeration](Lean/IPRADerivations/Combinatorics/SignedBoxShell.lean)
+reads $2H$ digits in base $2r+1$. Each digit $a$ represents $a-r$.
+A word must pass a support test and have a digit at distance $r$ from
+the offset. Each retained word occurs at its rank. Conversely, each
+index below the count selects such a word, and its rank is that index.
+The count is at most $(2r+1)^{2H}$. There are no terms at radius zero
+because the signed sum already includes the origin separately.
+
+The [grid readout](Lean/IPRADerivations/Combinatorics/SignedBoxGrid.lean)
+locates the extremal digit at a slot $j<L$ and a power $i<m$.
+The two blocks give the coefficients of $A_j+B_jW$, with $W$ the
+quadratic Gauss name. The [evaluation vector](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicVector.lean)
+lists the primitive evaluations of each slot in order. These supply
+the sample identities for the selected slot, including when the
+leading coefficient vanishes.
+
+The closed iPRA theorem
+[`reciprocal_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussSeries.lean)
+combines this enumeration with the matrix estimate. Given $P\ge1$,
+a prime $d\equiv7\bmod8$, a regular matrix and a regular left inverse,
+it proves the signed series invertible for arbitrary support and sign
+programs. Its cutoff is computed from the inverse rows, dimensions,
+$P$ and $d$.
+
+For the common vacuum we still have to identify these programs with
+the lattice support and parity, prove the parametrization by words,
+and construct the matrix and inverse for the actual action, including
+the denominator and archimedean scale.
 
 ## Open steps for the theta construction
 
