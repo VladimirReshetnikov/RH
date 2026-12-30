@@ -2155,6 +2155,10 @@ The upper bound includes the square of the group order times the grid denominato
 
 By [`unit_class_of_ordinary`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitOrdinary.lean), the rational unit test follows if its inequality holds after deleting primes congruent to 1 or −1 modulo the lift count from both sums up to the far cutoff. The loss from the exceptional prime is retained in full. Each deleted prime has a nonpositive signed contribution. Controlling the signed contribution of the remaining primes is still open.
 
+### Prime orders of the phase determinant
+
+Under the supply hypothesis the phase selection has graph divisor one, so its row lattice order is nonnegative at every prime. By [`phase_orders`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseOrders.lean), a multiplier supported below the far cutoff then suffices at every prime. The sum of its order and the order of the powered Gram determinant exceeds or equals the prescribed order plus the power times the residual Gram order. The remaining size comparison must control the multiplier as well as the determinant.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix
