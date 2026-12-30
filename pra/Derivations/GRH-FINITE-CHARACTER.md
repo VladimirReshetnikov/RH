@@ -2105,6 +2105,12 @@ the grid. Constructing compatible trace and polynomial data, checking
 the real column and correction bounds, and proving the local factor
 and coefficient tests are still necessary for this criterion.
 
+### Testing the two coefficient costs
+
+In [`rh_of_coefficient_costs_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCoefficientCosts.lean), pack all the short coefficients of each polynomial table into one matrix. At a requested order t use s = t + σ, where σ is the last Smith order of the measured source. Write c for the scheduled fee and k for the selected rank. Accept when the two least determinant costs at s sum to at most 2c + 2kσ. The two changes may differ.
+
+The earlier map test implies this comparison. If the maps have order w ≤ t, clear the source at σ + t − w. Above σ the net gain is constant, so the signed surplus pays for the difference. If w ≥ t, clear at σ. This leaves the auxiliary coefficient tests, the field, the three nonzero factors and the real column estimates to verify.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix
