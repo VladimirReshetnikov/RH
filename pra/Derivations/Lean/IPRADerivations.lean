@@ -28863,3 +28863,7 @@ import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianDyadicOrbi
 import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianDyadicApproximation
 import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianSharedOrbit
 import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianRotationProfiles
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeriodKernel
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeriodApproximation
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeriodComparison
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProfileChecks

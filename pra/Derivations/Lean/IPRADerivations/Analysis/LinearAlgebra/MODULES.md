@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,959 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,963 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -218,6 +218,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalSampleMassRecovery`](Matrices/RationalSampleMassRecovery.lean) | Invariant subspaces | The criterion `full_of_reference_recovery` recovers the action of a fixed injection on the kernel from a small sample table and a matrix with bounded row sums. |
 | [`Analysis/LinearAlgebra/Matrices/RationalReferenceKernel`](Matrices/RationalReferenceKernel.lean) | Invariant subspaces | The theorem `coefficients_full_of_reference_samples` combines approximate kernel sums with weighted recovery of a fixed matrix. Its required accuracy can be chosen before the sample count. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPairedCover`](Matrices/RationalPairedCover.lean) | Invariant subspaces | The theorem `comparisons_of_cover` derives the translated value bounds from approximations at half the tolerance by values no larger in magnitude than paired samples. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPeriodKernel`](Matrices/RationalPeriodKernel.lean) | Invariant subspaces | The identity `period_samples_zero` shows that paired samples formed from combinations of period rows vanish on the kernel. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPeriodApproximation`](Matrices/RationalPeriodApproximation.lean) | Invariant subspaces | The estimate `period_error_bound` controls the varying kernel sum by allowing a different linear combination of the same period rows at each rotation. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPeriodComparison`](Matrices/RationalPeriodComparison.lean) | Invariant subspaces | The theorem `kernel_test_of_profiles` derives the comparison test from a sample cover, polynomial approximations on a common grid, a scalar normalization estimate and period row approximations. |
+| [`Analysis/LinearAlgebra/Matrices/RationalProfileChecks`](Matrices/RationalProfileChecks.lean) | Invariant subspaces | The theorem `kernel_checks_of_profiles` supplies all the kernel comparisons in the rank test with a single sample count and precision chosen separately for each significant column. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |
