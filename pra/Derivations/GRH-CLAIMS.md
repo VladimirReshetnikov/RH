@@ -7506,6 +7506,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/GaussianNamedRowRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedRowRecovery.lean) | Theorem `recover` recovers a single input coordinate of a named matrix action using one row of a left inverse. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicMatrixMeasurement`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicMatrixMeasurement.lean) | Theorem `measure` turns inverse rows on a named matrix into simultaneous polynomial measurements at the primitive phases. |
 | [`GRH/Completion/TerminalVacuumQuadraticGaussMatrix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussMatrix.lean) | The theorem `vector_of_inverse_rows` supplies the shell energy test for a matrix image using the inverse rows at the phases of one extremal polynomial. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianNamedLeftInverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedLeftInverse.lean) | A named left inverse recovers every input coordinate by `roundtrip`, even when the matrix is rectangular. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianNamedInverseBox`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedInverseBox.lean) | The theorem `backwards` pulls a box bound through a named matrix using a uniform majorant for the radii of the inverse rows. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40196,6 +40198,10 @@ Theorem [`recover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/Gaussia
 Theorem [`measure`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicMatrixMeasurement.lean) turns inverse rows on a named matrix into simultaneous polynomial measurements at the primitive phases.
 
 The theorem [`vector_of_inverse_rows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussMatrix.lean) supplies the shell energy test for a matrix image using the inverse rows at the phases of one extremal polynomial.
+
+A named left inverse recovers every input coordinate by [`roundtrip`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedLeftInverse.lean), even when the matrix is rectangular.
+
+The theorem [`backwards`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedInverseBox.lean) pulls a box bound through a named matrix using a uniform majorant for the radii of the inverse rows.
 
 #### Evaluating products and intertwining equations
 
