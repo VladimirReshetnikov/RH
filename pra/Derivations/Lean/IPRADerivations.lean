@@ -28736,3 +28736,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameAct
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRestrictionCorrection
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRestrictionRank
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalModularFactorCost
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalResponseOrder
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRestrictionProduct
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSaturatedGain
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalModularFrame
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalAdditiveCost

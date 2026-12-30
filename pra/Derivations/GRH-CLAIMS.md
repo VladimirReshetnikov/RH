@@ -7217,6 +7217,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalRestrictionCorrection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRestrictionCorrection.lean) | The bound `restriction_of_scaled_correction` charges a local denominator only in the dimensions needed to factor the correction on the saturated input space. |
 | [`Analysis/LinearAlgebra/Local/RationalRestrictionRank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRestrictionRank.lean) | The estimate `computed_order_of_rank` uses the rank of the correction on the chosen columns and a computed clearing exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalModularFactorCost`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalModularFactorCost.lean) | The bound `cost_of_mod_factor` uses a factorization of the cleared matrix modulo a prime power to pay for just the intermediate dimension. |
+| [`Analysis/LinearAlgebra/Local/RationalResponseOrder`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResponseOrder.lean) | The inequality `response_order` bounds the order of a restricted product using one divisor on the image of the first factor. |
+| [`Analysis/LinearAlgebra/Local/RationalRestrictionProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRestrictionProduct.lean) | The inequality `restriction_product` bounds the cost of a composite by the costs on the input space and on a space containing the intermediate image. |
+| [`Analysis/LinearAlgebra/Local/RationalSaturatedGain`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSaturatedGain.lean) | The exact formula `return_gain` adds the signed lattice orders of the two maps on their saturated input spaces. |
+| [`Analysis/LinearAlgebra/Local/RationalModularFrame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalModularFrame.lean) | The inequality `frame_order` counts the loss of rank modulo a prime power twice in the prime order of a restricted frame determinant. |
+| [`Analysis/LinearAlgebra/Local/RationalAdditiveCost`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdditiveCost.lean) | The theorem `cost_of_two_factors` charges two summands modulo a prime power according to their separate ranks and local denominators. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39329,6 +39334,16 @@ The bound [`restriction_of_scaled_correction`](Lean/IPRADerivations/Analysis/Lin
 The estimate [`computed_order_of_rank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRestrictionRank.lean) uses the rank of the correction on the chosen columns and a computed clearing exponent.
 
 The bound [`cost_of_mod_factor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalModularFactorCost.lean) uses a factorization of the cleared matrix modulo a prime power to pay for just the intermediate dimension.
+
+The inequality [`response_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResponseOrder.lean) bounds the order of a restricted product using one divisor on the image of the first factor.
+
+The inequality [`restriction_product`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRestrictionProduct.lean) bounds the cost of a composite by the costs on the input space and on a space containing the intermediate image.
+
+The exact formula [`return_gain`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSaturatedGain.lean) adds the signed lattice orders of the two maps on their saturated input spaces.
+
+The inequality [`frame_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalModularFrame.lean) counts the loss of rank modulo a prime power twice in the prime order of a restricted frame determinant.
+
+The theorem [`cost_of_two_factors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdditiveCost.lean) charges two summands modulo a prime power according to their separate ranks and local denominators.
 
 #### Evaluating products and intertwining equations
 
