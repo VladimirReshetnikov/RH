@@ -1,6 +1,6 @@
 # `Combinatorics` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 197 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 198 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -200,4 +200,5 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Combinatorics/SignedBoxUnique`](SignedBoxUnique.lean) | Signed box shells | The theorem `address_unique` shows that the signed entries of a selected word determine its radius and its rank within the shell. |
 | [`Combinatorics/SignedBoxBoundary`](SignedBoxBoundary.lean) | Signed box shells | The theorem `position_spec` uses an extremal index to locate the packed word of a supported nonzero vector at its rank. |
 | [`Combinatorics/SignedBoxAddresses`](SignedBoxAddresses.lean) | Signed box shells | The theorem `at_position` represents every nonzero signed array whose canonical encoding passes the support test. |
+| [`Combinatorics/SignedBoxInputColumns`](SignedBoxInputColumns.lean) | Signed box shells | The theorem `recoverColumn` recovers the signed input values of either column of a slot from the two blocks stored by the sampler. |
 | [`Combinatorics/AxisIndex`](AxisIndex.lean) | Array indexing | The theorem `split` recovers all three array indices from the flat address and its bound, with no separate positivity assumptions. |
