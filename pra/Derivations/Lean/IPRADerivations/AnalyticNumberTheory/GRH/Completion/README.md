@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,026 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,027 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -952,6 +952,8 @@ Theorem [`rh_of_coset_stacks_at_cutoff`](OrdinaryQueryCosetStacks.lean) uses the
 For a prime power, [`joint_prime_total`](OrdinaryQueryPrimeCharge.lean) computes the change of the signed total from the valuation of one. Both totals use the weights of the chosen rational.
 
 With rational norm, rank, width and degree all one, [`scalar_of_unit_net`](OrdinaryQueryUnitPrincipal.lean) applies the full-rank estimate with two extra loss units. The archimedean logarithm vanishes.
+
+At the rational unit, [`unit_residual`](OrdinaryQueryUnitResidual.lean) expresses the whole signed valuation total as the scaled class-one sum minus the weighted loss.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
