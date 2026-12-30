@@ -7352,6 +7352,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianCoordinateSumBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianCoordinateSumBound.lean) | The estimate `bounded_of_coordinates` bounds a complex value by adding the radii of its two rational coordinates with the same denominator. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPeriodResidual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeriodResidual.lean) | The theorem `period_fit` turns a bound on the difference of the original rows into an error bound for a complex sample on a kernel column. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPeriodRotationRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeriodRotationRows.lean) | The theorem `period_errors_of_rows` derives all rotation tests from entrywise period approximations and the bound on the kernel matrix. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianCircleTruncation`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCircleTruncation.lean) | The estimate `circle_ratio_tail` controls a polynomial tail after rational rescaling from an outer circle. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39734,6 +39735,8 @@ The estimate [`bounded_of_coordinates`](Lean/IPRADerivations/Analysis/RationalAr
 The theorem [`period_fit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeriodResidual.lean) turns a bound on the difference of the original rows into an error bound for a complex sample on a kernel column.
 
 The theorem [`period_errors_of_rows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPeriodRotationRows.lean) derives all rotation tests from entrywise period approximations and the bound on the kernel matrix.
+
+The estimate [`circle_ratio_tail`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCircleTruncation.lean) controls a polynomial tail after rational rescaling from an outer circle.
 
 #### Evaluating products and intertwining equations
 

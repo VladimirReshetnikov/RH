@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.UniformCapPrefix
-import IPRADerivations.Analysis.Polynomials.Horner.GaussianContractiveHornerRatioTail
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCircleTruncation
 import IPRADerivations.Analysis.RationalArithmetic.Representations.GaussianRationalValueEquality
 
 /-!
@@ -70,8 +70,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrefixPathOverlap
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono)
+open LeanProofs.IPRA.Foundations.SequenceComposition (subst_length)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalHorner (evaluate qadd qmul)
@@ -79,14 +79,11 @@ open GaussianRationalLowerBounds (lower subst_lower)
 open GaussianRationalMetric (bounded distanceBounded qsub subst_bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalSyntheticDivision (qadd_congr)
-open GaussianTranslatedNonconstant (recode)
 open GaussianRationalValueEquality (evaluation_query_proper qmul_right_recode_equal)
 open FinitePolePilotChain (diskCap)
 open FinitePolePilotTransfer (chartOverlap)
 open LogDerivGermOverlap (old_point_bound)
 open ChartDictionaryAffine (chart_point_shift)
-open PrimeRemainderCauchyScaledCircle (evaluatedCircle normalized_coefficient_bounds)
-open AnchorGermTruncation (truncatedTable)
 open PoleSumChart (polarApart subst_polarApart)
 open ZeroFreeModelPole (overlap_of_model)
 open ZeroFreeModelAlgebra (zeroFreeModel)
@@ -99,11 +96,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ### The points of the charts -/
 
-/-- `r·((1/r)·ζ)` and `ζ` have the same canonical recode, for every number `ζ`. -/
-theorem point_rescale (r ζ : PTm n) (hr : Γ ⊢[PRAAx] le one r) :
-    Γ ⊢[PRAAx] recode (qmul (radiusPoint r one) (qmul (radiusPoint one r) ζ)) ≐ recode ζ := by
-  unfold recode
-  ipra_gauss_eq using [radiusPoint, GaussianDominantPairAlgebra.radiusNumerator]
+export GaussianCircleTruncation (point_rescale rescaled_bound circle_ratio_tail)
 
 /-- The model at two equal points. -/
 theorem model_congr (K rb κ r0 Ru Wu Rt Wt : PTm n) {z z' : PTm n} (hz : Γ ⊢[PRAAx] z ≐ z') :
@@ -119,30 +112,6 @@ theorem model_rescale (K rb κ r0 Ru Wu Rt Wt c μ r ζ : PTm n) (hr : Γ ⊢[PR
       zeroFreeModel K rb κ r0 Ru Wu Rt Wt (qadd c (qmul μ ζ)) :=
   model_congr K rb κ r0 Ru Wu Rt Wt
     (qadd_congr (.eqRefl c) (qmul_right_recode_equal μ _ _ (point_rescale r ζ hr)))
-
-/-- `(1/r)·ζ` for `|ζ| ≤ ρ/S`, `J·ρ ≤ r·S`: at most `1/J`. -/
-theorem rescaled_bound (r J ρ S ζ : PTm n) (hr : Γ ⊢[PRAAx] le one r) (hJ : Γ ⊢[PRAAx] le one J)
-    (hS : Γ ⊢[PRAAx] le one S) (hρ : Γ ⊢[PRAAx] le (J*ρ) (r*S))
-    (hζ : Γ ⊢[PRAAx] bounded ζ ρ S) :
-    Γ ⊢[PRAAx] bounded (qmul (radiusPoint one r) ζ) one J :=
-  bounded_radius_mono _ (one*ρ) (r*S) one J (by ipra_metric_pos) hJ
-    (le_congr (by ipra_ring) (by ipra_ring) hρ)
-    (bounded_product _ ζ one r ρ S hr hS (radius_bounded one r hr) hζ)
-
-/-! ### The tail of a low prefix with the ratio of the point -/
-
-/-- **`|P(t·w) − T_d P(t·w)| ≤ 2·A/J^(d+1)` for `|w| ≤ 1/J`, `J ≥ 2`**, from `|P(t·z)| ≤ A` on
-`|z| = 1`. No constant contains the degree `D` of the table. -/
-theorem circle_ratio_tail (P D d t A J w : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ D)
-    (hd : Γ ⊢[PRAAx] le d D) (circle : Γ ⊢[PRAAx] evaluatedCircle P t A one)
-    (hJ : Γ ⊢[PRAAx] le two J) (hw : Γ ⊢[PRAAx] bounded w one J) :
-    Γ ⊢[PRAAx] distanceBounded (evaluate P (qmul t w)) (evaluate (truncatedTable P D d) (qmul t w))
-      (A*succ one*pw one (succ d)) (pw J (succ d)) :=
-  distance_congr (.eqRefl _)
-    (GaussianPolynomialLowPrefix.original_evaluation P D d (qmul t w) hd).eqSymm (.eqRefl _)
-    (.eqRefl _)
-    (GaussianContractiveHornerRatioTail.finite_tail_ratio P D d t w A J hP hd
-      (normalized_coefficient_bounds P D t A hP circle) hJ hw)
 
 /-- `2·A/J^(d+1)` over the denominator `J^(d+1)`. -/
 private theorem tail_ratio (A J d : PTm n) :
@@ -361,8 +330,6 @@ theorem prefix_overlap
     he₀ hF₀ hV hBd hJ hr hJr hd hd' far far' far0 far0' bnd hstep hμ reach reach₀ guard guard' hA
     model model' prec prec' hv
 
-#print axioms point_rescale
-#print axioms circle_ratio_tail
 #print axioms prefix_error_ratio
 #print axioms prefix_error_at
 #print axioms prefix_cap_at

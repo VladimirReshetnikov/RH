@@ -28871,3 +28871,4 @@ import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.Gaussian
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianCoordinateSumBound
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeriodResidual
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPeriodRotationRows
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCircleTruncation
