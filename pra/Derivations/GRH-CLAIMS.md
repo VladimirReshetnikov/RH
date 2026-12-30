@@ -7192,6 +7192,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryPhasePlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhasePlaces.lean) | The comparison `ranked_price_le_places` absorbs the endpoint correction at every positive rank and retains the projector and pooled deductions. |
 | [`GRH/Completion/TerminalPrincipalWeightedCutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalWeightedCutoff.lean) | The inequality `weighted_cutoff_total` removes places for which the loss covers the weighted contribution of the principal class. |
 | [`GRH/Completion/OrdinaryQueryPhaseWindow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseWindow.lean) | The theorem `GaussianWitness.phase_multiplier_window` bounds the prescribed multiplier by the price on the remaining interval of primes. |
+| [`GRH/Completion/TerminalRateDiagramInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramInverse.lean) | The estimate `under_inverse` eliminates the auxiliary diagram power and gives a reciprocal column estimate at the requested scale. |
+| [`GRH/Completion/OrdinaryQueryShortInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShortInverse.lean) | The theorem `short_inverse` supplies the reciprocal short-column bound on the same mesh as the lift. |
+| [`GRH/Completion/OrdinaryQueryPhaseSupport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseSupport.lean) | The theorem `phase_window_off` excludes the two special residue classes and an explicit interval near the upper cutoff. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39254,6 +39257,12 @@ The comparison [`ranked_price_le_places`](Lean/IPRADerivations/AnalyticNumberThe
 The inequality [`weighted_cutoff_total`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalWeightedCutoff.lean) removes places for which the loss covers the weighted contribution of the principal class.
 
 The theorem [`GaussianWitness.phase_multiplier_window`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseWindow.lean) bounds the prescribed multiplier by the price on the remaining interval of primes.
+
+The estimate [`under_inverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramInverse.lean) eliminates the auxiliary diagram power and gives a reciprocal column estimate at the requested scale.
+
+The theorem [`short_inverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShortInverse.lean) supplies the reciprocal short-column bound on the same mesh as the lift.
+
+The theorem [`phase_window_off`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseSupport.lean) excludes the two special residue classes and an explicit interval near the upper cutoff.
 
 #### Evaluating products and intertwining equations
 

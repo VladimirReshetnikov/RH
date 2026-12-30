@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,063 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,066 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1026,6 +1026,12 @@ The comparison [`ranked_price_le_places`](OrdinaryQueryPhasePlaces.lean) absorbs
 The inequality [`weighted_cutoff_total`](TerminalPrincipalWeightedCutoff.lean) removes places for which the loss covers the weighted contribution of the principal class.
 
 The theorem [`GaussianWitness.phase_multiplier_window`](OrdinaryQueryPhaseWindow.lean) bounds the prescribed multiplier by the price on the remaining interval of primes.
+
+The estimate [`under_inverse`](TerminalRateDiagramInverse.lean) eliminates the auxiliary diagram power and gives a reciprocal column estimate at the requested scale.
+
+The theorem [`short_inverse`](OrdinaryQueryShortInverse.lean) supplies the reciprocal short-column bound on the same mesh as the lift.
+
+The theorem [`phase_window_off`](OrdinaryQueryPhaseSupport.lean) excludes the two special residue classes and an explicit interval near the upper cutoff.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
