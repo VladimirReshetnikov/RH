@@ -2111,6 +2111,14 @@ In [`rh_of_coefficient_costs_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheo
 
 The earlier map test implies this comparison. If the maps have order w ≤ t, clear the source at σ + t − w. Above σ the net gain is constant, so the signed surplus pays for the difference. If w ≥ t, clear at σ. This leaves the auxiliary coefficient tests, the field, the three nonzero factors and the real column estimates to verify.
 
+### A volume row determined by the prime threshold
+
+For [`rh_of_exact_volume_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGlobalFees.lean), let e be the degree, P the positive power, h = eP, r the selected rank, u the auxiliary rank and Q = U^P. For each prime take the threshold t from the existing two-branch program, the index allowance i, and gamma row G. The volume fee is
+
+    2hr t − 2e i − u G − νₚ(Q) − h(u νₚ(g) + νₚ(v)).
+
+Substituting this value gives equality in the multiplier comparison at the requested threshold. In particular no rounding or choice of a local polynomial lift enters that comparison. This only settles the prime tests. The real logarithm bound and the weighted sums for both rows must still hold at the same parameters.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix
