@@ -28940,3 +28940,5 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMinorExponentialS
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianConjugateIsometry
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRotatedComparison
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRotatedSampleCover
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianReflectedKernelSum
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRotatedKernel
