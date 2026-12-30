@@ -7432,6 +7432,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotatedPeriodTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedPeriodTest.lean) | The theorem `column_test` reduces a kernel estimate to a comparison on the original rotated sums and one aggregate period. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotatedColumnChecks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedColumnChecks.lean) | The result `small_of_rotations` allows the grid, truncation, dimensions and weight bounds to vary across columns. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotatedRank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedRank.lean) | The theorem `coefficients_full_of_rotations` obtains column rank from rotated determinant comparisons and a separate recovery estimate. |
+| [`Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryFactors`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryFactors.lean) | The rule `pair_binary` computes the sum of the two choices for a sign in a column. It is zero or two. |
+| [`Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryProduct`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryProduct.lean) | The lemma `row_sign` proves that a product of zeros and twos makes the real part of a coefficient nonnegative when a negative coefficient has a zero factor. |
+| [`Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianRealMaximum`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianRealMaximum.lean) | The index in `winner_average` attains a real part at least as large as any lower bound for the real mean of a finite Gaussian rational list. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39974,6 +39977,12 @@ The theorem [`column_test`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices
 The result [`small_of_rotations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedColumnChecks.lean) allows the grid, truncation, dimensions and weight bounds to vary across columns.
 
 The theorem [`coefficients_full_of_rotations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedRank.lean) obtains column rank from rotated determinant comparisons and a separate recovery estimate.
+
+The rule [`pair_binary`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryFactors.lean) computes the sum of the two choices for a sign in a column. It is zero or two.
+
+The lemma [`row_sign`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryProduct.lean) proves that a product of zeros and twos makes the real part of a coefficient nonnegative when a negative coefficient has a zero factor.
+
+The index in [`winner_average`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianRealMaximum.lean) attains a real part at least as large as any lower bound for the real mean of a finite Gaussian rational list.
 
 #### Evaluating products and intertwining equations
 
