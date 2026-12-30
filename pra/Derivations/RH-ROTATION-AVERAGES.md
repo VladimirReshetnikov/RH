@@ -443,8 +443,12 @@ blocks do not affect the computation.
 
 Select the word $w_*$ from those $M$ amplitudes and the first $M$
 rows and columns of $B$. The [weight program](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellTerms.lean)
-uses $s_{ii}\prod_{\ell<M}s_{\ell i}^{(w_*)_\ell}$ at **every** index
-$i$, including $i\ge M$. The same word is used at every precision.
+uses $s_{ii}\prod_{\ell<M}s_{\ell i}^{(w_*)_\ell}$ at every radius
+and precision, with the same $w_*$. The
+[address](Lean/IPRADerivations/Foundations/VariableBlockTags.lean)
+is $i=L_r+j$ for $r<K$ and $i=M+\operatorname{pair}(r,j)$ otherwise.
+This keeps the finite table unchanged. Later addresses decode directly,
+even when the support test allows arbitrarily long runs of empty shells.
 The [sum identity](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianVariableBlocks.lean)
 flattens these variable-length blocks in their original order.
 Adding one for the origin at the original clock yields
@@ -716,10 +720,142 @@ at each phase. The closed iPRA theorem
 therefore takes a positive denominator and the two phasewise inverse
 pairs. Neither the scalar nor its inverse is a premise.
 
-For the common vacuum we still have to supply the place matrices and
-prove these inverse identities for their arithmetic names. We also have
-to justify the common denominator, prove the parametrization by words
-and identify the support and sign programs with the lattice and its parity.
+### The reciprocal at the original points
+
+For the ordinary conductor $P=2^{u+1}3^{v+1}\cdot5\cdot7\cdot11$,
+take $d=9239$ and $D=2P$. The closed iPRA theorem
+[`TerminalVacuumOrdinary.reciprocal_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumOrdinary.lean)
+quantifies over the number $L$ of entries, $u,v$ and an auxiliary
+parameter. It proves invertibility of the series for any support test
+and pairing given as primitive recursive terms. The
+[unmoved series](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumUnmovedSeries.lean)
+uses $L\varphi(P)$ coordinates, with the same multiplier
+$\sqrt{2\pi/\sqrt d}/(2P)$ throughout. The
+[coordinate formula](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedVectorScale.lean)
+and [escape estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianNamedScaleEscape.lean)
+remove both matrix hypotheses in this case.
+
+The pairing takes two points, each encoded by its radius and full word.
+The [decoder](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedBoxPoints.lean)
+recovers exactly those data at each occupied address and proves that
+every row in the finite table represents a supported point.
+The [weight formula](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedBoxPairing.lean)
+evaluates the diagonal sign and the character selected by this finite
+table on the actual word at every radius.
+
+### Identifying the support and signs
+
+The following calculation motivates the two programs still needed.
+The quadratic root and conductor divisibility are proved in iPRA.
+The identification with the lattice, its enumeration and the finite
+character remains open.
+
+In [ProductsSpan](../../grh/Lean/grh/src/New/OneLift/ComparisonOperator/ProductsSpan.lean)
+take the signed carrier $S$ and the padded space $T$. The latter is a
+sum of [spaceW](../../grh/Lean/grh/src/New/UpperBound/Objects/Rows.lean)
+and two definite blocks, one negated. The [signed, negated and summed
+spaces](../../grh/Lean/grh/src/Lib/Adelic/Unitary/ComponentsAndBlockSums.lean)
+and [standard spaces](../../grh/Lean/grh/src/Lib/Adelic/Unitary/Defs.lean)
+have diagonal forms with signs and point matrices equal to the identity
+at infinity. At finite places the diagonal entries are units, each
+with norm $1$ or $-1$. Thus the original Hom coordinates of $\gamma$
+are unchanged at infinity and multiplied by such units at finite places.
+The [moved lattice](../../grh/Lean/grh/src/New/OneLift/ComparisonOperator/ThetaKernelEstimates.lean)
+for $S.\mathrm{move}(g)$ and $T.\mathrm{move}(h)$ still uses
+$h_\infty^{-1}\gamma g_\infty$ and needs a separate finite support analysis.
+
+Write $P=q_1$, $W=\sqrt{-d}$, $\beta=(1+W)/2$, $t=(d+1)/4$,
+$F=\mathbb Q(\zeta_P)$, $E=F(W)$, $O=\mathbb Z[\zeta_P]$ and
+$\delta=\Phi_P'(\zeta_P)$. By [cyclotomic irreducibility](../../grh/Lean/grh/src/New/Reduction/Data/FieldsAndPlaces.lean)
+and the [integral generators](../../grh/Lean/grh/src/New/Derivatives/Field/PrimeDecomposition.lean),
+$\mathcal O_E=O\oplus O\beta$, with $\beta^2=\beta-t$ and $\delta\mid P$.
+
+For each entry $\gamma$ the [vacuum support](../../grh/Lean/grh/src/Lib/Weil/Construction/WeilData.lean)
+requires $\alpha^{-1}\gamma$ integral at all finite places. The
+[field data](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean)
+give $P\alpha$ integral. Set $k=u+v+3$ using the conductor parameters.
+The iPRA theorem `conductor_dvd` gives $P\mid t^k$ for $t=2310$.
+At primes dividing $\beta$,
+$\alpha^{-1}=\delta$ and $\bar\beta=1-\beta$ is a unit, so $P\mid\beta^k$
+locally. Elsewhere $\alpha^{-1}=1$ and $\beta$ is a unit. Hence the
+condition is equivalent to integrality of both $\delta\gamma$ and
+$\beta^k\gamma$. In particular write $P\gamma=a+b\beta$ with $a,b\in O$.
+In the signed box take $D=2P$, $A=2a+b$, $B=b$ and recover $a$ from
+$(A-B)/2$ after checking coefficient parity.
+
+The [quadratic lift](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticRootLift.lean)
+starts at $r_0=0$ and iterates $r_{j+1}=t+r_j^2$. Consecutive iterates
+agree modulo $t^{j+1}$. For $r=r_k$ the theorem `root_at` gives
+$r^2-r+t\equiv r^k\equiv0\bmod P$. In $\mathcal O_E/P$ we have
+$\beta(\beta-1+r)=r(\beta-1+r)$, so $\beta^k$ kills $\beta-1+r$.
+Conversely evaluation at $\beta=1-r$ sends $\beta^k$ to a unit since
+$r$ is nilpotent. The two tests therefore reduce to
+
+$$
+\delta b\equiv0,\qquad a+(1-r)b\equiv0\pmod{PO}.
+$$
+
+Equivalently $\gamma=u+(r-\bar\beta)v/\delta$ uniquely, with
+$u=(a+(1-r)b)/P$ and $v=\delta b/P$ in $O$.
+
+For the [finite character](../../grh/Lean/grh/src/Lib/Weil/Construction/FiniteMultiplier.lean)
+in $s_{ij}$ the factors $\alpha\bar\alpha$ cancel against the two finite
+coordinates. The trace-one element is $\beta$ and $j_{\rm Weil}=-1/W$.
+For supported entries $\gamma_i,\gamma_j$ the quantity
+$\beta j_{\rm Weil}\bar\gamma_i\gamma_j$ lies in the codifferent by
+self-duality, so its absolute trace is an integer. The
+[finite character on field elements](../../grh/Lean/grh/src/Lib/Adelic/Adeles/AdditiveCharacter.lean)
+at half this quantity is the sign of its trace parity. Each diagonal
+unit contributes a norm $\pm1$, which preserves that parity.
+
+Now $\operatorname{Tr}_{E/F}(\beta j_{\rm Weil}(u+v\beta))=-(u+v)$.
+Applying this to the product and adding over all entries gives
+$s_{ij}=(-1)^{B_{ij}}$, where
+
+$$
+B_{ij}\equiv
+\sum_{\rm entries}
+\frac{\operatorname{Tr}_{F/\mathbb Q}
+ (\bar a_i(a_j+b_j)+t\bar b_i b_j)}{P^2}\pmod 2 .
+$$
+
+The bars inside this trace send $\zeta_P$ to $\zeta_P^{-1}$.
+Each quotient is exact. The parity is taken after division.
+
+### A test on the box coefficients
+
+One can avoid computing the derivative $\delta$ in the two programs.
+On the power basis of $O$, take the symmetric trace matrix
+$R_{ij}=\operatorname{Tr}_{F/\mathbb Q}(\zeta_P^{j-i})$ for
+$0\le i,j<\varphi(P)$. Its entries are
+[Ramanujan sums](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Trace.lean).
+The trace dual of $O$ is $\delta^{-1}O$, so $\delta b\equiv0$
+modulo $PO$ precisely when $Rb\equiv0$ modulo $P$. With
+$\lambda=2r-1$ the two support tests on the original signed
+coefficient columns become
+
+$$
+A\equiv\lambda B\pmod{2P},\qquad RB\equiv0\pmod P.
+$$
+
+The first congruence includes the parity check. Write
+$\langle X,Y\rangle=X^{\mathsf T}R Y$ and compute
+
+$$
+N_{ij}=\langle A_i,A_j\rangle+\langle A_i,B_j\rangle
+-\langle B_i,A_j\rangle+d\langle B_i,B_j\rangle.
+$$
+
+This is four times the trace numerator for one entry. Substituting
+$A_i=\lambda B_i+2P U_i$ and likewise for $j$ gives the coefficient
+$\lambda^2+d=4(r^2-r+t)$ on $\langle B_i,B_j\rangle$.
+It is a multiple of $4P$, and the pairing supplies another factor $P$.
+Each mixed coefficient is $2P(\lambda\pm1)$, again a multiple of
+$4P$, and the pairing with either $B$ supplies $P$. The last term
+has coefficient $4P^2$. Thus the bit for the whole matrix can be
+computed by summing $N_{ij}$ over the entries, taking the nonnegative
+remainder modulo $8P^2$ and dividing by $4P^2$. Proving these tests
+correct in iPRA would give explicit programs for the reciprocal above.
 
 ## Open steps for the theta construction
 
