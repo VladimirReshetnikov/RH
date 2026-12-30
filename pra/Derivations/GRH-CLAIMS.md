@@ -7067,6 +7067,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryLocalMinimum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalMinimum.lean) | Theorem `minimum_quotient` bounds the absolute value of the least sampled product divided by any common nonzero factor. Each relevant prime can use a different factorization of the competing product. |
 | [`GRH/Completion/OrdinaryQueryShortProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShortProduct.lean) | Theorem `cleared_of_product_comparison` transfers the real bound on a competing product to the prescribed Gram factor. The sampled lift supplies the volume estimate. |
 | [`GRH/Completion/OrdinaryQueryProjectedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectedProduct.lean) | Theorem `rh_of_projected_products_at_cutoff` reduces the ordinary RH criterion to a single projected product in each dominant model. Correspondence comparisons let each prime use a separate marked test. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalNormalizedProduct`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalNormalizedProduct.lean) | For b ≥ 1, `normalized_product_bound` gives abs((g·y)/Z) ≤ a/b from abs(g) ≤ a/b and abs(y/Z) ≤ 1. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38873,6 +38874,10 @@ Theorem [`minimum_quotient`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Compl
 Theorem [`cleared_of_product_comparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShortProduct.lean) transfers the real bound on a competing product to the prescribed Gram factor. The sampled lift supplies the volume estimate.
 
 Theorem [`rh_of_projected_products_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectedProduct.lean) reduces the ordinary RH criterion to a single projected product in each dominant model. Correspondence comparisons let each prime use a separate marked test.
+
+Suppose b ≥ 1, |g| ≤ a/b and |y/Z| ≤ 1.
+For the rational code u = (g·y)/Z, [`normalized_product_bound`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalNormalizedProduct.lean)
+gives |num(u)|·b ≤ den(u)·a.
 
 #### Evaluating products and intertwining equations
 
