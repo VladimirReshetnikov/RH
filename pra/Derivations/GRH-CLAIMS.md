@@ -7132,6 +7132,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/WeightedBezoutRow`](Lean/IPRADerivations/Foundations/WeightedBezoutRow.lean) | `bezout_value` proves that the signed coefficient row has weighted sum equal to the gcd of the natural weights, including zero weights. |
 | [`GRH/Completion/OrdinaryQueryJointTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJointTests.lean) | `joint_of_exact` retains just the degree and column count of the field data. `exact_of_joint` reconstructs the test with unit multipliers. |
 | [`GRH/Completion/OrdinaryQueryFullIndex`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFullIndex.lean) | `width_one_maximum` attains the greatest allowed number of copies at width one. `reduce_joint_total` proves that using these copies only lowers the prime charge. |
+| [`Foundations/WeightedBezoutMaximum`](Lean/IPRADerivations/Foundations/WeightedBezoutMaximum.lean) | For a positive price and a natural budget, `optimal` bounds every affordable signed sum by the largest affordable multiple of the gcd. Theorem `best_value` gives a row attaining that bound. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39070,6 +39071,8 @@ For a new weight, [`coefficient_old`](Lean/IPRADerivations/Foundations/WeightedB
 [`joint_of_exact`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJointTests.lean) retains just the degree and column count of the field data. `exact_of_joint` reconstructs the test with unit multipliers.
 
 [`width_one_maximum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFullIndex.lean) attains the greatest allowed number of copies at width one. `reduce_joint_total` proves that using these copies only lowers the prime charge.
+
+For a positive price and a natural budget, [`optimal`](Lean/IPRADerivations/Foundations/WeightedBezoutMaximum.lean) bounds every affordable signed sum by the largest affordable multiple of the gcd. Theorem `best_value` gives a row attaining that bound.
 
 #### Evaluating products and intertwining equations
 
