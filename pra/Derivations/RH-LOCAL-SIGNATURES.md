@@ -192,19 +192,29 @@ $i,k$. To see why the first operator needs no initial expansion,
 write $P_w=\sum_i w_i U_i$ and look at the first space. Cyclicity
 and $TP_w=P_wT$ give
 
-$
+$$
 \operatorname{tr}(P_w A^i T^{k+1})
 =\operatorname{tr}(T A^i T^k P_w).
-$
+$$
 
 Start with the expansion of $T$ and apply the two tables.
 [Mixed moments](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedCharacterMoments.lean)
 formalizes this argument without assuming $AT=TA$. The test column
 $w$ can still depend on both exponents.
 
-Two arithmetic steps remain on this route. Construct the common
-expansions or transition tables for the actual operators, including
-the adjoint and the extension from the selected span. Prove the
+For the [ordinary query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTableDeterminant.lean),
+the symmetrization introduces one further table, for right
+multiplication by the adjoint of $A$ on the selected span and by
+the corresponding adjoint on the other span. The identity
+$(A^i)^\dagger=(A^\dagger)^i$ lets the same three tables serve
+at every degree. Only $T,S$ require a common initial expansion.
+The cuts supply commutation for the extended operators. The
+[character tests](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotFamilyTests.lean)
+use every admissible $w$, so the hypotheses are independent of
+both exponents.
+
+Two arithmetic steps remain on this route. Construct the three
+tables and the initial expansion for the actual cuts. Prove the
 trace identity on the paired generators using the radical
 cancellations. Commutation with the regular action alone allows
 different scalars on the two spaces, so it cannot establish the identity.
