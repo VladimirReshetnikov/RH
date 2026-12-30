@@ -29072,3 +29072,4 @@ import IPRADerivations.Analysis.Gamma.FunctionalEquations.Multiplication.Normali
 import IPRADerivations.Analysis.Gamma.FunctionalEquations.Multiplication.Normalization.GaussianReciprocalRootBounds
 import IPRADerivations.Analysis.Gamma.FunctionalEquations.Multiplication.Normalization.GaussianNamedRationalRoot
 import IPRADerivations.Analysis.Gamma.HalfInteger.SquareRoots.GaussianNamedPiScale
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumPiScaleSeries

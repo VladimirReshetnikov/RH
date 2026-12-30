@@ -7535,6 +7535,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianReciprocalRootBounds`](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianReciprocalRootBounds.lean) | The theorem `quarter` derives an explicit lower bound and square identity for the reciprocal fourth root of a positive integer. |
 | [`Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianNamedRationalRoot`](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianNamedRationalRoot.lean) | The theorem `certified` gives a regular nonnegative name for √N / D with a lower bound and a square equal to N / D² for positive N and D. |
 | [`Analysis/Gamma/HalfInteger/SquareRoots/GaussianNamedPiScale`](Lean/IPRADerivations/Analysis/Gamma/HalfInteger/SquareRoots/GaussianNamedPiScale.lean) | The theorem `certified_closed` constructs a name for √(Nπ / √d) / D and proves both the square identity and a lower bound for all positive inputs. |
+| [`GRH/Completion/TerminalVacuumPiScaleSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumPiScaleSeries.lean) | The theorem `reciprocal_closed` derives the signed Gaussian reciprocal from the two phasewise inverse pairs and a positive denominator, computing the scale from that denominator and the prime. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40286,6 +40287,8 @@ The theorem [`quarter`](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquations/
 The theorem [`certified`](Lean/IPRADerivations/Analysis/Gamma/FunctionalEquations/Multiplication/Normalization/GaussianNamedRationalRoot.lean) gives a regular nonnegative name for √N / D with a lower bound and a square equal to N / D² for positive N and D.
 
 The theorem [`certified_closed`](Lean/IPRADerivations/Analysis/Gamma/HalfInteger/SquareRoots/GaussianNamedPiScale.lean) constructs a name for √(Nπ / √d) / D and proves both the square identity and a lower bound for all positive inputs.
+
+The theorem [`reciprocal_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumPiScaleSeries.lean) derives the signed Gaussian reciprocal from the two phasewise inverse pairs and a positive denominator, computing the scale from that denominator and the prime.
 
 #### Evaluating products and intertwining equations
 
