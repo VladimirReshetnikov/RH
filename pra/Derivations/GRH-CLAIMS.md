@@ -7122,6 +7122,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryGlobalFees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGlobalFees.lean) | `rh_of_exact_volume_at_cutoff` needs only the global fee and logarithm bounds and the dimension, repetition and nonvanishing hypotheses for the exact volume row. |
 | [`GRH/Completion/OrdinaryQueryLeastVolume`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLeastVolume.lean) | `exact_volume_le` recovers a lower bound for any admissible volume row at every tested prime, including the inactive case with a unit denominator. |
 | [`GRH/Completion/OrdinaryQueryVolumeTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryVolumeTransfer.lean) | `chart_fees_mono` transfers the signed weighted height estimate to a smaller volume column at fixed degree, power and prime range. |
+| [`GRH/Completion/OrdinaryQueryVolumeMinimum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryVolumeMinimum.lean) | `exact_volume_tests_iff` eliminates the volume row witness from the multiplier test without changing the rational inputs, prime range or heights. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39040,6 +39041,8 @@ Theorem [`rh_of_coset_stacks_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheo
 [`exact_volume_le`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLeastVolume.lean) recovers a lower bound for any admissible volume row at every tested prime, including the inactive case with a unit denominator.
 
 [`chart_fees_mono`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryVolumeTransfer.lean) transfers the signed weighted height estimate to a smaller volume column at fixed degree, power and prime range.
+
+[`exact_volume_tests_iff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryVolumeMinimum.lean) eliminates the volume row witness from the multiplier test without changing the rational inputs, prime range or heights.
 
 #### Evaluating products and intertwining equations
 
