@@ -29040,3 +29040,4 @@ import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNam
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedMatrixAction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianNamedRowRecovery
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.GaussianCyclotomicMatrixMeasurement
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumQuadraticGaussMatrix
