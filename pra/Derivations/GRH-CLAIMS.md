@@ -7427,6 +7427,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowDyadicOrbit`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowDyadicOrbit.lean) | The theorem `turn_distance` bounds the discrepancy one turn later on a rational dyadic orbit. The bound holds for every starting index. |
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeak`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeak.lean) | The theorem `peak_lower` constructs a unit circle sample reaching a rational threshold exceeded by one coefficient. |
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeakInverse`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeakInverse.lean) | The theorem `peak_inverse` bounds a reciprocal by two when a polynomial with a unit coefficient approximates the shifted squared magnitude at the selected node. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialMassRecovery`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialMassRecovery.lean) | The theorem `mass_recovery` sets the requested accuracy using a common denominator and a bound on the total mass of the fixed weights. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRotatedAverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedAverage.lean) | The theorem `average_tracking` bounds the difference between a scaled reference and the weighted sum of rotated determinants with truncated exponentials. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39959,6 +39961,10 @@ The theorem [`turn_distance`](Lean/IPRADerivations/Analysis/RationalArithmetic/F
 The theorem [`peak_lower`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeak.lean) constructs a unit circle sample reaching a rational threshold exceeded by one coefficient.
 
 The theorem [`peak_inverse`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeakInverse.lean) bounds a reciprocal by two when a polynomial with a unit coefficient approximates the shifted squared magnitude at the selected node.
+
+The theorem [`mass_recovery`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialMassRecovery.lean) sets the requested accuracy using a common denominator and a bound on the total mass of the fixed weights.
+
+The theorem [`average_tracking`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedAverage.lean) bounds the difference between a scaled reference and the weighted sum of rotated determinants with truncated exponentials.
 
 #### Evaluating products and intertwining equations
 
