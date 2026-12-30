@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,824 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,825 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -104,6 +104,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalAdjointPower`](Matrices/RationalAdjointPower.lean) | Weighted matrix sums | For invertible G, `rectMetricAdjoint_power` gives (Aᵏ)† = (A†)ᵏ. If GD = AᵀG, `powerTest_of_pair` computes the symmetrized test as Aᵏ + Dᵏ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerTestCharacters`](Matrices/RationalPowerTestCharacters.lean) | Weighted matrix sums | For invertible metrics, `characters_powerTest` preserves matching generator traces under left multiplication of the tests by the symmetrized powers. It needs shared right multiplication tables for the bases and their adjoints. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPowerTestMoments`](Matrices/RationalPowerTestMoments.lean) | Weighted matrix sums | Given matching generator traces, invertible metrics and common tables for the bases, adjoints and T,S, `powerTest_mixed_moments` equates tr(PXₖⁱTʲ) and tr(QYₖⁱSʲ) for j ≥ 1 if T,S have matching expansions and PT = TP, QS = SQ. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPowerTestTables`](Matrices/RationalPowerTestTables.lean) | Weighted matrix sums | The predicate `testTables` records right multiplication by A, its adjoint and T, and an expansion of T. For a left action, `testTables_of_action` constructs the tables from expansions of all three operators. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSingleRowSum`](Matrices/RationalSingleRowSum.lean) | Weighted matrix sums | For i < m, `singleRowSum_matEq` identifies D with row i of a weighted matrix sum from a scalar identity at each column. If every summand has its rows in a common space, `inRows_singleRowSum` puts D in that space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMaskedColumn`](Matrices/RationalMaskedColumn.lean) | Weighted matrix sums | Multiplying a matrix of indicators by a rational weight column gives the sum of the selected weights in each row. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSylvesterDeterminant`](Matrices/RationalSylvesterDeterminant.lean) | Shifted determinants | For rectangular rational matrices X and Y of compatible sizes, `determinant_identity_add_matMul_comm` proves det(I + XY) = det(I + YX) by multiplying two block matrices in both orders. |
