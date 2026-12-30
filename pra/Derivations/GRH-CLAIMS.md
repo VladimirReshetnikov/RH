@@ -7461,6 +7461,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Names/Arithmetic/GaussianFixedTranslation`](Lean/IPRADerivations/Analysis/Names/Arithmetic/GaussianFixedTranslation.lean) | The theorem `regular` adds a fixed Gaussian rational to a fast name without changing the observation clock. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianShellAmplitude`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellAmplitude.lean) | The rule `flat_at` reads the amplitude of a given shell entry at the precision used for the reciprocal test. |
 | [`Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalCharacter`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalCharacter.lean) | The theorem `signed_entry` factors a table entry into a squared modulus and one signed weight. Matching the reciprocal observation then suffices to construct an inverse. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianSignedShellTerms`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellTerms.lean) | The identity `term_eq` matches a signed shell term to its column in the finite sign table. The selected word defines the weights beyond the table as well. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianSignedShellObservation`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellObservation.lean) | The theorem `exact_anchor` identifies observation three of the signed shell series, including the origin, with the selected finite value. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40061,6 +40063,10 @@ The theorem [`regular`](Lean/IPRADerivations/Analysis/Names/Arithmetic/GaussianF
 The rule [`flat_at`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellAmplitude.lean) reads the amplitude of a given shell entry at the precision used for the reciprocal test.
 
 The theorem [`signed_entry`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianDiagonalCharacter.lean) factors a table entry into a squared modulus and one signed weight. Matching the reciprocal observation then suffices to construct an inverse.
+
+The identity [`term_eq`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellTerms.lean) matches a signed shell term to its column in the finite sign table. The selected word defines the weights beyond the table as well.
+
+The theorem [`exact_anchor`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianSignedShellObservation.lean) identifies observation three of the signed shell series, including the origin, with the selected finite value.
 
 #### Evaluating products and intertwining equations
 

@@ -28980,3 +28980,5 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.Gaussia
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianFixedTranslation
 import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianShellAmplitude
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.SignAverages.GaussianDiagonalCharacter
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedShellTerms
+import IPRADerivations.Analysis.Exponential.Estimates.Shells.GaussianSignedShellObservation
