@@ -7080,6 +7080,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryBasisProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBasisProduct.lean) | Theorem `product_of_short_basis` constructs a nonzero real comparison product from short columns, a diagonal cap and a bounded multiplier. |
 | [`GRH/Completion/OrdinaryQueryGramScan`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramScan.lean) | Theorem `MarkedTest.split_of_scan` uses the marked comparison to transfer a bound from a local Gram matrix with computed row and column costs. |
 | [`GRH/Completion/OrdinaryQueryGramProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramProduct.lean) | Theorem `rh_of_gram_products_at_cutoff` reduces ordinary RH derivability to short columns in a marked form and prime estimates in local metrics with the same basis. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScanMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScanMultiplier.lean) | Theorems `scan_below` and `scan_above` certify determinant orders using a rational multiplier prescribed by signed row and column costs. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38914,6 +38915,8 @@ Theorem [`product_of_short_basis`](Lean/IPRADerivations/AnalyticNumberTheory/GRH
 Theorem [`MarkedTest.split_of_scan`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramScan.lean) uses the marked comparison to transfer a bound from a local Gram matrix with computed row and column costs.
 
 Theorem [`rh_of_gram_products_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramProduct.lean) reduces ordinary RH derivability to short columns in a marked form and prime estimates in local metrics with the same basis.
+
+Theorems [`scan_below`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScanMultiplier.lean) and `scan_above` certify determinant orders using a rational multiplier prescribed by signed row and column costs.
 
 #### Evaluating products and intertwining equations
 
