@@ -28931,3 +28931,6 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianEnergyScali
 import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianRotationEnergy
 import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianScaledPairingCaps
 import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianPairingRadius
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRotationThroughProduct
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRotationContraction
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianQuadraticExponentialRadius

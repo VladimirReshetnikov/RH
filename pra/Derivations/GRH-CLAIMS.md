@@ -7412,6 +7412,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/Frobenius/GaussianRotationEnergy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianRotationEnergy.lean) | The identity `rotate_energy` preserves matrix energy when each column is multiplied by a power of a unit scalar. |
 | [`Analysis/LinearAlgebra/Gram/Frobenius/GaussianScaledPairingCaps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianScaledPairingCaps.lean) | The estimate `pairing_square` bounds the squared magnitude of the Frobenius pairing by the product of energies without division. |
 | [`Analysis/LinearAlgebra/Gram/Frobenius/GaussianPairingRadius`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianPairingRadius.lean) | The lemma `contracted_radius` controls a pairing by a rational contraction factor and the arithmetic mean of two energy bounds. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRotationThroughProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotationThroughProduct.lean) | The identity `factor_twist` separates a rotated matrix product into column rotations before and after the original map. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRotationContraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotationContraction.lean) | The theorem `twist_contraction` transfers an energy estimate on the rotated input to the full product. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianQuadraticExponentialRadius`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianQuadraticExponentialRadius.lean) | The theorem `quadratic_radius` bounds the computed quadratic argument and every exponential partial sum at a common rational radius. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39914,6 +39917,12 @@ The identity [`rotate_energy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/
 The estimate [`pairing_square`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianScaledPairingCaps.lean) bounds the squared magnitude of the Frobenius pairing by the product of energies without division.
 
 The lemma [`contracted_radius`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/Frobenius/GaussianPairingRadius.lean) controls a pairing by a rational contraction factor and the arithmetic mean of two energy bounds.
+
+The identity [`factor_twist`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotationThroughProduct.lean) separates a rotated matrix product into column rotations before and after the original map.
+
+The theorem [`twist_contraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotationContraction.lean) transfers an energy estimate on the rotated input to the full product.
+
+The theorem [`quadratic_radius`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianQuadraticExponentialRadius.lean) bounds the computed quadratic argument and every exponential partial sum at a common rational radius.
 
 #### Evaluating products and intertwining equations
 
