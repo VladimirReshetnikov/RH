@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **203 Lean modules** (mostly in `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
+This directory contains **205 Lean modules** (mostly in `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
 
 [Gaussian rational exponentials](StandardGaussianExponential.lean) interpret the finite scalar sum and its cutoff in the standard model. [Moving Taylor sums](ComplexExponentialTaylor.lean) converge as the inputs converge and the cutoff grows.
 
@@ -90,7 +90,7 @@ affine substitution to evaluate the same moment table at every displaced argumen
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Estimates/` | 28 | [Bound each sample of an exponential on a larger disk](Estimates/Magnitude/GaussianExponentialSampleBounds.lean). Lipschitz and magnitude bounds for the exponential function. |
+| `Estimates/` | 30 | [Bound each sample of an exponential on a larger disk](Estimates/Magnitude/GaussianExponentialSampleBounds.lean). Lipschitz and magnitude bounds for the exponential function. |
 | `FiniteSeries/` | 70 | Scalar terms, majorants, tails, binomial comparisons, and diagonal products. |
 | `IntegerPowers/` | 7 | Integer-power identities and estimates. |
 | `RationalPowers/` | 5 | [Dyadic weights](RationalPowers/RootWeight.lean) for reciprocal rational powers. [Compare adjacent weights](RationalPowers/RootWeightAdjacent.lean) for exponents up to one. |
@@ -170,6 +170,10 @@ The estimate [`suffix_bound`](Estimates/Shells/GaussianShellSuffix.lean) control
 The theorem [`regular_closed`](Estimates/Shells/GaussianShellSeries.lean) constructs a fast name for a series from regular shells and a geometric bound above a threshold.
 
 The estimate [`shell_bound`](Estimates/Shells/GaussianWeightedDecay.lean) proves decay for a weighted squared Gaussian and allows zero weights outside the shell.
+
+The theorem [`sample_bound`](Estimates/Shells/GaussianShellTable.lean) bounds every observation of a shell computed from a finite table of weights and rational times.
+
+The closed derivation [`series_regular_closed`](Estimates/Shells/GaussianShellExpansion.lean) constructs a fast name for a series of weighted squared Gaussians from arithmetic bounds on the input tables.
 
 ## Catalog and related ledgers
 

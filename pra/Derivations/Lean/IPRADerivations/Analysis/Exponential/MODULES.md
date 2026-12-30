@@ -1,6 +1,6 @@
 # `Analysis/Exponential` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 113 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 115 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -94,6 +94,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Exponential/Estimates/Shells/GaussianShellSuffix`](Estimates/Shells/GaussianShellSuffix.lean) | Gaussian decay and shell sums | The estimate `suffix_bound` controls a change in cutoff at a fixed precision using bounds only on shells from the threshold to the row clock. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianShellSeries`](Estimates/Shells/GaussianShellSeries.lean) | Gaussian decay and shell sums | The theorem `regular_closed` constructs a fast name for a series from regular shells and a geometric bound above a threshold. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianWeightedDecay`](Estimates/Shells/GaussianWeightedDecay.lean) | Gaussian decay and shell sums | The estimate `shell_bound` proves decay for a weighted squared Gaussian and allows zero weights outside the shell. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianShellTable`](Estimates/Shells/GaussianShellTable.lean) | Gaussian decay and shell sums | The theorem `sample_bound` bounds every observation of a shell computed from a finite table of weights and rational times. |
+| [`Analysis/Exponential/Estimates/Shells/GaussianShellExpansion`](Estimates/Shells/GaussianShellExpansion.lean) | Gaussian decay and shell sums | The closed derivation `series_regular_closed` constructs a fast name for a series of weighted squared Gaussians from arithmetic bounds on the input tables. |
 | [`Analysis/Exponential/Names/LocalEstimates/GaussianNamedConstantExponentialSmallTail`](Names/LocalEstimates/GaussianNamedConstantExponentialSmallTail.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Transports the factored tail to the original named exponential of a rational constant. |
 | [`Analysis/Exponential/IntegerPowers/GaussianRobinOddExponential`](IntegerPowers/GaussianRobinOddExponential.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Identifies the exponential of the original Robin odd series with the exact canonical rational quotient. |
 | [`Analysis/Exponential/IntegerPowers/GaussianRobinIntegerExponential`](IntegerPowers/GaussianRobinIntegerExponential.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves the exponential of the actual scaled Robin base component is the exact power of two. |
