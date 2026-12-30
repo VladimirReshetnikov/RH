@@ -1,8 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedDiskRationalBlaschke
-import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalNormSquareTransport
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianConjugateIsometry
 import IPRADerivations.Analysis.Names.Rates.Order.GaussianRationalLowerPerturbation
-import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
-import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSumConstants
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicResidualRadius
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
@@ -16,11 +14,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open CountedDiskRationalBlaschke (denominator factor denominator_distance)
 open GaussianRationalHorner (canonical qmul qzero)
-open GaussianRationalMetric (bounded qsub qnegative qnormSq qnormSq_represents qnormSq_canonical)
+open GaussianRationalMetric (bounded qsub qnegative qnormSq)
 open GaussianRationalReciprocal (qone reciprocal bounded_product reciprocal_identity)
-open GaussianRationalConjugation (point point_bound point_represents)
+open GaussianRationalConjugation (point point_bound unit_reflection_norm)
 open GaussianRationalLowerBounds (lower lower_congr norm_positive)
-open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open GaussianRationalSyntheticDivision (qmul_congr qzero_add)
 open GaussianRationalPowerAlgebra (norm_one unit_bounded)
 open GaussianReciprocalHorner (qmul_one_right)
@@ -58,17 +55,6 @@ theorem factor_center (a : PTm n) (ha : Γ ⊢[PRAAx] bounded a (num 14) (num 15
     (factor_mul_denominator a qzero ha (GaussianMonicResidualRadius.zero_bounded one one (le_refl one)))).eqTrans
     (qzero_add _ (GaussianRationalMetric.qnegative_canonical _))
 
-private theorem conjugate_norm (q : PTm n) : Γ ⊢[PRAAx] qnormSq (point q) ≐ qnormSq q := by
-  have hD := raw_den_positive (Γ := Γ) q
-  have hD2 := GaussianRationalHorner.positive_product _ _ hD hD
-  apply RationalFiniteSum.canonical_equal _ _ _ _ (rawDen q*rawDen q) (rawDen q*rawDen q)
-    (qnormSq_canonical _) (qnormSq_canonical _)
-    (qnormSq_represents _ _ _ hD (point_represents _ _ _ hD (raw_represents q)))
-    (qnormSq_represents _ _ _ hD (raw_represents q)) hD2 hD2
-  apply ZT.derive
-  simp only [ZT.toZ_mul, ZT.toZ_ofNat]
-  rw [natEq (GaussianRationalReciprocal.norm_conjugate (Γ := Γ) (rawGaussian q))]
-
 /-- Reflection preserves the linear factor norm on the exact unit
 circle for every canonical root, independently of its radius. -/
 theorem unit_boundary_norm (a z : PTm n) (hca : Γ ⊢[PRAAx] canonical a)
@@ -80,10 +66,7 @@ theorem unit_boundary_norm (a z : PTm n) (hca : Γ ⊢[PRAAx] canonical a)
     (GaussianRationalNormSquareTransport.actual_squared_norm z).eqTrans ((embed_congr hz).eqTrans embed_one)
   have numerator : Γ ⊢[PRAAx] qmul z (point d) ≐ qsub z a := by
     ipra_gauss_eq with [circle] using [d, denominator]
-  exact (qnormSq_congr numerator.eqSymm).eqTrans ((norm_multiply z (point d)).eqTrans
-    ((RationalAlgebra.multiply_congr hz (conjugate_norm d)).eqTrans
-      ((RationalAlgebra.multiply_commutative _ _).eqTrans
-        (RationalSumConstants.multiply_one_right _ (qnormSq_canonical _)))))
+  exact (qnormSq_congr numerator.eqSymm).eqTrans (unit_reflection_norm z d hz)
 
 /-- On the exact normalized circle the actual rational factor has
 squared norm one. -/

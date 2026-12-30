@@ -28937,3 +28937,4 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianQuadraticExponent
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMinorExponentialTerm
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMinorExponentialSum
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMinorExponentialSample
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianConjugateIsometry
