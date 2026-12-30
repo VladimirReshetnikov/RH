@@ -7158,6 +7158,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQuerySpecialPrimes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySpecialPrimes.lean) | By `unit_special_primes`, deleting both special residue classes from the two weighted prime sums can only increase their signed difference. |
 | [`Foundations/SignedUnitNetCut`](Lean/IPRADerivations/Foundations/SignedUnitNetCut.lean) | The inequality `unit_net_cut` transfers a bound on two modified sums back to the original sums when their signed difference increases and a separate credit stays fixed. |
 | [`GRH/Completion/OrdinaryQueryUnitOrdinary`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitOrdinary.lean) | The implication `unit_class_of_ordinary` leaves only primes outside the two special residue classes in the paired sums and keeps the exceptional prime credit intact. |
+| [`Analysis/LinearAlgebra/Matrices/RationalIntegralMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralMultiplier.lean) | For a full column rank matrix with unit graph divisor, `integral_residual_floor` pays the prescribed orders using a multiplier supported below the cutoff. It retains the entire residual order of the Gram determinant. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39150,6 +39151,8 @@ By [`unit_special_primes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Complet
 The inequality [`unit_net_cut`](Lean/IPRADerivations/Foundations/SignedUnitNetCut.lean) transfers a bound on two modified sums back to the original sums when their signed difference increases and a separate credit stays fixed.
 
 The implication [`unit_class_of_ordinary`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitOrdinary.lean) leaves only primes outside the two special residue classes in the paired sums and keeps the exceptional prime credit intact.
+
+For a full column rank matrix with unit graph divisor, [`integral_residual_floor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralMultiplier.lean) pays the prescribed orders using a multiplier supported below the cutoff. It retains the entire residual order of the Gram determinant.
 
 #### Evaluating products and intertwining equations
 
