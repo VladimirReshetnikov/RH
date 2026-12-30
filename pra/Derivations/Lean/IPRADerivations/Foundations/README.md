@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **810 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **811 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -611,6 +611,10 @@ To extend a prefix by one weight, [`coefficient_old`](WeightedBezoutCoefficients
 
 For a positive unit price K and budget b, [`optimal`](WeightedBezoutMaximum.lean) bounds the signed total by d⌊b/(Kd)⌋ when the gcd d is positive. A scaled Bézout row attains the bound. If all weights vanish or the prefix is empty, the maximum is zero.
 
+## A signed inequality in natural terms
+
+Use [`unit_net_iff`](SignedUnitNet.lean) when the residual is mHX − Y and the archimedean charge is −2U. The natural inequality retains all nine units of U even if mHX is smaller than Y. By `unit_net_of_upper`, an upper bound for X and a lower bound for Y suffice.
+
 ## Nearest multiples
 
 [NearestMultiple](NearestMultiple.lean) compares two integer multiples
@@ -709,7 +713,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (604 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (605 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

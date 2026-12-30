@@ -7141,6 +7141,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryUnitPrincipal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitPrincipal.lean) | With rational norm, rank, width and degree all one, `scalar_of_unit_net` applies the full-rank estimate with two extra loss units. The archimedean logarithm vanishes. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLinearTotal`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLinearTotal.lean) | When a signed row agrees with uf − g on primes, `linear_prime_total` writes its logarithmic total as u times the weighted sum of f minus the weighted sum of g. |
 | [`GRH/Completion/OrdinaryQueryUnitResidual`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitResidual.lean) | At the rational unit, `unit_residual` expresses the whole signed valuation total as the scaled class-one sum minus the weighted loss. |
+| [`Foundations/SignedUnitNet`](Lean/IPRADerivations/Foundations/SignedUnitNet.lean) | For a residual mHX − Y, `unit_net_iff` rewrites the signed inequality in natural terms. The extra two units bring the allowance from 7U to 9U. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39097,6 +39098,8 @@ With rational norm, rank, width and degree all one, [`scalar_of_unit_net`](Lean/
 When a signed row agrees with uf − g on primes, [`linear_prime_total`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLinearTotal.lean) writes its logarithmic total as u times the weighted sum of f minus the weighted sum of g.
 
 At the rational unit, [`unit_residual`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitResidual.lean) expresses the whole signed valuation total as the scaled class-one sum minus the weighted loss.
+
+For a residual mHX − Y, [`unit_net_iff`](Lean/IPRADerivations/Foundations/SignedUnitNet.lean) rewrites the signed inequality in natural terms. The extra two units bring the allowance from 7U to 9U.
 
 #### Evaluating products and intertwining equations
 
