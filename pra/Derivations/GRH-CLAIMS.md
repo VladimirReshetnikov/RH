@@ -7574,6 +7574,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`DiophantineNumberTheory/QuadraticTraceSufficiency`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceSufficiency.lean) | The theorem `check_of_split` deduces both column tests from a quadratic decomposition and a dual vector. |
 | [`ArithmeticFunctions/Ramanujan/TraceBoxComponents`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxComponents.lean) | The theorem `trace_on_input` computes one pairing summand on the integral columns that present the original arrays. |
 | [`ArithmeticFunctions/Ramanujan/TraceBoxCharacter`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxCharacter.lean) | The theorem `pairing_on_arrays` identifies the binary exponent on supported words with the sum of trace digits computed directly from their integral coordinates, reduced modulo two. |
+| [`GRH/Completion/TerminalVacuumTraceAddresses`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceAddresses.lean) | The iPRA theorem `enumeration_closed` assigns each admissible nonzero coefficient array a unique radius and rank in the ordinary series. |
+| [`GRH/Completion/TerminalVacuumTraceCharacter`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceCharacter.lean) | The iPRA theorem `character_closed` evaluates the sign-table exponent on two supported arrays from their integral coordinates. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40406,6 +40408,10 @@ The theorem [`check_of_split`](Lean/IPRADerivations/DiophantineNumberTheory/Quad
 The theorem [`trace_on_input`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxComponents.lean) computes one pairing summand on the integral columns that present the original arrays.
 
 The theorem [`pairing_on_arrays`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxCharacter.lean) identifies the binary exponent on supported words with the sum of trace digits computed directly from their integral coordinates, reduced modulo two.
+
+The iPRA theorem [`enumeration_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceAddresses.lean) assigns each admissible nonzero coefficient array a unique radius and rank in the ordinary series.
+
+The iPRA theorem [`character_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceCharacter.lean) evaluates the sign-table exponent on two supported arrays from their integral coordinates.
 
 #### Evaluating products and intertwining equations
 

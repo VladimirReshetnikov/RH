@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,104 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,106 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1108,6 +1108,10 @@ The theorem [`reciprocal_closed`](TerminalVacuumUnmovedSeries.lean) constructs a
 For the ordinary conductor, [`reciprocal_closed`](TerminalVacuumOrdinary.lean) gives the signed series reciprocal at discriminant −9239. The same module computes a nilpotent quadratic root at this conductor.
 
 The iPRA theorem [`inverse_closed`](TerminalVacuumTracePrograms.lean) derives the reciprocal of the ordinary signed series with explicit support and sign programs from the slot count and conductor exponents.
+
+The iPRA theorem [`enumeration_closed`](TerminalVacuumTraceAddresses.lean) assigns each admissible nonzero coefficient array a unique radius and rank in the ordinary series.
+
+The iPRA theorem [`character_closed`](TerminalVacuumTraceCharacter.lean) evaluates the sign-table exponent on two supported arrays from their integral coordinates.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
