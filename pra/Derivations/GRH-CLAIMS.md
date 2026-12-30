@@ -9665,6 +9665,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingEvaluation.lean) | Compute the powered pairing directly on a lifted assignment. |
 | [`GRH/Completion/TerminalNullCouplingSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSource.lean) | Recover the exact contribution of one source column from the grouped coefficients. |
 | [`GRH/Completion/TerminalNullCouplingDenseSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingDenseSeries.lean) | Store the actual paired coefficients at their radix labels for an arbitrary row. |
+| [`Combinatorics/AxisIndex`](Lean/IPRADerivations/Combinatorics/AxisIndex.lean) | The theorem `split` recovers all three array indices from the flat address and its bound, with no separate positivity assumptions. |
 | [`GRH/Completion/TerminalNullCouplingDenseEval`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingDenseEval.lean) | Identify the scalar sum evaluating one coordinate of that polynomial. |
 | [`GRH/Completion/TerminalNullCouplingLabels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingLabels.lean) | Reduce the sum over stored label coefficients from the unreduced paired product at full precision. |
 | [`GRH/Completion/TerminalNullCouplingReassemble`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingReassemble.lean) | Exchange source and label sums and read back the powered pairing on the lifted assignment. |
@@ -40226,6 +40227,8 @@ The theorem [`inverse`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shel
 The theorem [`shell_vector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussGrid.lean) proves the energy estimate for each supported word from a left inverse and its quadratic Gauss evaluations.
 
 The theorem [`reciprocal_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussSeries.lean) constructs an inverse for the supported signed Gaussian series from a fixed matrix and a left inverse, with explicit shell counts and cutoff.
+
+The theorem [`split`](Lean/IPRADerivations/Combinatorics/AxisIndex.lean) recovers all three array indices from the flat address and its bound, with no separate positivity assumptions.
 
 #### Evaluating products and intertwining equations
 
