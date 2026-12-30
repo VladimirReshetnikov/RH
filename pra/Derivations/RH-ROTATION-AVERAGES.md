@@ -857,6 +857,41 @@ computed by summing $N_{ij}$ over the entries, taking the nonnegative
 remainder modulo $8P^2$ and dividing by $4P^2$. Proving these tests
 correct in iPRA would give explicit programs for the reciprocal above.
 
+### Computing the same bit with two binary vectors
+
+For the ordinary conductor the sign calculation can use modulus $4P$
+throughout the final digit extraction. Since $t$ is even, so is $r$,
+and $2P\mid t^{k+1}$. The congruence for consecutive iterates therefore
+gives $2P\mid r^2-r+t$. For each supported column put
+
+$$
+U=\frac{A-\lambda B}{2P},\qquad
+Z=\frac{R(A-B)}{2P}=\frac{Ra}{P}.
+$$
+
+Both are integral by the two support tests. In the numerator
+$\langle a_i,a_j+b_j\rangle+t\langle B_i,B_j\rangle$, substitute
+$a_j+b_j=P U_j+r B_j$ and $a_i=P U_i+(r-1)B_i$. The result is
+
+$$
+P^2 Z_i^{\mathsf T} U_j
++Pr\langle U_i,B_j\rangle
++(r^2-r+t)\langle B_i,B_j\rangle .
+$$
+
+The last two terms are multiples of $2P^2$ because $P\mid R B_j$.
+Consequently each entry contributes just $Z_i^{\mathsf T} U_j\bmod 2$.
+In particular, for the character selected by the finite sign table one
+can add the selected $Z_i$ vectors modulo two once and reuse the result
+for every column $j$.
+
+The iPRA lemma
+[`SignedEuclidean.exact_digit`](Lean/IPRADerivations/DiophantineNumberTheory/SignedRemainders.lean)
+justifies computing each binary coordinate by reducing the signed
+numerator modulo $4P$ and dividing by $2P$, given exact divisibility.
+The reduction of the trace pairing to this binary dot product and its
+identification with the finite character still require iPRA proofs.
+
 ## Open steps for the theta construction
 
 **Identify the action.** Derive the determinant products and the
