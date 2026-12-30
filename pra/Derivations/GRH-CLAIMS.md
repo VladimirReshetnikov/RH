@@ -7456,6 +7456,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Exponential/Estimates/Shells/GaussianWeightedDecay`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianWeightedDecay.lean) | The estimate `shell_bound` proves decay for a weighted squared Gaussian and allows zero weights outside the shell. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianShellTable`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellTable.lean) | The theorem `sample_bound` bounds every observation of a shell computed from a finite table of weights and rational times. |
 | [`Analysis/Exponential/Estimates/Shells/GaussianShellExpansion`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellExpansion.lean) | The closed derivation `series_regular_closed` constructs a fast name for a series of weighted squared Gaussians from arithmetic bounds on the input tables. |
+| [`Foundations/VariableBlocks`](Lean/IPRADerivations/Foundations/VariableBlocks.lean) | The decoder `block_index` recovers the original block from its prefix sum plus an in-range slot, even with empty blocks. |
+| [`Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianVariableBlocks`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianVariableBlocks.lean) | The derivation `flatten_closed` combines rows of different lengths into a single Gaussian rational sum in the same order. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40046,6 +40048,10 @@ The estimate [`shell_bound`](Lean/IPRADerivations/Analysis/Exponential/Estimates
 The theorem [`sample_bound`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellTable.lean) bounds every observation of a shell computed from a finite table of weights and rational times.
 
 The closed derivation [`series_regular_closed`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellExpansion.lean) constructs a fast name for a series of weighted squared Gaussians from arithmetic bounds on the input tables.
+
+The decoder [`block_index`](Lean/IPRADerivations/Foundations/VariableBlocks.lean) recovers the original block from its prefix sum plus an in-range slot, even with empty blocks.
+
+The derivation [`flatten_closed`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianVariableBlocks.lean) combines rows of different lengths into a single Gaussian rational sum in the same order.
 
 #### Evaluating products and intertwining equations
 

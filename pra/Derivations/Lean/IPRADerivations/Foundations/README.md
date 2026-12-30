@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **817 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **818 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -722,6 +722,8 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 | `ObservationCut/` | 4 | Observation-cut closure, merging, nerve polarity, and path derivations. |
 | `StandardModel/` | 14 | [Ceiling logarithms](DyadicGain.lean), [strict binary length](StrictBinaryLength.lean) and their [standard interpretation](StandardModel/StandardBinaryLength.lean). Natural-number semantics and the standard initial segment in PRA models. |
 | `Transport/` | 4 | Affine carry, object rewriting, pair bounds, and resonance transport. |
+
+The decoder [`block_index`](VariableBlocks.lean) recovers the original block from its prefix sum plus an in-range slot, even with empty blocks.
 
 ## Catalog and ledgers
 
