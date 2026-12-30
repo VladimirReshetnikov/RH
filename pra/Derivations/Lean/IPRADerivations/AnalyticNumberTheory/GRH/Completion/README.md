@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,011 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,012 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -922,6 +922,8 @@ Theorem [`rh_of_coset_stacks_at_cutoff`](OrdinaryQueryCosetStacks.lean) uses the
 [`constant_factors_at`](OrdinaryQueryConstantStacks.lean) proves all three nonvanishing tests for constant polynomial frames with unit auxiliary polynomials.
 
 [`basis_factors_at`](OrdinaryQueryBasisStacks.lean) proves all the factor tests for a completed basis with arbitrary prime power scaling.
+
+[`coset_basis_factors`](OrdinaryQueryCosetBasis.lean) supplies the local factor tests for the measured selection once the trace table has at least as many rows as columns.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

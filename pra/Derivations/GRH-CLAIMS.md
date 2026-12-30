@@ -7117,6 +7117,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFrameIndex.lean) | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`GRH/Completion/OrdinaryQueryConstantStacks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryConstantStacks.lean) | `constant_factors_at` proves all three nonvanishing tests for constant polynomial frames with unit auxiliary polynomials. |
 | [`GRH/Completion/OrdinaryQueryBasisStacks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBasisStacks.lean) | `basis_factors_at` proves all the factor tests for a completed basis with arbitrary prime power scaling. |
+| [`GRH/Completion/OrdinaryQueryCosetBasis`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetBasis.lean) | `coset_basis_factors` supplies the local factor tests for the measured selection once the trace table has at least as many rows as columns. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39025,6 +39026,8 @@ Theorem [`rh_of_coset_stacks_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheo
 [`constant_factors_at`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryConstantStacks.lean) proves all three nonvanishing tests for constant polynomial frames with unit auxiliary polynomials.
 
 [`basis_factors_at`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBasisStacks.lean) proves all the factor tests for a completed basis with arbitrary prime power scaling.
+
+[`coset_basis_factors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetBasis.lean) supplies the local factor tests for the measured selection once the trace table has at least as many rows as columns.
 
 #### Evaluating products and intertwining equations
 
