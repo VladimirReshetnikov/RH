@@ -7130,6 +7130,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeSingleAllocation`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeSingleAllocation.lean) | At an index of positive scaled weight, `single_allocation_exact` spends a signed budget to within one scaled weight. Theorem `single_allocation_split` charges the exact remainder with its multiplicity. |
 | [`Foundations/WeightedBezoutCoefficients`](Lean/IPRADerivations/Foundations/WeightedBezoutCoefficients.lean) | For a new weight, `coefficient_old` multiplies the preceding Bézout coefficients by a common factor and `coefficient_new` gives the new coefficient. |
 | [`Foundations/WeightedBezoutRow`](Lean/IPRADerivations/Foundations/WeightedBezoutRow.lean) | `bezout_value` proves that the signed coefficient row has weighted sum equal to the gcd of the natural weights, including zero weights. |
+| [`GRH/Completion/OrdinaryQueryJointTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJointTests.lean) | `joint_of_exact` retains just the degree and column count of the field data. `exact_of_joint` reconstructs the test with unit multipliers. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39064,6 +39065,8 @@ At an index of positive scaled weight, [`single_allocation_exact`](Lean/IPRADeri
 For a new weight, [`coefficient_old`](Lean/IPRADerivations/Foundations/WeightedBezoutCoefficients.lean) multiplies the preceding Bézout coefficients by a common factor and `coefficient_new` gives the new coefficient.
 
 [`bezout_value`](Lean/IPRADerivations/Foundations/WeightedBezoutRow.lean) proves that the signed coefficient row has weighted sum equal to the gcd of the natural weights, including zero weights.
+
+[`joint_of_exact`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryJointTests.lean) retains just the degree and column count of the field data. `exact_of_joint` reconstructs the test with unit multipliers.
 
 #### Evaluating products and intertwining equations
 

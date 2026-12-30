@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,020 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,021 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -940,6 +940,8 @@ Theorem [`rh_of_coset_stacks_at_cutoff`](OrdinaryQueryCosetStacks.lean) uses the
 [`joint_total`](OrdinaryQueryJointTotal.lean) computes the weighted sum of the two fee rows for every logarithm column. `unit_fee_total` recovers the prescribed gamma total when the multiplier is one.
 
 [`split_fees_iff`](OrdinaryQueryFeeLimits.lean) rewrites the two chart bounds using the combined charge and the signed total of the gamma row.
+
+[`joint_of_exact`](OrdinaryQueryJointTests.lean) retains just the degree and column count of the field data. `exact_of_joint` reconstructs the test with unit multipliers.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
