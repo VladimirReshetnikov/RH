@@ -42,17 +42,22 @@ def MarkedTest.gramTests (Ω : Set (Fm PTm 1)) : Prop :=
     ∀ p, prime p ∈ Ω → comparisonPrime q r v e M Q p ∈ Ω →
       a.scanAt q r v e M H Y y Ω p
 
-theorem MarkedTest.product_of_gram_tests
+theorem product_of_basis_splits (G : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
     (guard : q.supplyGuard q.tailOrder ∈ theory D t)
-    (h : a.gramTests q r v e M H X y (theory D t)) :
+    (ranks : comparisonRanks q r v e M (theory D t))
+    (basis : shortBasisBounds q r v e G X y ∈ theory D t)
+    (tests : let m := e*v
+             let Y := completeBasis G X m (e*r)
+             let g := determinant (gramMatrix G Y m) m
+             nonzero (determinant G m) ∈ theory D t → nonzero (determinant Y m) ∈ theory D t →
+             ∀ p, prime p ∈ theory D t → comparisonPrime q r v e M (multiply g y) p ∈ theory D t →
+               localSplit q r v e M p g y ∈ theory D t) :
     let m := e*v
-    let G := product H (a.matrix q) m
     let Y := completeBasis G X m (e*r)
     let Q := multiply (determinant (gramMatrix G Y m) m) y
     productComparison q r v e M Q (theory D t) := by
-  intro m G Y Q
-  obtain ⟨ranks,dim,basis,tests⟩ := h
+  intro m Y Q
   have realBound : (nonzero (determinant G m) ⋏ nonzero (determinant Y m) ⋏
       nonzero Q ⋏ shortProductBound q r v e Q) ∈ theory D t := by
     obtain ⟨hr,rv,_,he,_⟩ := ranks
@@ -64,7 +69,20 @@ theorem MarkedTest.product_of_gram_tests
   refine ⟨ranks,nz,cap,?_⟩
   intro p hp key
   exact ⟨determinant (gramMatrix G Y m) m,y,of_derivation .nil (rationalEq_refl _),
-    a.split_of_scan q r v e M H Y y p guard dim ha hy hp (tests p hp key)⟩
+    tests ha hy p hp key⟩
+
+theorem MarkedTest.product_of_gram_tests
+    (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
+    (guard : q.supplyGuard q.tailOrder ∈ theory D t)
+    (h : a.gramTests q r v e M H X y (theory D t)) :
+    let m := e*v
+    let G := product H (a.matrix q) m
+    let Y := completeBasis G X m (e*r)
+    let Q := multiply (determinant (gramMatrix G Y m) m) y
+    productComparison q r v e M Q (theory D t) := by
+  obtain ⟨ranks,dim,basis,tests⟩ := h
+  exact product_of_basis_splits q r v e M X y _ hN guard ranks basis fun ha hy p hp key =>
+    a.split_of_scan q r v e M H _ y p guard dim ha hy hp (tests p hp key)
 
 def gramProductInputs (u : PTm 1) : Prop :=
   let s := (ordinary u).actual cutoff u
@@ -79,6 +97,7 @@ theorem rh_of_gram_products_at_cutoff (h : gramProductInputs cutoff) : RHDerivab
   have hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) s.N := le_add_left _ _
   exact ⟨r,v,e,M,_,a.product_of_gram_tests s r v e M H X y hN (dom.ordinary_supply cutoff) tests⟩
 
+#print axioms product_of_basis_splits
 #print axioms MarkedTest.product_of_gram_tests
 #print axioms rh_of_gram_products_at_cutoff
 

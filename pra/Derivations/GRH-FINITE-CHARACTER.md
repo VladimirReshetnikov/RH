@@ -2179,6 +2179,10 @@ The theorem [`rh_of_phase_balance_at_cutoff`](Lean/IPRADerivations/AnalyticNumbe
 
 The implication [`rh_of_divided_balance_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDividedBalance.lean) uses the prescribed product divided by the level factors. Set both rank and dimension to the denominator of the sampled base logarithm. The auxiliary exponent then vanishes and the entire cyclic allowance remains. It suffices to exhibit a positive mesh satisfying the stated arithmetic inequality in every dominant generated model. No such choice is assumed to exist unconditionally.
 
+### An ordinary frame and its reductions modulo prime powers
+
+In [`rh_of_frame_tests_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameProduct.lean) the real estimate concerns the Gram form of WᵀV for the span table W and the marked inclusion V. At a prime p where W is integral, a factorization through s columns modulo pʲ contributes at least 2j(k − s) to the order of the frame determinant on k marked columns. The estimate also accounts for the original Gram volume and the chosen completion of the short columns. The existence of a table and columns satisfying all these estimates remains a hypothesis.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix

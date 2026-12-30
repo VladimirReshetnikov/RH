@@ -7222,6 +7222,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalSaturatedGain`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSaturatedGain.lean) | The exact formula `return_gain` adds the signed lattice orders of the two maps on their saturated input spaces. |
 | [`Analysis/LinearAlgebra/Local/RationalModularFrame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalModularFrame.lean) | The inequality `frame_order` counts the loss of rank modulo a prime power twice in the prime order of a restricted frame determinant. |
 | [`Analysis/LinearAlgebra/Local/RationalAdditiveCost`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdditiveCost.lean) | The theorem `cost_of_two_factors` charges two summands modulo a prime power according to their separate ranks and local denominators. |
+| [`Analysis/LinearAlgebra/Matrices/RationalFrameVolume`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFrameVolume.lean) | The identity `volume_order` separates the determinant of a frame action from the original Gram determinant and the contribution of the change of basis. |
+| [`GRH/Completion/OrdinaryQueryFramePrime`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramePrime.lean) | The implication `split_of_frame_prime` uses a bound on the cost of clearing the generating table after a shift chosen independently at each comparison prime. |
+| [`GRH/Completion/OrdinaryQueryFrameProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameProduct.lean) | The reduction `rh_of_frame_tests_at_cutoff` uses short columns for one ordinary frame and local tests on its generating table. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39344,6 +39347,12 @@ The exact formula [`return_gain`](Lean/IPRADerivations/Analysis/LinearAlgebra/Lo
 The inequality [`frame_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalModularFrame.lean) counts the loss of rank modulo a prime power twice in the prime order of a restricted frame determinant.
 
 The theorem [`cost_of_two_factors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdditiveCost.lean) charges two summands modulo a prime power according to their separate ranks and local denominators.
+
+The identity [`volume_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFrameVolume.lean) separates the determinant of a frame action from the original Gram determinant and the contribution of the change of basis.
+
+The implication [`split_of_frame_prime`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramePrime.lean) uses a bound on the cost of clearing the generating table after a shift chosen independently at each comparison prime.
+
+The reduction [`rh_of_frame_tests_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameProduct.lean) uses short columns for one ordinary frame and local tests on its generating table.
 
 #### Evaluating products and intertwining equations
 

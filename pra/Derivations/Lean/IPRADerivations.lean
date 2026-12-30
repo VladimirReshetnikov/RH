@@ -28741,3 +28741,6 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRestrictionProduct
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSaturatedGain
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalModularFrame
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalAdditiveCost
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFrameVolume
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFramePrime
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameProduct
