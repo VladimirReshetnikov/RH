@@ -7368,6 +7368,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Exponential/Polynomials/GaussianExponentialCentralFactor`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialCentralFactor.lean) | The identity `point_central_product` factors the conjugate central amplitude sum into a common reference and a row scalar. |
 | [`Analysis/Exponential/Polynomials/GaussianExponentialFamily`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialFamily.lean) | The construction `family` supplies amplitudes with prescribed constant terms and exponents vanishing at zero. Arbitrary coefficient generators give the higher terms. |
 | [`Analysis/Exponential/Polynomials/GaussianExponentialFamilyBounds`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialFamilyBounds.lean) | The maximum in `largest` bounds the polynomial costs across all rows before a common exponential order is chosen. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialCommonGrid`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialCommonGrid.lean) | The theorem `row_total` bounds each rotation sum on a common grid chosen from the initial polynomial tables. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialSampleMatrix`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialSampleMatrix.lean) | The identity `sample_at` reads one translated exponential sum at a rational point of the grid. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialSampleCenters`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialSampleCenters.lean) | The theorem `sample_centers` separates the conjugate central values into a reference independent of the grid and row scalars. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianExponentialGridSchedule`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialGridSchedule.lean) | The estimate `sample_total_error` compares each row total with its center times the sample count, uniformly over later orders. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39782,6 +39786,14 @@ The identity [`point_central_product`](Lean/IPRADerivations/Analysis/Exponential
 The construction [`family`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialFamily.lean) supplies amplitudes with prescribed constant terms and exponents vanishing at zero. Arbitrary coefficient generators give the higher terms.
 
 The maximum in [`largest`](Lean/IPRADerivations/Analysis/Exponential/Polynomials/GaussianExponentialFamilyBounds.lean) bounds the polynomial costs across all rows before a common exponential order is chosen.
+
+The theorem [`row_total`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialCommonGrid.lean) bounds each rotation sum on a common grid chosen from the initial polynomial tables.
+
+The identity [`sample_at`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialSampleMatrix.lean) reads one translated exponential sum at a rational point of the grid.
+
+The theorem [`sample_centers`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialSampleCenters.lean) separates the conjugate central values into a reference independent of the grid and row scalars.
+
+The estimate [`sample_total_error`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianExponentialGridSchedule.lean) compares each row total with its center times the sample count, uniformly over later orders.
 
 #### Evaluating products and intertwining equations
 
