@@ -7157,6 +7157,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryCosetIntegral`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetIntegral.lean) | For the coset selection, `coset_lattice_nonnegative` makes the entire scheduled index available for reducing the shift. The resulting `coset_multiplier_direct` bounds the multiplier order without an added index term. |
 | [`GRH/Completion/OrdinaryQuerySpecialPrimes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySpecialPrimes.lean) | By `unit_special_primes`, deleting both special residue classes from the two weighted prime sums can only increase their signed difference. |
 | [`Foundations/SignedUnitNetCut`](Lean/IPRADerivations/Foundations/SignedUnitNetCut.lean) | The inequality `unit_net_cut` transfers a bound on two modified sums back to the original sums when their signed difference increases and a separate credit stays fixed. |
+| [`GRH/Completion/OrdinaryQueryUnitOrdinary`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitOrdinary.lean) | The implication `unit_class_of_ordinary` leaves only primes outside the two special residue classes in the paired sums and keeps the exceptional prime credit intact. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39147,6 +39148,8 @@ For the coset selection, [`coset_lattice_nonnegative`](Lean/IPRADerivations/Anal
 By [`unit_special_primes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySpecialPrimes.lean), deleting both special residue classes from the two weighted prime sums can only increase their signed difference.
 
 The inequality [`unit_net_cut`](Lean/IPRADerivations/Foundations/SignedUnitNetCut.lean) transfers a bound on two modified sums back to the original sums when their signed difference increases and a separate credit stays fixed.
+
+The implication [`unit_class_of_ordinary`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitOrdinary.lean) leaves only primes outside the two special residue classes in the paired sums and keeps the exceptional prime credit intact.
 
 #### Evaluating products and intertwining equations
 

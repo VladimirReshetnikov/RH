@@ -2151,6 +2151,10 @@ The theorem [`phase_gram_integer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH
 
 The upper bound includes the square of the group order times the grid denominator. Integrality uses the zero cost of the level map and zero augmentation precision, then the divisor bound for that same selection. This does not establish the larger prime orders required in the signed comparison.
 
+### Removing the two special residue classes
+
+By [`unit_class_of_ordinary`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitOrdinary.lean), the rational unit test follows if its inequality holds after deleting primes congruent to 1 or −1 modulo the lift count from both sums up to the far cutoff. The loss from the exceptional prime is retained in full. Each deleted prime has a nonpositive signed contribution. Controlling the signed contribution of the remaining primes is still open.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix
