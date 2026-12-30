@@ -7031,6 +7031,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalWeightCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalWeightCancellation.lean) | For prime q and d ≥ 1, `radicalTest.cancels` proves that the computed weights give zero for every proper radical width, translate and row. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCommonTraceWeights`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommonTraceWeights.lean) | If X = ∑ᵢ cᵢFᵢ and Y = ∑ᵢ cᵢGᵢ with tr(PFᵢ) = tr(QGᵢ) at each i, `compare_common_weights` gives tr(PX) = tr(QY) even for different dimensions. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCommonWeights`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCommonWeights.lean) | For prime q and d ≥ 1, `slotComparison_of_commonWeights` gives the marked comparison if the two products have expansions with matching coefficients and the paired generators agree on every test with zero radical sums. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMixedCharacterMoments`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedCharacterMoments.lean) | Given equal generator traces against P and Q, matching tables for right multiplication by A,B and T,S, common expansion coefficients for T,S and PT = TP, QS = SQ, `mixed_moments` gives tr(PAⁱTʲ) = tr(QBⁱSʲ) for i ≥ 0 and j ≥ 1. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -38682,6 +38683,14 @@ any column with vanishing proper radical sums. The computed
 test has this property, so [`slotComparison_of_commonWeights`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSlotCommonWeights.lean)
 gives the marked comparison. The expansions and the generator
 equalities remain hypotheses.
+
+Suppose tr(PUₖ) = tr(QVₖ) for every generator pair. Use one
+coefficient table for right multiplication by A on the Uₖ
+and by B on the Vₖ, and a second table for T and S. Expand T
+and S with matching coefficients. If PT = TP and QS = SQ,
+[`mixed_moments`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMixedCharacterMoments.lean) gives tr(PAⁱTʲ) = tr(QBⁱSʲ) for all i ≥ 0
+and j ≥ 1. Positivity of j lets one copy of T or S supply
+the initial expansion.
 
 #### Evaluating products and intertwining equations
 
