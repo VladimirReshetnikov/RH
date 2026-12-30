@@ -2057,6 +2057,54 @@ prove $|y/Z|\le1$. This last estimate depends on the entries of
 the completed Gram matrix. The scans can lose divisibility that
 would only be visible after a change of coordinates.
 
+### Signed orders of the selected lattice
+
+For a grid, let $W$ be the measured matrix of selected columns,
+$r$ its rank, $v$ the ambient dimension, and $c$ its common clearing.
+Let $\mu_p$ be the sum of the signed Smith orders of $W$.
+Writing $W=S_p R_p$ with $R_p$ a square row lattice basis and
+$S_p$ integral at $p$ gives
+$$
+ g=\left(\frac{\det(W^t W)}{c^{2r}}\right)^e,\qquad
+ v_p(g)=e\left(2(\mu_p-r v_p(c))+v_p(\det(S_p^t S_p))\right).
+$$
+The last determinant is nonzero and its order is nonnegative.
+It need not be a unit. The cyclic cap gives $|g|\le 4^{fer}$,
+where $f$ is the number of places. With $N=1+\mathrm{far}+\operatorname{den}(g)$,
+take
+$$
+ y=\prod_{p<N,\ p\ \mathrm{prime}}p^{o_p-2e(\mu_p-rv_p(c))}.
+$$
+Then $gy$ meets all sampled orders. The sufficient scalar test in
+[OrdinaryQueryCosetProduct](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetProduct.lean) asks for a grid and a positive
+degree in each dominant generated model such that
+$$
+ |y/Z| \le (k S)^{er} A^{e(v-r)},
+$$
+where $k$ is the source allowance before cyclic differences,
+$S$ the sampled short ratio, $A$ the auxiliary ratio, and $Z$ the chosen lift.
+This bound is open. The source lattice by itself does not give the
+local divisibility of the lifted columns.
+
+#### Using the local inverse on the lift
+
+The alternative [`rh_of_coset_stacks_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetStacks.lean) keeps the lifted
+polynomial tables. Each short coefficient slice factors as $E_j W$
+with $p^{-w}E_j$ integral. The same $R_p^{-1}$ on the right works
+for every slice on both sides since $W R_p^{-1}$ is integral at $p$.
+Its determinant has order $-\mu_p$. The paired norm identity now
+gives order at least $2m(rw+\mu_p)$ for degree $m$. For threshold
+$t$ and scheduled graph allowance $b_p$, it suffices that
+$$
+ r t-b_p \le r w+\mu_p.
+$$
+One may always use $w=t$ since $\mu_p\ge-b_p$.
+When the inequality has slack one may lower the exponent in the
+coefficient tests. The orbit, rank, and graph allowance come from
+the grid. Constructing compatible trace and polynomial data, checking
+the real column and correction bounds, and proving the local factor
+and coefficient tests are still necessary for this criterion.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix
