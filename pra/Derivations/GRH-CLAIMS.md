@@ -7243,6 +7243,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryPairedCongruence`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairedCongruence.lean) | The test `pairedPrime_of_mod_factor` obtains a contribution of 2d(u − s) when the local form is integral and the u lifted short columns factor through s columns modulo pᵈ. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEnergyPairing`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEnergyPairing.lean) | The identity `energy_pairing_transport` compares weighted operators cBB* using a similarity between the adjoint images of their columns, allowing different ambient dimensions. |
 | [`Analysis/LinearAlgebra/Local/RationalShortChainOrder`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortChainOrder.lean) | The bound `short_chain_order` combines the local order of the short columns with a sum of signed charges for individual lifts. It only requires factorizations of the two normalized determinants. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowProducts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowProducts.lean) | The identity `combine_factor` passes a common right factor through weighted sums whose number of summands varies by row. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowSynthesis`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowSynthesis.lean) | The construction `synthesis` collects weighted sums into columns, including repeated contributions. A normalized factorization of the evaluations gives a rank test for the pairing. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowAction.lean) | The identity `combine_split` factors each table into a weighted first sum followed by a right matrix specific to that row. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowCommutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowCommutation.lean) | The rule `actRows_left` moves a left multiplier through separate right actions when every pair of rows it mixes uses equal right matrices. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39407,6 +39411,14 @@ The test [`pairedPrime_of_mod_factor`](Lean/IPRADerivations/AnalyticNumberTheory
 The identity [`energy_pairing_transport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEnergyPairing.lean) compares weighted operators cBB* using a similarity between the adjoint images of their columns, allowing different ambient dimensions.
 
 The bound [`short_chain_order`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortChainOrder.lean) combines the local order of the short columns with a sum of signed charges for individual lifts. It only requires factorizations of the two normalized determinants.
+
+The identity [`combine_factor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowProducts.lean) passes a common right factor through weighted sums whose number of summands varies by row.
+
+The construction [`synthesis`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowSynthesis.lean) collects weighted sums into columns, including repeated contributions. A normalized factorization of the evaluations gives a rank test for the pairing.
+
+The identity [`combine_split`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowAction.lean) factors each table into a weighted first sum followed by a right matrix specific to that row.
+
+The rule [`actRows_left`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowCommutation.lean) moves a left multiplier through separate right actions when every pair of rows it mixes uses equal right matrices.
 
 #### Evaluating products and intertwining equations
 

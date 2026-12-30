@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,885 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,889 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -148,6 +148,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalFrameProjectionCap`](Matrices/RationalFrameProjectionCap.lean) | Invariant subspaces | The estimate `selected_frame_cap` bounds squared lengths after basis selection and commuting projection by those of the original Gram matrix columns. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPulledFactor`](Matrices/RationalPulledFactor.lean) | Invariant subspaces | The theorem `pullback_factor_at` preserves the inner dimension of a matrix factorization under independent repetitions of rows and columns. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEnergyPairing`](Matrices/RationalEnergyPairing.lean) | Invariant subspaces | The identity `energy_pairing_transport` compares weighted operators cBB* using a similarity between the adjoint images of their columns, allowing different ambient dimensions. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowProducts`](Matrices/RationalRowProducts.lean) | Invariant subspaces | The identity `combine_factor` passes a common right factor through weighted sums whose number of summands varies by row. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowSynthesis`](Matrices/RationalRowSynthesis.lean) | Invariant subspaces | The construction `synthesis` collects weighted sums into columns, including repeated contributions. A normalized factorization of the evaluations gives a rank test for the pairing. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowAction`](Matrices/RationalRowAction.lean) | Invariant subspaces | The identity `combine_split` factors each table into a weighted first sum followed by a right matrix specific to that row. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRowCommutation`](Matrices/RationalRowCommutation.lean) | Invariant subspaces | The rule `actRows_left` moves a left multiplier through separate right actions when every pair of rows it mixes uses equal right matrices. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

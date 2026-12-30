@@ -28762,3 +28762,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPairedPr
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPairedCongruence
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEnergyPairing
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalShortChainOrder
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowProducts
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowSynthesis
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowAction
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowCommutation
