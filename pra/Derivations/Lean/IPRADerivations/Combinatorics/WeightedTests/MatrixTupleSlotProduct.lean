@@ -35,7 +35,7 @@ theorem slotWord_lt (hj : Γ ⊢[PRAAx] lt j f)
   exact ipra_chain [congrAp2 powF (eq_add_of_le hj) (.eqRefl M),pw_add M (succ j) _,
     congrMul (pw_succ M j) (.eqRefl _)]
 
-private theorem slotWord_low (r i : PTm n) (hm : Γ ⊢[PRAAx] le one M)
+theorem slotWord_low (r i : PTm n) (hm : Γ ⊢[PRAAx] le one M)
     (hu : Γ ⊢[PRAAx] lt u (pw M k)) (hv : Γ ⊢[PRAAx] lt v k) :
     Γ ⊢[PRAAx] digit M (slotWord M k r i u) v ≐ digit M u v := by
   refine (digit_prefix _ hm hv).eqSymm.eqTrans ?_
@@ -43,13 +43,13 @@ private theorem slotWord_low (r i : PTm n) (hm : Γ ⊢[PRAAx] le one M)
   unfold slotWord
   ipra_rw [e] using [subst_digit]
 
-private theorem slotWord_mark (r : PTm n) (hm : Γ ⊢[PRAAx] le one M)
+theorem slotWord_mark (r : PTm n) (hm : Γ ⊢[PRAAx] le one M)
     (hi : Γ ⊢[PRAAx] lt i M) (hu : Γ ⊢[PRAAx] lt u (pw M k)) :
     Γ ⊢[PRAAx] digit M (slotWord M k r i u) k ≐ i :=
   (congrAp2 remF (BlockSum.qr_block (i := r*M+i) (Common.pos_of_one_le (pw_one_le hm k)) hu).andE₁
     (.eqRefl M)).eqTrans (BlockSum.qr_block (i := r) (Common.pos_of_one_le hm) hi).andE₂
 
-private theorem slotWord_high (r v : PTm n) (hm : Γ ⊢[PRAAx] le one M)
+theorem slotWord_high (r v : PTm n) (hm : Γ ⊢[PRAAx] le one M)
     (hi : Γ ⊢[PRAAx] lt i M) (hu : Γ ⊢[PRAAx] lt u (pw M k)) :
     Γ ⊢[PRAAx] digit M (slotWord M k r i u) (succ k + v) ≐ digit M r v := by
   have bound := lt_congr (.eqRefl _) ((mul_comm M (pw M k)).eqTrans (pw_succ M k).eqSymm)
@@ -127,6 +127,9 @@ theorem slotRank_product (hq : Γ ⊢[PRAAx] le two q) (hj : Γ ⊢[PRAAx] lt j 
   ipra_rw [(move_units hq hi).andE₂] at e using [subst_slotRank]
   exact e
 
+#print axioms slotWord_low
+#print axioms slotWord_mark
+#print axioms slotWord_high
 #print axioms slotRank_lt
 #print axioms slotRank_mul
 #print axioms slotRank_product
