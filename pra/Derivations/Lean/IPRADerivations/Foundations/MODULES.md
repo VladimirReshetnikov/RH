@@ -564,6 +564,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Foundations/SignedDotRemainder`](SignedDotRemainder.lean) | Signed sums | The theorem `dot_remainder` reduces a signed dot product to a sum of products of natural digits modulo any positive integer. |
 | [`Foundations/SignedRowDivisibility`](SignedRowDivisibility.lean) | Signed sums | The theorem `divides_at` reads each zero remainder certified by a single test on a signed row. |
 | [`Foundations/SignedRadius`](SignedRadius.lean) | Signed sums | The theorem `radius_spec` computes the largest absolute entry of a nonempty signed vector and an index attaining it. |
+| [`Foundations/SignedRowCongruence`](SignedRowCongruence.lean) | Signed sums | The theorem `action_congr` transports equality of integer values through matrix multiplication. The same module treats dot products and row divisibility. |
 | [`Foundations/SignedResidueBlocks`](SignedResidueBlocks.lean) | Signed sums | For arbitrary N and m, `regroup_residues` rewrites a signed sum over t < Nm as a sum over a < N of progressions a+jN with j < m, including empty ranges. |
 | [`Foundations/SingleResidueSum`](SingleResidueSum.lean) | Bounded sums | For M ≥ 1 and c < N, `rem_sum_supported_at` reduces the sum of N terms modulo M to its term at c whenever M divides every other term. |
 | [`Foundations/SumTwoEdges`](SumTwoEdges.lean) | Bounded sums | For q ≥ 2, `edges` separates the terms at zero and one. If every later term equals C, `middle_constant` gives a remaining contribution of (q−2)C. |

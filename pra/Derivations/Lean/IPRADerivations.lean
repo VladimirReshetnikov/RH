@@ -29100,3 +29100,5 @@ import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.TraceB
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumTracePrograms
 import IPRADerivations.Combinatorics.SignedBoxPacking
 import IPRADerivations.Foundations.SignedRadius
+import IPRADerivations.Foundations.SignedRowCongruence
+import IPRADerivations.DiophantineNumberTheory.QuadraticTraceCongruence
