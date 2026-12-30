@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,991 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,992 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -882,6 +882,8 @@ Theorem [`rh_of_projected_products_at_cutoff`](OrdinaryQueryProjectedProduct.lea
 Theorem [`MarkedTest.product_of_frame`](OrdinaryQueryFramedProduct.lean) gives the required product bound from a weighted Gram presentation of the projected determinant and a bound on the multiplier relative to the prescribed lift.
 
 Theorem [`rh_of_integral_products_at_cutoff`](OrdinaryQueryIntegralProduct.lean) reduces the arithmetic estimate to local changes of basis. The transformed matrix must be integral at the prime and the two outside determinants must fit the sampled order.
+
+Theorem [`MarkedTest.changes_of_entries`](OrdinaryQueryEntryOrders.lean) supplies the local changes of basis from two lists of nonzero multipliers. The entry bounds use individual valuations and the total charge uses the two valuation sums.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between

@@ -2001,6 +2001,11 @@ The theorem [`rh_of_integral_products_at_cutoff`](Lean/IPRADerivations/AnalyticN
 It still requires the ranks, the real frame and multiplier, and the local
 matrices with their comparison and integrality proofs in every such model.
 
+For diagonal changes of basis, [`MarkedTest.changes_of_entries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryEntryOrders.lean)
+checks the two lists of multipliers directly. Each nonzero entry
+of $B$ must offset the combined valuations of its row and column
+multipliers. The cost only uses the sums over the lists.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix
