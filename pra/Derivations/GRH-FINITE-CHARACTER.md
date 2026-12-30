@@ -2119,6 +2119,20 @@ For [`rh_of_exact_volume_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/G
 
 Substituting this value gives equality in the multiplier comparison at the requested threshold. In particular no rounding or choice of a local polynomial lift enters that comparison. This only settles the prime tests. The real logarithm bound and the weighted sums for both rows must still hold at the same parameters.
 
+### Six parameters for the ordinary determinant test
+
+The equivalence in [`six_iff_multiplier`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySixParameters.lean) keeps the base mesh B = m + 1, power p = P + 1, selected rank r, nonzero rational U, degree e and column count k. The parameters must satisfy the original rank fraction and real logarithm bound. The remaining finite condition is one signed prime sum.
+
+Write h = ep, u = k − r and Q = U^p. With the full number of copies at width one, take threshold t and index allowance i at each prime. The combined row there is
+
+    R = 2hr t − 2e i − νₚ(Q).
+
+For the original weights w, put a = K·scale.U and b = K·h·H, where K is the denominator and H is the gamma allowance. Write J for the volume allowance. The gcd d of w gives the attainable gamma total X = d·⌊b/(ad)⌋ when ad is positive. A signed Bézout row realizes X. All weights zero give X = 0, and when a = 0 the allocation drops out. The finite condition becomes
+
+    a Σ w R ≤ K h J + u a X.
+
+Both directions keep the original range and precision. To apply `rh_of_six_at_cutoff` one still has to find the six witnesses satisfying these inequalities at the same time in every dominant generated model.
+
 ### A local obstruction to a power annihilator
 
 Over $\mathbf F_p$ with $p$ prime, consider a reduced matrix
