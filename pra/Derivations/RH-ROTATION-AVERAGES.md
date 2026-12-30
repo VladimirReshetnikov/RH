@@ -389,14 +389,58 @@ $$
 This permits one common translate throughout a comparison of products,
 without taking a square root or choosing a phase for $\theta(u)$.
 
+## A fast name for the shell sum
+
+The iPRA derivation
+[`series_regular_closed`](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellExpansion.lean)
+constructs a program for a series of weighted squared Gaussian samples.
+Fix five primitive recursive terms. One gives the length of each shell.
+The other four give a natural cap $A$, a Gaussian rational weight $w$
+and two naturals $a,b$ for each entry. The parameters $N,d,c$ and the
+table data are internal. Require $c,b\ge1$ and $|w|\le A$.
+
+Set $R=c(2(N+d)+1)$. Only shells $r\ge R$ need the following estimates.
+
+* The number of entries is at most $(2r+1)^N$.
+* Each cap is at most $(2r+1)^d$.
+* Each entry satisfies $r^2b\le ca$ or has weight zero. Thus a box may
+  include points outside its shell if they have weight zero.
+
+For $z$ the [reciprocal sampler](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianRationalDyadicDecay.lean)
+for $\exp(-a/b)$, the program uses $w\overline z z$. Every sample of
+$z$ has modulus at most one and at most $2^{-j}$ whenever $jb\le a$.
+For a nonzero weight take $j=(2(N+d)+1)r$. One factor supplies all
+the decay. The [box estimate](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellBudget.lean)
+$(2r+1)^{N+d}2^r\le 2^j$ leaves at most $2^{-r}$ for the whole shell.
+
+At precision $p$ the [series program](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianShellSeries.lean)
+keeps $R+p+2$ shells. In comparing with any later observation, the
+changed samples of the retained shells cost at most $2^{-p-1}$,
+and the added shells cost at most $2^{-p-1}$. The latter estimate
+uses a [finite geometric sum](Lean/IPRADerivations/Analysis/Exponential/Estimates/Shells/GaussianDyadicTail.lean)
+for the actual difference of the cutoffs.
+
+### Application still to prove
+
+For the common vacuum, try choosing the sign table from exactly the
+nonorigin entries used by observation three. If the counts, weight
+caps and rational times are independent of the word, every word uses
+the same clocks for the Gaussian factors. An exact reindexing, with
+the origin contributing one, would then identify that observation
+with $D(w_*)$. This would give zero comparison error in the
+[reciprocal theorem](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/SignAverages/GaussianBinaryReciprocal.lean).
+The series theorem proves regularity for rational times. Identifying
+the arithmetic lattice, proving the quadratic lower bound and handling
+any approximation of the real times $\|Z_j\|^2/4$ remain open.
+
 ## Open steps for the theta construction
 
 **Identify the action.** Derive the determinant products and the
 specific pairing above for the translated oscillator action. Prove the
 energy and contraction estimates for its matrices. Account for the
 scalar prefactor, its normalization and all errors from approximating
-the data by rationals. Bounding a single exponential does not yet
-bound the tails of the theta series.
+the data by rationals. Verify the hypotheses of the shell theorem
+for the particular action and its weights.
 
 **Replace a functional by samples.** For a common translated vacuum
 $f'=\rho(x)\mathrm{vac}$ the ordinary Lean lemmas
