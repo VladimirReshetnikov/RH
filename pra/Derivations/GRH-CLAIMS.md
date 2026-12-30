@@ -7134,6 +7134,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryFullIndex`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFullIndex.lean) | `width_one_maximum` attains the greatest allowed number of copies at width one. `reduce_joint_total` proves that using these copies only lowers the prime charge. |
 | [`Foundations/WeightedBezoutMaximum`](Lean/IPRADerivations/Foundations/WeightedBezoutMaximum.lean) | For a positive price and a natural budget, `optimal` bounds every affordable signed sum by the largest affordable multiple of the gcd. Theorem `best_value` gives a row attaining that bound. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeOptimalSplit`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeOptimalSplit.lean) | `fits_iff_exists` replaces the choice of a signed row for two height bounds by one inequality using the gcd of the weights and a natural first budget. |
+| [`GRH/Completion/OrdinaryQueryPaidTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPaidTotal.lean) | `six_iff_joint` eliminates the width, repetition count and gamma row by choosing the full index allowance and a signed row that attains the greatest affordable weighted total. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39076,6 +39077,8 @@ For a new weight, [`coefficient_old`](Lean/IPRADerivations/Foundations/WeightedB
 For a positive price and a natural budget, [`optimal`](Lean/IPRADerivations/Foundations/WeightedBezoutMaximum.lean) bounds every affordable signed sum by the largest affordable multiple of the gcd. Theorem `best_value` gives a row attaining that bound.
 
 [`fits_iff_exists`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeOptimalSplit.lean) replaces the choice of a signed row for two height bounds by one inequality using the gcd of the weights and a natural first budget.
+
+[`six_iff_joint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPaidTotal.lean) eliminates the width, repetition count and gamma row by choosing the full index allowance and a signed row that attains the greatest affordable weighted total.
 
 #### Evaluating products and intertwining equations
 

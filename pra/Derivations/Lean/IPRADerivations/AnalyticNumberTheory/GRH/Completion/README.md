@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,022 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,023 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -944,6 +944,8 @@ Theorem [`rh_of_coset_stacks_at_cutoff`](OrdinaryQueryCosetStacks.lean) uses the
 [`joint_of_exact`](OrdinaryQueryJointTests.lean) retains just the degree and column count of the field data. `exact_of_joint` reconstructs the test with unit multipliers.
 
 [`width_one_maximum`](OrdinaryQueryFullIndex.lean) attains the greatest allowed number of copies at width one. `reduce_joint_total` proves that using these copies only lowers the prime charge.
+
+[`six_iff_joint`](OrdinaryQueryPaidTotal.lean) eliminates the width, repetition count and gamma row by choosing the full index allowance and a signed row that attains the greatest affordable weighted total.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
