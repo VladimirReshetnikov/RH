@@ -29127,3 +29127,5 @@ import IPRADerivations.DiophantineNumberTheory.QuadraticTraceAnnihilation
 import IPRADerivations.Foundations.SignedDotUnit
 import IPRADerivations.Foundations.SignedDotDivisibility
 import IPRADerivations.Foundations.SignedDotProbes
+import IPRADerivations.DiophantineNumberTheory.QuadraticTraceDualTests
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.TraceBoxDualSupport

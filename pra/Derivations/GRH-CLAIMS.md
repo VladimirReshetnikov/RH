@@ -7587,6 +7587,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/SignedDotUnit`](Lean/IPRADerivations/Foundations/SignedDotUnit.lean) | The theorem `dot_probe_unit` recovers a chosen entry of a signed vector by pairing with a coded unit vector. |
 | [`Foundations/SignedDotDivisibility`](Lean/IPRADerivations/Foundations/SignedDotDivisibility.lean) | The theorem `dot_divisible` constructs a quotient for a dot product when every entry of the first vector is divisible by the modulus. |
 | [`Foundations/SignedDotProbes`](Lean/IPRADerivations/Foundations/SignedDotProbes.lean) | The theorem `testDiv_of_allDots` recovers coordinate divisibility from divisibility of the dot products against all coded signed vectors. |
+| [`DiophantineNumberTheory/QuadraticTraceDualTests`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceDualTests.lean) | The theorem `dualSupport_of_check` derives the quadratic power condition and integrality against arbitrary test vectors from the support check. The converse recovers the check. |
+| [`ArithmeticFunctions/Ramanujan/TraceBoxDualSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxDualSupport.lean) | The theorem `lattice_of_admissible` characterizes admission in every slot by a quadratic power and integral pairings with all signed vectors for the Ramanujan matrix. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40445,6 +40447,10 @@ The theorem [`dot_probe_unit`](Lean/IPRADerivations/Foundations/SignedDotUnit.le
 The theorem [`dot_divisible`](Lean/IPRADerivations/Foundations/SignedDotDivisibility.lean) constructs a quotient for a dot product when every entry of the first vector is divisible by the modulus.
 
 The theorem [`testDiv_of_allDots`](Lean/IPRADerivations/Foundations/SignedDotProbes.lean) recovers coordinate divisibility from divisibility of the dot products against all coded signed vectors.
+
+The theorem [`dualSupport_of_check`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceDualTests.lean) derives the quadratic power condition and integrality against arbitrary test vectors from the support check. The converse recovers the check.
+
+The theorem [`lattice_of_admissible`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxDualSupport.lean) characterizes admission in every slot by a quadratic power and integral pairings with all signed vectors for the Ramanujan matrix.
 
 #### Evaluating products and intertwining equations
 
