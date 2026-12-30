@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **581 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **584 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 [Factorial growth](FactorialGrowth.lean) gives `m·2^K ≤ H!`
 whenever `1 ≤ m` and `m + K ≤ H`, using monotonicity of the factorial.
@@ -391,6 +391,12 @@ The theorem [`split`](AxisIndex.lean) recovers all three array indices from the 
 The theorem [`column_digit`](SignedBoxColumns.lean) identifies each signed coefficient of a box slot with its digit minus the radius.
 
 The theorem [`pack_at`](SignedBoxPacking.lean) recovers a signed entry from the radix word whenever its magnitude is within the specified bound.
+
+The theorem [`address_unique`](SignedBoxUnique.lean) shows that the signed entries of a selected word determine its radius and its rank within the shell.
+
+The theorem [`position_spec`](SignedBoxBoundary.lean) uses an extremal index to locate the packed word of a supported nonzero vector at its rank.
+
+The theorem [`at_position`](SignedBoxAddresses.lean) represents every nonzero signed array whose canonical encoding passes the support test.
 
 ## Catalog
 

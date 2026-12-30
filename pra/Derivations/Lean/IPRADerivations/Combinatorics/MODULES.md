@@ -1,6 +1,6 @@
 # `Combinatorics` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 194 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 197 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -197,4 +197,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Combinatorics/SignedBoxGrid`](SignedBoxGrid.lean) | Signed box shells | The theorem `selected` locates a cell attaining the radius in one of two rectangular tables of signed digits. |
 | [`Combinatorics/SignedBoxColumns`](SignedBoxColumns.lean) | Signed box shells | The theorem `column_digit` identifies each signed coefficient of a box slot with its digit minus the radius. |
 | [`Combinatorics/SignedBoxPacking`](SignedBoxPacking.lean) | Signed box shells | The theorem `pack_at` recovers a signed entry from the radix word whenever its magnitude is within the specified bound. |
+| [`Combinatorics/SignedBoxUnique`](SignedBoxUnique.lean) | Signed box shells | The theorem `address_unique` shows that the signed entries of a selected word determine its radius and its rank within the shell. |
+| [`Combinatorics/SignedBoxBoundary`](SignedBoxBoundary.lean) | Signed box shells | The theorem `position_spec` uses an extremal index to locate the packed word of a supported nonzero vector at its rank. |
+| [`Combinatorics/SignedBoxAddresses`](SignedBoxAddresses.lean) | Signed box shells | The theorem `at_position` represents every nonzero signed array whose canonical encoding passes the support test. |
 | [`Combinatorics/AxisIndex`](AxisIndex.lean) | Array indexing | The theorem `split` recovers all three array indices from the flat address and its bound, with no separate positivity assumptions. |

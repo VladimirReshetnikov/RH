@@ -7563,6 +7563,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/SignedRadius`](Lean/IPRADerivations/Foundations/SignedRadius.lean) | The theorem `radius_spec` computes the largest absolute entry of a nonempty signed vector and an index attaining it. |
 | [`Foundations/SignedRowCongruence`](Lean/IPRADerivations/Foundations/SignedRowCongruence.lean) | The theorem `action_congr` transports equality of integer values through matrix multiplication. The same module treats dot products and row divisibility. |
 | [`DiophantineNumberTheory/QuadraticTraceCongruence`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceCongruence.lean) | The theorem `check_congr` transfers both quadratic support tests between columns that represent the same integers. |
+| [`Combinatorics/SignedBoxUnique`](Lean/IPRADerivations/Combinatorics/SignedBoxUnique.lean) | The theorem `address_unique` shows that the signed entries of a selected word determine its radius and its rank within the shell. |
+| [`Combinatorics/SignedBoxBoundary`](Lean/IPRADerivations/Combinatorics/SignedBoxBoundary.lean) | The theorem `position_spec` uses an extremal index to locate the packed word of a supported nonzero vector at its rank. |
+| [`Combinatorics/SignedBoxAddresses`](Lean/IPRADerivations/Combinatorics/SignedBoxAddresses.lean) | The theorem `at_position` represents every nonzero signed array whose canonical encoding passes the support test. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40373,6 +40376,12 @@ The theorem [`radius_spec`](Lean/IPRADerivations/Foundations/SignedRadius.lean) 
 The theorem [`action_congr`](Lean/IPRADerivations/Foundations/SignedRowCongruence.lean) transports equality of integer values through matrix multiplication. The same module treats dot products and row divisibility.
 
 The theorem [`check_congr`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceCongruence.lean) transfers both quadratic support tests between columns that represent the same integers.
+
+The theorem [`address_unique`](Lean/IPRADerivations/Combinatorics/SignedBoxUnique.lean) shows that the signed entries of a selected word determine its radius and its rank within the shell.
+
+The theorem [`position_spec`](Lean/IPRADerivations/Combinatorics/SignedBoxBoundary.lean) uses an extremal index to locate the packed word of a supported nonzero vector at its rank.
+
+The theorem [`at_position`](Lean/IPRADerivations/Combinatorics/SignedBoxAddresses.lean) represents every nonzero signed array whose canonical encoding passes the support test.
 
 #### Evaluating products and intertwining equations
 
