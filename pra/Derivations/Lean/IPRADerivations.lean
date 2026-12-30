@@ -28944,3 +28944,5 @@ import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.Gaussian
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRotatedKernel
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianWindowShift
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianWindowDyadicOrbit
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCoefficientPeak
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCoefficientPeakInverse

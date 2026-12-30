@@ -7425,6 +7425,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotatedKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotatedKernel.lean) | The formula `rotated_kernel` expresses the aggregate on the original determinant sums using a single circle character in the weights. |
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowShift`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowShift.lean) | The estimate `window_mean_distance` controls the change in a finite average under translation by comparing just the endpoint pairs. |
 | [`Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowDyadicOrbit`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowDyadicOrbit.lean) | The theorem `turn_distance` bounds the discrepancy one turn later on a rational dyadic orbit. The bound holds for every starting index. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeak`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeak.lean) | The theorem `peak_lower` constructs a unit circle sample reaching a rational threshold exceeded by one coefficient. |
+| [`Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeakInverse`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeakInverse.lean) | The theorem `peak_inverse` bounds a reciprocal by two when a polynomial with a unit coefficient approximates the shifted squared magnitude at the selected node. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -39953,6 +39955,10 @@ The formula [`rotated_kernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matri
 The estimate [`window_mean_distance`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowShift.lean) controls the change in a finite average under translation by comparing just the endpoint pairs.
 
 The theorem [`turn_distance`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianWindowDyadicOrbit.lean) bounds the discrepancy one turn later on a rational dyadic orbit. The bound holds for every starting index.
+
+The theorem [`peak_lower`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeak.lean) constructs a unit circle sample reaching a rational threshold exceeded by one coefficient.
+
+The theorem [`peak_inverse`](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/Circle/GaussianCoefficientPeakInverse.lean) bounds a reciprocal by two when a polynomial with a unit coefficient approximates the shifted squared magnitude at the selected node.
 
 #### Evaluating products and intertwining equations
 
