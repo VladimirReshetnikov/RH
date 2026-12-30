@@ -7556,6 +7556,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`DiophantineNumberTheory/QuadraticTraceColumns`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceColumns.lean) | The theorem `z_at` computes the dual column from a signed quotient and a matrix product. |
 | [`Combinatorics/SignedBoxColumns`](Lean/IPRADerivations/Combinatorics/SignedBoxColumns.lean) | The theorem `column_digit` identifies each signed coefficient of a box slot with its digit minus the radius. |
 | [`DiophantineNumberTheory/QuadraticTraceSupport`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceSupport.lean) | The theorem `digit_at` derives the digit formula on two raw columns that pass both congruence tests. |
+| [`ArithmeticFunctions/Ramanujan/TraceBoxSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxSupport.lean) | The theorem `coefficients` recovers the integral coefficients from each accepted slot using the Ramanujan matrix. |
+| [`ArithmeticFunctions/Ramanujan/TraceBoxPairing`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPairing.lean) | The theorem `trace_at` identifies each binary summand for two supported words with the reduced quadratic trace quotient. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -40352,6 +40354,10 @@ The theorem [`z_at`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTrace
 The theorem [`column_digit`](Lean/IPRADerivations/Combinatorics/SignedBoxColumns.lean) identifies each signed coefficient of a box slot with its digit minus the radius.
 
 The theorem [`digit_at`](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceSupport.lean) derives the digit formula on two raw columns that pass both congruence tests.
+
+The theorem [`coefficients`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxSupport.lean) recovers the integral coefficients from each accepted slot using the Ramanujan matrix.
+
+The theorem [`trace_at`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPairing.lean) identifies each binary summand for two supported words with the reduced quadratic trace quotient.
 
 #### Evaluating products and intertwining equations
 
