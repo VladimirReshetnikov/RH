@@ -17,7 +17,8 @@ open_ipra
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalMetric (bounded)
-open GaussianShellTable (valid profile threshold shellF address address_at)
+open GaussianShellDecay (decayF)
+open GaussianShellTable (valid profile threshold address address_at)
 open GaussianShellSeries (regularShells tail)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -50,13 +51,13 @@ theorem input_at (len a b : PTm 2) (r x N c : PTm n)
 
 theorem valid_row (B : PTm 3) (len a b : PTm 2) (r x m : PTm n)
     (h : Γ ⊢[PRAAx] positive b m (pairT r x)) :
-    Γ ⊢[PRAAx] valid one (weight B len one a b) b m (pairT r x) := by
+    Γ ⊢[PRAAx] valid one (weight B len one decayF (GaussianShellDecay.data a b)) b m (pairT r x) := by
   ipra_enter [hi]
   refine .andI ?_ ?_
   · simpa only [Syn.shift,subst_pairT] using h.allOpen.wk.impE hi
   simpa [Syn.shift,inst2,one] using
     weight_bound (Γ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)
-      B len one a b (Syn.shift r) (var 0) (Syn.shift x)
+      B len one decayF (GaussianShellDecay.data a b) (Syn.shift r) (var 0) (Syn.shift x)
 
 theorem profile_row (a b w : PTm 2) (m y r c : PTm n)
     (h : Γ ⊢[PRAAx] growth a b m y r c) :
@@ -66,9 +67,12 @@ theorem profile_row (a b w : PTm 2) (m y r c : PTm n)
   simp only [inst2,one,PTm.subst_succ,PTm.subst_zero]
   exact le_congr (.eqRefl _) (pw_zero _).eqSymm (le_refl one)
 
+def rationalShell (B : PTm 3) (len a b : PTm 2) :=
+  GaussianShellTable.shellF one (weight B len one decayF (GaussianShellDecay.data a b)) a b
+
 theorem regular_shells (B : PTm 3) (len a b : PTm 2) (x N c : PTm n)
     (h : Γ ⊢[PRAAx] input len a b x N c) :
-    Γ ⊢[PRAAx] regularShells (shellF one (weight B len one a b) a b) (address len) x := by
+    Γ ⊢[PRAAx] regularShells (rationalShell B len a b) (address len) x := by
   refine .allI ?_
   rw [address_at]
   exact GaussianShellTable.regular _ _ _ _ _ _
@@ -76,7 +80,7 @@ theorem regular_shells (B : PTm 3) (len a b : PTm 2) (x N c : PTm n)
 
 theorem row_bound (B : PTm 3) (len a b : PTm 2) (r p x N c : PTm n)
     (h : Γ ⊢[PRAAx] input len a b x N c) (hr : Γ ⊢[PRAAx] le (fstT x) r) :
-    Γ ⊢[PRAAx] bounded (ap2 (shellF one (weight B len one a b) a b) p
+    Γ ⊢[PRAAx] bounded (ap2 (rationalShell B len a b) p
       (inst2 (address len) r x)) one (unit r) := by
   rw [address_at]
   have cert := input_at len a b r x N c h
@@ -87,7 +91,7 @@ theorem row_bound (B : PTm 3) (len a b : PTm 2) (r p x N c : PTm n)
 
 theorem geometric (B : PTm 3) (len a b : PTm 2) (x N c : PTm n)
     (h : Γ ⊢[PRAAx] input len a b x N c) :
-    Γ ⊢[PRAAx] tail (shellF one (weight B len one a b) a b) (address len) (fstT x) x := by
+    Γ ⊢[PRAAx] tail (rationalShell B len a b) (address len) (fstT x) x := by
   ipra_enter [hr,_hp] with [h] using [subst_fstT]
   exact row_bound B len a b (var 1) (var 0) _ _ _ h hr
 
