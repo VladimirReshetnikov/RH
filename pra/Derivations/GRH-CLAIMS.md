@@ -48576,3 +48576,9 @@ positivity of the window (the scalar inequality from the determinant branch).
    (`CertifiedLowerBound`, `TwistTail`, `TwistCertifiedLower`). For complex characters, the quartic
    readback and orthogonality (`QuarticCharacter`, `QuarticOrthogonality`) and the Gaussian residual
    inequality (`GaussianEval`) are checked. The analytic bounds `|Û(χ) − F_χ(u)| ≤ ε` remain open.
+
+### Wave 64 — Beta-kernel and series certificates & Voronoi package (100% `Analysis/Beta/` `86/86` & `Analysis/Series/` `31/31`, `grh=0`)
+
+- [`Foundations/BetaKernelAndSeriesBudgets.lean`](Lean/IPRADerivations/Foundations/BetaKernelAndSeriesBudgets.lean): 6 pure `Foundations/` theorems (`[propext, Quot.sound]`, `grh=0`, `anal=0`, no `pw`/`ind`, closure `88`).
+- [`Analysis/Logarithm/PositiveAxis/Bounds/BetaKernelAndSeriesCertificates.lean`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/BetaKernelAndSeriesCertificates.lean): 17 theorems (`11 + 6` `CorrectedGramData`, `[propext, Classical.choice, Quot.sound]`, `grh=0`, closure `4923`).
+- [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiBetaAndSeriesPackage.lean`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/GeneralRankVoronoiBetaAndSeriesPackage.lean): 6 theorems (`[propext, Classical.choice, Quot.sound]`, `grh=0`, closure `7782`, `+49` over Wave 63), reaching **100% `grh=0` coverage** of both `Analysis/Beta/` (`86/86`) and `Analysis/Series/` (`31/31`).

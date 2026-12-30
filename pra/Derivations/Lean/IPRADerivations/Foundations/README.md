@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **806 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **807 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -770,6 +770,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 - [Dyadic-logarithm and rounded-prime-rate budgets](DyadicLogAndRoundedRateBudgets.lean) collects pure `Foundations/` helpers for triple denominator positivity, factor-four scaling, precision guard scaling, and signed rounded-pair nonpositivity transfer (`[propext, Quot.sound]`, `grh=0`, `anal=0`).
 - [Clipped-valuation and cyclotomic-average charge guards](ClippedValuationAndAverageBudgets.lean) collects pure `Foundations/` helpers for degree, cap, denominator, and factor charge guards (`lt_charge_guard_of_deg_le`, `lt_charge_guard_of_cap_le`, `one_le_of_two_le`, `lt_charge_guard_of_le`, `one_le_charge_factor`, `lt_charge_guard_of_denom_le`).
 - [Cyclotomic-line and matrix-Horner arithmetic budgets](CyclotomicLineAndHornerBudgets.lean) collects pure `Foundations/` helpers for three-step transitivity, strict-upper-bound chaining, pairwise `2 ≤ N` weakening, quadrupling precision guards, interval widening, and positivity propagation.
+- [Beta-kernel and series arithmetic budgets](BetaKernelAndSeriesBudgets.lean) collects pure `Foundations/` cross-bound and denominator-positivity helpers in `norm_from_distance` factor order (`le_harmonic_prefix_cross`, `le_recip_square_prefix_cross`, `le_harmonic_prefix_slack`, `one_le_mul_three_pos`, `one_le_mul_pair_pos`, `le_beta_remainder_slack`).
 - [Right-half-plane logarithm and Mercator arithmetic budgets](RightHalfPlaneAndMercatorBudgets.lean) collects pure `Foundations/` helpers for compact right-half-plane and half-disk cross-bound normalization, factorial-power and radius slack, right-one positivity, and relative-step `4 * H ≤ A` monotonicity.
 - [Weighted shift and constant-factor valuation budgets](WeightedShiftAndConstantBudgets.lean) collects pure `Foundations/` add-succ bounds, nonneg-scaled negative-product monotonicity, and zero column-shift cost helpers at arbitrary arity `n` (6 theorems, `0` `Analysis/`/`AnalyticNumberTheory/`/`GRH/` imports, `[propext, Quot.sound]`).
 - [Factorized valuation budgets and product bounds](FactorizedValuationBudgets.lean) combines three signed valuation estimates, reassociates exponents, and derives p < N + AB + 1 from p ≤ AB.
