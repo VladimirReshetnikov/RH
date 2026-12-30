@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,038 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,039 Lean modules** on 29 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -976,6 +976,8 @@ The theorem [`selected_divisor_one`](SpreadIndexUnitDivisor.lean) propagates zer
 The phase columns give a positive integer Gram determinant by [`phase_gram_integer`](OrdinaryQueryPhaseIntegral.lean). Its upper bound uses the source allowance and the cyclic differences at the selected rank.
 
 For the coset selection, [`coset_lattice_nonnegative`](OrdinaryQueryCosetIntegral.lean) makes the entire scheduled index available for reducing the shift. The resulting `coset_multiplier_direct` bounds the multiplier order without an added index term.
+
+By [`unit_special_primes`](OrdinaryQuerySpecialPrimes.lean), deleting both special residue classes from the two weighted prime sums can only increase their signed difference.
 
 [Compute the positive twist integer](OrdinaryQueryTwistProduct.lean) from the query.
 For `q.N ≥ 100` under the supply guard its value lies between
