@@ -3476,6 +3476,36 @@ $$
 The first argument of $W$ changes. Dropping this translation would
 require an additional invariance property.
 
+### Applying the marked projector to class values
+
+Let $N$ be the order of the simultaneous group. The
+[two primary tensor seeds](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimaryKernel.lean)
+determine one [coefficient program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedCoefficients.lean)
+$\alpha$ independent of the choice of regular witness. Put
+$P(s,v)=\alpha(s^{-1}v)$. For a table of rational class observations
+$W$ and an additional parameter $a$, write $A_j(v,k)=W(c_{j,0}(v),k,a)$.
+The [projection formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClassProjection.lean) is
+$$
+   (P A_j)(s,k)=\sum_t \alpha(t)\,W(c_j(t,s),k,a).
+$$
+Indeed, [substitution of $v=ts$](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCentralProjection.lean)
+uses $\alpha(s^{-1}ts)=\alpha(t)$. The matrix is symmetric and
+idempotent. Both lifted radical sums
+[annihilate the projected table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectedCancellation.lean)
+at every width from $1$ to $d-1$. These identities hold at every lookup cutoff.
+
+For a complete cutoff, $c_{j,0}(i)=c_{r,0}(l)$ implies
+[$(P A_j)(i,k)=(P A_r)(l,k)$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectedIndex.lean).
+The [kernel comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelOrbit.lean)
+uses invariance of the relative rank under simultaneous left translation.
+This works even for a coefficient without conjugation invariance.
+
+The projection formula uses $\alpha$ before the factor $N$. The marked
+construction leaves the other slots unrestricted. Identifying its use in
+the determinant argument still requires checking the conditions imposed
+on all slots by the [source projector](../../grh/Lean/grh/src/New/UpperBound/Objects/LabelsAndIndexTypes.lean)
+or proving the needed estimates for the marked construction directly.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
