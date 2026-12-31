@@ -3118,6 +3118,31 @@ now supplies both calculations for [a pair of points and its computed entry](Lea
 The support tests are obtained separately. Comparing the translated
 columns also requires the row selectors to agree on the two inputs.
 
+### Replacing the action by the indexed entry
+
+For a mask that reads only [the row and the rank](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicDiagonalMod.lean),
+the selected signs agree automatically. For a program with access to the
+whole input the [operator comparison](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxOperatorCongruence.lean)
+asks for equality of its mask values. On every prime power the two
+[regular matrices](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxMovedCongruence.lean)
+give congruent [two-sided actions](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicOperatorMod.lean).
+Patch these at the working modulus and [compare their output columns](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticPatchedColumns.lean)
+at the smaller support modulus $PCM^2$.
+
+For an arbitrary column the [support tests](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxLocalComparison.lean)
+are equivalent. Thus the [finite Fourier mean](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxTranslatedEstimate.lean)
+of the representative estimates the original indicator with the
+original error bound. For occupied pairs both [signed root samples](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxBinarySamples.lean)
+agree exactly at every precision. Equality of the two Fourier means
+is unnecessary for these estimates.
+
+The [computed entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingRepresentativeList.lean)
+depends on the two points and the arithmetic level. Both shell
+addresses and both observation precisions remain free. In the
+[projected query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRepresentative.lean)
+the level can depend on the cutoff alone while the two points
+can use the simultaneous class lists.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

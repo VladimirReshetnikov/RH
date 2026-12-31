@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 526 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 527 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -283,6 +283,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/QuadraticSignatureWeights`](QuadraticSignatureWeights.lean) | Quadratic orders | Theorems `slot_signs_at` and `slot_unit_weights` compute the product of two signature signs in row order and prove its residue is one modulo two. |
 | [`Algebra/QuadraticCongrRestriction`](QuadraticCongrRestriction.lean) | Quadratic orders | Theorems `congr_restrict` and `scaled_congr_restrict` reduce a quadratic congruence modulo a positive integer to any divisor, leaving the scale fixed. |
 | [`Algebra/QuadraticRectangleMod`](QuadraticRectangleMod.lean) | Quadratic orders | Theorem `rect_mod_restrict` reduces the entrywise congruence of two rectangular arrays over a quadratic order to a divisor of the modulus. |
+| [`Algebra/QuadraticTileMod`](QuadraticTileMod.lean) | Quadratic orders | Theorems `tile_rect_mod` and `product_rect_mod` restrict congruences to blocks and transfer them to entries of a rectangular product. |
 | [`Algebra/QuadraticResiduePacking`](QuadraticResiduePacking.lean) | Quadratic orders | Theorems `pack_residues` and `pack_residue_matrix` encode a rectangular array modulo K by one base K² digit per cell and recover every word in range. |
 | [`Algebra/QuadraticRectangleBound`](QuadraticRectangleBound.lean) | Quadratic orders | Theorem `rect_equal_of_mod` recovers exact equality of two arrays with signed components bounded by b from congruence modulo 2b+1. |
 | [`Algebra/QuadraticRectanglePair`](QuadraticRectanglePair.lean) | Quadratic orders | Theorems `pack_pair_bound` and `pack_pair_iff` encode two M by N quadratic residue matrices in 4MN digits and characterize equality of the resulting labels. |

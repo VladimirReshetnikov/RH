@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryMovingTrace
 open_ipra
 open OrdinaryTraceOrder (binaryIndex ternaryIndex level_conductor)
 open OrdinaryTwistParameter (coefficient)
-open Ramanujan.TraceBox (LevelData unitaryFactors subst_unitaryFactors workingModulus
+open Ramanujan.TraceBox (unitaryFactors subst_unitaryFactors workingModulus
   digit_modulus_positive working_base_positive translationIndex translationRep residueLeft residueRight
   targetPoint sourcePoint listedActions listed_actions)
 open SpreadNeighborOrdinaryConductor (conductor)
@@ -43,8 +43,7 @@ def pointEvaluation (F G f g : PTm 2) (d X U V D t R u M y B s i v j q p n₀ : 
 theorem point_evaluation (f g : PTm 2) (y B s i v j q p n₀ : PTm 1)
     (res : Γ ⊢[PRAAx] rem d (num 18480) ≐ num 9239)
     (a₁ : Γ ⊢[PRAAx] movingPoint F d X U D t) (a₂ : Γ ⊢[PRAAx] movingPoint G d X V R u)
-    (data : let a := succ (binaryIndex X); let b := ternaryIndex X
-            LevelData Γ (coefficient d) (conductor a b) M (a+b+num 3) π) :
+    (data : traceLevel Γ d X M π) :
     Γ ⊢[PRAAx] pointEvaluation F G f g d X U V D t R u M y B s i v j q p n₀ π := by
   let a := succ (binaryIndex X)
   let b := ternaryIndex X

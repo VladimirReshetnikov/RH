@@ -19,7 +19,7 @@ open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryInvolutionQueryRule (Request)
 open OrdinaryInvolutionQueryRule.Request (movingOrder)
-open OrdinaryMovingTrace (movingPoint moving_level principalNorm pointEvaluation point_evaluation)
+open OrdinaryMovingTrace (movingPoint moving_level traceLevel principalNorm pointEvaluation point_evaluation)
 open TerminalLiftLevel (generator)
 
 def queryEvaluation (r : Request) (h : PTm 1) (F G f g : PTm 2)
@@ -31,6 +31,15 @@ def queryEvaluation (r : Request) (h : PTm 1) (F G f g : PTm 2)
 
 variable {F G : PTm 2} {U V D t R u : PTm 1}
 
+theorem trace_level_of_supply (r : Request) (h : PTm 1)
+    (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
+    let s := r.movingInputs
+    let a := movingOrder h
+    traceLevel [r.supplyGuard h] s.twist cutoffCoordinate (principalNorm s cutoffCoordinate a)
+      (generator s cutoffCoordinate a) :=
+  moving_level r.movingInputs cutoffCoordinate (movingOrder h) (query_modulus r)
+    (r.supply_sources h) Prf.hyp0.andE₂.andE₂ Prf.hyp0.andE₂.andE₁ (query_twist_residue r hN).wk
+
 theorem evaluation_of_supply (r : Request) (h : PTm 1) (f g : PTm 2)
     (y B s i v j q p n₀ : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
@@ -39,8 +48,7 @@ theorem evaluation_of_supply (r : Request) (h : PTm 1) (f g : PTm 2)
       r.supplyGuard h] ⊢[PRAAx] queryEvaluation r h F G f g U V D t R u y B s i v j q p n₀ := by
   intro d
   have res := query_twist_residue r hN
-  have level := moving_level r.movingInputs cutoffCoordinate (movingOrder h) (query_modulus r)
-    (r.supply_sources h) Prf.hyp0.andE₂.andE₂ Prf.hyp0.andE₂.andE₁ res.wk
+  have level := trace_level_of_supply r h hN
   exact point_evaluation f g y B s i v j q p n₀ res.wk.wk.wk Prf.hyp0.wk Prf.hyp0 level.wk.wk
 
 theorem dominates.point_evaluation {M : PRAModel} {z : M.V} (dom : dominates M z)
@@ -52,6 +60,7 @@ theorem dominates.point_evaluation {M : PRAModel} {z : M.V} (dom : dominates M z
   of_derivation (ipra_uses [source,target,dom.ordinary_supply RHEndpointUnit.cutoff])
     (evaluation_of_supply rankRequest rankRequest.tailOrder f g y B s i v j q p n₀ (le_add_left _ _))
 
+#print axioms trace_level_of_supply
 #print axioms evaluation_of_supply
 #print axioms dominates.point_evaluation
 
