@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,439 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,441 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -836,6 +836,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingEnergyWeight`](Fillings/GaussianFillingEnergyWeight.lean) | Selected minors | Theorem `energyProduct_le_weight` uses the sum of the energy bounds and the full diagram degree to bound the product. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingGain`](Fillings/GaussianFillingGain.lean) | Selected minors | Theorems `squaredGain_energyProduct` and `squaredGain_of_energyProduct` prove a matrix gain bound for grouped inputs on all retained fillings. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingExponential`](Fillings/GaussianFillingExponential.lean) | Selected minors | Theorems `squaredGain_weight` and `squaredGain_exponential` bound the full matrix using one weight or one finite exponential observation at the total mass scale. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianScaleCancellation`](Matrices/GaussianScaleCancellation.lean) | Gaussian matrices | Theorems `squaredGain_cancel_scale` and `squaredGain_scale_ratio` absorb a squared growth factor using the reciprocal in the scalar multiplier. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingNormalized`](Fillings/GaussianFillingNormalized.lean) | Selected minors | Theorem `squaredGain_normalized` bounds the retained operator after scaling by a rational radius divided by a positive partial exponential sum. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLastRowGrouping`](Determinants/Expansions/GaussianScalarDeterminantLastRowGrouping.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Groups the actual scalar Leibniz sum by the last row column and binds the grouped terms to the corresponding inserted words. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLastRowProduct`](Determinants/Expansions/GaussianScalarDeterminantLastRowProduct.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Splits the actual original term product into the last row entry and the product of the smaller word on the actual column-deleted minor. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLaplace`](Determinants/Expansions/GaussianScalarDeterminantLaplace.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Proves the full signed last-row expansion of the actual scalar determinant into the determinants of its actual column-deleted matrices. |

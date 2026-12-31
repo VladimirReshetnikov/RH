@@ -1,6 +1,6 @@
 # `Analysis/Euler` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 446 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 448 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -362,6 +362,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Euler/Integration/GaussianEulerIntegrandName`](Integration/GaussianEulerIntegrandName.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Constructs the actual Gaussian Euler integrand name from the rational logarithm and factorial exponential. |
 | [`Analysis/Euler/Integration/GaussianNamedEulerIntegrand`](Integration/GaussianNamedEulerIntegrand.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Evaluates the original Euler integrand formula on a fixed regular complex input name and proves agreement with the encoded-rational integrand when the input names agree. |
 | [`Analysis/Euler/Integration/Decay/GaussianEulerDecayOrder`](Integration/Decay/GaussianEulerDecayOrder.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Checks independent original decay order for exact rational time comparisons and binds its nonnegative representative. |
+| [`Analysis/Euler/Integration/Decay/GaussianEulerDecayLowerCut`](Integration/Decay/GaussianEulerDecayLowerCut.lean) | Exponential decay | Theorems `order` and `dyadic` give lower dyadic cuts for the decay evaluator with a prescribed error. |
+| [`Analysis/Euler/Integration/Decay/GaussianRadialSplit`](Integration/Decay/GaussianRadialSplit.lean) | Exponential decay | Theorems `cross` and `decay_product` split Gaussian decay at a rational radius and identify both products of exponential names. |
 | [`Analysis/Euler/PositiveAxis/HalfDecay/GaussianEulerHalfDecayReference`](PositiveAxis/HalfDecay/GaussianEulerHalfDecayReference.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Extracts a nonnegative scalar half-decay observation and compares it to the literal evaluator and grid rows. |
 | [`Analysis/Euler/Integration/Decay/GaussianEulerDecayFactorBounds`](Integration/Decay/GaussianEulerDecayFactorBounds.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Binds the original Euler integrand decay factor to the exact positive exponential inverse and transfers its estimates. |
 | [`Analysis/Euler/Integration/Decay/GaussianEulerDecayLowerEnvelope`](Integration/Decay/GaussianEulerDecayLowerEnvelope.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves a lower value of one ninth for the original decay at rational times at most two, retaining just the requested observation tolerance. |

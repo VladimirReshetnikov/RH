@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **471 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Euler integrals and logarithmic/power exhaustion machinery supporting Gamma, Beta, and Stirling estimates.
+This directory contains **473 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Euler integrals and logarithmic/power exhaustion machinery supporting Gamma, Beta, and Stirling estimates.
 
 For positive rational `u` and `Re(s) = 1/2`, the
 [squared modulus of the Mellin power](Integration/GaussianMellinPowerNorm.lean)
@@ -25,7 +25,7 @@ The [rescaling](Integration/GaussianMellinReciprocalScaledNorm.lean) and
 | `Derivatives/` | 10 | Derivative estimates for Euler integrals. |
 | `ExponentialSubstitution/` | 12 | Compact kernels, logarithmic grids, and improper exhaustion under exponential substitution. |
 | `HarmonicLogarithms/` | 15 | Use [one factorial denominator](HarmonicLogarithms/Algebra/HarmonicCommonScale.lean) to compare [harmonic samples](HarmonicLogarithms/Algebra/HarmonicLogSample.lean). Bound [consecutive increments](HarmonicLogarithms/Algebra/HarmonicLogIncrement.lean) by endpoint reciprocals. Prove [product and power laws](HarmonicLogarithms/Algebra/SampledIntegerLogarithm.lean) with explicit error bounds. Also covers monotone meshes, logarithm names, and quadratic bounds. |
-| `Integration/` | 102 | Decay bounds, incomplete Euler integrals (including integer values), integration by parts, and parameter handling. |
+| `Integration/` | 104 | Decay bounds, incomplete Euler integrals (including integer values), integration by parts, and parameter handling. |
 | `Logarithms/` | 52 | Compact quadrature, improper logarithmic integrals, exhaustion, and parameter rates. |
 | `PositiveAxis/` | 184 | Power charts, sharp rates, lower bounds, unit kernels, unit substitutions, and unit time. [Bound later inverse-power samples using one observation](PositiveAxis/PositiveScaling/GaussianTimeEnvelope.lean). |
 | `PowerScaling/` | 30 | Quadrature, exhaustion, observation estimates, and named power-scaled Euler formulas. |

@@ -1,6 +1,6 @@
 # `Analysis/Exponential` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 138 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 140 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -84,6 +84,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Exponential/PositiveAxis/FiniteEstimates/GaussianPositiveExponentialOrder`](PositiveAxis/FiniteEstimates/GaussianPositiveExponentialOrder.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves positive-axis order for each original finite scalar exponential sum. |
 | [`Analysis/Exponential/PositiveAxis/NamedValues/GaussianNamedPositiveExponentialOrder`](PositiveAxis/NamedValues/GaussianNamedPositiveExponentialOrder.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Transfers actual finite nonnegative-axis exponential order to the original names at independent precisions. |
 | [`Analysis/Exponential/PositiveAxis/FiniteEstimates/GaussianSignedRealExponentialOrder`](PositiveAxis/FiniteEstimates/GaussianSignedRealExponentialOrder.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves signed real-axis order for the unchanged exponential names at every comparable rational input. |
+| [`Analysis/Exponential/PositiveAxis/FiniteEstimates/GaussianExponentialSumBound`](PositiveAxis/FiniteEstimates/GaussianExponentialSumBound.lean) | Finite estimates | Theorems `bounded_sum` and `bounded_double` bound an exponential partial sum at the sum of two arguments by the product of the separate bounds. |
+| [`Analysis/Exponential/PositiveAxis/NamedValues/GaussianFiniteExponentialLower`](PositiveAxis/NamedValues/GaussianFiniteExponentialLower.lean) | Exponential names | Theorems `readback`, `numerator_positive` and `order` give the positive fraction computed by the finite sum and compare it with the original exponential. |
 | [`Analysis/Exponential/PositiveAxis/NamedValues/GaussianRealExponentialPositiveIncrement`](PositiveAxis/NamedValues/GaussianRealExponentialPositiveIncrement.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves order under a nonnegative real named increment for the original exponential programs with independently requested observations. |
 | [`Analysis/Exponential/PositiveAxis/NamedValues/GaussianRealExponentialCompactLower`](PositiveAxis/NamedValues/GaussianRealExponentialCompactLower.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Derives the explicit positive lower bound with one observation error for the original exponential of a real name in a fixed disk. |
 | [`Analysis/Exponential/PositiveAxis/NamedValues/GaussianSignedNameExponentialOrder`](PositiveAxis/NamedValues/GaussianSignedNameExponentialOrder.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Lifts exact per-sample signed real input order to independent observation order for the original exponential. |

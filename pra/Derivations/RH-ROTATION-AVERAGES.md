@@ -4006,6 +4006,19 @@ has squared gain at most (∏ⱼ Fⱼ) (C/Z)^D P/B. This estimate applies
 to the actual finite partial sum, so a single scalar bound suffices
 for all input vectors.
 
+**Finite normalization of the matrix.** Write Sₖ for the exponential
+series through degree K. For x ≥ 0 the [finite product comparison](Lean/IPRADerivations/Analysis/Exponential/PositiveAxis/FiniteEstimates/GaussianExponentialSumBound.lean)
+gives Sₖ(2x) ≤ Sₖ(x)². The [exact fraction](Lean/IPRADerivations/Analysis/Exponential/PositiveAxis/NamedValues/GaussianFiniteExponentialLower.lean)
+for Sₖ(x) is at least one. If twice x dominates the scaled mass,
+multiplying by (a/b)/Sₖ(x) therefore leaves the
+[squared gain](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingNormalized.lean)
+bounded by the row factorial coefficient times the degree scale
+and (a/b)². For H = 2(L+1) take x = LR/(HQ) and use a
+[lower dyadic cut](Lean/IPRADerivations/Analysis/Euler/Integration/Decay/GaussianEulerDecayLowerCut.lean)
+of exp(−R/(HQ)) for a/b. The
+[product of the two exact decay names](Lean/IPRADerivations/Analysis/Euler/Integration/Decay/GaussianRadialSplit.lean)
+is equivalent to exp(−R/(2Q)).
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

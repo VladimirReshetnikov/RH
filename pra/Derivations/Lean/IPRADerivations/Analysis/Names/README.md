@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **171 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Regular Cauchy/rational names infrastructure: approximation, apartness, arithmetic, branches, differences, finite sums/products, order, rates, right-half-plane certificates, and scaling.
+This directory contains **172 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Regular Cauchy/rational names infrastructure: approximation, apartness, arithmetic, branches, differences, finite sums/products, order, rates, right-half-plane certificates, and scaling.
 
 ## Subdirectories
 
@@ -17,7 +17,7 @@ This directory contains **171 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `FiniteOperations/` | 46 | Finite sums and finite products of regular names. |
 | `GoldenRatio/` | 6 | Regular-name constructions for the golden ratio. |
 | `ImaginaryParts/` | 4 | Imaginary-part extraction and bounds. |
-| `Order/` | 7 | Order comparisons on regular names. |
+| `Order/` | 8 | Order comparisons on regular names. |
 | `Rates/` | 51 | Scaling, moduli, transport, order, perturbations, and difference quotients. |
 | `RightHalfPlane/` | 8 | Right-half-plane regular-name certificates. |
 | `Scaling/` | 3 | Rate and magnitude scaling. |
