@@ -29724,3 +29724,12 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticePresentation
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPointLattice
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPointDual
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPointCovering
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockTraceDiagonal
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceUnitEnergy
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalUnitColumnEnergy
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameError
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFillUnitColumns
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRegularProductColumns
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFillUnitFrames
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPointUnitFrame
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPointShortFrame

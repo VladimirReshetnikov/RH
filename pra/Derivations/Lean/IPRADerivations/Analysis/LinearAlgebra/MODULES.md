@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,216 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,225 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2080,6 +2080,15 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalPointLattice`](Gram/RationalPointLattice.lean) | Gram matrices | Theorems `point_approx` and `point_basis_at` compute one basis from finite local data and prove that it spans the prescribed lattice at every prime. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointDual`](Gram/RationalPointDual.lean) | Gram matrices | Theorems `integral_inverse_of_pullback` and `point_dual` transfer the inverse denominator bound from a trace form to the lattice of a point. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointCovering`](Gram/RationalPointCovering.lean) | Gram matrices | Theorems `point_error` and `point_integral` construct a column of bounded squared error belonging to the prescribed lattice at every prime. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockTraceDiagonal`](Matrices/RationalBlockTraceDiagonal.lean) | Trace bounds | Theorem `trace_block_sum` expresses a rational matrix trace as a sum of the traces of its diagonal blocks. |
+| [`Analysis/LinearAlgebra/Gram/RationalTraceUnitEnergy`](Gram/RationalTraceUnitEnergy.lean) | Gram matrices | Theorem `gram_trace_at_unit` identifies the trace of a diagonal block of the Gram operator with the energy of the corresponding unit column. |
+| [`Analysis/LinearAlgebra/Gram/RationalUnitColumnEnergy`](Gram/RationalUnitColumnEnergy.lean) | Gram matrices | Theorem `hsNormSq_unit_columns` computes the squared Hilbert–Schmidt norm of a rectangular regular matrix by summing one column energy per block column. |
+| [`Analysis/LinearAlgebra/Gram/RationalFrameError`](Gram/RationalFrameError.lean) | Gram matrices | Theorem `frame_error` bounds the squared distance from a scalar matrix by the sum of the error bounds on the algebra units. |
+| [`Analysis/LinearAlgebra/Gram/RationalFillUnitColumns`](Gram/RationalFillUnitColumns.lean) | Gram matrices | Theorems `fillUnits_regular` and `fillUnits_column` extend prescribed columns by regular multiplication and recover them by evaluation at the units. |
+| [`Analysis/LinearAlgebra/Local/RationalRegularProductColumns`](Local/RationalRegularProductColumns.lean) | Local matrices | Theorem `integral_product_of_unit_images` proves local integrality of a regular product from its action on the algebra units. |
+| [`Analysis/LinearAlgebra/Gram/RationalFillUnitFrames`](Gram/RationalFillUnitFrames.lean) | Gram matrices | Theorem `localFrame_of_fillUnits` gives local membership of a regular matrix from the prescribed columns before proving invertibility. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointUnitFrame`](Gram/RationalPointUnitFrame.lean) | Gram matrices | Theorems `pointFrame_local` and `pointFrame_error` construct a regular frame belonging to every prescribed local lattice and bound its distance from a scalar matrix. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointShortFrame`](Gram/RationalPointShortFrame.lean) | Gram matrices | Theorem `short_point_closed` derives an invertible regular frame with integral Gram operator and bounded squared norm for every finitely supported isometric point with an integral dual witness and sufficient scale. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalizedDenominator`](Local/RationalLocalizedDenominator.lean) | Local matrices | Theorem `allLocalized_of_integral` constructs a denominator outside every prime ideal over p for any column integral at p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalScaleDescent`](Local/RationalLocalScaleDescent.lean) | Local matrices | Theorem `cancel_next_scale` removes one power of p from a scaled matrix that vanishes modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalization`](Local/RationalLocalization.lean) | Local matrices | Theorem `integral_iff_allLocalized` tests integrality at p by denominators in the order outside each prime ideal above p. It also works when the residue algebra has nilpotents. |

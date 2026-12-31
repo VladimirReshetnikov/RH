@@ -2703,9 +2703,34 @@ $E=2Um(m+1)C$ of $U$ covering bounds, then $E<\lambda^2$ and
 $$\|Y\|_{\mathrm{HS}}^2\le 2(m\lambda^2+E)\le 4Um^4C^2.$$
 At $m=2fU$ the last term is at most $2U(6C(fU)^2)^2$.
 Thus the [norm estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCoveringRadius.lean)
-fits the existing trace budget with $C=Pd$. Constructing a regular
-matrix with this error bound and the required local integrality
-is a separate step.
+fits the existing trace budget with $C=Pd$.
+
+### A short frame with an integral Gram operator
+
+Take $W=I_U\otimes H$, where $H$ is a trace metric in a basis
+of size $h$ starting with the unit. Let $m=Uh$. For any regular
+matrix $A$ of this size,
+$$\|A\|_{\mathrm{HS},W}^2=\sum_{j<U}\|A e_{jh}\|_W^2.$$
+Indeed each [diagonal block](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTraceDiagonal.lean)
+of $A^\dagger A$ acts by multiplication. Its trace is the
+[trace pairing at the unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceUnitEnergy.lean),
+giving the [sum over unit columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalUnitColumnEnergy.lean).
+
+Approximate $\lambda e_{jh}$ in the common lattice for each
+$j<U$. Split each answer into blocks of height $h$ and use the
+[corresponding multiplication matrices](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFillUnitColumns.lean)
+to obtain $Y$. The unit columns of $g_p^{-1}Y$ are integral at
+$p$, hence so is the [whole product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRegularProductColumns.lean).
+This [local membership](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFillUnitFrames.lean)
+holds before proving invertibility.
+
+Applying the [trace identity to the error](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameError.lean)
+$Y-\lambda I$ gives the [required bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointUnitFrame.lean)
+$2Um(m+1)C$. For $U\ge 1$ and $UC\ge 5$ this proves invertibility
+at $\lambda=mUC$. The [closed frame theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointShortFrame.lean)
+also proves integrality of $Y^\dagger Y$ by testing it at every
+prime. The norm bound is independent of the point. The codes of
+the frame and its inverse may still depend on it.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
