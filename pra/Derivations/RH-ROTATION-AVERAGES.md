@@ -3651,6 +3651,21 @@ positivity of the rate denominators. The initial energy bound,
 growth, branching and final approximation with its error allowance
 remain to be proved for concrete matrix programs.
 
+### Rank loss from repeated columns
+
+For a rational matrix $W$ with $k$ columns, suppose every column
+comes with $N$ distinct positions in $W$ where its value is repeated.
+Then $N\operatorname{rank}(W)\le k$. The
+[selected columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedColumnSeparation.lean)
+have a left inverse, so the positions attached to different selected
+columns are disjoint. Mapping a selected position and a copy number to
+their column index gives the
+[bounded injection](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFreeColumnRank.lean).
+This argument also works for a free action on the column indices
+that preserves their values. Applying the bound to a subspace of
+unwanted translates still requires the specific copying maps and a
+count of their distinct images.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

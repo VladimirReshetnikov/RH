@@ -30069,3 +30069,5 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDirectHeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftSingleJet
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftSingleRate
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSingleResponse
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSelectedColumnSeparation
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFreeColumnRank
