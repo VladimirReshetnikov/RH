@@ -3618,6 +3618,39 @@ supported on just one block, the
 [one-block estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisShortUpper.lean)
 can avoid the factor $c$ when the required correspondence holds.
 
+### Observing an actual translated point
+
+The [translated source checks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTranslatedSources.lean)
+allow a response for each row, column and group element. They
+place no invariance requirement on the final point. If the $X$
+support weights have a separate image bound $B\le H$, then
+[their total coordinate mass](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCoefficientMass.lean)
+is at most $2XB$. A bound $2XB\le 2^Y$ suffices at every embedding
+for the allotted mass with logarithmic parameter $Y$.
+The [same generator samples](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCoefficientPrecision.lean)
+at precision $E\ge GD$ supply both the stronger pure estimate
+and the generator check at $D$. For the auxiliary columns the
+[short allowance check](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDirectHeight.lean)
+uses the scale times the binary length of the squared norm bound above.
+
+The [path matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalClassPaths.lean)
+for a single translate is the filling matrix times the transpose
+of that response evaluated at the embedding. This is an equality of
+the matrix codes. The [observation test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTranslatedTests.lean)
+can use this formula while the jet and branching programs still have
+access to the entire packet.
+
+Use [one rational matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSingleJet.lean)
+at each step for both the recurrence and its growth estimate.
+Their difference is identically zero. This discharges the local
+error bounds and leaves the [quoted growth comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSingleRate.lean)
+only on the vector reaching each step. The
+[response theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSingleResponse.lean)
+reads the tuple count at the original parameter and uses the
+positivity of the rate denominators. The initial energy bound,
+growth, branching and final approximation with its error allowance
+remain to be proved for concrete matrix programs.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
