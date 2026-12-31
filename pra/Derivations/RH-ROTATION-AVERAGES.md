@@ -2664,6 +2664,31 @@ adds at most $4jC$ at rank $j$. The
 is $2m(m+1)C$. The two passes use the existing
 [primitive recursion with a changing parameter](Lean/IPRADerivations/Foundations/DemandRecursion.lean).
 
+### One lattice for all the local conditions
+
+Take a family of rational bases $g_p$ equal to the identity for
+$p>D$. Choose a positive integer $a$ clearing the inverses through
+$D$. [Patch the matrices](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointLattice.lean)
+$g_p/a$ through $D+a$ to obtain $Z$ such that $g_p/a-Z$ is
+integral at $p$. Above this cutoff the same assertion follows
+because $g_p=I$, $p>a$ and the patch is integral there.
+
+The columns of $[aI\mid aZ]$ belong to the lattice of $g_p$
+at every prime. Conversely $g_p=aI(g_p/a-Z)+aZ$. Extracting
+a [basis $B$ of the column lattice](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticePresentation.lean)
+therefore makes both $g_p^{-1}B$ and $B^{-1}g_p$ integral at $p$.
+
+Now suppose $g_p$ preserves a trace metric $W$ and an integral
+dual witness supplies $C W^{-1}$ integral. Put $G=B^\top WB$.
+For each $p$ we have
+$$C G^{-1}=(B^{-1}g_p)(C W^{-1})(B^{-1}g_p)^\top.$$
+The [inverse bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointDual.lean)
+follows by testing the entries at all primes. Apply the
+[covering construction](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointCovering.lean)
+to $B^{-1}x$ in the metric $G$. Its output $z$ gives a single
+column $Bz$ in all the prescribed local lattices with
+$\lVert x-Bz\rVert_W^2\le 2m(m+1)C$.
+
 ### Invertibility from the covering estimate
 
 For a matrix $Y$ and an isometry $A$ of a positive definite form,

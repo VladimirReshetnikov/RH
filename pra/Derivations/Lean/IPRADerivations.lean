@@ -29720,3 +29720,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticRamification
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCompressedFactor
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSliceTower
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSliceFactors
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticePresentation
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPointLattice
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPointDual
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPointCovering
