@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,999 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 2,001 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -955,6 +955,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxTranslationIndex`](ArithmeticFunctions/Ramanujan/TraceBoxTranslationIndex.lean) | Ramanujan sums | Theorems `translation_rank` and `translation_at` recover the words from any admissible family and recover the index from any listed representative. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxTranslationIdentity`](ArithmeticFunctions/Ramanujan/TraceBoxTranslationIdentity.lean) | Ramanujan sums | Theorem `translation_identity` locates the cleared identity matrices in the list. Theorem `translation_count_bounds_closed` proves nonemptiness and the word bound. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxTranslationQuotient`](ArithmeticFunctions/Ramanujan/TraceBoxTranslationQuotient.lean) | Ramanujan sums | Theorem `translation_quotient_closed` assigns each admissible family the unique index giving the same regular matrices at all the prime powers. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPointFactors`](ArithmeticFunctions/Ramanujan/TraceBoxPointFactors.lean) | Ramanujan sums | Theorems `point_tests` and `point_factors` establish both modular inverse tests for a pair of rational points, including primes dividing either clearing. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPointQuotient`](ArithmeticFunctions/Ramanujan/TraceBoxPointQuotient.lean) | Ramanujan sums | Theorems `listed_actions` and `point_translation` recover both coefficient words and the full regular actions at the computed translation index. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordData`](ArithmeticFunctions/Ramanujan/TraceBoxWordData.lean) | Ramanujan sums | The theorem `word_represents` decodes a word into the original signed array. The same module reads its two integral columns. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordLayout`](ArithmeticFunctions/Ramanujan/TraceBoxWordLayout.lean) | Ramanujan sums | The theorem `word_layout` constructs an integral presentation of every accepted word and proves the lattice conditions for its columns. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Convolution`](ArithmeticFunctions/Ramanujan/Convolution.lean) | Ramanujan sums | For fixed cutoff `q + 1` and frequency `k`, `total_product` proves multiplicativity on positive coprime arguments of the signed Möbius convolution with `h ↦ h [h ∣ k]`. |

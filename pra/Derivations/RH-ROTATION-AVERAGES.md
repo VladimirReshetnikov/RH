@@ -3070,6 +3070,33 @@ is c² times the identity. The [column tests](Lean/IPRADerivations/Analysis/Poly
 keep this factor on the diagonal. They require only a positive modulus,
 including at primes dividing c.
 
+### Computing the translation index from two ordinary points
+
+The [binary, ternary and three prime factors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryCyclotomicGenerator.lean)
+give a specific generator and unit. The columns obtained by applying
+its successive powers to the unit form a nonsingular matrix from
+ascending powers to the tensor basis. For this comparison the
+[generators at splitting primes](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasePeriod.lean)
+suffice. The [two regular actions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryCyclotomicActions.lean)
+keep the quadratic coordinate last. In ascending powers the
+[involution](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryCyclotomicBasisChange.lean)
+reverses powers and conjugates the adjacent quadratic coefficients.
+
+At each prime the [reader and its adjoint](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasisGrid.lean)
+represent an inverse pair with their common clearing. For the
+[two points](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPointFactors.lean)
+put the target first and the source second. The two clearings can
+differ. The [computed index](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPointQuotient.lean)
+is in range and recovers the regular actions at every prime power
+of the working modulus.
+
+For the [ordinary application](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryCyclotomicPointFactors.lean)
+the discriminant parameter d has residue 9239 modulo 18480 and the
+quadratic coefficient is (d+1)/4. These results identify an entry
+of the translation list for a given pair of points. The weighted
+packet identity still has to relate the resulting family of actions
+to the sum over intermediate classes.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
