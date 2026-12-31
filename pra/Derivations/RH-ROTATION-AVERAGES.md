@@ -3691,6 +3691,42 @@ uses this conversion with the thirteen units already assigned to the
 source. Applying it to a particular starting vector requires comparison
 with the corresponding column of the short integral frame.
 
+### The two ordinary translated tables
+
+With $X$ the cutoff and $G$ the order of the simultaneous matrix
+group, the [computed size bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectionSize.lean)
+gives $G\le 2^{X^{25}}$. The number $c$ of final row classes is at
+most $2^{X^{30}}$, hence $cG^4\le 2^{X^{31}}\le 2^{X^{99}}$.
+These are the original group and list used by the
+[packet construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTranslatedTable.lean).
+The [one-sided observation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySideLabels.lean)
+reads the tuple labels from those same lists. For a single rational
+jet at each step, [the two positivity checks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingleJet.lean)
+use completeness at rank zero and along the tuple.
+The [joint sample](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTranslatedSamples.lean)
+requires one generator estimate at the stronger precision. Its gap
+parameter makes the working precision strictly greater than two.
+
+Each contiguous block of a rational source column inherits the
+[column bound after Gaussian embedding](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEmbeddedColumnEnergy.lean).
+Given the two observations with a paid price, choose the covolume
+allowance from the selected column rate and the projection cost.
+The [norm theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftObservedNorms.lean)
+then yields the generator Hankel rank and the norm bounds for the
+Gram determinant and the two unit multipliers. Full rank of the
+corrected multiplication matrix is a separate requirement.
+
+The determinant comparison also admits constraints on the unmarked
+slots. For a stable ambient matrix $A$ and stable idempotent mark $C$,
+the local complement $I-C$ has the same product with $A$ and $A-C$.
+The [tensor test](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorComplementTest.lean)
+therefore annihilates the difference of the two tensor powers.
+The [two-prime comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedDeterminant.lean)
+allows independent ambient matrices at the two primes, shared between
+the two actions. The trace test uses the original marked packet and the
+rank of the new span. It remains to construct suitable ambient spaces,
+prove their ranks and verify the trace comparison.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
