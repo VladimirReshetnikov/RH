@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,362 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,368 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -46,6 +46,12 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorComplementTest`](Matrices/RationalTensorComplementTest.lean) | Restricted determinants and tuple actions | Theorem `complement_product_of_stable` annihilates the regular product of the two extended seed families with each lifted tensor of complements. The ambient factors may be any stable matrices. Theorem `complement_product` uses identities. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSelectedColumnSeparation`](Matrices/RationalSelectedColumnSeparation.lean) | Column selection | Theorem `picked_column_unique` recovers the selected position from the rational column value by applying the left inverse of the selected basis. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFreeColumnRank`](Matrices/RationalFreeColumnRank.lean) | Column selection | Theorem `rank_of_free_columns` bounds the selected rank times the number of distinct copies of each column by the total number of columns. The metric need only be symmetric with positive pivots. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTupleOrbitTable`](Matrices/RationalTupleOrbitTable.lean) | Translation orbits | Theorems `tupleOrbit_packed` and `tupleOrbit_at` evaluate a two-sided translate matrix on the tuple group. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTupleOrbitMotion`](Matrices/RationalTupleOrbitMotion.lean) | Translation orbits | Theorems `move_right_cancel` and `orbit_motion_shift` give cancellation and the effect of changing both column coordinates. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTupleOrbitStabilizer`](Matrices/RationalTupleOrbitStabilizer.lean) | Translation orbits | Theorem `orbit_shift_column` proves equality of columns after applying a right period followed by simultaneous conjugation. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTupleOrbitPositions`](Matrices/RationalTupleOrbitPositions.lean) | Translation orbits | Theorems `orbitPositions_lt` and `orbitPositions_injective` pack a pair of stabilizing elements into a distinct position of the translated matrix. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTupleOrbitRank`](Matrices/RationalTupleOrbitRank.lean) | Translation orbits | Theorems `tupleOrbit_rank_le` and `orbitPart_rank_le` bound the rank of the translated matrix and its span projector by counting equal columns. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTupleOrbitComplement`](Matrices/RationalTupleOrbitComplement.lean) | Translation orbits | Theorems `stable_orbitPart`, `stable_orbit_complement` and `orbit_complement_rank` give translation stability and the rank retained by removing the translated span. |
 | [`Analysis/LinearAlgebra/Matrices/RationalOperatorEnergy`](Matrices/RationalOperatorEnergy.lean) | Metric Gram matrices | Theorems `metricGram_mul_le` and `hsNormSq_mul_le` pull an operator bound back along a rational matrix and compare squared Hilbert–Schmidt norms. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianOperatorEnergy`](Matrices/GaussianOperatorEnergy.lean) | Gaussian matrix norms | Theorem `rightMap_total_le` converts a Gram inequality for the realified operator into an energy bound on Gaussian matrices. Theorem `rightMap_diagonal_le` specializes it to a single vector. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEmbeddedColumnEnergy`](Matrices/RationalEmbeddedColumnEnergy.lean) | Gaussian matrix norms | Theorem `embedded_vector` identifies the energy of an embedded rational vector with its quadratic form. Theorem `embedded_segment_le` bounds the energy of an embedded segment by the full column bound. |

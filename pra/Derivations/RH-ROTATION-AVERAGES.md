@@ -3744,6 +3744,26 @@ therefore inherits the column cap independently of the observation's
 support index. Identifying the initial width, the correct selections
 and the coordinate embedding remains necessary for the application.
 
+### Removing a family of translates
+
+For a tuple group of order $m$ and rational function $c$, form the
+[table](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleOrbitTable.lean)
+$O_{i,(x,y)}=c(x^{-1}iy)$. Suppose $r$ distinct right periods $h$
+and $s$ distinct conjugations by $n$ preserve $c$.
+The [change of variables](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleOrbitMotion.lean)
+$(x,y)\mapsto(xn,yhn)$ gives the
+[same column](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleOrbitStabilizer.lean)
+at $rs$ [distinct positions](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleOrbitPositions.lean).
+Hence the [span projector](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleOrbitRank.lean)
+$P$ satisfies $rs\,\mathrm{rank}(P)\le m^2$.
+The [complement](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleOrbitComplement.lean)
+$A=I-P$ is stable under both translations, and
+$mrs\le rs\,\mathrm{rank}(A)+m^2$. For a subgroup indicator the subgroup
+supplies the right periods and its normalizer supplies conjugations.
+To use this bound for a particular family of forbidden averages one
+still needs the two enumerations, their sizes and the required relations
+with the marked columns.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
