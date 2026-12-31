@@ -3027,6 +3027,29 @@ also requires identity at the chosen places. At the twist places
 it uses block upper triangular reductions and a character on their
 diagonal blocks. Those conditions still require their own tests.
 
+### Reading quadratic coordinates in a power basis
+
+For a regular action with the quadratic factor last, each pair of
+coordinates is the first column of a
+[two by two matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticAction.lean).
+The [block product](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticBlockProduct.lean)
+respects rectangular multiplication. The
+[reader](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticGridReader.lean)
+takes the even columns of the expanded matrix. Commutation with the
+companion determines the odd columns. A
+[change on the other factor](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticBasisChange.lean)
+preserves this property. After clearing denominators one can therefore
+read the coefficients as signed integers before reducing at any prime.
+
+For the leading factors, [tensor products](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclicReflection.lean)
+preserve the identities that conjugation fixes the initial column and
+reverses the shift. Multiplying an inverse column by its corresponding
+[power matrix](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerMatrixComparison.lean)
+gives the initial column. This determines the
+[transport of the inverse columns](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicInverseTransport.lean)
+from the forward transport, including when the inverse exponent lies
+outside the chosen basis.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
