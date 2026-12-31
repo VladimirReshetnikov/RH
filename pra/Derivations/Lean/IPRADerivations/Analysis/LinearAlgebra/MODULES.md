@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,023 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,024 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -9,6 +9,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/GaussianResidueDot`](Matrices/GaussianResidueDot.lean) | Gaussian integer residues | For a positive modulus, `holds_scalar_dot` transfers a Gaussian dot product to a natural sum of products of representatives. `holds_column_sum` allows the stored row and program index to differ. `holds_right_map_cell` gives the corresponding product entry and `holds_rem_eq` compares any two readings. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianResidueDotZero`](Matrices/GaussianResidueDotZero.lean) | Gaussian integer residues | An integral row paired with a column vanishing modulo D gives zero modulo D. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianPowerAction`](Matrices/GaussianPowerAction.lean) | Gaussian integer residues | When column `b` of `A` evaluates to `X W^b`, `apply_power_action` evaluates a column of `AB` as `X` times the value of the corresponding column of `B`. `reads_column_value` makes the evaluation independent of the chosen representatives. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianSignedAction`](Matrices/GaussianSignedAction.lean) | Matrix products and inverses | Theorem `compose_at` transfers a matrix identity AB = P I on integral Gaussian codes to the signed column programs. |
 | [`Analysis/LinearAlgebra/Matrices/RationalChainInclusion`](Matrices/RationalChainInclusion.lean) | Restricted rational chains | Under the diagram tests and regularity of the determinant factors, `ratio_nonzero` proves that the restricted ratio is nonzero. Then `lifted_full` gives full column rank on the selected inputs. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdentityTensorDot`](Matrices/RationalIdentityTensorDot.lean) | Kronecker products | For a rational `b × k` matrix `A`, `dot_id_right_step` shows that block `t` in row `aN+s` of `(A ⊗ I_N) Y` contributes just `A[a,t] Y[tN+s,j]` to column `j`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKroneckerIdentityLeft`](Matrices/RationalKroneckerIdentityLeft.lean) | Kronecker products | For a rational `b × N` matrix `F`, `scalar_dot_id_left` computes row `bp+r` of `(I_c ⊗ F) Y` from block `p` of the input column, including `N = 0`. The theorem `full_columns_id_left` preserves full column rank under this repetition. |

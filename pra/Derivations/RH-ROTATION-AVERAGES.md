@@ -1241,14 +1241,62 @@ $Pz\equiv UY\pmod K$, the [image theorem](Lean/IPRADerivations/Algebra/Quadratic
 computes $w$ with $Pz=H\eta w$. The congruence is required for
 both integer coordinates, one output row at a time.
 
-**Remaining identification.** Write $B\gamma$ for the finite
-coordinates after moving both spaces. Construct $H,R,S,c$ so that
-$Y$ represents $H\alpha^{-1} B\gamma$, and the rows $U$ for
-multiplication by the integral element $P\alpha$. Verify the
-congruences for the coordinates of $z=HB\gamma$ and show that
-the chosen denominators cover the required summation domain.
-This would place $(P/\eta) B\gamma$ in the integral lattice.
-The metric separation and the weighted tail bound are additional steps.
+### Computing both tests for a cyclotomic coordinate
+
+The closed iPRA theorem
+[`level_split_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLevelSplit.lean)
+removes the row hypothesis for the following construction. It takes
+a signed quadratic column $X$ of length $N=\varphi(P)$, where $P=k+1$,
+and any $H>0$. The entries of $X$ are numerators in the power basis.
+As above, $\eta=\pi_M^2$, $D=M^2$, $K=HD$ and $\beta^2=\beta-T$.
+
+In the quotient by $\Phi_P(Z)$ let $J$ be multiplication by
+$Z\Phi'_P(Z)$ and $C$ multiplication by its cofactor. The
+[computed matrices](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicDifferentAction.lean)
+are integral and satisfy $CJ=JC=P I$. A
+[collision of powers](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticPowerCollision.lean)
+$\beta^i\equiv\beta^j\bmod K$ with $i<j\le K^2$ gives
+$m=K^2(j-i)>0$. Then $e=1-\beta^m$ is idempotent modulo $K$ and
+$e\beta^i\equiv0\bmod K$. Compute
+
+$$
+Y=(1-e)X+eJX.
+$$
+
+Write $A(V)$ for $K\mid\bar\eta V$ entry by entry. The
+[split criterion](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicSplitAction.lean)
+is
+
+$$
+A(Y)\quad\Longleftrightarrow\quad A(JX)\ \land\
+    \exists\ell\ge 0,\ A(\beta^\ell X).
+$$
+
+Indeed $A(Y)$ gives $A((1-e)X)$ and $A(eJX)$. Applying $J$ to the
+first term gives the missing part of $JX$. Conversely, if any power
+works, so does $\beta^m$. The exponent $m+\ell m$ is at least $\ell$
+and $\beta^{m+\ell m}\equiv\beta^m\bmod K$. This
+[saturation argument](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticPowerSaturation.lean)
+gives one exponent for the whole column. Combining $\beta^m X$ with
+$eJX$ recovers $Y$.
+
+The [single mean](Lean/IPRADerivations/Analysis/Trigonometry/Cyclic/FiniteFourier/CyclotomicSplitProjection.lean)
+on $Y/H$ keeps the $D^N$ characters and error bound $1/(D^N 2^t)$
+above. On success, the [cofactor rows](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicDifferentInverse.lean)
+give $A(PX)$, hence an explicit $w_i$ with $P X_i=H\eta w_i$ for every
+$i<N$. This step needs no separate congruence witness for the row.
+
+**Remaining identification.** Construct simultaneous integral lifts
+$X$ of $H B\gamma$ for the moved finite coordinates and show that the
+denominators cover the summation domain. Identify the power basis and
+the two branches with the local support in
+[`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
+At places dividing $K$, the intended interpretation of $e$ is one
+where $\beta$ is a nonunit and zero elsewhere. Multiplication by
+$Z\Phi'_P(Z)$ includes a root of unity compared with the local
+different generator. A unit preserves divisibility, but equality of
+the trace phases requires a separate argument. The metric separation
+and weighted tail estimate also remain open.
 
 ## Open steps for the theta construction
 

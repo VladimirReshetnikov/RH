@@ -1,6 +1,6 @@
 # `DiophantineNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 252 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 256 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -93,6 +93,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`DiophantineNumberTheory/QuadraticGeneratorProjection`](QuadraticGeneratorProjection.lean) | Signed trace pairings | The theorem `projection_step` computes the error in evaluating multiplication by β at the complementary root 1 − r. |
 | [`DiophantineNumberTheory/QuadraticGeneratorIteration`](QuadraticGeneratorIteration.lean) | Signed trace pairings | The theorem `forward` propagates vanishing at the complementary root through powers of β and tracks the second coefficient modulo P. |
 | [`DiophantineNumberTheory/QuadraticGeneratorAnnihilation`](QuadraticGeneratorAnnihilation.lean) | Signed trace pairings | The theorem `kernel_closed` characterizes the kernel of multiplication by βᵏ modulo any positive divisor P of Tᵏ by a single evaluation at the complementary root. |
+| [`DiophantineNumberTheory/QuadraticPowerCollision`](QuadraticPowerCollision.lean) | Signed trace pairings | Theorem `projector_laws` computes an idempotent from a collision of quadratic powers modulo K and a power annihilating that idempotent. |
+| [`DiophantineNumberTheory/QuadraticPowerRows`](QuadraticPowerRows.lean) | Signed trace pairings | Theorem `power_column` separates integrality and principal divisibility for a column multiplied by a power of the quadratic generator. |
+| [`DiophantineNumberTheory/QuadraticPowerSplit`](QuadraticPowerSplit.lean) | Signed trace pairings | Theorem `power_split` tests a power of the generator and an arbitrary integral matrix image with one interpolated column. |
+| [`DiophantineNumberTheory/QuadraticPowerSaturation`](QuadraticPowerSaturation.lean) | Signed trace pairings | Theorem `saturation` proves that the returning exponent passes the principal test on the whole column exactly when some exponent does. |
 | [`DiophantineNumberTheory/QuadraticTraceAnnihilation`](QuadraticTraceAnnihilation.lean) | Signed trace pairings | The theorem `conditions_of_check` deduces annihilation by the quadratic power and divisibility of both matrix images from the two support tests. |
 | [`DiophantineNumberTheory/QuadraticTraceDualTests`](QuadraticTraceDualTests.lean) | Signed trace pairings | The theorem `dualSupport_of_check` derives the quadratic power condition and integrality against arbitrary test vectors from the support check. The converse recovers the check. |
 | [`DiophantineNumberTheory/QuadraticTraceSplit`](QuadraticTraceSplit.lean) | Signed trace pairings | Theorem `split_support_closed` splits the support test over a general integer matrix into its dual condition at r and vanishing at 1−r. The reverse implication cancels 1−2r using nilpotence. |
