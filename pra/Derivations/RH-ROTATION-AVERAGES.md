@@ -3050,6 +3050,26 @@ gives the initial column. This determines the
 from the forward transport, including when the inverse exponent lies
 outside the chosen basis.
 
+### From unit columns to modular inverse tests
+
+A [single scale](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticClearing.lean)
+clears all local blocks after the outer basis change. It is the
+product of the two basis denominators and the denominator for the
+finite support. Each [unit column](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticPointColumns.lean)
+gives the entire [regular action](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTargetGrid.lean).
+Commutation with the power generator supplies columns at even indices.
+Commutation with the quadratic companion supplies their partners.
+
+For the inverse, [exchange the block indices](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticInverseBlocks.lean)
+and apply the involution on both sides. On the unit column the
+involution on the right fixes the unit. The one on the left computes
+the [adjoint coefficients](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicAdjointColumn.lean).
+Thus both matrices use the original reader. With clearing factor c, the
+[product](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticBasisMatrix.lean)
+is c² times the identity. The [column tests](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicGridInverse.lean)
+keep this factor on the diagonal. They require only a positive modulus,
+including at primes dividing c.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
