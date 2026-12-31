@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,408 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,412 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -805,6 +805,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingPrefixProduct`](Fillings/GaussianFillingPrefixProduct.lean) | Selected minors | Theorems `prefix_monomial` and `diagonal_monomial` evaluate products over variable prefixes and full columns using row counts. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingGroupedProduct`](Fillings/GaussianFillingGroupedProduct.lean) | Selected minors | Theorems `diagonal_by_group` and `group_monomial_at` split the diagonal product into groups of columns and collect the exponents in each group. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingPrefixBound`](Fillings/GaussianFillingPrefixBound.lean) | Selected minors | Theorems `operator_group_entry`, `decoded_prefix_norm_le` and `decoded_prefix_real_le` express a diagonal entry by groups and bound each factor from its column heights and total mass. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianJacobiRows`](Matrices/GaussianJacobiRows.lean) | Gaussian matrices | Theorems `legalMove_rows` and `representative_pairing` preserve each real and imaginary row pairing through the Jacobi iteration. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianJacobiGram`](Matrices/GaussianJacobiGram.lean) | Gaussian matrices | Theorems `gram_diagonal`, `representative_gram` and `representative_row_gram` identify the column energies, bound the off-diagonal terms and preserve the row Gram entries. |
+| [`Analysis/LinearAlgebra/Matrices/RationalLoewnerPrecision`](Matrices/RationalLoewnerPrecision.lean) | Rational matrices | Theorems `at_vector` and `exact_order` remove a rational error from a family of matrix comparisons at a precision chosen for each test vector. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingVariation`](Fillings/GaussianFillingVariation.lean) | Selected minors | Theorems `factor_distance` and `operator_entry_distances` propagate input distances through minors and products to every filling operator entry. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLastRowGrouping`](Determinants/Expansions/GaussianScalarDeterminantLastRowGrouping.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Groups the actual scalar Leibniz sum by the last row column and binds the grouped terms to the corresponding inserted words. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLastRowProduct`](Determinants/Expansions/GaussianScalarDeterminantLastRowProduct.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Splits the actual original term product into the last row entry and the product of the smaller word on the actual column-deleted minor. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLaplace`](Determinants/Expansions/GaussianScalarDeterminantLaplace.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Proves the full signed last-row expansion of the actual scalar determinant into the determinants of its actual column-deleted matrices. |

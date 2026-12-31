@@ -3934,6 +3934,21 @@ This gives [factorial bounds for the group](Lean/IPRADerivations/Analysis/Linear
 both for squared moduli and for nonnegative real weights embedded as
 Gaussian rationals.
 
+**Removing the error at finite precision.** The
+[Jacobi representative](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianJacobiGram.lean)
+retains every row Gram entry. Its column Gram matrix has the
+column energies on the diagonal and small off-diagonal entries.
+For nearby inputs, [determinant sensitivity](Lean/IPRADerivations/Analysis/Polynomials/RootFinding/Characteristic/GaussianSensitivityOrder.lean)
+and the [product estimate](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/GaussianRationalProductVariation.lean)
+give an explicit bound on the change in each
+[filling entry](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingVariation.lean).
+To remove an additive error of the form (C/Q)H from a
+[matrix inequality](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLoewnerPrecision.lean),
+first fix the test vector. Then choose Q large enough that the
+weighted error is smaller than the least possible positive difference
+between the [two rational values](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalErrorRemoval.lean)
+at that vector. This step uses no limit operation.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

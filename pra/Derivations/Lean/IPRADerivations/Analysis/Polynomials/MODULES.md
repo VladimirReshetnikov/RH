@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 575 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 576 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -237,6 +237,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/Determinants/ErrorBounds/GaussianPolynomialDeterminantStageNorm`](Determinants/ErrorBounds/GaussianPolynomialDeterminantStageNorm.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) | Follows the original determinant-word convolution, deriving the coefficient norm power bound and its signed version. |
 | [`Analysis/Polynomials/Determinants/ErrorBounds/GaussianPolynomialDeterminantNorm`](Determinants/ErrorBounds/GaussianPolynomialDeterminantNorm.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) | The actual retained determinant sum has coefficient norm bounded by the numerical factorial times its local summand bound. |
 | [`Analysis/Polynomials/RootFinding/Characteristic/GaussianCharacteristicEntryNorm`](RootFinding/Characteristic/GaussianCharacteristicEntryNorm.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) | The original Euclidean entry bounds give the coefficient norm estimates for the actual two-coefficient characteristic entries and their differences. |
+| [`Analysis/Polynomials/RootFinding/Characteristic/GaussianSensitivityOrder`](RootFinding/Characteristic/GaussianSensitivityOrder.lean) | Gaussian determinants | Theorem `sensitivity_mono` bounds determinant sensitivity at every smaller rank. |
 | [`Analysis/Polynomials/Coefficients/Operations/GaussianPolynomialCoefficientDifferences`](Coefficients/Operations/GaussianPolynomialCoefficientDifferences.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) | Bounds the actual coefficient errors of addition and of a common scalar multiplier. |
 | [`Analysis/Polynomials/RootFinding/Characteristic/GaussianCharacteristicFactorBounds`](RootFinding/Characteristic/GaussianCharacteristicFactorBounds.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) | Derives the original guarded entry-wise word factor and perturbation bounds. |
 | [`Analysis/Polynomials/Determinants/ErrorBounds/GaussianPolynomialDeterminantStageError`](Determinants/ErrorBounds/GaussianPolynomialDeterminantStageError.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) | Follows the original paired word products, proving the exact prefix perturbation bound and transporting it through their common sign. |
