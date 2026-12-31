@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,393 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,395 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -790,6 +790,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingOccupancy`](Fillings/GaussianFillingOccupancy.lean) | Selected minors | Theorems `decoded_total` and `decoded_factorial_le` count labels in prefixes of a decoded filling and bound the product of their multiplicity factorials by its value for the top rows. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingMonomial`](Fillings/GaussianFillingMonomial.lean) | Selected minors | Theorem `decoded_monomial_le` bounds a monomial for an arbitrary retained index using just the prefix heights, total weight and factorials of the row lengths. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingAdjoint`](Fillings/GaussianFillingAdjoint.lean) | Selected minors | Theorems `operator_adjoint`, `operator_cross_gram` and `operator_gram` move adjoints and Gram matrices through the filling operator by exact code equalities. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingRationalMonomial`](Fillings/GaussianFillingRationalMonomial.lean) | Selected minors | Theorems `decoded_rational_monomial_le_of_mass` and `decoded_squared_monomial_le` use the prefix heights and a common mass bound for nonnegative rational weights or squared Gaussian moduli. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingDiagonal`](Fillings/GaussianFillingDiagonal.lean) | Selected minors | Theorems `operator_diagonal` and `operator_diagonal_entry` identify the action of diagonal input matrices on the retained list and evaluate each diagonal product on the decoded filling. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLastRowGrouping`](Determinants/Expansions/GaussianScalarDeterminantLastRowGrouping.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Groups the actual scalar Leibniz sum by the last row column and binds the grouped terms to the corresponding inserted words. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLastRowProduct`](Determinants/Expansions/GaussianScalarDeterminantLastRowProduct.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Splits the actual original term product into the last row entry and the product of the smaller word on the actual column-deleted minor. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLaplace`](Determinants/Expansions/GaussianScalarDeterminantLaplace.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Proves the full signed last-row expansion of the actual scalar determinant into the determinants of its actual column-deleted matrices. |

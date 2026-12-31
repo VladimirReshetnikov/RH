@@ -30139,3 +30139,6 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianJacobiBlock
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianJacobiColumns
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianJacobiUpdate
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianJacobiGain
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.RationalMonomialBound
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingRationalMonomial
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingDiagonal

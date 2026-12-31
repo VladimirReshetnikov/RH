@@ -3894,6 +3894,16 @@ by more than 1/Q². The [scalar ring](Lean/IPRADerivations/Analysis/LinearAlgebr
 is a quotient by provable rational equality. Its ring calculations
 therefore give derivations in the original iPRA context.
 
+**Rational diagonal entries.** On diagonal inputs the
+[filling operator](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingDiagonal.lean)
+is diagonal. Its i-th entry multiplies the entries selected by the
+decoded filling at i. The [rational monomial estimate](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalMonomialBound.lean)
+clears a common denominator for all row weights. Applied to the
+[occupancies of that filling](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingRationalMonomial.lean),
+it gives E! ∏ rᵢ^μᵢ ≤ (∏ λᵢ!) T^E whenever the rᵢ are nonnegative
+and sum to at most T. This applies in particular to squared Gaussian
+moduli at arbitrary rational arguments.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
