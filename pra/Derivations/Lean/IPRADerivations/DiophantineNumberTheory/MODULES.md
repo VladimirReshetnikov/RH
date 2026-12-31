@@ -1,6 +1,6 @@
 # `DiophantineNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 256 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 257 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -97,6 +97,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`DiophantineNumberTheory/QuadraticPowerRows`](QuadraticPowerRows.lean) | Signed trace pairings | Theorem `power_column` separates integrality and principal divisibility for a column multiplied by a power of the quadratic generator. |
 | [`DiophantineNumberTheory/QuadraticPowerSplit`](QuadraticPowerSplit.lean) | Signed trace pairings | Theorem `power_split` tests a power of the generator and an arbitrary integral matrix image with one interpolated column. |
 | [`DiophantineNumberTheory/QuadraticPowerSaturation`](QuadraticPowerSaturation.lean) | Signed trace pairings | Theorem `saturation` proves that the returning exponent passes the principal test on the whole column exactly when some exponent does. |
+| [`DiophantineNumberTheory/QuadraticPowerConductor`](QuadraticPowerConductor.lean) | Signed trace pairings | Theorem `power_conductor` reduces annihilation of a column by any power of the generator to a given exponent k when the modulus divides T^k. |
 | [`DiophantineNumberTheory/QuadraticTraceAnnihilation`](QuadraticTraceAnnihilation.lean) | Signed trace pairings | The theorem `conditions_of_check` deduces annihilation by the quadratic power and divisibility of both matrix images from the two support tests. |
 | [`DiophantineNumberTheory/QuadraticTraceDualTests`](QuadraticTraceDualTests.lean) | Signed trace pairings | The theorem `dualSupport_of_check` derives the quadratic power condition and integrality against arbitrary test vectors from the support check. The converse recovers the check. |
 | [`DiophantineNumberTheory/QuadraticTraceSplit`](QuadraticTraceSplit.lean) | Signed trace pairings | Theorem `split_support_closed` splits the support test over a general integer matrix into its dual condition at r and vanishing at 1−r. The reverse implication cancels 1−2r using nilpotence. |

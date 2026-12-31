@@ -27,6 +27,26 @@ def integralBit (f g : ZB) (H N x : PTm n) :=
 def principalBit (f g : ZB) (a b : ZT n) (π : QT n) (D N x : PTm n) :=
   testDiv (row f g) (N+N) (rowArgs a b π N x) D
 
+theorem subst_principalBit {m : ℕ} (σ : Fin n → PTm m) (f g : ZB)
+    (a b : ZT n) (π : QT n) (D N x : PTm n) :
+    Syn.subst σ (principalBit f g a b π D N x) =
+      principalBit f g (a.subst σ) (b.subst σ) ⟨π.re.subst σ, π.im.subst σ⟩
+        (Syn.subst σ D) (Syn.subst σ N) (Syn.subst σ x) := by
+  simp only [principalBit,rowArgs,realArgs,imagArgs,ZB.subst_testDiv,ZB.subst_joinArgs,
+    subst_args,ZT.subst_add,ZT.subst_mul,ZT.subst_neg,PTm.subst_add]
+
+theorem shift_norm {a b : ZT n} {π : QT n} {D : PTm n}
+    (hn : Γ ⊢[PRAAx] ZT.eq (norm a b π) (ZT.ofNat D)) :
+    Γ.map Fm.shift ⊢[PRAAx] ZT.eq (norm (liftZ a) (liftZ b) (liftQ π)) (ZT.ofNat (Syn.shift D)) := by
+  simpa [Fm.shift,Syn.shift,liftQ,liftZ,norm] using hn.shift
+
+theorem shifted_bit (f g : ZB) (a b : ZT n) (π : QT n) (K N x : PTm n)
+    (h : Γ ⊢[PRAAx] le one (principalBit f g a b π K N x)) :
+    Γ.map Fm.shift ⊢[PRAAx] le one (principalBit f g (liftZ a) (liftZ b) (liftQ π)
+      (Syn.shift K) (Syn.shift N) (Syn.shift x)) := by
+  simpa only [Fm.shift,Syn.shift,subst_principalBit,liftZ,liftQ,subst_le,one,
+    PTm.subst_succ,PTm.subst_zero] using h.shift
+
 theorem quotient_entry (f g : ZB) (j H x : PTm n) :
     Γ ⊢[PRAAx] QT.eqFm (entry (quotientRow f) (quotientRow g) j (pairT H x))
       (divide (entry f g j x) H) :=
@@ -41,7 +61,7 @@ theorem test_congr (a b : ZT n) (π u v : QT n) (D : PTm n)
       ZT.toZ Γ (a * (QT.conj b π).im) * h.andE₂
   · ipra_zlc [QT.mul,QT.conj] ZT.toZ Γ π.re * h.andE₂ - ZT.toZ Γ π.im * h.andE₁
 
-private theorem split_all (p q r : Fm PTm (n+1)) :
+theorem split_all (p q r : Fm PTm (n+1)) :
     Γ ⊢[PRAAx] Fm.iff (Fm.all (p ⟶ q ⋏ r)) (Fm.all (p ⟶ q) ⋏ Fm.all (p ⟶ r)) :=
   .iffI (.impI (.andI (.allImpI Prf.hyp0.allImpOpen.andE₁) (.allImpI Prf.hyp0.allImpOpen.andE₂)))
     (.impI (.allImpI (.andI Prf.hyp0.andE₁.allImpOpen Prf.hyp0.andE₂.allImpOpen)))
@@ -58,19 +78,18 @@ theorem fraction_column (f g : ZB) (a b : ZT n) (π : QT n) (D H N x : PTm n)
   refine (column_test f g a b π _ N x (Common.one_le_mul H D hh hd)).iffTrans
     (Prf.iffTrans (.iffAll (.iffImp (.iffRefl _) ?_))
       ((split_all _ _ _).iffTrans (.iffAnd i.iffSymm q)))
-  have pd : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift D) := by
-    simpa [Fm.shift,Syn.shift] using hd.shift
-  have ph : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift H) := by
-    simpa [Fm.shift,Syn.shift] using hh.shift
-  have norm' : Γ.map Fm.shift ⊢[PRAAx]
-      ZT.eq (norm (liftZ a) (liftZ b) (liftQ π)) (ZT.ofNat (Syn.shift D)) := by
-    simpa [Fm.shift,Syn.shift,liftQ,liftZ,norm] using hn.shift
+  have pd := Order.shift_one_le hd
+  have ph := Order.shift_one_le hh
   rw [shift_pairT, show Syn.shift (H*D) = Syn.shift H * Syn.shift D from PTm.subst_mul _ _ _]
-  exact (fraction_criterion _ _ _ _ _ _ pd ph norm').iffTrans
+  exact (fraction_criterion _ _ _ _ _ _ pd ph (shift_norm hn)).iffTrans
     (.iffAnd (.iffRefl _) (test_congr _ _ _ _ _ _ pd (quotient_entry f g _ _ _)).iffSymm)
 
+#print axioms subst_principalBit
+#print axioms shift_norm
+#print axioms shifted_bit
 #print axioms quotient_entry
 #print axioms test_congr
+#print axioms split_all
 #print axioms fraction_column
 
 end LeanProofs.IPRA.Algebra.QuadraticPrincipalIdeal

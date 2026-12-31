@@ -15,8 +15,8 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.QuadraticGenerator
 open_ipra
 open SignedEuclidean (zero_iff_same_remainder)
 open LeanProofs.IPRA.Algebra.QuadraticPrincipalIdeal
-  (entry test integral test_congr test_mod_multiple test_add_mul principalBit column_test
-   liftQ liftZ rowArgs realArgs imagArgs)
+  (entry test integral test_congr test_mod_multiple test_mul principalBit column_test
+   liftQ liftZ subst_principalBit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -56,17 +56,15 @@ theorem return_of_power (T K l : PTm n) (π x : QT n) (hk : Γ ⊢[PRAAx] le one
     simp only [QT.toQ_sub,QT.toQ_mul]
     ring
   · refine (test_congr a b π _ _ K hk ?_).iffMpr
-      (test_add_mul a b π _ _ (QT.sub (power T (monus j l)) QT.one) K hk h h)
+      (test_mul a b π (power T (monus j l)) _ K hk h)
     refine QT.derive a b ?_
-    simp only [a,b,QT.toQ_eq _ _ f,QT.toQ_add,QT.toQ_mul,QT.toQ_sub,QT.toQ_one]
+    simp only [a,b,QT.toQ_eq _ _ f,QT.toQ_mul]
     ring
 
 def passes (f g : ZB) (T K N x : PTm n) (u v : ZT n) (l : PTm n) :=
   le one (principalBit (leftRow f g) (rightRow f g) (-ZT.ofNat T) (ZT.ofNat one) ⟨u,v⟩ K N (args T l x))
 
-ipra_subst passes [principalBit,rowArgs,realArgs,imagArgs,ZB.subst_testDiv,ZB.subst_joinArgs,
-  LeanProofs.IPRA.Algebra.QuadraticPrincipalIdeal.subst_args,subst_args,
-  ZT.subst_add,ZT.subst_mul,ZT.subst_neg,ZT.subst_ofNat]
+ipra_subst passes [subst_principalBit,subst_args,ZT.subst_neg,ZT.subst_ofNat]
 
 theorem return_column (f g : ZB) (T K N x l : PTm n) (π : QT n) (hk : Γ ⊢[PRAAx] le one K)
     (h : Γ ⊢[PRAAx] passes f g T K N x π.re π.im l) :
@@ -100,9 +98,8 @@ theorem saturation (f g : ZB) (T K N x : PTm n) (π : QT n) (hk : Γ ⊢[PRAAx] 
     exact h
   · ipra_enter_only [h] with [hk]
     refine .exE h ?_
-    ipra_step [u] with [hk] using [powerBit,principalBit,rowArgs,realArgs,imagArgs,ZB.subst_testDiv,
-      ZB.subst_joinArgs,LeanProofs.IPRA.Algebra.QuadraticPrincipalIdeal.subst_args,subst_args,
-      subst_returnExponent,ZT.subst_add,ZT.subst_mul,ZT.subst_neg,ZT.subst_ofNat]
+    ipra_step [u] with [hk] using [powerBit,subst_principalBit,subst_args,
+      subst_returnExponent,ZT.subst_neg,ZT.subst_ofNat]
     exact return_column f g (Syn.shift T) _ _ _ (var 0) (liftQ π) hk u
 
 #print axioms return_of_power

@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.QuadraticGenerator
 open_ipra
 open LeanProofs.IPRA.Algebra.QuadraticPrincipalIdeal
   (entry test test_congr principalBit principal_at column_test mixRe mixIm mixArgs subst_mixArgs
-   mix_intro unmix_at liftZ liftQ rowArgs realArgs imagArgs)
+   mix_intro unmix_at liftZ liftQ shifted_bit)
 open LeanProofs.IPRA.ZB (action actionArgs subst_actionArgs)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -67,15 +67,6 @@ theorem mix_power_at (R f g : ZB) (T K N x p i : PTm n) (π : QT n)
   mix_intro _ _ _ _ _ _ _ _ hk
     (LeanProofs.IPRA.Algebra.QuadraticPrincipalIdeal.mix_at f g _ _ _ _ (projector T K) x _ i)
     ((test_congr _ _ _ _ _ _ hk (complement_entry f g T K x i)).iffMp u) v
-
-private theorem shifted_bit (f g : ZB) (a b : ZT n) (π : QT n) (K N x : PTm n)
-    (h : Γ ⊢[PRAAx] le one (principalBit f g a b π K N x)) :
-    Γ.map Fm.shift ⊢[PRAAx] le one (principalBit f g (liftZ a) (liftZ b) (liftQ π)
-      (Syn.shift K) (Syn.shift N) (Syn.shift x)) := by
-  simpa only [Fm.shift,Syn.shift,principalBit,rowArgs,realArgs,imagArgs,ZB.subst_testDiv,
-    ZB.subst_joinArgs,LeanProofs.IPRA.Algebra.QuadraticPrincipalIdeal.subst_args,
-    liftZ,liftQ,ZT.subst_add,ZT.subst_mul,ZT.subst_neg,PTm.subst_add,subst_le,one,
-    PTm.subst_succ,PTm.subst_zero] using h.shift
 
 theorem power_split (R f g : ZB) (T K N x p : PTm n) (π : QT n)
     (hk : Γ ⊢[PRAAx] le one K) :

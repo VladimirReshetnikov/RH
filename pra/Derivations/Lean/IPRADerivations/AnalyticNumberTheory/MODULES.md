@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,911 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,915 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -894,6 +894,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxDifferent`](ArithmeticFunctions/Ramanujan/TraceBoxDifferent.lean) | Ramanujan sums | Theorem `different_lattice_iff_closed` replaces both families of integral trace tests in every slot with two tests using the cyclotomic different. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxBranches`](ArithmeticFunctions/Ramanujan/TraceBoxBranches.lean) | Ramanujan sums | Theorem `branch_lattice_iff_closed` gives the two evaluations of every slot, with multiplication by the different required at just one of the roots. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPhase`](ArithmeticFunctions/Ramanujan/TraceBoxPhase.lean) | Ramanujan sums | Theorem `exact_on_arrays` proves exact division by P² in every slot. The sign character is the parity of the signed dot product of the resulting integral quotients. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxLevel`](ArithmeticFunctions/Ramanujan/TraceBoxLevel.lean) | Ramanujan sums | Theorem `level_slot` identifies the mixed test in one slot with lattice membership and vanishing at the principal level. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxLevelRows`](ArithmeticFunctions/Ramanujan/TraceBoxLevelRows.lean) | Ramanujan sums | Theorem `row_criterion` carries the criterion through the program selecting each slot from an array. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxMixedColumn`](ArithmeticFunctions/Ramanujan/TraceBoxMixedColumn.lean) | Ramanujan sums | Theorem `mixed_iff` characterizes the full mixed column by the trace lattice and one test on the original numerator array. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxLevelMean`](ArithmeticFunctions/Ramanujan/TraceBoxLevelMean.lean) | Ramanujan sums | Theorem `level_mean` filters the entire array with one normalized character sum and bounds its error on the trace lattice. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordData`](ArithmeticFunctions/Ramanujan/TraceBoxWordData.lean) | Ramanujan sums | The theorem `word_represents` decodes a word into the original signed array. The same module reads its two integral columns. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordLayout`](ArithmeticFunctions/Ramanujan/TraceBoxWordLayout.lean) | Ramanujan sums | The theorem `word_layout` constructs an integral presentation of every accepted word and proves the lattice conditions for its columns. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Convolution`](ArithmeticFunctions/Ramanujan/Convolution.lean) | Ramanujan sums | For fixed cutoff `q + 1` and frequency `k`, `total_product` proves multiplicativity on positive coprime arguments of the signed Möbius convolution with `h ↦ h [h ∣ k]`. |

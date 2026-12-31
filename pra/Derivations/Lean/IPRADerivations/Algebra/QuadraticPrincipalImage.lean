@@ -43,6 +43,20 @@ theorem pairDot_test (f g r : ZB) (a b : ZT n) (π : QT n) (K N x y : PTm n)
   · have e := form_dot (Γ := Γ) f g r (-π.im) π.re N x y
     ipra_zlc [QT.mul,QT.conj,pairDot,imagArgs] -e
 
+/-- A rectangular integer matrix preserves the test on a quadratic column. -/
+theorem principal_action (R f g : ZB) (a b : ZT n) (π : QT n) (K L N p x : PTm n)
+    (hk : Γ ⊢[PRAAx] le one K) (h : Γ ⊢[PRAAx] le one (principalBit f g a b π K N x)) :
+    Γ ⊢[PRAAx] le one (principalBit (ZB.action R f) (ZB.action R g) a b π K L
+      (ZB.actionArgs N p x)) := by
+  refine (column_test _ _ _ _ _ _ _ _ hk).iffMpr (.allImpI ?_)
+  have pos := Order.shift_one_le hk
+  rw [show Syn.shift (ZB.actionArgs N p x) =
+    ZB.actionArgs (Syn.shift N) (Syn.shift p) (Syn.shift x) from ZB.subst_actionArgs _ _ _ _]
+  refine (test_congr _ _ _ _ _ _ pos.wk ?_).iffMpr
+    (pairDot_test _ _ R _ _ _ _ _ _ (pairT (var 0) (Syn.shift p)) pos (shifted_bit _ _ _ _ _ _ _ _ h)).wk
+  exact .andI (ZT.eq_trans (ZB.action_at _ _ _ _ _ _) (ZB.dot_flip _ _ _ _ _))
+    (ZT.eq_trans (ZB.action_at _ _ _ _ _ _) (ZB.dot_flip _ _ _ _ _))
+
 /-- Closure under u + w v for an arbitrary quadratic weight w. -/
 theorem test_add_mul (a b : ZT n) (π u v w : QT n) (K : PTm n)
     (hk : Γ ⊢[PRAAx] le one K) (hu : Γ ⊢[PRAAx] test a b π u K)
@@ -58,6 +72,15 @@ theorem test_add_mul (a b : ZT n) (π u v w : QT n) (K : PTm n)
       ZT.toZ Γ (a*w.im) * q.andE₂
   · ipra_zlc [U,V,scale,QT.mul,QT.add] p.andE₂ + ZT.toZ Γ w.im * q.andE₁ +
       ZT.toZ Γ (w.re+b*w.im) * q.andE₂
+
+theorem test_mul (a b : ZT n) (π w v : QT n) (K : PTm n)
+    (hk : Γ ⊢[PRAAx] le one K) (hv : Γ ⊢[PRAAx] test a b π v K) :
+    Γ ⊢[PRAAx] test a b π (QT.mul a b w v) K := by
+  refine (test_congr a b π _ _ K hk ?_).iffMpr
+    (test_add_mul a b π v v (QT.sub w QT.one) K hk hv hv)
+  refine QT.derive a b ?_
+  simp only [QT.toQ_add,QT.toQ_mul,QT.toQ_sub,QT.toQ_one]
+  ring
 
 theorem image_test (f g r s : ZB) (a b : ZT n) (π : QT n) (K N x y : PTm n)
     (hk : Γ ⊢[PRAAx] le one K) (h : Γ ⊢[PRAAx] le one (principalBit f g a b π K N x)) :
@@ -92,7 +115,9 @@ theorem image_quotient (f g r s : ZB) (a b : ZT n) (π z : QT n) (D H N x y : PT
 
 #print axioms form_dot
 #print axioms pairDot_test
+#print axioms principal_action
 #print axioms test_add_mul
+#print axioms test_mul
 #print axioms image_test
 
 end LeanProofs.IPRA.Algebra.QuadraticPrincipalIdeal

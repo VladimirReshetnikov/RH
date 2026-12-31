@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 458 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 460 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -222,6 +222,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/QuadraticFractionRows`](QuadraticFractionRows.lean) | Quadratic orders | Theorem `fraction_column` splits the cleared test into integrality of every entry and principal divisibility of the quotient column. |
 | [`Algebra/QuadraticActionResidue`](QuadraticActionResidue.lean) | Quadratic orders | Theorem `principal_action_mod` preserves the principal test when the two output matrices and the input vector are replaced by congruent representatives. |
 | [`Algebra/QuadraticPrincipalImage`](QuadraticPrincipalImage.lean) | Quadratic orders | Theorem `image_quotient` computes a principal quotient for any representative of an integral quadratic linear combination of a supported column. |
+| [`Algebra/QuadraticRowMajor`](QuadraticRowMajor.lean) | Quadratic orders | Theorem `rowMajor_iff` equates the principal test on a whole rectangular array with the separate tests on all its rows, including empty arrays. |
+| [`Algebra/QuadraticCoprimeColumn`](QuadraticCoprimeColumn.lean) | Quadratic orders | Theorem `coprime_column` separates the integrality test at the denominator and the principal test on the original numerators when the norm and denominator are coprime. |
 | [`Algebra/QuadraticInterpolation`](QuadraticInterpolation.lean) | Quadratic orders | Theorems `mix_at` and `mix_dot` evaluate a weighted sum of two quadratic columns at an entry and against an integer row. |
 | [`Algebra/QuadraticInterpolationBranches`](QuadraticInterpolationBranches.lean) | Quadratic orders | Theorems `mix_left` and `mix_right` separate a principal test using an idempotent modulo K. |
 | [`Algebra/QuadraticInterpolationColumn`](QuadraticInterpolationColumn.lean) | Quadratic orders | Theorem `unmix_at` recovers tests on the complementary part of a column and on its entire matrix image. |

@@ -1286,6 +1286,55 @@ above. On success, the [cofactor rows](Lean/IPRADerivations/Analysis/Polynomials
 give $A(PX)$, hence an explicit $w_i$ with $P X_i=H\eta w_i$ for every
 $i<N$. This step needs no separate congruence witness for the row.
 
+### The level mean at an occupied address
+
+For the unmoved series we can identify the target of the finite
+mean on the actual numerator array. Use $H=P$, suppose $P\mid T^\ell$
+and $\gcd(P,D)=1$, and write $X$ for the $L$ slots of $\varphi(P)$
+quadratic coefficients. Apply the mixed transformation above to each
+slot, obtaining $Y$. The [array criterion](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxMixedColumn.lean)
+in iPRA is
+
+$$
+PD\mid\bar\eta Y
+\quad\Longleftrightarrow\quad
+X\ \text{belongs to the trace lattice}\quad\land\quad D\mid\bar\eta X.
+$$
+
+Here both divisibility tests apply to every coefficient. The proof
+uses three facts.
+
+* The [coprime column lemma](Lean/IPRADerivations/Algebra/QuadraticCoprimeColumn.lean)
+  splits the test of a transformed column $V$ into $P\mid V$ and
+  $D\mid\bar\eta V$. The latter follows for every integral linear
+  transformation from the level condition on $X$. Conversely,
+  $PD\mid\bar\eta JX$ gives $PD\mid\bar\eta P X$ by the cofactor.
+  Cancelling $P$ in this direction works even at a shared prime.
+* The [uniform exponent](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticPowerConductor.lean)
+  replaces the exponent from the collision by $\ell$ in the
+  annihilation test modulo $P$. At the complementary root the
+  generator is a unit, so vanishing after any number of steps
+  suffices. The [signed action](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicDifferentColumn.lean)
+  of $J$ gives exactly the polynomial remainder test in the original
+  trace lattice.
+* [Concatenating the slots](Lean/IPRADerivations/Algebra/QuadraticRowMajor.lean)
+  preserves all the tests in both directions. This also covers $L=0$.
+  The [single guarded mean](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxLevelMean.lean)
+  uses $D^{L\varphi(P)}$ characters. On the lattice its error from
+  the indicator of $D\mid\bar\eta X$ is at most
+  $1/(D^{L\varphi(P)}2^j)$ at precision $j$.
+
+For the [selected primes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLevelTrace.lean),
+$18480\mid 2(d+1)$ gives $2310\mid T$ for $T=(d+1)/4$.
+Thus $\ell=u+v+3$ works throughout the family. For $d=9239$ the
+closed theorem [`filtered_point_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceLevel.lean)
+sets the two source moduli to $18480$ and $1$, proves the source
+conditions and takes the prime selection parameter at its cutoff.
+The occupied-address guard gives lattice membership for the decoded
+pair $a,b$. Hence this mean tests the original numerators $a+b\beta$
+at the selected level. The same conclusion holds for any larger
+selection parameter by `filtered_point`.
+
 **Remaining identification.** Construct simultaneous integral lifts
 $X$ of $H B\gamma$ for the moved finite coordinates and show that the
 denominators cover the summation domain. Identify the power basis and
