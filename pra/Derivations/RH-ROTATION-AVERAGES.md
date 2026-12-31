@@ -1954,12 +1954,56 @@ for either residue differs from $(-1)^b$ by at most $2^{-n_0}$.
 [`unitary_character_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumUnitaryCharacter.lean)
 proves both residue identities and both error estimates in iPRA.
 
-**Remaining identification.** Construct the cleared translations
-at the required finite places and prove their unitary tests. The
-precision for the support tests may differ from the precision for
-the digit. Show that the finite pairing of the adelic inputs is
-represented by the computed turn modulo integers, using the
-normalization in [`ψf_coe` and `ψf_eq_one_of_mem`](../../grh/Lean/grh/src/Lib/Adelic/Adeles/AdditiveCharacter.lean).
+### One precision for the support and the character
+
+Let $C=LH$ clear the two unitary translations. For a column with
+denominator $Pd$ and a level generator of norm $M$, use
+
+$$
+S=P(CdM^2),\qquad J=2(CP)^2,\qquad K=2(CP)^2dM^2.
+$$
+
+Here $S$ is the support modulus and $J$ the modulus needed for
+the binary digit. The ratios $K/S=2CP$ and $K/J=dM^2$ are
+integers. Compute the diagonal and the translation matrices at
+$K$ and keep their entries fixed. At $p\nmid K$ the tests are
+[automatic modulo one](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFrameRestriction.lean).
+At each prime dividing $K$, check the two cleared unitary
+identities on the constant columns. The
+[inverse and Gram identities](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxFrameRestriction.lean)
+then descend to the required precisions. This gives
+[the two estimates and the binary Gram identity](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxCommonLevel.lean)
+without inverting any clearing factor.
+
+For a local operator $F_p$ and a common input $w$, the two uses
+of the Chinese remainder theorem agree coefficientwise,
+
+$$
+(\operatorname{CRT}_K F_p)w\equiv\operatorname{CRT}_S(F_pw)\pmod S.
+$$
+
+The [matrix proof](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticPatchedProduct.lean)
+compares both sides at each prime power of $S$.
+[The column theorem](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxCommonProduct.lean)
+uses the product on the left in the character calculation and
+the blocks on the right in the support estimate.
+
+For the ordinary addresses $d=1$ and $K=2(CPM)^2$.
+[`common_translation_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCommonTranslation.lean)
+applies both conclusions to the same pair of stacked columns.
+The estimates apply to each column. Occupancy of the pair also
+gives the two exact residues and the character error bounds.
+
+**Remaining identification.** In the
+[finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
+the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
+are representatives of double cosets. Give a bounded enumeration
+covering the required classes, verify independence of the choices,
+and prove the cleared unitary tests for these representatives and
+the final block lift. The additive translations in the kernel sum
+are separate inputs. Show that the finite pairing of the adelic
+inputs is represented by the computed turn modulo integers, using
+the normalization in [`ψf_coe` and `ψf_eq_one_of_mem`](../../grh/Lean/grh/src/Lib/Adelic/Adeles/AdditiveCharacter.lean).
 The metric separation and weighted tail estimate also remain open.
 
 ## Open steps for the theta construction

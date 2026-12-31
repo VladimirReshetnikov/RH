@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 518 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 519 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -281,6 +281,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/QuadraticScaledAdjoint`](QuadraticScaledAdjoint.lean) | Quadratic orders | Theorem `scaled_adjoint_mul` reverses the adjoint factors and multiplies the scales when composing matrices. |
 | [`Algebra/QuadraticAdjointSymmetry`](QuadraticAdjointSymmetry.lean) | Quadratic orders | Theorem `sign_reverse` exchanges the two matrices in an adjoint identity with a sign and a symmetric integer form. |
 | [`Algebra/QuadraticSignatureWeights`](QuadraticSignatureWeights.lean) | Quadratic orders | Theorems `slot_signs_at` and `slot_unit_weights` compute the product of two signature signs in row order and prove its residue is one modulo two. |
+| [`Algebra/QuadraticCongrRestriction`](QuadraticCongrRestriction.lean) | Quadratic orders | Theorems `congr_restrict` and `scaled_congr_restrict` reduce a quadratic congruence modulo a positive integer to any divisor, leaving the scale fixed. |
 | [`Algebra/QuadraticPrincipalMultiple`](QuadraticPrincipalMultiple.lean) | Quadratic orders | Theorems `principal_multiple` and `principal_quotients` cancel a common positive factor in a principal test and recover exact factors from a test at a multiple of the norm. |
 | [`Algebra/QuadraticInterpolation`](QuadraticInterpolation.lean) | Quadratic orders | Theorems `mix_at` and `mix_dot` evaluate a weighted sum of two quadratic columns at an entry and against an integer row. |
 | [`Algebra/QuadraticInterpolationBranches`](QuadraticInterpolationBranches.lean) | Quadratic orders | Theorems `mix_left` and `mix_right` separate a principal test using an idempotent modulo K. |

@@ -15,22 +15,38 @@ set_option maxRecDepth 28000
 namespace LeanProofs.IPRA.QBody
 
 open_ipra
-open LeanProofs.IPRA.Algebra.QuadraticPrincipalIdeal (liftZ subst_args)
+open LeanProofs.IPRA.Algebra.QuadraticPrincipalIdeal (liftQ liftZ subst_args)
 open LeanProofs.IPRA.AnalyticNumberTheory
 open ModularArithmetic.PrimePowerCRT
-  (patchMatrix matrix_at primePart subst_primePart part_positive)
+  (patchMatrix matrix_at detect_quadratic primePart subst_primePart part_positive)
 open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def patch (U : QBody) : QBody := ⟨patchMatrix U.re,patchMatrix U.im⟩
 
+theorem patch_cell (F : QBody) (K x p i j : PTm n) (hk : Γ ⊢[PRAAx] le one K)
+    (hp : Γ ⊢[PRAAx] prime p) (hlt : Γ ⊢[PRAAx] lt p (succ K)) :
+    Γ ⊢[PRAAx] congr ((patch F).cell i j (pairT K x)) (F.cell i j (pairT p x)) (primePart p K) :=
+  .andI (matrix_at F.re K x p i j hk hp hlt) (matrix_at F.im K x p i j hk hp hlt)
+
+theorem congr_patch (F : QBody) (u : QT n) (K x i j : PTm n) (hk : Γ ⊢[PRAAx] le one K)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (succ (Syn.shift K)) ⟶ prime (var 0) ⟶
+      congr (liftQ u) (F.cell (Syn.shift i) (Syn.shift j) (pairT (var 0) (Syn.shift x)))
+        (primePart (var 0) (Syn.shift K)))) :
+    Γ ⊢[PRAAx] congr u ((patch F).cell i j (pairT K x)) K := by
+  refine detect_quadratic u ((patch F).cell i j (pairT K x)) K hk ?_
+  ipra_enter [hlt,hp] with [hk] using [liftQ,liftZ,cell,val,ZB.subst_val,subst_pairT]
+  ipra_scope p sh Δ
+  exact congr_trans (h.allImpOpen.wk.impE hp)
+    (congr_symm (patch_cell F (sh K) (sh x) p (sh i) (sh j) hk hp hlt))
+
 theorem patch_column (U : QBody) (M K x p j : PTm n) (hk : Γ ⊢[PRAAx] le one K)
     (hp : Γ ⊢[PRAAx] prime p) (hlt : Γ ⊢[PRAAx] lt p (succ K)) :
     Γ ⊢[PRAAx] columnMod (patch U) U (primePart p K) M j (pairT K x) (pairT p x) := by
   unfold columnMod
   ipra_enter [_hi] with [hk,hp,hlt] using [subst_primePart,subst_pairT,Fermat.subst_prime]
-  exact .andI (matrix_at U.re _ _ _ _ _ hk hp hlt) (matrix_at U.im _ _ _ _ _ hk hp hlt)
+  exact patch_cell U _ _ _ _ _ hk hp hlt
 
 theorem patch_component (U G H : QBody) (a b e : ZT n) (K M N x g h p : PTm n)
     (hk : Γ ⊢[PRAAx] le one K) (hp : Γ ⊢[PRAAx] prime p) (hlt : Γ ⊢[PRAAx] lt p (succ K))
@@ -59,6 +75,8 @@ theorem patch_pullback (U G H : QBody) (a b e : ZT n) (K M N x g h : PTm n)
   ipra_enter [hl,hp] with [hk] using [subst_pullbackArgs,subst_pairT]
   exact patch_component U G H _ _ _ _ _ _ _ _ _ _ hk hp hl (.impE tests.allImpOpen.wk hp)
 
+#print axioms patch_cell
+#print axioms congr_patch
 #print axioms patch_column
 #print axioms patch_component
 #print axioms patch_pullback

@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,978 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,982 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -934,6 +934,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxTranslatedDigit`](ArithmeticFunctions/Ramanujan/TraceBoxTranslatedDigit.lean) | Ramanujan sums | Theorem `translated_gram` supplies the inverse tests from the two unitary translations and the diagonal norm construction at digit precision. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxSignedAdjoint`](ArithmeticFunctions/Ramanujan/TraceBoxSignedAdjoint.lean) | Ramanujan sums | Theorem `translated_adjoints` proves all the local adjoint tests from the translation formulas and the two signature masks. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxUnitaryDigit`](ArithmeticFunctions/Ramanujan/TraceBoxUnitaryDigit.lean) | Ramanujan sums | Theorem `unitary_exact` proves exact division of the weighted trace after translation from the unitary tests and exact input exponents. |
+| [`AnalyticNumberTheory/ModularArithmetic/QuadraticPatchedProduct`](ModularArithmetic/QuadraticPatchedProduct.lean) | Chinese remainder & cyclic characters | Theorem `patch_blocks_restrict` equates the product with a patched matrix modulo a divisor to the blocks patched after multiplying locally. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxFrameRestriction`](ArithmeticFunctions/Ramanujan/TraceBoxFrameRestriction.lean) | Ramanujan sums | Theorems `frame_parts_restrict` and `signed_gram_restrict` lower precision without changing either matrix. Theorem `unitary_of_factors` needs tests only at the prime divisors. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxCommonLevel`](ArithmeticFunctions/Ramanujan/TraceBoxCommonLevel.lean) | Ramanujan sums | Theorem `common_level` derives the local support estimate, input bounds and binary Gram congruence from a single unitary test at each prime. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxCommonProduct`](ArithmeticFunctions/Ramanujan/TraceBoxCommonProduct.lean) | Ramanujan sums | Theorem `common_input` compares every coefficient of the translated column with the corresponding support residue and supplies the trace and denominator estimates. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordData`](ArithmeticFunctions/Ramanujan/TraceBoxWordData.lean) | Ramanujan sums | The theorem `word_represents` decodes a word into the original signed array. The same module reads its two integral columns. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordLayout`](ArithmeticFunctions/Ramanujan/TraceBoxWordLayout.lean) | Ramanujan sums | The theorem `word_layout` constructs an integral presentation of every accepted word and proves the lattice conditions for its columns. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Convolution`](ArithmeticFunctions/Ramanujan/Convolution.lean) | Ramanujan sums | For fixed cutoff `q + 1` and frequency `k`, `total_product` proves multiplicativity on positive coprime arguments of the signed Möbius convolution with `h ↦ h [h ∣ k]`. |

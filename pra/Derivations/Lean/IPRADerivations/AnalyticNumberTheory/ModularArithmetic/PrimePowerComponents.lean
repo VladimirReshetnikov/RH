@@ -29,6 +29,13 @@ theorem part_positive (p K : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
 theorem part_dvd (p K : PTm n) : Γ ⊢[PRAAx] dvd (primePart p K) K :=
   Valuation.val_dvd
 
+/-- Passing to a divisor lowers each local precision. -/
+theorem part_dvd_of_dvd (p K d : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (hk : Γ ⊢[PRAAx] le one K) (hd : Γ ⊢[PRAAx] dvd d K) :
+    Γ ⊢[PRAAx] dvd (primePart p d) (primePart p K) :=
+  Common.pw_dvd_of_le p (Valuation.exponent_le_of_dvd hp.andE₁ (Common.pos_of_one_le hk)
+    (dvd_trans_all (part_dvd p d) hd))
+
 theorem part_coprime (p K : PTm n) (hk : Γ ⊢[PRAAx] le one K) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] gcd (primePart p K) (quo K (primePart p K)) ≐ one :=
   Valuation.coprime_prime_power_cofactor hp (Common.pos_of_one_le hk)
@@ -46,6 +53,7 @@ theorem part_other (p q K : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRA
 
 #print axioms part_positive
 #print axioms part_dvd
+#print axioms part_dvd_of_dvd
 #print axioms part_coprime
 #print axioms complement_positive
 #print axioms part_other

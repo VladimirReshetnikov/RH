@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 529 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 530 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -418,6 +418,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicOperatorTiles`](SpecialPolynomials/Cyclotomic/CyclotomicOperatorTiles.lean) | Cyclotomic polynomials | Theorems `operator_tile` and `operator_tile_adjoint` identify a tile of the two-sided operator and its conjugate transpose. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTileCommutation`](SpecialPolynomials/Cyclotomic/CyclotomicTileCommutation.lean) | Cyclotomic polynomials | Theorem `target_commute` exchanges two cyclotomic multiplication blocks over the same power basis. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicOperatorAdjoint`](SpecialPolynomials/Cyclotomic/CyclotomicOperatorAdjoint.lean) | Cyclotomic polynomials | Theorem `operator_adjoint` combines the adjoint identities for the left and right factors of a frame operator at two slots. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFrameRestriction`](SpecialPolynomials/Cyclotomic/CyclotomicFrameRestriction.lean) | Cyclotomic polynomials | Theorems `frame_tests_restrict` and `frame_tests_trivial` reduce the constant-column inverse tests to divisors and discharge them at modulus one. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicOperatorEntry`](SpecialPolynomials/Cyclotomic/CyclotomicOperatorEntry.lean) | Cyclotomic polynomials | Theorem `operator_entry` computes an entry of the operator on flattened coordinates as an entry of a product of two multiplication blocks. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceShift`](SpecialPolynomials/Cyclotomic/CyclotomicTraceShift.lean) | Cyclotomic polynomials | Theorem `matrix_restore_closed` cancels the shift by P−φ(P) in the trace matrix by shifting another φ(P) steps. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues`](SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues.lean) | Cyclotomic polynomials | Theorem `moment_criterion_closed` converts divisibility of the trace numerators into divisibility of every coefficient of the shifted derivative product. |
