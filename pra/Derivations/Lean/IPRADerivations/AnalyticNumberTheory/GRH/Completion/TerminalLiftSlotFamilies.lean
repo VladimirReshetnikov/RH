@@ -17,8 +17,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open FinalLevelPlaceCount (fullCount)
 open ModularArithmetic.ColumnFrames (projectors)
-open ModularArithmetic.Jacobi (normSlots)
-open OrdinaryMovingTrace (atLevel slotInput slotRow moving_projectors moving_slot_rows)
+open ModularArithmetic.Jacobi (normSlots normTests norm_test_at)
+open OrdinaryMovingTrace (atLevel slotInput slotRow moving_projectors moving_slot_tests movingFactor splitAtLevel)
 open OrdinaryTwistParameter (coefficient)
 open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -77,18 +77,27 @@ theorem selected_projectors {p : PTm 1} (place : Γ ⊢[PRAAx] atPrincipal s X t
   exact moving_projectors X res facts.andE₂.andE₂.andE₂.andE₂ place.andE₁ level.andE₁ level.andE₂
     place.andE₂.andE₂ (selected_trace_unit s X t w J res cert)
 
+theorem selected_slot_tests {p : PTm 1} (place : Γ ⊢[PRAAx] atPrincipal s X t p) :
+    let U := atLevel s.twist X
+    let f := fullCount (num 18480) X
+    Γ ⊢[PRAAx] normTests p U.E U.C (two*f) f (selectedInput s X t p)
+      (conductor (num 18480) X) (splitAtLevel p (slotStep p X) X) two
+      (movingFactor s.twist X (generator s X t)).bar := by
+  have facts := selected_factors s X t w J res cert
+  have level := principal_step s X t orig place
+  exact moving_slot_tests X res facts.andE₂.andE₂.andE₂.andE₂ place.andE₁ level.andE₁ level.andE₂
+    place.andE₂.andE₂ (selected_trace_unit s X t w J res cert)
+
 theorem selected_slot_rows {p K j : PTm 1} (place : Γ ⊢[PRAAx] atPrincipal s X t p)
     (ik : Γ ⊢[PRAAx] integralRect p K one two)
     (hj : Γ ⊢[PRAAx] lt j (fullCount (num 18480) X)) :
     let U := atLevel s.twist X
     let f := fullCount (num 18480) X
     Γ ⊢[PRAAx] slotReads normSlots p U.E U.C (two*f) f (selectedInput s X t p)
-      (selectedRow s X t p K j) j := by
-  have facts := selected_factors s X t w J res cert
-  have level := principal_step s X t orig place
-  exact moving_slot_rows X res facts.andE₂.andE₂.andE₂.andE₂ place.andE₁ level.andE₁ level.andE₂
-    place.andE₂.andE₂ (selected_trace_unit s X t w J res cert) ik hj
+      (selectedRow s X t p K j) j :=
+  (norm_test_at (selected_slot_tests s X t w J orig res cert place) hj ik).andE₂
 
+#print axioms selected_slot_tests
 #print axioms at_principal_pair
 #print axioms principal_step
 #print axioms selected_projectors

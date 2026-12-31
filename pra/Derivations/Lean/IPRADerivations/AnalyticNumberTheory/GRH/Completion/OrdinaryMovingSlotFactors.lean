@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryMovingSlotSelectors
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.JacobiSlotDimension
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.JacobiNormTests
 
 /-! # Projector families at split primes dividing the quadratic norm
 
@@ -19,7 +19,7 @@ open LeanProofs.IPRA.Algebra.QuadraticPrimitive (trace inverse)
 open LeanProofs.IPRA.Analysis
 open FinalLevelPlaceCount (fullCount)
 open ModularArithmetic.ColumnFrames (projectors)
-open ModularArithmetic.Jacobi (normSlots normSlotArgs normSlotRow projectors_at slot_reads_at)
+open ModularArithmetic.Jacobi (normSlots normSlotArgs normSlotRow projectors_at normTests norm_tests norm_test_at)
 open OrdinaryTraceExtension (cyclicData)
 open OrdinaryTraceOrder (binaryIndex ternaryIndex)
 open OrdinaryTwistParameter (coefficient)
@@ -56,14 +56,22 @@ theorem moving_projectors :
   projectors_at (mul_comm (fullCount (num 18480) X) two) (moving_selection X hp hh level res)
     div (moving_factor X res e) (moving_trace d X π) inv
 
+theorem moving_slot_tests :
+    let U := atLevel d X
+    let f := fullCount (num 18480) X
+    Γ ⊢[PRAAx] normTests p U.E U.C (two*f) f (slotInput p h d X π u)
+      (conductor (num 18480) X) (splitAtLevel p h X) two (movingFactor d X π).bar :=
+  norm_tests (mul_comm (fullCount (num 18480) X) two) (moving_selection X hp hh level res)
+    div (moving_factor X res e) (moving_trace d X π) inv
+
 theorem moving_slot_rows (ik : Γ ⊢[PRAAx] integralRect p K one two)
     (hj : Γ ⊢[PRAAx] lt j (fullCount (num 18480) X)) :
     let U := atLevel d X
     let f := fullCount (num 18480) X
     Γ ⊢[PRAAx] slotReads normSlots p U.E U.C (two*f) f (slotInput p h d X π u) (slotRow p h d X π K j) j :=
-  slot_reads_at (mul_comm (fullCount (num 18480) X) two) (moving_selection X hp hh level res)
-    div (moving_factor X res e) (moving_trace d X π) inv ik hj
+  (norm_test_at (moving_slot_tests X res e hp hh level div inv) hj ik).andE₂
 
+#print axioms moving_slot_tests
 #print axioms moving_projectors
 #print axioms moving_slot_rows
 

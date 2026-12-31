@@ -3300,7 +3300,36 @@ supplies these families at the same two primes used by the group.
 The [query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySlotFamilies.lean)
 therefore constructs the auxiliary point from the group index alone,
 and the translated observation from the row and the two group indices.
-The next step is to use the row tests to identify the class transitions.
+
+### The tuple action on the translated first block
+
+The [uniform tests](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiNormTests.lean)
+bind the label and the integral row in iPRA. This lets us use
+[different quadratic rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySlotTests.lean)
+at the two primes after substituting the query parameter.
+At each prime write $B_g$ for the [actual component](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySlotReads.lean)
+of the point of group index $g$. If $W_m=I_m\otimes L_j$, then
+$W_m B_g\equiv A_{g,j}W_m$ modulo the prime. Here $A_{g,j}$ reduces
+to the column code of the requested tuple entry.
+
+For two indices $g,l$, let $v$ be their product in this order.
+[Multiplication of the codes](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleLiftProduct.lean)
+gives $W_m B_g B_l\equiv A_{v,j}W_m$. Adjoin $r$ identity coordinates
+to the tuple action and the corresponding identity on the order
+coordinates to the product. The [rectangular direct sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderReading.lean)
+then gives the following action of the [translated first block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySlotProduct.lean)
+$V$ at the same two primes.
+
+$$
+ W_{m+r}V\equiv\operatorname{diag}(A_{v,j},I_r) W_{m+r}.
+$$
+
+The [square table of unit rows](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSquareLookup.lean)
+has an exact inverse integral at this prime. The
+[tensor row test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTensorRowLookup.lean)
+can therefore be used to compare actions from all the individual
+rows. Passing from these congruences to the class transitions still
+requires identifying the subgroup imposed by the marks.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

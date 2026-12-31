@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,318 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,322 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -293,6 +293,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalSlotTableAction`](Gram/RationalSlotTableAction.lean) | Gram matrices | Theorems `slot_table_isometry` and `slot_table_read` realize an entire family of local actions by one rational isometry and read any row selecting one place. |
 | [`Analysis/LinearAlgebra/Gram/RationalTraceFactorSum`](Gram/RationalTraceFactorSum.lean) | Gram matrices | Theorems `quadratic_scalar` and `extend_scalar` compute the sum of conjugate actions through trace order extensions. Theorem `trace_unit` gives the inverse trace modulo the product of two ordered primes coprime to the negative discriminant. |
 | [`Analysis/LinearAlgebra/Gram/RationalNormSelection`](Gram/RationalNormSelection.lean) | Gram matrices | Theorems `norm_selection` and `norm_selection_on_factor` combine a regular projector with the inverse trace times the conjugate action and read it on rows multiplied by that action. |
+| [`Analysis/LinearAlgebra/Matrices/RationalRectangularBorder`](Matrices/RationalRectangularBorder.lean) | Gram sums and row spaces | Theorem `matKron_id_append` splits the outer identity of a tensor product as a rectangular direct sum. |
+| [`Analysis/LinearAlgebra/Local/RationalBorderIntertwining`](Local/RationalBorderIntertwining.lean) | Local matrices | Theorem `intertwines_border` extends an intertwining congruence by a rectangular map between identity actions. |
+| [`Analysis/LinearAlgebra/Gram/RationalBorderReading`](Gram/RationalBorderReading.lean) | Gram matrices | Theorem `intertwines_readRow_border` reads the same row after adjoining an identity block to the source and target actions. |
+| [`Analysis/LinearAlgebra/Local/RationalTensorRowLookup`](Local/RationalTensorRowLookup.lean) | Local matrices | Theorem `modAt_of_tensor_rows` detects congruence at any precision by pairs of tensor rows given an integral left inverse modulo the prime. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointTwoPrimes`](Gram/RationalPointTwoPrimes.lean) | Gram matrices | Theorem `two_prime_isometric` packages two isometries as a single point. Theorems `two_prime_left`, `two_prime_right` and `two_prime_other` read the two matrices and the identity elsewhere. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |
 | [`Analysis/LinearAlgebra/Local/RationalRestrictionCorrection`](Local/RationalRestrictionCorrection.lean) | Local restrictions | The bound `restriction_of_scaled_correction` charges a local denominator only in the dimensions needed to factor the correction on the saturated input space. |
