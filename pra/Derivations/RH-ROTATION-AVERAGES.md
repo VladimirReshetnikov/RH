@@ -3923,6 +3923,17 @@ therefore has the same S and every off-diagonal Gram entry has
 squared modulus at most 2/Q². The output includes a trace of all
 the intervening steps.
 
+**From groups of columns to monomials.** Assign each column to a
+group and use the same row weights within that group. The
+[grouped product](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/GaussianGroupedProduct.lean)
+splits a diagonal entry into one factor per group. For each factor
+take the column's full height within the group and zero outside it.
+The [prefix formula](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingGroupedProduct.lean)
+then uses the actual occupancies of the chosen rows as exponents.
+This gives [factorial bounds for the group](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingPrefixBound.lean)
+both for squared moduli and for nonnegative real weights embedded as
+Gaussian rationals.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
