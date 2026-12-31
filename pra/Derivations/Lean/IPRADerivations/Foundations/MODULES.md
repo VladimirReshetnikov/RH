@@ -569,6 +569,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Foundations/SignedRowMajor`](SignedRowMajor.lean) | Signed sums | Theorems `rowMajor_at` and `rowMajor_index` read a concatenation of signed rows at a given pair of indices and recover the pair from any valid index. |
 | [`Foundations/SignedActionCongruence`](SignedActionCongruence.lean) | Signed sums | Theorem `action_mod_closed` preserves congruence under rectangular matrix actions. The programs `digitMatrix` and `digitVector` give nonnegative representatives. |
 | [`Foundations/SignedActionMultiple`](SignedActionMultiple.lean) | Signed sums | Theorem `action_multiple` transports a common scalar factor through the action of a signed matrix. |
+| [`Foundations/SignedBinders`](SignedBinders.lean) | Signed sums | Theorems `subst_up_shift` and `subst_inst_shift` commute substitution with lifting a signed pair, and cancel a lift when a variable is instantiated. |
 | [`Foundations/SignedActionBlocks`](SignedActionBlocks.lean) | Signed sums | Theorem `block_mod` transfers congruences of a matrix and a vector to the output grouped into equal blocks. |
 | [`Foundations/SignedRadius`](SignedRadius.lean) | Signed sums | The theorem `radius_spec` computes the largest absolute entry of a nonempty signed vector and an index attaining it. |
 | [`Foundations/SignedRowCongruence`](SignedRowCongruence.lean) | Signed sums | The theorem `action_congr` transports equality of integer values through matrix multiplication. The same module treats dot products and row divisibility. |

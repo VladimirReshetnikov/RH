@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.TraceBoxFrameMean
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.TraceBoxLocalMean
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumTraceLevel
 
 /-! # The finite frame estimate at the selected ordinary primes
@@ -15,7 +15,7 @@ set_option maxRecDepth 29000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.Ramanujan.TraceBox (digitLaw digit_mean)
+open LeanProofs.IPRA.AnalyticNumberTheory.Ramanujan.TraceBox (digitLaw digit_mean assembledLaw assembled_mean)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPrincipalLevel (cofinalBase windowWidth)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -61,6 +61,30 @@ theorem ordinary_frame_closed (R S f : ZB) (L W H r v p y j : PTm 1) :
         R S f L W (num 2310) (succ H) r v p y j) :=
   closeUniv 1 (ordinary_frame s _ t R S f L W (succ H) r v p y j (le_refl _) (Common.one_le_succ H))
 
+/-- Each rational prime supplies the two matrices and the input vector
+in the power basis. No simultaneous representatives are assumed. -/
+def localTrace (R S f : ZB) (L W H r v p y j : PTm 1) :=
+  let u := ordinaryInputs s
+  let Q := progressionModulus u.leftModulus u.twist x
+  let b := cofinalBase u x t
+  let w := windowWidth u x t
+  assembledLaw R S f L W (num 2310) (conductor r v) H (principalProduct u.twist Q b w)
+    (r+v+num 3) p y j (piM u.twist Q b w)
+
+theorem local_frame (R S f : ZB) (L W H r v p y j : PTm 1)
+    (hx : Γ ⊢[PRAAx] le (levelThreshold s t) x) (hh : Γ ⊢[PRAAx] le one H) :
+    Γ ⊢[PRAAx] localTrace s x t R S f L W H r v p y j :=
+  assembled_mean R S f L W (num 2310) _ H _ _ p y j _ hh
+    (level_data (ordinaryInputs s) x t (num 2310) r v rfl ordinary_sources hx
+      ordinary_progression ordinary_constant)
+
+theorem local_frame_closed (R S f : ZB) (L W H r v p y j : PTm 1) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1
+      (localTrace s (levelThreshold s t) t R S f L W (succ H) r v p y j) :=
+  closeUniv 1 (local_frame s _ t R S f L W (succ H) r v p y j (le_refl _) (Common.one_le_succ H))
+
+#print axioms local_frame
+#print axioms local_frame_closed
 #print axioms frame_trace
 #print axioms ordinary_frame
 #print axioms ordinary_frame_closed

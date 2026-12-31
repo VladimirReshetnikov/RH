@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SignedBinders
 import IPRADerivations.DiophantineNumberTheory.QuadraticTracePairing
 
 /-! # Transporting dual vectors along a quadratic split
@@ -15,12 +16,7 @@ open_ipra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem subst_up_signed {m : ℕ} (σ : Fin n → PTm m) (c : ZT n) :
-    (c.subst fun i => var i.succ).subst (Syn.up σ) =
-      (c.subst σ).subst (fun i => var i.succ) :=
-  congrArg₂ ZT.mk (Syn.subst_up_shift σ c.pos) (Syn.subst_up_shift σ c.neg)
-
-ipra_subst combination [subst_up_signed,subst_val,ZT.subst_eq,ZT.subst_add,ZT.subst_mul]
+ipra_subst combination [ZT.subst_up_shift,subst_val,ZT.subst_eq,ZT.subst_add,ZT.subst_mul]
 
 /-- A signed matrix acts linearly on the vectors in its column range. -/
 theorem action_combination (R a b c : ZB) (N p x y z : PTm n) (B C : ZT n)

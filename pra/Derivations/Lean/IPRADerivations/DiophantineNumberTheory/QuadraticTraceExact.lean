@@ -1,6 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.QuadraticTraceSupport
 import IPRADerivations.DiophantineNumberTheory.QuadraticTraceDigitCongruence
 import IPRADerivations.DiophantineNumberTheory.SignedMultiples
+import IPRADerivations.DiophantineNumberTheory.SignedRemainderRestriction
 
 /-! # Exact division of the quadratic trace numerator
 
@@ -11,23 +12,6 @@ only 2 divides the quadratic norm. -/
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
 set_option maxRecDepth 27700
-
-namespace LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean
-
-open_ipra
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem rem_remainder_mul (a : ZT n) (d m : PTm n)
-    (hd : Γ ⊢[PRAAx] le one d) (hm : Γ ⊢[PRAAx] le one m) :
-    Γ ⊢[PRAAx] rem (remainder a (d*m)) m ≐ remainder a m := by
-  refine ((same_residue m a (ZT.ofNat (remainder a (d*m)))
-    (ZT.ofNat d * quotient a (d*m)) hm ?_).eqTrans (remainder_nat m _ hm)).eqSymm
-  ipra_lc ZT.toZ_eq (euclidean a (d*m) (Common.one_le_mul d m hd hm)).andE₁
-
-#print axioms rem_remainder_mul
-
-end LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean
 
 namespace LeanProofs.IPRA.DiophantineNumberTheory.QuadraticTracePairing
 

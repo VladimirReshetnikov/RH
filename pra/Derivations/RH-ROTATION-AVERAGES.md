@@ -1370,9 +1370,41 @@ within $1/(D^{L\varphi(P)}2^j)$. The target refers to the original
 data. When the conductor conditions on the quotient hold, the same
 bound applies to the indicator of $HD\mid\bar\eta X$ alone.
 
-**Remaining identification.** Construct simultaneous integral lifts
-$X$ of $PH B\gamma$ for the moved finite coordinates and show that the
-denominators cover the summation domain. Identify the power basis and
+### Computing from local matrices
+
+The closed iPRA theorem
+[`local_frame_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFrameMean.lean)
+allows a different pair of matrices and a different input vector
+at each rational prime $p\le K$. Here $K=PHD$ and the entries at $p$
+are needed only modulo $K_p=p^{v_p(K)}$. For $K_p=1$ the test is
+automatic.
+
+For one integer coordinate with given residues $r_p$, the
+[lift](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerPatch.lean)
+sums the two-modulus solutions
+
+$$
+a_p\equiv r_p\pmod{K_p},\qquad a_p\equiv0\pmod{K/K_p}.
+$$
+
+The sum is reduced modulo $K$. Every other summand vanishes
+modulo $K_p$. The [comparison theorem](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerComparison.lean)
+shows that any matching global matrices and vector agree with
+these representatives modulo $K$.
+
+One can test support directly on the local data. For the
+[reverse implication](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerSplit.lean),
+a successful power test at $K_p$ also succeeds at $K_p$ with the
+return exponent computed at $K$. Indeed the return congruence
+modulo $K$ descends to $K_p$. This gives one exponent valid at
+all the primes. The [array proof](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxLocal.lean)
+then checks the slots one prime at a time. The [character mean](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxLocalMean.lean)
+uses the assembled representatives with the same error bound as
+above. In particular the number of characters is still $D^{L\varphi(P)}$.
+
+**Remaining identification.** Derive the local power-basis matrices
+of $PH B\gamma$ from the moved finite coordinates and show that
+the denominators cover the summation domain. Identify the power basis and
 the two branches with the local support in
 [`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
 At places dividing $K$, the intended interpretation of $e$ is one

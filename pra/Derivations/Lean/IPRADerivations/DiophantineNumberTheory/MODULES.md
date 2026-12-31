@@ -1,6 +1,6 @@
 # `DiophantineNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 259 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 260 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -77,6 +77,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`DiophantineNumberTheory/MinkowskiSlabCertificate`](MinkowskiSlabCertificate.lean) | [`minkowski_ipra`](../../../../docs/proofs/diophantine-number-theory/minkowski_ipra/) (numerical supplied-row slab theorem) | Fixed PR3 checker combines original `BoxOK` with actual doubled-row interval tests on every box. Derives guarded `Inside`, symmetry and midpoint contracts and applies the actual extractor to obtain a nonzero integer vector in the supplied slabs. None of those geometric conclusions is an input premise. Physical basis row construction and nonzero `Bz` transport remain open. |
 | [`DiophantineNumberTheory/SignedEuclidean`](SignedEuclidean.lean) | [`minkowski_ipra`](../../../../docs/proofs/diophantine-number-theory/minkowski_ipra/) (signed division in Section 2) | Actual PR2 signed quotient/remainder uses natural divisions and a proved borrow bit. For every signed pair and positive runtime modulus, derives `a=mq+r`, `r<m`, equal-residue difference division and decoded-integer nonzeroness transport. Includes negative/noncanonical pairs and modulus one; numerical codes themselves are never identified from equality of integer values. |
 | [`DiophantineNumberTheory/SignedRemainders`](SignedRemainders.lean) | Signed Euclidean division | The theorem `exact_digit` recovers a signed quotient modulo m by reducing its numerator modulo the divisor times m before dividing exactly. |
+| [`DiophantineNumberTheory/SignedRemainderRestriction`](SignedRemainderRestriction.lean) | Signed Euclidean division | Theorem `rem_remainder_of_dvd` reduces the natural residue of a signed integer to its residue at a positive divisor of the modulus. |
 | [`DiophantineNumberTheory/QuadraticTracePairing`](QuadraticTracePairing.lean) | Signed trace pairings | The theorem `expansion` expands the trace numerator using two exact column divisions for a symmetric integer matrix. |
 | [`DiophantineNumberTheory/QuadraticTraceDigit`](QuadraticTraceDigit.lean) | Signed trace pairings | The theorem `digit` computes the quadratic trace quotient modulo a divisor of the norm from two reduced vectors. |
 | [`DiophantineNumberTheory/QuadraticTraceDual`](QuadraticTraceDual.lean) | Signed trace pairings | The theorem `dual_of_split` constructs the quotient of the first matrix image from a linear decomposition and the quotient of the second image. |

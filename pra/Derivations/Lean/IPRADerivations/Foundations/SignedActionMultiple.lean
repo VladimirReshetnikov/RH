@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SignedBinders
 import IPRADerivations.Foundations.SignedRowCongruence
 import IPRADerivations.Foundations.SignedSumLemmas
 import IPRADerivations.DiophantineNumberTheory.SignedMultiples
@@ -38,12 +39,7 @@ open_ipra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem subst_up_signed {m : ℕ} (σ : Fin n → PTm m) (c : ZT n) :
-    (c.subst fun i => var i.succ).subst (Syn.up σ) =
-      (c.subst σ).subst (fun i => var i.succ) :=
-  congrArg₂ ZT.mk (Syn.subst_up_shift σ c.pos) (Syn.subst_up_shift σ c.neg)
-
-ipra_subst multiple [subst_up_signed,subst_val,ZT.subst_eq,ZT.subst_mul]
+ipra_subst multiple [ZT.subst_up_shift,subst_val,ZT.subst_eq,ZT.subst_mul]
 
 /-- A rectangular matrix preserves a common scalar factor of its input column. -/
 theorem action_multiple (R f r : ZB) (M N p x y : PTm n) (c : ZT n)
