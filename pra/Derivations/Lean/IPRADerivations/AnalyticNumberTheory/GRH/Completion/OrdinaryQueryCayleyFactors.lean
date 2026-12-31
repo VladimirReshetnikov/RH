@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded.Simultaneous (total)
-open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation pull pull_bounds)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory mem_and_iff of_derivation pull pull_bounds)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open ModularArithmetic.ColumnFrames (factorBounds subst_factorBounds slotFactors slot_factors)
 open FinalLevelPlaceCount (fullCount)
@@ -36,8 +36,9 @@ def second := secondLevelPrime rankRequest.movingInputs cutoffCoordinate (moving
 def width := sourceRank cutoffCoordinate + (two*rank (nearRank cutoffCoordinate)+one)
 def places := fullCount (num 18480) cutoffCoordinate
 
-theorem bounds :
-    [rankRequest.supplyGuard rankRequest.tailOrder] ⊢[PRAAx] factorBounds first second width := by
+theorem parameters :
+    [rankRequest.supplyGuard rankRequest.tailOrder] ⊢[PRAAx]
+      factorBounds first second width ⋏ lt first second ⋏ width ≐ auxiliaryRank cutoffCoordinate := by
   let q := rankRequest
   let s := q.movingInputs
   let t := q.tailOrder
@@ -64,28 +65,44 @@ theorem bounds :
   have big := le_congr (Common.mul_one_right r) (.eqRefl _) (mul_le_mul_left r hf)
   have room : Δ ⊢[PRAAx] lt (two*width+one) (two*(r*(two*places))+num 4) := by
     ipra_le! with [dim,big]
+  refine .andI ?_ (.andI primes.andE₂.andE₂.andE₁ dim)
   exact ipra_and [primes.andE₁,primes.andE₂.andE₁,
     le_congr (.eqRefl _) dim.eqSymm (le_trans Common.one_le_two pos),
     lt_of_lt_of_le room gap.andE₁,lt_of_lt_of_le room gap.andE₂]
+
+theorem bounds :
+    [rankRequest.supplyGuard rankRequest.tailOrder] ⊢[PRAAx] factorBounds first second width :=
+  parameters.andE₁
 
 end PrincipalSlots
 
 open PrincipalSlots (first second width places)
 
-theorem dominatesAt.cayley_slots {M : PRAModel} {z : M.V} {x i j : PTm 1}
+variable {M : PRAModel} {z : M.V} {x i j : PTm 1}
+
+theorem dominatesAt.principal_parameters (hi : dominatesAt M z x) :
+    factorBounds (inst1 first x) (inst1 second x) (inst1 width x) ∈ theory M z ∧
+    lt (inst1 first x) (inst1 second x) ∈ theory M z ∧
+    (inst1 width x ≐ auxiliaryRank (inst1 cutoffCoordinate x)) ∈ theory M z := by
+  have dom : dominates M (M.tm.eval x ![z]) := (pull_bounds M z x cutoffCoordinate queryBound).mp hi
+  have supply := (pull M z x (rankRequest.supplyGuard rankRequest.tailOrder)).mpr
+    (dom.ordinary_supply RHEndpointUnit.cutoff)
+  simpa only [inst1,Fm.subst_and,subst_factorBounds,subst_lt,Fm.subst_eq,auxiliaryRank,
+    BertrandRank.subst_primeRank,mem_and_iff] using
+    of_derivation (ipra_uses [supply]) (PrincipalSlots.parameters.subst ![x])
+
+theorem dominatesAt.cayley_slots
     (hi : dominatesAt M z x)
     (hg : lt i (total (inst1 first x) (inst1 second x) (inst1 width x) (inst1 places x)) ∈ theory M z)
     (hj : lt j (inst1 places x) ∈ theory M z) :
     slotFactors (inst1 first x) (inst1 second x) (inst1 width x) (inst1 places x) i j ∈ theory M z := by
-  have dom : dominates M (M.tm.eval x ![z]) := (pull_bounds M z x cutoffCoordinate queryBound).mp hi
-  have supply := (pull M z x (rankRequest.supplyGuard rankRequest.tailOrder)).mpr
-    (dom.ordinary_supply RHEndpointUnit.cutoff)
-  have b := of_derivation (ipra_uses [supply]) (PrincipalSlots.bounds.subst ![x])
-  rw [subst_factorBounds] at b
+  have b := hi.principal_parameters.1
   ipra_derive [b,hg,hj]
   exact slot_factors b hg hj
 
+#print axioms PrincipalSlots.parameters
 #print axioms PrincipalSlots.bounds
+#print axioms dominatesAt.principal_parameters
 #print axioms dominatesAt.cayley_slots
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

@@ -3213,10 +3213,43 @@ converts rows to the column order of the packed matrices.
 For the [ordinary query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCayleyFactors.lean)
 this applies to each place of every element of the
 [orbit group](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMatrixOrbit.lean).
-The matrices here live in the individual residue coordinates. It
-remains to lift the parameters simultaneously to the ordinary order,
-pair them with their negative adjoints and prove that the resulting
-isometries have the required reductions.
+The matrices here live in the individual residue coordinates.
+We lift these parameters one place at a time.
+
+### An exact isometry for a single residue component
+
+Write $S$ for a matrix in the regular representation, integral at $p$,
+with $S^2\equiv S$ and $SS^\dagger\equiv0$ modulo $p$. For a small
+regular parameter $X$, put $M=X\otimes S$. The
+[patch](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorPatch.lean)
+$I+(A-I)\otimes S$ takes inverse pairs to inverse pairs modulo $p$.
+Apply it to $I\pm X$ and their inverses, then correct the two inverses
+[over the rationals](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorCayley.lean).
+
+The [adjoint calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOrthogonalKron.lean)
+gives $MM^\dagger\equiv0$. Thus $I\pm(M-M^\dagger)$ agrees modulo
+$p$ with $(I\pm M)(I\mp M^\dagger)$. Both factors are local units
+by [regularity of the adjoint](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalUnitAdjoints.lean).
+After [correcting the inverses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSplitCayley.lean)
+again, the [Cayley transform](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCayleyKronSlot.lean)
+of the skew difference is an exact isometry of the full rational trace
+space, integral at $p$.
+
+The [norm projectors](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormProjector.lean)
+separate the two conjugate factors using the inverse trace modulo the
+norm. [Multiplying projectors](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSlotProduct.lean)
+restricts this separation to one place. If $LS^\dagger\equiv0$, then
+$W=I\otimes L$ [reads the skew parameter](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSlotSkew.lean)
+as $X$ when $LS\equiv L$ and as zero when $LS\equiv0$.
+[Passing through the inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwiningAt.lean)
+gives the [two actions](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSlotAction.lean)
+of the isometry, the small transform and the identity respectively.
+We still need to assemble the product over the actual places.
+Once the two isometries at each prime are known, the
+[two-prime program](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointTwoPrimes.lean)
+already gives the two points for the
+[translated observation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwoPrimes.lean)
+and reads back each supplied matrix.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
