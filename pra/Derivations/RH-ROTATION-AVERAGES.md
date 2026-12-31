@@ -2559,6 +2559,40 @@ This gives local integrality of $Y$. The
 [splitting is preserved by tensor products](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTensorSplitImage.lean),
 including the case where either factor is the identity.
 
+### Short integer vectors and orthogonal projection
+
+A finite bound on the number of classes does not by itself bound
+the search for representatives. One ingredient for a bounded search
+is a short vector in a lattice whose metric may have large entries.
+Let $G$ be a positive definite rational form of rank $m>0$ with
+$C G^{-1}$ integral for a positive integer $C$. The construction
+[`short_vector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRoundedFactor.lean)
+produces a nonzero integral column $v$ with
+$$v^\top Gv\le 4mC.$$
+
+Write $G=L^\top D L$ with positive integer diagonal weights $w_i$.
+Multiply the rows of $L$ by $\lfloor\sqrt{w_i}\rfloor$ to obtain $T$.
+[Comparison on the diagonal](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRoundedDiagonal.lean)
+gives $T^\top T\le G\le 4T^\top T$ as quadratic forms. The
+[determinant bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDualDeterminant.lean)
+$\det(T)^2\le\det(G)\le C^m$ uses integrality of $C G^{-1}$.
+After clearing $T$ by $b>0$, the
+[lattice bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalShortFactor.lean)
+gives $v$ with $\lVert bTv\rVert_\infty^2\le b^2C$.
+Summing over the $m$ entries and using the upper comparison
+proves the claim.
+
+Project orthogonally off $v$ and write the projection as $QR$,
+where $R$ has integer entries and $RQ=I$. The
+[inverse identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProjectionDual.lean)
+$$(Q^\top GQ)^{-1}=R G^{-1} R^\top$$
+preserves the same $C$. The
+[rank reduction](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProjectedLattice.lean)
+gives rank $m-1$ even for nonprimitive $v$. It also identifies the
+error after projection with the error measured by the smaller form.
+It remains to round along the removed direction and iterate the
+construction to obtain a covering bound.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

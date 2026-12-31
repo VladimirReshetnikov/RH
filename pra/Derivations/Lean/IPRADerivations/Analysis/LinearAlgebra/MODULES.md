@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,185 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,193 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2049,6 +2049,14 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalCompressedRadical`](Local/RationalCompressedRadical.lean) | Local matrices | Theorem `compressed_radical` derives the local radical test from a factorization of p and a smaller reduced algebra on the image of the first factor. |
 | [`Analysis/LinearAlgebra/Local/RationalTensorSplitImage`](Local/RationalTensorSplitImage.lean) | Local matrices | Theorems `split_tensor` and `split_identity` transport a split image through a Kronecker product in either order. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitEntryRetraction`](Local/RationalUnitEntryRetraction.lean) | Local matrices | Theorem `entry_retraction` constructs an integral left inverse for a column containing a unit entry equal to one. |
+| [`Analysis/LinearAlgebra/Gram/RationalDiagonalOrder`](Gram/RationalDiagonalOrder.lean) | Gram matrices | Theorem `loewner_of_diagonal` proves the comparison of two rational diagonal forms by comparing the diagonal entries. |
+| [`Analysis/LinearAlgebra/Gram/RationalDualDeterminant`](Gram/RationalDualDeterminant.lean) | Gram matrices | Theorem `det_le_of_integral_inverse` bounds the determinant by C to the power m if C times the inverse is integral. Theorem `factor_square_bound` applies the bound to a smaller Gram matrix. |
+| [`Analysis/LinearAlgebra/Gram/RationalRoundedDiagonal`](Gram/RationalRoundedDiagonal.lean) | Gram matrices | Theorems `rounded_lower` and `rounded_upper` compare a diagonal form of positive integer weights with the squares of their integer square roots. |
+| [`Analysis/LinearAlgebra/Gram/RationalShortFactor`](Gram/RationalShortFactor.lean) | Gram matrices | Theorem `short_input` computes an integral nonzero input whose image under a cleared rational matrix satisfies a squared height bound. |
+| [`Analysis/LinearAlgebra/Gram/RationalShortMetric`](Gram/RationalShortMetric.lean) | Gram matrices | Theorem `short_metric` constructs a short integer column for a form bounded on both sides by multiples of a rational Gram matrix. |
+| [`Analysis/LinearAlgebra/Gram/RationalRoundedFactor`](Gram/RationalRoundedFactor.lean) | Gram matrices | Theorem `short_vector` constructs a nonzero integer column with squared length at most 4mC for a positive definite form with C times its inverse integral. |
+| [`Analysis/LinearAlgebra/Gram/RationalProjectionDual`](Gram/RationalProjectionDual.lean) | Gram matrices | Theorem `scaled_inverse` preserves the denominator bound for the inverse form on the image of an orthogonal projector with an integral coordinate map. |
+| [`Analysis/LinearAlgebra/Gram/RationalProjectedLattice`](Gram/RationalProjectedLattice.lean) | Gram matrices | Theorems `remove_one` and `projected_error` lower the rank by one while preserving the inverse bound and identify the projected error with the error in the smaller form. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalizedDenominator`](Local/RationalLocalizedDenominator.lean) | Local matrices | Theorem `allLocalized_of_integral` constructs a denominator outside every prime ideal over p for any column integral at p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalScaleDescent`](Local/RationalLocalScaleDescent.lean) | Local matrices | Theorem `cancel_next_scale` removes one power of p from a scaled matrix that vanishes modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalization`](Local/RationalLocalization.lean) | Local matrices | Theorem `integral_iff_allLocalized` tests integrality at p by denominators in the order outside each prime ideal above p. It also works when the residue algebra has nilpotents. |

@@ -29692,3 +29692,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalization
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalizedPrime
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalizedBlocks
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalizedEntries
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDiagonalOrder
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualDeterminant
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRoundedDiagonal
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalShortFactor
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalShortMetric
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRoundedFactor
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionDual
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedLattice
