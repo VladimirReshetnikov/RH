@@ -2777,6 +2777,31 @@ requires the count bound at the original input and the cover
 laws at the projected input. Applying it to the double cosets
 requires a fixed comparison and the bound for every prefix.
 
+### Comparing points in a growing list
+
+Give each row its own support bound $d$ and point decoder. A
+[bounded isometry test](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalIsometricPointTest.lean)
+defines the [active rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalIsometricRows.lean)
+independently of how far the list has been read. Compute the
+[short frame in even dimension](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEvenPointFrame.lean)
+at the original support. For a prefix of length $N$, take the
+[maximum](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointFamily.lean)
+over its rows of the support and the two bounds for testing the
+frame and its inverse. [Extend by the identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPaddedPoints.lean)
+to this common cutoff, keeping the computed frames fixed.
+
+To compare rows $i,j$, [use just $d_i+d_j$](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointPair.lean).
+The class relation [depends only on the matrices at primes](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointExtensionality.lean).
+Thus [searching for a rational isometry](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointPairTest.lean)
+at the pair’s cutoff gives the same answer as testing the two
+points in any prefix containing them. Invalid rows never match.
+This yields a [fixed ternary program](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointRelation.lean)
+$R(i,j,x)$, where $x$ supplies the common data.
+
+[Exact labels for each table](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointLabels.lean)
+therefore suffice to [bound the count and verify the cover laws](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverLabels.lean)
+used above. Only the comparison has to agree across tables.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

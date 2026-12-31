@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,228 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,238 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2092,6 +2092,16 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalLocalizedChange`](Gram/RationalLocalizedChange.lean) | Gram matrices | Theorem `sends_iff_localized` characterizes integral change of rational isometric points by localization at every prime ideal. |
 | [`Analysis/LinearAlgebra/Gram/RationalLocalizedRows`](Gram/RationalLocalizedRows.lean) | Gram matrices | Theorem `globalRows_iff_localized` identifies the marked row conditions with ideal membership in the corresponding localizations. |
 | [`Analysis/LinearAlgebra/Gram/RationalLocalizedTransport`](Gram/RationalLocalizedTransport.lean) | Gram matrices | Theorem `localized_class` characterizes global class equality by a single rational isometry satisfying all localized change and level conditions. |
+| [`Analysis/LinearAlgebra/Gram/RationalEvenPointFrame`](Gram/RationalEvenPointFrame.lean) | Gram matrices | Theorem `short_point_even` gives the energy estimate in even dimension using any upper bound on the scale of the integral dual witness. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointExtensionality`](Gram/RationalPointExtensionality.lean) | Gram matrices | Theorem `same_point_equivalent` preserves class equivalence when the point decoders and support bounds change but all prime values agree. |
+| [`Analysis/LinearAlgebra/Gram/RationalPaddedPoints`](Gram/RationalPaddedPoints.lean) | Gram matrices | Theorems `padded_point` and `padded_tests` extend each point by identities while keeping its frame and its prime tests. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointFamily`](Gram/RationalPointFamily.lean) | Gram matrices | Theorems `family_bound` and `family_class_even` give one cutoff for a finite family and the class tests at each isometric row. |
+| [`Analysis/LinearAlgebra/Gram/RationalIsometricPointTest`](Gram/RationalIsometricPointTest.lean) | Gram matrices | Theorem `isometricPointTest_iff` recognizes a finitely supported rational isometric point by a primitive recursive zero test. |
+| [`Analysis/LinearAlgebra/Gram/RationalIsometricRows`](Gram/RationalIsometricRows.lean) | Gram matrices | Theorem `isometricRows_mask` proves validity of the active rows for every prefix using one fixed mask. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointPair`](Gram/RationalPointPair.lean) | Gram matrices | Theorem `pair_family_iff` compares a pair of points using just the sum of their support bounds and agrees with the comparison at the family cutoff. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointPairTest`](Gram/RationalPointPairTest.lean) | Gram matrices | Theorems `pairTest_rows` and `pairTest_table` show that a successful search requires two valid rows and that the search recognizes class equality in every table containing those rows. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointRelation`](Gram/RationalPointRelation.lean) | Gram matrices | Theorems `pointRelation_active` and `pointRelation_table` verify one ternary comparison program for all prefixes of a family whose parameters depend on the input. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointLabels`](Gram/RationalPointLabels.lean) | Gram matrices | Theorem `point_labels` uses an exact labeling of a finite table to control the first occurrences of the fixed rational point relation. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalizedDenominator`](Local/RationalLocalizedDenominator.lean) | Local matrices | Theorem `allLocalized_of_integral` constructs a denominator outside every prime ideal over p for any column integral at p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalScaleDescent`](Local/RationalLocalScaleDescent.lean) | Local matrices | Theorem `cancel_next_scale` removes one power of p from a scaled matrix that vanishes modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalization`](Local/RationalLocalization.lean) | Local matrices | Theorem `integral_iff_allLocalized` tests integrality at p by denominators in the order outside each prime ideal above p. It also works when the residue algebra has nilpotents. |
