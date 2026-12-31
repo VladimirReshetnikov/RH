@@ -1,10 +1,10 @@
-import IPRADerivations.Algebra.QuadraticInverseEquality
+import IPRADerivations.Algebra.QuadraticInverseReverse
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticLocalRectangle
 
 /-! # Principal congruence of local invertible matrices
 
-For a specified two-sided inverse B of A, testing B C against
-the identity is equivalent to comparing A and C entry by entry.
+A one-sided inverse at each prime power yields both inverse laws.
+Testing B C against the identity then compares A and C entry by entry.
 All local factors of the modulus use the same dimensions. -/
 
 set_option autoImplicit false
@@ -29,6 +29,12 @@ def localInverse (A B : QBody) (a b : ZT n) (K N x y : PTm n) :=
 ipra_subst localInverse [Fermat.subst_prime,subst_primePart,subst_inverseRows,subst_pairT,
   liftZ,ZT.subst_up_shift,ZT.subst_ofNat]
 
+theorem local_inverse_reverse (A B : QBody) (a b : ZT n) (K N x y : PTm n)
+    (h : Γ ⊢[PRAAx] localInverse A B a b K N x y) :
+    Γ ⊢[PRAAx] localInverse B A a b K N y x := by
+  refine .allI (.impI (.impI ?_))
+  exact inverse_rows_reverse A B _ _ _ _ _ _ (part_positive _ _ .hyp0) (step_of_all h)
+
 theorem local_inverse_iff (A B C : QBody) (a b : ZT n) (K N x y z : PTm n)
     (h : Γ ⊢[PRAAx] localInverse A B a b K N x y)
     (g : Γ ⊢[PRAAx] localInverse B A a b K N y x) :
@@ -44,6 +50,7 @@ theorem local_inverse_iff (A B C : QBody) (a b : ZT n) (K N x y z : PTm n)
       (part_positive _ _ .hyp0) (step_of_all h) (step_of_all g)).iffMpr (step_of_all v)
 
 #print axioms subst_localInverse
+#print axioms local_inverse_reverse
 #print axioms local_inverse_iff
 
 end LeanProofs.IPRA.QBody

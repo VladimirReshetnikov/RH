@@ -53,6 +53,13 @@ theorem rect_small_at (A : QBody) (b M N x i j : PTm n)
       subst_pairT,Syn.subst_up_shift]
     at j with [hj] using [subst_zabs,cell,val,ZB.subst_val,subst_pairT]
 
+theorem rect_mod_of_agrees (A B : QBody) (K M N x y : PTm n)
+    (hk : Γ ⊢[PRAAx] le one K) (h : Γ ⊢[PRAAx] agrees A B M N x y) :
+    Γ ⊢[PRAAx] rectMod A B K M N x y := by
+  unfold rectMod
+  ipra_enter [hi,hj] with [hk,h] using [subst_agrees]
+  exact congr_of_eq hk (agrees_at A B _ _ _ _ _ _ h hi hj)
+
 theorem rect_equal_of_mod (A B : QBody) (b M N x y : PTm n)
     (s : Γ ⊢[PRAAx] rectSmall A b M N x) (t : Γ ⊢[PRAAx] rectSmall B b M N y)
     (h : Γ ⊢[PRAAx] rectMod A B (succ (b+b)) M N x y) :
@@ -67,6 +74,7 @@ theorem rect_equal_of_mod (A B : QBody) (b M N x y : PTm n)
 
 #print axioms subst_rectSmall
 #print axioms rect_small_at
+#print axioms rect_mod_of_agrees
 #print axioms rect_equal_of_mod
 
 end QBody

@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 541 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 544 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -430,6 +430,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTargetCount`](SpecialPolynomials/Cyclotomic/CyclotomicTargetCount.lean) | Cyclotomic polynomials | Theorem `target_count` bounds the refinement of D labels by regular actions at level K using only the coefficient digits of the first columns. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRefinedCount`](SpecialPolynomials/Cyclotomic/CyclotomicRefinedCount.lean) | Cyclotomic polynomials | Theorem `refined_count` bounds a filtered table separated by two short integral matrices and a regular action at the principal level. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPrincipalRefinement`](SpecialPolynomials/Cyclotomic/CyclotomicPrincipalRefinement.lean) | Cyclotomic polynomials | Theorem `refinement_of_principal` derives separation by the reduced action when the transition to another row is tested against the identity. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceBox`](SpecialPolynomials/Cyclotomic/CyclotomicTraceBox.lean) | Cyclotomic polynomials | Theorem `short_pairs_of_energy` deduces the two signed coefficient bounds for each retained pair from its trace energies. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPrincipalLabel`](SpecialPolynomials/Cyclotomic/CyclotomicPrincipalLabel.lean) | Cyclotomic polynomials | Theorem `principal_key_iff` identifies label equality with equality of two integral matrices and a principal transition. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPrincipalQuotient`](SpecialPolynomials/Cyclotomic/CyclotomicPrincipalQuotient.lean) | Cyclotomic polynomials | Theorem `principal_quotient` indexes a filtered table modulo principal transitions and selects one retained representative per index. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicOperatorEntry`](SpecialPolynomials/Cyclotomic/CyclotomicOperatorEntry.lean) | Cyclotomic polynomials | Theorem `operator_entry` computes an entry of the operator on flattened coordinates as an entry of a product of two multiplication blocks. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceShift`](SpecialPolynomials/Cyclotomic/CyclotomicTraceShift.lean) | Cyclotomic polynomials | Theorem `matrix_restore_closed` cancels the shift by P−φ(P) in the trace matrix by shifting another φ(P) steps. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues`](SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues.lean) | Cyclotomic polynomials | Theorem `moment_criterion_closed` converts divisibility of the trace numerators into divisibility of every coefficient of the shifted derivative product. |

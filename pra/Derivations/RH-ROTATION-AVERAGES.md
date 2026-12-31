@@ -2104,16 +2104,81 @@ $$
 bounds this count by $2^{X_0^{30}}$ when the corresponding sum of
 binary lengths times the two exponents is at most $X_0^{30}$.
 
+### Computing the quotient of a table with repeated rows
+
+The [principal label](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPrincipalLabel.lean)
+is a bounded key even for arbitrary input data. Keep the
+[first retained occurrence](Lean/IPRADerivations/Foundations/FilteredRepresentatives.lean)
+of each key. Its rank gives a [dense index](Lean/IPRADerivations/Foundations/FilteredRepresentativeIndex.lean).
+The resulting [table quotient](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPrincipalQuotient.lean)
+has at most $c^{4 f U^2} K^{2 f U^2}$ indices. This also covers an
+empty table. The size bound concerns the distinct keys. The
+identification of their fibres uses two hypotheses.
+
+* For both $G$ and $R$, interleave the two signed coordinates of
+  each of the $f$ coefficients of an entry to make a
+  [column](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/QuadraticRowVector.lean)
+  $v$. Use the tensor basis of the trace order, with the quadratic
+  factor varying fastest. Require $v^\top H v\le b^2$ for each
+  entry, where $H$ is the trace metric. The
+  [dual bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/QuadraticTraceMetric.lean)
+  gives $(H^{-1})_{jj}\le1$, so
+  [each coordinate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalShortInteger.lean)
+  satisfies $v_j^2\le v^\top H v$. This gives the
+  [signed box](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceBox.lean)
+  needed for injective encoding of the two integral matrices.
+* Require $B_i A_i=I$ at every prime power of $K$. For each
+  such modulus, multiplication acts on a finite set of
+  [packed columns](Lean/IPRADerivations/Algebra/QuadraticResidueAction.lean).
+  A [left inverse is a right inverse](Lean/IPRADerivations/Algebra/QuadraticInverseReverse.lean)
+  on that set. Testing on the unit columns recovers the matrix
+  identity, including at composite moduli.
+
+Under these hypotheses every retained row has an index. Every
+index selects a retained row having that index. Row $i$ has the
+index of the selected row $j$ exactly when $G_i=G_j$, $R_i=R_j$
+and $B_i A_j=I$ locally. The list may repeat rows and the input
+length need not satisfy the class bound.
+
+### Paying for the ordinary level
+
+For twist $d$ put
+$$
+C=6(Pd)(fU)^2,\qquad b=2f C^3,\qquad c=2b+1 .
+$$
+This allows slack for passing from a bound on each conjugate to
+an energy bound. At a [certified level](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftLevelBits.lean)
+the cofinal hypotheses imply $d\le X_0$, $f\le X_0^{12}$ and
+$1\le K\le 2^{X_0^3}$ for the product of the three level primes.
+The [two frame ranks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftRankBound.lean)
+and their sum fit $X_0^7$. With $U\le X_0^7$ the
+[binary budget](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftTraceBudget.lean)
+follows from $P\le X_0^{25}$ and $b\le X_0^{208}$.
+
+[`trace_classes_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftTraceClasses.lean)
+is the closed iPRA derivation with numerical and metric premises.
+[`certified_classes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftCertifiedClasses.lean)
+discharges the size tests from the cofinal hypotheses and a rank
+bound. [`moving_classes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftMovingClasses.lean)
+supplies the metric of the moving trace order using
+$d\equiv9239\pmod{18480}$. The closed derivation
+`moving_frames_closed` applies to both ranks through the last
+stage, with at most $2^{X_0^{30}}$ indices for each.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
-are representatives of double cosets. Construct rows covering those
-points and prove the three conditions above. In particular the
-geometric estimates bound the conjugates of $G,R$. Derive sufficient
-coefficient bounds in the chosen basis and check the binary size
-inequality, or use a packing argument in the embedding coordinates.
-Relate those representatives to the translation list, justify the
-clearing factors and verify independence of the choices. Check the final
+are representatives of double cosets. Construct rows covering
+them, with compatible short bases and approximations. Prove
+integrality and the two trace-energy estimates in the tensor
+basis. For a fixed pair $(G,GX)$, choose a reference local frame.
+Use the transition to it for the invertible action. The raw
+change of basis $g^{-1}Y$ is only known to be integral. Express
+the transition in the power basis, prove the left inverse law
+and show that merging rows
+preserves the represented point. Relate the representatives to
+the translation list, justify the clearing factors and verify
+independence of the choices. Check the final
 block lift as well. The additive translations in the kernel sum
 are separate inputs. Show that the finite pairing of the adelic
 inputs is represented by the computed turn modulo integers, using

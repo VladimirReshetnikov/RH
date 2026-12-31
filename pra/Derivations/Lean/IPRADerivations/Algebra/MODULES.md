@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 524 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 526 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -287,6 +287,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/QuadraticRectangleBound`](QuadraticRectangleBound.lean) | Quadratic orders | Theorem `rect_equal_of_mod` recovers exact equality of two arrays with signed components bounded by b from congruence modulo 2b+1. |
 | [`Algebra/QuadraticRectanglePair`](QuadraticRectanglePair.lean) | Quadratic orders | Theorems `pack_pair_bound` and `pack_pair_iff` encode two M by N quadratic residue matrices in 4MN digits and characterize equality of the resulting labels. |
 | [`Algebra/QuadraticInverseEquality`](QuadraticInverseEquality.lean) | Quadratic orders | Theorem `inverse_rows_iff_rect` identifies the test BC = I modulo K with coefficientwise congruence of A and C when B is a two-sided inverse of A. |
+| [`Algebra/QuadraticResidueAction`](QuadraticResidueAction.lean) | Quadratic orders | Theorem `residue_action_pack` identifies the action of a quadratic matrix on a packed column with packing the matrix product. |
+| [`Algebra/QuadraticInverseReverse`](QuadraticInverseReverse.lean) | Quadratic orders | Theorem `inverse_rows_reverse` recovers BA = I from AB = I modulo a positive integer by cancellation on a finite list of residue columns. |
 | [`Algebra/QuadraticPrincipalMultiple`](QuadraticPrincipalMultiple.lean) | Quadratic orders | Theorems `principal_multiple` and `principal_quotients` cancel a common positive factor in a principal test and recover exact factors from a test at a multiple of the norm. |
 | [`Algebra/QuadraticInterpolation`](QuadraticInterpolation.lean) | Quadratic orders | Theorems `mix_at` and `mix_dot` evaluate a weighted sum of two quadratic columns at an entry and against an integer row. |
 | [`Algebra/QuadraticInterpolationBranches`](QuadraticInterpolationBranches.lean) | Quadratic orders | Theorems `mix_left` and `mix_right` separate a principal test using an idempotent modulo K. |

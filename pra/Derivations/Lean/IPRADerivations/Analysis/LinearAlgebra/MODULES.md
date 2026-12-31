@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,031 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,035 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1911,6 +1911,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RowGramProjection`](Gram/RowGramProjection.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S0–S2) | Derives the exact division-free orthogonal projection and weighted norm additivity for the actual selected terminal Gram columns. Computes the exact squared-norm loss of the cleared residual in terms of the two original diagonal cells and the original mixed cell. |
 | [`Analysis/LinearAlgebra/Gram/RationalColumnEntries`](Gram/RationalColumnEntries.lean) | Entry bounds | For j < N, `entries_colVec` restricts an entry bound on V to column j. Theorems `entries_mul_colVec` and `column_of_mul_colVec` relate bounds on AV to its individual column images. |
 | [`Analysis/LinearAlgebra/Gram/RationalQuadraticCertificate`](Gram/RationalQuadraticCertificate.lean) | Quadratic orders | From d+1 = 4c alone, `certificate_valid` constructs a valid quadratic trace order and `certificate_field` proves the field property. |
+| [`Analysis/LinearAlgebra/Gram/RationalShortInteger`](Gram/RationalShortInteger.lean) | Trace orders | Theorem `short_integer_coordinate` bounds a signed integral coordinate of a vector by its radius when the diagonal of the inverse metric is at most one. |
+| [`Analysis/LinearAlgebra/Gram/QuadraticRowVector`](Gram/QuadraticRowVector.lean) | Trace orders | Theorem `row_vector_at` reads both signed components of a quadratic coefficient from an interleaved rational column. |
+| [`Analysis/LinearAlgebra/Gram/QuadraticRowEnergy`](Gram/QuadraticRowEnergy.lean) | Trace orders | Theorem `rect_small_of_energy` bounds every signed coefficient of a quadratic array from its row energies. |
+| [`Analysis/LinearAlgebra/Gram/QuadraticTraceMetric`](Gram/QuadraticTraceMetric.lean) | Trace orders | Theorem `unit_dual` supplies symmetry, positive pivots and the inverse diagonal bound for the trace metric of a valid order. |
 | [`Analysis/LinearAlgebra/Gram/RationalTraceTowerField`](Gram/RationalTraceTowerField.lean) | Trace orders | For prime d the valid quadratic order starts a tower. Theorem `adjoin_odd` adds a factor of conductor p^(a+1) for any smaller odd prime p. Theorem `binary_field` handles a final factor at 2 below the current limit. |
 | [`Analysis/LinearAlgebra/Gram/RationalTraceTowerSeed`](Gram/RationalTraceTowerSeed.lean) | Trace orders | Theorem `rank_one_field` proves the field criterion for any one-dimensional commutative rational algebra. Theorem `Tower.seed` starts a tower at any upper limit using the order for X+1, with identity frame and scale one. |
 | [`Analysis/LinearAlgebra/Gram/RationalPowerEvaluation`](Gram/RationalPowerEvaluation.lean) | Trace orders | The integer row L = (1,w,…,w^(m−1)) sends each standard column eⱼ to w^j for j < m. Theorem `evaluation_unit` gives Le₀ = 1 for m ≥ 1 and `evaluation_cyclic` gives LU^j e₀ = w^j when U has cyclic columns. |
