@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,322 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,327 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -296,6 +296,11 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalRectangularBorder`](Matrices/RationalRectangularBorder.lean) | Gram sums and row spaces | Theorem `matKron_id_append` splits the outer identity of a tensor product as a rectangular direct sum. |
 | [`Analysis/LinearAlgebra/Local/RationalBorderIntertwining`](Local/RationalBorderIntertwining.lean) | Local matrices | Theorem `intertwines_border` extends an intertwining congruence by a rectangular map between identity actions. |
 | [`Analysis/LinearAlgebra/Gram/RationalBorderReading`](Gram/RationalBorderReading.lean) | Gram matrices | Theorem `intertwines_readRow_border` reads the same row after adjoining an identity block to the source and target actions. |
+| [`Analysis/LinearAlgebra/Gram/RationalReadRowLookup`](Gram/RationalReadRowLookup.lean) | Gram matrices | Theorem `modAt_of_readRows` removes repeated row tests from a congruence using an integral left inverse of the row table. |
+| [`Analysis/LinearAlgebra/Gram/RationalReadRowFactor`](Gram/RationalReadRowFactor.lean) | Gram matrices | Theorem `readRow_factor_at` moves a common factor from the test row to the two tested matrices without changing precision. |
+| [`Analysis/LinearAlgebra/Gram/RationalFactorStabilizer`](Gram/RationalFactorStabilizer.lean) | Gram matrices | Theorem `factor_stabilizer` turns agreement under a regular scalar into an integral change of frame fixing its repeated rows. |
+| [`Analysis/LinearAlgebra/Gram/RationalProductFrame`](Gram/RationalProductFrame.lean) | Gram matrices | Theorem `product_frame` transfers the integral frame and its stabilizer condition from the values of point programs to their representatives. |
+| [`Analysis/LinearAlgebra/Gram/RationalTwoPrimeSend`](Gram/RationalTwoPrimeSend.lean) | Gram matrices | Theorems `two_prime_product_at` and `two_prime_send` compute the pointwise product and construct a transport by the identity from stabilizers at the two supported primes and a third mark outside the support. |
 | [`Analysis/LinearAlgebra/Local/RationalTensorRowLookup`](Local/RationalTensorRowLookup.lean) | Local matrices | Theorem `modAt_of_tensor_rows` detects congruence at any precision by pairs of tensor rows given an integral left inverse modulo the prime. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointTwoPrimes`](Gram/RationalPointTwoPrimes.lean) | Gram matrices | Theorem `two_prime_isometric` packages two isometries as a single point. Theorems `two_prime_left`, `two_prime_right` and `two_prime_other` read the two matrices and the identity elsewhere. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

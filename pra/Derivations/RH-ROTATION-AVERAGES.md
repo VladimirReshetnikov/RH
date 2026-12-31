@@ -3327,9 +3327,39 @@ $$
 The [square table of unit rows](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSquareLookup.lean)
 has an exact inverse integral at this prime. The
 [tensor row test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTensorRowLookup.lean)
-can therefore be used to compare actions from all the individual
-rows. Passing from these congruences to the class transitions still
-requires identifying the subgroup imposed by the marks.
+therefore compares actions from all the individual rows.
+
+### Multiplication at the three marks
+
+Let $B_g,B_l$ be the two auxiliary matrices at a principal prime and
+let $B_v$ represent the product index. We can now
+[remove the row tests](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiNormComparison.lean)
+in the comparison between $B_g B_l$ and $B_v$. Take the two
+coordinate rows for $K$ and all the unit labels. These are the rows
+of the [square table tensored with an identity](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiTensorLookup.lean).
+Move $Q$ from the tests onto each matrix and apply the
+[repeated left inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalReadRowLookup.lean).
+Writing $F=I_m\otimes Q$, the [query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFactorAgreement.lean)
+therefore gives
+$$
+ F B_g B_l \equiv F B_v .
+$$
+
+Since $B_v^{-1}$ is integral at the prime and commutes with $F$,
+the [change of frame](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFactorStabilizer.lean)
+$B_v^{-1}B_g B_l$ fixes the marked rows modulo the prime. This
+applies at [both principal primes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFactorStabilizer.lean).
+The [field prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDefectSupport.lean)
+is strictly larger than either of them. Both points are the identity
+there, so any final array of rows is fixed.
+
+Thus at auxiliary rank the identity matrix
+[sends the pointwise product to its assigned representative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProductSend.lean)
+for the three marks. At row index zero the [rank tag](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProductLevel.lean)
+lies in the range of the class cover, and the mark program there
+gives exactly these rows with the final array from the extra norm factor. The class comparison must still carry this
+transport through the border and the observation row and establish
+which classes occur and with what multiplicities.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 2,022 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 2,024 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -131,6 +131,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiSlotGenerator`](ModularArithmetic/JacobiSlotGenerator.lean) | Jacobi image tests | Theorem `generator_selection` supplies the normalized splitting rows and regular action needed for the selector construction. |
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiSlotDimension`](ModularArithmetic/JacobiSlotDimension.lean) | Jacobi image tests | Theorems `projectors_at` and `slot_reads_at` give the projector and row tests at an equal dimension. |
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiSquareLookup`](ModularArithmetic/JacobiSquareLookup.lean) | Jacobi image tests | Theorem `square_lookup_unimodular` proves that selecting as many unit rows as there are columns gives a square matrix with an exact inverse integral at the prime. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiTensorLookup`](ModularArithmetic/JacobiTensorLookup.lean) | Jacobi image tests | Theorems `tensor_lookup_inverse` and `tensor_lookup_row` tensor the square table with an identity and express its rows by a unit label and an integral coordinate row. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiNormComparison`](ModularArithmetic/JacobiNormComparison.lean) | Jacobi image tests | Theorem `norm_product` removes the unit labels and the coordinate rows from the agreement of a product with the lift of its product tuple. |
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiNormTests`](ModularArithmetic/JacobiNormTests.lean) | Jacobi image tests | Theorems `norm_tests` and `norm_test_at` quantify both the label and the integral row inside the formula and supply integrality and the selector actions. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleLiftReading`](ModularArithmetic/MatrixTuples/ColumnTupleLiftReading.lean) | Matrix tuples | Theorem `tuple_read_at` reads the prescribed matrix through a representative equal to the tuple lift and retains the integrality of the row and representative. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleLiftProduct`](ModularArithmetic/MatrixTuples/ColumnTupleLiftProduct.lean) | Matrix tuples | Theorems `coded_product` and `same_coded_action` identify the action of a product by its tuple and compare arbitrary realizations on a selected row. |

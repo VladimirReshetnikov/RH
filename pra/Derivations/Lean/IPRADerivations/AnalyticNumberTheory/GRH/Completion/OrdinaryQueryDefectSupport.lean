@@ -23,8 +23,9 @@ open FactorVector (R reconstruct_of_below)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryInvolutionQueryRule (Request)
 open OrdinaryInvolutionQueryRule.Request (movingOrder)
-open PrimeRemainderAdmissibleRanks (nearRank admissible_rank_bounds)
-open SpreadRamifiedIndex (level_primes)
+open PrimeRemainderAdmissibleRanks (nearRank auxiliaryRank admissible_rank_bounds)
+open SpreadRamifiedIndex (firstLevelPrime secondLevelPrime level_primes)
+open TerminalGainArchCofinal (level)
 open TerminalRateHeckeBudget (base_large defectInput gapCube)
 
 section
@@ -85,6 +86,49 @@ theorem level_prime_power (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q
     (fieldDiscriminant q.movingInputs) src.andE₁ src.andE₂ guard.andE₂.andE₂
     (selected_query q hN).andE₂.andE₁.ofNil guard.andE₂.andE₁ bounds.andE₁ bounds.andE₂.andE₁).andE₂
 
+private theorem level_window
+    (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
+    (guard : Γ ⊢[PRAAx] q.supplyGuard q.tailOrder) :
+    let z := principalData q q.tailOrder one
+    Γ ⊢[PRAAx] le two z.base ⋏
+      le (num 30*gapCube (auxiliaryRank cutoffCoordinate)) z.base ⋏
+      lt (pw z.base (num 11)) z.exceptionPrime := by
+  let s := q.movingInputs
+  let x := cutoffCoordinate
+  let t := movingOrder q.tailOrder
+  let z := principalData q q.tailOrder one
+  have src := (Prf.impI (q.supply_sources q.tailOrder)).ofNil.impE guard
+  have large := (Prf.impI (q.supply_large q.tailOrder)).ofNil.impE guard
+  have size := ((Prf.impI (trace_query_size q q.tailOrder)).ofNil.impE guard).andE₁
+  have wide : Γ ⊢[PRAAx] le (num 144) x :=
+    le_trans (le_of_eq_add (d := num 62357) (by ipra_ring)) size
+  have hx : Γ ⊢[PRAAx] le (num 4) x := le_trans (by ipra_le!) wide
+  have ranks := admissible_rank_bounds x (le_trans (Common.one_le_succ (num 3)) hx)
+  have m : Γ ⊢[PRAAx] le (num 12) (nearRank x) :=
+    natural_power_order_reflect _ _ two Common.one_le_two
+      (le_congr (pw_numeral 12 2).eqSymm (Common.pw_two _).eqSymm
+        (le_trans wide ranks.andE₁))
+  have base := base_large s x t one (fieldPrime s t) src.andE₁ src.andE₂ large (le_refl one)
+  have hb : Γ ⊢[PRAAx] le two z.base :=
+    le_trans (le_trans (by ipra_le!) hx) (le_trans (le_base_pw (Common.one_le_succ (num 999999))) base)
+  exact ipra_and [hb,defect_radius hx ranks.andE₂.andE₂.andE₂.andE₁ base,
+    lt_of_lt_of_le (pw_lt_pw_exp (a := num 11) hb m) (level_prime_power q hN guard)]
+
+theorem level_pair_below_third
+    (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
+    (guard : Γ ⊢[PRAAx] q.supplyGuard q.tailOrder) :
+    let s := q.movingInputs
+    let x := cutoffCoordinate
+    let t := movingOrder q.tailOrder
+    let N := level s x t (fieldDiscriminant s)
+    Γ ⊢[PRAAx] lt (firstLevelPrime s x t) N ⋏ lt (secondLevelPrime s x t) N := by
+  intro s x t N
+  have src := (Prf.impI (q.supply_sources q.tailOrder)).ofNil.impE guard
+  have high := (level_window q hN guard).andE₂.andE₂
+  have pair := level_primes s x t (query_modulus q) src guard.andE₂.andE₂ guard.andE₂.andE₁
+  exact .andI (lt_of_le_of_lt pair.andE₂.andE₁.andE₁.andE₂ high)
+    (lt_of_le_of_lt pair.andE₂.andE₁.andE₂.andE₂ high)
+
 theorem level_defect_below {N : PTm 1}
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
     (guard : Γ ⊢[PRAAx] q.supplyGuard q.tailOrder)
@@ -93,27 +137,13 @@ theorem level_defect_below {N : PTm 1}
   let s := q.movingInputs
   let x := cutoffCoordinate
   let t := movingOrder q.tailOrder
-  let z := principalData q q.tailOrder one
   have src := (Prf.impI (q.supply_sources q.tailOrder)).ofNil.impE guard
-  have large := (Prf.impI (q.supply_large q.tailOrder)).ofNil.impE guard
-  have size := ((Prf.impI (trace_query_size q q.tailOrder)).ofNil.impE guard).andE₁
-  have wide : Γ ⊢[PRAAx] le (num 121) x :=
-    le_trans (le_of_eq_add (d := num 62380) (by ipra_ring)) size
-  have hx : Γ ⊢[PRAAx] le (num 4) x := le_trans (by ipra_le!) wide
-  have ranks := admissible_rank_bounds x (le_trans (Common.one_le_succ (num 3)) hx)
-  have m : Γ ⊢[PRAAx] le (num 11) (nearRank x) :=
-    natural_power_order_reflect _ _ two Common.one_le_two
-      (le_congr (pw_numeral 11 2).eqSymm (Common.pw_two _).eqSymm
-        (le_trans wide ranks.andE₁))
-  have base := base_large s x t one (fieldPrime s t) src.andE₁ src.andE₂ large (le_refl one)
-  have hb : Γ ⊢[PRAAx] le two z.base :=
-    le_trans (le_trans (by ipra_le!) hx) (le_trans (le_base_pw (Common.one_le_succ (num 999999))) base)
-  have up := le_trans (pw_le_pw_exp (le_trans Common.one_le_two hb) m) (level_prime_power q hN guard)
+  ipra_obtain ⟨hb,radius,up⟩ := level_window q hN guard
   have pair := level_primes s x t (query_modulus q) src guard.andE₂.andE₂ guard.andE₂.andE₁
   exact defect_input_below (le_trans Common.one_le_two pair.andE₁.andE₁.andE₁)
     (le_trans Common.one_le_two pair.andE₁.andE₂.andE₁)
     pair.andE₂.andE₁.andE₁.andE₂ pair.andE₂.andE₁.andE₂.andE₂ hb
-    (defect_radius hx ranks.andE₂.andE₂.andE₂.andE₁ base) (lt_of_le_of_lt up high)
+    radius (lt_of_le_of_lt (le_of_lt up) high)
 
 theorem level_defect_reconstruct
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
@@ -123,6 +153,7 @@ theorem level_defect_reconstruct
   reconstruct_of_below (level_defect_pos q guard) (level_defect_below q hN guard (le_refl _))
 
 #print axioms level_prime_power
+#print axioms level_pair_below_third
 #print axioms level_defect_below
 #print axioms level_defect_reconstruct
 

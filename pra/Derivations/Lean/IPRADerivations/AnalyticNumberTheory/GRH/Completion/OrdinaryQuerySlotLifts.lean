@@ -14,7 +14,7 @@ set_option maxRecDepth 74000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
-open LeanProofs.IPRA.Analysis.RationalDoubleCoset (twoPrimeRows)
+open LeanProofs.IPRA.Analysis.RationalDoubleCoset (twoPrimeRows localIsometry)
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded.Simultaneous
   (code total left right code_valid)
 open LeanProofs.IPRA.Foundations.GeneratedModels (theory mem_and_iff)
@@ -55,28 +55,41 @@ def secondMatrix (T : PTm 2) (x t i : PTm 1) :=
   let f := inst1 places x
   assigned T x q t (right q m f (code p q m f i))
 
+def localMatrix (p x A : PTm 1) :=
+  let W := inst1 cutoffCoordinate x
+  let U := atLevel (inst1 rankRequest.movingInputs.twist x) W
+  localIsometry (inst1 p x) U.E U.a U.C (inst1 width x) (two*fullCount (num 18480) W) A
+
 def assignedRow (S T : PTm 2) (x s t i : PTm 1) :=
   row x (firstMatrix S x s i) (secondMatrix T x t i)
 
 end PrincipalSlots
 
-open PrincipalSlots (families groupSize firstMatrix secondMatrix assignedRow matrix second)
+open PrincipalSlots (families groupSize firstMatrix secondMatrix assignedRow matrix localMatrix first second)
 
 variable {M : PRAModel} {z : M.V} {S T : PTm 2} {x s t i j b k : PTm 1}
 
-theorem dominatesAt.assigned_matrices (hi : dominatesAt M z x)
+theorem dominatesAt.assigned_local (hi : dominatesAt M z x)
     (q : families S T x s t ∈ theory M z) (g : lt i (groupSize x) ∈ theory M z) :
-    matrix x (firstMatrix S x s i) ∈ theory M z ∧ matrix x (secondMatrix T x t i) ∈ theory M z := by
+    (localMatrix first x (firstMatrix S x s i) ⋏ localMatrix second x (secondMatrix T x t i))
+      ∈ theory M z := by
   have bd := hi.principal_parameters.1
-  apply mem_and_iff.mp
   unfold groupSize at g
   dsimp only [families] at q
   ipra_derive [bd,q,g]
   have u := code_valid g
   have a := trace_basis_at_level _ (inst1 cutoffCoordinate x) (rank_twist_at x)
   ipra_obtain ⟨hp,hq,hm,pl,ql⟩ := bd
-  exact .andI (tuple_isometry hp hm pl (a.weaken (List.nil_subset _)) u.andE₁ q.andE₁).andE₁
-    (tuple_isometry hq hm ql (a.weaken (List.nil_subset _)) u.andE₂ q.andE₂).andE₁
+  exact .andI (tuple_isometry hp hm pl (a.weaken (List.nil_subset _)) u.andE₁ q.andE₁)
+    (tuple_isometry hq hm ql (a.weaken (List.nil_subset _)) u.andE₂ q.andE₂)
+
+theorem dominatesAt.assigned_matrices (hi : dominatesAt M z x)
+    (q : families S T x s t ∈ theory M z) (g : lt i (groupSize x) ∈ theory M z) :
+    matrix x (firstMatrix S x s i) ∈ theory M z ∧ matrix x (secondMatrix T x t i) ∈ theory M z := by
+  have a := hi.assigned_local q g
+  apply mem_and_iff.mp
+  ipra_derive [a]
+  exact .andI a.andE₁.andE₁ a.andE₂.andE₁
 
 theorem dominatesAt.assigned_point (hi : dominatesAt M z x)
     (q : families S T x s t ∈ theory M z) (g : lt i (groupSize x) ∈ theory M z) :
@@ -91,6 +104,7 @@ theorem dominatesAt.assigned_observation (hi : dominatesAt M z x)
       (inst1 second x) (inst1 second x) (assignedRow S T x s t i) (assignedRow S T x s t j)) :=
   hi.translated_observation hr (hi.assigned_point q g) (hi.assigned_point q h)
 
+#print axioms dominatesAt.assigned_local
 #print axioms dominatesAt.assigned_matrices
 #print axioms dominatesAt.assigned_point
 #print axioms dominatesAt.assigned_observation
