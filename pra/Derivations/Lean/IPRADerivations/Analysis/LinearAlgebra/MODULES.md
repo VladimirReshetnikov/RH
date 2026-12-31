@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,349 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,350 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -37,6 +37,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalKernelOrbit`](Matrices/RationalKernelOrbit.lean) | Restricted determinants and tuple actions | Theorem `kernel_orbit` proves that a regular kernel preserves agreement of two label tables under a common left translation. |
 | [`Analysis/LinearAlgebra/Matrices/RationalProjectionEntry`](Matrices/RationalProjectionEntry.lean) | Gram sums and row spaces | Theorem `projector_entry` bounds each entry of a symmetric rational idempotent by one in absolute value, using the squared norm of the projection of a coordinate vector. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKernelCoefficientBound`](Matrices/RationalKernelCoefficientBound.lean) | Restricted determinants and tuple actions | Theorem `kernel_coefficient_bound` bounds each coefficient of a symmetric regular projector scaled by the group order by that same order. |
+| [`Analysis/LinearAlgebra/Matrices/RationalGaussianKernelSum`](Matrices/RationalGaussianKernelSum.lean) | Restricted determinants and tuple actions | Theorem `weighted_label_sum` uses one label lookup and one weight function in both coordinates of a Gaussian kernel sum. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKernelActionProjection`](Matrices/RationalKernelActionProjection.lean) | Restricted determinants and tuple actions | Theorem `weighted_kernel_idempotent` transfers regular idempotence to a left action. For the product of good projections, `pair_action_idempotent` transfers idempotence and `commute_pair_action` gives commutation with every operator preserving the action. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKernelActionDeterminant`](Matrices/RationalKernelActionDeterminant.lean) | Restricted determinants and tuple actions | Theorem `determinant_of_pair_rows` compares two isometric actions of the same central idempotent pair. A test annihilating the regular product and trace differences in its row span give equal image dimensions and restricted determinants. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorComplementTest`](Matrices/RationalTensorComplementTest.lean) | Restricted determinants and tuple actions | For stable idempotent marks, `complement_product` proves that each lifted tensor of complements annihilates the regular product of the two extended seed families. |

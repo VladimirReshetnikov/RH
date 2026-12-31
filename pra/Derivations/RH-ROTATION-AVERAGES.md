@@ -3533,6 +3533,40 @@ uses one bound on that sum at $i$, together with each translated response
 test. Constructing the weights and responses with those estimates and
 checking the mixed traces of the inputs remain open.
 
+### Entries of the reference matrix from class observations
+
+Fix a list $L$ of group inputs and class data $A_j$ for every source
+column $j$. At row $h$ use the
+[common lift program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftGrid.lean)
+with the right factor $s=L[j]$. The
+[response table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryResponseLists.lean)
+at $(h,j)$ stores the list $t\mapsto A_j[c_h(t,s)]$.
+It [copies an entire row](Lean/IPRADerivations/Foundations/LabelRows.lean)
+for each label, including repeated labels.
+
+For embedding $i$ and coordinate $l$, let $V(v)$ denote the
+[observation at class $v$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalClassResponses.lean).
+In the selected prefix, $A_j[v]$ is a matrix. Multiply the value in
+column $l$ of each support row by its weight in $S_{hj}$, then sum over
+the support. In the auxiliary suffix, $A_j[v]$ is one row and $V(v)$
+is the value of its entry at $l$. All values use the same embedding.
+
+The [reference entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPacketProjection.lean)
+at class row $h$, coordinate $l$ and column $j$ has the two rational
+coordinates of
+$$
+  \sum_t V(c_h(t,s))\, N\alpha(t)
+    = N\sum_t \alpha(t)\, V(c_h(t,s)).
+$$
+The [coordinate calculation](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalGaussianWeightedSum.lean)
+moves the common scale outside both sums. For a valid group input,
+each inner sum is the corresponding entry of the marked projection
+at $s$. At a complete cutoff, the same observation program and parameter
+give equal scaled sums whenever two rows reach the same lift class.
+This proves the finite expansion for the constructed table
+with arbitrary input observations. It leaves the choice and estimates
+of those observations open.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
