@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFrameAction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorImage
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorImage
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalProperSpanWitness
 
 /-! Compute the projection from any finite generating matrix.

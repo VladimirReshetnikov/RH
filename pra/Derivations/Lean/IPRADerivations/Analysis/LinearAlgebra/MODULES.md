@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,024 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,031 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -354,6 +354,13 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalActionPrecision`](Local/RationalActionPrecision.lean) | Local Sylvester equations | For a p-integral Z, `cancel_action` replaces W by (p^ℓ)K on both sides of Z and cancels p^ℓ at a cost of ℓ digits. With the radical congruences and the cleared equation at precision ℓ + 2(2e + k), `response_of_cleared` recovers a local response for K and multiplier H. |
 | [`Analysis/LinearAlgebra/Local/RationalReadingTransfer`](Local/RationalReadingTransfer.lean) | Local coordinates and evaluation | Suppose XU = UT and, at precision s, WU ≡ UT and UV ≡ pʳI. For p-integral pᶜX, W and V, `reading_transfer` gives pᶜ⁺ʳX ≡ pᶜ⁺ʳW at the same precision. |
 | [`Analysis/LinearAlgebra/Gram/RationalTensorReading`](Gram/RationalTensorReading.lean) | Local coordinates and evaluation | From K(U ⊗ I) = (U ⊗ I)A, `evaluation_intertwines` derives ev(K)U = U ev(A) exactly for rational evaluation, without integrality assumptions on U. |
+| [`Analysis/LinearAlgebra/Gram/SpreadProjectorProduct`](Gram/SpreadProjectorProduct.lean) | Projection and rank | Build the pivot projection and prove it fixes the image of the matrix product. |
+| [`Analysis/LinearAlgebra/Gram/SpreadProjectorTraceRank`](Gram/SpreadProjectorTraceRank.lean) | Projection and rank | Compute the trace of a product acting by a scalar on the image of its left factor. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorAdjugate`](Matrices/RationalTensorAdjugate.lean) | Tensor products | Act on the trace lattice by the tensor of the two adjugates to obtain a scalar identity. |
+| [`Analysis/LinearAlgebra/Gram/SpreadProjectorSize`](Gram/SpreadProjectorSize.lean) | Projection and rank | Prove the exact cleared projector size from the computed rank, including rank zero. |
+| [`Analysis/LinearAlgebra/Gram/SpreadProjectorEnergy`](Gram/SpreadProjectorEnergy.lean) | Projection and rank | Read the cleared signed energy as the scaled sum of rational squared norms. |
+| [`Analysis/LinearAlgebra/Gram/SpreadPivotCoordinates`](Gram/SpreadPivotCoordinates.lean) | Projection and rank | Factor arbitrary image vectors through a full column rank pivot frame. |
+| [`Analysis/LinearAlgebra/Gram/SpreadProjectorImage`](Gram/SpreadProjectorImage.lean) | Projection and rank | Show that the projection onto a pivot frame fixes combinations of all original columns. |
 | [`Analysis/LinearAlgebra/Local/RationalTransitionPairing`](Local/RationalTransitionPairing.lean) | Local coordinates and evaluation | For two planes at precision 2e + s and p-integral S with AS ≡ SA′ at precision e + k ≤ 2e + s, `transition_corner` gives USB′ ≡ 0 at precision k. Given p-integral T with ST and TS equal to p²ᵃ times the respective identities, `reverse_transition` turns AS ≡ SA′ at precision 2a + k into A′T ≡ TA at precision k. |
 | [`Analysis/LinearAlgebra/Local/RationalCommutingPlane`](Local/RationalCommutingPlane.lean) | Local coordinates and evaluation | For a p-integral intertwiner, `cancel_intertwining` removes a common factor p^ℓ from the two actions at a cost of ℓ digits. Applying the transition bound to a single plane, `commuting_corner` gives UVB ≡ 0 at precision e + k if p-integral V commutes with A at the plane precision 2e + k. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSplittingTransport`](Matrices/RationalSplittingTransport.lean) | Local coordinates and evaluation | Given an algebra-linear intertwiner B with KB = BA and a rational left inverse, `resolved_transport` carries a resolved splitting of A to K with the same polynomial data. |

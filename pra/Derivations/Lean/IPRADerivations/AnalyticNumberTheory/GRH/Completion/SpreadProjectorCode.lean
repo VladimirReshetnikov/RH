@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorSize
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorSize
 import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadGaussianScale
 
 /-! Encode a square Gaussian-rational table as two signed integer

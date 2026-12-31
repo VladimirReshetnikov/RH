@@ -43,12 +43,16 @@ theorem negative_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
   closeUniv 2 (.impI (norm_negative (num 2310) _ (Valuation.val (var 1) (var 0))
     Prf.hyp0 even triple))
 
+theorem diagonal_at (f : PTm 2) (p K j x : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
+    Γ ⊢[PRAAx] diagonal f p K j x :=
+  norm_signature f (num 2310) p (Valuation.val p K) j x hp even triple
+
 theorem diagonal_closed (f : PTm 2) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (prime (var 3) ⟶ diagonal f (var 3) (var 2) (var 1) (var 0)) :=
-  closeUniv 4 (.impI (norm_signature f (num 2310) _ (Valuation.val (var 3) (var 2))
-    (var 1) (var 0) Prf.hyp0 even triple))
+  closeUniv 4 (.impI (diagonal_at f (var 3) (var 2) (var 1) (var 0) Prf.hyp0))
 
 #print axioms negative_closed
+#print axioms diagonal_at
 #print axioms diagonal_closed
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumNegativeNorm

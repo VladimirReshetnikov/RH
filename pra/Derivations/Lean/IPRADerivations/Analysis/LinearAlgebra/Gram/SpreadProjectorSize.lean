@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorTrace
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorEnergy
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPivotCoordinates
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorEnergy
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPivotCoordinates
 import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedUnit
 
 /-! Exact cleared size of the orthogonal projection onto the columns

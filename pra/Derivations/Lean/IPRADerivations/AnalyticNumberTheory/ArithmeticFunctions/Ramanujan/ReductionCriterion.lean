@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionMeasure
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ReductionMeasure
 
 /-! Put the rectangular Gram contraction into the square multiplication convention of the determinant criterion. -/
 

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionTraceRank
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ReductionCriterion
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorTraceRank
 
 /-! Trace cyclicity moves C R Rᵀ to Rᵀ C R. Every diagonal entry contributes the actual totient. -/
 

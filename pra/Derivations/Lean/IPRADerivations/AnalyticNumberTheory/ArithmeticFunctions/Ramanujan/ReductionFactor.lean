@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionProduct
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ReductionProduct
 
 /-! Both rectangular restrictions of the full periodic table come from the
 leading block C. Their common expression gives P = (RᵀC)R. -/

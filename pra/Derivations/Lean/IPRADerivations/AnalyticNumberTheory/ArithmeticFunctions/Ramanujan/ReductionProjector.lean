@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionFactor
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ReductionFactor
 
 /-! Compare the trace-polynomial transform and scalar multiplication by the
 period after any common monomial shift. The primitive label set is nonzero

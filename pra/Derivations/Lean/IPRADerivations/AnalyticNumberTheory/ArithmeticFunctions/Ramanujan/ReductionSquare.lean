@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionImpulse
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ReductionImpulse
 
 /-! The full Ramanujan matrix squares to the conductor times itself, entrywise in iPRA. -/
 

@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 500 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 501 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -263,6 +263,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/QuadraticProductScale`](QuadraticProductScale.lean) | Quadratic orders | Theorems `sum_scale` and `product_scale_right` pull an integer factor out of a sum or a product column. |
 | [`Algebra/QuadraticSignedColumns`](QuadraticSignedColumns.lean) | Quadratic orders | Theorems `signed_columns_at` and `signature_signs` read a whole signed polynomial column and turn any mask into signs squaring to one. |
 | [`Algebra/QuadraticTensorNorm`](QuadraticTensorNorm.lean) | Quadratic orders | Theorems `left` and `right` compute the norm on both quadratic suborders under simultaneous conjugation of the two generators. |
+| [`Algebra/QuadraticTensorEvaluation`](QuadraticTensorEvaluation.lean) | Quadratic orders | Theorem `read_norm` computes a linear functional on the four terms of a product with the conjugate using the two quadratic norm coordinates. |
 | [`Algebra/QuadraticPrincipalMultiple`](QuadraticPrincipalMultiple.lean) | Quadratic orders | Theorems `principal_multiple` and `principal_quotients` cancel a common positive factor in a principal test and recover exact factors from a test at a multiple of the norm. |
 | [`Algebra/QuadraticInterpolation`](QuadraticInterpolation.lean) | Quadratic orders | Theorems `mix_at` and `mix_dot` evaluate a weighted sum of two quadratic columns at an entry and against an integer row. |
 | [`Algebra/QuadraticInterpolationBranches`](QuadraticInterpolationBranches.lean) | Quadratic orders | Theorems `mix_left` and `mix_right` separate a principal test using an idempotent modulo K. |

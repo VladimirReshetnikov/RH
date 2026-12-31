@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionSquare
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ReductionPair
 
-/-! Contract the full Ramanujan projection to C R Rᵀ C = q C using the integral power reduction matrix. -/
+/-! Shift the primitive trace tests into coordinates of the full periodic projector. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 200000
@@ -45,33 +45,36 @@ open GaussianRationalRightMapComposition (right_map_assoc_at)
 open GaussianRationalMatrixFiniteSums (scalarBody scalarData)
 open GaussianRationalFiniteSum (sum_congr_bounded)
 
-open GaussianRationalNaturalScale (naturalPoint)
-open GaussianRationalMatrixFiniteSums (scalarDot)
+open TerminalVacuumRamanujanPolynomial (tracePolynomial subst_tracePolynomial polynomial_length coefficient_at trace_at)
+open TerminalVacuumRamanujanPolynomialEvaluation (scaledPolynomial subst_scaledPolynomial scaled_length)
+open TerminalVacuumCyclotomicShiftedTrace (trace_shift)
+open GaussianRationalRightPadding (pad)
 
-theorem restrict_square (hq : Γ ⊢[PRAAx] le one q)
-    (hi : Γ ⊢[PRAAx] lt i (phi q)) (hj : Γ ⊢[PRAAx] lt j (phi q)) :
-    Γ ⊢[PRAAx] cell (rightMap (front q) (back q) (phi q) q (phi q)) i j ≐
-      cell (rightMap (full q) (full q) q q q) i j := by
-  refine (right_map_cell _ _ _ _ _ _ _ hi hj).eqTrans (Prf.eqTrans ?_
-    (right_map_cell _ _ _ _ _ _ _ (in_period hq hi) (in_period hq hj)).eqSymm)
-  unfold scalarDot
-  ipra_qsum_congr [hr] with [hq,hi,hj] using [subst_scalarData,subst_front,subst_back,subst_full,phi]
-  have f := (front_at hq hi hr).eqTrans (full_at hq (in_period hq hi) hr).eqSymm
-  have b := (back_at hq hr hj).eqTrans (full_at hq hr (in_period hq hj)).eqSymm
-  exact (scalar_body_at _ _ _ _ _).eqTrans
-    ((qmul_congr f b).eqTrans (scalar_body_at _ _ _ _ _).eqSymm)
+def moment (P j C : PTm n) := numerator coeffBody P j P (pairT C (pred P))
+def transform (f : PTm 2) (P x : PTm n) := tracePolynomial f P (succ (pred P)) x
+def scalar (f : PTm 2) (P x : PTm n) := scaledPolynomial f P (pred P) x
 
-theorem contraction (hq : Γ ⊢[PRAAx] le two q)
-    (hi : Γ ⊢[PRAAx] lt i (phi q)) (hj : Γ ⊢[PRAAx] lt j (phi q)) :
-    Γ ⊢[PRAAx] cell (rightMap (rightMap (front q) (dual q) (phi q) q (phi q))
-      (core q) (phi q) (phi q) (phi q)) i j ≐ qmul (naturalPoint q) (cell (core q) i j) := by
-  have hp := le_trans (le_succ_self one) hq
-  have fi := in_period hp hi
-  have fj := in_period hp hj
-  refine (right_map_assoc_at (front q) (dual q) (core q) _ q _ _ _ _ hi hj).eqTrans
-    ((restrict_square hp hi hj).eqTrans ((square hq fi fj).eqTrans ?_))
-  exact qmul_congr (.eqRefl _) ((full_at hp fi fj).eqTrans (basis_entry hi hj).eqSymm)
+ipra_subst transform [subst_tracePolynomial]
+ipra_subst scalar [subst_scaledPolynomial]
 
-#print axioms contraction
+theorem equal_moments (f : PTm 2) (P x j : PTm n)
+    (h : Γ ⊢[PRAAx] le two P) (hj : Γ ⊢[PRAAx] lt j P) :
+    Γ ⊢[PRAAx] moment P j (transform f P x) ≐ moment P j (scalar f P x) := by
+  have e := Common.pos_of_one_le (le_trans (le_succ_self one) h)
+  have ev (C : PTm n) (len : Γ ⊢[PRAAx] length C ≐ succ (pred P)) :
+      Γ ⊢[PRAAx] exactTrace (pad C (monus P j)) (pred P + monus P j) P ≐ moment P j C :=
+    (trace_shift C (pred P) P j len (le_of_lt hj)).eqTrans (sum_index_congr _ e.eqSymm (.eqRefl _))
+  exact (ev (transform f P x) (polynomial_length _ _ _)).eqSymm.eqTrans
+    ((exact_pair f P x (monus P j) h).eqTrans (ev (scalar f P x) (scaled_length _ _ _ _)))
+
+theorem at_transform (f : PTm 2) (x : PTm n)
+    (h : Γ ⊢[PRAAx] le one q) (hr : Γ ⊢[PRAAx] lt r q) :
+    Γ ⊢[PRAAx] coefficient (transform f q x) (pred q) r ≐ numerator f q r q x := by
+  have e := Common.pos_of_one_le h
+  exact (coefficient_at _ _ _ r (lt_congr (.eqRefl _) e hr)).eqTrans
+    ((trace_at f _ _ _ _).eqTrans (sum_index_congr _ e.eqSymm (.eqRefl _)))
+
+#print axioms equal_moments
+#print axioms at_transform
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborTraceReduction

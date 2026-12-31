@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.StandardConjugateValue
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassRootEvaluation
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRootEvaluation
 
 /-! # Multiplication at a conjugate pair of roots
 

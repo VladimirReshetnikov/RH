@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionPeriodicTrace
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ReductionPeriodicTrace
 
 /-! The actual cyclotomic trace determinant is positive and is a unit at every prime away from the conductor. Compare the two computations of the trace of C R Rᵀ and cancel q to obtain full rank. -/
 

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorSize
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorSize
 
 /-! The projection onto the old column span fixes every original
 combination, even when the old columns are dependent. -/

@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **9,120 Lean modules** on 31 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **9,100 Lean modules** on 31 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1711,7 +1711,7 @@ The arithmetic modules retain their original namespaces.
 
 ## Reducing powers for the cyclotomic block
 
-The [metric calculation](SpreadNeighborTraceClassReductionMeasure.lean)
+The [metric calculation](../../../AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionMeasure.lean)
 uses [integrality of the power matrix](../../../Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionIntegral.lean).
 The [generator estimate](../../../Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ReductionEstimate.lean)
 uses the [companion recurrence](../../../Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReduction.lean).
@@ -1720,7 +1720,7 @@ uses the [companion recurrence](../../../Analysis/Polynomials/SpecialPolynomials
 
 The [exact shifted trace](../../ArithmeticFunctions/Ramanujan/ReductionTrace.lean)
 uses a [canonical equality test](../../../Analysis/RationalArithmetic/OrderBounds/SlackRemoval/GaussianCanonicalEquality.lean).
-The [matrix product](SpreadNeighborTraceClassReductionProduct.lean)
+The [matrix product](../../../AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionProduct.lean)
 uses the [arithmetic reconstruction](../../ArithmeticFunctions/Ramanujan/ReductionReadout.lean).
 
 ## Evaluating the reduced power columns
@@ -1734,7 +1734,7 @@ when the powers are separated and the prime does not divide `D`.
 ## Evaluating cyclotomic products
 
 At positive prime power precision with `p ∤ D`, use the
-[separated root calculations](SpreadNeighborTraceClassRootEvaluation.lean).
+[separated root calculations](../../../Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootEvaluation.lean).
 For even `D ≥ 2` the product remainder of integral rows evaluates
 multiplicatively. For any `D ≥ 3` the column at `φ(D)` determines
 a packed relation and evaluation homomorphism.

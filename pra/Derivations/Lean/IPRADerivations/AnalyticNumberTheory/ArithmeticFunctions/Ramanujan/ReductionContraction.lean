@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionMoment
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ReductionSquare
 
-/-! A single unit impulse in the full periodic projection gives the actual Ramanujan column. -/
+/-! Contract the full Ramanujan projection to C R Rᵀ C = q C using the integral power reduction matrix. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 200000
@@ -45,40 +45,33 @@ open GaussianRationalRightMapComposition (right_map_assoc_at)
 open GaussianRationalMatrixFiniteSums (scalarBody scalarData)
 open GaussianRationalFiniteSum (sum_congr_bounded)
 
-open TerminalVacuumRamanujanPolynomial (tracePolynomial subst_tracePolynomial polynomial_length coefficient_at trace_at)
-open TerminalVacuumRamanujanPolynomialEvaluation (scaledPolynomial subst_scaledPolynomial scaled_length)
-open TerminalVacuumCyclotomicShiftedTrace (trace_shift)
-open GaussianRationalRightPadding (pad)
+open GaussianRationalNaturalScale (naturalPoint)
+open GaussianRationalMatrixFiniteSums (scalarDot)
 
-open GaussianRationalMatrixFiniteSums (deltaSum sum_delta_canonical)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
-open TerminalVacuumZetaCoordinate (exactBody data subst_data)
+theorem restrict_square (hq : Γ ⊢[PRAAx] le one q)
+    (hi : Γ ⊢[PRAAx] lt i (phi q)) (hj : Γ ⊢[PRAAx] lt j (phi q)) :
+    Γ ⊢[PRAAx] cell (rightMap (front q) (back q) (phi q) q (phi q)) i j ≐
+      cell (rightMap (full q) (full q) q q q) i j := by
+  refine (right_map_cell _ _ _ _ _ _ _ hi hj).eqTrans (Prf.eqTrans ?_
+    (right_map_cell _ _ _ _ _ _ _ (in_period hq hi) (in_period hq hj)).eqSymm)
+  unfold scalarDot
+  ipra_qsum_congr [hr] with [hq,hi,hj] using [subst_scalarData,subst_front,subst_back,subst_full,phi]
+  have f := (front_at hq hi hr).eqTrans (full_at hq (in_period hq hi) hr).eqSymm
+  have b := (back_at hq hr hj).eqTrans (full_at hq hr (in_period hq hj)).eqSymm
+  exact (scalar_body_at _ _ _ _ _).eqTrans
+    ((qmul_congr f b).eqTrans (scalar_body_at _ _ _ _ _).eqSymm)
 
-def spike : PTm 2 := delta (var 1) (var 0)
-def run : PTm 2 := TerminalVacuumZetaCoordinate.arithmetic (fstT (var 1)) (sndT (var 1)) (var 0)
+theorem contraction (hq : Γ ⊢[PRAAx] le two q)
+    (hi : Γ ⊢[PRAAx] lt i (phi q)) (hj : Γ ⊢[PRAAx] lt j (phi q)) :
+    Γ ⊢[PRAAx] cell (rightMap (rightMap (front q) (dual q) (phi q) q (phi q))
+      (core q) (phi q) (phi q) (phi q)) i j ≐ qmul (naturalPoint q) (cell (core q) i j) := by
+  have hp := le_trans (le_succ_self one) hq
+  have fi := in_period hp hi
+  have fj := in_period hp hj
+  refine (right_map_assoc_at (front q) (dual q) (core q) _ q _ _ _ _ hi hj).eqTrans
+    ((restrict_square hp hi hj).eqTrans ((square hq fi fj).eqTrans ?_))
+  exact qmul_congr (.eqRefl _) ((full_at hp fi fj).eqTrans (basis_entry hi hj).eqSymm)
 
-theorem run_at (q k i : PTm n) :
-    Γ ⊢[PRAAx] inst2 run i (pairT q k) ≐ TerminalVacuumZetaCoordinate.arithmetic q k i := by
-  ipra_eval [run,TerminalVacuumZetaCoordinate.subst_arithmetic]
-
-theorem spike_at (q k i r : PTm n) :
-    Γ ⊢[PRAAx] inst2 (exactBody spike) r (data q k i) ≐
-      qmul (delta i r) (TerminalVacuumZetaCoordinate.arithmetic q k r) := by
-  ipra_eval [exactBody,data,spike,GaussianRationalFiberVandermonde.subst_delta,
-    TerminalVacuumZetaCoordinate.subst_arithmetic]
-
-theorem impulse (hq : Γ ⊢[PRAAx] le one q)
-    (hk : Γ ⊢[PRAAx] lt k q) (hi : Γ ⊢[PRAAx] lt i q) :
-    Γ ⊢[PRAAx] numerator spike q k q i ≐ traceProduct q k i := by
-  have e := run_at (Γ := Γ) q k i
-  have c := GaussianRationalHorner.canonical_congr e (GaussianRationalMetric.qsub_canonical _ _)
-  refine Prf.eqTrans ?_ ((sum_delta_canonical run q i (pairT q k) hi c).eqTrans
-    (e.eqTrans (arithmetic_at i hq (le_of_lt hk))))
-  unfold numerator deltaSum
-  ipra_qsum_congr [_hr] using [subst_data]
-  exact (spike_at _ _ _ _).eqTrans
-    (qmul_congr (.eqRefl _) (run_at _ _ _).eqSymm)
-
-#print axioms impulse
+#print axioms contraction
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborTraceReduction

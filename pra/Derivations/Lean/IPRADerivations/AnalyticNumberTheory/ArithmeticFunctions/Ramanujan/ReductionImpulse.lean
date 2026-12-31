@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionPair
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ReductionMoment
 
-/-! Shift the primitive trace tests into coordinates of the full periodic projector. -/
+/-! A single unit impulse in the full periodic projection gives the actual Ramanujan column. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 200000
@@ -50,31 +50,35 @@ open TerminalVacuumRamanujanPolynomialEvaluation (scaledPolynomial subst_scaledP
 open TerminalVacuumCyclotomicShiftedTrace (trace_shift)
 open GaussianRationalRightPadding (pad)
 
-def moment (P j C : PTm n) := numerator coeffBody P j P (pairT C (pred P))
-def transform (f : PTm 2) (P x : PTm n) := tracePolynomial f P (succ (pred P)) x
-def scalar (f : PTm 2) (P x : PTm n) := scaledPolynomial f P (pred P) x
+open GaussianRationalMatrixFiniteSums (deltaSum sum_delta_canonical)
+open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
+open TerminalVacuumZetaCoordinate (exactBody data subst_data)
 
-ipra_subst transform [subst_tracePolynomial]
-ipra_subst scalar [subst_scaledPolynomial]
+def spike : PTm 2 := delta (var 1) (var 0)
+def run : PTm 2 := TerminalVacuumZetaCoordinate.arithmetic (fstT (var 1)) (sndT (var 1)) (var 0)
 
-theorem equal_moments (f : PTm 2) (P x j : PTm n)
-    (h : Γ ⊢[PRAAx] le two P) (hj : Γ ⊢[PRAAx] lt j P) :
-    Γ ⊢[PRAAx] moment P j (transform f P x) ≐ moment P j (scalar f P x) := by
-  have e := Common.pos_of_one_le (le_trans (le_succ_self one) h)
-  have ev (C : PTm n) (len : Γ ⊢[PRAAx] length C ≐ succ (pred P)) :
-      Γ ⊢[PRAAx] exactTrace (pad C (monus P j)) (pred P + monus P j) P ≐ moment P j C :=
-    (trace_shift C (pred P) P j len (le_of_lt hj)).eqTrans (sum_index_congr _ e.eqSymm (.eqRefl _))
-  exact (ev (transform f P x) (polynomial_length _ _ _)).eqSymm.eqTrans
-    ((exact_pair f P x (monus P j) h).eqTrans (ev (scalar f P x) (scaled_length _ _ _ _)))
+theorem run_at (q k i : PTm n) :
+    Γ ⊢[PRAAx] inst2 run i (pairT q k) ≐ TerminalVacuumZetaCoordinate.arithmetic q k i := by
+  ipra_eval [run,TerminalVacuumZetaCoordinate.subst_arithmetic]
 
-theorem at_transform (f : PTm 2) (x : PTm n)
-    (h : Γ ⊢[PRAAx] le one q) (hr : Γ ⊢[PRAAx] lt r q) :
-    Γ ⊢[PRAAx] coefficient (transform f q x) (pred q) r ≐ numerator f q r q x := by
-  have e := Common.pos_of_one_le h
-  exact (coefficient_at _ _ _ r (lt_congr (.eqRefl _) e hr)).eqTrans
-    ((trace_at f _ _ _ _).eqTrans (sum_index_congr _ e.eqSymm (.eqRefl _)))
+theorem spike_at (q k i r : PTm n) :
+    Γ ⊢[PRAAx] inst2 (exactBody spike) r (data q k i) ≐
+      qmul (delta i r) (TerminalVacuumZetaCoordinate.arithmetic q k r) := by
+  ipra_eval [exactBody,data,spike,GaussianRationalFiberVandermonde.subst_delta,
+    TerminalVacuumZetaCoordinate.subst_arithmetic]
 
-#print axioms equal_moments
-#print axioms at_transform
+theorem impulse (hq : Γ ⊢[PRAAx] le one q)
+    (hk : Γ ⊢[PRAAx] lt k q) (hi : Γ ⊢[PRAAx] lt i q) :
+    Γ ⊢[PRAAx] numerator spike q k q i ≐ traceProduct q k i := by
+  have e := run_at (Γ := Γ) q k i
+  have c := GaussianRationalHorner.canonical_congr e (GaussianRationalMetric.qsub_canonical _ _)
+  refine Prf.eqTrans ?_ ((sum_delta_canonical run q i (pairT q k) hi c).eqTrans
+    (e.eqTrans (arithmetic_at i hq (le_of_lt hk))))
+  unfold numerator deltaSum
+  ipra_qsum_congr [_hr] using [subst_data]
+  exact (spike_at _ _ _ _).eqTrans
+    (qmul_congr (.eqRefl _) (run_at _ _ _).eqSymm)
+
+#print axioms impulse
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborTraceReduction

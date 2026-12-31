@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.StandardOppositeMatrixValue
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassRootEvaluation
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRootEvaluation
 
 /-! # Multiplication in the selected blocks of the lifted basis
 

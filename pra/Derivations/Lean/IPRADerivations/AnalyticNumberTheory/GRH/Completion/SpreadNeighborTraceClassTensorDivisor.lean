@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassTensorAdjugate
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTensorAdjugate
 
 /-! A prime avoiding both factor determinants avoids the signed determinant of the tensor product. This uses only the two integral adjugates and the determinant of their scalar product. -/
 

@@ -1668,9 +1668,36 @@ uses two cases, writing $K_p=p^k$.
   computes $r-r^2\equiv (m+1)/(4m)\pmod{p^k}$. Then
   $(1-2r)(x+y(2\omega-1))$ has norm $m(1-2r)^2\equiv-1$.
 
-**Remaining identification.** Substitute $\omega=Z^{P/6}$ in the
-cyclotomic quotient and verify the action of conjugation there.
-Construct the cleared point matrices at the actual places, prove their
+### Realizing the norm in the power basis
+
+Write $P=6a$. For the ordinary conductor, $a=385\cdot 2^u 3^v$
+and $R=\varphi(P)=480\cdot 2^u 3^v$. Thus $a$ is a basis index.
+The [sixth-root theorem](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicSixthRoot.lean)
+proves both $1+Z^{2a}=Z^a$ and $Z^a+Z^{P-a}=1$ in the quotient,
+one coefficient at a time. It works for every positive multiple of six.
+Here is the argument. For $C_j=c_P(t+j)$ with arbitrary shift $t$,
+the [short subgroup sums](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ShortSubgroups.lean)
+give
+
+$$
+C_0+C_{2a}+C_{4a}=0,\qquad C_a+C_{4a}=0,\qquad C_{2a}+C_{5a}=0.
+$$
+
+Eliminate $C_{4a}$ to get $C_0+C_{2a}=C_a$, then $C_a+C_{5a}=C_0$.
+The [trace matrix has full rank](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionDiscriminant.lean).
+Applying its [computed left inverse](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceAddition.lean)
+to these identities recovers the same sums of the integral power columns.
+
+For a prescribed sign $s$, let $A+B\omega$ be its local representative.
+The [closed ordinary theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumSixthNorm.lean)
+now proves that each coefficient of
+$(A+BZ^a)(\bar A+\bar B Z^{P-a})$ modulo $K_p$ equals the
+corresponding coefficient of $s$. It evaluates the
+[four product terms](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicSixthNorm.lean)
+at powers $0,a,P-a,P$. The result concerns individual diagonal entries.
+It does not yet identify the matrices of translated points.
+
+**Remaining identification.** Construct the cleared point matrices at the actual places, prove their
 Gram identities at the required precisions and match the forward entries
 with [`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
 Multiplication by

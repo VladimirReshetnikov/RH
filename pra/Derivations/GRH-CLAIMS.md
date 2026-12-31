@@ -11188,6 +11188,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxGramFrame`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxGramFrame.lean) | Theorem `gram_law` combines the trace estimate with a common denominator on support under two signed Gram identities. |
 | [`GRH/Completion/SpreadIndexGramFrame`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGramFrame.lean) | Theorem `gram_frame_closed` specializes the trace and conditional denominator bounds to the ordinary progression using two cleared point matrices. |
 | [`GRH/Completion/TerminalVacuumNegativeNorm`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumNegativeNorm.lean) | Theorems `negative_closed` and `diagonal_closed` realize −1 and the selected signs as norms at each prime component in the ordinary two-generator order. |
+| [`Analysis/RationalArithmetic/Spans/RankAndAnnihilators/GaussianRationalRightMapAdd`](Lean/IPRADerivations/Analysis/RationalArithmetic/Spans/RankAndAnnihilators/GaussianRationalRightMapAdd.lean) | Theorem `right_map_column_add` transports a column addition through multiplication by a rectangular matrix. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ShortSubgroups`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ShortSubgroups.lean) | Theorems `half_turn` and `third_turn` prove that the Ramanujan sums over any translate of the subgroups of orders two and three vanish. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceAddition`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceAddition.lean) | Theorem `coefficient_add` transfers an addition law on shifted Ramanujan traces to the integral columns of the cyclotomic power basis. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicSixthRoot`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicSixthRoot.lean) | Theorem `sixth_root` proves the quadratic and inverse identities for the sixth root by computing each power coefficient. |
+| [`Algebra/QuadraticTensorEvaluation`](Lean/IPRADerivations/Algebra/QuadraticTensorEvaluation.lean) | Theorem `read_norm` computes a linear functional on the four terms of a product with the conjugate using the two quadratic norm coordinates. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicSixthNorm`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicSixthNorm.lean) | Theorem `sixth_norm` reads every coefficient of the product of a two-term polynomial and its conjugate modulo a positive integer. |
+| [`GRH/Completion/TerminalVacuumSixthNorm`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumSixthNorm.lean) | Theorem `signed_entry_closed` realizes the chosen sign as a cyclotomic norm at every prime component for the ordinary conductor. |
 | [`Analysis/Trigonometry/Cyclic/FiniteFourier/TorusMatrix`](Lean/IPRADerivations/Analysis/Trigonometry/Cyclic/FiniteFourier/TorusMatrix.lean) | Exchange positions and translations in the finite vacuum inversion sum. |
 | [`Analysis/Trigonometry/Cyclic/FiniteFourier/TorusPairing`](Lean/IPRADerivations/Analysis/Trigonometry/Cyclic/FiniteFourier/TorusPairing.lean) | Generate the actual frequency vectors and prove all the frequency conditions using the inverse pairing. |
 | [`Analysis/Trigonometry/Cyclic/FiniteFourier/TorusInversion`](Lean/IPRADerivations/Analysis/Trigonometry/Cyclic/FiniteFourier/TorusInversion.lean) | Estimate the actual weighted torus inversion sum and compute a position with a nonzero Fourier average. |
@@ -14238,8 +14245,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadRestrictedTranslate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadRestrictedTranslate.lean) | Restrict the original translation matrix by composing with the explicit tensor basis. |
 | [`GRH/Completion/SpreadAmbientPreimage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadAmbientPreimage.lean) | Prove that the lifted vectors have full rank equal to the score and cancel in the original translation matrix. |
 | [`GRH/Completion/SpreadVectorDifference`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadVectorDifference.lean) | Distribute the Gaussian matrix action over vector differences. |
-| [`GRH/Completion/SpreadPivotCoordinates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadPivotCoordinates.lean) | Factor arbitrary image vectors through a full column rank pivot frame. |
-| [`GRH/Completion/SpreadProjectorImage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectorImage.lean) | Show that the projection onto a pivot frame fixes combinations of all original columns. |
+| [`Analysis/LinearAlgebra/Gram/SpreadPivotCoordinates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadPivotCoordinates.lean) | Factor arbitrary image vectors through a full column rank pivot frame. |
+| [`Analysis/LinearAlgebra/Gram/SpreadProjectorImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadProjectorImage.lean) | Show that the projection onto a pivot frame fixes combinations of all original columns. |
 | [`GRH/Completion/SpreadCancellingColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCancellingColumn.lean) | Derive invariance of a column from a cancelling combination of earlier columns. |
 | [`GRH/Completion/SpreadAmbientProjection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadAmbientProjection.lean) | Prove that the selected projector fixes the translated image of the preimage projector. |
 | [`GRH/Completion/SpreadAmbientProjectionMatrix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadAmbientProjectionMatrix.lean) | Package the identity P Y Q = Y Q on the whole translated rectangle and bound the preimage dimension. |
@@ -14919,27 +14926,27 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ReductionEstimate`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ReductionEstimate.lean) | Estimate evaluations of the monic recurrence after multiplying by an arbitrary phase power. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ReductionNodes`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ReductionNodes.lean) | Specialize the shifted evaluation estimate to the literal primitive labels. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionTrace.lean) | For every positive conductor, `exact_at` identifies the shifted trace of a reduction column with the corresponding Ramanujan value. Theorem `exact_shift` gives the identity at a successor conductor. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionRead`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionRead.lean) | Identify the shifted Ramanujan weight and the coordinate numerator of a reduced power with the corresponding trace entries. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionProduct.lean) | `full_row` identifies each row on the first `φ(q)` columns, and `reconstruct` recovers each shifted trace entry by multiplying those columns by the power reduction. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionRead`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionRead.lean) | Identify the shifted Ramanujan weight and the coordinate numerator of a reduced power with the corresponding trace entries. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionProduct.lean) | `full_row` identifies each row on the first `φ(q)` columns, and `reconstruct` recovers each shifted trace entry by multiplying those columns by the power reduction. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPower`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPower.lean) | For positive conductor `D` and `j < D`, `reduction_reproduces` reconstructs column `j` of the Ramanujan table modulo every positive integer. At modulus `p^h` with prime `p ∤ D`, `h ≥ 1` and separated powers of period `D`, `reduced_power` evaluates the reduction column as `W^j`. |
-| [`GRH/Completion/SpreadNeighborTraceClassRootEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean) | For a separated root modulo `p^h` with `p ∤ D`, `reads_reduced_powers` evaluates every reduction column. For even `D ≥ 2`, `even_product_value` gives multiplicativity for integral rows. For every `D ≥ 3`, `wrap_evaluation_hom` gives the evaluation homomorphism for the packed source. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootEvaluation`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootEvaluation.lean) | For a separated root modulo `p^h` with `p ∤ D`, `reads_reduced_powers` evaluates every reduction column. For even `D ≥ 2`, `even_product_value` gives multiplicativity for integral rows. For every `D ≥ 3`, `wrap_evaluation_hom` gives the evaluation homomorphism for the packed source. |
 | [`GRH/Completion/SpreadNeighborTraceClassBlockProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassBlockProduct.lean) | For prime `p ∤ D` under the dyadic hypotheses, `opposite_reads_powers` gives the column readings at every reduced residue label. If `X² + δ` has no root modulo `p`, `opposite_block_mul` preserves the quadratic product of integral pairs in every selected block modulo `p^k` for `k ≥ 1`. |
 | [`GRH/Completion/SpreadNeighborTraceClassConjugateProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassConjugateProduct.lean) | Under the prime, coprimality and dyadic hypotheses, `conjugate_reads_powers` supplies the inverse power readings for every `i < φ(D)`. When `X² + δ` has no root modulo `p`, `conjugate_value_mul` proves multiplicativity for integral pairs modulo `p^k` at each such label. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionFactor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionFactor.lean) | Compute the front and back products using row and column numerator identities, then factor the full Ramanujan table as the reduction transpose times the trace form times the reduction. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionProjector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionProjector.lean) | Transfer the primitive-mode projector estimate through arbitrary monomial tests. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionPair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPair.lean) | Identify the shifted traces of the transformed and conductor-scaled inputs by exact separation. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionMoment`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionMoment.lean) | Read the tested projection identity in each periodic coordinate. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionImpulse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionImpulse.lean) | Apply the projection to each unit vector to recover its Ramanujan column. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionSquare`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionSquare.lean) | Prove the exact conductor identity P² = qP for the full Ramanujan matrix at q ≥ 2. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionContraction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionContraction.lean) | Restrict the identity to the initial power basis to obtain C R Rᵀ C = qC. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionMeasure`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionMeasure.lean) | Read the signed determinant of the Gram block and prove integrality of the auxiliary metric. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionCriterion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionCriterion.lean) | Apply the weak inverse criterion at primes off the conductor, subject to positivity of the measured discriminant. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionProjection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionProjection.lean) | Build the pivot projection and prove it fixes the image of the matrix product. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionTraceRank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionTraceRank.lean) | Compute the trace of a product acting by a scalar on the image of its left factor. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionPeriodicTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPeriodicTrace.lean) | Compute the trace of the scaled action from the full Ramanujan diagonal. |
-| [`GRH/Completion/SpreadNeighborTraceClassReductionDiscriminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionDiscriminant.lean) | Prove the cyclotomic trace determinant positive and prime to every prime away from the conductor for q ≥ 2. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionFactor`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionFactor.lean) | Compute the front and back products using row and column numerator identities, then factor the full Ramanujan table as the reduction transpose times the trace form times the reduction. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionProjector`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionProjector.lean) | Transfer the primitive-mode projector estimate through arbitrary monomial tests. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPair`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPair.lean) | Identify the shifted traces of the transformed and conductor-scaled inputs by exact separation. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionMoment`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionMoment.lean) | Read the tested projection identity in each periodic coordinate. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionImpulse`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionImpulse.lean) | Apply the projection to each unit vector to recover its Ramanujan column. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionSquare`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionSquare.lean) | Prove the exact conductor identity P² = qP for the full Ramanujan matrix at q ≥ 2. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionContraction`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionContraction.lean) | Restrict the identity to the initial power basis to obtain C R Rᵀ C = qC. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionMeasure`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionMeasure.lean) | Read the signed determinant of the Gram block and prove integrality of the auxiliary metric. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionCriterion`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionCriterion.lean) | Apply the weak inverse criterion at primes off the conductor, subject to positivity of the measured discriminant. |
+| [`Analysis/LinearAlgebra/Gram/SpreadProjectorProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadProjectorProduct.lean) | Build the pivot projection and prove it fixes the image of the matrix product. |
+| [`Analysis/LinearAlgebra/Gram/SpreadProjectorTraceRank`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadProjectorTraceRank.lean) | Compute the trace of a product acting by a scalar on the image of its left factor. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPeriodicTrace`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPeriodicTrace.lean) | Compute the trace of the scaled action from the full Ramanujan diagonal. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionDiscriminant`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionDiscriminant.lean) | Prove the cyclotomic trace determinant positive and prime to every prime away from the conductor for q ≥ 2. |
 | [`GRH/Completion/SpreadNeighborTraceClassTensorProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassTensorProduct.lean) | Factor a scalar dot product of Kronecker matrices into the two factor products. |
-| [`GRH/Completion/SpreadNeighborTraceClassTensorAdjugate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassTensorAdjugate.lean) | Act on the trace lattice by the tensor of the two adjugates to obtain a scalar identity. |
+| [`Analysis/LinearAlgebra/Matrices/RationalTensorAdjugate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorAdjugate.lean) | Act on the trace lattice by the tensor of the two adjugates to obtain a scalar identity. |
 | [`GRH/Completion/SpreadNeighborTraceClassTensorDivisor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassTensorDivisor.lean) | Prove positivity and prime avoidance for tensor trace forms using the product of the determinants. |
 | [`GRH/Completion/SpreadNeighborTraceClassTensorDiscriminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassTensorDiscriminant.lean) | Specialize positivity and prime avoidance to the quadratic and cyclotomic trace tensor away from 9239 and q. |
 | [`GRH/Completion/SpreadNeighborTraceClassTensorGuard`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassTensorGuard.lean) | Turn the two determinant prime exclusions into the guard for the measured lattice. |
@@ -16020,8 +16027,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadOriginalMoments`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadOriginalMoments.lean) | Verify the retained moment tests with three scalar estimates on the original translates and no error matrix witness. |
 | [`GRH/Completion/SpreadPreimageWindow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadPreimageWindow.lean) | Deduce all cleared window inequalities for the actual stack projector and actual translated coordinates. |
 | [`GRH/Completion/SpreadActionTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadActionTests.lean) | Derive every greedy step and the reference moment at the computed scale from an action and two rational estimates. |
-| [`GRH/Completion/SpreadProjectorEnergy`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectorEnergy.lean) | Read the cleared signed energy as the scaled sum of rational squared norms. |
-| [`GRH/Completion/SpreadProjectorSize`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectorSize.lean) | Prove the exact cleared projector size from the computed rank, including rank zero. |
+| [`Analysis/LinearAlgebra/Gram/SpreadProjectorEnergy`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadProjectorEnergy.lean) | Read the cleared signed energy as the scaled sum of rational squared norms. |
+| [`Analysis/LinearAlgebra/Gram/SpreadProjectorSize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadProjectorSize.lean) | Prove the exact cleared projector size from the computed rank, including rank zero. |
 | [`GRH/Completion/SpreadProjectorCode`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectorCode.lean) | Clear the denominators of all entries of a rational projection table at one positive scale. |
 | [`GRH/Completion/SpreadStackProjector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadStackProjector.lean) | Compute signed coefficients, denominator and exact size for the projector onto the selected stack. |
 | [`GRH/Completion/SpreadStackEstimates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadStackEstimates.lean) | Supply the local scale and size bounds automatically at every step of greedy selection. |
@@ -43091,7 +43098,7 @@ in descending order, so row `i` uses `slot (φ(q)) i`.
 [`change_count`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsIntegerCompanion.lean) transports integral constant rows
 across equality of row counts. The [coefficient and recurrence
 lemmas](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionInteger.lean) then prove [integrality at every exponent](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionIntegral.lean).
-This supplies integer entries to the [metric calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionMeasure.lean).
+This supplies integer entries to the [metric calculation](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionMeasure.lean).
 The [column calculation](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPower.lean) also recovers the corresponding
 Ramanujan column modulo every positive integer.
 
@@ -43183,7 +43190,7 @@ of width `F`. It preserves products even when the widths differ.
 At `k = φ(D)` the [companion column](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPower.lean) supplies the
 power relation under its separation and prime-power hypotheses for
 `D ≥ 2`. The homomorphism requires `φ(D) ≥ 2` as well. For even
-`D ≥ 2`, [`even_product_value`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean) evaluates the product
+`D ≥ 2`, [`even_product_value`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootEvaluation.lean) evaluates the product
 remainder of two integral rows directly.
 
 #### The range of the companion exponents
@@ -43274,21 +43281,21 @@ weighted by the coefficients in stored order. Assume `q ≥ 2`, `F ≥ 1`,
 `t < D` evaluates to `W^t`. Then [`cyclotomic_power_action`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAction.lean)
 identifies `X` with the value of `G`. For integral `H` as well,
 `cyclotomic_product_value` gives the product of the two values.
-At a prime power, [`reads_reduced_powers`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean) supplies
+At a prime power, [`reads_reduced_powers`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootEvaluation.lean) supplies
 `readsPowers` under the coprimality and separation hypotheses.
 
 #### Two evaluation laws at a separated root
 
 Assume `D ≥ 1`, `q = p^h` with `p` prime, `h ≥ 1` and `p ∤ D`.
 Take `F ≥ 1`, `R < q^F` and a root `W` whose powers are separated
-over period `D`. [`reads_reduced_powers`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean) collects
+over period `D`. [`reads_reduced_powers`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootEvaluation.lean) collects
 the [individual column evaluations](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionPower.lean) for `t < D`.
 
-* For even `D ≥ 2`, [`even_product_value`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean) uses
+* For even `D ≥ 2`, [`even_product_value`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootEvaluation.lean) uses
   [`2φ(D) ≤ D`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiRange.lean) to apply the [cyclotomic product
   law](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAction.lean) to two integral rows. Evaluation
   of their product remainder gives the product of their values.
-* For any `D ≥ 3`, [`wrap_evaluation_hom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean) uses only the
+* For any `D ≥ 3`, [`wrap_evaluation_hom`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootEvaluation.lean) uses only the
   column at `φ(D)` to define the relation for the packed generator.
   With coordinate and monic coefficients it gives the
   [evaluation homomorphism](Lean/IPRADerivations/Algebra/FiniteSeries/MonicScalarPower.lean) from width `φ(D)`
@@ -43359,7 +43366,7 @@ gives `4 ∣ D` without a primality hypothesis.
 For positive `D` this gives `D ≥ 3`, so both [totient bounds](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiRange.lean)
 apply. The [signed basis](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeBasis.lean) has these hypotheses,
 with coprimality supplied by `p` prime and `p ∤ D`. This supplies
-the conductor conditions in [both evaluation laws](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean).
+the conductor conditions in [both evaluation laws](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootEvaluation.lean).
 Separation of the root and the coefficient bounds remain separate
 inputs to those laws.
 
@@ -43376,7 +43383,7 @@ For two integral pairs `(G,H)` and `(K,L)`, combine the
 [monic multiplication formula](Lean/IPRADerivations/Algebra/FiniteSeries/MonicQuadraticProduct.lean).
 [`quadratic_value_mul`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticEvaluation.lean) then evaluates the
 [stored product](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticProductRows.lean) as the product of the two values.
-The [separated root calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean) supplies `readsPowers`
+The [separated root calculation](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootEvaluation.lean) supplies `readsPowers`
 at a prime power under its hypotheses. The square relation for `B`
 is an independent input. The quadratic relation `B² = B − 2310`
 would require a further `HL` term in the coefficient of `B`.
@@ -43392,7 +43399,7 @@ Now take `p` prime, `D ≥ 1`, `p ∤ D`, `2^j ∣ D` and `2^j ∤ p + 1`.
 For `i < φ(D)` the label is a unit modulo `D`. Applying the
 [coprime exponent lemma](Lean/IPRADerivations/Algebra/FiniteSeries/CoprimePowers.lean) gives full separation over
 period `D` for `oppositePoint p D k i`, even for composite `D`.
-This supplies the root condition of the [reduced power calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean).
+This supplies the root condition of the [reduced power calculation](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootEvaluation.lean).
 The choice of a square root for the quadratic coordinate is separate.
 
 #### Evaluation at the prescribed pair of roots
@@ -43409,7 +43416,7 @@ Applying the [quadratic evaluation law](Lean/IPRADerivations/Analysis/Polynomial
 `opposite_value_mul_of_powers` for the product of two integral pairs.
 With the column readings given, this theorem needs no index bound.
 For `i < φ(D)` the point has separated powers, as required by
-[`reads_reduced_powers`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean).
+[`reads_reduced_powers`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootEvaluation.lean).
 
 #### Horner scans of two packed rows
 
@@ -43450,7 +43457,7 @@ the required column readings at every leader.
 
 Let `p` be prime, `D,k ≥ 1`, `p ∤ D`, `2^j ∣ D` and `2^j ∤ p + 1`.
 For each `i < φ(D)`, [`opposite_reads_powers`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassBlockProduct.lean) applies
-the [trace calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean) to the [separated point](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositePoint.lean)
+the [trace calculation](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootEvaluation.lean) to the [separated point](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositePoint.lean)
 at label `i`. This gives the reduction column readings for all
 exponents below `D`, independently of the quadratic coordinate.
 
@@ -43546,7 +43553,7 @@ Let `p` be prime, `D,k ≥ 1`, `p ∤ D`, `2^j ∣ D` and `2^j ∤ p + 1`.
 For `i < φ(D)` write `W` for the labelled root at precision `p^k`
 and `B` for the quadratic generator. The [conjugate evaluation](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardConjugateValue.lean)
 uses `W^(D−1)` and `−B` in the same algebra. The [inverse power lemma](Lean/IPRADerivations/Algebra/FiniteSeries/ConjugateRoots.lean)
-preserves separation, so the [trace argument](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean)
+preserves separation, so the [trace argument](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRootEvaluation.lean)
 applies at the inverse point.
 
 Suppose `X² + δ` has no root modulo `p`. Negating `B` preserves its square.
@@ -48309,8 +48316,8 @@ The four tasks below describe what is needed for a determinant proof.
    respects addition exactly and multiplication to any requested
    precision on the presented order. At conductor `q ≥ 2`, the
    [integral power reduction](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionIntegral.lean)
-   gives a [weak inverse identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionContraction.lean)
-   for the cyclotomic block. Its [positive determinant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionDiscriminant.lean)
+   gives a [weak inverse identity](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionContraction.lean)
+   for the cyclotomic block. Its [positive determinant](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionDiscriminant.lean)
    divides [a power of the conductor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassDiscriminantBound.lean).
    The [binary tensor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassTensorDiscriminant.lean) adds only primes
    dividing 9239. For the [ordinary level](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassOrdinaryDimension.lean),
@@ -49402,11 +49409,11 @@ determinant argument.
   proves integrality of the moments for integral input. In the
   conductor basis the [shifted traces](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionTrace.lean)
   identify the full Ramanujan table `P` with
-  [`Rᵀ C R`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionFactor.lean), where `R` reduces
+  [`Rᵀ C R`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionFactor.lean), where `R` reduces
   the first `q` powers and `C` is the trace pairing on the
-  initial totient block. For `q ≥ 2` the [projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionSquare.lean)
+  initial totient block. For `q ≥ 2` the [projection](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionSquare.lean)
   satisfies `P² = qP`. Restricting to the initial block yields
-  [`C R Rᵀ C = qC`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionContraction.lean).
+  [`C R Rᵀ C = qC`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ReductionContraction.lean).
   The
   [signed representative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierIntegralRepresentative.lean)
   gives the [quadratic tests and original coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierIntegralCoordinate.lean)

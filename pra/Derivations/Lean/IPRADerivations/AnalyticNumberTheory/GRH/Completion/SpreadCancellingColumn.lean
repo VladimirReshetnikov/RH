@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorImage
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorImage
 
 /-! A column cancelling a known combination of old columns is fixed
 by their projector. All equalities concern the normalized product. -/

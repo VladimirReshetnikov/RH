@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionProjection
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarDiagonalDeterminant
+import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalScale
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorProduct
 
 /-! A finite rank identity for products of rectangular tables. When U = A B and U A = d A, the projection Q onto A satisfies Q U = U and U Q = d Q. Cyclicity computes the trace without spectral theory. -/
 
@@ -10,59 +12,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborTraceReduction
 open_ipra
 open LeanProofs.IPRA.Analysis
 
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
-open GaussianRationalHorner (qadd qmul qzero canonical evaluate)
-open GaussianPolynomialMonicCompanion (rowShape values values_length monicValues)
-open GaussianMonicCyclicBasis (orbit subst_orbit orbit_basis orbit_zero orbit_succ basis)
-open GaussianPolynomialMultiplicationMatrix (slot slot_range slot_pred)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup delta)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianBalancedRadiusSyntax (coefficient)
-open RationalMonicVandermondeResidual (coefficientRows subst_coefficientRows)
-open RationalGaussianEmbedding (embed scalarZero subst_embed subst_scalarZero)
-open CyclotomicProgramTable (cyclotomicRow cyclotomicDegree subst_cyclotomicRow)
-open CenteredGeometricPrimeModelGuard (totient_positive)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)} {q i j k r : PTm n}
-
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open SpreadNeighborCyclotomic (traceProduct subst_traceProduct signed_difference unit_parts
-  read_scan translated_product exchanged_product basis_entry powerBasis form subst_powerBasis subst_form)
-open TerminalVacuumCyclotomicHornerTrace (arithmetic subst_arithmetic exactTrace)
-open TerminalVacuumCyclotomicEvaluation (coeffBody)
-open TerminalVacuumZetaCoordinate (numerator exponent exponent_read)
-open GaussianRationalFiniteSum (sum_index_congr)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianPolynomialDeterminantTerms (cell)
+open GaussianRationalHorner (qmul)
 open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
-open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData)
-
-open SpreadNeighborCyclotomic (factorScan factorCount subst_factorScan subst_factorCount)
-open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
-open GaussianRationalRightMapComposition (right_map_assoc_at)
-open GaussianRationalMatrixFiniteSums (scalarBody scalarData)
-open GaussianRationalFiniteSum (sum_congr_bounded)
-
-open GaussianRationalRightMapComposition (dot_column columnVector)
-open GaussianRationalRightMapRank (right_map_dot)
-open GaussianRationalRowElimination (subst_shape)
-open GaussianRationalRankNullityCriterion (rank subst_rank)
-open GaussianRationalFullRowInverse (inverse)
-open GaussianRationalPivotRowBasis (pivotRows)
+open GaussianRationalRankNullityCriterion (rank)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open SpreadPivotCoordinates (frame_shape frame_rank)
-open SpreadProjectorSize (onto subst_onto)
-open SpreadProjectorImage (fixed_image)
-open SpreadMatrixTrace (same subst_same read assoc pre post flip chain trace_eq tr cyclic)
-
+open SpreadProjectorSize (onto)
+open SpreadMatrixTrace (same assoc pre post flip chain trace_eq tr cyclic)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natural_point_mul)
 open GaussianRationalFiniteSum (sum_multiply multiply_body_at)
 open GaussianScalarDiagonalDeterminant (diagonal_left_action weight_upper subst_diagonal)
 open GaussianRationalMatrixFiniteSums (product_lookup)
 open SpreadMatrixTrace (diagonal_at dimension ones)
 
-variable {A U B D M N : PTm n}
+variable {n : ℕ} {Γ : List (Fm PTm n)} {i j A U B D M N : PTm n}
 
 theorem compress_trace (hA : Γ ⊢[PRAAx] GaussianRationalRowElimination.shape A M N)
     (h : Γ ⊢[PRAAx] same U (rightMap A B M N M) M M)
@@ -106,6 +70,8 @@ theorem trace_rank (q : PTm n) (hA : Γ ⊢[PRAAx] GaussianRationalRowEliminatio
     ((qmul_congr (.eqRefl _) projected).eqTrans (natural_point_mul _ _)))
 
 #print axioms compress_trace
+#print axioms scale_cell
+#print axioms scale_trace
 #print axioms trace_rank
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborTraceReduction
