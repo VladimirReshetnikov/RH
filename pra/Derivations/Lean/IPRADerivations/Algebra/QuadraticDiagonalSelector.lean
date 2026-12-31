@@ -46,7 +46,20 @@ theorem basis_row_scale (R F : QBody) (a b e f : ZT n) (K M N p t y z : PTm n)
   ipra_enter [_hj] with [hk,he] using [ZT.subst_eq]
   exact congr_trans h.allImpOpen (congr_of_eq hk (selector_congr _ _ he))
 
+theorem basis_column_scale (B D : QBody) (a b e f : ZT n) (K N j t y z : PTm n)
+    (hk : Γ ⊢[PRAAx] le one K) (he : Γ ⊢[PRAAx] ZT.eq e f)
+    (h : Γ ⊢[PRAAx] basisColumn B D a b e K N j t y z) :
+    Γ ⊢[PRAAx] basisColumn B D a b f K N j t y z := by
+  unfold basisColumn
+  ipra_enter [_hi] with [hk,he] using [ZT.subst_eq]
+  exact congr_trans h.allImpOpen (congr_of_eq hk (selector_congr _ _ he))
+
+theorem unit_scale (f : ZT n) : Γ ⊢[PRAAx] ZT.eq ((ZT.ofNat one * ZT.ofNat one) * f) f := by
+  ipra_lc
+
 #print axioms diagonal_selector
 #print axioms basis_row_scale
+#print axioms basis_column_scale
+#print axioms unit_scale
 
 end LeanProofs.IPRA.QBody

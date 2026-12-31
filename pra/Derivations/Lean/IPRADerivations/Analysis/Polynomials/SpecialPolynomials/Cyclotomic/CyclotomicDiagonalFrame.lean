@@ -29,16 +29,16 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def diagonalArgs (T d K x : PTm n) := pairT T (pairT d (pairT K x))
 
 private def dataField : PTm 2 := sndT (sndT (sndT (var 1)))
-private def parameter : PTm 2 := fstT dataField
+def diagonalParameter : PTm 2 := fstT dataField
 private def offset : PTm 2 := fstT (sndT dataField)
 private def precision : PTm 2 := Valuation.val (var 0) (fstT (sndT (sndT dataField)))
 
 def diagonalFrame (f size : PTm 2) :=
-  pairDiagonal (constants f parameter precision) (linears f parameter precision) size offset
+  pairDiagonal (constants f diagonalParameter precision) (linears f diagonalParameter precision) size offset
 
-private theorem parameter_at (T P U V d K x p : PTm n) :
-    Γ ⊢[PRAAx] inst2 parameter p (frameArgs P U V (diagonalArgs T d K x)) ≐ T := by
-  ipra_eval [parameter,dataField,frameArgs,diagonalArgs]
+theorem diagonal_parameter (T P U V d K x p : PTm n) :
+    Γ ⊢[PRAAx] inst2 diagonalParameter p (frameArgs P U V (diagonalArgs T d K x)) ≐ T := by
+  ipra_eval [diagonalParameter,dataField,frameArgs,diagonalArgs]
 
 private theorem offset_at (T P U V d K x : PTm n) :
     Γ ⊢[PRAAx] inst2 offset zero (frameArgs P U V (diagonalArgs T d K x)) ≐ d := by
@@ -59,7 +59,7 @@ theorem diagonal_gram (f g : PTm 2) (T P U V d K x p : PTm n)
   have ho := order_field (Γ := Γ) P U V y
   have he := offset_at (Γ := Γ) T P U V d K x
   have hn (w : PTm 2) (N : PTm n) :=
-    family_norm w parameter precision T K N p z (parameter_at _ _ _ _ _ _ _ _)
+    family_norm w diagonalParameter precision T K N p z (diagonal_parameter _ _ _ _ _ _ _ _)
       (precision_at _ _ _ _ _ _ _ _) hp h2 h3
   exact .andI
     (pair_product _ _ _ orderField targetField offset T _ P U V d p z ho (target_field _ _ _ _)
@@ -67,6 +67,7 @@ theorem diagonal_gram (f g : PTm 2) (T P U V d K x p : PTm n)
     (pair_product _ _ _ orderField sourceField offset T _ P V U d p z ho (source_field _ _ _ _)
       he hP h6 hd (part_positive p K hp) (hn g V))
 
+#print axioms diagonal_parameter
 #print axioms diagonal_gram
 
 end LeanProofs.IPRA.Analysis.CyclotomicFrame

@@ -1749,11 +1749,36 @@ whenever the support test holds. This realizes the norm condition at
 finite precision. It does not assert equality with the particular unit
 chosen by classical choice in `signedSpace`.
 
-**Remaining identification.** Construct the cleared translations that
-act on these diagonal points. [Composition of scaled inverse rows](Lean/IPRADerivations/Algebra/QuadraticFrameComposition.lean)
-multiplies their scales, even at primes dividing a scale. We still need
-the polynomial matrices for the points moved by `Space.move`, their local identities
-and the identification of their forward entries with
+### Right translations of the two points
+
+For the finite part of [`Space.move`](../../grh/Lean/grh/src/Lib/Adelic/Unitary/ComponentsAndBlockSums.lean),
+let $D$ be one of the signed diagonal points and $S$ its signature.
+We have $D D^*=S$ at every required prime component.
+For a translation cleared by $L$, the local test on its numerator
+$X$ is $X X^*=L^2 I$. The [translated pair](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicMovedFrame.lean)
+is $D X$ and $X^* D^* S$. Therefore
+
+$$
+(D X)(X^* D^* S)=L^2 D D^* S=L^2 I.
+$$
+
+The [composition proof](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicComposedFrame.lean)
+is integral and also works at primes dividing $L$. The
+[packing lemma](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPacking.lean)
+uses commutation with the power shifts to recover each block from
+its constant column. Hence the same [product](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFrameProduct.lean)
+works in the polynomial input format of the trace programs.
+
+For translations cleared by $L$ and $H$, the
+[ordinary derivation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTranslatedPoints.lean)
+proves the trace estimate for the resulting forward operator. The
+[denominator implication](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxTranslatedPoints.lean)
+on support now requires just the two unitary tests on the translations,
+at the prime components of $P(LH)d M^2$. The inverse scale is $LH$.
+
+**Remaining identification.** Construct the cleared translations at
+the required finite places, prove their unitary tests and match the
+resulting operator with
 [`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
 Multiplication by
 $Z\Phi'_P(Z)$ includes a root of unity compared with the local

@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 505 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 511 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -395,6 +395,12 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBinomialAdjoint`](SpecialPolynomials/Cyclotomic/CyclotomicBinomialAdjoint.lean) | Cyclotomic polynomials | Theorem `source_adjoint_pair` computes the two nonzero positions allowed in each column of the adjoint of a sixth-root diagonal. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBinomialGram`](SpecialPolynomials/Cyclotomic/CyclotomicBinomialGram.lean) | Cyclotomic polynomials | Theorem `pair_product` derives the signed Gram identity of a polynomial diagonal from its family of norm congruences. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicDiagonalFrame`](SpecialPolynomials/Cyclotomic/CyclotomicDiagonalFrame.lean) | Cyclotomic polynomials | Theorem `diagonal_gram` constructs both integral diagonal frames for arbitrary signature masks and proves their local Gram tests. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPacking`](SpecialPolynomials/Cyclotomic/CyclotomicPacking.lean) | Cyclotomic polynomials | Theorem `target_pack` recovers a matrix commuting with the power shifts from its columns at the constant basis vectors. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFrameProduct`](SpecialPolynomials/Cyclotomic/CyclotomicFrameProduct.lean) | Cyclotomic polynomials | Theorems `source_product_frame` and `target_product_frame` evaluate the packed and expanded columns of a polynomial matrix product. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicInverseComposition`](SpecialPolynomials/Cyclotomic/CyclotomicInverseComposition.lean) | Cyclotomic polynomials | Theorem `inverse_pair_entry` composes the two scaled inverse identities on the whole power basis. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicComposedFrame`](SpecialPolynomials/Cyclotomic/CyclotomicComposedFrame.lean) | Cyclotomic polynomials | Theorem `composed_inverse` proves the inverse test for the polynomial products R M and N A from those for R A and M N. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicInverseScale`](SpecialPolynomials/Cyclotomic/CyclotomicInverseScale.lean) | Cyclotomic polynomials | Theorem `inverse_scale` replaces a scale in the polynomial inverse tests by a provably equal signed integer. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicMovedFrame`](SpecialPolynomials/Cyclotomic/CyclotomicMovedFrame.lean) | Cyclotomic polynomials | Theorem `moved_frames` transfers the local tests for two unitary translations to the translated diagonal points, preserving both scales. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceShift`](SpecialPolynomials/Cyclotomic/CyclotomicTraceShift.lean) | Cyclotomic polynomials | Theorem `matrix_restore_closed` cancels the shift by P−φ(P) in the trace matrix by shifting another φ(P) steps. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues`](SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues.lean) | Cyclotomic polynomials | Theorem `moment_criterion_closed` converts divisibility of the trace numerators into divisibility of every coefficient of the shifted derivative product. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceDifferent`](SpecialPolynomials/Cyclotomic/CyclotomicTraceDifferent.lean) | Cyclotomic polynomials | Theorem `trace_criterion_closed` proves that Rb vanishes modulo D exactly when XΦ′ b vanishes modulo D in the cyclotomic quotient. |
