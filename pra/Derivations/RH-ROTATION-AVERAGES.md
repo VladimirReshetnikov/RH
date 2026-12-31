@@ -3826,6 +3826,19 @@ number of coordinates. Applying this to a particular quadrature
 requires a local bound for each sample and an estimate of the
 sum of its radii including the common quadrature weight.
 
+### The size of the integral branching coefficient
+
+Write $f$ for the place count, $n$ for the final rank and $r$ for
+the auxiliary rank. The [tall part of the diagram](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchBoxes.lean)
+contains at most $L=f n^2(2r^8)$ boxes. At the cofinal parameters,
+the three factors are at most $x^{12}$, $x^{13}$ and $x^{41}$.
+The [self power estimate](Lean/IPRADerivations/Foundations/DyadicSelfPower.lean)
+therefore gives $((L^L)^3)^2\le 2^{x^{68}}$.
+The [restriction estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchCost.lean)
+includes this cost in the logarithmic allowance for the last map.
+The operator estimate for the integral branching matrix and the
+signed scalar contribution from the exceptional prime are still required.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
