@@ -80,6 +80,24 @@ theorem pair_mul (basis : Γ ⊢[PRAAx] traceBasis E a C h)
 
 variable {p q N A B J T R : PTm n}
 
+theorem witness_of_accepted (s : Γ ⊢[PRAAx] freeData E a C h p q N A B J T R)
+    (cap : Γ ⊢[PRAAx] le U R)
+    (tr : Γ ⊢[PRAAx] matTrace (basisTraceGram E C h) h ≐ natCode w)
+    (fi : Γ ⊢[PRAAx] rowTest L V E a C U h i z ≐ zero)
+    (fj : Γ ⊢[PRAAx] rowTest L V E a C U h j z ≐ zero)
+    (act : Γ ⊢[PRAAx] pairAccepts (.rows threeMarks) L V E a C U h K
+      (levelData p q N U h B T) γ i j z) :
+    let c := levelData p q N U h B T
+    Γ ⊢[PRAAx] pairTest (.rows threeMarks) L V E a C U h K c w i j z ≐ zero ⋏
+      matEq γ (pairWitness (.rows threeMarks) L V E a C U h K c w i j z) (U*h) (U*h) := by
+  intro c
+  have hit := (pairTest_iff (.rows threeMarks) K c s.andE₁ tr fi fj).iffMpr
+    (equivalent_of_accepts act)
+  have ok := pair_isometric L V C K i j z s.andE₁.andE₂.andE₁.andE₁
+    ((isometricPointTest_iff L E a _ U h _ _).iffMp fi)
+    ((isometricPointTest_iff L E a _ U h _ _).iffMp fj)
+  exact .andI hit (marked_unique s cap ok.andE₁ ok.andE₂ act (pairTest_accepts hit))
+
 theorem witness_mul (s : Γ ⊢[PRAAx] freeData E a C h p q N A B J T R)
     (cap : Γ ⊢[PRAAx] le U R)
     (tr : Γ ⊢[PRAAx] matTrace (basisTraceGram E C h) h ≐ natCode w)
@@ -96,16 +114,12 @@ theorem witness_mul (s : Γ ⊢[PRAAx] freeData E a C h p q N A B J T R)
   have rows := pairTest_rows f
   have last := (pairTest_rows g).andE₂
   have comp := pair_mul s.andE₁ rows.andE₂ (pairTest_accepts f) (pairTest_accepts g)
-  have hit := (pairTest_iff (.rows threeMarks) K c s.andE₁ tr rows.andE₁ last).iffMpr
-    (equivalent_of_accepts comp)
-  have ok := pair_isometric L V C K i k z s.andE₁.andE₂.andE₁.andE₁
-    ((isometricPointTest_iff L E a _ U h _ _).iffMp rows.andE₁)
-    ((isometricPointTest_iff L E a _ U h _ _).iffMp last)
-  exact .andI hit (marked_unique s cap ok.andE₁ ok.andE₂ comp (pairTest_accepts hit))
+  exact witness_of_accepted s cap tr rows.andE₁ last comp
 
 #print axioms marked_unique
 #print axioms pair_at_cutoff
 #print axioms pair_mul
+#print axioms witness_of_accepted
 #print axioms witness_mul
 
 end LeanProofs.IPRA.Analysis.RationalDoubleCoset

@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,253 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,260 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2117,6 +2117,13 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalMarkedStabilizer`](Gram/RationalMarkedStabilizer.lean) | Gram matrices | Theorem `stabilizer_at` gives trivial stabilizers for isometric points at a marked level, uniformly up to a rank bound. |
 | [`Analysis/LinearAlgebra/Gram/RationalTransportCompositionLaw`](Gram/RationalTransportCompositionLaw.lean) | Gram matrices | Theorems `marked_unique` and `witness_mul` show that the rational transport is unique up to matrix equality and that two successive successful searches compose to the result of a direct search. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointWitness`](Gram/RationalPointWitness.lean) | Gram matrices | Theorem `pointWitness_mul` proves the composition law for a ternary transport program taking the same two indices and input as the comparison program. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointTranslate`](Gram/RationalPointTranslate.lean) | Gram matrices | Theorem `gauge_normalized` translates an isometric point to one whose component at a chosen prime is the identity. |
+| [`Analysis/LinearAlgebra/Gram/RationalTranslateTransport`](Gram/RationalTranslateTransport.lean) | Gram matrices | Theorem `sends_of_translate` certifies the prescribed translation at a principal level by enlarging the finite support. |
+| [`Analysis/LinearAlgebra/Gram/RationalGaugeTransport`](Gram/RationalGaugeTransport.lean) | Gram matrices | Theorem `gauge_pair_row` supplies an accepted transport from the original row, with the scale of the comparison independent of the principal modulus. |
+| [`Analysis/LinearAlgebra/Gram/RationalGaugeChange`](Gram/RationalGaugeChange.lean) | Gram matrices | Theorems `translated_change_at` and `pair_change_away` compute the local change through the translated support and outside both supports. |
+| [`Analysis/LinearAlgebra/Gram/RationalGaugeLookup`](Gram/RationalGaugeLookup.lean) | Gram matrices | Theorems `gauge_lookup` and `gauge_lookup_row` preserve stable class indices under normalization, including for arbitrary source codes. |
+| [`Analysis/LinearAlgebra/Gram/RationalGaugeWitness`](Gram/RationalGaugeWitness.lean) | Gram matrices | Theorem `pointWitness_gauge` identifies the computed transport with the inverse of the chosen component and proves that the local change of frame is the identity. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointClearing`](Gram/RationalPointClearing.lean) | Gram matrices | Theorems `point_cleared_multiple` and `code_cleared` give a positive common denominator and integrality after clearing at every local index. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalizedDenominator`](Local/RationalLocalizedDenominator.lean) | Local matrices | Theorem `allLocalized_of_integral` constructs a denominator outside every prime ideal over p for any column integral at p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalScaleDescent`](Local/RationalLocalScaleDescent.lean) | Local matrices | Theorem `cancel_next_scale` removes one power of p from a scaled matrix that vanishes modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalization`](Local/RationalLocalization.lean) | Local matrices | Theorem `integral_iff_allLocalized` tests integrality at p by denominators in the order outside each prime ideal above p. It also works when the residue algebra has nilpotents. |

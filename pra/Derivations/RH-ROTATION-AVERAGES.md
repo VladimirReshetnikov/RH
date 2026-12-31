@@ -2975,6 +2975,36 @@ to the individual tests above with the common class bound discharged.
 This substitution specifies the radix field. It leaves the packet
 and matrix programs and their estimates to be supplied.
 
+### A representative with one prescribed component
+
+Choose a rational prime ℓ and a row of the class table.
+[Multiply on the left](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointTranslate.lean)
+by the inverse γ of the component at ℓ. Keep the product up to a
+cutoff covering the old support, ℓ, the principal modulus and the
+code of γ. Put the identity beyond that cutoff. The
+[local change](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGaugeChange.lean)
+is the identity through the cutoff and γ at larger primes. There γ
+is integral by the code bound. This proves the
+[principal condition](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTranslateTransport.lean)
+and gives a [successful comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGaugeTransport.lean)
+with the original row, even when its code has unused entries.
+
+The new row retains the [same index](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGaugeLookup.lean)
+in a stable list. At a free level the
+[search returns γ up to matrix equality](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGaugeWitness.lean).
+At a [computed rank of the lift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftRankGauge.lean)
+the support uses the product of the three level primes, while the
+comparison keeps the original trace scale. One can therefore take
+the component at ℓ to be the identity for a calculation at this
+prime. Calculations at other primes must use the translated row or
+account for the change of representative.
+
+Each code admits a [single positive denominator](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointClearing.lean)
+for its regular matrices at every prime. Multiples work as well.
+The coefficient calculation still has to express the cleared blocks
+in the basis used by the translation index and verify the conjugate
+products there.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

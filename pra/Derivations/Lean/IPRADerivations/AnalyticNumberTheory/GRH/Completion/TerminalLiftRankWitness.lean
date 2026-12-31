@@ -43,7 +43,7 @@ def rankWitness (L V : PTm 2) :=
 
 variable {y r : PTm 1}
 
-private theorem projected_data
+theorem projected_free_data
     (h : selectedFreeData s X t J ∈ theory M (M.tm.eval y ![x])) (r : PTm 1) :
     let z := pairT r y
     let u := sndT z
@@ -67,6 +67,16 @@ private theorem projected_data
     ← inst1_E,← inst1_a,← inst1_C,← inst1_dimension]
   exact data
 
+theorem projected_rank_cap
+    (hr : lt r (inst1 (rankCount X) y) ∈ theory M x) :
+    let z := pairT r y
+    le (inst1 rankValue z) (inst1 (rankCount X) (sndT z)) ∈ theory M x := by
+  intro z
+  rw [rankValue_at]
+  ipra_derive [hr]
+  exact le_congr (congrSucc (fst_pair r y).eqSymm)
+    (inst1_congr (rankCount X) (snd_pair r y)).eqSymm hr
+
 theorem rankWitness_mul {L V : PTm 2} {i j k : PTm 1}
     (h : selectedFreeData s X t J ∈ theory M (M.tm.eval y ![x]))
     (hr : lt r (inst1 (rankCount X) y) ∈ theory M x)
@@ -78,14 +88,10 @@ theorem rankWitness_mul {L V : PTm 2} {i j k : PTm 1}
     Matches M x (rankRelation s X t J L V) z i k ∧
       matEq (matMul (inst3 W i j z) (inst3 W j k z) m m m) (inst3 W i k z) m m ∈ theory M x := by
   intro z W m
-  have cap : le (inst1 rankValue z) (inst1 (rankCount X) (sndT z)) ∈ theory M x := by
-    rw [rankValue_at]
-    ipra_derive [hr]
-    exact le_congr (congrSucc (fst_pair r y).eqSymm)
-      (inst1_congr (rankCount X) (snd_pair r y)).eqSymm hr
+  have cap := projected_rank_cap (x := x) X hr
   unfold Matches rankRelation movingRelation at a b
   apply mem_and_iff.mp
-  ipra_derive [data := projected_data s X t J h r,cap,a,b]
+  ipra_derive [data := projected_free_data s X t J h r,cap,a,b]
   refine pointWitness_mul data cap ?_ ?_ a b
   · rw [inst1_E,inst1_C,inst1_dimension,inst1_weight]
     exact metric_weight _ _
@@ -93,6 +99,8 @@ theorem rankWitness_mul {L V : PTm 2} {i j k : PTm 1}
     rw [rankLevel_at,rankValue_at,inst1_dimension,rankInput_at]
     rfl
 
+#print axioms projected_free_data
+#print axioms projected_rank_cap
 #print axioms rankWitness_mul
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLiftLevel
