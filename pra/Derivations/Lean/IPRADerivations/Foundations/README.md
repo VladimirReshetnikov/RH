@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **870 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **871 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -460,6 +460,7 @@ as a power of `p` with exponent `2b binom(i,2)`.
 - [Consistent contexts](MaximalContexts/Consistent.lean) admit maximal extensions. [Closure](MaximalContexts/Closure.lean) recovers quantifier-free derivations from all such extensions. [Search](MaximalContexts/Search.lean) and [bounded quantifiers](MaximalContexts/Bounded.lean) give term witnesses at internal bounds.
 - [Model truth sets](MaximalContexts/Model.lean) are maximal. At a generator, [term instances](MaximalContexts/Instances.lean) suffice for arbitrary quantifiers.
 - [Bounded tests](GeneratedModels/TermInduction.lean) need only term instances at any point of a PRA model. Use `bounded_iff` for one quantifier-free test and `bounded_pair_iff` for a rectangular array of tests. The bounds can be nonstandard.
+- [Introduce a bounded term](GeneratedModels/EnterTactic.lean) with `ipra_model_enter gen [i, hi] using [subst_row]`. For a goal in the theory of a generator, this uses the generation proof `gen` to name an arbitrary term `i` and its bound `hi`. List the substitution rules for the body after the guard. The body can contain more quantifiers.
 - [Pull a constant factor out of a natural sum](GeneratedModels/SumScale.lean) from equality on all named summands below the bound.
 - [Count a bijection between supports](GeneratedModels/SupportBijection.lean) by checking inverse maps only at indices where the bit is one. The two bounds may differ.
 - [Add two natural sums](GeneratedModels/SumLinearity.lean) with `sum_add_model` by checking the summands below the bound. The programs may use different parameters.

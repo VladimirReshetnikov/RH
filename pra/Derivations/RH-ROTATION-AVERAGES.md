@@ -3567,6 +3567,36 @@ This proves the finite expansion for the constructed table
 with arbitrary input observations. It leaves the choice and estimates
 of those observations open.
 
+### Precision for the marked coefficients
+
+The [trace of the translated projector](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelCoefficientInteger.lean)
+is $N\alpha(t)$ because each diagonal entry is $\alpha(t)$.
+Translation is an integral permutation commuting with the projector.
+Its trace on the image is integral, so the stored coefficient has
+denominator one and absolute numerator at most $N$.
+
+For an integer weight $a$, the sampled mixed moment is $a$ times
+the corresponding pure moment. If the pure sample is within $1/E$
+of its rounded value, $|a|D\le E$ and $D>2$, then
+[rounding the mixed sample](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/IntegerHankelConstantTrace.lean)
+recovers exactly $a$ times the rounded pure sample. Its error is
+at most $1/D$. For a [rational constant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalConstantSource.lean)
+the stored denominator is separate, and $a$ is the numerator.
+
+Thus $ND\le E$ and an image bound $H\ge N$ suffice for
+[every marked coefficient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedSource.lean)
+given the pure generator estimate at precision $E$ and $D>2$.
+With a complete cutoff and valid column shifts, every translated
+observation comes from the original list of lift classes.
+The [joint source test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClassSources.lean)
+therefore requires the remaining input checks only on the common
+support list and the original observations, before copying them.
+This reduction applies to observations supplied on classes.
+The [last point of the source chain](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
+is the actual translated point. To apply the reduction there, justify
+the transport to the representative or retain the full translated
+response in the [general packet test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPacketSources.lean).
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
