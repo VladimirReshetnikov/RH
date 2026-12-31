@@ -575,6 +575,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Foundations/SignedRadius`](SignedRadius.lean) | Signed sums | The theorem `radius_spec` computes the largest absolute entry of a nonempty signed vector and an index attaining it. |
 | [`Foundations/SignedRowCongruence`](SignedRowCongruence.lean) | Signed sums | The theorem `action_congr` transports equality of integer values through matrix multiplication. The same module treats dot products and row divisibility. |
 | [`Foundations/SignedDotUnit`](SignedDotUnit.lean) | Signed sums | The theorem `dot_probe_unit` recovers a chosen entry of a signed vector by pairing with a coded unit vector. |
+| [`Foundations/SignedBlockSum`](SignedBlockSum.lean) | Signed sums | Theorem `sum_block` extracts the only contributing block from a bounded signed sum. |
 | [`Foundations/SignedDotDivisibility`](SignedDotDivisibility.lean) | Signed sums | The theorem `dot_divisible` constructs a quotient for a dot product when every entry of the first vector is divisible by the modulus. |
 | [`Foundations/SignedDotProbes`](SignedDotProbes.lean) | Signed sums | The theorem `testDiv_of_allDots` recovers coordinate divisibility from divisibility of the dot products against all coded signed vectors. |
 | [`Foundations/SignedResidueBlocks`](SignedResidueBlocks.lean) | Signed sums | For arbitrary N and m, `regroup_residues` rewrites a signed sum over t < Nm as a sum over a < N of progressions a+jN with j < m, including empty ranges. |

@@ -1530,13 +1530,54 @@ proof constructs the coordinate row with $E=1$, so the
 [diagonal case](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxBasisEstimate.lean)
 needs no inverse hypothesis.
 
-**Remaining identification.** Construct the basis matrices and
-the two frames from actual local entries in the cyclotomic power
-basis. Identify the resulting $F_p v$ with the moved input, verify
-the basis tests with a common positive $E$ and match the arithmetic
-evaluations with the places in
-[`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
+### Computing the operator from polynomial entries
 
+The [ordinary theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexCyclotomicFrame.lean)
+now takes the cleared polynomial coefficients of the inverse target
+and the source. Write $S=\mathbb Z[\beta]$ with
+$\beta^2=\beta-T$, and $R=\varphi(P)$. Use the basis
+$1,Z,\ldots,Z^{R-1}$ of $S[Z]/(\Phi_P)$.
+The proof constructs the $N=UVR$ basis matrices and both
+regular representations from these data.
+
+For $t=(uV+v)R+k$ the
+[computed input](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasisInput.lean)
+is zero outside block $(u,v)$. Its entry at offset $(h,l)$
+inside that block is
+
+$$
+[Z^h]\bigl(Z^{k+l}\bmod\Phi_P\bigr).
+$$
+
+The [power calculation](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicBasisAction.lean)
+uses the companion orbit at $k+l$ without requiring $k+l<P$.
+The [signed column formula](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicSignedColumn.lean)
+shows how to multiply an arbitrary polynomial by $Z^l$ using
+these coefficients. Thus for a column $w$ of weights the
+[sum of the input matrices](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBasisRecovery.lean)
+is exactly the regular matrix $X(w)$ obtained by reading consecutive
+blocks of $R$ weights as polynomials.
+
+The [target and source](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicMatrixBlocks.lean)
+are computed from $U^2$ and $V^2$ local polynomials respectively.
+The target uses full multiplication matrices. The source needs only
+the first column in each block, which is the polynomial itself.
+By [linearity](Lean/IPRADerivations/Algebra/QuadraticFrameLinear.lean),
+[`evaluate`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFrame.lean)
+gives the exact identity
+
+$$
+(F_p w)_{(iV+j)R+k}=(A_p(X(w)B_p))_{iR+k,j}.
+$$
+
+On support, [`direct_quotient`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxCyclotomicFrame.lean)
+therefore gives the common $C d\eta$ factor modulo $K_p$ for the
+direct product itself. This part needs no inverse row.
+
+**Remaining identification.** Supply the cleared polynomial
+coefficients at the actual places, match them with the arithmetic in
+[`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean)
+and verify the inverse tests with a common positive $E$ for those frames.
 Multiplication by
 $Z\Phi'_P(Z)$ includes a root of unity compared with the local
 different generator. A unit preserves divisibility, but equality of

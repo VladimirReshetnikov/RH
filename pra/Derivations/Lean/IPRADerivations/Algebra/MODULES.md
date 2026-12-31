@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 479 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 487 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -242,6 +242,14 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/QuadraticMatrixInverse`](QuadraticMatrixInverse.lean) | Quadratic orders | Theorems `exact_basis` and `uniform_scaled` reduce exact row identities modulo any positive modulus and construct inverse rows for scalar matrices. |
 | [`Algebra/QuadraticMatrixBlocks`](QuadraticMatrixBlocks.lean) | Quadratic orders | Theorem `blocks_at` reads the product of a local matrix and a common input column in blocks of variable width. |
 | [`Algebra/QuadraticFrameColumns`](QuadraticFrameColumns.lean) | Quadratic orders | Theorem `frame_columns_at` constructs the columns of the linear operator acting on a family of input matrices by multiplication on both sides. |
+| [`Algebra/QuadraticBlockUnit`](QuadraticBlockUnit.lean) | Quadratic orders | Theorem `block_unit_at` computes an entry of a matrix unit with a prescribed quadratic block. |
+| [`Algebra/QuadraticBlockCoordinates`](QuadraticBlockCoordinates.lean) | Quadratic orders | Theorem `block_coordinates` selects the nonzero block of a matrix unit by a single row-major index. |
+| [`Algebra/QuadraticMatrixFamily`](QuadraticMatrixFamily.lean) | Quadratic orders | Theorems `family_at` and `slices_at` read a fixed entry across a matrix family and a block of its weights. |
+| [`Algebra/QuadraticBlockSum`](QuadraticBlockSum.lean) | Quadratic orders | Theorem `linear_block` computes an entry of a linear combination supported on one block by two short signed dot products. |
+| [`Algebra/QuadraticProductCongruence`](QuadraticProductCongruence.lean) | Quadratic orders | Theorems `product_congr` and `product_flip` allow entrywise replacement and transposition of a product in a quadratic order. |
+| [`Algebra/QuadraticRightFamily`](QuadraticRightFamily.lean) | Quadratic orders | Theorem `right_linear` interchanges a linear combination of matrices with right multiplication. |
+| [`Algebra/QuadraticMatrixRepresentation`](QuadraticMatrixRepresentation.lean) | Quadratic orders | Theorem `represents_right` turns the entrywise representation of a matrix into the column identities after right multiplication. |
+| [`Algebra/QuadraticFrameLinear`](QuadraticFrameLinear.lean) | Quadratic orders | Theorem `frame_linear` identifies a weighted sum of two-sided products with the product of the weighted input. |
 | [`Algebra/QuadraticPrincipalMultiple`](QuadraticPrincipalMultiple.lean) | Quadratic orders | Theorems `principal_multiple` and `principal_quotients` cancel a common positive factor in a principal test and recover exact factors from a test at a multiple of the norm. |
 | [`Algebra/QuadraticInterpolation`](QuadraticInterpolation.lean) | Quadratic orders | Theorems `mix_at` and `mix_dot` evaluate a weighted sum of two quadratic columns at an entry and against an integer row. |
 | [`Algebra/QuadraticInterpolationBranches`](QuadraticInterpolationBranches.lean) | Quadratic orders | Theorems `mix_left` and `mix_right` separate a principal test using an idempotent modulo K. |
