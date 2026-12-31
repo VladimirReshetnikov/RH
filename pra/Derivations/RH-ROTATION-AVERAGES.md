@@ -2165,20 +2165,61 @@ $d\equiv9239\pmod{18480}$. The closed derivation
 `moving_frames_closed` applies to both ranks through the last
 stage, with at most $2^{X_0^{30}}$ indices for each.
 
+### Computing both arrays from one frame
+
+The [closed ordinary bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftGramClasses.lean)
+now accepts programs for a rational frame $Y_i$ and rational
+columns $v_{ij}$, one for each $j<U$. The payload is $x$.
+The row filter and local action parameters use
+$z=\mathrm{gramArgs}(H,P,U,x)$. Write $h=2f$, $m=Uh$,
+$W=I_U\otimes H$ and $G_i=Y_i^\dagger Y_i$, with adjoint
+taken in $W$. On each retained row the
+[frame hypotheses](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/QuadraticGramColumns.lean)
+are
+$$
+\lVert Y_i\rVert_{\mathrm{HS},W}^2\le E=2UC^2,\qquad
+G_i\in M_m(\mathbb Z),\qquad G_i v_{ij}\in\mathbb Z^m\quad(j<U).
+$$
+
+For each input column the program [computes an integral shift](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueTrace.lean)
+$z_{ij}$ placing $v_{ij}+z_{ij}$ in the unit cube. The
+[translated image](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralTranslate.lean)
+remains integral. At address $rU+j$ the two arrays store block
+$r$ of $G_i e_{jh}$ and of $G_i(v_{ij}+z_{ij})$ respectively.
+Put $w=\operatorname{tr}H=f^2(2+2(d+1)/4)$ by the
+[trace calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingTraceWeight.lean).
+The input vectors have energy at most $m\,Uw$. Applying the
+[Hilbert–Schmidt estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHilbertSchmidtVector.lean)
+to $Y_i$ and then its adjoint bounds the energy of
+[each output block](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalShortGramBlock.lean)
+by $E^2m\,Uw$. The [radius inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftEnergyRadius.lean)
+shows this is at most $b^2$, including when $U=0$. Thus the
+[computed arrays](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicGramTable.lean)
+meet the two entrywise energy tests without increasing the budget.
+
+For regular frames over the moving trace order,
+[the index criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingGramIndex.lean)
+recovers the entire Gram operator. The first basis element is
+the unit, so a [regular block](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockRegularEquality.lean)
+is determined by its first column. Under the frame and local left
+inverse hypotheses, two retained rows have the same index exactly
+when their full Gram operators agree, their translated images
+agree for all $j<U$, and the local transition is principal.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
-are representatives of double cosets. Construct rows covering
-them, with compatible short bases and approximations. Prove
-integrality and the two trace-energy estimates in the tensor
-basis. For a fixed pair $(G,GX)$, choose a reference local frame.
-Use the transition to it for the invertible action. The raw
+are representatives of double cosets. Construct a covering table
+of regular frames in the tensor basis and prove the frame norm
+and integrality hypotheses above. Relate the rational columns to
+the local inverse columns modulo integral vectors. Choose a
+reference local frame for each pair of Gram and translated image
+data. Use the transition to it for the invertible action. The raw
 change of basis $g^{-1}Y$ is only known to be integral. Express
 the transition in the power basis, prove the left inverse law
-and show that merging rows
-preserves the represented point. Relate the representatives to
-the translation list, justify the clearing factors and verify
-independence of the choices. Check the final
+and show that merging rows preserves the represented point.
+Relate the representatives to the translation list, justify the
+clearing factors and verify independence of the choices. Check the final
 block lift as well. The additive translations in the kernel sum
 are separate inputs. Show that the finite pairing of the adelic
 inputs is represented by the computed turn modulo integers, using
