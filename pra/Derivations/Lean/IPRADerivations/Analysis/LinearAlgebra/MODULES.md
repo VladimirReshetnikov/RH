@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,316 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,318 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -291,6 +291,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalOneFactorReading`](Local/RationalOneFactorReading.lean) | Local matrices | Theorem `one_factor_reading` reads a product modulo a prime power when all but one factor fix the given rows and the desired action is locally integral. |
 | [`Analysis/LinearAlgebra/Gram/RationalSlotTable`](Gram/RationalSlotTable.lean) | Gram matrices | Theorems `slot_size` and `slot_row` read the dimension and individual factors from the program for a simultaneous lift. |
 | [`Analysis/LinearAlgebra/Gram/RationalSlotTableAction`](Gram/RationalSlotTableAction.lean) | Gram matrices | Theorems `slot_table_isometry` and `slot_table_read` realize an entire family of local actions by one rational isometry and read any row selecting one place. |
+| [`Analysis/LinearAlgebra/Gram/RationalTraceFactorSum`](Gram/RationalTraceFactorSum.lean) | Gram matrices | Theorems `quadratic_scalar` and `extend_scalar` compute the sum of conjugate actions through trace order extensions. Theorem `trace_unit` gives the inverse trace modulo the product of two ordered primes coprime to the negative discriminant. |
+| [`Analysis/LinearAlgebra/Gram/RationalNormSelection`](Gram/RationalNormSelection.lean) | Gram matrices | Theorems `norm_selection` and `norm_selection_on_factor` combine a regular projector with the inverse trace times the conjugate action and read it on rows multiplied by that action. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointTwoPrimes`](Gram/RationalPointTwoPrimes.lean) | Gram matrices | Theorem `two_prime_isometric` packages two isometries as a single point. Theorems `two_prime_left`, `two_prime_right` and `two_prime_other` read the two matrices and the identity elsewhere. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |
 | [`Analysis/LinearAlgebra/Local/RationalRestrictionCorrection`](Local/RationalRestrictionCorrection.lean) | Local restrictions | The bound `restriction_of_scaled_correction` charges a local denominator only in the dimensions needed to factor the correction on the saturated input space. |

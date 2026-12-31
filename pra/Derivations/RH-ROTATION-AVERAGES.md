@@ -3270,8 +3270,37 @@ the reduction of $A_j$ recovers the requested column code.
 Given projector families at the two principal primes, the
 [ordinary query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySlotLifts.lean)
 now assigns a point to each group element and a translated observation
-to each pair. It remains to supply these families, verify their actions
-at the actual labels and identify the resulting class transitions.
+to each pair.
+
+### The projector families at the principal primes
+
+For each selected prime $p$, the [progression modulus](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingLevelSplit.lean)
+gives $p-1=hM$ with $h\geq1$ for the full conductor $M$.
+Write $f=\varphi(M)$. The
+[cyclic generator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingSlotSelectors.lean)
+supplies normalized rows $H_j$ for the $f$ unit labels. The
+[selector](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSlotSelector.lean)
+$D_i$ is the complement of the shifted power at label $i$, tensored
+with the identity on the two quadratic coordinates.
+
+Let $P,Q$ be the matrices for the quadratic generator and its conjugate.
+Then $PQ=QP=kI$, where $k$ is the product of the two principal primes.
+[Extension of the order](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingTraceSum.lean)
+preserves the scalar sum $P+Q=tI$. The
+[trace inverse](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftTraceUnit.lean)
+$u$ modulo $k$ gives projectors $S_i=D_i(uQ)$ at either prime. For
+every integral quadratic row $K$, set $L_j=(H_j\otimes K)Q$. Since
+$L_jP\equiv0$, the [conjugate calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormSelection.lean)
+and the [label test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiNormRead.lean)
+give $L_j S_i\equiv[i=j]L_j$ and $L_j S_i^\dagger\equiv0$.
+This works with either coordinate row, without choosing a quadratic root.
+
+The [terminal certificate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSlotFamilies.lean)
+supplies these families at the same two primes used by the group.
+The [query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySlotFamilies.lean)
+therefore constructs the auxiliary point from the group index alone,
+and the translated observation from the row and the two group indices.
+The next step is to use the row tests to identify the class transitions.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
