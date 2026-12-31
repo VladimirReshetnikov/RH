@@ -3904,6 +3904,25 @@ it gives E! ∏ rᵢ^μᵢ ≤ (∏ λᵢ!) T^E whenever the rᵢ are nonnegativ
 and sum to at most T. This applies in particular to squared Gaussian
 moduli at arbitrary rational arguments.
 
+**Choosing the real or imaginary pivot.** When the imaginary part has
+larger square, [multiply one column by i](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianJacobiPhase.lean).
+The real rotation then sees the larger component. A
+[two-term change of a sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTwoColumnSum.lean)
+gives the [whole-matrix estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianJacobiPotential.lean).
+The total squared norm is fixed, while each selected off-diagonal
+Gram entry with squared modulus above 2/Q² yields an increase greater
+than 1/Q² in the sum of squares of the diagonal entries.
+
+**A finite Jacobi procedure.** Write S for the total squared norm
+and Φ for the initial sum of squared diagonal entries of the Gram
+matrix. The [iteration budget](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianJacobiBound.lean)
+is ⌊Q²(S² − Φ)⌋ + 1. Each active step spends more than 1/Q² of the
+remaining difference. Once the search finds no pivot the state
+stays fixed. The [computed representative](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianJacobiDiagonal.lean)
+therefore has the same S and every off-diagonal Gram entry has
+squared modulus at most 2/Q². The output includes a trace of all
+the intervening steps.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
