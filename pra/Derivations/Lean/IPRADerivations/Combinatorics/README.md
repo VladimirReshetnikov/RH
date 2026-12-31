@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **586 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **587 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 [Factorial growth](FactorialGrowth.lean) gives `m·2^K ≤ H!`
 whenever `1 ≤ m` and `m + K ≤ H`, using monotonicity of the factorial.
@@ -99,6 +99,7 @@ At the same coordinate, [right multiplication](WeightedTests/MatrixTupleSlotRigh
 [Relative ranks are unchanged by simultaneous translation](WeightedTests/MatrixRankDifference.lean).
 [Rotate a class function on a product of ranks](WeightedTests/MatrixTupleRotation.lean).
 [Translation sends rank zero to the translating rank](WeightedTests/MatrixRankOrigin.lean).
+[Right multiplication permutes the simultaneous ranks](WeightedTests/MatrixRankRightTranslation.lean).
 [Divide with a fixed right argument](WeightedTests/MatrixRankDivision.lean), [conjugate the ranks](WeightedTests/MatrixRankConjugation.lean), [form the right difference](WeightedTests/MatrixRankRightDifference.lean), [average over conjugation](WeightedTests/MatrixRankConjugationMean.lean) and [detect the identity](WeightedTests/MatrixRankUnit.lean) in products and differences.
 [Full assignments](WeightedTests/SpreadAssignmentFull.lean) fix every
 reading. [Bounded search](WeightedTests/SpreadImageSearch.lean) supplies

@@ -3402,6 +3402,29 @@ for every search cutoff. This reduces the dependence on two group
 inputs to their product for each fixed last row. It leaves open
 the distribution of classes as the row and product vary.
 
+### Reindexing the sum over the first factor
+
+In the [projector sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean)
+the second label $s$ is fixed and the first label $t$ varies. Let $c(t,s)$
+be the [lookup index](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftBody.lean)
+at a fixed last row, and let $c_0(v)$ use the identity as the second point.
+The [right translation](Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankRightTranslation.lean)
+$t\mapsto ts$ permutes the group ranks. Since
+[$c(t,s)=c_0(ts)$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRightTranslation.lean),
+each index has the same number of occurrences for every $s$.
+
+For a rational weight program $W$ the [weighted equality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryWeightedProducts.lean)
+at any parameter $a$ reads
+$$
+ \sum_t W(t,c(t,s),a)=\sum_v W(vs^{-1},c_0(v),a).
+$$
+The [inverse permutation](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPermutationWeights.lean)
+retains the original argument of the projector coefficient. These
+identities do not give the size of each fiber of $c_0$ or compare
+different choices of last row. They apply to weights factoring
+through the displayed inputs. Identifying the actual kernel and
+its dependence on representatives remains a separate step.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
