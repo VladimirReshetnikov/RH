@@ -27,21 +27,20 @@ open LeanProofs.IPRA.DiophantineNumberTheory.QuadraticTracePairing.Columns (powe
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- Cancel P after applying the cofactor. This direction works even at a common prime. -/
+/-- Cancel P after applying the cofactor. The modulus D may share a factor with P
+and need not coincide with the norm of η. -/
 theorem different_to_level (f g : ZB) (k T D x : PTm n) (η : QT n)
     (hd : Γ ⊢[PRAAx] le one D)
-    (hn : Γ ⊢[PRAAx] ZT.eq (norm (-ZT.ofNat T) (ZT.ofNat one) η) (ZT.ofNat D))
     (h : Γ ⊢[PRAAx] le one (differentBit f g k T (succ k*D) x η)) :
     Γ ⊢[PRAAx] le one (principalBit f g (-ZT.ofNat T) (ZT.ofNat one) η D (rank k) x) := by
   have hp := Common.one_le_succ (Γ := Γ) k
   have ht := Common.one_le_mul _ _ hp hd
-  unfold LeanProofs.IPRA.Algebra.HermitianForms.norm at hn
   refine (column_test f g _ _ η D _ _ hd).iffMpr ?_
-  ipra_enter [hi] with [hp,hd,ht,hn,h] using [differentBit,subst_principalBit,subst_rank,
+  ipra_enter [hi] with [hp,hd,ht,h] using [differentBit,subst_principalBit,subst_rank,
     differentArgs,ZB.subst_actionArgs,subst_differentMatrix,liftZ,liftQ,
-    ZT.subst_add,ZT.subst_mul,ZT.subst_eq,ZT.subst_sub,ZT.subst_neg,ZT.subst_ofNat]
+    ZT.subst_neg,ZT.subst_ofNat]
   ipra_scope i sh Δ
-  refine cancel_principal _ _ _ _ _ _ hp hd hn ?_
+  refine cancel_principal _ _ _ _ _ _ hp hd ?_
   refine (test_congr _ _ _ _ _ _ ht (recover_pair f g (sh k) (sh x) i hi)).iffMp ?_
   exact pairDot_test _ _ GaussianSignedAction.row _ _ _ _ _ _ (cofactorArgs (sh k) i) ht h
 
@@ -67,7 +66,7 @@ theorem split_level (f g : ZB) (k T D l x : PTm n) (η : QT n)
   · ipra_enter_only [h]
     have a := ((u (returnExponent T (succ k*D))).wk.iffMp h.andE₁).andE₁
     exact .andI (.andI (power_conductor f g _ T _ l _ x hp.wk ht.wk a) (j.wk.iffMp h.andE₂).andE₁)
-      (different_to_level f g k T D x η hd.wk hn.wk h.andE₂)
+      (different_to_level f g k T D x η hd.wk h.andE₂)
   · ipra_enter_only [h]
     refine .andI (return_column f g _ _ _ _ l η hK.wk ((u l).wk.iffMpr (.andI ?_ ?_)))
       (j.wk.iffMpr (.andI h.andE₁.andE₂ ?_))

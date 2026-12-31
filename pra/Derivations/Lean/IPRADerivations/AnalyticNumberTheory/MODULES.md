@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,915 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,919 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -898,6 +898,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxLevelRows`](ArithmeticFunctions/Ramanujan/TraceBoxLevelRows.lean) | Ramanujan sums | Theorem `row_criterion` carries the criterion through the program selecting each slot from an array. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxMixedColumn`](ArithmeticFunctions/Ramanujan/TraceBoxMixedColumn.lean) | Ramanujan sums | Theorem `mixed_iff` characterizes the full mixed column by the trace lattice and one test on the original numerator array. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxLevelMean`](ArithmeticFunctions/Ramanujan/TraceBoxLevelMean.lean) | Ramanujan sums | Theorem `level_mean` filters the entire array with one normalized character sum and bounds its error on the trace lattice. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxArray`](ArithmeticFunctions/Ramanujan/TraceBoxArray.lean) | Ramanujan sums | Theorem `mixedBit_mod` proves that the full array test depends only on the residues of its input rows. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxClearing`](ArithmeticFunctions/Ramanujan/TraceBoxClearing.lean) | Ramanujan sums | Theorem `cleared_slot` recovers the conductor conditions on the quotient by H and the principal test on the original slot at H times the norm. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxFrame`](ArithmeticFunctions/Ramanujan/TraceBoxFrame.lean) | Ramanujan sums | Theorems `cleared_iff` and `level_condition` characterize the mixed test on an array with a common denominator, including exact division by its extra factor. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxFrameMean`](ArithmeticFunctions/Ramanujan/TraceBoxFrameMean.lean) | Ramanujan sums | Theorem `digit_mean` bounds the character mean computed from matrix and vector residues against the support test on the original data. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordData`](ArithmeticFunctions/Ramanujan/TraceBoxWordData.lean) | Ramanujan sums | The theorem `word_represents` decodes a word into the original signed array. The same module reads its two integral columns. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordLayout`](ArithmeticFunctions/Ramanujan/TraceBoxWordLayout.lean) | Ramanujan sums | The theorem `word_layout` constructs an integral presentation of every accepted word and proves the lattice conditions for its columns. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Convolution`](ArithmeticFunctions/Ramanujan/Convolution.lean) | Ramanujan sums | For fixed cutoff `q + 1` and frequency `k`, `total_product` proves multiplicativity on positive coprime arguments of the signed Möbius convolution with `h ↦ h [h ∣ k]`. |

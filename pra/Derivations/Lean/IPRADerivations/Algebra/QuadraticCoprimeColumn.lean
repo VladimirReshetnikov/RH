@@ -1,10 +1,9 @@
-import IPRADerivations.Algebra.QuadraticFractionRows
+import IPRADerivations.Algebra.QuadraticPrincipalMultiple
 
 /-! # Principal tests at coprime denominators
 
 When P is coprime to the norm D of η, the test of X modulo P D
-splits into integrality at P and the principal test on X modulo D.
-Cancelling P from both the entry and the modulus only needs P > 0. -/
+splits into integrality at P and the principal test on X modulo D. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -22,16 +21,6 @@ theorem replace_constant (π : QT n) (S T M : PTm n) (e : Γ ⊢[PRAAx] S ≐ T)
     (h : Γ ⊢[PRAAx] ZT.eq (norm (-ZT.ofNat S) (ZT.ofNat one) π) (ZT.ofNat M)) :
     Γ ⊢[PRAAx] ZT.eq (norm (-ZT.ofNat T) (ZT.ofNat one) π) (ZT.ofNat M) := by
   ipra_lc [HermitianForms.norm] ZT.toZ_eq h - ZT.toZ Γ (ZT.sq π.im) * natEq e
-
-theorem cancel_principal (a b : ZT n) (η z : QT n) (P D : PTm n)
-    (hp : Γ ⊢[PRAAx] le one P) (hd : Γ ⊢[PRAAx] le one D)
-    (hn : Γ ⊢[PRAAx] ZT.eq (norm a b η) (ZT.ofNat D))
-    (h : Γ ⊢[PRAAx] test a b η (scale (ZT.ofNat P) z) (P*D)) :
-    Γ ⊢[PRAAx] test a b η z D := by
-  have e := fraction_quotient a b η _ D P hd hp hn h
-  have pos := Common.pos_of_one_le hp
-  exact test_of_mul a b η z (quotient a b η (scale (ZT.ofNat P) z) (P*D)) D hd hn
-    (.andI (ZT.cancel_pos pos e.andE₁) (ZT.cancel_pos pos e.andE₂))
 
 /-- At a coprime level, an integral numerator and its exact quotient
 represent the zero residue simultaneously. -/
@@ -79,7 +68,6 @@ theorem coprime_column (f g : ZB) (a b : ZT n) (η : QT n) (P D N x : PTm n)
   exact split_all _ _ _
 
 #print axioms replace_constant
-#print axioms cancel_principal
 #print axioms coprime_divide
 #print axioms coprime_test
 #print axioms coprime_column

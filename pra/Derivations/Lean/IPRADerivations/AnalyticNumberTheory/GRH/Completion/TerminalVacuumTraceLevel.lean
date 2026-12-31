@@ -47,6 +47,10 @@ theorem ordinary_constant :
   Common.mul_cancel_eq (Common.pos_of_one_le (Common.one_le_mul _ _ Common.one_le_two Common.one_le_two))
     ((form_constant_eq _ disc_mod_eight).eqSymm.eqTrans (by ipra_ring))
 
+theorem ordinary_progression :
+    Δ ⊢[PRAAx] dvd (num 18480 : PTm n) (two*(num 9239+one)) :=
+  dvd_of_multiple (k := one) (by ipra_ring)
+
 def ordinaryInputs (S : Inputs) : Inputs :=
   { S with leftModulus := num 18480, rightModulus := one, twist := num 9239 }
 
@@ -55,10 +59,8 @@ variable {Γ : List (Fm PTm 1)} (S : Inputs) (t x : PTm 1)
 def levelThreshold := cutoffWithSupply supplyThreshold (ordinaryInputs S) t
 
 theorem array_level (f g : ZB) (L r v y j : PTm 1) (hx : Γ ⊢[PRAAx] le (levelThreshold S t) x) :
-    Γ ⊢[PRAAx] levelTrace (ordinaryInputs S) x t f g L (num 2310) r v y j := by
-  have d : Γ ⊢[PRAAx] dvd (num 18480 : PTm 1) (two*(num 9239+one)) :=
-    dvd_of_multiple (k := one) (by ipra_ring)
-  exact level_trace _ _ _ _ _ _ _ _ _ _ _ rfl ordinary_sources hx d ordinary_constant
+    Γ ⊢[PRAAx] levelTrace (ordinaryInputs S) x t f g L (num 2310) r v y j :=
+  level_trace _ _ _ _ _ _ _ _ _ _ _ rfl ordinary_sources hx ordinary_progression ordinary_constant
 
 def filteredPoint (L r v y s i j : PTm 1) :=
   let U := ordinaryInputs S
@@ -100,6 +102,7 @@ theorem filtered_point_closed (L r v y s i j : PTm 1) :
 
 #print axioms ordinary_sources
 #print axioms ordinary_constant
+#print axioms ordinary_progression
 #print axioms array_level
 #print axioms filtered_point
 #print axioms filtered_point_closed

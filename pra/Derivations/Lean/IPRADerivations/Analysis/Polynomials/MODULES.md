@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 471 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 472 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -373,6 +373,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicSplitAction`](SpecialPolynomials/Cyclotomic/CyclotomicSplitAction.lean) | Cyclotomic polynomials | Theorem `split_recovery` computes a principal quotient for every original entry times the conductor after a successful test. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicDifferentColumn`](SpecialPolynomials/Cyclotomic/CyclotomicDifferentColumn.lean) | Cyclotomic polynomials | Theorem `different_column` identifies divisibility of the signed image under the different matrix with the polynomial remainder test. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicLevelColumn`](SpecialPolynomials/Cyclotomic/CyclotomicLevelColumn.lean) | Cyclotomic polynomials | Theorem `split_level` separates the two conductor conditions from the principal test on the input column. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicSplitTransport`](SpecialPolynomials/Cyclotomic/CyclotomicSplitTransport.lean) | Cyclotomic polynomials | Theorems `split_multiple` and `split_mod` transport the mixed cyclotomic test across changes of scale and of residue representatives. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicVector`](SpecialPolynomials/Cyclotomic/GaussianCyclotomicVector.lean) | Cyclotomic polynomials | The theorem `samples_at` reads all primitive phase values for one polynomial from a vector indexed by slot and phase. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/GaussianCyclotomicProjection`](SpecialPolynomials/Cyclotomic/GaussianCyclotomicProjection.lean) | Cyclotomic polynomials | The theorem `measure` uses coordinate projection to read primitive phase measurements directly from the evaluation vector. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/TerminalVacuumCyclotomicOriginalCoordinate`](SpecialPolynomials/Cyclotomic/TerminalVacuumCyclotomicOriginalCoordinate.lean) | Cyclotomic polynomials | Identify the normalized shifted companion trace with the original rational power-basis coordinate and read its unit-labelled observation. |

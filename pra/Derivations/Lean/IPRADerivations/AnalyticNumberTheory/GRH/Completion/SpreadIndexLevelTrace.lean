@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex
 
 open_ipra
 open LeanProofs.IPRA.Algebra
-open LeanProofs.IPRA.AnalyticNumberTheory.Ramanujan.TraceBox (meanLaw level_mean)
+open LeanProofs.IPRA.AnalyticNumberTheory.Ramanujan.TraceBox (LevelData meanLaw level_mean)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPrincipalLevel (cofinalBase windowWidth)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -51,25 +51,40 @@ def levelTrace (f g : ZB) (L T r v y j : PTm 1) :=
   let W := windowWidth s x t
   meanLaw f g L T (conductor r v) (principalProduct d Q b W) (r+v+num 3) y j (piM d Q b W)
 
-theorem level_trace (f g : ZB) (L T r v y j : PTm 1) (left : s.leftModulus = num 18480)
+/-- Supply the selected generator's Bézout coefficients, the inverse of the
+discriminant modulo its norm and the conductor conditions to any derivation. -/
+theorem level_data (T r v : PTm 1) (left : s.leftModulus = num 18480)
     (src : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) x)
     (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
     (eq : Γ ⊢[PRAAx] formConstant s.twist ≐ T) :
-    Γ ⊢[PRAAx] levelTrace s x t f g L T r v y j := by
+    let d := s.twist
+    let Q := progressionModulus s.leftModulus d x
+    let b := cofinalBase s x t
+    let W := windowWidth s x t
+    LevelData Γ T (conductor r v) (principalProduct d Q b W) (r+v+num 3) (piM d Q b W) := by
   have a := level_inputs s x t left src large div
   have h := order_data _ _ _ _ a.andE₁ a.andE₂.andE₁ a.andE₂.andE₂
   have read := (form_constant_eq s.twist a.andE₂.andE₂).eqTrans (congrMul (.eqRefl _) eq)
   have ht := twist_conductor s.twist T r v (by rwa [← left]) read
   dsimp only at h
-  ipra_rcases h as ⟨hp,hq,hlt,hm,cop,hc,_,hn⟩
+  ipra_obtain ⟨hp,hq,hlt,hm,cop,hc,_,hn⟩ := h
   have disc : Γ ⊢[PRAAx] ZT.eq (TraceForm.disc (-ZT.ofNat T) (ZT.ofNat one)) (-ZT.ofNat s.twist) := by
     ipra_lc [TraceForm.disc] natEq read
-  exact level_mean f g L T _ _ _ y j _ _ _ _ _ (conductor_positive r v) hm
-    (QuadraticPrincipalIdeal.replace_constant _ _ _ _ eq hn) (QuadraticCoprime.bezout _ _ _ _ _ hp hq hlt hn)
-    (QuadraticCoprime.inverse_negative _ _ _ disc hc) (conductor_coprime s x r v _ left cop) ht
+  exact ⟨conductor_positive r v, hm, QuadraticPrincipalIdeal.replace_constant _ _ _ _ eq hn,
+    ⟨_, _, QuadraticCoprime.bezout _ _ _ _ _ hp hq hlt hn⟩,
+    ⟨_, _, QuadraticCoprime.inverse_negative _ _ _ disc hc⟩, conductor_coprime s x r v _ left cop, ht⟩
+
+theorem level_trace (f g : ZB) (L T r v y j : PTm 1) (left : s.leftModulus = num 18480)
+    (src : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) x)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
+    (eq : Γ ⊢[PRAAx] formConstant s.twist ≐ T) :
+    Γ ⊢[PRAAx] levelTrace s x t f g L T r v y j :=
+  level_mean f g L T _ _ _ y j _ (level_data s x t T r v left src large div eq)
 
 #print axioms twist_conductor
+#print axioms level_data
 #print axioms level_trace
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex

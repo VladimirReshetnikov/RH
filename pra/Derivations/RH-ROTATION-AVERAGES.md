@@ -1335,8 +1335,43 @@ pair $a,b$. Hence this mean tests the original numerators $a+b\beta$
 at the selected level. The same conclusion holds for any larger
 selection parameter by `filtered_point`.
 
+### The trace array after a rational change of frame
+
+The closed iPRA theorem
+[`ordinary_frame_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFrameMean.lean)
+allows two signed matrices $R,S$ with $L\varphi(P)$ rows and $W$
+columns, a signed input $c$ of length $W$, and any $H>0$. Write
+$X=Rc+\beta Sc$ for the numerator at denominator $PH$. Use the mixed
+transformation in each slot with modulus $K=PHD$ to obtain $Y$.
+The [array theorem](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxFrame.lean)
+gives
+
+$$
+K\mid\bar\eta Y
+\quad\Longleftrightarrow\quad
+H\mid X \quad\land\quad X/H\ \text{belongs to the trace lattice}
+\quad\land\quad \eta\mid X/H.
+$$
+
+For each [slot](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxClearing.lean)
+the cofactor first recovers $HD\mid\bar\eta X$ from the test on
+$JX$. This forces exact division by $H$ and supplies the principal
+level condition on $X/H$. The remaining test reduces to the previous
+one at $PD$. The collision exponents at $PHD$ and $PD$ can differ.
+The [scaling proof](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticPowerScaling.lean)
+transfers a successful exponent in either direction, then uses
+saturation at the target modulus. No inverse of $H$ is needed.
+
+The [character mean](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxFrameMean.lean)
+can use arbitrary representatives of $R,S,c$ modulo $K$. In particular
+it can use their least nonnegative residues. It checks integrality of
+the transformed array at $PH$ and approximates the indicator above
+within $1/(D^{L\varphi(P)}2^j)$. The target refers to the original
+data. When the conductor conditions on the quotient hold, the same
+bound applies to the indicator of $HD\mid\bar\eta X$ alone.
+
 **Remaining identification.** Construct simultaneous integral lifts
-$X$ of $H B\gamma$ for the moved finite coordinates and show that the
+$X$ of $PH B\gamma$ for the moved finite coordinates and show that the
 denominators cover the summation domain. Identify the power basis and
 the two branches with the local support in
 [`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
