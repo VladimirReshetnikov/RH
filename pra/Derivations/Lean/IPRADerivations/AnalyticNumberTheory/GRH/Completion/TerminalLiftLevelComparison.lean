@@ -3,8 +3,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftLevelCove
 
 /-! # Reducing principal equivalence to the bounded list of labels
 
-The new equivalence still quantifies over rational isometries. This
-theorem bounds the list of representatives on which to compare it. -/
+Compare the two selected representatives. RationalTransportSearch
+provides a bounded decision procedure for this comparison. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3400000
@@ -29,7 +29,7 @@ def comparison (Y L mask : PTm 2) (N d X U D K x i j : PTm 1) :=
   let T := atLevel d X
   let b := traceRadius P d U
   let z := classArgs T.E T.C P U D x
-  let same := samePointClass L T.E T.a T.C P U D K x
+  let same := samePointClass .principal L T.E T.a T.C P U D K x
   let rep := picked Y L mask N T.E T.C P U D b K x
   let idx := levelIndex Y L mask N T.E T.C P U D b K x
   let n := levelCount Y L mask N T.E T.C P U D b K x
@@ -56,7 +56,7 @@ theorem comparison_closed (s : Inputs) (X t : PTm 1)
   have ci := ((l.andE₂.impE table).impE hi).impE ai
   have cj := ((r.andE₂.impE table).impE hj).impE aj
   exact .andI ci.andE₁ (.andI cj.andE₁
-    (picked_iff (trace_basis_at_level s.twist X res) table hi ai hj aj ci cj))
+    (picked_iff (F := .principal) (.eqRefl _) (trace_basis_at_level s.twist X res) table hi ai hj aj ci cj))
 
 #print axioms comparison_closed
 

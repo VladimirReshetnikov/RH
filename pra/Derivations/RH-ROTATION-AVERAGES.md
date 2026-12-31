@@ -2361,6 +2361,25 @@ two retained rows receive equal indices exactly when they are
 principal-equivalent. This enumerates the principal classes
 represented in the table.
 
+**Levels defined by row conditions.** For a list of triples
+$(p,r,J)$, impose at each prime in the list the condition
+$$
+J Z_p \equiv J \pmod p,\qquad J\in M_{r,m}(\mathbf Z_{(p)}).
+$$
+An identity matrix tests the full change. A row selector tests
+just the specified rows. The [stabilizer](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowStabilizer.lean)
+is closed under products and integral inverses. If all the
+primes divide $K>0$, [every principal change](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRowMarks.lean)
+satisfies all the conditions. Hence the principal cover still
+suffices when some of its classes merge.
+
+The [bounded comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLevelTests.lean)
+requires a single rational isometry for the entire list. The
+same search and quotient now work at either level.
+[`marked_quotient_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftPointQuotient.lean)
+gives the same bound for the exact classes of the supplied
+points under these row conditions.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
@@ -2375,8 +2394,12 @@ uses a last-row condition at the additional places.
 [`principalLevel_le_levelX`](../../grh/Lean/grh/src/New/UpperBound/Objects/Columns.lean)
 explains why the full principal condition suffices for an upper
 bound. Distinct principal classes can still merge at this coarser
-level. For the sum, identify those classes or prove the correct
-weights for summation at principal level.
+level. To identify the correct quotient, construct row arrays
+for the three level primes. For a factor $π$ with $π\bar π=p$,
+try the regular matrix of $\bar π$ acting on the selected rows.
+Prove that the resulting congruences encode precisely the required
+places above $p$. In particular the last row is constrained only
+at the places selected by $π_N$.
 The [change-of-level formula](../../grh/Lean/grh/src/Lib/Adelic/Hecke/ClassSums.lean)
 applies to complete class sums and does not by itself control the
 multiplicity of arbitrary frame labels. Relate the representatives

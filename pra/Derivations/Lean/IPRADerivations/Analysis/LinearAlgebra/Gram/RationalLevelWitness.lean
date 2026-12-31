@@ -69,12 +69,13 @@ theorem sends_of_level (b : Γ ⊢[PRAAx] traceBasis E a C h)
   have z := local_change_of_factor hp b (valid_at hp v) (global_factor_at f.andE₁ hp)
   exact principal_inverse hp z.andE₁ z.andE₂ (principal_level_at f.andE₂ hp leK)
 
-theorem equivalent_of_level (b : Γ ⊢[PRAAx] traceBasis E a C h)
+theorem equivalent_of_level {F : TransportLevel} {c : PTm n}
+    (inc : Γ ⊢[PRAAx] containsPrincipal F (U*h) K c) (b : Γ ⊢[PRAAx] traceBasis E a C h)
     (row : Γ ⊢[PRAAx] classFrame Y L E a C U h D R x i)
     (f : Γ ⊢[PRAAx] levelFactor Y L E a C U h D K x i j) :
     let z := payload U h D x
-    Γ ⊢[PRAAx] equivalentAt L E a (basisTraceGram E C h) U h D K (pairT i z) (pairT j z) :=
-  equivalent_of_sends (sends_of_level b row f)
+    Γ ⊢[PRAAx] equivalentAt F L E a (basisTraceGram E C h) U h D c (pairT i z) (pairT j z) :=
+  equivalent_of_accepts (accepts_of_sends inc (sends_of_level b row f))
 
 #print axioms local_change_of_factor
 #print axioms principal_level_at

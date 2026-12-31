@@ -1,9 +1,8 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIsometryBox
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRepeatedMetric
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTransportCongruence
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTransportEquivalence
 
-/-! # An exhaustive box for principal equivalence of local points
+/-! # An exhaustive box for level equivalence of local points
 
 Take the same common denominator for all witnesses for the pair.
 The trace of the repeated metric is Uw, so a box of radius dUw
@@ -38,24 +37,25 @@ def proposed (L : PTm 2) (U h D w t u k : PTm n) :=
 ipra_subst trials [subst_count,subst_pointDen]
 ipra_subst proposed [subst_candidate,subst_pointDen]
 
-variable {L : PTm 2} {E a H U h D K w t u γ : PTm n}
+variable {F : TransportLevel} {L : PTm 2} {E a H U h D K w t u γ : PTm n}
 
-theorem trial_of_sends
+theorem trial_of_accepts
     (metric : Γ ⊢[PRAAx] unitDual H h) (tr : Γ ⊢[PRAAx] matTrace H h ≐ natCode w)
     (vt : Γ ⊢[PRAAx] validPoint L (U*h) D t) (vu : Γ ⊢[PRAAx] validPoint L (U*h) D u)
-    (f : Γ ⊢[PRAAx] sends L E a H U h D K γ t u) :
+    (f : Γ ⊢[PRAAx] accepts F L E a H U h D K γ t u) :
     let m := U*h
     let d := pointDen L m D t u
     let k := address γ d m m (d*(U*w))
     Γ ⊢[PRAAx] lt k (trials L U h D w t u) ⋏
-      sends L E a H U h D K (proposed L U h D w t u k) t u := by
-  have z := sends_denominator vt vu f
+      accepts F L E a H U h D K (proposed L U h D w t u k) t u := by
+  have g := accepts_maximal f
+  have z := sends_denominator vt vu g
   have fit := isometry_candidate (point_den_positive L (U*h) D t u)
-    (block_unit_dual U metric) (block_trace H U h w tr) f.andE₁.andE₂ z
-  exact .andI (address_lt _ _ _ _ _) (sends_congr fit f)
+    (block_unit_dual U metric) (block_trace H U h w tr) g.andE₁.andE₂ z
+  exact .andI (address_lt _ _ _ _ _) (accepts_congr fit f)
 
 #print axioms subst_trials
 #print axioms subst_proposed
-#print axioms trial_of_sends
+#print axioms trial_of_accepts
 
 end LeanProofs.IPRA.Analysis.RationalDoubleCoset
