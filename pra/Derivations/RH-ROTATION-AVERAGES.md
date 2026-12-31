@@ -2888,6 +2888,30 @@ and the prescribed level, equality of these indices is equivalent
 to the existence of one rational isometry satisfying the transport
 conditions on the original two points.
 
+### Reading class representatives along a lift
+
+At stage $j$, choose the list at rank $U_j$ by the tag $U_j-1$.
+The [rank calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingRankTuples.lean)
+proves $1 \le U_j \le X^7$ and recovers the rank from this tag
+for the two frames and their direct sum. Use the [actual list
+length](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingClassSizes.lean)
+$r_j$ as the radix. The [identity point](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointIdentity.lean)
+is supported through zero, so every complete list is nonempty.
+For $m$ stages the [number of tuples](Lean/IPRADerivations/Foundations/GeneratedModels/TupleBounds.lean)
+therefore satisfies
+
+$$1 \le \prod_{j<m} r_j \le (2^{X^{30}})^m.$$
+
+The [binary programs](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverReaders.lean)
+read a representative and its index from the same packed input.
+At each stage of a valid tuple, [reading the index back](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverDigits.lean)
+returns the digit. A raw point belongs to the same class exactly when
+its index agrees with that digit. The [transport witness](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointTransport.lean)
+then gives a single rational matrix whose changes of basis are integral
+and satisfy the selected marks on the original points. The two support
+bounds may differ. These are statements about choosing representatives.
+Invariance of the weighted sum under that choice still requires proof.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

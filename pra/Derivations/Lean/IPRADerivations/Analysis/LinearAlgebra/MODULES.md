@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,241 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,243 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2105,6 +2105,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalPointCodes`](Gram/RationalPointCodes.lean) | Gram matrices | Theorems `pointCode_same` and `pointCode_isometric_iff` tabulate a point at its inclusive support bound and preserve its prime values and isometry condition. |
 | [`Analysis/LinearAlgebra/Gram/RationalCodedComparison`](Gram/RationalCodedComparison.lean) | Gram matrices | Theorem `coded_comparison` relates the comparison of two point codes to the original rational transport relation on the points supplied by any decoder. |
 | [`Analysis/LinearAlgebra/Gram/RationalClassLookup`](Gram/RationalClassLookup.lean) | Gram matrices | Theorem `lookup_iff` characterizes equality of the indices of two valid point codes in a stabilized list by the original level equivalence. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointIdentity`](Gram/RationalPointIdentity.lean) | Gram matrices | Theorem `code_length_positive` gives a nonempty stable list of point codes using the point supported through zero. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointTransport`](Gram/RationalPointTransport.lean) | Gram matrices | Theorems `indexed_transport` and `lookup_transport` recover the rational matrix found by comparison. Theorems `pair_integral` and `pair_mark` read its prime conditions on the original supports. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalizedDenominator`](Local/RationalLocalizedDenominator.lean) | Local matrices | Theorem `allLocalized_of_integral` constructs a denominator outside every prime ideal over p for any column integral at p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalScaleDescent`](Local/RationalLocalScaleDescent.lean) | Local matrices | Theorem `cancel_next_scale` removes one power of p from a scaled matrix that vanishes modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalization`](Local/RationalLocalization.lean) | Local matrices | Theorem `integral_iff_allLocalized` tests integrality at p by denominators in the order outside each prime ideal above p. It also works when the residue algebra has nilpotents. |

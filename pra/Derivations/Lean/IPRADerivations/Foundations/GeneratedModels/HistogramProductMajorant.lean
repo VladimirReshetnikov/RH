@@ -1,4 +1,5 @@
 import IPRADerivations.Foundations.GeneratedModels.PairedProductComparison
+import IPRADerivations.Foundations.GeneratedModels.ProductPositive
 import IPRADerivations.Foundations.HistogramProductBound
 
 /-! # Transferring a product bound through a list with bounded multiplicities
@@ -15,7 +16,7 @@ namespace LeanProofs.IPRA.Foundations.NaturalHistogram
 
 open_ipra
 open FamilyComposition (map_family_at)
-open GeneratedModels (theory)
+open GeneratedModels (product_positive theory)
 open GeneratedModels.TermHull (bounded_iff)
 open ModelCompleteness (PRAModel)
 open WeightedSelection (product_ratio_le)
@@ -42,16 +43,9 @@ theorem boundedCopies.majorant (copies : boundedCopies M x g N J z d)
   have ord := (bounded_iff M x (le (inst2 B (var 0) (Syn.shift u)) (inst2 A (var 0) (Syn.shift u)))
     trivial N).mpr (by simpa only [subst_le,subst_inst2,Syn.subst_var,Syn.inst_zero,
       Syn.subst_inst_shift] using ordered)
-  have positive (T : PTm 2) (L v : PTm 1)
-      (h : ∀ i, lt i L ∈ theory M x → le one (inst2 T i v) ∈ theory M x) :
-      le one (ap2 (prodF T) L v) ∈ theory M x := by
-    have all := (bounded_iff M x (le one (inst2 T (var 0) (Syn.shift v))) trivial L).mpr
-      (by simpa only [subst_le,subst_inst2,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,
-        one,PTm.subst_zero,PTm.subst_succ] using h)
-    exact ipra_fact [all] => prod_one_le_bounded T v L all
-  have total := ipra_fact [fit,cap,ord,good := positive B N u pos,full] =>
+  have total := ipra_fact [fit,cap,ord,good := product_positive B N u pos,full] =>
     product_le_of_count_le A B g N J u z d R fit cap ord good full
-  refine product_ratio_le ?_ (positive _ _ _ ?_) total
+  refine product_ratio_le ?_ (product_positive _ _ _ ?_) total
   · intro i hi
     ipra_derive [bound := rows i hi]
     exact le_congr (congrMul (.eqRefl _) (map_family_at B g i u z).eqSymm)

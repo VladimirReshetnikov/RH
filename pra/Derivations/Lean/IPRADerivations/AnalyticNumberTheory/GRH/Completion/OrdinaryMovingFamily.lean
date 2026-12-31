@@ -24,7 +24,7 @@ def FamilyBounds (M : PRAModel) (x : M.V) (F : TransportLevel) (d X U c N y : PT
     let z := pairT t y
     ∃ K, labelBounds F (inst1 d z) (inst1 X z) (inst1 U z) K (inst1 c z) ∈ theory M x
 
-private theorem classes_at (X z : PTm 1) : inst1 (classes X) z = classes (inst1 X z) := by
+theorem classes_at (X z : PTm 1) : inst1 (classes X) z = classes (inst1 X z) := by
   simp only [inst1,classes,pw,subst_ap2,two,one,PTm.subst_succ,PTm.subst_zero,PTm.subst_num]
 
 variable {M : PRAModel} {x : M.V} {F : TransportLevel} {d X U c N y : PTm 1}
@@ -37,6 +37,7 @@ theorem FamilyBounds.labels (h : FamilyBounds M x F d X U c N y) (L V : PTm 2) :
   rw [classes_at]
   exact moving_labels L V bounds i
 
+#print axioms classes_at
 #print axioms FamilyBounds.labels
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryMovingTrace
