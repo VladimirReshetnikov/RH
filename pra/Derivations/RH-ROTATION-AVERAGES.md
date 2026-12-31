@@ -3969,6 +3969,20 @@ with factor D!. The [mass estimate](Lean/IPRADerivations/Analysis/Exponential/Po
 uses one observation at 2LR/H for all admissible rows. The two
 estimates need only the finite exponential and multinomial libraries.
 
+**An exact operator estimate from scalar tests.** For each group
+take one Jacobi representative and form the list of its column
+energies, padded with zeros. The [diagonal comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingEnergyOrder.lean)
+only requires an upper bound R ≥ 0 on the product selected by each
+retained filling. The [original total energy](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingCap.lean)
+controls all entries uniformly in the precision Q. Thus the
+[entrywise error](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingGramApproximation.lean)
+contributes at most C/Q for a single C. The
+[exact gain theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingComparison.lean)
+then gives squared gain at most R. In a [single group](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingGroupEnergy.lean)
+the scalar factor is nonnegative and is bounded by F T^D / D!,
+where T bounds the original input energy, D counts the selected cells
+and F is the product of the row factorials.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
