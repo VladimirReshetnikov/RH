@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,291 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,294 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -267,6 +267,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/GaussianRotatedRank`](Matrices/GaussianRotatedRank.lean) | Rotated minors and quadratic exponentials | The theorem `coefficients_full_of_rotations` obtains column rank from rotated determinant comparisons and a separate recovery estimate. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrame`](Local/RationalLocalFrame.lean) | Prime valuations | `full_local_frame` proves full column rank for a scaled local row basis completed by identity columns and zero rows. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalFrameIndex`](Local/RationalLocalFrameIndex.lean) | Prime valuations | `local_frame_norm_order` evaluates the determinant norm order of a constant completed frame from the signed lattice order and the scaling exponent. |
+| [`Analysis/LinearAlgebra/Local/RationalLocalScalarUnit`](Local/RationalLocalScalarUnit.lean) | Local matrices | Theorems `unimodular_scalar` and `unimodular_double` provide the integral inverses of a nonzero natural residue times the identity and of the doubled identity at an odd prime. |
+| [`Analysis/LinearAlgebra/Local/RationalLocalCayleyQuotient`](Local/RationalLocalCayleyQuotient.lean) | Local matrices | Theorems `parameter_regular` and `transform_parameter` realize a matrix quotient by a Cayley transform when both factors, their sum and two are local units. Theorem `regular_transform` gives its integral inverse. |
+| [`Analysis/LinearAlgebra/Local/RationalLocalCayleyPair`](Local/RationalLocalCayleyPair.lean) | Local matrices | Theorem `two_transforms` writes any locally invertible rational matrix as a product of two regular Cayley transforms at an odd prime exceeding twice its size plus one. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |
 | [`Analysis/LinearAlgebra/Local/RationalRestrictionCorrection`](Local/RationalRestrictionCorrection.lean) | Local restrictions | The bound `restriction_of_scaled_correction` charges a local denominator only in the dimensions needed to factor the correction on the saturated input space. |
 | [`Analysis/LinearAlgebra/Local/RationalRestrictionRank`](Local/RationalRestrictionRank.lean) | Local restrictions | The estimate `computed_order_of_rank` uses the rank of the correction on the chosen columns and a computed clearing exponent. |

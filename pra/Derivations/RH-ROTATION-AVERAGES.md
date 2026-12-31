@@ -3193,6 +3193,31 @@ now applies with this final point. To represent the
 construct integral isometries $T,S$ with the prescribed reductions
 at the chosen places and trivial reductions at the twist places.
 
+### Two Cayley factors at every chosen place
+
+Let $A$ be an invertible residue matrix of size $r$, lifted entrywise
+to the rationals. Correcting an inverse modulo $p$ gives a rational
+inverse integral at $p$. At either [principal prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftNormGap.lean)
+we have $p>2r+1$. The [eigenvalue bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalEigenvalueCount.lean)
+for $-A$ and $-I$ leaves a [scalar unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalScalarUnit.lean)
+$u$ such that both $A+uI$ and $uI+I$ are invertible modulo $p$.
+
+For $Z=(B-D)(B+D)^{-1}$ the [quotient calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalCayleyQuotient.lean)
+gives $(I+Z)(I-Z)^{-1}=BD^{-1}$. Apply it to $(A,uI)$ and
+$(uI,I)$. The [two transforms](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalCayleyPair.lean)
+multiply to $A$ even if $A+I$ is singular. Their
+[product after reduction](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCayleyLift.lean)
+recovers the input matrix code. The [tuple reader](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCayleyFactors.lean)
+converts rows to the column order of the packed matrices.
+
+For the [ordinary query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCayleyFactors.lean)
+this applies to each place of every element of the
+[orbit group](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMatrixOrbit.lean).
+The matrices here live in the individual residue coordinates. It
+remains to lift the parameters simultaneously to the ordinary order,
+pair them with their negative adjoints and prove that the resulting
+isometries have the required reductions.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
