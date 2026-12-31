@@ -1,3 +1,5 @@
+import IPRADerivations.Foundations.GeneratedModels.Projection
+import IPRADerivations.Foundations.TraceClosure
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryDominantReflection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryModelDerivability
 
@@ -32,14 +34,9 @@ variable (M : PRAModel) (x : M.V)
 theorem query_matrix :
     M.tm.Holds (queryBound excessAt ≐ queryBound zero) ![x] ↔
       M.tm.Holds matrix ![M.tm.eval (sndT (var 0)) ![x]] := by
-  let σ : Fin 1 → PTm 1 := fun _ => sndT (var 0)
-  have e : (fun i => M.tm.eval (σ i) ![x]) = ![M.tm.eval (sndT (var 0)) ![x]] := by
-    funext i
-    fin_cases i
-    rfl
-  have h := M.tm.holds_subst matrix σ ![x]
-  rw [e] at h
+  have h := LeanProofs.IPRA.Foundations.GeneratedModels.pull M x (sndT (var 0)) matrix
   rw [matrix_eq,Fm.subst_eq] at h
+  simp only [queryBound,scalarAt,Foundations.TraceClosure.const_vec]
   exact h
 
 theorem derivable_iff_dominant_queries :

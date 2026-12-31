@@ -2143,6 +2143,20 @@ Here m is the lift count, c the total place count, a the cutoff times the base, 
 
 The extra two units of U come from using full rank. The conversion from the signed inequality preserves the slack. This choice gives a sufficient condition for ordinary RH. The inequality still needs a proof beyond one primitive recursive bound in the query coordinate.
 
+The [single-list reduction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFirstCover.lean)
+and its [simultaneous version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryStageCovers.lean)
+allow the proof to use exhaustive lists of representatives. In the
+generated model the first projection supplies the query, and the
+second supplies a common cutoff for the lists. At the
+[selected level](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRankData.lean)
+the [rank comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRankCovers.lean)
+allows all ranks from one through the seventh power of the query cutoff. The theorem
+`eventual_unit_iff_rank_covers` proves equivalence to the eventual
+unit inequality above. The extra cutoff can be used to construct the lists
+and query them. The inequality itself still refers only to the
+original coordinate. In particular, counting these representatives
+does not by itself bound the prime sum X in the displayed inequality.
+
 ### The phase table gives a positive integer
 
 The theorem [`phase_gram_integer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseIntegral.lean) applies to the selected columns of the phase table under the supply hypothesis. Write f for the number of places, r for the selected rank and A for the source allowance. If g denotes the Gram determinant of the measured columns, then
