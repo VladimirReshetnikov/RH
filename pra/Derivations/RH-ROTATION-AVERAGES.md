@@ -3143,6 +3143,28 @@ addresses and both observation precisions remain free. In the
 the level can depend on the cutoff alone while the two points
 can use the simultaneous class lists.
 
+### Reading the two points of a lift step
+
+For a tuple of length $m$, the [packed edge](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverEdges.lean)
+at $j<m$ carries the two digits at $j$ and $j+1$. The current digit
+selects the source. Each [retained row](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalClassEntries.lean)
+passes its own comparison, so its code decodes to an isometric point
+at the [tagged rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingRankEntries.lean).
+This direction does not require stabilization.
+
+The [target](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingEdgePoints.lean)
+uses the successor digit if $j+1<m$. At $j+1=m$ that digit is
+padding. The decoder uses a separately supplied point of the final
+rank, as required by the [border restriction](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean).
+
+Adding [generator and observation data](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftLabelIndices.lean)
+preserves the count, starting digit and packed edge. Thus the
+[indexed translation comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryEdgeObservation.lean)
+applies to the argument of the two matrix programs on every
+in-range tuple. It requires validity of the supplied final point.
+The numerical estimates for the matrix entries and their propagation
+through the lift remain separate steps.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
