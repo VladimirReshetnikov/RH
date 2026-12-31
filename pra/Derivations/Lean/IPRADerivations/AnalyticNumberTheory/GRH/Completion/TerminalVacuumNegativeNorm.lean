@@ -23,10 +23,10 @@ open ModularArithmetic.PrimePowerCRT (primePart)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem even : Γ ⊢[PRAAx] dvd two (num 2310 : PTm n) :=
+theorem two_dvd_parameter : Γ ⊢[PRAAx] dvd two (num 2310 : PTm n) :=
   dvd_of_multiple (k := num 1155) (by ipra_ring)
 
-private theorem triple : Γ ⊢[PRAAx] dvd (two+one) (num 2310 : PTm n) :=
+theorem three_dvd_parameter : Γ ⊢[PRAAx] dvd (two+one) (num 2310 : PTm n) :=
   dvd_of_multiple (k := num 770) (by ipra_ring)
 
 def negative (p K : PTm n) :=
@@ -42,11 +42,11 @@ def diagonal (f : PTm 2) (p K j x : PTm n) :=
 theorem negative_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
     (prime (var 1) ⟶ negative (var 1) (var 0)) :=
   closeUniv 2 (.impI (norm_negative (num 2310) _ (Valuation.val (var 1) (var 0))
-    Prf.hyp0 even triple))
+    Prf.hyp0 two_dvd_parameter three_dvd_parameter))
 
 theorem diagonal_at (f : PTm 2) (p K j x : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] diagonal f p K j x :=
-  norm_signature f (num 2310) p (Valuation.val p K) j x hp even triple
+  norm_signature f (num 2310) p (Valuation.val p K) j x hp two_dvd_parameter three_dvd_parameter
 
 theorem diagonal_closed (f : PTm 2) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (prime (var 3) ⟶ diagonal f (var 3) (var 2) (var 1) (var 0)) :=
@@ -58,7 +58,7 @@ def compatibleAt (f : PTm 2) (p K N j x : PTm n) :=
 theorem reduce_entries (f : PTm 2) (p K N j x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hn : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] dvd K N) :
     Γ ⊢[PRAAx] compatibleAt f p K N j x :=
-  signed_compatible f _ _ _ _ _ _ hp even triple
+  signed_compatible f _ _ _ _ _ _ hp two_dvd_parameter three_dvd_parameter
     (Valuation.exponent_le_of_dvd hp.andE₁ (Common.pos_of_one_le hn) (dvd_trans_all Valuation.val_dvd hd))
 
 theorem reduce_entries_closed (f : PTm 2) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
@@ -67,6 +67,8 @@ theorem reduce_entries_closed (f : PTm 2) : ([] : List (Fm PTm 0)) ⊢[PRAAx] un
   closeUniv 5 (.impI (.impI (.impI (reduce_entries f (var 4) (var 3) (var 2) (var 1) (var 0)
     Prf.hyp2 Prf.hyp1 Prf.hyp0))))
 
+#print axioms two_dvd_parameter
+#print axioms three_dvd_parameter
 #print axioms reduce_entries
 #print axioms reduce_entries_closed
 #print axioms negative_closed

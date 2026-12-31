@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 501 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 505 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -391,6 +391,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceAddition`](SpecialPolynomials/Cyclotomic/CyclotomicTraceAddition.lean) | Cyclotomic polynomials | Theorem `coefficient_add` transfers an addition law on shifted Ramanujan traces to the integral columns of the cyclotomic power basis. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicSixthRoot`](SpecialPolynomials/Cyclotomic/CyclotomicSixthRoot.lean) | Cyclotomic polynomials | Theorem `sixth_root` proves the quadratic and inverse identities for the sixth root by computing each power coefficient. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicSixthNorm`](SpecialPolynomials/Cyclotomic/CyclotomicSixthNorm.lean) | Cyclotomic polynomials | Theorem `sixth_norm` reads every coefficient of the product of a two-term polynomial and its conjugate modulo a positive integer. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBinomialColumns`](SpecialPolynomials/Cyclotomic/CyclotomicBinomialColumns.lean) | Cyclotomic polynomials | Theorem `target_pair` computes every multiplication column of a two-term diagonal in the power basis. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBinomialAdjoint`](SpecialPolynomials/Cyclotomic/CyclotomicBinomialAdjoint.lean) | Cyclotomic polynomials | Theorem `source_adjoint_pair` computes the two nonzero positions allowed in each column of the adjoint of a sixth-root diagonal. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBinomialGram`](SpecialPolynomials/Cyclotomic/CyclotomicBinomialGram.lean) | Cyclotomic polynomials | Theorem `pair_product` derives the signed Gram identity of a polynomial diagonal from its family of norm congruences. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicDiagonalFrame`](SpecialPolynomials/Cyclotomic/CyclotomicDiagonalFrame.lean) | Cyclotomic polynomials | Theorem `diagonal_gram` constructs both integral diagonal frames for arbitrary signature masks and proves their local Gram tests. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceShift`](SpecialPolynomials/Cyclotomic/CyclotomicTraceShift.lean) | Cyclotomic polynomials | Theorem `matrix_restore_closed` cancels the shift by P−φ(P) in the trace matrix by shifting another φ(P) steps. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues`](SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues.lean) | Cyclotomic polynomials | Theorem `moment_criterion_closed` converts divisibility of the trace numerators into divisibility of every coefficient of the shifted derivative product. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceDifferent`](SpecialPolynomials/Cyclotomic/CyclotomicTraceDifferent.lean) | Cyclotomic polynomials | Theorem `trace_criterion_closed` proves that Rb vanishes modulo D exactly when XΦ′ b vanishes modulo D in the cyclotomic quotient. |

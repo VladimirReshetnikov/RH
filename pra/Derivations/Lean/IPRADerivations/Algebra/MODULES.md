@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 501 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 506 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -264,6 +264,11 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/QuadraticSignedColumns`](QuadraticSignedColumns.lean) | Quadratic orders | Theorems `signed_columns_at` and `signature_signs` read a whole signed polynomial column and turn any mask into signs squaring to one. |
 | [`Algebra/QuadraticTensorNorm`](QuadraticTensorNorm.lean) | Quadratic orders | Theorems `left` and `right` compute the norm on both quadratic suborders under simultaneous conjugation of the two generators. |
 | [`Algebra/QuadraticTensorEvaluation`](QuadraticTensorEvaluation.lean) | Quadratic orders | Theorem `read_norm` computes a linear functional on the four terms of a product with the conjugate using the two quadratic norm coordinates. |
+| [`Algebra/QuadraticBinomial`](QuadraticBinomial.lean) | Quadratic orders | Theorem `product_column_two` reduces a matrix product against a column supported at two indices to two terms. |
+| [`Algebra/QuadraticBinomialDiagonal`](QuadraticBinomialDiagonal.lean) | Quadratic orders | Theorems `pair_at` and `flatten_two` recover the two coefficients of each diagonal polynomial at their block addresses. |
+| [`Algebra/QuadraticTensorColumns`](QuadraticTensorColumns.lean) | Quadratic orders | Theorem `contract_norm` recovers the prescribed norm from the multiplication columns for 1 and a primitive sixth root. |
+| [`Algebra/QuadraticTensorFamily`](QuadraticTensorFamily.lean) | Quadratic orders | Theorem `family_at` reads the quadratic norm congruence at any index in a bounded family. |
+| [`Algebra/QuadraticFrameComposition`](QuadraticFrameComposition.lean) | Quadratic orders | Theorem `compose_inverse_entry` composes two scaled inverse identities over a quadratic order and multiplies their scales. |
 | [`Algebra/QuadraticPrincipalMultiple`](QuadraticPrincipalMultiple.lean) | Quadratic orders | Theorems `principal_multiple` and `principal_quotients` cancel a common positive factor in a principal test and recover exact factors from a test at a multiple of the norm. |
 | [`Algebra/QuadraticInterpolation`](QuadraticInterpolation.lean) | Quadratic orders | Theorems `mix_at` and `mix_dot` evaluate a weighted sum of two quadratic columns at an entry and against an integer row. |
 | [`Algebra/QuadraticInterpolationBranches`](QuadraticInterpolationBranches.lean) | Quadratic orders | Theorems `mix_left` and `mix_right` separate a principal test using an idempotent modulo K. |

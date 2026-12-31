@@ -1718,12 +1718,43 @@ $p^k\mid t^k$.
 
 This supplies compatible finite representatives for the norm condition
 used by [`signedSpace`](../../grh/Lean/grh/src/Lib/Adelic/Unitary/ComponentsAndBlockSums.lean).
-The next matrix calculation must account for right multiplication by the
-finite unitary matrix in `Space.move`.
 
-**Remaining identification.** Construct the cleared point matrices at the actual places, prove their
-Gram identities at the required precisions and match the forward entries
-with [`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
+### Integral diagonal points
+
+For the base points there is now a
+[closed derivation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexDiagonalFrame.lean)
+of the ordinary trace estimate together with the denominator bound
+on support. Its parameters include two sign masks and the input array.
+The construction supplies both matrices, their adjoints and the local
+Gram tests. Both clearing factors are one.
+
+Write $m=\varphi(P)$ and $a=P/6<m$. At a prime component of
+$K=P d M^2$, write the representative of the sign $s_j$ as
+$A_j+B_j Z^a$. The flattened column for the image of $1$ in block
+$j$ is supported on $jm$ and $jm+a$. Its
+[adjoint column](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBinomialAdjoint.lean)
+has coefficients $\bar A_j+\bar B_j$ and $-\bar B_j$ at these same
+addresses. To multiply by this column we therefore need just
+[two columns](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBinomialColumns.lean)
+of the regular representation. In block $j$ these represent
+$A_j+B_j Z^a$ and $-B_j+(A_j+B_j)Z^a$.
+
+The [product calculation](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicBinomialGram.lean)
+gives $s_j$ at $jm$ and zero elsewhere modulo $K_p$. This works for
+every column. Applying it to both masks supplies the
+[local Gram identities](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicDiagonalFrame.lean)
+for the two ranks. The [trace theorem](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxDiagonalFrame.lean)
+then gives the same denominator bound for every input coordinate
+whenever the support test holds. This realizes the norm condition at
+finite precision. It does not assert equality with the particular unit
+chosen by classical choice in `signedSpace`.
+
+**Remaining identification.** Construct the cleared translations that
+act on these diagonal points. [Composition of scaled inverse rows](Lean/IPRADerivations/Algebra/QuadraticFrameComposition.lean)
+multiplies their scales, even at primes dividing a scale. We still need
+the polynomial matrices for the points moved by `Space.move`, their local identities
+and the identification of their forward entries with
+[`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
 Multiplication by
 $Z\Phi'_P(Z)$ includes a root of unity compared with the local
 different generator. A unit preserves divisibility, but equality of
