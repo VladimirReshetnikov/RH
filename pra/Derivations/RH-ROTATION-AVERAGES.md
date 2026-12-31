@@ -3506,6 +3506,33 @@ the determinant argument still requires checking the conditions imposed
 on all slots by the [source projector](../../grh/Lean/grh/src/New/UpperBound/Objects/LabelsAndIndexTypes.lean)
 or proving the needed estimates for the marked construction directly.
 
+### Scaled coefficients in the packet table
+
+The marked kernel supplies the group column of the
+[restricted packet](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCoefficientColumn.lean).
+For a symmetric idempotent $P$, the projection of a coordinate vector
+has squared norm at most one, so
+[each entry has absolute value at most one](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectionEntry.lean).
+Reading row zero gives
+[$|N\alpha(t)|\le N$](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelCoefficientBound.lean).
+The [constant input](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalConstantTarget.lean)
+stores the positive denominator and the integral numerator at each
+embedding. Dividing at the label recovers $N\alpha(t)$ exactly.
+
+The [table constructor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCoefficientTable.lean)
+uses this column both with response lists and support weights in the
+selected prefix and with direct matrices in the auxiliary suffix.
+The [selected coefficient test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCoefficientMetric.lean)
+is therefore discharged for every class and embedding.
+
+For a shared list of translation weights $S$, the
+[sum of absolute coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCoefficientSupport.lean)
+at label $i$ is independent of the class, the selected column and the
+response matrices. The [row theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPacketRows.lean)
+uses one bound on that sum at $i$, together with each translated response
+test. Constructing the weights and responses with those estimates and
+checking the mixed traces of the inputs remain open.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
