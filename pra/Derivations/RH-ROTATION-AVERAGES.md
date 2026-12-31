@@ -2297,6 +2297,46 @@ $$
 (2b+1)^{4fU^2} K^{2fU^2}.
 $$
 
+### Comparing representatives by rational isometries
+
+[`comparison_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftLevelComparison.lean)
+reduces principal equivalence of retained rows to principal
+equivalence on the bounded list of representatives. For a pair
+of local points $g_t,g_u$ consider one rational regular isometry
+$\gamma$. The [test](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFiniteTransport.lean)
+requires
+$$
+Z_p=g_t(p)^{-1}\gamma g_u(p)
+$$
+to be integral everywhere and congruent to $I$ modulo $p^{v_p(K)}$
+for $p\le K$. For integrality it suffices to check primes through
+$D+1+\mathrm{code}(\gamma)$. Beyond this bound both points are
+the identity and every denominator stored in $\gamma$ is smaller
+than $p$.
+
+[`equivalentAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTransportEquivalence.lean)
+asserts existence of such a witness. This is an equivalence
+relation on isometric points in a trace basis. Composition
+multiplies the local changes. For symmetry, the
+[inverse is integral](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceIsometryInverse.lean)
+by the trace adjoint, including at primes dividing the trace
+discriminant. The [frame quotient](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLevelWitness.lean)
+$Y_iY_j^{-1}$ witnesses equivalence whenever the factorization
+above holds with principal right factor $k_p$, since then
+$Z_p=k_p^{-1}$. Hence [replacing both points](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTransportWitness.lean)
+by their chosen representatives preserves equivalence in both
+directions. This still permits equivalent points at distinct indices.
+
+Every witness has a [common denominator](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTransportDenominator.lean)
+$Q(t,u)$ determined by the points alone. Multiply the clearing
+factors of $g_t(p)$ and $g_u(p)^{-1}$ over the support. Then
+$Q(t,u)\gamma$ is integral at every prime by
+$\gamma=g_t(p)Z_p g_u(p)^{-1}$, hence has integer entries.
+To make the existential test finite, bound the entries of
+$Q(t,u)\gamma$ using the trace metric, enumerate the resulting
+integer matrices and verify that decoding preserves the tests.
+Then select one representative per equivalence class.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
