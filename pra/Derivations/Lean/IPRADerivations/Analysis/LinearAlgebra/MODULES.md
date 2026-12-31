@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,327 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,336 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -301,6 +301,15 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalFactorStabilizer`](Gram/RationalFactorStabilizer.lean) | Gram matrices | Theorem `factor_stabilizer` turns agreement under a regular scalar into an integral change of frame fixing its repeated rows. |
 | [`Analysis/LinearAlgebra/Gram/RationalProductFrame`](Gram/RationalProductFrame.lean) | Gram matrices | Theorem `product_frame` transfers the integral frame and its stabilizer condition from the values of point programs to their representatives. |
 | [`Analysis/LinearAlgebra/Gram/RationalTwoPrimeSend`](Gram/RationalTwoPrimeSend.lean) | Gram matrices | Theorems `two_prime_product_at` and `two_prime_send` compute the pointwise product and construct a transport by the identity from stabilizers at the two supported primes and a third mark outside the support. |
+| [`Analysis/LinearAlgebra/Local/RationalBorderStabilizer`](Local/RationalBorderStabilizer.lean) | Local matrices | Theorem `fixesRows_border` extends the stabilizer of repeated rows by identity blocks at the same prime-power precision. |
+| [`Analysis/LinearAlgebra/Gram/RationalSameChange`](Gram/RationalSameChange.lean) | Gram matrices | Theorem `marked_same_change` transfers all marked tests to a pair with the same local changes of frame, allowing a different support cutoff. |
+| [`Analysis/LinearAlgebra/Gram/RationalCancelCommonFrame`](Gram/RationalCancelCommonFrame.lean) | Gram matrices | Theorems `transport_cancel_common` and `marked_product_left` cancel a common left factor in the change of frame and preserve transport by the identity. |
+| [`Analysis/LinearAlgebra/Gram/RationalTwoPrimeProducts`](Gram/RationalTwoPrimeProducts.lean) | Gram matrices | Theorem `two_prime_product_change` identifies the changes of frame for a two-prime product computed directly and through the product program. |
+| [`Analysis/LinearAlgebra/Gram/RationalBorderFrame`](Gram/RationalBorderFrame.lean) | Gram matrices | Theorem `transport_border_of_matEq` computes the enlarged change of frame from block equations for both endpoints and the witness. |
+| [`Analysis/LinearAlgebra/Gram/RationalBorderTransport`](Gram/RationalBorderTransport.lean) | Gram matrices | Theorem `marked_border_at_cutoff` extends the two repeated marks and permits a new final mark when the third change is the identity. |
+| [`Analysis/LinearAlgebra/Gram/RationalBorderProductTransport`](Gram/RationalBorderProductTransport.lean) | Gram matrices | Theorem `marked_border_product` transports the marks through common left multiplication followed by a single new algebra coordinate. |
+| [`Analysis/LinearAlgebra/Gram/RationalTwoBorders`](Gram/RationalTwoBorders.lean) | Gram matrices | Theorems `two_border_code` and `marked_two_borders` compute the code and transfer transport when the common factor is applied between two extensions. |
+| [`Analysis/LinearAlgebra/Gram/RationalTwoPrimeBorders`](Gram/RationalTwoPrimeBorders.lean) | Gram matrices | Theorem `two_prime_extension_send` compares the twice extended product at two primes with the extension of a representative paired with the identity. |
 | [`Analysis/LinearAlgebra/Local/RationalTensorRowLookup`](Local/RationalTensorRowLookup.lean) | Local matrices | Theorem `modAt_of_tensor_rows` detects congruence at any precision by pairs of tensor rows given an integral left inverse modulo the prime. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointTwoPrimes`](Gram/RationalPointTwoPrimes.lean) | Gram matrices | Theorem `two_prime_isometric` packages two isometries as a single point. Theorems `two_prime_left`, `two_prime_right` and `two_prime_other` read the two matrices and the identity elsewhere. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

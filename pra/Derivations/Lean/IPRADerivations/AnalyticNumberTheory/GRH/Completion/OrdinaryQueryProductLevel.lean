@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSameChange
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryProductSend
 
 /-! # The product comparison at the rank program of the class cover
@@ -22,7 +23,7 @@ open OrdinaryInvolutionQueryRule.Request (movingOrder)
 open OrdinaryMovingTrace (atLevel Frame rankCount rankValue rankValue_at rankLevel rankLevel_at
   rankRows subst_rankRows)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank nearRank)
-open RationalDoubleCoset (twoPrimeRows threeMarks markedSend subst_markedSend)
+open RationalDoubleCoset (twoPrimeRows threeMarks markedSend marked_change_data)
 open RationalMatrixAlgebra (identityMat)
 open RationalNormRows (lastRows)
 open RationalStarAlgebraTraceForm (basisTraceGram)
@@ -79,8 +80,7 @@ theorem dominatesAt.group_rank_send (hi : dominatesAt M z x)
   have e := OrdinaryMovingTrace.rank_level_for cutoffCoordinate first second third conjugate
     extraConjugate (auxiliaryTag x) x a.andE₂
   change _ ⊢[PRAAx] inst1 rankMarks (pairT (auxiliaryTag x) x) ≐ _ at e
-  ipra_rw [e] using [subst_markedSend]
-  exact send
+  exact marked_change_data e send
 
 #print axioms OrdinaryMovingTrace.rank_level_for
 #print axioms dominatesAt.auxiliary_tag

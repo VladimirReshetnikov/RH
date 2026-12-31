@@ -16,6 +16,14 @@ open FirstZeroTest (first first_iff first_spec)
 
 variable {M : PRAModel} {x : M.V} {R : PTm 3} {y K i j : PTm 1} {active : PTm 1 → Prop}
 
+theorem Matches.of_eq {u v : PTm 1}
+    (h : Matches M x R y i j) (a : (u ≐ i) ∈ theory M x) (b : (v ≐ j) ∈ theory M x) :
+    Matches M x R y u v := by
+  unfold Matches at h ⊢
+  ipra_derive [a,b,h]
+  ipra_rw [a,b] using [subst_inst3]
+  exact h
+
 theorem first_congr (h : ∀ k, Matches M x R y k i ↔ Matches M x R y k j) (b : PTm 1) :
     (first R b i y ≐ first R b j y) ∈ theory M x := by
   have side : ∀ u v, (∀ k, Matches M x R y k v → Matches M x R y k u) →
@@ -49,6 +57,7 @@ theorem Labels.code_congr (labels : ∀ n, Labels M x R n y K active)
   ipra_derive [e := first_congr (Labels.matches_iff labels hit) b]
   exact congrAp2 (sumF (BoundedReflection.sgB (keep R))) e (.eqRefl y)
 
+#print axioms Matches.of_eq
 #print axioms first_congr
 #print axioms Labels.matches_iff
 #print axioms Labels.code_congr

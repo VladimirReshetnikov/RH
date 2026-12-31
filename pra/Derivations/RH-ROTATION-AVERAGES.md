@@ -3373,9 +3373,34 @@ symmetry and transitivity on a prefix containing all three codes show
 that the candidate matches one target exactly when it matches the
 other. The [two searches](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverAgreement.lean)
 therefore agree, even if both run out of candidates. Exhaustiveness
-is still needed to read the result as a representative. The next step
-is to carry the transport through the border and the observation row
-and establish which classes occur and with what multiplicities.
+is still needed to read the result as a representative.
+
+### Class indices at the final lift
+
+Fix a valid last row with matrix $W$ and let $v$ be the product of
+the two labels $g,l$. At each prime the computation compares
+$$
+ \operatorname{diag}\!\bigl(W\operatorname{diag}(B_v,I),I\bigr)
+ \quad\text{and}\quad
+ \operatorname{diag}\!\bigl(W\operatorname{diag}(B_gB_l,I),I\bigr).
+$$
+The [product program](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTwoPrimeProducts.lean)
+pairs $B_v$ with the identity so that both products use the same
+cutoff. This preserves the change of frame. The
+[common left factor cancels](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCancelCommonFrame.lean),
+and [adjoining identity blocks](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderTransport.lean)
+preserves the two principal congruences. The change at the field
+prime remains the identity, so the final row test is valid even
+though its array depends on the enlarged rank.
+
+The [nested point code](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDoubleBorder.lean)
+is exactly the entry supplied to the observation. Its
+[transport](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftTransport.lean)
+is valid at the last lift tag. Consequently the two entries have
+[the same matching candidates and lookup index](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftClass.lean)
+for every search cutoff. This reduces the dependence on two group
+inputs to their product for each fixed last row. It leaves open
+the distribution of classes as the row and product vary.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
