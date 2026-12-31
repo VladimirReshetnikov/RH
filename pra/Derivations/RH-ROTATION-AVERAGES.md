@@ -1776,15 +1776,73 @@ proves the trace estimate for the resulting forward operator. The
 on support now requires just the two unitary tests on the translations,
 at the prime components of $P(LH)d M^2$. The inverse scale is $LH$.
 
-**Remaining identification.** Construct the cleared translations at
-the required finite places, prove their unitary tests and match the
-resulting operator with
-[`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
-Multiplication by
-$Z\Phi'_P(Z)$ includes a root of unity compared with the local
-different generator. A unit preserves divisibility, but equality of
-the trace phases requires a separate argument. The metric separation
-and weighted tail estimate also remain open.
+### Local coordinates for the inverse multiplier
+
+At a conductor prime $p$ let $Q=p^k$ be its part of the test modulus.
+The [ordinary prime calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumOrdinaryBranches.lean)
+identifies $p\mid P$ with $p\mid 2310$. The lifted root $r$ of
+$X^2-X+2310$ vanishes modulo $p$, and $1-r$ is one there.
+[Evaluation](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticEvaluationProduct.lean)
+at either root preserves products modulo $Q$. Conjugation exchanges
+the evaluations.
+
+For the two input columns $f,g$ in the cyclotomic power basis put
+
+$$
+u=\Phi'_P(Z)(f+rg),\qquad v=f+(1-r)g,\qquad
+b=\left(\sum_{i<k}(2r)^i\right)(v-u),\qquad a=u-rb.
+$$
+
+Here $r^k=0\bmod Q$. The [interpolation proof](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticReconstruction.lean)
+gives $a+rb=u$ and $a+(1-r)b=v\bmod Q$ even for $p=2$.
+The [local multiplier](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicLocalMultiplier.lean)
+uses the actual formal derivative on the first branch, as in
+[the formula for the inverse idele](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
+The [shift argument](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFormalDifferent.lean)
+uses $Z^P=1$ to prove that testing the two coordinates for zero
+agrees with the earlier divisibility criterion involving $Z\Phi'_P(Z)$.
+Away from $P$ the [test](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxLocalMultiplier.lean)
+is the principal level condition. The closed iPRA theorem
+[`local_translated_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTranslatedPoints.lean)
+uses these local tests for both the trace estimate and the conditional
+bound on the input denominators.
+
+### The trace in the binary character
+
+The [ordinary character average](../../grh/Lean/grh/src/New/OneLift/ComparisonOperator/ThetaKernelEstimates.lean)
+tests support after dividing by $\alpha$ and computes the phase with
+the raw moved coordinates. For a common frame, the ordinary
+[isometry identity](../../grh/Lean/grh/src/Lib/Adelic/Unitary/RationalPoints.lean)
+suggests pulling that pairing back to the original signed form first.
+This avoids any assumption that changing a unit on just one branch
+preserves the phase.
+
+Set $\delta=2\beta-1$ and $d=4T-1$. Then $\delta^2=-d$ and the
+ordinary imaginary scalar $-1/\delta$ equals $\delta/d$.
+For a symmetric integer matrix $R$ and columns $x=a+\beta b$ and
+$y=c+\beta e$, the [Hermitian trace calculation](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticHermitianTrace.lean)
+proves in iPRA that
+
+$$
+\operatorname{Tr}\big(\beta\delta\, x^* R y\big)
+    = -d\big((Ra)^t c+(Ra)^t e+T b^t R e\big).
+$$
+
+For the Ramanujan matrix, sum the traces with the desired signs.
+[`trace_digit`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxHermitianTrace.lean)
+reads the negative of this sum divided by $dP^2$ at any positive
+modulus when the slot numerators admit the exact divisions.
+For $T=2310$ and $d=9239$ the closed iPRA proof
+[`hermitian_table_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTracePhase.lean)
+identifies the digit modulo two with the table bit at two occupied
+addresses for every choice of odd weights.
+
+**Remaining identification.** Construct the cleared translations
+at the required finite places, prove their local unitary tests and
+derive the isometry identity for the common moved frame at sufficient
+precision. Relate the resulting signed digit to the finite additive
+character, including its sign convention and denominator. The metric
+separation and weighted tail estimate also remain open.
 
 ## Open steps for the theta construction
 

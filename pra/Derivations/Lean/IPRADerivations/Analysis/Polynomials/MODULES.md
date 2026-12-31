@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 511 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 516 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -401,6 +401,11 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicComposedFrame`](SpecialPolynomials/Cyclotomic/CyclotomicComposedFrame.lean) | Cyclotomic polynomials | Theorem `composed_inverse` proves the inverse test for the polynomial products R M and N A from those for R A and M N. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicInverseScale`](SpecialPolynomials/Cyclotomic/CyclotomicInverseScale.lean) | Cyclotomic polynomials | Theorem `inverse_scale` replaces a scale in the polynomial inverse tests by a provably equal signed integer. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicMovedFrame`](SpecialPolynomials/Cyclotomic/CyclotomicMovedFrame.lean) | Cyclotomic polynomials | Theorem `moved_frames` transfers the local tests for two unitary translations to the translated diagonal points, preserving both scales. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalMonicFormalDerivative`](CompanionMatrices/RationalMonicFormalDerivative.lean) | Companion matrices | Theorem `formal_entry` computes the descending coefficient rows of the formal derivative of a monic polynomial. Theorem `formal_integer` preserves integrality. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalMonicFormalShift`](CompanionMatrices/RationalMonicFormalShift.lean) | Companion matrices | Theorem `formal_shift` identifies the Euler derivative action with a single companion shift of the formal derivative action. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalMonicUnitShift`](CompanionMatrices/RationalMonicUnitShift.lean) | Companion matrices | Theorems `undo_shift` and `move_right` invert a periodic shift and transport it through multiplication in the monic quotient. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFormalDifferent`](SpecialPolynomials/Cyclotomic/CyclotomicFormalDifferent.lean) | Cyclotomic polynomials | Theorem `formal_column` replaces the Euler derivative by the formal derivative in the divisibility test for any positive modulus. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicLocalMultiplier`](SpecialPolynomials/Cyclotomic/CyclotomicLocalMultiplier.lean) | Cyclotomic polynomials | Theorem `multiplier_branches` reconstructs the local column with the formal derivative on the nilpotent branch and the identity on its conjugate. Theorem `multiplier_zero` proves the support criterion. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceShift`](SpecialPolynomials/Cyclotomic/CyclotomicTraceShift.lean) | Cyclotomic polynomials | Theorem `matrix_restore_closed` cancels the shift by P−φ(P) in the trace matrix by shifting another φ(P) steps. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues`](SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues.lean) | Cyclotomic polynomials | Theorem `moment_criterion_closed` converts divisibility of the trace numerators into divisibility of every coefficient of the shifted derivative product. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceDifferent`](SpecialPolynomials/Cyclotomic/CyclotomicTraceDifferent.lean) | Cyclotomic polynomials | Theorem `trace_criterion_closed` proves that Rb vanishes modulo D exactly when XΦ′ b vanishes modulo D in the cyclotomic quotient. |

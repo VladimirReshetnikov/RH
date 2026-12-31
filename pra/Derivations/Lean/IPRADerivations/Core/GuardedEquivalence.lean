@@ -2,8 +2,9 @@ import ConciseIPRA.Deduction
 
 /-! # Equivalence under a premise
 
-These rules work for any theory. The last two use a proof or a
-refutation of the guard supplied by the caller. -/
+These rules work for any theory. The two case rules use a proof or a
+refutation of the guard. The last rule distributes a guarded universal
+quantifier over a conjunction. -/
 
 set_option autoImplicit false
 
@@ -31,6 +32,13 @@ theorem iffCasesRight (p : Γ ⊢[Ax] φ ⟶ Fm.bot) (h : Γ ⊢[Ax] Fm.iff ψ �
   .iffI (.impI (.andI (.impI (.botE _ (p.wk.wk.impE hyp0))) (.impI (h.wk.wk.iffMp hyp1))))
     (.impI (h.wk.iffMpr (hyp0.andE₂.impE p.wk)))
 
+theorem iffAllImpAnd (A B C : Fm T (n+1)) :
+    Γ ⊢[Ax] Fm.iff (Fm.all (A ⟶ B ⋏ C)) (Fm.all (A ⟶ B) ⋏ Fm.all (A ⟶ C)) := by
+  refine .iffI (.impI ?_) (.impI ?_)
+  · exact .andI (.allImpI Prf.hyp0.allImpOpen.andE₁) (.allImpI Prf.hyp0.allImpOpen.andE₂)
+  · exact .allImpI (.andI Prf.hyp0.andE₁.allImpOpen Prf.hyp0.andE₂.allImpOpen)
+
+#print axioms iffAllImpAnd
 #print axioms iffImpUnder
 #print axioms iffCasesLeft
 #print axioms iffCasesRight

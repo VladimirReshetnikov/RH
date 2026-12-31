@@ -1,6 +1,6 @@
 # `DiophantineNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 269 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 272 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -113,6 +113,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`DiophantineNumberTheory/QuadraticTraceAnnihilation`](QuadraticTraceAnnihilation.lean) | Signed trace pairings | The theorem `conditions_of_check` deduces annihilation by the quadratic power and divisibility of both matrix images from the two support tests. |
 | [`DiophantineNumberTheory/QuadraticTraceDualTests`](QuadraticTraceDualTests.lean) | Signed trace pairings | The theorem `dualSupport_of_check` derives the quadratic power condition and integrality against arbitrary test vectors from the support check. The converse recovers the check. |
 | [`DiophantineNumberTheory/QuadraticTraceSplit`](QuadraticTraceSplit.lean) | Signed trace pairings | Theorem `split_support_closed` splits the support test over a general integer matrix into its dual condition at r and vanishing at 1−r. The reverse implication cancels 1−2r using nilpotence. Theorem `split_image` allows an independent matrix parameter and testing modulus. |
+| [`DiophantineNumberTheory/QuadraticReconstruction`](QuadraticReconstruction.lean) | Signed trace pairings | Theorems `interpolate_right` and `interpolate_zero` recover two coordinates from the values at r and 1−r modulo any divisor of rᵏ. |
+| [`DiophantineNumberTheory/QuadraticEvaluationProduct`](QuadraticEvaluationProduct.lean) | Signed trace pairings | Theorems `evaluation_mul` and `project_mul` prove multiplicativity at both roots of the quadratic relation. Conjugation exchanges the two evaluations. |
+| [`DiophantineNumberTheory/QuadraticHermitianTrace`](QuadraticHermitianTrace.lean) | Signed trace pairings | Theorem `hermitian_trace` computes the trace of β(2β−1) times a Hermitian pairing over a symmetric integer matrix in terms of the integral numerator. |
 | [`DiophantineNumberTheory/QuadraticTraceExact`](QuadraticTraceExact.lean) | Signed trace pairings | Theorem `numerator_zero_at` proves divisibility by P² on two supported inputs. Theorem `readDigit_exact_at` computes the signed quotient modulo any positive integer. |
 | [`DiophantineNumberTheory/Divisibility/SignedScaling`](Divisibility/SignedScaling.lean) | Signed divisibility | For m > 0 and Kf = z + mr in signed integers, `dvd_of_scaled` gives m ∣ z from m ∣ f. Theorem `not_dvd_of_scaled` transfers nondivisibility in the reverse direction for arbitrary natural K. |
 | [`DiophantineNumberTheory/Divisibility/SignedSumDivisibility`](Divisibility/SignedSumDivisibility.lean) | Signed divisibility | For positive m, `exists_not_dvd_of_sum` extracts an index j < N whose signed summand is nonzero modulo m whenever the sum is nonzero modulo m. |
