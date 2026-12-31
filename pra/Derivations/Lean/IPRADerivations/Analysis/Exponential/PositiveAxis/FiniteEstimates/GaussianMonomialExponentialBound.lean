@@ -1,14 +1,14 @@
 import IPRADerivations.Combinatorics.Multinomial.MonomialBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryDirichletPayment
+import IPRADerivations.Analysis.Polynomials.RootFinding.DominantTerms.DirectionSelection.GaussianDominantPairAlgebra
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialPowerTerm
 
 /-! A finite exponential observation of the total normalized squared mass
-bounds the Schur monomial at the same precision. -/
+bounds a monomial at the same precision. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 850000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSchurExponentialGrowth
+namespace LeanProofs.IPRA.Analysis.GaussianMonomialExponentialBound
 
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
@@ -20,18 +20,17 @@ open LeanProofs.IPRA.Analysis.GaussianPositiveExponentialTermBound (actual_posit
 open LeanProofs.IPRA.Analysis.GaussianPositiveExponentialPowerTerm (finite_power_bound)
 open LeanProofs.IPRA.Combinatorics.FactorialMajorization (factorials)
 open LeanProofs.IPRA.Combinatorics.Multinomial.MonomialBound (powers)
-open TwistThetaOrdinaryDirichletPayment (square_le_reflect)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem cleared_power (X Q D K A B : PTm n)
+theorem cleared_power (X Q D K A B : PTm n)
     (hQ : Γ ⊢[PRAAx] le one Q) (hB : Γ ⊢[PRAAx] le one B)
     (degree : Γ ⊢[PRAAx] le D K)
     (expBound : Γ ⊢[PRAAx] bounded (scalarSum (radiusPoint X Q) K) A B) :
     Γ ⊢[PRAAx] le (B*pw X D) (fact D*A*pw Q D) := by
   have upper := finite_power_bound _ D K A B (actual_positive_fraction X Q hQ) degree hB expBound
   have c := bounded_to_cleared _ _ _ _ _ (pw_one_le hQ D) hB (radius_power_represents X Q D hQ) upper
-  exact square_le_reflect _ _ (le_congr ((congrMul (.eqRefl _) (radius_numerator_norm _)).eqTrans (by ipra_ring))
+  exact Common.le_of_sq_le (le_congr ((congrMul (.eqRefl _) (radius_numerator_norm _)).eqTrans (by ipra_ring))
     (by ipra_ring) c)
 
 /-- Assume the sampled squared norms are `fᵢ/Q`, and evaluate the finite
@@ -57,6 +56,7 @@ theorem finite (f d : PTm 2) (N x Q C Z K A B : PTm n)
   have pos : Γ ⊢[PRAAx] le one (fact D) := OrderTactics.factF_one_le _ _
   exact Common.mul_cancel_le pos (le_trans middle bound)
 
+#print axioms cleared_power
 #print axioms finite
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSchurExponentialGrowth
+end LeanProofs.IPRA.Analysis.GaussianMonomialExponentialBound

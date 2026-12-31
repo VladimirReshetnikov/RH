@@ -1,14 +1,13 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSchurExponentialGrowth
+import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianMonomialExponentialBound
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialOrder
 
-/-! Fund the finite Schur growth estimate on the original squared-mass
-ball with the rational scale `(1 + 1/L)·T`. The exponential argument
-is exactly bounded by `2·L·R`. -/
+/-! Bound a monomial on a ball of squared mass with the rational scale
+`(1 + 1/L)·T/U`. The exponential argument is at most `2·L·R/H`. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSchurBallGrowth
+namespace LeanProofs.IPRA.Analysis.GaussianMonomialMassBound
 
 open_ipra
 open LeanProofs.IPRA.Analysis
@@ -26,7 +25,7 @@ open LeanProofs.IPRA.Combinatorics.Multinomial.MonomialBound (powers)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem positive_bound (a b c d K A B : PTm n)
+theorem positive_bound (a b c d K A B : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one d) (hB : Γ ⊢[PRAAx] le one B)
     (cmp : Γ ⊢[PRAAx] le (a*d) (c*b))
     (bound : Γ ⊢[PRAAx] bounded (scalarSum (radiusPoint c d) K) A B) :
@@ -68,9 +67,10 @@ theorem finite (f d : PTm 2) (N x Q T U L R H K A B : PTm n)
   have hQC := Common.one_le_mul _ _ hQ hC
   have normalize : Γ ⊢[PRAAx] le (S*Z*H) (two*L*R*(Q*C)) :=
     le_congr (by dsimp only [S,Z]; ipra_ring) (by dsimp only [C]; ipra_ring) (mul_le_mul_right L mass)
-  exact TerminalSchurExponentialGrowth.finite f d N x Q C Z K A B hQ hC hB degree
+  exact GaussianMonomialExponentialBound.finite f d N x Q C Z K A B hQ hC hB degree
     (positive_bound (S*Z) (Q*C) (two*L*R) H K A B hQC hH hB normalize expBound)
 
+#print axioms positive_bound
 #print axioms finite
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSchurBallGrowth
+end LeanProofs.IPRA.Analysis.GaussianMonomialMassBound

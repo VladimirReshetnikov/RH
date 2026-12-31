@@ -3962,6 +3962,13 @@ entry errors at most P/Q increase the
 by at most (1 + 2mP)/Q, via the
 [Hilbert–Schmidt estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHilbertSchmidtLoewner.lean).
 
+**Uniform exponential estimates.** For degree D ≤ K, an observation
+of the exponential sum through K gives a
+[cleared power bound](Lean/IPRADerivations/Analysis/Exponential/PositiveAxis/FiniteEstimates/GaussianMonomialExponentialBound.lean)
+with factor D!. The [mass estimate](Lean/IPRADerivations/Analysis/Exponential/PositiveAxis/FiniteEstimates/GaussianMonomialMassBound.lean)
+uses one observation at 2LR/H for all admissible rows. The two
+estimates need only the finite exponential and multinomial libraries.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
