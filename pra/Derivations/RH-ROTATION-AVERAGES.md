@@ -1153,10 +1153,10 @@ Applying the same construction to a difference of columns gives the
 same error bound for the indicator of equality of classes.
 
 This computes the arithmetic filter. To use it for the theta kernel
-we still need integral lifts at the moved frames, a proof of the
-integrality test, and the comparison of the weighted sums with all
-errors charged. Equality of the indicators alone says nothing about
-the phase of an individual Weil operator.
+we still need to identify the matrix calculation below with the moved
+frames and compare the weighted sums with all errors charged. Equality
+of the indicators alone says nothing about the phase of an individual
+Weil operator.
 
 ### From the selected primes to the Fourier test
 
@@ -1197,6 +1197,58 @@ class vanishes exactly when that of $y$ does. Theorem
 [`level_lift_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLevelLift.lean)
 proves this for every such numerator. It does not address integrality
 at primes dividing $P$.
+
+### Finite coordinates with arbitrary denominators
+
+A change of frame can introduce a denominator even at a chosen prime.
+The closed iPRA theorem
+[`level_frame_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLevelFrame.lean)
+allows any $H>0$, including multiples of $M$. Put $\eta=\pi_M^2$,
+$D=M^2$ and $K=HD$. Two integral $N\times L$ matrices $R,S$ act on
+a signed column $c$ of length $L$. Write $Y=Rc+\omega Sc$. The target
+bit is one exactly when every entry of $Y/H$ is integral and
+divisible by $\eta$.
+
+The [cleared test](Lean/IPRADerivations/Algebra/QuadraticFraction.lean)
+uses both integer coordinates of each conjugate product. For one
+entry $y$ it proves
+
+$$
+K\mid\bar\eta y
+\quad\Longleftrightarrow\quad
+H\mid y\ \text{ and }\ \eta\mid y/H.
+$$
+
+Indeed the left side gives the witness $w=\bar\eta y/K$ with
+$y=H\eta w$. Conversely this equation implies $\bar\eta y=Kw$.
+This explains why reducing the input modulo $D$ alone can lose
+information. For instance when $H=D>1$, the numerators $0$ and $D$
+agree modulo $D$ but yield the fractions $0$ and $1$.
+
+The [matrix programs](Lean/IPRADerivations/Foundations/SignedActionCongruence.lean)
+replace every entry of $R,S,c$ by its least nonnegative residue
+modulo $K$. The [principal test](Lean/IPRADerivations/Algebra/QuadraticActionResidue.lean)
+is unchanged. For the reduced inputs, [test integrality](Lean/IPRADerivations/Algebra/QuadraticFractionRows.lean)
+before using the cyclic mean on the exact quotients. If integrality
+fails, return zero. The [resulting mean](Lean/IPRADerivations/Analysis/Trigonometry/Cyclic/FiniteFourier/QuadraticFractionProjection.lean)
+is within $1/(D^N 2^t)$ of the original indicator. The number of
+characters is still $D^N$.
+
+The second conclusion addresses the divisibility used in the
+[separation estimate](../../grh/Lean/grh/src/New/OneLift/ComparisonOperator/ProductsSpan.lean).
+Given a successful test and an integral quadratic row $U$ with
+$Pz\equiv UY\pmod K$, the [image theorem](Lean/IPRADerivations/Algebra/QuadraticPrincipalImage.lean)
+computes $w$ with $Pz=H\eta w$. The congruence is required for
+both integer coordinates, one output row at a time.
+
+**Remaining identification.** Write $B\gamma$ for the finite
+coordinates after moving both spaces. Construct $H,R,S,c$ so that
+$Y$ represents $H\alpha^{-1} B\gamma$, and the rows $U$ for
+multiplication by the integral element $P\alpha$. Verify the
+congruences for the coordinates of $z=HB\gamma$ and show that
+the chosen denominators cover the required summation domain.
+This would place $(P/\eta) B\gamma$ in the integral lattice.
+The metric separation and the weighted tail bound are additional steps.
 
 ## Open steps for the theta construction
 
