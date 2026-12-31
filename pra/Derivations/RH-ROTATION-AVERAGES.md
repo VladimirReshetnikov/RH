@@ -3949,6 +3949,19 @@ weighted error is smaller than the least possible positive difference
 between the [two rational values](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalErrorRemoval.lean)
 at that vector. This step uses no limit operation.
 
+**Returning to the original operator.** A nonnegative bound on
+the squared gain also holds for the [transpose](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowGramGain.lean).
+Consequently, equal [row Gram matrices](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRowGramGain.lean)
+give the same bounds, even if the two matrices have different numbers
+of columns. The [filling action](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingRowGram.lean)
+respects row Gram matrices. This lets us work with the
+[Jacobi representatives](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingJacobi.lean)
+without constructing the product of all the rotations. At dimension m,
+entry errors at most P/Q increase the
+[quadratic form bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMatrixEntryComparison.lean)
+by at most (1 + 2mP)/Q, via the
+[Hilbert–Schmidt estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHilbertSchmidtLoewner.lean).
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
