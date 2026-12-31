@@ -2836,6 +2836,23 @@ maximum for $K$. The [lookup theorem](Lean/IPRADerivations/Foundations/Generated
 returns a representative for every active row of the chosen stage
 and identifies matching with equality of the resulting indices.
 
+### Ordinary class labels at every prefix
+
+Apply the [frame table construction](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPaddedTable.lean)
+to the [moving trace order](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingPointTable.lean).
+Use the principal cover to bound the number of labels and pass to the
+exact quotient at the chosen level. Its [index program](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicExactLabel.lean)
+gives [labels below $2^{X^{30}}$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingLabelPair.lean)
+whose equality on active rows detects exactly the chosen relation.
+
+The [parameters of the trace order](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingPrograms.lean)
+can depend on the input. With the numerical bounds and inclusion of
+the principal level, [every prefix count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingLabels.lean)
+is bounded by the same $2^{X^{30}}$. At [varying stages](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingFamily.lean)
+this gives the family of labelings required for simultaneous lookup.
+The argument covers all active rows of the supplied decoder. Its
+geometric interpretation remains to be established.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

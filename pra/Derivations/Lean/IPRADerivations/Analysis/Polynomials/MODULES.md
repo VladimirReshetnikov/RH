@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 556 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 558 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -445,6 +445,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTransportWitness`](SpecialPolynomials/Cyclotomic/CyclotomicTransportWitness.lean) | Cyclotomic polynomials | Theorem `picked_iff` transfers equivalence at any level containing the principal subgroup in both directions to the chosen representatives of their refined labels. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicLevelPoints`](SpecialPolynomials/Cyclotomic/CyclotomicLevelPoints.lean) | Cyclotomic polynomials | Theorems `level_row` and `level_points` exhibit retained input rows and their isometric local points at every valid level index. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPointQuotient`](SpecialPolynomials/Cyclotomic/CyclotomicPointQuotient.lean) | Cyclotomic polynomials | Theorems `exact_row`, `exact_index` and `exact_index_iff` give retained representatives and detect equivalence of covered frames at either level by equality of indices. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPaddedTable`](SpecialPolynomials/Cyclotomic/CyclotomicPaddedTable.lean) | Cyclotomic polynomials | Theorem `family_table` builds a frame table for the active points with one support cutoff and the required trace energy bound. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicExactLabel`](SpecialPolynomials/Cyclotomic/CyclotomicExactLabel.lean) | Cyclotomic polynomials | Theorem `exactLabel_at` reads an exact quotient index as a binary primitive recursive label with the table data fixed. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicOperatorEntry`](SpecialPolynomials/Cyclotomic/CyclotomicOperatorEntry.lean) | Cyclotomic polynomials | Theorem `operator_entry` computes an entry of the operator on flattened coordinates as an entry of a product of two multiplication blocks. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceShift`](SpecialPolynomials/Cyclotomic/CyclotomicTraceShift.lean) | Cyclotomic polynomials | Theorem `matrix_restore_closed` cancels the shift by P−φ(P) in the trace matrix by shifting another φ(P) steps. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues`](SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues.lean) | Cyclotomic polynomials | Theorem `moment_criterion_closed` converts divisibility of the trace numerators into divisibility of every coefficient of the shifted derivative product. |
