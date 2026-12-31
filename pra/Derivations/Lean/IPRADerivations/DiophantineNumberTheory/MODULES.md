@@ -1,6 +1,6 @@
 # `DiophantineNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 249 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 251 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -95,6 +95,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`DiophantineNumberTheory/QuadraticGeneratorAnnihilation`](QuadraticGeneratorAnnihilation.lean) | Signed trace pairings | The theorem `kernel_closed` characterizes the kernel of multiplication by βᵏ modulo any positive divisor P of Tᵏ by a single evaluation at the complementary root. |
 | [`DiophantineNumberTheory/QuadraticTraceAnnihilation`](QuadraticTraceAnnihilation.lean) | Signed trace pairings | The theorem `conditions_of_check` deduces annihilation by the quadratic power and divisibility of both matrix images from the two support tests. |
 | [`DiophantineNumberTheory/QuadraticTraceDualTests`](QuadraticTraceDualTests.lean) | Signed trace pairings | The theorem `dualSupport_of_check` derives the quadratic power condition and integrality against arbitrary test vectors from the support check. The converse recovers the check. |
+| [`DiophantineNumberTheory/QuadraticTraceSplit`](QuadraticTraceSplit.lean) | Signed trace pairings | Theorem `split_support_closed` splits the support test over a general integer matrix into its dual condition at r and vanishing at 1−r. The reverse implication cancels 1−2r using nilpotence. |
+| [`DiophantineNumberTheory/QuadraticTraceExact`](QuadraticTraceExact.lean) | Signed trace pairings | Theorem `numerator_zero_at` proves divisibility by P² on two supported inputs. Theorem `readDigit_exact_at` computes the signed quotient modulo any positive integer. |
 | [`DiophantineNumberTheory/Divisibility/SignedScaling`](Divisibility/SignedScaling.lean) | Signed divisibility | For m > 0 and Kf = z + mr in signed integers, `dvd_of_scaled` gives m ∣ z from m ∣ f. Theorem `not_dvd_of_scaled` transfers nondivisibility in the reverse direction for arbitrary natural K. |
 | [`DiophantineNumberTheory/Divisibility/SignedSumDivisibility`](Divisibility/SignedSumDivisibility.lean) | Signed divisibility | For positive m, `exists_not_dvd_of_sum` extracts an index j < N whose signed summand is nonzero modulo m whenever the sum is nonzero modulo m. |
 | [`DiophantineNumberTheory/Divisibility/SignedCyclicImage`](Divisibility/SignedCyclicImage.lean) | Signed divisibility | For m ≥ 1 and d ∣ A, `cyclic_image` deduces Az ≡ 0 modulo m from dz ≡ r(ds) and As ≡ 0. Theorem `zero_image` handles dz ≡ 0 directly. |

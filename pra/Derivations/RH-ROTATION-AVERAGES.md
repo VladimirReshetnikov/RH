@@ -1025,6 +1025,8 @@ sums them with linearly decreasing weights. This works directly on
 the companion matrix, without choosing roots of $F$.
 
 Now take $F=\Phi_P$, $m=\varphi(P)$ and $\delta=X\Phi'_P$.
+This generator differs from the field derivative above by the unit
+$X$, so both generate the same ideal.
 The [integral cofactor identity](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicDifferent.lean)
 gives $\delta C=P$ modulo $\Phi_P$. For $H=X^{P-m}G\delta$ the
 closed theorem
@@ -1033,14 +1035,83 @@ identifies the original trace numerator at index $m-1-i$ with
 $\lambda(X^iH)$ for every $0\le i<m$. Thus the reversed list of
 numerators is the highest-degree row of multiplication by $H$.
 
-The next step is to recover divisibility of every coefficient of
-$H$ from divisibility of that row. Each successive entry tests one
-more coefficient, starting with the highest. Then cancel the unit
-$X^{P-m}$ and match the signed coordinates of $Rb$ to these tests.
-This would identify $P\mid Rb$ with $\delta b\in PO$. The reduction
-from all finite places to the two integrality conditions and the
-identification of trace parity with the finite character of the
-translated vacuum also remain open.
+### From the trace matrix to the cyclotomic different
+
+The row test works over every positive modulus $D$, including composite
+ones. For an integral monic $F$ write $f_b=[X^{m-1-b}]F$ and
+$A_{b,j}=[X^{m-1-b}](X^jH\bmod F)$. The
+[companion recurrence](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicActionDiagonal.lean)
+gives
+
+$$
+A_{b+1,j}=A_{b,j+1}+f_b A_{0,j}.
+$$
+
+If the leading row vanishes modulo $D$, follow the diagonal
+$(b,k-b)$ from $b=0$ to $b=k$. Every step adds a multiple of a
+leading entry. Thus $A_{k,0}$ vanishes for every $k<m$.
+Conversely, each column is obtained from the first by an integral
+power of the companion matrix. The closed iPRA theorem
+[`leading_criterion_closed`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicLeadingResidues.lean)
+proves both implications using just one bounded induction for the
+recovery of each coefficient.
+
+For $F=\Phi_P$, multiplying $H$ by $X^m$ gives $G\delta$ in the
+quotient because $X^P=1$. Both [shifts preserve divisibility](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicShiftResidues.lean).
+The [signed matrix action](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceKernelNumerator.lean)
+computes the same numerators by periodicity and symmetry of the
+Ramanujan sums. For $G=\sum_{i<m} b_i X^i$, the result is
+[`trace_criterion_closed`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceDifferent.lean),
+
+$$
+Rb\equiv0\pmod D\quad\Longleftrightarrow\quad
+\delta G\in D\,\mathbb Z[X]/(\Phi_P).
+$$
+
+In particular, with $D=P$ the [slot tests](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxDifferent.lean)
+are exactly $\beta^k(a+b\beta)=0$ and $\delta a=\delta b=0$
+modulo $P$. At the [ordinary series addresses](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceDifferent.lean),
+`different_address_closed` gives the unique address for each
+nonzero array with those properties in the integral layout.
+The converse `different_point_closed` proves them for the pair
+decoded at every occupied address.
+
+### The two roots and the signed trace quotient
+
+Suppose $P\mid t^k$, and let $r$ be the lifted root. The
+[split support theorem](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceSplit.lean)
+holds for an arbitrary integer matrix. A column pair lies in the
+lattice exactly when $a+rb$ lies in the dual and $a+(1-r)b$ vanishes
+modulo $P$. In the reverse direction, subtract the images under the
+matrix to get $(1-2r)Rb=0$ modulo $P$. Since $(2r)^k=0$ modulo $P$,
+the finite geometric sum cancels $1-2r$. This also works at even $P$.
+
+For the [Ramanujan matrix](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxBranches.lean)
+the result for each slot is
+
+$$
+\delta(a+rb)\equiv0,\qquad a+(1-r)b\equiv0\pmod{PO}.
+$$
+
+The [ordinary conductor theorems](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTraceDifferent.lean)
+`branch_address_closed` and `branch_point_closed` prove the same
+enumeration and decoding laws in this form.
+
+There is also an [exact division proof](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticTraceExact.lean)
+for each slot of two supported arrays. Taking the auxiliary divisor
+to be one in the expansion proves divisibility by $P^2$. Once the
+division is exact, its signed quotient can be reduced modulo any
+positive integer. In particular its digit modulo four is available
+even though $4\nmid2310$. The [sum with odd weights](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPhase.lean)
+has the same parity for all choices of signs. The theorem
+[`signed_table_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTracePhase.lean)
+proves exact division and identifies this parity with the exponent
+in the actual table at any two occupied addresses.
+
+These are arithmetic statements. The comparison with the finite
+vacuum still needs to derive both local tests from integrality at
+all finite places, justify the trace phase of the Heisenberg action
+and account for the finite components of moved frames.
 
 ## Open steps for the theta construction
 

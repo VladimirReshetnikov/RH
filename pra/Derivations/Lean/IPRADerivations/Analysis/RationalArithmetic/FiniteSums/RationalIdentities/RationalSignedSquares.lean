@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalSignedColumn
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalSignedInteger
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalDotBound
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSignedCommonDenominator
@@ -21,12 +22,6 @@ open RationalSignedCommonDenominator (sum_normalize)
 open GaussianRationalSyntheticBounds (natCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {a : PTm n}
-
-def encode (f : ZB) : PTm 2 := integerCode ⟨f.pos,f.neg⟩
-
-theorem encode_at (f : ZB) (i x : PTm n) :
-    inst2 (encode f) i x = integerCode (f.val i x) := by
-  simp only [encode,inst2,subst_integerCode,ZT.subst,ZB.val]
 
 theorem encode_nat {z : ZT n} (h : Γ ⊢[PRAAx] ZT.eq z (ZT.ofNat a)) :
     Γ ⊢[PRAAx] integerCode z ≐ natCode a :=
