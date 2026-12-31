@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGeneratorFilling
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianStackedApproximation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGeneratorClass
 
 /-! A uniform entry error on the filled class rows gives a squared
 length error for each new column and a single determinant error for

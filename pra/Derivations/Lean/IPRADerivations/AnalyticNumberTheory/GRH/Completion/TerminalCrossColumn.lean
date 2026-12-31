@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianColumnEnergyBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossStack
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossTest
 
@@ -19,20 +20,17 @@ open GaussianGammaCanonicalExponent (constantF)
 open GaussianNameBounds (U subst_U)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalConjugation (point_bound)
-open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (bounded squaredTolerance qnormSq qnormSq_canonical subst_squaredTolerance subst_bounded)
+open GaussianRationalMetric (bounded squaredTolerance subst_squaredTolerance subst_bounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticBounds (natCode add_monotone)
-open RationalAlgebra (multiply_commutative)
 open RationalArgmin (rationalLE rationalLE_congr transitive reflexive subst_rationalLE)
 open RationalArithmetic (add multiply subst_add subst_multiply)
-open RationalFiniteSum (sum_monotone sum_well_formed termwiseLE)
+open RationalFiniteSum (sum_well_formed)
 open RationalGaussianEmbedding (embed subst_embed)
-open RationalNormalForm (normalize_fixed_point normalize_well_formed)
-open RationalSumConstants (constantBody multiply_one_right sum_constant term_constant)
+open RationalNormalForm (normalize_fixed_point)
 open TerminalCrossPolynomial (value subst_value)
 open TerminalCrossStack (stack block at_stack identity)
-open TerminalRowGramDiagonal (diagonalValue normBody norm_body_at)
+open TerminalRowGramDiagonal (diagonalValue)
 open TerminalSourceShortNorm (sourceShortNorm source_short_norm_at)
 open TerminalWeightedGramNamedCovolume (singleData subst_singleData)
 
@@ -52,28 +50,7 @@ ipra_subst entries [subst_lt,subst_bounded,subst_value,subst_cell,Syn.subst_shif
 ipra_subst test [subst_rationalLE,subst_add,subst_multiply,subst_squaredTolerance,subst_fraction,
   subst_unit,subst_singleData,subst_U]
 
-theorem term (X i t A B : PTm n) (h : Γ ⊢[PRAAx] bounded (cell X t i) A B) :
-    Γ ⊢[PRAAx] rationalLE (inst2 (normBody w) t (pairT X (pairT zero (pairT i i))))
-      (squaredTolerance A B) := by
-  have value := norm_body_at (Γ := Γ) w X zero i t
-  simp only [inst2,PTm.subst_succ,PTm.subst_zero] at value
-  have eq := value.eqTrans ((multiply_commutative _ _).eqTrans
-    (multiply_one_right _ (qnormSq_canonical _)))
-  exact rationalLE_congr eq.eqSymm (.eqRefl _) h
-
-theorem sum (X h i A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
-    (rows : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift h) ⟶
-      bounded (cell (Syn.shift X) (var 0) (Syn.shift i)) (Syn.shift A) (Syn.shift B))) :
-    Γ ⊢[PRAAx] rationalLE (diagonalValue w X h zero i)
-      (multiply (squaredTolerance A B) (fraction h one)) := by
-  have bound := sum_constant (Γ := Γ) h (squaredTolerance A B)
-    (normalize_well_formed _ _ (positive_product _ _ hB hB))
-  refine rationalLE_congr (.eqRefl _) bound
-    (sum_monotone (normBody w) constantBody h (pairT X (pairT zero (pairT i i))) _ ?_)
-  unfold termwiseLE
-  ipra_enter [ht]
-  rw [term_constant]
-  exact term _ _ _ _ _ (rows.allOpen.wk.impE ht)
+export GaussianColumnEnergy (term sum)
 
 theorem cap (left : Bool) (P d h k i z A B : PTm n)
     (hi : Γ ⊢[PRAAx] lt i k) (hB : Γ ⊢[PRAAx] le one B)

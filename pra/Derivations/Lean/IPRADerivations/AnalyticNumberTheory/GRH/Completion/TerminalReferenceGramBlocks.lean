@@ -21,7 +21,7 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open RationalRowSpanGaussianEmbedding (matrix matrix_shape subst_matrix)
 open TerminalGeneratorFilling (filled subst_filled)
 open TerminalSourceShortNorm (stacked_row_at)
-open private row_index_lt from IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceShortNorm
+open private row_index_lt from IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianStackedNorm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

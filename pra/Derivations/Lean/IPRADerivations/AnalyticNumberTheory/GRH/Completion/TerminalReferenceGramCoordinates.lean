@@ -18,7 +18,7 @@ open GaussianRationalFiberVandermonde (table table_shape table_lookup subst_tabl
 open GaussianRationalRowElimination (shape rowDot nullRows null_at subst_shape subst_nullRows subst_dotData dot_body_at)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianScalarColumnSelection (cell_congr)
-open private row_index_lt from IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceShortNorm
+open private row_index_lt from IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianStackedNorm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

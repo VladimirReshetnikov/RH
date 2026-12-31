@@ -3597,6 +3597,27 @@ is the actual translated point. To apply the reduction there, justify
 the transport to the representative or retain the full translated
 response in the [general packet test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPacketSources.lean).
 
+### A uniform bound for auxiliary columns
+
+Write $G$ for the group order and $N$ for the number of coordinates
+before filling. At every embedding the [direct entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDirectBound.lean)
+is a sum of $G$ products. The common image bound $H$ on both
+factors gives the entry bound $GH^2$ without using the translation
+support. Each row of the filling matrix has $N$ entries of modulus
+at most $K$. The resulting bound per filled entry is $NKGH^2$.
+
+With $b$ rows in each of $c$ blocks, the
+[stacked squared column norm](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianStackedBound.lean)
+is at most
+$$
+  bc\,(NKGH^2)^2.
+$$
+One [numerical comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDirectGram.lean)
+therefore covers the auxiliary suffix at every embedding. For columns
+supported on just one block, the
+[one-block estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisShortUpper.lean)
+can avoid the factor $c$ when the required correspondence holds.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

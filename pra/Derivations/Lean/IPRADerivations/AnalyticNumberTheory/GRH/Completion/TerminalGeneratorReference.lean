@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGeneratorFilling
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianStackedApproximation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGeneratorClass
 
 /-! A finite reference table at an embedding label. Read the scaled
 source images directly, with no polynomial reconstruction or root

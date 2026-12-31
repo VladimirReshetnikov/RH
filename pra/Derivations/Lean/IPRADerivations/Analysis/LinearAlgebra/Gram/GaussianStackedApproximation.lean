@@ -1,4 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGeneratorClass
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianStackedNorm
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianApproximation
+import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
+import IPRADerivations.Analysis.RationalArithmetic.Spans.Membership.RationalRowSpanGaussianEmbedding
+
 
 /-! A rectangular filling matrix acts on each labelled class block.
 Only its rational entries are bounded. The same exact filling is

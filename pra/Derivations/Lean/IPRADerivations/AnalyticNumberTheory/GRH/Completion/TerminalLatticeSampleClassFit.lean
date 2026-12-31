@@ -26,7 +26,7 @@ open TerminalGeneratorFilling (filling line subst_line filled subst_filled subst
 open TerminalReferenceGram (coordinates coordinate_at subst_coordinates)
 open TerminalSourceShortNorm (classRows stacked_row_at)
 open TerminalGramConjugation (at_sum body_at)
-open private row_index_lt from IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceShortNorm
+open private row_index_lt from IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianStackedNorm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

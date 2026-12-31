@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,353 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,357 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2192,6 +2192,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalPointClearing`](Gram/RationalPointClearing.lean) | Gram matrices | Theorems `point_cleared_multiple` and `code_cleared` give a positive common denominator and integrality after clearing at every local index. |
 | [`Analysis/LinearAlgebra/Gram/RationalTwoFullMarks`](Gram/RationalTwoFullMarks.lean) | Gram matrices | Theorems `full_level`, `full_rows` and `forget_rows` give a comparison with just the two full row conditions, containing the principal level for the product of the two primes. |
 | [`Analysis/LinearAlgebra/Gram/RationalAdditionalRows`](Gram/RationalAdditionalRows.lean) | Gram matrices | Theorem `test_additional_rows` splits the three-mark comparison into a two-prime search and one row test on the resulting matrix. |
+| [`Analysis/LinearAlgebra/Gram/GaussianStackedNorm`](Gram/GaussianStackedNorm.lean) | Gram matrices | Theorem `source_short_norm_at` equates the sum of block energies in the induced metric to the actual Gram diagonal on stacked products. Theorem `source_short_norm_le_class_count` scales a uniform block bound by the number of blocks. |
+| [`Analysis/LinearAlgebra/Gram/GaussianStackedApproximation`](Gram/GaussianStackedApproximation.lean) | Gram matrices | Theorem `rows` transports the approximation and reference bounds through a common rectangular rational matrix and stacks the resulting blocks. |
+| [`Analysis/LinearAlgebra/Gram/GaussianColumnEnergyBound`](Gram/GaussianColumnEnergyBound.lean) | Gram matrices | Theorems `sum` and `natural` bound a unit-weight Gram diagonal by the row count times the squared entry bound. |
+| [`Analysis/LinearAlgebra/Gram/GaussianStackedBound`](Gram/GaussianStackedBound.lean) | Gram matrices | Theorem `stacked` bounds one Gram diagonal of a stack of rectangular matrix products using only the corresponding column of each input block. |
 | [`Analysis/LinearAlgebra/Gram/RationalQuadraticAction`](Gram/RationalQuadraticAction.lean) | Gram matrices | Theorems `normAction_iff`, `normAction_add` and `normAction_mul` give a faithful rational matrix action of quadratic pairs, for arbitrary parameters. |
 | [`Analysis/LinearAlgebra/Gram/RationalQuadraticBlockProduct`](Gram/RationalQuadraticBlockProduct.lean) | Gram matrices | Theorems `action_sum` and `action_mul` extend the representation to sums and products of rectangular arrays. |
 | [`Analysis/LinearAlgebra/Gram/RationalQuadraticRead`](Gram/RationalQuadraticRead.lean) | Gram matrices | Theorems `read_first_iff` and `normAction_of_first` recover the two coefficients from an integral first column and companion commutation. |
