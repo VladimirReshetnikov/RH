@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 2,011 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 2,012 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1394,6 +1394,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPieceUnit`](ModularArithmetic/MatrixTuples/PackedPieceUnit.lean) | Power trace signatures | For prime p, `unimodular_of_frameTest` corrects a packed inverse modulo pᵏ with k ≥ 1 to an exact p-integral inverse of a p-integral matrix. For a shear piece member, `shearPiece.unit_of_residue` transfers invertibility modulo p to the scaled code modulo p⁵ᵃ⁺¹. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCayleyLift`](ModularArithmetic/MatrixTuples/PackedCayleyLift.lean) | Matrix tuples | Theorems `cayley_lift` and `cayley_product` factor a lifted invertible residue matrix at a sufficiently large prime and recover the original code by multiplying in the residue ring. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCayleyFactors`](ModularArithmetic/MatrixTuples/ColumnCayleyFactors.lean) | Matrix tuples | Theorem `slot_factors` supplies the two rational factors at each place for both primes of a simultaneous tuple under the size and prime bounds. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSlots`](ModularArithmetic/MatrixTuples/ColumnResidueSlots.lean) | Matrix tuples | Theorems `tuple_isometry` and `tuple_read` lift a valid tuple of invertible matrices through a supplied family of projectors and recover each matrix in column order. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitTest`](ModularArithmetic/MatrixTuples/PackedSplitTest.lean) | Power trace signatures | For prime p and an in-range row of a split table, `splitPass_iff` characterizes a match for p-integral K by the mark, scaled integrality, piece test and signature read from the code. For well-formed K, `splitPass.integral` recovers p-integrality from these tests. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitBit`](ModularArithmetic/MatrixTuples/PackedSplitBit.lean) | Power trace signatures | For prime p, an in-range row of a split table and p-integral K invertible modulo p, `splitBit_match` equates a match with passing the record tests including invertibility of the scaled code. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplitCount`](ModularArithmetic/MatrixTuples/PackedSplitCount.lean) | Power trace signatures | For a split table, prime p and p-integral K, `splitCount_of_hit` shows that acceptance by any in-range record forces the sum of the acceptance bits to be one. |

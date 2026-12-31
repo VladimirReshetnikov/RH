@@ -29924,3 +29924,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSlotProduct
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSlotAction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPointTwoPrimes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryTwoPrimes
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSlotLift
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLocalIsometryProduct
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOneFactorReading
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSlotTable
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSlotTableAction
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnResidueSlots
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQuerySlotLifts

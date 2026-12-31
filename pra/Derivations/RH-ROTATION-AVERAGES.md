@@ -3244,12 +3244,34 @@ as $X$ when $LS\equiv L$ and as zero when $LS\equiv0$.
 [Passing through the inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwiningAt.lean)
 gives the [two actions](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSlotAction.lean)
 of the isometry, the small transform and the identity respectively.
-We still need to assemble the product over the actual places.
 Once the two isometries at each prime are known, the
 [two-prime program](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointTwoPrimes.lean)
 already gives the two points for the
 [translated observation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwoPrimes.lean)
 and reads back each supplied matrix.
+
+### One trace isometry per tuple
+
+At a place with projector $S_i$, [multiply the two lifted factors](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSlotLift.lean)
+in the order of the local factorization. On each selected row the
+product acts by $A_i$, even if $I+A_i$ is singular modulo $p$.
+Form the [ordered product](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSlotTable.lean)
+over the entire tuple. It remains an [integral isometry at the prime](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLocalIsometryProduct.lean).
+
+If $L S_i\equiv[i=j]L$ and $L S_i^\dagger\equiv0$ for every $i$,
+the product before $j$ fixes $W=I\otimes L$. At $j$ we can multiply
+this congruence by $A_j$ because $A_j$ is integral at $p$. The
+[remaining factors](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOneFactorReading.lean)
+again fix $W$. Thus the [same isometry](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSlotTableAction.lean)
+$B$ satisfies $WB\equiv A_jW$ for every such row. For a
+[tuple of invertible matrices](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnResidueSlots.lean)
+the reduction of $A_j$ recovers the requested column code.
+
+Given projector families at the two principal primes, the
+[ordinary query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySlotLifts.lean)
+now assigns a point to each group element and a translated observation
+to each pair. It remains to supply these families, verify their actions
+at the actual labels and identify the resulting class transitions.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

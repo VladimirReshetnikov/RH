@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,311 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,316 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -286,6 +286,11 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalSlotSkew`](Gram/RationalSlotSkew.lean) | Gram matrices | Theorems `slot_skew_hit` and `slot_skew_zero` read a skew parameter on rows which kill the adjoint projector. |
 | [`Analysis/LinearAlgebra/Gram/RationalSlotProduct`](Gram/RationalSlotProduct.lean) | Gram matrices | Theorems `slot_of_conjugates`, `slot_product` and `slot_product_rows` combine a conjugate pair with another projector. Theorem `selected_copies` lifts a selector to repeated copies. |
 | [`Analysis/LinearAlgebra/Gram/RationalSlotAction`](Gram/RationalSlotAction.lean) | Gram matrices | Theorems `slot_hit` and `slot_miss` show that the lifted isometry acts by the small Cayley transform at the selected residue row and by the identity at the other rows killing the adjoint. |
+| [`Analysis/LinearAlgebra/Gram/RationalSlotLift`](Gram/RationalSlotLift.lean) | Gram matrices | Theorems `lift_isometry`, `lift_hit` and `lift_miss` multiply the two lifted Cayley factors, recover the prescribed matrix at the selected row and fix the other rows that kill the adjoint. |
+| [`Analysis/LinearAlgebra/Gram/RationalLocalIsometryProduct`](Gram/RationalLocalIsometryProduct.lean) | Gram matrices | Theorem `local_isometry_product` shows that a finite ordered product of trace isometries integral at the given prime has both properties. |
+| [`Analysis/LinearAlgebra/Local/RationalOneFactorReading`](Local/RationalOneFactorReading.lean) | Local matrices | Theorem `one_factor_reading` reads a product modulo a prime power when all but one factor fix the given rows and the desired action is locally integral. |
+| [`Analysis/LinearAlgebra/Gram/RationalSlotTable`](Gram/RationalSlotTable.lean) | Gram matrices | Theorems `slot_size` and `slot_row` read the dimension and individual factors from the program for a simultaneous lift. |
+| [`Analysis/LinearAlgebra/Gram/RationalSlotTableAction`](Gram/RationalSlotTableAction.lean) | Gram matrices | Theorems `slot_table_isometry` and `slot_table_read` realize an entire family of local actions by one rational isometry and read any row selecting one place. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointTwoPrimes`](Gram/RationalPointTwoPrimes.lean) | Gram matrices | Theorem `two_prime_isometric` packages two isometries as a single point. Theorems `two_prime_left`, `two_prime_right` and `two_prime_other` read the two matrices and the identity elsewhere. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |
 | [`Analysis/LinearAlgebra/Local/RationalRestrictionCorrection`](Local/RationalRestrictionCorrection.lean) | Local restrictions | The bound `restriction_of_scaled_correction` charges a local denominator only in the dimensions needed to factor the correction on the saturated input space. |
