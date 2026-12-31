@@ -142,12 +142,23 @@ theorem pack_residue_matrix (K M N w : PTm n)
   exact (dg_idx idx.eqSymm).eqTrans
     (entry_dB (Common.pos_of_one_le (Common.one_le_mul K' K' hk hk)) t w').eqSymm
 
+theorem pack_residues_iff (A B : QBody) (K M N x y : PTm n) (hk : Γ ⊢[PRAAx] le one K) :
+    Γ ⊢[PRAAx] Fm.iff (packResidues A K M N x ≐ packResidues B K M N y)
+      (rectMod A B K M N x y) := by
+  refine .iffI ?_ (.impI (pack_residues_eq A B K M N x y hk.wk .hyp0))
+  ipra_enter [e] with [hk]
+  refine rect_mod_trans A residueMatrix B _ _ _ _ _ _ (pack_residues A K M N x hk).andE₂
+    (rect_mod_symm _ _ _ _ _ _ _ ?_)
+  ipra_rw [e] using [subst_rectMod,subst_residueArgs]
+  exact (pack_residues B K M N y hk).andE₂
+
 #print axioms subst_residueArgs
 #print axioms subst_packResidues
 #print axioms residue_matrix_at
 #print axioms pack_residues_at
 #print axioms pack_residues
 #print axioms pack_residues_eq
+#print axioms pack_residues_iff
 #print axioms pack_residue_matrix
 
 end LeanProofs.IPRA.QBody

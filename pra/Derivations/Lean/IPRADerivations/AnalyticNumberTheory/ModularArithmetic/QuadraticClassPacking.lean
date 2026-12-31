@@ -39,16 +39,9 @@ theorem local_word_at (A : QBody) (K M N x p : PTm n) (hk : Γ ⊢[PRAAx] le one
     (rect_mod_restrict _ _ _ _ _ _ _ _ hk (part_dvd p K) r.andE₂)
 
 theorem local_word_iff (A B : QBody) (K M N x y : PTm n) (hk : Γ ⊢[PRAAx] le one K) :
-    Γ ⊢[PRAAx] Fm.iff (localWord A K M N x ≐ localWord B K M N y) (localRect A B K M N x y) := by
-  have h := patch_rect_iff A B K M N x y hk
-  refine .iffI ?_ (.impI (pack_residues_eq _ _ _ _ _ _ _ hk.wk (h.wk.iffMp Prf.hyp0)))
-  ipra_enter [e] with [hk,h]
-  have a := pack_residues (patch A) K M N (pairT K x) hk
-  refine h.iffMpr (rect_mod_trans _ residueMatrix _ _ _ _ _ _ _ a.andE₂
-    (rect_mod_symm _ _ _ _ _ _ _ ?_))
-  unfold localWord at e
-  ipra_rw [e] using [subst_rectMod,subst_residueArgs]
-  exact (pack_residues (patch B) K M N (pairT K y) hk).andE₂
+    Γ ⊢[PRAAx] Fm.iff (localWord A K M N x ≐ localWord B K M N y) (localRect A B K M N x y) :=
+  (pack_residues_iff (patch A) (patch B) K M N (pairT K x) (pairT K y) hk).iffTrans
+    (patch_rect_iff A B K M N x y hk).iffSymm
 
 #print axioms subst_localWord
 #print axioms local_word_bound

@@ -2037,16 +2037,83 @@ clearing factors. Several tables may represent the same double
 coset, and an arbitrary solution of the congruences need not
 come with a lift to a unitary matrix over the local field.
 
+### Enumerating the admissible translations
+
+For fixed $T,P,U,V,a,L,H,K$ let $D_m=K^{2m^2\varphi(P)}$.
+[Scan the rectangle](Lean/IPRADerivations/Foundations/FilteredPairs.lean)
+in order of $bD_V+c$, where $b<D_U$ and $c<D_V$. Retain a pair
+when the [primitive recursive test](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxTranslationBit.lean)
+for both unitary identities is nonzero. These are precisely the
+[full regular inverse identities](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxTranslationRows.lean)
+on the decoded matrices. A constant column is one of the columns
+of the regular matrix, and the remaining columns follow by
+multiplication by the powers of the generator.
+
+[Rank and selection](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxTranslationList.lean)
+give inverse maps between retained pairs and the interval of
+length $N=$ `translationCount`. The [scaled identities](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxTranslationIdentity.lean)
+$L I_U,H I_V$ supply a distinguished index and prove
+$1\le N\le D_U D_V$. This includes $K=1$ and requires no division
+by the clearing factors.
+
+For any admissible prime-dependent family,
+[`translation_quotient_closed`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxTranslationQuotient.lean)
+gives the unique index with the same two regular actions at every
+prime power of $K$. In particular equality of the actions recovers
+the stored coefficients by [reading the first column of each block](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTargetWord.lean).
+At the ordinary working modulus,
+[`listed_translation_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTranslationList.lean)
+uses any index below $N$ to obtain both column estimates and the
+occupied-pair character formulas for its decoded representative.
+
+### Bounding a refinement at principal level
+
+Use a separate level $K$ here. Denominator factors in the working
+modulus for character estimates would change the cost of counting.
+The [maximal-level argument](../../grh/Lean/grh/src/New/UpperBound/Size/ClassCount.lean)
+uses a short basis with Gram matrix $G$ and an approximation $X$
+to the inverse change of basis. The integral matrices $G$ and
+$R=GX$ determine the maximal-level class. A
+[principal-level refinement](../../grh/Lean/grh/src/New/UpperBound/Size/Estimates.lean)
+also records the reduction of a local invertible action.
+
+Write $f=\varphi(P)$ and let $U$ be the matrix size. The following
+sufficient conditions on a filtered list are expressed in iPRA.
+
+* Each row carries two integral matrices $G,R$. Every signed
+  component of every quadratic power-basis coefficient has absolute
+  value at most $b$.
+* Each row carries local regular actions $A_i,B_i$ with
+  $A_iB_i=B_iA_i=I$ modulo each prime power of $K$.
+* Two retained rows with identical $G,R$ and $B_i A_j\equiv I$
+  at these prime powers have the same index.
+
+For $c=2b+1$, [reduction modulo $c$](Lean/IPRADerivations/Algebra/QuadraticRectangleBound.lean)
+recovers the signed components without ambiguity. The
+[two matrices](Lean/IPRADerivations/Algebra/QuadraticRectanglePair.lean)
+cost $4 f U^2$ base-$c$ digits. The [principal test](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPrincipalRefinement.lean)
+is equivalent to $A_i\equiv A_j$. Hence the
+[refinement costs](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTargetCount.lean)
+only $2 f U^2$ base-$K$ digits. The
+[filtered row count](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRefinedCount.lean)
+is bounded by
+$$
+c^{4 f U^2} K^{2 f U^2}.
+$$
+[`residue_class_bound_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftResidueCount.lean)
+bounds this count by $2^{X_0^{30}}$ when the corresponding sum of
+binary lengths times the two exponents is at most $X_0^{30}$.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
-are representatives of double cosets. The
-[standard-level class bound](../../grh/Lean/grh/src/New/UpperBound/Size/ClassCount.lean)
-uses a short basis with Gram matrix $G$ and an approximation $X$
-to the inverse change of basis. The bounded integral matrices
-$G$ and $GX$ determine the class. Relate the residue words to
-representatives covering the required levels, justify the clearing
-factors and verify independence of the choices. Check the final
+are representatives of double cosets. Construct rows covering those
+points and prove the three conditions above. In particular the
+geometric estimates bound the conjugates of $G,R$. Derive sufficient
+coefficient bounds in the chosen basis and check the binary size
+inequality, or use a packing argument in the embedding coordinates.
+Relate those representatives to the translation list, justify the
+clearing factors and verify independence of the choices. Check the final
 block lift as well. The additive translations in the kernel sum
 are separate inputs. Show that the finite pairing of the adelic
 inputs is represented by the computed turn modulo integers, using

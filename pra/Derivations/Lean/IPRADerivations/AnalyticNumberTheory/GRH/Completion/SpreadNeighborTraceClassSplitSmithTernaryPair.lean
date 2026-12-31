@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BlockCoordinates
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithTernaryCM
 
 /-! Encode the two ternary blocks as one bounded argument for
@@ -39,7 +40,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 
 variable {p k q l t : PTm n}
 
-open LeanProofs.IPRA.Foundations.FiniteSetExponential (pair_lt pair_fst pair_snd)
+open LeanProofs.IPRA.Foundations.FiniteSetExponential (pair_lt)
 
 def pairSize (s e : PTm n) := size (halfRank s e) * size (halfRank s e)
 def pairLabel (s e p k q l i : PTm n) :=
@@ -53,11 +54,7 @@ theorem pair_bound (s e p k q l i : PTm n) :
     Γ ⊢[PRAAx] lt (pairLabel s e p k q l i) (pairSize s e) :=
   pair_lt (word_lt _ _) (word_lt _ _)
 
-theorem unpack_label (u : Γ ⊢[PRAAx] lt U N) (v : Γ ⊢[PRAAx] lt V N)
-    (h : Γ ⊢[PRAAx] X*N+U ≐ Y*N+V) : Γ ⊢[PRAAx] X ≐ Y ⋏ U ≐ V := by
-  have b := Common.pos_of_one_le (le_trans (Common.one_le_succ _) u)
-  exact .andI ((pair_fst b u).eqSymm.eqTrans ((congrAp2 quoF h (.eqRefl _)).eqTrans (pair_fst b v)))
-    ((pair_snd b u).eqSymm.eqTrans ((congrAp2 remF h (.eqRefl _)).eqTrans (pair_snd b v)))
+export LeanProofs.IPRA.Foundations.BlockCoordinates (unpack_label)
 
 def pairArgs (s e p k q l : PTm n) := pairT (pairT s e) (pairT (pairT p k) (pairT q l))
 ipra_subst pairArgs

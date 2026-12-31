@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 521 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 524 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -284,6 +284,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/QuadraticCongrRestriction`](QuadraticCongrRestriction.lean) | Quadratic orders | Theorems `congr_restrict` and `scaled_congr_restrict` reduce a quadratic congruence modulo a positive integer to any divisor, leaving the scale fixed. |
 | [`Algebra/QuadraticRectangleMod`](QuadraticRectangleMod.lean) | Quadratic orders | Theorem `rect_mod_restrict` reduces the entrywise congruence of two rectangular arrays over a quadratic order to a divisor of the modulus. |
 | [`Algebra/QuadraticResiduePacking`](QuadraticResiduePacking.lean) | Quadratic orders | Theorems `pack_residues` and `pack_residue_matrix` encode a rectangular array modulo K by one base K² digit per cell and recover every word in range. |
+| [`Algebra/QuadraticRectangleBound`](QuadraticRectangleBound.lean) | Quadratic orders | Theorem `rect_equal_of_mod` recovers exact equality of two arrays with signed components bounded by b from congruence modulo 2b+1. |
+| [`Algebra/QuadraticRectanglePair`](QuadraticRectanglePair.lean) | Quadratic orders | Theorems `pack_pair_bound` and `pack_pair_iff` encode two M by N quadratic residue matrices in 4MN digits and characterize equality of the resulting labels. |
+| [`Algebra/QuadraticInverseEquality`](QuadraticInverseEquality.lean) | Quadratic orders | Theorem `inverse_rows_iff_rect` identifies the test BC = I modulo K with coefficientwise congruence of A and C when B is a two-sided inverse of A. |
 | [`Algebra/QuadraticPrincipalMultiple`](QuadraticPrincipalMultiple.lean) | Quadratic orders | Theorems `principal_multiple` and `principal_quotients` cancel a common positive factor in a principal test and recover exact factors from a test at a multiple of the norm. |
 | [`Algebra/QuadraticInterpolation`](QuadraticInterpolation.lean) | Quadratic orders | Theorems `mix_at` and `mix_dot` evaluate a weighted sum of two quadratic columns at an entry and against an integer row. |
 | [`Algebra/QuadraticInterpolationBranches`](QuadraticInterpolationBranches.lean) | Quadratic orders | Theorems `mix_left` and `mix_right` separate a principal test using an idempotent modulo K. |
