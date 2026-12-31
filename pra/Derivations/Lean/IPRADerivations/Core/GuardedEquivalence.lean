@@ -22,6 +22,13 @@ theorem iffImpUnder (h : φ :: Γ ⊢[Ax] Fm.iff ψ χ) :
     (.impI (.impI ((e.wk.wk.impE hyp0).iffMp (hyp1.impE hyp0))))
     (.impI (.impI ((e.wk.wk.impE hyp0).iffMpr (hyp1.impE hyp0))))
 
+theorem iffAndUnder (h : φ :: Γ ⊢[Ax] Fm.iff ψ χ) :
+    Γ ⊢[Ax] Fm.iff (φ ⋏ ψ) (φ ⋏ χ) := by
+  have e := Prf.impI h
+  exact .iffI
+    (.impI (.andI hyp0.andE₁ ((e.wk.impE hyp0.andE₁).iffMp hyp0.andE₂)))
+    (.impI (.andI hyp0.andE₁ ((e.wk.impE hyp0.andE₁).iffMpr hyp0.andE₂)))
+
 theorem iffCasesLeft (p : Γ ⊢[Ax] φ) (h : Γ ⊢[Ax] Fm.iff ψ χ) :
     Γ ⊢[Ax] Fm.iff ψ ((φ ⟶ χ) ⋏ ((φ ⟶ Fm.bot) ⟶ θ)) :=
   .iffI (.impI (.andI (.impI (h.wk.wk.iffMp hyp1)) (.impI (.botE _ (hyp0.impE p.wk.wk)))))
@@ -40,6 +47,7 @@ theorem iffAllImpAnd (A B C : Fm T (n+1)) :
 
 #print axioms iffAllImpAnd
 #print axioms iffImpUnder
+#print axioms iffAndUnder
 #print axioms iffCasesLeft
 #print axioms iffCasesRight
 

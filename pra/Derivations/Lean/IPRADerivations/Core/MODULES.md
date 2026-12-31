@@ -87,7 +87,7 @@ The following modules in `Core/` were added after the main table above:
 |---|---|
 | [`Core/AlgebraTactics`](AlgebraTactics.lean) | Proof-producing algebraic simplification and ring tactics in iPRA. |
 | [`Core/BinderTactics`](BinderTactics.lean) | Automation for pushing substitutions and hypotheses across binders. `Prf.allSwapImp` exchanges the two premises of a universal implication. `Prf.allImpAllIff` moves a premise through a second universal binder. |
-| [`Core/GuardedEquivalence`](GuardedEquivalence.lean) | Theorem `Prf.iffImpUnder` proves an equivalence under a shared premise. The rules `iffCasesLeft` and `iffCasesRight` select the applicable conditional using a proof or refutation. Theorem `iffAllImpAnd` distributes a guarded universal quantifier over a conjunction. |
+| [`Core/GuardedEquivalence`](GuardedEquivalence.lean) | Theorems `Prf.iffImpUnder` and `Prf.iffAndUnder` use the shared premise of an implication or conjunction to prove an equivalence. The rules `iffCasesLeft` and `iffCasesRight` select the applicable conditional using a proof or refutation. Theorem `iffAllImpAnd` distributes a guarded universal quantifier over a conjunction. |
 | [`Core/BlockRepeat`](BlockRepeat.lean) | Repeated-block summation and indexing lemmas. |
 | [`Core/EvalTactics`](EvalTactics.lean) | Numeral and ground-term evaluation tactics. |
 | [`Core/InductTactics`](InductTactics.lean) | Quantifier-free induction automation helpers. |

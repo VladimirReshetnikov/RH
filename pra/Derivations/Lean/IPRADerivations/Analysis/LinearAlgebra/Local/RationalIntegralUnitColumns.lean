@@ -24,7 +24,7 @@ open RationalBlockSchur (blk blk_at)
 open RationalDivision (rationalEq_of_eq)
 open RationalIntegralBlocks (integerBasis subst_integerBasis)
 open RationalKroneckerProduct (kron_quo_lt)
-open RationalLocalDefect (integralRect_subMat)
+open RationalBlockMatrices (subMat subst_subMat subMat_at)
 open RationalMatrixAlgebra
 open RationalPrimeSumFloor (subst_atLeast floor_of_equal)
 open RationalStarAlgebraTraceForm (stdCol subst_stdCol)
@@ -43,18 +43,37 @@ theorem integralUnitColumns_at (cols : Γ ⊢[PRAAx] integralUnitColumns p A u v
     Γ ⊢[PRAAx] integralRect p (matMul A (stdCol (v*h) (j*h)) (u*h) (v*h) one) (u*h) one := by
   ipra_elim cols at j with [hj] using [integralUnitColumns,subst_integralRect,subst_matMul,subst_stdCol]
 
+theorem subMat_bound {r c m k M K : PTm n} {s : ZT n}
+    (hp : Γ ⊢[PRAAx] prime p) (hr : Γ ⊢[PRAAx] le (r+m) M) (hc : Γ ⊢[PRAAx] le (c+k) K)
+    (val : Γ ⊢[PRAAx] bound p A M K s) : Γ ⊢[PRAAx] bound p (subMat A r c m k) m k s := by
+  unfold bound boundRow
+  ipra_enter [hi,hj] with [hp,hr,hc,val] using [subst_prime,subst_bound,subst_atLeast,subst_cell,
+    subst_subMat]
+  refine floor_of_equal _ _ _ _ hp (rationalEq_of_eq (subMat_at _ _ _ _ _ _ _ hi hj)) ?_
+  exact cell_bound val (lt_of_lt_of_le (Order.add_lt_add_left _ hi) hr)
+    (lt_of_lt_of_le (Order.add_lt_add_left _ hj) hc)
+
+theorem block_bound_of_unit_value {s : ZT n} (hp : Γ ⊢[PRAAx] prime p)
+    (basis : Γ ⊢[PRAAx] integerBasis E h) (hh : Γ ⊢[PRAAx] le one h)
+    (unit : Γ ⊢[PRAAx] matEq a (stdCol h zero) h one)
+    (reg : Γ ⊢[PRAAx] isBlockAlgMat E a u v h A)
+    (hi : Γ ⊢[PRAAx] lt i u) (hj : Γ ⊢[PRAAx] lt j v)
+    (col : Γ ⊢[PRAAx] bound p (matMul A (stdCol (v*h) (j*h)) (u*h) (v*h) one) (u*h) one s) :
+    Γ ⊢[PRAAx] bound p (blk A i j h) h h s := by
+  have c : Γ ⊢[PRAAx] bound p (unitBlockColumn A u v h i j) h one s :=
+    subMat_bound hp (Order.mul_add_le_mul_of_lt hi)
+      (Order.le_of_eq (zero_add one)) col
+  exact regular_bound hp basis (isBlockAlgMat_at reg hi hj)
+    (of_equal hp (unitBlockColumn_coords A hh unit hi hj) c)
+
 theorem block_bound_of_unit_column (hp : Γ ⊢[PRAAx] prime p)
     (basis : Γ ⊢[PRAAx] integerBasis E h) (hh : Γ ⊢[PRAAx] le one h)
     (unit : Γ ⊢[PRAAx] matEq a (stdCol h zero) h one)
     (reg : Γ ⊢[PRAAx] isBlockAlgMat E a u v h A)
     (hi : Γ ⊢[PRAAx] lt i u) (hj : Γ ⊢[PRAAx] lt j v)
     (col : Γ ⊢[PRAAx] integralRect p (matMul A (stdCol (v*h) (j*h)) (u*h) (v*h) one) (u*h) one) :
-    Γ ⊢[PRAAx] bound p (blk A i j h) h h (ZT.ofNat zero) := by
-  have c : Γ ⊢[PRAAx] integralRect p (unitBlockColumn A u v h i j) h one :=
-    integralRect_subMat _ _ _ _ _ _ _ _ (Order.mul_add_le_mul_of_lt hi)
-      (Order.le_of_eq (zero_add one)) col
-  exact regular_bound hp basis (isBlockAlgMat_at reg hi hj)
-    (of_equal hp (unitBlockColumn_coords A hh unit hi hj) (of_integral hp c))
+    Γ ⊢[PRAAx] bound p (blk A i j h) h h (ZT.ofNat zero) :=
+  block_bound_of_unit_value hp basis hh unit reg hi hj (of_integral hp col)
 
 theorem bound_of_unit_columns (hp : Γ ⊢[PRAAx] prime p)
     (basis : Γ ⊢[PRAAx] integerBasis E h) (hh : Γ ⊢[PRAAx] le one h)
@@ -88,6 +107,8 @@ theorem integral_of_unit_columns (hp : Γ ⊢[PRAAx] prime p)
 
 #print axioms subst_integralUnitColumns
 #print axioms integralUnitColumns_at
+#print axioms subMat_bound
+#print axioms block_bound_of_unit_value
 #print axioms block_bound_of_unit_column
 #print axioms bound_of_unit_columns
 #print axioms integral_of_unit_columns

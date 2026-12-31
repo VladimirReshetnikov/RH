@@ -2256,24 +2256,67 @@ The same construction with the rows exchanged supplies the
 reverse transition. The raw matrices $M_i(p)$ themselves need
 not be invertible over the local order.
 
+### Principal transitions from the same frame table
+
+[`principal_classes_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftLevelCover.lean)
+uses the ordinary cofinal and rank assumptions and the certified
+three-prime level $K$. Its concluding [formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingLevelCover.lean)
+bounds the number of labels by $2^{X_0^{30}}$. For a supplied
+table passing the same short-frame tests, each retained row has
+a [retained representative](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicLevelCover.lean)
+of its refined index. The factorization above holds in both
+directions with the additional congruences
+$$
+M_j(p)M_i(p)^{-1}\equiv I\pmod {p^{v_p(K)}}\quad(p\le K).
+$$
+The only matrix inputs are $Y$ and $L$ from the maximal case.
+The level and the support cutoff $D$ may be ordered either way.
+
+For two rows of the same maximal index the selected
+[reference row](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicMaximalReference.lean)
+$r$ is the same. Put $A_i(p)=M_r(p)M_i(p)^{-1}$. Then
+$A_i=A_j(M_jM_i^{-1})$. Both $A_j$ and its inverse are locally
+integral, so [the congruence above](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTransitionLevel.lean)
+is equivalent to $A_i\equiv A_j$ at that precision. This argument
+does not require a supplied action or an integral inverse of $M_i$.
+
+For each $s<U$, [patch](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelApproximation.lean)
+the family $A_i(p)e_{sh}/K$ through $K$ and multiply by $K$.
+The resulting column is globally integral and agrees with the
+original unit column at the required precision. Its
+[base-$K$ code](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelColumn.lean)
+detects agreement at all prime powers dividing $K$. The
+[regular representation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitColumnCongruence.lean)
+extends this test to the entire matrix. The
+[packed word](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelWord.lean)
+has $hU^2$ digits where $h=2f$, with a single possible word at
+$K=1$. The [combined index](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicLevelQuotient.lean)
+agrees exactly for equal maximal labels with principal transition.
+The number of indices is at most
+$$
+(2b+1)^{4fU^2} K^{2fU^2}.
+$$
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
-are representatives of double cosets. Prove that the rational
-local tables cover those points, constructing frames satisfying
-the norm, regularity and local tests. For principal level, use
-the transitions to the computed reference row and prove the
-principal congruence criterion. One possible direct encoding is
-to apply simultaneous approximation to each unit column of
-$k_p/K$ through $K$, multiply the resulting column by $K$, then
-[reduce its entries](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueColumn.lean)
-modulo $K$. This would use $2fU^2$ digits in the tensor basis.
-It remains to verify that the columns are integral, that their
-residues recover the transition modulo every prime power of
-$K$, and that the action agrees with the one used by the kernel.
-Account for any repetitions of geometric classes across different labels.
-Relate the representatives to the translation list, justify
-the clearing factors and verify independence of the choices. Check the final
+are representatives of double cosets. Construct enough rational
+local data and [short frames](../../grh/Lean/grh/src/Lib/Adelic/Reduction/FirstMinimumShortBases.lean)
+to cover these points. Relate the regular matrix tests over each
+rational prime to integral order congruences at all places above
+it, including ramified places.
+
+The [intermediate level](../../grh/Lean/grh/src/New/UpperBound/Size/ShortColumns.lean)
+uses a last-row condition at the additional places.
+[`principalLevel_le_levelX`](../../grh/Lean/grh/src/New/UpperBound/Objects/Columns.lean)
+explains why the full principal condition suffices for an upper
+bound. Different labels may still describe a single class. To use
+the sum one must remove repetitions or prove the correct weights.
+The [change-of-level formula](../../grh/Lean/grh/src/Lib/Adelic/Hecke/ClassSums.lean)
+applies to complete class sums and does not by itself control the
+multiplicity of arbitrary frame labels. Relate the representatives
+to the translation list, justify the clearing factors and verify
+independence of the choices. Check the final
 block lift as well. The additive translations in the kernel sum
 are separate inputs. Show that the finite pairing of the adelic
 inputs is represented by the computed turn modulo integers, using
