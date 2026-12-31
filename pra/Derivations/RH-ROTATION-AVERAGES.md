@@ -3858,6 +3858,19 @@ gives E! ∏ sᵢ^μᵢ ≤ (∏ λᵢ!) (∑ sᵢ)^E, uniformly in the retained
 index. The [underlying multinomial inequality](Lean/IPRADerivations/Combinatorics/Multinomial/MonomialBound.lean)
 allows independent parameters for the weights and the filling.
 
+**Paying for the input and the period.** The [selected source vector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSelectedRate.lean)
+uses the recorded short column. Its size, height and box count must fit
+the cofinal rank, conductor times twist, and initial excess. Charging the
+[cyclic input](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftCharged.lean)
+once costs thirteen of the twenty units already reserved. Increasing
+the period by δ = 32 E ⌈F/x⁶⌉ at every box adds exactly [the number
+of boxes times δ](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftPeriod.lean).
+The [adjusted price](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftAdjusted.lean)
+uses at most four more units while x⁶ δ ≥ 32 EF. The
+[translated table theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTranslatedLift.lean)
+uses the cyclic input price and still requires the matrix and approximation
+tests on both sides.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
