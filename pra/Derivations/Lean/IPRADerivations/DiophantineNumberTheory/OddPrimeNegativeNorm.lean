@@ -32,7 +32,7 @@ def factor (p k m : PTm n) : ZT n :=
 
 ipra_subst factor {l} [ZT.subst_sub,ZT.subst_ofNat,subst_root,subst_primePowerInverse,two]
 
-private theorem denominator_unit (p m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+theorem denominator_unit (p m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (ho : Γ ⊢[PRAAx] neg (p ≐ two)) (hs : Γ ⊢[PRAAx] dvd p (m+one)) :
     Γ ⊢[PRAAx] neg (dvd p (two*two*m)) := by
   have h2 := Common.not_dvd_of_lt Common.one_le_two
@@ -91,6 +91,7 @@ theorem norm_negative (p k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   ipra_lc [realPart,imagPart,seedNorm]
 
 #print axioms subst_factor
+#print axioms denominator_unit
 #print axioms factor_norm
 #print axioms subst_realPart
 #print axioms subst_imagPart

@@ -1697,6 +1697,30 @@ corresponding coefficient of $s$. It evaluates the
 at powers $0,a,P-a,P$. The result concerns individual diagonal entries.
 It does not yet identify the matrices of translated points.
 
+### Compatibility as the modulus grows
+
+The [compatibility theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumNegativeNorm.lean)
+`reduce_entries_closed` works at any positive multiple $N$ of $K$.
+Fix the prime, mask, position and mask argument. The coefficients $A,B$
+computed at $p^{v_p(N)}$ both reduce to the choices at $p^{v_p(K)}$.
+This proves compatibility of the elements themselves, including when
+the smaller precision is zero.
+
+The [iteration lemma](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticRootCompatibility.lean)
+says that if step $i$ preserves the residue modulo $t^i$, every later
+step preserves it too. This applies directly to the
+[split construction](Lean/IPRADerivations/DiophantineNumberTheory/SplitPrecision.lean).
+In the [odd prime construction](Lean/IPRADerivations/DiophantineNumberTheory/BiquadraticPrecision.lean)
+the parameter $t=(m+1)/(4m)$ depends on precision. The computed
+inverses of $4m$ agree at the lower precision. Compare the first
+$k$ iterations using this congruence and the later ones using
+$p^k\mid t^k$.
+
+This supplies compatible finite representatives for the norm condition
+used by [`signedSpace`](../../grh/Lean/grh/src/Lib/Adelic/Unitary/ComponentsAndBlockSums.lean).
+The next matrix calculation must account for right multiplication by the
+finite unitary matrix in `Space.move`.
+
 **Remaining identification.** Construct the cleared point matrices at the actual places, prove their
 Gram identities at the required precisions and match the forward entries
 with [`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
