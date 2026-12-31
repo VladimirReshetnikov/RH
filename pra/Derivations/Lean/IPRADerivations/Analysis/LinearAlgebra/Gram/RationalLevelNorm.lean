@@ -39,12 +39,9 @@ theorem factor_level (hu : Γ ⊢[PRAAx] le one U)
     Γ ⊢[PRAAx] marksAtLevel threeMarks (U*h) (p*q*N) (levelData p q N U h B D) :=
   three_level (repeat_integer U ab.andE₂.andE₁) (last_rows_integer hu cd.andE₂.andE₁)
 
-theorem factor_rows (L : PTm 2) (U d γ t u : PTm n)
-    (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] prime q)
-    (ltpq : Γ ⊢[PRAAx] lt p q) (hn : Γ ⊢[PRAAx] prime N)
-    (ab : Γ ⊢[PRAAx] pair A B h (p*q)) (cd : Γ ⊢[PRAAx] pair C D h N) :
-    Γ ⊢[PRAAx] Fm.iff (rowMarks L threeMarks (U*h) d (levelData p q N U h B D) γ t u)
-      (factorRows L p q N U h A C d γ t u) := by
+theorem pair_primes (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] prime q)
+    (ltpq : Γ ⊢[PRAAx] lt p q) (ab : Γ ⊢[PRAAx] pair A B h (p*q)) :
+    Γ ⊢[PRAAx] neg (dvd p q) ⋏ neg (dvd q p) ⋏ pair A B h (q*p) := by
   have pq : Γ ⊢[PRAAx] neg (dvd p q) := by
     have all := hq.andE₂
     ipra_elim all at p with [hp.andE₁,ltpq] using [subst_dvd]
@@ -52,10 +49,20 @@ theorem factor_rows (L : PTm 2) (U d γ t u : PTm n)
   have rev : Γ ⊢[PRAAx] pair A B h (q*p) := by
     ipra_rw [mul_comm q p] using [subst_pair]
     exact ab
+  exact .andI pq (.andI qp rev)
+
+theorem factor_rows (L : PTm 2) (U d γ t u : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] prime q)
+    (ltpq : Γ ⊢[PRAAx] lt p q) (hn : Γ ⊢[PRAAx] prime N)
+    (ab : Γ ⊢[PRAAx] pair A B h (p*q)) (cd : Γ ⊢[PRAAx] pair C D h N) :
+    Γ ⊢[PRAAx] Fm.iff (rowMarks L threeMarks (U*h) d (levelData p q N U h B D) γ t u)
+      (factorRows L p q N U h A C d γ t u) := by
+  ipra_rcases pair_primes hp hq ltpq ab as ⟨pq,qp,rev⟩
   exact (three_rows L (U*h) h (blockMetric B U h) (lastRows D U h) d γ t u hp hq hn).iffTrans
     (.iffAnd (full_factor U _ hp pq ab) (.iffAnd (full_factor U _ hq qp rev) (final_factor U _ hn cd)))
 
 #print axioms factor_level
+#print axioms pair_primes
 #print axioms factor_rows
 
 end LeanProofs.IPRA.Analysis.RationalNormRows

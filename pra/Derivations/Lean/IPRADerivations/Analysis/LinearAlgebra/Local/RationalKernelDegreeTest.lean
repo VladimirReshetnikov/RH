@@ -54,8 +54,6 @@ theorem primeKernel_iff_degree (ord : orderData E e d D ∈ theory M x)
   have ia := ipra_fact [ord,it,ix] => integer_product ord.andE₂.andE₁ it ix
   have trial := ipra_fact [ord,hp,it,ix,ia,off] => residue_trial ord hp it ix ia (.eqRefl _) off
   obtain ⟨active,score⟩ := mem_and_iff.mp trial
-  rw [residueActive_at] at active
-  rw [residueScore_at] at score
   have bound := ipra_fact [hp] => rectKey_lt X d one hp
   have lower := rows _ bound (mem_neg_iff.mp active)
   ipra_derive [ord,hp,it,ix,iy,ia,hit,lower,score]

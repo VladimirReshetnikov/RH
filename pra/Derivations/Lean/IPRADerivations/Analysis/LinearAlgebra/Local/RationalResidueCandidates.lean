@@ -8,6 +8,7 @@ At address i, decode U and test whether ZU is nonzero modulo p.
 The score is the index of the multiplication kernel on the order. -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 800000
 set_option maxRecDepth 12000
 
 namespace LeanProofs.IPRA.Analysis.RationalIntegralRepresentation
@@ -24,7 +25,6 @@ open RationalLatticeBox (subst_readRect subst_rectKey)
 open RationalMatrixAlgebra (subst_identityMat)
 open RationalStarAlgebraTraceForm (subst_algMul)
 
-section
 variable {n : ℕ} {Γ : List (Fm PTm n)} {E e d D Z p T : PTm n}
 
 def residueCandidate (E d p Z i : PTm n) := algMul E d Z (readRect p d one i)
@@ -44,31 +44,35 @@ theorem residueFlag_iff (hd : Γ ⊢[PRAAx] le one d) (hp : Γ ⊢[PRAAx] le one
       (h.wk.wk.iffMp Prf.hyp0)))))
     (.impI (.impI (Prf.hyp0.wk.impE (h.wk.wk.iffMpr (Common.eq_of_eqb_compl_zero Prf.hyp0)))))
 
-end
+/-- The search bodies are fixed. All order and residue data travel in one parameter. -/
+def residueArgs (E d p Z : PTm n) := pairT E (pairT d (pairT p Z))
 
-variable (E d p Z : PTm 1)
+ipra_subst residueArgs [subst_pairT]
 
-private def liftParam (u : PTm 1) : PTm 2 := inst1 u (var 1)
+private def residueTrialBody : PTm 2 :=
+  let u := sndT (var 1)
+  let v := sndT u
+  residueCandidate (fstT (var 1)) (fstT u) (fstT v) (sndT v) (var 0)
 
 def residueScore : PTm 2 :=
-  kernelDegree (liftParam E) (identityMat (liftParam d)) (liftParam d)
-    (residueCandidate (liftParam E) (liftParam d) (liftParam p) (liftParam Z) (var 0)) (liftParam p)
+  let u := sndT (var 1)
+  kernelDegree (fstT (var 1)) (identityMat (fstT u)) (fstT u) residueTrialBody (fstT (sndT u))
 
 def residueActive : PTm 2 :=
-  residueFlag (residueCandidate (liftParam E) (liftParam d) (liftParam p) (liftParam Z) (var 0))
-    (liftParam d) (liftParam p)
+  let u := sndT (var 1)
+  residueFlag residueTrialBody (fstT u) (fstT (sndT u))
 
-theorem residueScore_at (i : PTm 1) :
-    inst2 (residueScore E d p Z) i (var 0) =
+theorem residueScore_at (E d p Z i : PTm n) :
+    Γ ⊢[PRAAx] inst2 residueScore i (residueArgs E d p Z) ≐
       kernelDegree E (identityMat d) d (residueCandidate E d p Z i) p := by
-  simp only [inst2,residueScore,liftParam,subst_kernelDegree,subst_identityMat,subst_residueCandidate,
-    subst_inst1,Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_zero,inst1_var]
+  ipra_eval! [residueScore,residueTrialBody,residueArgs,subst_kernelDegree,subst_identityMat,subst_residueCandidate]
 
-theorem residueActive_at (i : PTm 1) :
-    inst2 (residueActive E d p Z) i (var 0) = residueFlag (residueCandidate E d p Z i) d p := by
-  simp only [inst2,residueActive,liftParam,subst_residueFlag,subst_residueCandidate,
-    subst_inst1,Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_zero,inst1_var]
+theorem residueActive_at (E d p Z i : PTm n) :
+    Γ ⊢[PRAAx] inst2 residueActive i (residueArgs E d p Z) ≐
+      residueFlag (residueCandidate E d p Z i) d p := by
+  ipra_eval! [residueActive,residueTrialBody,residueArgs,subst_residueFlag,subst_residueCandidate]
 
+#print axioms subst_residueArgs
 #print axioms subst_residueCandidate
 #print axioms subst_residueFlag
 #print axioms residueFlag_iff

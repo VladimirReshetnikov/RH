@@ -1,3 +1,4 @@
+import IPRADerivations.Core.GuardedEquivalence
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFactorTransport
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalOrderRows
 
@@ -39,11 +40,8 @@ theorem order_class {L : PTm 2} {E a H U h p q N A B C D d t u : PTm n}
   refine .iffEx (.allOpen ?_)
   ipra_enter [] with [alg,hu,hp,hq,hn,ab,cd,rb,rd,l,r] using [subst_isCommRatAlg,subst_prime,
     subst_pair,subst_inRegAlg,subst_isometricPoint]
-  apply Prf.iffI
-  · ipra_enter [f] with [alg,hu,hp,hq,hn,ab,cd,rb,rd,l,r]
-    exact .andI f.andE₁ ((order_rows alg hu hp hq hn ab cd rb rd l r f.andE₁).iffMp f.andE₂)
-  · ipra_enter [f] with [alg,hu,hp,hq,hn,ab,cd,rb,rd,l,r]
-    exact .andI f.andE₁ ((order_rows alg hu hp hq hn ab cd rb rd l r f.andE₁).iffMpr f.andE₂)
+  exact .iffAndUnder (order_rows alg.wk hu.wk hp.wk hq.wk hn.wk ab.wk cd.wk rb.wk rd.wk
+    l.wk r.wk .hyp0)
 
 #print axioms subst_orderClass
 #print axioms order_class

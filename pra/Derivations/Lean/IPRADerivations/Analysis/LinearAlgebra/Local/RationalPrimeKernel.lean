@@ -21,7 +21,7 @@ open RationalLatticeBox (readRect_integer)
 open RationalMatrixAlgebra (identityMat)
 open RationalStarAlgebraTraceForm (algMul)
 
-variable {Γ : List (Fm PTm 1)} {E e d D Z p X Y : PTm 1}
+variable {n : ℕ} {Γ : List (Fm PTm n)} {E e d D Z p X Y : PTm n}
 
 theorem minimum_degree_mul (ord : Γ ⊢[PRAAx] orderData E e d D)
     (hp : Γ ⊢[PRAAx] le one p) (iz : Γ ⊢[PRAAx] integerRect Z d one)

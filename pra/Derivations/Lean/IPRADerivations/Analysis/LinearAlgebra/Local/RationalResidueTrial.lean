@@ -19,7 +19,7 @@ open RationalLatticeBox (readRect_integer readRect_key rectKey rectKey_lt rectKe
 open RationalMatrixAlgebra (identityMat)
 open RationalStarAlgebraTraceForm (algMul)
 
-variable {Γ : List (Fm PTm 1)} {E e d D Z p T U : PTm 1}
+variable {n : ℕ} {Γ : List (Fm PTm n)} {E e d D Z p T U : PTm n}
 
 theorem residue_trial (ord : Γ ⊢[PRAAx] orderData E e d D)
     (hp : Γ ⊢[PRAAx] le one p) (iz : Γ ⊢[PRAAx] integerRect Z d one)
@@ -27,10 +27,10 @@ theorem residue_trial (ord : Γ ⊢[PRAAx] orderData E e d D)
     (key : Γ ⊢[PRAAx] rectKey T d one p ≐ rectKey (algMul E d Z U) d one p)
     (off : Γ ⊢[PRAAx] neg (latticeMem (border p d) d T)) :
     let j := rectKey U d one p
-    Γ ⊢[PRAAx] neg (inst2 (residueActive E d p Z) j (var 0) ≐ zero) ⋏
-      (inst2 (residueScore E d p Z) j (var 0) ≐ kernelDegree E (identityMat d) d T p) := by
-  intro j
-  rw [residueActive_at,residueScore_at]
+    let V := residueCandidate E d p Z j
+    Γ ⊢[PRAAx] neg (residueFlag V d p ≐ zero) ⋏
+      (kernelDegree E (identityMat d) d V p ≐ kernelDegree E (identityMat d) d T p) := by
+  intro j V
   have base := ord.andE₂.andE₁
   have hd := ord.andE₂.andE₂.andE₂.andE₂
   have ir := readRect_integer (Γ := Γ) p d one j

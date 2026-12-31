@@ -16,20 +16,27 @@ open_ipra
 open RationalBorderScale (border)
 open RationalCosetCode (latticeMem)
 open RationalIntegralBlocks (integerRect)
-open RationalLatticeBox (readRect_integer rectKey rectKey_lt)
+open RationalLatticeBox (readRect_integer rectKey subst_rectKey rectKey_lt)
 open RationalMatrixAlgebra (identityMat)
 open RationalStarAlgebraTraceForm (algMul)
 
-open LeanProofs.IPRA.Foundations.AdmissibleMinimum (choose choose_spec choose_minimal)
+open LeanProofs.IPRA.Foundations.AdmissibleMinimum (choose subst_choose choose_spec choose_minimal)
 
-variable {Γ : List (Fm PTm 1)} {E e d D Z p T U : PTm 1}
+variable {n : ℕ} {Γ : List (Fm PTm n)} {E e d D Z p T U : PTm n}
 
-def residueIndex (E e d p Z : PTm 1) :=
-  choose (residueScore E d p Z) (residueActive E d p Z) (rectKey e d one p)
-    (pw (pw p one) d) (var 0)
+def residueIndex (E e d p Z : PTm n) :=
+  choose residueScore residueActive (rectKey e d one p) (pw (pw p one) d) (residueArgs E d p Z)
 
-def residueMinimum (E e d p Z : PTm 1) :=
+def residueMinimum (E e d p Z : PTm n) :=
   residueCandidate E d p Z (residueIndex E e d p Z)
+
+ipra_subst residueIndex [subst_choose,subst_rectKey,pw,subst_ap2,subst_residueArgs]
+ipra_subst residueMinimum [subst_residueCandidate,subst_residueIndex]
+
+private theorem residue_admissible {i : PTm n}
+    (f : Γ ⊢[PRAAx] neg (residueFlag (residueCandidate E d p Z i) d p ≐ zero)) :
+    Γ ⊢[PRAAx] neg (inst2 residueActive i (residueArgs E d p Z) ≐ zero) :=
+  Order.ne_zero_congr (residueActive_at _ _ _ _ _).eqSymm f
 
 theorem residue_minimum (ord : Γ ⊢[PRAAx] orderData E e d D)
     (hp : Γ ⊢[PRAAx] le one p) (iz : Γ ⊢[PRAAx] integerRect Z d one)
@@ -38,12 +45,12 @@ theorem residue_minimum (ord : Γ ⊢[PRAAx] orderData E e d D)
     Γ ⊢[PRAAx] integerRect R d one ⋏ neg (latticeMem (border p d) d R) := by
   intro R
   have start := residue_trial ord hp iz ord.andE₂.andE₂.andE₁ iz (unit_multiple_key ord hp iz) nz
-  have ok := (choose_spec (residueScore E d p Z) (residueActive E d p Z)
-    (rectKey_lt e d one hp) start.andE₁).andE₂
-  rw [residueActive_at] at ok
+  have ok := (choose_spec residueScore residueActive (rectKey_lt e d one hp)
+    (residue_admissible start.andE₁)).andE₂
   have ir : Γ ⊢[PRAAx] integerRect R d one :=
     integer_product ord.andE₂.andE₁ iz (readRect_integer _ _ _ _)
-  exact .andI ir ((residueFlag_iff ord.andE₂.andE₂.andE₂.andE₂ hp ir).iffMp ok)
+  exact .andI ir ((residueFlag_iff ord.andE₂.andE₂.andE₂.andE₂ hp ir).iffMp
+    (Order.ne_zero_congr (residueActive_at _ _ _ _ _) ok))
 
 theorem residue_minimal (ord : Γ ⊢[PRAAx] orderData E e d D)
     (hp : Γ ⊢[PRAAx] le one p) (iz : Γ ⊢[PRAAx] integerRect Z d one)
@@ -55,12 +62,12 @@ theorem residue_minimal (ord : Γ ⊢[PRAAx] orderData E e d D)
       (kernelDegree E (identityMat d) d T p) := by
   have start := residue_trial ord hp iz ord.andE₂.andE₂.andE₁ iz (unit_multiple_key ord hp iz) nz
   have test := residue_trial ord hp iz iu it key off
-  have bound := choose_minimal (residueScore E d p Z) (residueActive E d p Z)
-    (rectKey_lt e d one hp) start.andE₁ (rectKey_lt U d one hp) test.andE₁
-  have claim := le_congr (.eqRefl _) test.andE₂ bound
-  rw [residueScore_at] at claim
-  exact claim
+  have bound := choose_minimal residueScore residueActive (rectKey_lt e d one hp)
+    (residue_admissible start.andE₁) (rectKey_lt U d one hp) (residue_admissible test.andE₁)
+  exact le_congr (residueScore_at _ _ _ _ _) ((residueScore_at _ _ _ _ _).eqTrans test.andE₂) bound
 
+#print axioms subst_residueIndex
+#print axioms subst_residueMinimum
 #print axioms residue_minimum
 #print axioms residue_minimal
 

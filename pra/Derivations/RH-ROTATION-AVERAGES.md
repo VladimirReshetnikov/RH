@@ -2416,6 +2416,49 @@ indices exactly when there is such an isometry with these
 [three factorizations](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOrderTransport.lean).
 The certificate determines all three row tests.
 
+**Prime ideals in the moving order.** At each of the three primes
+the progression condition makes the dual scale a unit. The
+[order and reduction certificates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftLevelReduction.lean)
+give a reduced residue algebra. In particular, if $T^2=0$ modulo
+the prime, then $T=0$ there.
+
+Let $P$ be any [prime ideal above a rational prime](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeIdealAbove.lean)
+$\ell$, encoded by a full lattice stable under multiplication by
+the order. Require $\ell\cdot1\in P$, $1\notin P$, and cancellation
+modulo $P$ by every element outside $P$. For a locally integral
+entry, apply its regular block to the algebra unit. Take an
+[integral lift](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralResidueLift.lean)
+of that coordinate column modulo $\ell$. Test whether the lift
+belongs to $P$. This is independent of the lift since the ideal
+contains $\ell$.
+
+For example, at $p$ the condition is that every entry of $Z_p-I$
+belongs to every such $P$ containing $\pi_M$. Divisibility by
+$\pi_M$ implies this by [reducing the local quotient](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealResidueAction.lean).
+For the converse, let $x$ be one entry and
+$z=\bar\pi_M x\bmod p$. Suppose $z\ne0$. Among the nonzero
+multiples of $z$, choose $T$ with
+[minimum multiplication kernel index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelFormula.lean).
+Then $P=\{y:Ty=0\bmod p\}$ is prime. It contains $\pi_M$ since
+$\pi_M\bar\pi_M=pq$. If $x$ vanishes at $P$, then $Tx=0$, hence
+$Tz=0$ and $T^2=0$. This contradicts the choice of $T$. Thus
+[$z=0$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeSeparation.lean),
+which is exactly the matrix test above.
+
+Use [`selected_quotient_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftFactorQuotient.lean) with `test := .primeIdeals` to read
+equality of indices as the existence of one rational isometry
+whose changes are integral at all rational primes and satisfy
+the following [ideal conditions](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPrimeRows.lean).
+
+| Rational prime | Prime ideals tested | Entries required to vanish |
+|---|---|---|
+| $p,q$ | All above that prime containing $\pi_M$ | Every entry of $Z_\ell-I$ |
+| $N$ | All above $N$ containing $\pi_N$ | Last row of $Z_N-I$ |
+
+The same bounded computation gives the indices under both
+descriptions. The ideal quantifiers occur in its correctness
+statement. The algorithm uses the three fixed row tests.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
@@ -2430,10 +2473,12 @@ uses a last-row condition at the additional places.
 [`principalLevel_le_levelX`](../../grh/Lean/grh/src/New/UpperBound/Objects/Columns.lean)
 explains why the full principal condition suffices for an upper
 bound. Distinct principal classes can still merge at this coarser
-level. Identify the divisibilities above with the place conditions
-for the [chosen generators](../../grh/Lean/grh/src/New/Reduction/Data/AdmissibleData.lean).
-In particular, prove that the final row at $N$ is constrained at
-exactly the places selected by $π_N$.
+level. The prime ideal test now imposes the correct pattern of
+rows for the [chosen generators](../../grh/Lean/grh/src/New/Reduction/Data/AdmissibleData.lean)
+in the rational order. Compare its prime ideals and their reductions
+with the places and residue maps of the number field. Check that
+the trace order has the required integral basis locally, including
+at primes dividing the conductor and the twist.
 The [change-of-level formula](../../grh/Lean/grh/src/Lib/Adelic/Hecke/ClassSums.lean)
 applies to complete class sums and does not by itself control the
 multiplicity of arbitrary frame labels. Relate the representatives
