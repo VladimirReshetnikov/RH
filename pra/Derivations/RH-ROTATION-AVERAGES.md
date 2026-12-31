@@ -1435,10 +1435,66 @@ coefficientwise modulo $Q$ in the power basis of $\zeta_P$.
 The [array theorem](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPrimeArray.lean)
 proves this equivalence for every slot at every prime in the finite test.
 
-**Remaining identification.** Derive the local power-basis matrices
-of $PH B\gamma$ from the moved finite coordinates and show that
-the denominators cover the summation domain. Match the arithmetic
-evaluations above with the places in
+### Computing the two-sided product
+
+The ordinary Lean identity
+[`Space.vecAtPoint_hom`](../../grh/Lean/grh/src/Lib/Weil/DualPair/WeilAction.lean)
+writes the finite coordinate as $x_T^{-1}\gamma x_S$.
+The iPRA theorem
+[`moved_frame_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMovedFrame.lean)
+takes three local matrices for this product. Put $R=\varphi(P)$
+and write $U,V$ for the target and source dimensions. The input
+sizes in quadratic coefficients are
+
+| Matrix | Size | Intended meaning after clearing denominators |
+| --- | --- | --- |
+| $A$ | $UR\times UR$ | Multiplication by the inverse target frame |
+| $X$ | $UR\times VR$ | Multiplication by $P d\gamma$ |
+| $B$ | $VR\times V$ | The columns of the source frame |
+
+The [product](Lean/IPRADerivations/Algebra/QuadraticMatrixProduct.lean)
+uses bounded sums in the quadratic order. The three dimensions
+vary inside the proof. For $i<U$, $j<V$ and $k<R$, the
+[entry](Lean/IPRADerivations/Algebra/QuadraticMatrixSlots.lean)
+at offset $k$ of slot $iV+j$ is
+
+$$
+Y_{iR+k,j}=\sum_{a<UR} A_{iR+k,a}\sum_{b<VR}X_{a,b}B_{b,j}.
+$$
+
+Let $C$ clear both forward factors together, so that $H=C d$.
+The [mean](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPrimeEntries.lean)
+lifts only the final entries of $Y$. On support,
+[`moved_quotient`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxMovedFrame.lean)
+gives a single quotient $w$ per entry, satisfying
+$Y_{iR+k,j}\equiv H\eta w\pmod{K_p}$ simultaneously for every
+tested prime. The lifted entries have this factorization exactly.
+[Further integral matrix products](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxMovedQuotient.lean)
+on either side preserve it.
+
+### A conditional bound on the input denominator
+
+For a quadratic coefficient $v$ of $P d\gamma$, suppose that
+at each prime there is a supplied integral row whose pairing with
+the flattened local $Y$ is $C E v$ modulo $K_p$. Here $E$ is
+intended to clear the inverse change of frame. The
+[comparison](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerImage.lean)
+assembles the rows and entries separately. Their pairing is
+$C E v$ modulo $K=P C d D$. Each lifted entry belongs to
+$C d\eta$ times the quadratic order. The same holds for the
+pairing and for any representative modulo $K$, since $D=\bar\eta\eta$.
+[Cancelling $C$](Lean/IPRADerivations/Algebra/QuadraticImageRecovery.lean)
+yields the exact equation $E v=d\eta w'$ with $w'$ computed from
+$E v$. This [denominator bound](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxFrameDenominator.lean)
+uses no coprimality of $d$ with the level or the frame denominators.
+If the inverse identities hold uniformly with fixed positive $E$,
+then every supported $\gamma$ lies in the lattice with denominator
+$P E$, independently of $d$.
+
+**Remaining identification.** Construct the three matrices from the
+actual local entries in the cyclotomic power basis. Verify the inverse
+row congruences with a common positive $E$ over the summation domain.
+Match the arithmetic evaluations with the places in
 [`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
 Multiplication by
 $Z\Phi'_P(Z)$ includes a root of unity compared with the local

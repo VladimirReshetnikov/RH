@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 463 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 470 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -226,6 +226,13 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/QuadraticCoprimeColumn`](QuadraticCoprimeColumn.lean) | Quadratic orders | Theorem `coprime_column` separates the integrality test at the denominator and the principal test on the original numerators when the norm and denominator are coprime. |
 | [`Algebra/QuadraticCoprimeScale`](QuadraticCoprimeScale.lean) | Quadratic orders | Theorems `integral_of_coprime_scale` and `cancel_coprime_scale` cancel a scalar coprime to the modulus in integral and principal divisibility tests. |
 | [`Algebra/QuadraticPrincipalUnit`](QuadraticPrincipalUnit.lean) | Quadratic orders | Theorem `unit_column` removes the principal generator from a column test when its norm is coprime to the modulus. |
+| [`Algebra/QuadraticRows`](QuadraticRows.lean) | Quadratic orders | Theorems `bundle_at` and `transpose_at` read quadratic rows with object-language indices. |
+| [`Algebra/QuadraticImageSum`](QuadraticImageSum.lean) | Quadratic orders | Theorem `image_of_products` identifies a quadratic linear combination with the two signed sums of its entrywise products. |
+| [`Algebra/QuadraticImageCongruence`](QuadraticImageCongruence.lean) | Quadratic orders | Theorem `image_mod` permits simultaneous changes of the input and weights modulo a positive integer. |
+| [`Algebra/QuadraticMatrixProduct`](QuadraticMatrixProduct.lean) | Quadratic orders | Theorems `terms_at` and `mul_at` compute the entries of a rectangular product with variable inner dimension in a quadratic order. |
+| [`Algebra/QuadraticTwoSided`](QuadraticTwoSided.lean) | Quadratic orders | Theorem `two_sided_test` preserves the principal test on a matrix under multiplication on the left and on the right. |
+| [`Algebra/QuadraticMatrixSlots`](QuadraticMatrixSlots.lean) | Quadratic orders | Theorem `slots_at` reads the coefficient of a selected block in a two-sided product with a common local input. |
+| [`Algebra/QuadraticImageRecovery`](QuadraticImageRecovery.lean) | Quadratic orders | Theorem `recover_image` cancels a common denominator in a congruence expressing a target as a quadratic linear combination. |
 | [`Algebra/QuadraticPrincipalMultiple`](QuadraticPrincipalMultiple.lean) | Quadratic orders | Theorems `principal_multiple` and `principal_quotients` cancel a common positive factor in a principal test and recover exact factors from a test at a multiple of the norm. |
 | [`Algebra/QuadraticInterpolation`](QuadraticInterpolation.lean) | Quadratic orders | Theorems `mix_at` and `mix_dot` evaluate a weighted sum of two quadratic columns at an entry and against an integer row. |
 | [`Algebra/QuadraticInterpolationBranches`](QuadraticInterpolationBranches.lean) | Quadratic orders | Theorems `mix_left` and `mix_right` separate a principal test using an idempotent modulo K. |
