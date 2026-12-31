@@ -125,43 +125,43 @@ theorem inverse_power (P h k : PTm n) (hp : Γ ⊢[PRAAx] le one P)
     RationalScalarComposition.entry qone m h zero hh hm, qmul_one_right _ (delta_canonical h zero),
     (identity hp hh hm).eqSymm, at_slot hh hp, coefficient_code P h zero hp hh]
 
-private theorem inverse_term (a b : ZT n) (P h k j : PTm n)
+private theorem inverse_term (a b : ZT n) (P h k l j : PTm n)
     (hp : Γ ⊢[PRAAx] le one P) (hh : Γ ⊢[PRAAx] lt h (phi P))
     (hj : Γ ⊢[PRAAx] lt j (phi P)) :
-    let T := (terms powerMatrix inversePowers).val j (termArgs a b h k (pairT k P) P)
-    Γ ⊢[PRAAx] qmul (cell (orbitOperator (cyclotomicRow P) (phi P) k) h j)
+    let T := (terms powerMatrix inversePowers).val j (termArgs a b h k (pairT l P) P)
+    Γ ⊢[PRAAx] qmul (cell (orbitOperator (cyclotomicRow P) (phi P) l) h j)
       (cell (raised P (monus P k)) j zero) ≐ code T.re ⋏ ZT.eq T.im (ZT.ofNat zero) := by
   intro T
-  have e := terms_at (Γ := Γ) powerMatrix inversePowers a b h k (pairT k P) P j
-  have u := power_matrix_at (Γ := Γ) P k h j
+  have e := terms_at (Γ := Γ) powerMatrix inversePowers a b h k (pairT l P) P j
+  have u := power_matrix_at (Γ := Γ) P l h j
   have v := inverse_powers_at (Γ := Γ) P j k
   have t : Γ ⊢[PRAAx] QT.eqFm T
-      ⟨coefficient P h (k+j) * coefficient P j (monus P k),ZT.ofNat zero⟩ := by
+      ⟨coefficient P h (l+j) * coefficient P j (monus P k),ZT.ofNat zero⟩ := by
     refine .andI (ZT.eq_trans e.andE₁ ?_) (ZT.eq_trans e.andE₂ ?_)
     · ipra_zlc [QT.mul] ZT.toZ Γ (inversePowers.cell j k P).re * u.andE₁ +
-        ZT.toZ Γ (coefficient P h (k+j)) * v.andE₁ + ZT.toZ Γ (a*(inversePowers.cell j k P).im) * u.andE₂
+        ZT.toZ Γ (coefficient P h (l+j)) * v.andE₁ + ZT.toZ Γ (a*(inversePowers.cell j k P).im) * u.andE₂
     · ipra_zlc [QT.mul]
         ZT.toZ Γ ((inversePowers.cell j k P).re+b*(inversePowers.cell j k P).im) * u.andE₂ +
-        ZT.toZ Γ (powerMatrix.cell h j (pairT k P)).re * v.andE₂
-  have x := (operator_entry P h k j hh hj).eqTrans (coefficient_code P h (k+j) hp hh)
+        ZT.toZ Γ (powerMatrix.cell h j (pairT l P)).re * v.andE₂
+  have x := (operator_entry P h l j hh hj).eqTrans (coefficient_code P h (l+j) hp hh)
   have y := raised_first P j (monus P k) hp hj
   exact .andI ((qmul_congr x y).eqTrans
     ((signed_mul _ _ _ _).eqTrans (signed_congr (ZT.eq_symm t.andE₁)))) t.andE₂
 
-/-- Applying Z^k to its inverse column gives the constant polynomial 1. -/
-theorem inverse_product (a b : ZT n) (P h k : PTm n) (hp : Γ ⊢[PRAAx] le one P)
-    (hh : Γ ⊢[PRAAx] lt h (phi P)) (hk : Γ ⊢[PRAAx] lt k (phi P)) :
-    Γ ⊢[PRAAx] QT.eqFm (product powerMatrix inversePowers a b (phi P) h k (pairT k P) P)
-      ⟨ZT.ofNat (eqb h zero),ZT.ofNat zero⟩ := by
+/-- Multiplication by a power on any inverse column, before imposing a diagonal condition. -/
+theorem inverse_shift (a b : ZT n) (P h k l : PTm n) (hp : Γ ⊢[PRAAx] le one P)
+    (hh : Γ ⊢[PRAAx] lt h (phi P)) :
+    Γ ⊢[PRAAx] QT.eqFm (product powerMatrix inversePowers a b (phi P) h k (pairT l P) P)
+      ⟨coefficient P h (monus P k+l),ZT.ofNat zero⟩ := by
   let F := cyclotomicRow P
   let m := phi P
-  let X := orbitOperator F m k
+  let X := orbitOperator F m l
   let Y := raised P (monus P k)
   let T := terms powerMatrix inversePowers
-  let r := termArgs a b h k (pairT k P) P
+  let r := termArgs a b h k (pairT l P) P
   have hb := basis P hp
   have hm : Γ ⊢[PRAAx] lt zero m := hb.andE₁
-  have d := shift_twice F (constant scalarOne m) m (monus P k) k hm hb.andE₂.andE₂
+  have d := shift_twice F (constant scalarOne m) m (monus P k) l hm hb.andE₂.andE₂
     (shape scalarOne m)
   have c : Γ ⊢[PRAAx] cell (RationalSquareComposition.mul X Y m) h zero ≐ code (T.re.sum m r) := by
     refine (right_map_cell X Y m m m h zero hh hm).eqTrans
@@ -171,16 +171,25 @@ theorem inverse_product (a b : ZT n) (P h k : PTm n) (hp : Γ ⊢[PRAAx] le one 
       r,termArgs,subst_args,subst_pairT]
     ipra_scope j sh Δ
     exact (scalar_body_at _ _ _ _ _).eqTrans
-      (inverse_term (liftZ a) (liftZ b) (sh P) (sh h) (sh k) j hp hh hj).andE₁
-  refine .andI (ZT.eq_trans ?_ (inverse_power P h k hp hh hk)) (ZT.derive ?_)
+      (inverse_term (liftZ a) (liftZ b) (sh P) (sh h) (sh k) (sh l) j hp hh hj).andE₁
+  refine .andI ?_ (ZT.derive ?_)
   · exact signed_balance (c.eqSymm.eqTrans ((get d hh hm).eqTrans (raised_first P h _ hp hh)))
   · refine (ZB.toZ_sum_zero_of_all T.im m r ?_).trans (by simp)
     ipra_enter [hj] with [hp,hh] using [m,phi,subst_ap2,r,termArgs,subst_args,subst_pairT]
     ipra_scope j sh Δ
-    exact (inverse_term (liftZ a) (liftZ b) (sh P) (sh h) (sh k) j hp hh hj).andE₂
+    exact (inverse_term (liftZ a) (liftZ b) (sh P) (sh h) (sh k) (sh l) j hp hh hj).andE₂
+
+/-- Applying Z^k to its inverse column gives the constant polynomial 1. -/
+theorem inverse_product (a b : ZT n) (P h k : PTm n) (hp : Γ ⊢[PRAAx] le one P)
+    (hh : Γ ⊢[PRAAx] lt h (phi P)) (hk : Γ ⊢[PRAAx] lt k (phi P)) :
+    Γ ⊢[PRAAx] QT.eqFm (product powerMatrix inversePowers a b (phi P) h k (pairT k P) P)
+      ⟨ZT.ofNat (eqb h zero),ZT.ofNat zero⟩ := by
+  have d := inverse_shift a b P h k k hp hh
+  exact .andI (ZT.eq_trans d.andE₁ (inverse_power P h k hp hh hk)) d.andE₂
 
 #print axioms inverse_powers_at
 #print axioms inverse_power
+#print axioms inverse_shift
 #print axioms inverse_product
 
 end LeanProofs.IPRA.Analysis.CyclotomicPowerMatrix

@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 510 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 514 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -256,7 +256,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/QuadraticIntertwining`](QuadraticIntertwining.lean) | Quadratic orders | Theorem `intertwines_mul` composes two rectangular matrices that intertwine three operators. |
 | [`Algebra/QuadraticIntertwiningEquality`](QuadraticIntertwiningEquality.lean) | Quadratic orders | Theorems `intertwines_of_agrees` and `two_sided_congr` replace a matrix by one with equal entries in range. |
 | [`Algebra/QuadraticTileIntertwining`](QuadraticTileIntertwining.lean) | Quadratic orders | Theorem `recover_column` reconstructs one column per block of a rectangular matrix from its first columns. |
-| [`Algebra/QuadraticLocalRow`](QuadraticLocalRow.lean) | Quadratic orders | Theorem `local_product` extracts one row of a local product as a family indexed by the local parameter. |
+| [`Algebra/QuadraticLocalRow`](QuadraticLocalRow.lean) | Quadratic orders | Theorem `local_product` extracts one row of a local product as a family indexed by the local parameter. Theorem `local_basis` recovers the corresponding row of the full basis test. |
 | [`Algebra/QuadraticFrameCancellation`](QuadraticFrameCancellation.lean) | Quadratic orders | Theorem `cancel_frame` combines a modular inverse row and inverse column to recover one entry of the middle factor. |
 | [`Algebra/QuadraticDiagonalSelector`](QuadraticDiagonalSelector.lean) | Quadratic orders | Theorem `diagonal_selector` computes the scaled coordinate selected by a column of a block diagonal operator. |
 | [`Algebra/QuadraticConjugateTranspose`](QuadraticConjugateTranspose.lean) | Quadratic orders | Theorem `conjugate_transpose_twice` shows that conjugating and transposing twice recovers each entry. |
@@ -273,6 +273,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/QuadraticIntegerColumn`](QuadraticIntegerColumn.lean) | Quadratic orders | Theorem `integer_column` computes both coordinates of an integer matrix applied to a quadratic column. Theorem `conjugate_dot` computes its conjugate pairing. |
 | [`Algebra/QuadraticPullback`](QuadraticPullback.lean) | Quadratic orders | Theorem `pullback_pair` moves a common rectangular matrix U from two columns to the form U* G U. |
 | [`Algebra/QuadraticPullbackMod`](QuadraticPullbackMod.lean) | Quadratic orders | Theorem `pullback_mod` transports a pair of transformed columns through a modular Gram identity with arbitrary scale. |
+| [`Algebra/QuadraticAdjointCongruence`](QuadraticAdjointCongruence.lean) | Quadratic orders | Theorem `pullback_entry_mod` identifies a Gram entry modulo a positive integer from congruences on just the two contributing columns. |
+| [`Algebra/QuadraticGramInverse`](QuadraticGramInverse.lean) | Quadratic orders | Theorem `gram_of_inverse` derives a modular Gram identity from a left inverse up to scale and a modular adjoint identity. |
+| [`Algebra/QuadraticBlockAdjoint`](QuadraticBlockAdjoint.lean) | Quadratic orders | Theorems `product_weighted_right` and `product_weighted_left` reduce a product with a weighted block diagonal to a single block and a scalar. |
+| [`Algebra/QuadraticWeightedAdjoint`](QuadraticWeightedAdjoint.lean) | Quadratic orders | Theorem `adjoint_of_tiles` reduces a modular adjoint test for two weighted block forms to products of individual blocks. |
 | [`Algebra/QuadraticPrincipalMultiple`](QuadraticPrincipalMultiple.lean) | Quadratic orders | Theorems `principal_multiple` and `principal_quotients` cancel a common positive factor in a principal test and recover exact factors from a test at a multiple of the norm. |
 | [`Algebra/QuadraticInterpolation`](QuadraticInterpolation.lean) | Quadratic orders | Theorems `mix_at` and `mix_dot` evaluate a weighted sum of two quadratic columns at an entry and against an integer row. |
 | [`Algebra/QuadraticInterpolationBranches`](QuadraticInterpolationBranches.lean) | Quadratic orders | Theorems `mix_left` and `mix_right` separate a principal test using an idempotent modulo K. |

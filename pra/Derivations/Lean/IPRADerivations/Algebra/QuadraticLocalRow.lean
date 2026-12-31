@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.QuadraticMatrixBasis
 import IPRADerivations.Algebra.QuadraticProductCongruence
 
 /-! # Selecting a fixed row in a family of local matrices
@@ -32,6 +33,16 @@ theorem local_product (G F : QBody) (a b : ZT n) (N p j t x y : PTm n) :
   simp only [localArgs,shift_pairT]
   exact local_row_at G _ _ _ _
 
+theorem local_basis (G F : QBody) (a b e : ZT n) (K N p t x : PTm n)
+    (hk : Γ ⊢[PRAAx] le one K)
+    (h : Γ ⊢[PRAAx] basisRow (localRow G) F a b e K N N p t (localArgs t x) (pairT p x)) :
+    Γ ⊢[PRAAx] basisRow G F a b e K N N t t (pairT p x) (pairT p x) := by
+  unfold basisRow
+  refine .allImpI (congr_trans ?_ h.allImpOpen)
+  simp only [localArgs,shift_pairT]
+  exact congr_symm (congr_of_eq (Order.shift_one_le hk).wk (local_product G F _ _ _ _ _ _ _ _))
+
+#print axioms local_basis
 #print axioms local_row_at
 #print axioms local_product
 

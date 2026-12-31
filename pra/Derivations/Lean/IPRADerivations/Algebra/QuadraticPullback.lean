@@ -23,6 +23,12 @@ def pullback (U G : QBody) := (conjugateTranspose U).mul (G.mul U)
 def pullbackArgs (a b : ZT n) (M u g : PTm n) :=
   mulArgs a b M (conjArgs b u) (mulArgs a b M g u)
 
+@[simp] theorem subst_conjArgs {m : ℕ} (σ : Fin n → PTm m) (b : ZT n) (u : PTm n) :
+    Syn.subst σ (conjArgs b u) = conjArgs (b.subst σ) (Syn.subst σ u) := by
+  simp only [conjArgs,subst_pairT,ZT.subst]
+
+ipra_subst pullbackArgs [mulArgs,subst_args,subst_pairT,subst_conjArgs]
+
 theorem pullback_at (U G : QBody) (a b : ZT n) (M i j u g : PTm n) :
     Γ ⊢[PRAAx] QT.eqFm ((pullback U G).cell i j (pullbackArgs a b M u g))
       (twoSided (conjugateTranspose U) G U a b M M i j (conjArgs b u) g u) :=
@@ -61,6 +67,8 @@ theorem pullback_pair (U G X Y : QBody) (a b : ZT n) (M N i j u g x y : PTm n) :
   exact qt_trans (pullback_right U G Y (liftZ a) (liftZ b) (sh M) (sh N) k (sh j)
     (sh u) (sh g) (sh y)) (qt_symm (mul_at _ _ _ _ _ _ _ _ _))
 
+#print axioms subst_conjArgs
+#print axioms subst_pullbackArgs
 #print axioms pullback_at
 #print axioms pullback_right
 #print axioms pullback_pair

@@ -1872,13 +1872,53 @@ uses exact division on the original slots alone. For $m=2$,
 identifies the digit of the moved Hermitian trace with the table bit
 for every pair of occupied addresses under the stated Gram test.
 
-**Remaining identification.** Construct the cleared translations
-at the required finite places, prove their local unitary tests and
-derive the stacked Gram congruence for the actual common frame.
-The modulus used for the support tests need not supply the precision
-of this congruence. Relate the resulting signed digit to the finite
-additive character with its sign convention and denominator. The
-metric separation and weighted tail estimate also remain open.
+### Combining local tests at digit precision
+
+Put $K=m(CP)^2$ and write $K_p$ for the full power of $p$ in $K$.
+At each prime let $U_p$ be the cleared change of frame and $V_p$
+its reverse. The two identities needed modulo $K_p$ are
+
+$$
+V_p U_p \equiv C^2 I,\qquad U_p^*G \equiv R_w V_p.
+$$
+
+The [inverse calculation](Lean/IPRADerivations/Algebra/QuadraticGramInverse.lean)
+multiplies the second identity on the right by $U_p$ and uses the
+first one. The [matrix construction](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticMatrixPatch.lean)
+lifts the two integer coordinates of every entry of $U_p$ by the
+Chinese remainder theorem. The output has the required Gram
+congruence modulo $K$. The reverse operators can stay local.
+
+For translation denominators $L,H$ take $C=LH$. The
+[translated identity](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxTranslatedDigit.lean)
+obtains the first test from the two unitary tests and the diagonal
+norms. For the ordinary conductor,
+[`translated_table_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTranslatedPhase.lean)
+specializes to $m=2$. Given occupied addresses, odd weights, the
+unitary tests and the second identity, it computes the table bit
+using the patched operator.
+
+For weighted block forms the
+[adjoint test](Lean/IPRADerivations/Algebra/QuadraticWeightedAdjoint.lean)
+only requires products of individual blocks. Each
+[operator entry](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicOperatorEntry.lean)
+uses a product of two multiplication blocks. For a single
+[power of the generator](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAdjoint.lean)
+the adjoint for the trace form is multiplication by the reciprocal
+power. The [inverse columns](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicInversePairing.lean)
+extend this calculation to arbitrary coefficients. The
+[block theorem](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRegularAdjoint.lean)
+proves that reversing powers and conjugating coefficients gives
+the adjoint for a whole multiplication block, with the two block
+indices transposed.
+
+**Remaining identification.** Prove the second identity for
+the full translated frames, including the signed weights. Construct
+the cleared translations at the required finite places and prove
+their unitary tests. The precision for the support tests may differ
+from the precision for the digit. Relate the signed digit to the
+finite additive character with its sign convention and denominator.
+The metric separation and weighted tail estimate also remain open.
 
 ## Open steps for the theta construction
 
