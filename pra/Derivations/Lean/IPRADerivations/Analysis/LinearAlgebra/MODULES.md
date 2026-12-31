@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,359 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,361 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -46,6 +46,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalTensorComplementTest`](Matrices/RationalTensorComplementTest.lean) | Restricted determinants and tuple actions | For stable idempotent marks, `complement_product` proves that each lifted tensor of complements annihilates the regular product of the two extended seed families. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSelectedColumnSeparation`](Matrices/RationalSelectedColumnSeparation.lean) | Column selection | Theorem `picked_column_unique` recovers the selected position from the rational column value by applying the left inverse of the selected basis. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFreeColumnRank`](Matrices/RationalFreeColumnRank.lean) | Column selection | Theorem `rank_of_free_columns` bounds the selected rank times the number of distinct copies of each column by the total number of columns. The metric need only be symmetric with positive pivots. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOperatorEnergy`](Matrices/RationalOperatorEnergy.lean) | Metric Gram matrices | Theorems `metricGram_mul_le` and `hsNormSq_mul_le` pull an operator bound back along a rational matrix and compare squared Hilbert–Schmidt norms. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianOperatorEnergy`](Matrices/GaussianOperatorEnergy.lean) | Gaussian matrix norms | Theorem `rightMap_total_le` converts a Gram inequality for the realified operator into an energy bound on Gaussian matrices. Theorem `rightMap_diagonal_le` specializes it to a single vector. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotSpan`](Matrices/RationalSlotSpan.lean) | Restricted determinants and tuple actions | Theorem `differByRows_of_killsSlots` converts separate cancellations in the first tuple factor into an explicit row combination for the lifted tensor of complements, accounting for the change of order. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotImage`](Matrices/RationalSlotImage.lean) | Restricted determinants and tuple actions | Theorem `killsSlots_span` transfers separate slot cancellations from a square matrix to the projector onto its column space. |
 | [`Analysis/LinearAlgebra/Matrices/RationalSlotTraceComparison`](Matrices/RationalSlotTraceComparison.lean) | Restricted determinants and tuple actions | The predicate `slotTraces` tests the trace difference separately in each slot of the first factor, for powers from zero through a cutoff. Theorems `slotTraces_span` and `rows_of_slotTraces` give the corresponding row condition for the image projector. |

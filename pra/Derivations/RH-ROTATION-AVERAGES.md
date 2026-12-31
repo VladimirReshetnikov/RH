@@ -3666,6 +3666,31 @@ that preserves their values. Applying the bound to a subspace of
 unwanted translates still requires the specific copying maps and a
 count of their distinct images.
 
+### Matrix tests and the initial column
+
+A [Gram inequality](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorEnergy.lean)
+$A^\top G A\le q H$ pulls back along any incoming matrix $V$.
+For the [realification of a Gaussian matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianOperatorEnergy.lean)
+with identity metrics, taking traces and cancelling the factor of two
+gives $\|AV\|^2\le q\|V\|^2$. The
+[response test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftOperator.lean)
+uses this estimate at each jet and also for the restriction applied to
+the sum of the last vectors. The initial test runs over the possible
+first digits. Bounds for the concrete matrices and comparison with the
+filled final response are still required.
+
+The initial vector can carry the cost of the integral source.
+If its squared norm has logarithmic bound $C/D$, add $C$ once
+to the diagram numerator before choosing the column rate. At the
+scale $J$ the [initial allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftCredit.lean)
+becomes $J x^{68}+\lfloor JC/D\rfloor$. The first term covers the rounding
+loss. The floor inequality in the other direction recovers the original
+diagram sum for the jets. The
+[cyclic column estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftCyclicInput.lean)
+uses this conversion with the thirteen units already assigned to the
+source. Applying it to a particular starting vector requires comparison
+with the corresponding column of the short integral frame.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
