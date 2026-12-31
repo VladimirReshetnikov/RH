@@ -2559,6 +2559,23 @@ This gives local integrality of $Y$. The
 [splitting is preserved by tensor products](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTensorSplitImage.lean),
 including the case where either factor is the identity.
 
+### Removing the exceptional primes
+
+Suppose every prime dividing the scale of an integral dual frame
+divides $M$. The [support calculation](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/PrimeDivisorSupport.lean)
+only records which primes can occur, so it applies to powers
+without increasing $M$. At primes outside $M$ the
+[residue algebra is reduced](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceOrderReduction.lean).
+This proves [local integrality](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderOutside.lean)
+of the change of basis from the enlarged order to the given order
+at all these primes. The inverse is already integral.
+
+Write $M=RN$ where every prime dividing $R$ equals $p$.
+Checking integrality at $p$ now gives integrality away from $N$.
+Thus one test [removes a whole prime power](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderIntegral.lean).
+When $N=1$ the finite denominator test proves that both
+change of basis matrices have integer entries.
+
 ### Short integer vectors and orthogonal projection
 
 A finite bound on the number of classes does not by itself bound

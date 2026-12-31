@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,998 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,999 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -40,6 +40,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/QuarticOrthogonality`](ModularArithmetic/QuarticOrthogonality.lean) | Quartic characters | Each of the four classes has `m` elements modulo a prime `p = 4m + 1` (`quart_orth`). Both the real and imaginary parts sum to zero (`quart_mean_re`, `quart_mean_im`). |
 | [`AnalyticNumberTheory/Primes/Elementary/Primes`](Primes/Elementary/Primes.lean) | the prime-counting packets (`pnt_ipra_constructive_2026-11-14`, `prime_distribution_ipra`, `brun_ipra_2026-11-15`) | For `z ≥ 2`, the least factor `lpf z ≥ 2` divides `z` and is prime. Euclid's theorem gives a prime `lpf(n! + 1) > n`. Splitting the factorial product at an earlier index gives `factorial_quotient` for `d ∣ L!` when `1 ≤ d ≤ L`, and `fact_dvd_fact` for `H! ∣ L!` when `H ≤ L`. Both give exact quotient equations. `not_dvd_one_of_prime` rules out `p ∣ 1` directly from primality. |
 | [`AnalyticNumberTheory/Primes/Elementary/SquarefreePair`](Primes/Elementary/SquarefreePair.lean) | Prime divisibility | Theorem `square_divisor_one` rules out nontrivial square divisors of a product of two distinct primes. |
+| [`AnalyticNumberTheory/Primes/Elementary/PrimeDivisorSupport`](Primes/Elementary/PrimeDivisorSupport.lean) | Prime divisibility | Theorems `avoid`, `support_mul` and `support_pow` track a common set of possible prime divisors through products and powers. |
 | [`AnalyticNumberTheory/Primes/Elementary/PrimeNumerals`](Primes/Elementary/PrimeNumerals.lean) | Prime numerals | The numerals 2, 3, 5, 7 and 11 are prime. For arbitrary natural numbers a < b whose numerals are provably prime, `coprime_of_lt` gives gcd(a,b) = 1. |
 | [`AnalyticNumberTheory/Primes/Elementary/PrimeDivisibility`](Primes/Elementary/PrimeDivisibility.lean) | Prime divisibility | Theorem `strip_prime` removes a factor indivisible by a given prime. Distinct primes cannot divide one another by `source_prime`, so `joint_divisor` combines two distinct prime divisors of c into a divisor pq of c. |
 | [`AnalyticNumberTheory/Primes/Elementary/BoundedPrimeTests`](Primes/Elementary/BoundedPrimeTests.lean) | Primes | Theorem `formula_allPrimeB` tests an arbitrary bounded predicate at every prime through a numerical cutoff. |

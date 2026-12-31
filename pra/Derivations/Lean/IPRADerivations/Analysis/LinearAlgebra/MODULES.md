@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,200 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,203 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2047,6 +2047,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalSplitResidueImage`](Local/RationalSplitResidueImage.lean) | Local matrices | Theorems `split_square` and `split_zero` detect vanishing modulo p by restricting a commuting matrix to the image of a split matrix. |
 | [`Analysis/LinearAlgebra/Local/RationalCompressedRegular`](Local/RationalCompressedRegular.lean) | Local matrices | Theorem `compressed_regular` proves that a compressed multiplication operator is regular if each basis action lifts through both maps. |
 | [`Analysis/LinearAlgebra/Local/RationalCompressedRadical`](Local/RationalCompressedRadical.lean) | Local matrices | Theorem `compressed_radical` derives the local radical test from a factorization of p and a smaller reduced algebra on the image of the first factor. |
+| [`Analysis/LinearAlgebra/Gram/RationalTraceOrderReduction`](Gram/RationalTraceOrderReduction.lean) | Gram matrices | Theorems `reduced_outside_of_dual` and `reduced_outside` prove reducedness at all primes outside the support of the scale of an integral dual frame. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderOutside`](Local/RationalOverorderOutside.lean) | Local matrices | Theorem `same_outside` gives mutually inverse changes of basis for the computed enlargement, with local integrality outside an exceptional set of prime divisors. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderIntegral`](Local/RationalOverorderIntegral.lean) | Local matrices | Theorem `strip_supported` eliminates every occurrence of a prime from the exceptional set using one local integrality check. Theorem `sameIntegral_of_outside` gives mutually inverse integral changes of basis after all exceptions have been removed. |
 | [`Analysis/LinearAlgebra/Local/RationalTensorSplitImage`](Local/RationalTensorSplitImage.lean) | Local matrices | Theorems `split_tensor` and `split_identity` transport a split image through a Kronecker product in either order. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitEntryRetraction`](Local/RationalUnitEntryRetraction.lean) | Local matrices | Theorem `entry_retraction` constructs an integral left inverse for a column containing a unit entry equal to one. |
 | [`Analysis/LinearAlgebra/Gram/RationalDiagonalOrder`](Gram/RationalDiagonalOrder.lean) | Gram matrices | Theorem `loewner_of_diagonal` proves the comparison of two rational diagonal forms by comparing the diagonal entries. |
