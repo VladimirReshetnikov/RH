@@ -1,6 +1,6 @@
 # `Analysis/FiniteOperations` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 87 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 88 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -13,6 +13,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/FiniteOperations/FiniteProducts/GaussianInverseSquareProductGrowth`](FiniteProducts/GaussianInverseSquareProductGrowth.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Bounds inverse-square perturbed finite products by a telescoping quadratic envelope at actual internal lengths. |
 | [`Analysis/FiniteOperations/FiniteProducts/GaussianInverseSquareProductComparison`](FiniteProducts/GaussianInverseSquareProductComparison.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Aggregates independently bounded inverse-square row differences with the actual finite product telescope. |
 | [`Analysis/FiniteOperations/FiniteSums/GaussianPositiveRadiusFiniteSum`](FiniteSums/GaussianPositiveRadiusFiniteSum.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Use quantifier-free induction and the exact Euclidean triangle inequality to dominate actual complex finite sums by nonnegative rational comparison sums. |
+| [`Analysis/FiniteOperations/FiniteSums/GaussianZeroTestSum`](FiniteSums/GaussianZeroTestSum.lean) | Finite sums | Theorem `average` bounds the error of a Gaussian sum estimating the number of zeros of an arbitrary program. |
 | [`Analysis/FiniteOperations/FiniteSums/GaussianUniformFiniteSumBound`](FiniteSums/GaussianUniformFiniteSumBound.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Bounds the norm of the original finite Gaussian sum from a uniform bound on its actual entries. |
 | [`Analysis/FiniteOperations/FiniteSums/GaussianFiniteSumL1Variation`](FiniteSums/GaussianFiniteSumL1Variation.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Accumulates the L1 variation of the actual rational finite sum from its original row distances. |
 | [`Analysis/FiniteOperations/FiniteSums/SumDistance`](FiniteSums/SumDistance.lean) | Coordinate sums | Theorem `sum_pull` specializes the parameter of a finite sum. For two programs with independent parameters at a model point, `sum_distance` gives an absolute difference at most NK between their sums if each of the N pairs differs by at most K. |

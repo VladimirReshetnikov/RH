@@ -1,19 +1,36 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborBoxCongruence
+import IPRADerivations.Foundations.FilteredEnumeration
+import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.Search
 
-/-! Locate a failed congruence by the first nonzero contribution
-to the failure count. The selector is independent of the precision
-used to observe the ensuing character sum. -/
+/-! # A nonzero summand of a nonzero finite sum
+
+A bounded search gives the first nonzero value of an arbitrary
+natural-valued program when its sum is nonzero. The complementary
+indicator counts zeros using the same equality test. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 135000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborBox
+namespace LeanProofs.IPRA.Foundations.FirstNonzeroSum
 
 open_ipra
+open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (eqK inst2_eqK)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+def mark (k : PTm n) := sg (eqb k zero)
+
+ipra_subst mark [sg]
+
+theorem mark_eq (k : PTm n) : Γ ⊢[PRAAx] mark k ≐ eqb k zero := by
+  ipra_rcases eq_or_ne k zero as e | e
+  · have h := eqb_of_eq e
+    exact (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) h)).eqTrans
+      ((sg_succ zero).eqTrans h.eqSymm)
+  · have h := eqb_of_ne e
+    exact (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) h)).eqTrans
+      (sg_zero.eqTrans h.eqSymm)
 
 def firstMiss (F : PTm 2) (M x : PTm n) := Search.mu (eqK F zero) M x
 
@@ -42,6 +59,7 @@ theorem found (F : PTm 2) (M x : PTm n)
   rw [test_nonzero] at u
   exact .andI hit (.impI (succ_ne_zero ((eqb_of_eq Prf.hyp0).eqSymm.eqTrans u.wk)))
 
+#print axioms mark_eq
 #print axioms found
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborBox
+end LeanProofs.IPRA.Foundations.FirstNonzeroSum

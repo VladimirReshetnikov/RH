@@ -564,6 +564,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Foundations/SignedDotRemainder`](SignedDotRemainder.lean) | Signed sums | The theorem `dot_remainder` reduces a signed dot product to a sum of products of natural digits modulo any positive integer. |
 | [`Foundations/SignedDotUnitWeights`](SignedDotUnitWeights.lean) | Signed sums | Theorem `dot_mod_sum` reduces a weighted dot product to the sum of its digits whenever all weights are one modulo the modulus. Either sign works modulo two. |
 | [`Foundations/SignedRowDivisibility`](SignedRowDivisibility.lean) | Signed sums | The theorem `divides_at` reads each zero remainder certified by a single test on a signed row. |
+| [`Foundations/FirstNonzeroSum`](FirstNonzeroSum.lean) | Bounded search | Theorem `found` locates a nonzero summand of any nonzero sum of natural numbers. |
+| [`Foundations/SignedRowJoin`](SignedRowJoin.lean) | Signed sums | Theorem `testDiv_join` tests two signed rows, possibly of different lengths, in a single pass. |
 | [`Foundations/SignedRadius`](SignedRadius.lean) | Signed sums | The theorem `radius_spec` computes the largest absolute entry of a nonempty signed vector and an index attaining it. |
 | [`Foundations/SignedRowCongruence`](SignedRowCongruence.lean) | Signed sums | The theorem `action_congr` transports equality of integer values through matrix multiplication. The same module treats dot products and row divisibility. |
 | [`Foundations/SignedDotUnit`](SignedDotUnit.lean) | Signed sums | The theorem `dot_probe_unit` recovers a chosen entry of a signed vector by pairing with a coded unit vector. |

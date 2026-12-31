@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **118 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
+This directory contains **119 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
 
 [Read the nonpositivity bit of a signed sum](FiniteDifferences/SignedSelectorAdd.lean)
 as one of the two input bits, including the case of a zero sum.
@@ -276,7 +276,7 @@ Equality at the upper bound forces the block to be constant by `plateau`.
 |---|---:|---|
 | `FiniteDifferences/` | 47 | Discrete forward/higher difference operators and identities. |
 | `FiniteProducts/` | 9 | [Powers of products](FiniteProducts/PowerProducts.lean). Finite product identities and bounds. |
-| `FiniteSums/` | 39 | [Select a large summand](FiniteSums/FourierSelection.lean), [transfer the bound to named values](FiniteSums/FourierNamedSelection.lean), and [find a common index with two nonzero factors](FiniteSums/FourierFactors.lean). Finite sum identities and bounds. |
+| `FiniteSums/` | 40 | [Select a large summand](FiniteSums/FourierSelection.lean), [transfer the bound to named values](FiniteSums/FourierNamedSelection.lean), and [find a common index with two nonzero factors](FiniteSums/FourierFactors.lean). Finite sum identities and bounds. |
 | `PeriodicGrids/` | 23 | Signed observations, periodic derivative certificates, cubic Taylor identities, and discrete derivatives. |
 
 ## Catalog and related ledgers

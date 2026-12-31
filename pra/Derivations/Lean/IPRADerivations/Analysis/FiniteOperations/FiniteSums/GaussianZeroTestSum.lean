@@ -1,4 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborBoxCycle
+import IPRADerivations.Foundations.FirstNonzeroSum
+import IPRADerivations.Analysis.Gamma.EulerProducts.Factorials.GaussianGammaFactorialValues
+import IPRADerivations.Analysis.Polynomials.Coefficients.NamedCoefficients.GaussianCoefficientNameBounds
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalScale
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameArithmetic
 
 /-! Sum a finite Gaussian observation of a zero test without a
@@ -9,10 +14,10 @@ for each candidate examined. -/
 set_option autoImplicit false
 set_option maxHeartbeats 170000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborBox
+namespace LeanProofs.IPRA.Analysis.GaussianZeroTestSum
 
 open_ipra
-open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.Foundations.FirstNonzeroSum (test_nonzero mark)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (eqK rank rank_zero rank_succ)
 open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRationalNaturalScale (naturalPoint natural_point_zero natural_point_add subst_naturalPoint)
@@ -50,6 +55,7 @@ theorem average (G F : PTm 2) (K x y C t : PTm n)
     exact distance_congr (GaussianRationalFiniteSum.sum_succ _ _ _).eqSymm
       ((natural_point_add _ _).eqTrans (natural_congr (extend_count F _ _ _))) (by ipra_ring) (.eqRefl _) u
 
+#print axioms extend_count
 #print axioms average
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborBox
+end LeanProofs.IPRA.Analysis.GaussianZeroTestSum

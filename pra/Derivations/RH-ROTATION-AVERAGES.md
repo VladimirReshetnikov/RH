@@ -1113,6 +1113,51 @@ vacuum still needs to derive both local tests from integrality at
 all finite places, justify the trace phase of the Heisenberg action
 and account for the finite components of moved frames.
 
+### The finite character average at a squared principal level
+
+The [ordinary trace-character sum](../../grh/Lean/grh/src/New/OneLift/ComparisonOperator/ThetaKernelEstimates.lean)
+in `sum_dataInner_traceChar_div_card` keeps the finite coordinates which are
+integral and zero modulo the chosen ideal. We can compute the residue
+test on **given integral lifts**. The new test does not need a list of
+all elements of a quotient ring.
+
+Write $\omega^2=a+b\omega$ and $\pi=c+d\omega$ with
+$M=c^2+bcd-ad^2>0$. In the [quadratic order](Lean/IPRADerivations/Algebra/QuadraticPrincipalIdeal.lean)
+a lift $y$ belongs to $(\pi)$ exactly when both coordinates of
+$\bar\pi y$ vanish modulo $M$. In that case dividing the coordinates
+by $M$ gives the quotient of $y$ by $\pi$. Adding $\pi w$ to a lift
+preserves both remainders. The [column test](Lean/IPRADerivations/Algebra/QuadraticPrincipalRows.lean)
+applies to any number of entries, including zero.
+
+Suppose we have Bézout coefficients for $c,d$ and an inverse of
+$\Delta=4a+b^2$ modulo $M$. Then $d$ is a unit modulo $M$ by squaring
+the Bézout equation. The identity
+$(2c+bd)^2=4M+\Delta d^2$ makes $2c+bd$ a unit as well. Write
+$\pi^2=C+E\omega$, so $E=d(2c+bd)$. The
+[computed inverse](Lean/IPRADerivations/Algebra/QuadraticPrimitive.lean) lifts from
+$M$ to $D=M^2$ using $(1+Mq)(1-Mq)=1-M^2q^2$.
+
+For $y=u+v\omega$ write $\overline{\pi^2}y=R+I\omega$. Only
+[one residue](Lean/IPRADerivations/Algebra/QuadraticCyclicQuotient.lean) is needed since
+
+$$
+I=Cv-Eu,\qquad ER+(C+bE)I=Dv.
+$$
+
+If $I$ vanishes modulo $D$, so does $R$. For $N$ entries the
+[normalized Fourier sum](Lean/IPRADerivations/Analysis/Trigonometry/Cyclic/FiniteFourier/SignedRowProjection.lean)
+therefore has $D^N$ terms. The closed iPRA theorem
+[`square_projection_closed`](Lean/IPRADerivations/Analysis/Trigonometry/Cyclic/FiniteFourier/QuadraticPrincipalProjection.lean)
+bounds its distance from the zero-class indicator by $1/(D^N 2^t)$.
+Applying the same construction to a difference of columns gives the
+same error bound for the indicator of equality of classes.
+
+This computes the arithmetic filter. To use it for the theta kernel
+we still need integral lifts at the moved frames, a proof of the
+integrality test, and the comparison of the weighted sums with all
+errors charged. Equality of the indicators alone says nothing about
+the phase of an individual Weil operator.
+
 ## Open steps for the theta construction
 
 **Identify the action.** Derive the determinant products and the

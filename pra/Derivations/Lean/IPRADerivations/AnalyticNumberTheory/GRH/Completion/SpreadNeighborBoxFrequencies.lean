@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborFirstFailure
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborBoxCongruence
+import IPRADerivations.Foundations.FirstNonzeroSum
 import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.TorusAverage
 
 /-! A word contributes one frequency for each quadratic trace
@@ -12,6 +13,7 @@ set_option maxHeartbeats 160000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborBox
 
 open_ipra
+open LeanProofs.IPRA.Foundations.FirstNonzeroSum (firstMiss found)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_decode)
 open SpreadNeighborScalar (residue subst_residue)
 open SpreadNeighborSquareShell (trace subst_trace)

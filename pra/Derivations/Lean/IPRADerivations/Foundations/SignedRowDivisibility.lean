@@ -1,4 +1,5 @@
 import IPRADerivations.Foundations.SignedDotRemainder
+import IPRADerivations.Core.BinderTactics
 
 /-! # Testing divisibility of a signed row
 
@@ -34,6 +35,15 @@ theorem testDiv_of_all (f : ZB) (N x P : PTm n)
   rw [shift_pairT]
   exact (digit_at f _ _ _).eqTrans h.allImpOpen
 
+theorem testDiv_iff_all (f : ZB) (N x P : PTm n) :
+    Γ ⊢[PRAAx] Fm.iff (le one (testDiv f N x P))
+      (Fm.all (lt (var 0) (Syn.shift N) ⟶
+        remainder (f.val (var 0) (Syn.shift x)) (Syn.shift P) ≐ zero)) := by
+  refine .iffI ?_ (.impI (testDiv_of_all _ _ _ _ Prf.hyp0))
+  ipra_enter [h,hi] using [subst_testDiv]
+  exact divides_at _ _ _ _ _ h hi
+
+#print axioms testDiv_iff_all
 #print axioms subst_testDiv
 #print axioms divides_at
 #print axioms testDiv_of_all

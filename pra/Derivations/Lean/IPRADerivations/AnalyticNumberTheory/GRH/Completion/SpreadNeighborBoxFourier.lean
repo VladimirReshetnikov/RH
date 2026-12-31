@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborBoxAverage
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborBoxCycle
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianZeroTestSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborModularCount
 
 /-! Estimate the count in one integral box by a literal finite
@@ -12,6 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborBox
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianZeroTestSum (average)
 open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianGammaFactorialValues (natural_congr)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
