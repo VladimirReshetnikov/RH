@@ -1,6 +1,6 @@
 # `Analysis/Exponential` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 136 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 138 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -78,6 +78,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Exponential/PositiveAxis/FiniteEstimates/GaussianPositiveExponentialPowerTerm`](PositiveAxis/FiniteEstimates/GaussianPositiveExponentialPowerTerm.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Derive the factorial-weighted power bound from an actual selected exponential term and original nonnegative harmonic log observations. |
 | [`Analysis/Exponential/PositiveAxis/FiniteEstimates/GaussianMonomialExponentialBound`](PositiveAxis/FiniteEstimates/GaussianMonomialExponentialBound.lean) | Finite estimates | Theorems `cleared_power` and `finite` bound a single power or monomial from an observation of a finite exponential sum. |
 | [`Analysis/Exponential/PositiveAxis/FiniteEstimates/GaussianMonomialMassBound`](PositiveAxis/FiniteEstimates/GaussianMonomialMassBound.lean) | Finite estimates | Theorems `positive_bound` and `finite` transfer a common exponential estimate to all rows with bounded total mass. |
+| [`Analysis/Exponential/PositiveAxis/FiniteEstimates/RationalPowerExponentialBound`](PositiveAxis/FiniteEstimates/RationalPowerExponentialBound.lean) | Finite estimates | Theorem `scaled` estimates a weighted power of a nonnegative rational using one finite exponential observation at a scaled upper bound. |
+| [`Analysis/Exponential/PositiveAxis/FiniteEstimates/RationalFactorialExponentialBound`](PositiveAxis/FiniteEstimates/RationalFactorialExponentialBound.lean) | Finite estimates | Theorems `weight_fraction` and `exponential_bound` compare a factorial weight to an exponential observation at any larger argument. |
 | [`Analysis/Exponential/PositiveAxis/FiniteEstimates/GaussianPositiveExponentialTermBound`](PositiveAxis/FiniteEstimates/GaussianPositiveExponentialTermBound.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Derives a selected-term lower bound for the original finite factorial series and exact monomial decay for its rational inverse. |
 | [`Analysis/Exponential/PositiveAxis/FiniteEstimates/GaussianPositiveExponentialOrder`](PositiveAxis/FiniteEstimates/GaussianPositiveExponentialOrder.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves positive-axis order for each original finite scalar exponential sum. |
 | [`Analysis/Exponential/PositiveAxis/NamedValues/GaussianNamedPositiveExponentialOrder`](PositiveAxis/NamedValues/GaussianNamedPositiveExponentialOrder.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Transfers actual finite nonnegative-axis exponential order to the original names at independent precisions. |

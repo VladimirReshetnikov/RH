@@ -3995,6 +3995,17 @@ bounds this by (∏ⱼ Fⱼ) (∑ⱼ Tⱼ)^D / D! with
 The [resulting weight](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingEnergyWeight.lean)
 retains all factorials without a factor for the number of fillings.
 
+**One finite exponential for the operator.** Suppose the sum of
+the group energies is at most X/Q and choose a positive scale C/Z.
+A [finite exponential observation](Lean/IPRADerivations/Analysis/Exponential/PositiveAxis/FiniteEstimates/RationalPowerExponentialBound.lean)
+through degree K ≥ D at any argument at least XZ/(QC) bounds the
+[whole factorial weight](Lean/IPRADerivations/Analysis/Exponential/PositiveAxis/FiniteEstimates/RationalFactorialExponentialBound.lean).
+If the observation is bounded by P/B, the
+[filling operator](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingExponential.lean)
+has squared gain at most (∏ⱼ Fⱼ) (C/Z)^D P/B. This estimate applies
+to the actual finite partial sum, so a single scalar bound suffices
+for all input vectors.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
