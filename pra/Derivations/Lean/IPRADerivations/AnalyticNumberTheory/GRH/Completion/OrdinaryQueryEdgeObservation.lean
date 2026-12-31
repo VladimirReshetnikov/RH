@@ -28,16 +28,20 @@ open TerminalLiftTuple (count edge)
 
 variable {M : PRAModel} {z : M.V} {x e : PTm 1}
 
-theorem dominatesAt.observation_entries (hi : dominatesAt M z x)
-    (s : Family) (f : Frame) (b : PTm 1) (d : TerminalTraceGram.Data 1) (A T t a J D y l j h U : PTm 1)
-    (F G : PTm 2) (Y r u w v q p : PTm 1) (last : finalPoint f x e ∈ theory M z) :
+def observationEntries (M : PRAModel) (z : M.V) (f : Frame) (b x e : PTm 1) : Prop :=
+  ∀ (s : Family) (d : TerminalTraceGram.Data 1) (A T t a J D y l j h U : PTm 1)
+    (F G : PTm 2) (Y r u w v q p : PTm 1),
     let W := inst1 cutoffCoordinate x
     let g := withLists s (rankComparison codeRows codeIndex) f cutoffCoordinate x b
     let o := observationInput t a W J D y l j h U (info d A T (var 0))
     ∀ k i, lt k (count g.program.radix o (nearRank W)) ∈ theory M z →
       lt i (nearRank W) ∈ theory M z →
-      edgeComparison f b x e i (edge g.program.radix o k i) F G Y r u w v q p ∈ theory M z := by
-  intro W g o k i hk hi'
+      edgeComparison f b x e i (edge g.program.radix o k i) F G Y r u w v q p ∈ theory M z
+
+theorem dominatesAt.observation_entries (hi : dominatesAt M z x)
+    (f : Frame) (b : PTm 1) (last : finalPoint f x e ∈ theory M z) :
+    observationEntries M z f b x e := by
+  intro s d A T t a J D y l j h U F G Y r u w v q p W g o k i hk hi'
   have indices := of_derivation (M := M) (x := z) .nil
     (label_indices (classRadix f b x) d A T t a W J D y l j h U (var 0) (nearRank W) k i)
   obtain ⟨size,rest⟩ := mem_and_iff.mp indices

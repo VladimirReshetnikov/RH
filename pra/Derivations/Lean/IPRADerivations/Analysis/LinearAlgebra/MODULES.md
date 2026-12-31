@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,288 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,291 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2106,6 +2106,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalCodedComparison`](Gram/RationalCodedComparison.lean) | Gram matrices | Theorem `coded_comparison` relates the comparison of two point codes to the original rational transport relation on the points supplied by any decoder. |
 | [`Analysis/LinearAlgebra/Gram/RationalClassLookup`](Gram/RationalClassLookup.lean) | Gram matrices | Theorem `lookup_iff` characterizes equality of the indices of two valid point codes in a stabilized list by the original level equivalence. |
 | [`Analysis/LinearAlgebra/Gram/RationalClassEntries`](Gram/RationalClassEntries.lean) | Gram matrices | Theorems `matched_point` and `entry_point` recover isometric points from arbitrary successful matches and retained rows. Theorem `point_at_rank` changes the input and rank by proved equalities. |
+| [`Analysis/LinearAlgebra/Gram/RationalIsometryDirectSum`](Gram/RationalIsometryDirectSum.lean) | Gram matrices | Theorems `isometry_direct_sum` and `isometry_border` preserve regular isometries under orthogonal sums and extension by any identity block. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointProduct`](Gram/RationalPointProduct.lean) | Gram matrices | Theorems `product_code_at` and `product_code_isometric` tabulate the pointwise product of isometries with independent support cutoffs. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointBorder`](Gram/RationalPointBorder.lean) | Gram matrices | Theorems `border_product_at` and `border_product_isometric` append a fixed identity block to the pointwise product and identify the matrix at every prime. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointIdentity`](Gram/RationalPointIdentity.lean) | Gram matrices | Theorem `code_length_positive` gives a nonempty stable list of point codes using the point supported through zero. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointTransport`](Gram/RationalPointTransport.lean) | Gram matrices | Theorems `indexed_transport` and `lookup_transport` recover the rational matrix found by comparison. Theorems `pair_integral` and `pair_mark` read its prime conditions on the original supports. |
 | [`Analysis/LinearAlgebra/Matrices/RationalUnitaryDistance`](Matrices/RationalUnitaryDistance.lean) | Trace bounds | Theorem `hsNormSq_sub_unitaries` bounds the squared distance of two isometries by four times the dimension. Theorem `matEq_of_metric_distance` detects equality at distance zero. |

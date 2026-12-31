@@ -3165,6 +3165,34 @@ in-range tuple. It requires validity of the supplied final point.
 The numerical estimates for the matrix entries and their propagation
 through the lift remain separate steps.
 
+### Constructing the last point from a row class
+
+The outer row index $i$ ranges over the [list at the last row rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingRowEntry.lean),
+independently of the tuple. For a complete cover the [size of the range](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBorderEdge.lean)
+is positive and at most the common class bound. Write $A$ for that
+representative, $r$ for the auxiliary rank and $m$ for the number of
+steps. For any two isometric points $T,S$ of rank $r$, the final point is
+
+$$
+\operatorname{diag}\big(A\,\operatorname{diag}(TS,I_{5rm}),1\big).
+$$
+
+The [inner block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingFirstBlock.lean)
+uses the order of multiplication in the
+[projector sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean).
+The [outer block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingLastBorder.lean)
+uses the equality of the final lift rank with the final row rank plus one.
+Both formulas hold at every prime. The [product](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointProduct.lean)
+extends each factor by the identity outside its own support.
+The [extension](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointBorder.lean)
+uses [orthogonal sums of regular isometries](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalIsometryDirectSum.lean).
+
+The [observation comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBorderObservation.lean)
+now applies with this final point. To represent the
+[first-block lift](../../grh/Lean/grh/src/New/UpperBound/Objects/RowChain.lean),
+construct integral isometries $T,S$ with the prescribed reductions
+at the chosen places and trivial reductions at the twist places.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
