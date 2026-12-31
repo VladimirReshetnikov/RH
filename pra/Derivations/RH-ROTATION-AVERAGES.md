@@ -3357,9 +3357,25 @@ Thus at auxiliary rank the identity matrix
 [sends the pointwise product to its assigned representative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProductSend.lean)
 for the three marks. At row index zero the [rank tag](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProductLevel.lean)
 lies in the range of the class cover, and the mark program there
-gives exactly these rows with the final array from the extra norm factor. The class comparison must still carry this
-transport through the border and the observation row and establish
-which classes occur and with what multiplicities.
+gives exactly these rows with the final array from the extra norm factor.
+
+### Class indices of products at the auxiliary rank
+
+The [product point](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProductPoint.lean)
+is valid at the same rank as the assigned point. The
+[rank comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingRankLookup.lean)
+accepts these two codes by the transport above. In particular,
+[the class index of the product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProductClass.lean)
+equals the class index read from the product of the finite group labels.
+
+This equality holds for every search cutoff. For any candidate,
+symmetry and transitivity on a prefix containing all three codes show
+that the candidate matches one target exactly when it matches the
+other. The [two searches](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverAgreement.lean)
+therefore agree, even if both run out of candidates. Exhaustiveness
+is still needed to read the result as a representative. The next step
+is to carry the transport through the border and the observation row
+and establish which classes occur and with what multiplicities.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

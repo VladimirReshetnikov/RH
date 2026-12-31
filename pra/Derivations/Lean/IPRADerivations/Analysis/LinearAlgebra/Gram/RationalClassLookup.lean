@@ -42,6 +42,24 @@ theorem point_matches {R : PTm 3}
   ipra_derive []
   exact Order.lt_succ_of_le (le_refl _)
 
+theorem point_matches_iff
+    (basis : traceBasis (inst1 E y) (inst1 a y) (inst1 C y) (inst1 h y) ∈ theory M x)
+    (tr : (matTrace (basisTraceGram (inst1 E y) (inst1 C y) (inst1 h y)) (inst1 h y)
+      ≐ natCode (inst1 w y)) ∈ theory M x)
+    (f : pointAt L E a C U h y D t ∈ theory M x)
+    (g : pointAt L E a C U h y D u ∈ theory M x) :
+    let R := pointRelation F codeRows codeIndex E a C U h K c w
+    Matches M x R y (pointCode L D t) (pointCode L D u) ↔
+      equivalentAt F L (inst1 E y) (inst1 a y) (basisTraceGram (inst1 E y) (inst1 C y) (inst1 h y))
+        (inst1 U y) (inst1 h y) D (inst1 c y) t u ∈ theory M x := by
+  dsimp only
+  unfold Matches
+  rw [pointRelation_at]
+  unfold pointAt at f g
+  apply mem_iff_iff.mp
+  ipra_derive [basis,tr,f,g]
+  exact coded_comparison F (inst1 K y) (inst1 c y) y basis tr f g
+
 theorem lookup_iff
     (s : Stable M x (pointRelation F codeRows codeIndex E a C U h K c w) b y)
     (labels : ∀ N, Labels M x (pointRelation F codeRows codeIndex E a C U h K c w) N y B
@@ -58,13 +76,9 @@ theorem lookup_iff
         (inst1 U y) (inst1 h y) D (inst1 c y) t u ∈ theory M x := by
   refine (s.code_iff (Labels.symmetricOnSelf labels) (point_matches labels f)
     (point_matches labels g)).symm.trans ?_
-  unfold Matches
-  rw [pointRelation_at]
-  unfold pointAt at f g
-  apply mem_iff_iff.mp
-  ipra_derive [basis,tr,f,g]
-  exact coded_comparison F (inst1 K y) (inst1 c y) y basis tr f g
+  exact point_matches_iff basis tr f g
 
+#print axioms point_matches_iff
 #print axioms point_active
 #print axioms point_matches
 #print axioms lookup_iff

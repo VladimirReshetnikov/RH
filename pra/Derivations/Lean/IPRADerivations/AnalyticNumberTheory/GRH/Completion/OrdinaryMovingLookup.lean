@@ -20,7 +20,7 @@ open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Stable code)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open FinalLevelPlaceCount (fullCount)
 open RationalDoubleCoset (TransportLevel codeRows codeIndex pointCode pointAt isometricPoint
-  equivalentAt point_matches lookup_iff)
+  equivalentAt point_matches point_matches_iff)
 open RationalStarAlgebraTraceForm (basisTraceGram)
 
 def movingPoint (L : PTm 2) (d X U D t : PTm 1) :=
@@ -50,6 +50,29 @@ theorem moving_lookup
       FirstCover.Matches M x R y (FirstCover.entry R b y j) i :=
   s.code_spec (point_matches (moving_labels codeRows codeIndex bounds) (read_point f))
 
+theorem moving_matches_iff
+    (bounds : labelBounds F (inst1 d y) (inst1 X y) (inst1 U y) K (inst1 c y) ∈ theory M x)
+    (f : movingPoint L (inst1 d y) (inst1 X y) (inst1 U y) D t ∈ theory M x)
+    (g : movingPoint L (inst1 d y) (inst1 X y) (inst1 U y) D u ∈ theory M x) :
+    let R := movingRelation F codeRows codeIndex d X U c
+    let T := atLevel (inst1 d y) (inst1 X y)
+    let h := two*fullCount (num 18480) (inst1 X y)
+    FirstCover.Matches M x R y (pointCode L D t) (pointCode L D u) ↔
+      equivalentAt F L T.E T.a (basisTraceGram T.E T.C h) (inst1 U y) h D (inst1 c y) t u ∈ theory M x := by
+  let m := fullCount (num 18480) X
+  have test := point_matches_iff (F := F) (K := (atLevel d X).scale) (c := c)
+    (w := m*m*(two+two*OrdinaryTwistParameter.coefficient d)) (by
+    rw [inst1_E,inst1_a,inst1_C,inst1_dimension]
+    ipra_derive [bounds]
+    exact trace_basis_at_level _ _ bounds.andE₁) (by
+    unfold m
+    rw [inst1_E,inst1_C,inst1_dimension,inst1_weight]
+    ipra_derive []
+    exact metric_weight _ _) (read_point f) (read_point g)
+  dsimp only at test
+  rw [inst1_E,inst1_a,inst1_C,inst1_dimension] at test
+  exact test
+
 theorem moving_lookup_iff
     (bounds : labelBounds F (inst1 d y) (inst1 X y) (inst1 U y) K (inst1 c y) ∈ theory M x)
     (s : Stable M x (movingRelation F codeRows codeIndex d X U c) b y)
@@ -61,18 +84,12 @@ theorem moving_lookup_iff
     let h := two*fullCount (num 18480) (inst1 X y)
     (idx t ≐ idx u) ∈ theory M x ↔
       equivalentAt F L T.E T.a (basisTraceGram T.E T.C h) (inst1 U y) h D (inst1 c y) t u ∈ theory M x := by
-  unfold movingRelation at s
-  have test := lookup_iff s (moving_labels codeRows codeIndex bounds) (by
-    rw [inst1_E,inst1_a,inst1_C,inst1_dimension]
-    ipra_derive [bounds]
-    exact trace_basis_at_level _ _ bounds.andE₁) (by
-    rw [inst1_E,inst1_C,inst1_dimension,inst1_weight]
-    ipra_derive []
-    exact metric_weight _ _) (read_point f) (read_point g)
-  dsimp only at test
-  rw [inst1_E,inst1_a,inst1_C,inst1_dimension] at test
-  exact test
+  have labels := moving_labels codeRows codeIndex bounds
+  exact (s.code_iff (FirstCover.Labels.symmetricOnSelf labels)
+    (point_matches labels (read_point f)) (point_matches labels (read_point g))).symm.trans
+    (moving_matches_iff bounds f g)
 
+#print axioms moving_matches_iff
 #print axioms moving_lookup
 #print axioms moving_lookup_iff
 
