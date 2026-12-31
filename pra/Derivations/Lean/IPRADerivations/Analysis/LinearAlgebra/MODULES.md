@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,252 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,253 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2116,6 +2116,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalStabilizerNorm`](Gram/RationalStabilizerNorm.lean) | Gram matrices | Theorem `integral_displacement` gives a prime test for the global displacement in any isometric frame. Theorem `fixed_of_displacement` uses all prime tests and a strict size bound. |
 | [`Analysis/LinearAlgebra/Gram/RationalMarkedStabilizer`](Gram/RationalMarkedStabilizer.lean) | Gram matrices | Theorem `stabilizer_at` gives trivial stabilizers for isometric points at a marked level, uniformly up to a rank bound. |
 | [`Analysis/LinearAlgebra/Gram/RationalTransportCompositionLaw`](Gram/RationalTransportCompositionLaw.lean) | Gram matrices | Theorems `marked_unique` and `witness_mul` show that the rational transport is unique up to matrix equality and that two successive successful searches compose to the result of a direct search. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointWitness`](Gram/RationalPointWitness.lean) | Gram matrices | Theorem `pointWitness_mul` proves the composition law for a ternary transport program taking the same two indices and input as the comparison program. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalizedDenominator`](Local/RationalLocalizedDenominator.lean) | Local matrices | Theorem `allLocalized_of_integral` constructs a denominator outside every prime ideal over p for any column integral at p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalScaleDescent`](Local/RationalLocalScaleDescent.lean) | Local matrices | Theorem `cancel_next_scale` removes one power of p from a scaled matrix that vanishes modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalization`](Local/RationalLocalization.lean) | Local matrices | Theorem `integral_iff_allLocalized` tests integrality at p by denominators in the order outside each prime ideal above p. It also works when the residue algebra has nilpotents. |

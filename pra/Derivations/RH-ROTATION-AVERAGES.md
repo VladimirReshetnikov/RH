@@ -2948,6 +2948,33 @@ the direct search on $i,k$. At the
 this removes the stabilizer multiplicity for rational points.
 The action of a transport on the summand still has to be computed.
 
+### From a class tuple to the sample tests
+
+The [transport program](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointWitness.lean)
+takes the two raw indices and the input used by the comparison.
+Its [composition law at a computed rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftRankWitness.lean)
+uses the freeness data at the original input. The rank tag and
+the raw indices can use the enlarged generator.
+
+Take the common parameter to be that generator. An observation
+also carries a translate, a support index, the diagram data,
+price scales and a packet. [Reading the parameter](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftTupleInput.lean)
+from the last slot preserves the tuple count and each adjacent
+pair of digits by the [change of parameter laws](Lean/IPRADerivations/Foundations/TupleParameter.lean).
+The [observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftObservationTests.lean)
+then require one common class bound and one kernel test at each
+translate and support index. The [packet conditions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftRowTests.lean)
+on coefficients and mass and the [label conditions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftLabelTests.lean)
+on sources and auxiliary columns remain separate.
+
+For the [settled price](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftFrameObservation.lean)
+the number of lifts is exactly the near rank. Use the class lists
+for either frame or their direct sum. Under the simultaneous cover
+and rank bounds, the sample condition on either side is equivalent
+to the individual tests above with the common class bound discharged.
+This substitution specifies the radix field. It leaves the packet
+and matrix programs and their estimates to be supplied.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
