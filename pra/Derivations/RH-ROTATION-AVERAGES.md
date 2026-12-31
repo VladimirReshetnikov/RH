@@ -2853,6 +2853,23 @@ this gives the family of labelings required for simultaneous lookup.
 The argument covers all active rows of the supplied decoder. Its
 geometric interpretation remains to be established.
 
+### All ranks at the selected level
+
+Use the tag $i<X^7$ for rank $U=i+1$. The selected primes,
+the two norm generators and their complementary matrices are
+independent of $i$. The [two norm identities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingRankPrograms.lean)
+give the principal-level inclusion at every such rank. The test
+at the third prime still concerns only the last block of rows.
+
+The rank program reads the pair $(i,y)$, where $y$ is the
+original input. [Evaluation at a projected input](Lean/IPRADerivations/Foundations/GeneratedModels/Projection.lean)
+allows the original estimates to be used at the value of $y$
+without assuming that this value generates the model. Hence
+[the tag can depend on the common cutoff](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingRankBounds.lean).
+The [selected level theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftRankFamily.lean)
+supplies these bounds from the certified level and the ordinary
+source and cutoff hypotheses.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
