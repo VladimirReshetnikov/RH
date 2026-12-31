@@ -29706,3 +29706,5 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRoundedLift
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoveringDescent
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoveringStep
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCovering
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalNearIsometry
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoveringRadius

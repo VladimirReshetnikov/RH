@@ -2615,6 +2615,24 @@ adds at most $4jC$ at rank $j$. The
 is $2m(m+1)C$. The two passes use the existing
 [primitive recursion with a changing parameter](Lean/IPRADerivations/Foundations/DemandRecursion.lean).
 
+### Invertibility from the covering estimate
+
+For a matrix $Y$ and an isometry $A$ of a positive definite form,
+$Yx=0$ gives $\|(Y-\lambda A)x\|^2=\lambda^2\|x\|^2$.
+Consequently $\|Y-\lambda A\|_{\mathrm{HS}}^2<\lambda^2$
+[implies invertibility](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNearIsometry.lean).
+This estimate only needs a bound on the error.
+
+Suppose $1\le U\le m$, $UC\ge 5$ and $\lambda=mUC$.
+If the squared error from $\lambda I$ is at most the sum
+$E=2Um(m+1)C$ of $U$ covering bounds, then $E<\lambda^2$ and
+$$\|Y\|_{\mathrm{HS}}^2\le 2(m\lambda^2+E)\le 4Um^4C^2.$$
+At $m=2fU$ the last term is at most $2U(6C(fU)^2)^2$.
+Thus the [norm estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCoveringRadius.lean)
+fits the existing trace budget with $C=Pd$. Constructing a regular
+matrix with this error bound and the required local integrality
+is a separate step.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

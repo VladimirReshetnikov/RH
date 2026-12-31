@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,198 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,200 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2062,6 +2062,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalCoveringDescent`](Gram/RationalCoveringDescent.lean) | Gram matrices | Theorem `state_metric` verifies the metric and inverse denominator bound at every rank of the backward projection schedule. |
 | [`Analysis/LinearAlgebra/Gram/RationalCoveringStep`](Gram/RationalCoveringStep.lean) | Gram matrices | Theorem `rise_within` advances the integer approximation and the accumulated squared error bound from rank t to rank t+1. |
 | [`Analysis/LinearAlgebra/Gram/RationalCovering`](Gram/RationalCovering.lean) | Gram matrices | Theorem `covering_closed` derives a primitive recursive integral approximation with squared error at most 2m(m+1)C for a positive definite form with C times its inverse integral. |
+| [`Analysis/LinearAlgebra/Matrices/RationalNearIsometry`](Matrices/RationalNearIsometry.lean) | Trace bounds | Theorem `nonzero_of_hs_gap` proves invertibility when the Hilbert–Schmidt distance from a scaled isometry is strictly less than the absolute scale. Theorem `near_scalar` also bounds the squared norm near a scalar matrix. |
+| [`Analysis/LinearAlgebra/Gram/RationalCoveringRadius`](Gram/RationalCoveringRadius.lean) | Gram matrices | Theorem `frame_of_error` converts the combined covering estimate into invertibility and a squared norm bound. Theorem `even_frame_bound` compares that bound to the trace budget in even block dimension. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalizedDenominator`](Local/RationalLocalizedDenominator.lean) | Local matrices | Theorem `allLocalized_of_integral` constructs a denominator outside every prime ideal over p for any column integral at p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalScaleDescent`](Local/RationalLocalScaleDescent.lean) | Local matrices | Theorem `cancel_next_scale` removes one power of p from a scaled matrix that vanishes modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalization`](Local/RationalLocalization.lean) | Local matrices | Theorem `integral_iff_allLocalized` tests integrality at p by denominators in the order outside each prime ideal above p. It also works when the residue algebra has nilpotents. |
