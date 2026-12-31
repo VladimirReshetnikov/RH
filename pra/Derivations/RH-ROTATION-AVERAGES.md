@@ -2912,6 +2912,42 @@ and satisfy the selected marks on the original points. The two support
 bounds may differ. These are statements about choosing representatives.
 Invariance of the weighted sum under that choice still requires proof.
 
+### Trivial stabilizers at the ordinary marked level
+
+Let $g$ be the local frame at a prime, $m=Uh$ the regular dimension
+and $G$ the repeated trace metric. Suppose $\gamma$ fixes the point.
+Write $Z=g^{-1}\gamma g$. The two full marks at $p$ and $q$
+give a [regular integral quotient](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMarkedQuotient.lean)
+$W$ with $Z-I=AW$, where $A$ is the repeated principal factor.
+Use the same [quotient formula](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFactorQuotient.lean)
+$W=(B/(pq))(Z-I)$ at every prime. Away from $pq$ the denominator
+is a unit. This argument allows the third prime to coincide with
+either of the first two.
+
+The [trace adjoint](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormAdjoint.lean)
+of $A$ is $B$ and $BA=pqI$. The [local norm identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitaryLocalFactor.lean)
+applied to $(\gamma-I)g=gAW$ gives
+
+$$\frac{\lVert\gamma-I\rVert_G^2}{pq}=\operatorname{tr}(W^\dagger W).$$
+
+Both $W$ and its trace adjoint are integral in the regular order
+at this prime. Thus the [global quotient](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalStabilizerNorm.lean)
+is integral at every prime. The [squared distance](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalUnitaryDistance.lean)
+is at most $4m$, while the [progression modulus](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftNormGap.lean)
+gives $4m\le X^{22}<pq$ for $U\le X^7$.
+The [only possible quotient](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalUnitaryGap.lean)
+is zero, so $\gamma=I$.
+
+A [trivial stabilizer](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMarkedStabilizer.lean)
+means that two transports between the same points agree as rational matrices.
+This gives the [composition law](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTransportCompositionLaw.lean)
+$W(i,j)W(j,k)=W(i,k)$ for the computed transports. Use a common
+support for the multiplication, then restrict to the support used by
+the direct search on $i,k$. At the
+[selected level](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftStabilizer.lean)
+this removes the stabilizer multiplicity for rational points.
+The action of a transport on the summand still has to be computed.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,243 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,252 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2107,6 +2107,15 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalClassLookup`](Gram/RationalClassLookup.lean) | Gram matrices | Theorem `lookup_iff` characterizes equality of the indices of two valid point codes in a stabilized list by the original level equivalence. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointIdentity`](Gram/RationalPointIdentity.lean) | Gram matrices | Theorem `code_length_positive` gives a nonempty stable list of point codes using the point supported through zero. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointTransport`](Gram/RationalPointTransport.lean) | Gram matrices | Theorems `indexed_transport` and `lookup_transport` recover the rational matrix found by comparison. Theorems `pair_integral` and `pair_mark` read its prime conditions on the original supports. |
+| [`Analysis/LinearAlgebra/Matrices/RationalUnitaryDistance`](Matrices/RationalUnitaryDistance.lean) | Trace bounds | Theorem `hsNormSq_sub_unitaries` bounds the squared distance of two isometries by four times the dimension. Theorem `matEq_of_metric_distance` detects equality at distance zero. |
+| [`Analysis/LinearAlgebra/Gram/RationalUnitaryGap`](Gram/RationalUnitaryGap.lean) | Gram matrices | Theorem `matEq_of_integral_distance` proves equality when the squared distance divided by an integer larger than four times the dimension is integral at each prime. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitaryLocalFactor`](Local/RationalUnitaryLocalFactor.lean) | Local matrices | Theorem `integral_norm_of_frame_factor` proves integrality of the squared norm divided by the multiplier of a similitude from a factorization in an isometric frame. |
+| [`Analysis/LinearAlgebra/Gram/RationalNormAdjoint`](Gram/RationalNormAdjoint.lean) | Gram matrices | Theorems `repeat_adjoint` and `repeat_similitude` compute the trace adjoint of a repeated regular action from its conjugate and identify its multiplier. |
+| [`Analysis/LinearAlgebra/Gram/RationalFactorQuotient`](Gram/RationalFactorQuotient.lean) | Gram matrices | Theorems `factor_solution` and `factor_solution_integral` give a common rational quotient and prove integrality at a prime using a divisibility test only for primes dividing the norm. |
+| [`Analysis/LinearAlgebra/Gram/RationalMarkedQuotient`](Gram/RationalMarkedQuotient.lean) | Gram matrices | Theorem `marked_quotient_at` factors the displacement of a marked local change through the repeated first norm generator with a regular integral quotient at every prime. |
+| [`Analysis/LinearAlgebra/Gram/RationalStabilizerNorm`](Gram/RationalStabilizerNorm.lean) | Gram matrices | Theorem `integral_displacement` gives a prime test for the global displacement in any isometric frame. Theorem `fixed_of_displacement` uses all prime tests and a strict size bound. |
+| [`Analysis/LinearAlgebra/Gram/RationalMarkedStabilizer`](Gram/RationalMarkedStabilizer.lean) | Gram matrices | Theorem `stabilizer_at` gives trivial stabilizers for isometric points at a marked level, uniformly up to a rank bound. |
+| [`Analysis/LinearAlgebra/Gram/RationalTransportCompositionLaw`](Gram/RationalTransportCompositionLaw.lean) | Gram matrices | Theorems `marked_unique` and `witness_mul` show that the rational transport is unique up to matrix equality and that two successive successful searches compose to the result of a direct search. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalizedDenominator`](Local/RationalLocalizedDenominator.lean) | Local matrices | Theorem `allLocalized_of_integral` constructs a denominator outside every prime ideal over p for any column integral at p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalScaleDescent`](Local/RationalLocalScaleDescent.lean) | Local matrices | Theorem `cancel_next_scale` removes one power of p from a scaled matrix that vanishes modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalization`](Local/RationalLocalization.lean) | Local matrices | Theorem `integral_iff_allLocalized` tests integrality at p by denominators in the order outside each prime ideal above p. It also works when the residue algebra has nilpotents. |
