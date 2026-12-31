@@ -2590,8 +2590,30 @@ preserves the same $C$. The
 [rank reduction](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProjectedLattice.lean)
 gives rank $m-1$ even for nonprimitive $v$. It also identifies the
 error after projection with the error measured by the smaller form.
-It remains to round along the removed direction and iterate the
-construction to obtain a covering bound.
+
+### A covering bound for rational lattices
+
+The [closed covering theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCovering.lean)
+gives a primitive recursive integer column $z$ for every rational
+target $x$. For the same $G,m,C$ as above, and also at rank zero,
+$$(x-z)^\top G(x-z)\le 2m(m+1)C.$$
+The computation uses $G,m,x$. The proof uses $C$ to bound its error.
+
+In the [downward pass](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCoveringDescent.lean)
+send $G$ to $Q^\top GQ$ and $x$ to $Rx$. At rank zero return the
+empty column. For the return step let $S$ be the integral section of
+$R$ used to construct $Q$ by projection. If $z'$ is the result at the
+lower rank, put $y=x-Sz'$ and compute
+$$z=Sz'+v\left\lfloor\frac{v^\top Gy}{v^\top Gv}\right\rfloor.$$
+The [orthogonal component](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProjectionError.lean)
+of the error has exactly the squared length already obtained at
+the lower rank. The [signed floor](Lean/IPRADerivations/Analysis/RationalArithmetic/Grids/RationalIntegerFloor.lean)
+has squared error at most one. Thus the
+[component along $v$](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRoundedLift.lean)
+adds at most $4jC$ at rank $j$. The
+[sum of the bounds](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCoveringStep.lean)
+is $2m(m+1)C$. The two passes use the existing
+[primitive recursion with a changing parameter](Lean/IPRADerivations/Foundations/DemandRecursion.lean).
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

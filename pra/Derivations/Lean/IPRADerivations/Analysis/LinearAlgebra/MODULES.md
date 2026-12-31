@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,193 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,198 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2057,6 +2057,11 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalRoundedFactor`](Gram/RationalRoundedFactor.lean) | Gram matrices | Theorem `short_vector` constructs a nonzero integer column with squared length at most 4mC for a positive definite form with C times its inverse integral. |
 | [`Analysis/LinearAlgebra/Gram/RationalProjectionDual`](Gram/RationalProjectionDual.lean) | Gram matrices | Theorem `scaled_inverse` preserves the denominator bound for the inverse form on the image of an orthogonal projector with an integral coordinate map. |
 | [`Analysis/LinearAlgebra/Gram/RationalProjectedLattice`](Gram/RationalProjectedLattice.lean) | Gram matrices | Theorems `remove_one` and `projected_error` lower the rank by one while preserving the inverse bound and identify the projected error with the error in the smaller form. |
+| [`Analysis/LinearAlgebra/Gram/RationalProjectionError`](Gram/RationalProjectionError.lean) | Gram matrices | Theorems `error_decomposition` and `error_le` split the squared error into its orthogonal component and its component along a nonzero column. |
+| [`Analysis/LinearAlgebra/Gram/RationalRoundedLift`](Gram/RationalRoundedLift.lean) | Gram matrices | Theorem `round_step` lifts an approximation from the projected lattice, adding at most 4mC to the squared error. |
+| [`Analysis/LinearAlgebra/Gram/RationalCoveringDescent`](Gram/RationalCoveringDescent.lean) | Gram matrices | Theorem `state_metric` verifies the metric and inverse denominator bound at every rank of the backward projection schedule. |
+| [`Analysis/LinearAlgebra/Gram/RationalCoveringStep`](Gram/RationalCoveringStep.lean) | Gram matrices | Theorem `rise_within` advances the integer approximation and the accumulated squared error bound from rank t to rank t+1. |
+| [`Analysis/LinearAlgebra/Gram/RationalCovering`](Gram/RationalCovering.lean) | Gram matrices | Theorem `covering_closed` derives a primitive recursive integral approximation with squared error at most 2m(m+1)C for a positive definite form with C times its inverse integral. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalizedDenominator`](Local/RationalLocalizedDenominator.lean) | Local matrices | Theorem `allLocalized_of_integral` constructs a denominator outside every prime ideal over p for any column integral at p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalScaleDescent`](Local/RationalLocalScaleDescent.lean) | Local matrices | Theorem `cancel_next_scale` removes one power of p from a scaled matrix that vanishes modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalization`](Local/RationalLocalization.lean) | Local matrices | Theorem `integral_iff_allLocalized` tests integrality at p by denominators in the order outside each prime ideal above p. It also works when the residue algebra has nilpotents. |
