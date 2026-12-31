@@ -1,6 +1,6 @@
 # `DiophantineNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 277 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 279 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -120,6 +120,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`DiophantineNumberTheory/QuadraticHermitianProduct`](QuadraticHermitianProduct.lean) | Signed trace pairings | Theorem `hermitian_product` writes the Hermitian trace pairing as an entry of the product of three quadratic matrices. |
 | [`DiophantineNumberTheory/QuadraticHermitianDigit`](QuadraticHermitianDigit.lean) | Signed trace pairings | Theorem `transport_digit` cancels the discriminant before using a congruence of the two quadratic coordinates modulo m times the squared denominator. |
 | [`DiophantineNumberTheory/QuadraticTransportDigit`](QuadraticTransportDigit.lean) | Signed trace pairings | Theorem `moved_digit` reduces a transformed trace digit to the original numerator digit under a modular Gram identity. |
+| [`DiophantineNumberTheory/SignedBinaryPhase`](SignedBinaryPhase.lean) | Signed Euclidean division | Theorem `binary_phase` shows that a multiple of D and its negative have the same residue modulo 2D and determines it from a single digit. |
+| [`DiophantineNumberTheory/QuadraticTransportResidue`](QuadraticTransportResidue.lean) | Signed trace pairings | Theorem `moved_residue` computes the full remainder of a transformed trace at the squared denominator. Theorem `moved_exact` transports exact division. |
 | [`DiophantineNumberTheory/QuadraticBlockNumerator`](QuadraticBlockNumerator.lean) | Signed trace pairings | Theorem `weighted_numerator` identifies the numerator of a block diagonal pairing with the signed sum over the individual blocks. |
 | [`DiophantineNumberTheory/QuadraticTraceExact`](QuadraticTraceExact.lean) | Signed trace pairings | Theorem `numerator_zero_at` proves divisibility by P² on two supported inputs. Theorem `readDigit_exact_at` computes the signed quotient modulo any positive integer. |
 | [`DiophantineNumberTheory/Divisibility/SignedScaling`](Divisibility/SignedScaling.lean) | Signed divisibility | For m > 0 and Kf = z + mr in signed integers, `dvd_of_scaled` gives m ∣ z from m ∣ f. Theorem `not_dvd_of_scaled` transfers nondivisibility in the reverse direction for arbitrary natural K. |

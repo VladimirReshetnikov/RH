@@ -1912,12 +1912,54 @@ proves that reversing powers and conjugating coefficients gives
 the adjoint for a whole multiplication block, with the two block
 indices transposed.
 
-**Remaining identification.** Prove the second identity for
-the full translated frames, including the signed weights. Construct
-the cleared translations at the required finite places and prove
-their unitary tests. The precision for the support tests may differ
-from the precision for the digit. Relate the signed digit to the
-finite additive character with its sign convention and denominator.
+### The signed adjoint for the actual frame formulas
+
+For a signature mask $\sigma$, let $S=\operatorname{diag}(\sigma)$.
+If $F=D X$ is a translated frame, the stored reverse frame is
+$X^* D^* S$. The [product calculation](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFrameAdjoint.lean)
+uses the repeated trace form to identify $X^* D^*$ with the adjoint
+of $F$. The [column calculation](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicMovedColumns.lean)
+puts the sign on each column. Since its square is one, the
+[adjoint relation can be reversed](Lean/IPRADerivations/Algebra/QuadraticAdjointSymmetry.lean)
+without cancelling any factor of the clearing denominator.
+
+On input slot $(r,s)$ take $w_{rs}=\sigma_r\tau_s$ from the two masks.
+The adjoint of the operator on this slot multiplies the two blocks
+in reverse order. Their [commutation](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/QuadraticMonicPairCommutation.lean)
+in the quotient by the same monic polynomial puts the factors in the
+order used by the [reverse operator](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicOperatorAdjoint.lean).
+With $G=\operatorname{diag}(R,\ldots,R)$ this proves the
+[second identity](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxSignedAdjoint.lean)
+at every prime. All $w_{rs}$ are [one modulo two](Lean/IPRADerivations/Algebra/QuadraticSignatureWeights.lean).
+Thus [the ordinary bit calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumUnitaryPhase.lean)
+requires only the two local unitary tests on the translations in
+addition to occupancy.
+
+### From the translated numerator to the binary phase
+
+Write $W$ for the weighted trace numerator of the moved pair, put
+$D=d(CP)^2$ with $d=9239$, and let $b$ be the ordinary table bit.
+[Exact division](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxUnitaryDigit.lean)
+gives $D\mid -W$ on occupied pairs. Consequently the digit above
+determines the [entire residue](Lean/IPRADerivations/DiophantineNumberTheory/SignedBinaryPhase.lean),
+
+$$
+-W\bmod 2D = W\bmod 2D = D b,\qquad b<2.
+$$
+
+The turn is either zero or a half turn. At precision at least
+`halfTurnClock (D*two) n₀`, the
+[computed exponential](Lean/IPRADerivations/Analysis/Trigonometry/Cyclic/ExponentialRoots/BinaryPhase.lean)
+for either residue differs from $(-1)^b$ by at most $2^{-n_0}$.
+[`unitary_character_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumUnitaryCharacter.lean)
+proves both residue identities and both error estimates in iPRA.
+
+**Remaining identification.** Construct the cleared translations
+at the required finite places and prove their unitary tests. The
+precision for the support tests may differ from the precision for
+the digit. Show that the finite pairing of the adelic inputs is
+represented by the computed turn modulo integers, using the
+normalization in [`ψf_coe` and `ψf_eq_one_of_mem`](../../grh/Lean/grh/src/Lib/Adelic/Adeles/AdditiveCharacter.lean).
 The metric separation and weighted tail estimate also remain open.
 
 ## Open steps for the theta construction

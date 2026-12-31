@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 514 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 518 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -277,6 +277,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/QuadraticGramInverse`](QuadraticGramInverse.lean) | Quadratic orders | Theorem `gram_of_inverse` derives a modular Gram identity from a left inverse up to scale and a modular adjoint identity. |
 | [`Algebra/QuadraticBlockAdjoint`](QuadraticBlockAdjoint.lean) | Quadratic orders | Theorems `product_weighted_right` and `product_weighted_left` reduce a product with a weighted block diagonal to a single block and a scalar. |
 | [`Algebra/QuadraticWeightedAdjoint`](QuadraticWeightedAdjoint.lean) | Quadratic orders | Theorem `adjoint_of_tiles` reduces a modular adjoint test for two weighted block forms to products of individual blocks. |
+| [`Algebra/QuadraticDiagonalAdjoint`](QuadraticDiagonalAdjoint.lean) | Quadratic orders | Theorem `tile_gram_conjugate` computes the product with a repeated form by conjugating a single tile with the block indices exchanged. |
+| [`Algebra/QuadraticScaledAdjoint`](QuadraticScaledAdjoint.lean) | Quadratic orders | Theorem `scaled_adjoint_mul` reverses the adjoint factors and multiplies the scales when composing matrices. |
+| [`Algebra/QuadraticAdjointSymmetry`](QuadraticAdjointSymmetry.lean) | Quadratic orders | Theorem `sign_reverse` exchanges the two matrices in an adjoint identity with a sign and a symmetric integer form. |
+| [`Algebra/QuadraticSignatureWeights`](QuadraticSignatureWeights.lean) | Quadratic orders | Theorems `slot_signs_at` and `slot_unit_weights` compute the product of two signature signs in row order and prove its residue is one modulo two. |
 | [`Algebra/QuadraticPrincipalMultiple`](QuadraticPrincipalMultiple.lean) | Quadratic orders | Theorems `principal_multiple` and `principal_quotients` cancel a common positive factor in a principal test and recover exact factors from a test at a multiple of the norm. |
 | [`Algebra/QuadraticInterpolation`](QuadraticInterpolation.lean) | Quadratic orders | Theorems `mix_at` and `mix_dot` evaluate a weighted sum of two quadratic columns at an entry and against an integer row. |
 | [`Algebra/QuadraticInterpolationBranches`](QuadraticInterpolationBranches.lean) | Quadratic orders | Theorems `mix_left` and `mix_right` separate a principal test using an idempotent modulo K. |
