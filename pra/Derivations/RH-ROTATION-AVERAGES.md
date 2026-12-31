@@ -1574,10 +1574,54 @@ On support, [`direct_quotient`](Lean/IPRADerivations/AnalyticNumberTheory/Arithm
 therefore gives the common $C d\eta$ factor modulo $K_p$ for the
 direct product itself. This part needs no inverse row.
 
-**Remaining identification.** Supply the cleared polynomial
-coefficients at the actual places, match them with the arithmetic in
-[`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean)
-and verify the inverse tests with a common positive $E$ for those frames.
+### Recovering all coordinates from two polynomial products
+
+The [closed ordinary theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPolynomialFrames.lean)
+constructs the inverse rows from two more polynomial matrices.
+Let $A_p,B_p$ denote the forward polynomial frames themselves
+and $H_p,D_p$ the proposed reverse frames. Write $\rho$ for the
+full regular representation and $\iota_L$ for the $LR\times L$
+matrix that embeds a constant vector in the power basis. Thus
+$\rho(B_p)\iota_V$ is the source matrix used above.
+
+At each tested prime the required products are
+
+$$
+\begin{aligned}
+\rho(H_p)\rho(A_p)\iota_U &\equiv e\,\iota_U \pmod{K_p},\\
+\rho(B_p)\rho(D_p)\iota_V &\equiv f\,\iota_V \pmod{K_p}.
+\end{aligned}
+$$
+
+The signed scales satisfy $ef=CE$. The two tests have
+$(U^2+V^2)R$ quadratic entries in total, compared with
+$(UVR)^2$ entries to check the composite operator on all basis
+vectors.
+
+To see why constant columns suffice, multiplication by $Z^l$
+takes $1$ to the $l$-th basis vector. It
+[commutes with every regular block](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/QuadraticMonicIntertwining.lean).
+The [expansion theorem](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFullFrame.lean)
+therefore recovers the entire rectangular matrix
+$\rho(A_p) X_t \rho(B_p)$ from column $t$ of $F_p$.
+The [same calculation modulo $K_p$](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPolynomialInverse.lean)
+propagates the first identity to all target columns.
+
+Let $G_p$ be the compact operator computed from $H_p,D_p$.
+[Two-sided cancellation](Lean/IPRADerivations/Algebra/QuadraticFrameCancellation.lean)
+gives $G_p F_p\equiv CE I_{UVR}\pmod{K_p}$.
+[The proof](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFrameTests.lean)
+works even when neither scale is invertible modulo $K_p$.
+The [trace theorem](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPolynomialFrames.lean)
+uses one pair of tests for every input coordinate. On support it
+yields $E v_t=d\eta w_t$ with $w_t$ in the quadratic order, for
+all $t<UVR$. For $v=P d\gamma$ this gives the fixed denominator
+$PE$. The trace estimate remains independent of the reverse frames.
+
+**Remaining identification.** Supply the four cleared polynomial
+matrices at the actual places, prove the two local products with
+a common positive $E$, and match the forward entries with
+[`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
 Multiplication by
 $Z\Phi'_P(Z)$ includes a root of unity compared with the local
 different generator. A unit preserves divisibility, but equality of
