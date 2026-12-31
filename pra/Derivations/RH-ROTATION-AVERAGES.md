@@ -3882,6 +3882,18 @@ retains the common density and mesh factor, including a possible
 zero value. This still requires the local operator estimate and
 identification of the computed matrix with the intended jet.
 
+**A rational rotation on two columns.** Let p be the real part of
+their inner product and h the difference of their squared lengths.
+The [computed rotation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalJacobiRotation.lean)
+uses the rational circle parameter p/(4h) for p² ≤ h² with p ≠ 0,
+and the pair (3/5, ±4/5) otherwise. For |p| > 1/Q, the
+[two-column step](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianJacobiGain.lean)
+preserves the sum of squared lengths, leaves all other columns unchanged,
+reduces |p| by at least half and increases the sum of fourth powers
+by more than 1/Q². The [scalar ring](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarRing.lean)
+is a quotient by provable rational equality. Its ring calculations
+therefore give derivations in the original iPRA context.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
