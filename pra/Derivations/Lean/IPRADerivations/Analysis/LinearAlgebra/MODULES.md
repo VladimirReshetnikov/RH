@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,343 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,345 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -317,6 +317,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalPointProductBorder`](Gram/RationalPointProductBorder.lean) | Gram matrices | Theorem `two_prime_extension_product` factors the right multiplier out of the two extensions at each prime. |
 | [`Analysis/LinearAlgebra/Gram/RationalRightTransport`](Gram/RationalRightTransport.lean) | Gram matrices | Theorem `equivalent_common_right` preserves equivalence under a common integral right factor compatible with the three marks. |
 | [`Analysis/LinearAlgebra/Gram/RationalRightPrimeMarks`](Gram/RationalRightPrimeMarks.lean) | Gram matrices | Theorem `two_prime_right_equivalent` replaces the identity input by a common two-prime multiplier in both lifted points. |
+| [`Analysis/LinearAlgebra/Gram/RationalPairRight`](Gram/RationalPairRight.lean) | Gram matrices | Theorem `pair_right_equivalent` transports a pair of point codes with different support bounds by a common integral right multiplier. |
+| [`Analysis/LinearAlgebra/Gram/RationalPairTwoPrimes`](Gram/RationalPairTwoPrimes.lean) | Gram matrices | Theorem `two_prime_pair_right` acts on both twice extended points with the same two-prime multiplier, allowing distinct starting rows. |
 | [`Analysis/LinearAlgebra/Local/RationalTensorRowLookup`](Local/RationalTensorRowLookup.lean) | Local matrices | Theorem `modAt_of_tensor_rows` detects congruence at any precision by pairs of tensor rows given an integral left inverse modulo the prime. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointTwoPrimes`](Gram/RationalPointTwoPrimes.lean) | Gram matrices | Theorem `two_prime_isometric` packages two isometries as a single point. Theorems `two_prime_left`, `two_prime_right` and `two_prime_other` read the two matrices and the identity elsewhere. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |
@@ -2156,7 +2158,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalPointLabels`](Gram/RationalPointLabels.lean) | Gram matrices | Theorem `point_labels` uses an exact labeling of a finite table to control the first occurrences of the fixed rational point relation. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointCodes`](Gram/RationalPointCodes.lean) | Gram matrices | Theorems `pointCode_same` and `pointCode_isometric_iff` tabulate a point at its inclusive support bound and preserve its prime values and isometry condition. |
 | [`Analysis/LinearAlgebra/Gram/RationalCodedComparison`](Gram/RationalCodedComparison.lean) | Gram matrices | Theorem `coded_comparison` relates the comparison of two point codes to the original rational transport relation on the points supplied by any decoder. |
-| [`Analysis/LinearAlgebra/Gram/RationalClassLookup`](Gram/RationalClassLookup.lean) | Gram matrices | Theorem `point_matches_iff` characterizes the comparison on two codes before stabilization. Theorem `lookup_iff` characterizes equality of the indices of two valid point codes in a stabilized list by the original level equivalence. |
+| [`Analysis/LinearAlgebra/Gram/RationalClassLookup`](Gram/RationalClassLookup.lean) | Gram matrices | Theorem `point_matches_iff` characterizes the comparison on two codes before stabilization. Theorem `pair_lookup_iff` compares points with different programs and support bounds. Theorem `lookup_iff` characterizes equality of the indices of two valid point codes in a stabilized list by the original level equivalence. |
 | [`Analysis/LinearAlgebra/Gram/RationalClassEntries`](Gram/RationalClassEntries.lean) | Gram matrices | Theorems `matched_point` and `entry_point` recover isometric points from arbitrary successful matches and retained rows. Theorem `point_at_rank` changes the input and rank by proved equalities. |
 | [`Analysis/LinearAlgebra/Gram/RationalIsometryDirectSum`](Gram/RationalIsometryDirectSum.lean) | Gram matrices | Theorems `isometry_direct_sum` and `isometry_border` preserve regular isometries under orthogonal sums and extension by any identity block. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointProduct`](Gram/RationalPointProduct.lean) | Gram matrices | Theorems `product_code_at` and `product_code_isometric` tabulate the pointwise product of isometries with independent support cutoffs. |

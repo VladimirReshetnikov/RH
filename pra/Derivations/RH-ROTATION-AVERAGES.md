@@ -3454,6 +3454,28 @@ Both factors are positive. This does not assert that every class is
 attained, that $h_j$ is independent of $j$, or that a projector weight
 is constant on a fiber.
 
+### Two last rows with a common lift index
+
+Suppose $c_{j,0}(i)=c_{r,0}(l)$ for two last rows $j,r$ at a complete
+cutoff. Their representatives may have different support bounds.
+The [pair comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPairRight.lean)
+pads each point with identities up to the joint bound. Thus
+[common right multiplication](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftAgreement.lean)
+gives $c_{j,0}(ik)=c_{r,0}(lk)$ for every $k$. As $k$ runs over the
+group, both inputs run over the group exactly once. It follows that
+[the counts agree at every index](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftOrbit.lean).
+In particular the images of two rows are disjoint or equal, and
+$h_j=h_r$ in the latter case.
+
+Write $\delta=li^{-1}$. With any fixed second factor $s$,
+$c_j(t,s)=c_r(\delta t,s)$. The [weighted formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftSymmetry.lean)
+for a rational weight program is
+$$
+  \sum_v W(v,c_r(v,s),a)=\sum_t W(\delta t,c_j(t,s),a).
+$$
+The first argument of $W$ changes. Dropping this translation would
+require an additional invariance property.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

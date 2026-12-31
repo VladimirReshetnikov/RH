@@ -20,7 +20,7 @@ open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Stable code)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open FinalLevelPlaceCount (fullCount)
 open RationalDoubleCoset (TransportLevel codeRows codeIndex pointCode pointAt isometricPoint
-  equivalentAt point_matches point_matches_iff)
+  equivalentAt point_matches point_matches_iff pairEquivalent pair_lookup_iff)
 open RationalStarAlgebraTraceForm (basisTraceGram)
 
 def movingPoint (L : PTm 2) (d X U D t : PTm 1) :=
@@ -89,6 +89,34 @@ theorem moving_lookup_iff
     (point_matches labels (read_point f)) (point_matches labels (read_point g))).symm.trans
     (moving_matches_iff bounds f g)
 
+theorem moving_pair_lookup_iff {P : PTm 2} {A : PTm 1}
+    (bounds : labelBounds F (inst1 d y) (inst1 X y) (inst1 U y) K (inst1 c y) ∈ theory M x)
+    (s : Stable M x (movingRelation F codeRows codeIndex d X U c) b y)
+    (f : movingPoint L (inst1 d y) (inst1 X y) (inst1 U y) D t ∈ theory M x)
+    (g : movingPoint P (inst1 d y) (inst1 X y) (inst1 U y) A u ∈ theory M x) :
+    let R := movingRelation F codeRows codeIndex d X U c
+    let T := atLevel (inst1 d y) (inst1 X y)
+    let h := two*fullCount (num 18480) (inst1 X y)
+    let i := pointCode L D t
+    let j := pointCode P A u
+    (code R b y i ≐ code R b y j) ∈ theory M x ↔
+      pairEquivalent F codeRows codeIndex T.E T.a (basisTraceGram T.E T.C h)
+        T.C (inst1 U y) h T.scale (inst1 c y) i j y ∈ theory M x := by
+  let m := fullCount (num 18480) X
+  have test := pair_lookup_iff (F := F) (K := (atLevel d X).scale) (c := c)
+    (w := m*m*(two+two*OrdinaryTwistParameter.coefficient d)) s (moving_labels codeRows codeIndex bounds) (by
+    rw [inst1_E,inst1_a,inst1_C,inst1_dimension]
+    ipra_derive [bounds]
+    exact trace_basis_at_level _ _ bounds.andE₁) (by
+    unfold m
+    rw [inst1_E,inst1_C,inst1_dimension,inst1_weight]
+    ipra_derive []
+    exact metric_weight _ _) (read_point f) (read_point g)
+  dsimp only at test
+  rw [inst1_E,inst1_a,inst1_C,inst1_dimension,inst1_scale] at test
+  exact test
+
+#print axioms moving_pair_lookup_iff
 #print axioms moving_matches_iff
 #print axioms moving_lookup
 #print axioms moving_lookup_iff
