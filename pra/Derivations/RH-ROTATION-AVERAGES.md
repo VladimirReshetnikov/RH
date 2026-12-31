@@ -2206,20 +2206,74 @@ inverse hypotheses, two retained rows have the same index exactly
 when their full Gram operators agree, their translated images
 agree for all $j<U$, and the local transition is principal.
 
+### Choosing a reference row at maximal level
+
+[`maximal_classes_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftMaximalCover.lean)
+bounds the number of maximal labels by $2^{X_0^{30}}$ under the
+ordinary cofinal and rank hypotheses. This step uses no principal
+level actions. For every retained row $i$ of a table satisfying
+the finite tests, the [program](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicMaximalCover.lean)
+selects a retained reference $j$ with the same index. It proves
+factorizations in both directions using a single rational isometry
+in each direction and integral local isometries at every prime.
+Different labels may still represent the same double coset.
+
+The [input](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalClassFrame.lean)
+is a nonsingular regular frame $Y_i$ of the prescribed norm and a
+finite list of regular local isometries $g_i(p)$. The program $Y$
+reads $i,x$. The program $L$ reads $p$ and the pair of $i$ with
+$u=\mathrm{payload}(U,h,D,x)$. The mask reads $i$ and
+$\mathrm{gramArgs}(H,P,U,u)$. Here $D$ is a finite prime cutoff
+independent of the label budget. At $p\le D$ require
+$M_i(p)=g_i(p)^{-1}Y_i$ to be integral at $p$. Above $D$ the
+program uses $g_i(p)=I$. The [two size tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFramePrimeTests.lean)
+require $D$ to bound the successors of the codes of the frame
+at the identity and its inverse. This suffices to make both
+integral above $D$.
+
+For each block $s<U$, [simultaneous approximation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSimultaneousApproximation.lean)
+computes a rational column $v_{is}$ with
+$M_i(p)^{-1}e_{sh}-v_{is}$ integral at each prime through $D$
+and $v_{is}$ integral above $D$. Each correction is integral away
+from its own prime. Since $G_i=M_i(p)^\dagger M_i(p)$ and the
+[trace adjoint](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralStarAdjoint.lean)
+preserves local integrality of regular blocks, both $G_i$ and
+$G_i v_{is}$ are [globally integral](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameIntegrality.lean).
+These supply the hypotheses of the two-array construction.
+
+Equality of the maximal labels gives $G_i=G_j$ and equal images
+of the translated columns. Cancel the nonsingular Gram operator
+to get equal translated columns. Consequently
+$(M_i(p)^{-1}-M_j(p)^{-1})e_{sh}$ is integral at $p$. Multiplying
+by $M_j(p)$ and adding $e_{sh}$ gives integrality of the unit
+columns of $k_p=M_j(p)M_i(p)^{-1}$. The [integral multiplication table](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralUnitColumns.lean)
+extends this to every entry. The [factorization at all primes](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGlobalClassFactor.lean)
+is
+$$
+g_i(p)=(Y_iY_j^{-1})g_j(p)k_p .
+$$
+The same construction with the rows exchanged supplies the
+reverse transition. The raw matrices $M_i(p)$ themselves need
+not be invertible over the local order.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
-are representatives of double cosets. Construct a covering table
-of regular frames in the tensor basis and prove the frame norm
-and integrality hypotheses above. Relate the rational columns to
-the local inverse columns modulo integral vectors. Choose a
-reference local frame for each pair of Gram and translated image
-data. Use the transition to it for the invertible action. The raw
-change of basis $g^{-1}Y$ is only known to be integral. Express
-the transition in the power basis, prove the left inverse law
-and show that merging rows preserves the represented point.
-Relate the representatives to the translation list, justify the
-clearing factors and verify independence of the choices. Check the final
+are representatives of double cosets. Prove that the rational
+local tables cover those points, constructing frames satisfying
+the norm, regularity and local tests. For principal level, use
+the transitions to the computed reference row and prove the
+principal congruence criterion. One possible direct encoding is
+to apply simultaneous approximation to each unit column of
+$k_p/K$ through $K$, multiply the resulting column by $K$, then
+[reduce its entries](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueColumn.lean)
+modulo $K$. This would use $2fU^2$ digits in the tensor basis.
+It remains to verify that the columns are integral, that their
+residues recover the transition modulo every prime power of
+$K$, and that the action agrees with the one used by the kernel.
+Account for any repetitions of geometric classes across different labels.
+Relate the representatives to the translation list, justify
+the clearing factors and verify independence of the choices. Check the final
 block lift as well. The additive translations in the kernel sum
 are separate inputs. Show that the finite pairing of the adelic
 inputs is represented by the computed turn modulo integers, using

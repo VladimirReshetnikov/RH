@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 546 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 549 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -435,6 +435,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPrincipalQuotient`](SpecialPolynomials/Cyclotomic/CyclotomicPrincipalQuotient.lean) | Cyclotomic polynomials | Theorem `principal_quotient` indexes a filtered table modulo principal transitions and selects one retained representative per index. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicGramTable`](SpecialPolynomials/Cyclotomic/CyclotomicGramTable.lean) | Cyclotomic polynomials | Theorem `gram_table_energy` derives energy bounds for the computed arrays on every retained row. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicGramQuotient`](SpecialPolynomials/Cyclotomic/CyclotomicGramQuotient.lean) | Cyclotomic polynomials | Theorem `gram_index_iff` characterizes equality of principal indices by equality of the two families of rational blocks and a principal transition. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicMaximalQuotient`](SpecialPolynomials/Cyclotomic/CyclotomicMaximalQuotient.lean) | Cyclotomic polynomials | Theorem `maximal_index_iff` characterizes equality of maximal indices by agreement of the two short arrays on retained rows. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicMaximalTable`](SpecialPolynomials/Cyclotomic/CyclotomicMaximalTable.lean) | Cyclotomic polynomials | Theorem `maximal_index_factor` turns equality of maximal indices into a double-coset factorization at every prime. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicMaximalCover`](SpecialPolynomials/Cyclotomic/CyclotomicMaximalCover.lean) | Cyclotomic polynomials | Theorem `maximal_cover` selects a retained reference row and supplies integral local transitions to and from it at every prime. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicOperatorEntry`](SpecialPolynomials/Cyclotomic/CyclotomicOperatorEntry.lean) | Cyclotomic polynomials | Theorem `operator_entry` computes an entry of the operator on flattened coordinates as an entry of a product of two multiplication blocks. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceShift`](SpecialPolynomials/Cyclotomic/CyclotomicTraceShift.lean) | Cyclotomic polynomials | Theorem `matrix_restore_closed` cancels the shift by P−φ(P) in the trace matrix by shifting another φ(P) steps. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues`](SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues.lean) | Cyclotomic polynomials | Theorem `moment_criterion_closed` converts divisibility of the trace numerators into divisibility of every coefficient of the shifted derivative product. |
