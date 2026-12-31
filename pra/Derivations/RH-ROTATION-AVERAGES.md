@@ -2469,6 +2469,35 @@ $pq$, and one containing $\pi_N$ lies above $N$.
 uses precisely the same indices and tests the two generators
 over **every rational prime**. The same isometry works throughout.
 
+### Localizing at prime ideals
+
+For a column $X$ of rational coordinates in an order $A$ and a
+prime ideal $K$ over $p$, test whether there is a $b\in A$ outside
+$K$ with $bX\in A$. The
+[localization theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalization.lean)
+identifies integrality at $p$ with this test for every $K$ above $p$.
+In the forward direction a
+[scalar denominator](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalizedDenominator.lean)
+congruent to one modulo $p$ works for all $K$.
+
+Conversely, start with a power of $p$ clearing the denominators
+at $p$. Suppose $p^{i+1}X$ is integral there and has nonzero residue
+$Z$. Choose a nonzero multiple of $Z$ with prime annihilator $K$.
+Since $bX$ is integral, $b$ kills $Z$ and hence this multiple.
+That forces $b\in K$, contradicting the test at $K$.
+Thus the residue vanishes and we can
+[remove a factor of $p$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalScaleDescent.lean).
+Bounded induction reduces the exponent to zero. This argument
+also applies to residue algebras with nilpotents.
+
+Requiring $bX\in K$ gives the corresponding
+[ideal membership test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalizedPrime.lean).
+For an integral column at $p$, cancellation outside $K$ shows
+that the result agrees with testing any integral lift of its residue.
+Apply the two tests to the images of the unit under the blocks
+of a matrix to recover [integrality](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalizedBlocks.lean)
+and the [level conditions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalizedEntries.lean).
+
 ### Comparing the moving order with its maximal enlargement
 
 Write $G/C$ for the basis of the

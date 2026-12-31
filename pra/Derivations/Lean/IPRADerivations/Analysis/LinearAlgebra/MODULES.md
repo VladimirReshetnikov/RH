@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,179 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,185 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2049,6 +2049,12 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalCompressedRadical`](Local/RationalCompressedRadical.lean) | Local matrices | Theorem `compressed_radical` derives the local radical test from a factorization of p and a smaller reduced algebra on the image of the first factor. |
 | [`Analysis/LinearAlgebra/Local/RationalTensorSplitImage`](Local/RationalTensorSplitImage.lean) | Local matrices | Theorems `split_tensor` and `split_identity` transport a split image through a Kronecker product in either order. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitEntryRetraction`](Local/RationalUnitEntryRetraction.lean) | Local matrices | Theorem `entry_retraction` constructs an integral left inverse for a column containing a unit entry equal to one. |
+| [`Analysis/LinearAlgebra/Local/RationalLocalizedDenominator`](Local/RationalLocalizedDenominator.lean) | Local matrices | Theorem `allLocalized_of_integral` constructs a denominator outside every prime ideal over p for any column integral at p. |
+| [`Analysis/LinearAlgebra/Local/RationalLocalScaleDescent`](Local/RationalLocalScaleDescent.lean) | Local matrices | Theorem `cancel_next_scale` removes one power of p from a scaled matrix that vanishes modulo p. |
+| [`Analysis/LinearAlgebra/Local/RationalLocalization`](Local/RationalLocalization.lean) | Local matrices | Theorem `integral_iff_allLocalized` tests integrality at p by denominators in the order outside each prime ideal above p. It also works when the residue algebra has nilpotents. |
+| [`Analysis/LinearAlgebra/Local/RationalLocalizedPrime`](Local/RationalLocalizedPrime.lean) | Local matrices | Theorem `localizedMember_iff` identifies membership in a localized prime ideal with membership of an integral residue lift. |
+| [`Analysis/LinearAlgebra/Local/RationalLocalizedBlocks`](Local/RationalLocalizedBlocks.lean) | Local matrices | Theorems `localizedBlocks_of_integral` and `integral_of_localizedBlocks` compare local integrality of a regular block matrix with localization of its entries applied to the unit. |
+| [`Analysis/LinearAlgebra/Local/RationalLocalizedEntries`](Local/RationalLocalizedEntries.lean) | Local matrices | Theorem `idealEntries_iff_localized` rewrites the selected ideal tests on the blocks of an integral matrix using denominators outside the prime ideals. |
 | [`Analysis/LinearAlgebra/Gram/RationalConjugatePair`](Gram/RationalConjugatePair.lean) | Gram matrices | Defines a pair of regular multiplication matrices exchanged by conjugation and proves substitution for this formula. |
 | [`Analysis/LinearAlgebra/Gram/RationalQuadraticNormPair`](Gram/RationalQuadraticNormPair.lean) | Gram matrices | Theorem `norm_pair` gives the two integral multiplication matrices of a quadratic integer and its conjugate with product equal to the scalar norm. |
 | [`Analysis/LinearAlgebra/Gram/RationalQuadraticConjugates`](Gram/RationalQuadraticConjugates.lean) | Gram matrices | Theorems `normAction_regular` and `norm_conjugates` place the quadratic norm factors in the regular algebra and verify conjugation. |

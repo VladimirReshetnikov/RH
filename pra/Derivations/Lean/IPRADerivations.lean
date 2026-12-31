@@ -29686,3 +29686,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCompressedRegular
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCompressedRadical
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalTensorSplitImage
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalUnitEntryRetraction
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalizedDenominator
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalScaleDescent
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalization
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalizedPrime
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalizedBlocks
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalizedEntries
