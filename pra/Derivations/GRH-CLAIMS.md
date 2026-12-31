@@ -50371,4 +50371,13 @@ positivity of the window (the scalar inequality from the determinant branch).
   - **Concrete frame and `GL` counts**: `frameCount_zero`, `frameCount_succ`, `frameCount_eq_qFalling`, `glCount_eq_glOrder`.
   - **2×2 block-upper-triangular subgroup**: `triangular_mul_triangular`, `triangular_unit`, `triangular_blocks`, `triangular_injective`, `blockUpper2_iff_triangular`, `triangular_isGL_iff`.
   - **Exact cardinality & unipotent coset action**: `blockUpper2_gl_card` (`glOrder p m * glOrder p t * p^(m * t)`), `unipotent_right_mul`, `unipotent_left_mul`, `unipotent_left_coset_permutes`, `unipotent_right_coset_permutes`.
-- Remaining concrete gap: bridge `FiniteFieldTwoFlagRectangles` (`twoFlag_concrete_joint_stabilizer_iff`) and `FiniteFieldBlockTriangular` (`blockUpper2_gl_card`, `triangular_isGL_iff`, `unipotent_{left,right}_coset_permutes`) to concrete two-flag parabolic/Bruhat joint-stabilizer cardinality matching `Combinatorics/TwoFlagStabilizer.lean`, orbit-size factorization, strict-block cancellation over `conjugate p N L P A`, and `normalization p N`.
+- Remaining concrete gap (superseded below by Wave 83): masked block-upper-triangular cardinality and closure.
+
+### Wave 83 — Row-masked rectangles, `blockOf` lookup, masked block-upper-triangular `GL` cardinality, parabolic specialization, and transitive-mask subgroup closure (`single_place_packets.md`, item 5)
+
+- [`Algebra/FiniteFields/FiniteFieldMaskedBlockTriangular.lean`](Lean/IPRADerivations/Algebra/FiniteFields/FiniteFieldMaskedBlockTriangular.lean) (2,904 lines, **17 public theorems**, verified under **Leap `4.36-0.19`**, `EXIT=0`, `10s`, `0` errors, `0` warnings, default `maxHeartbeats`, `17/17` `#print axioms` strictly in `[propext, Classical.choice, Quot.sound]`, `0` `sorry`/`sorryAx`/`admit`/`axiom` code tokens, `768` transitive imports, **`0` GRH hits**):
+  - **Row-masked vectors and rectangles**: `rowMaskVecInd_cases`, `rowMaskVecInd_eq_one_iff`, `rowMaskRectInd_eq_one_iff`, `rowMaskVec_card`, `rowMaskRect_card`.
+  - **Composition block index & masked column-row sums**: `blockOf_lt`, `blockOf_eq_of_interval`, `blockOf_succ_lt`, `blockOf_succ_ge`, `sum_colRowMask_eq_maskedColRows`.
+  - **Masked block-upper-triangular matrices & exact `GL` cardinality**: `maskedBlockUpperInd_eq_one_iff`, `maskedBlockUpper_succ_iff`, `maskedBlockUpper_gl_card`, `parabolic_gl_card`.
+  - **Subgroup closure under transitive masks**: `maskedBlockUpper_unit`, `maskedBlockUpper_mul`, `maskedBlockUpper_inv`.
+- Remaining concrete gap: bridge `FiniteFieldTwoFlagRectangles` (`twoFlag_concrete_joint_stabilizer_iff`) and `FiniteFieldMaskedBlockTriangular` (`maskedBlockUpper_gl_card`, `parabolic_gl_card`, `maskedBlockUpper_{unit,mul,inv}`) to concrete two-flag parabolic/Bruhat joint-stabilizer cardinality matching `Combinatorics/TwoFlagStabilizer.lean`, orbit-size factorization, strict-block cancellation over `conjugate p N L P A`, and `normalization p N`.
