@@ -59,10 +59,10 @@ theorem reader_tests_iff (T P U V a L H K b c : PTm n)
     refine fixed_tests _ _ _ _ _ _ _ _ _ _ _ K zero hk ?_
     ipra_enter [_hl,hr] with [hp] using
       [frameArgs,diagonalArgs,subst_pairT,subst_primePart,liftZ,ZT.subst_mul,ZT.subst_ofNat]
-    have u := t.allImpOpen.wk.impE hr
-    simp only [Syn.shift,translatedFrame,frameArgs,diagonalArgs,subst_pairT,liftZ,ZT.subst_mul,
-      ZT.subst_ofNat] at u
-    exact reader_tests_at _ _ _ _ _ _ _ _ _ _ _ _ zero hp (part_positive _ _ hr) u
+    have u := t.allImpOpen
+    simp only [List.map_cons,Fm.shift,Syn.shift,subst_unitaryFactors,translatedFrame,frameArgs,
+      diagonalArgs,subst_pairT,liftZ,ZT.subst_mul,ZT.subst_ofNat] at u
+    exact reader_tests_at _ _ _ _ _ _ _ _ _ _ _ _ zero hp (part_positive _ _ hr) (u.wk.impE hr)
   · ipra_enter [h] with [hk,hp]
     unfold unitaryFactors frameFactors
     ipra_enter [_hl,hr,_hd] with [h,hk,hp] using

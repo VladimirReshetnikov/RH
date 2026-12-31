@@ -14,7 +14,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.Ramanujan.TraceBox
 
 open_ipra
 open LeanProofs.IPRA.Analysis.CyclotomicFrame
-  (frameTests frame_tests_trivial frame_tests_restrict adjoint orderField targetField sourceField)
+  (frameArgs diagonalArgs frameTests subst_frameTests frame_tests_trivial frame_tests_restrict
+   adjoint orderField targetField sourceField)
 open LeanProofs.IPRA.Algebra.QuadraticPrincipalIdeal (liftZ)
 open Primes (prime)
 open ModularArithmetic.PrimePowerCRT (primePart part_positive part_dvd_of_dvd subst_primePart)
@@ -38,6 +39,9 @@ def frameFactors (R A B D : QBody) (e f : ZT n) (T P U V x K : PTm n) :=
     frameTests R A B D (liftZ e) (liftZ f) (Syn.shift T) (Syn.shift P) (Syn.shift U)
       (Syn.shift V) (Syn.shift x) (primePart (var 0) (Syn.shift K)) (var 0))
 
+ipra_subst frameFactors [Fermat.subst_prime,dvd,rem,subst_ap2,subst_frameTests,
+  subst_primePart,liftZ,ZT.subst_up_shift]
+
 theorem frame_parts_of_factors (R A B D : QBody) (e f : ZT n) (T P U V x K : PTm n)
     (hk : Γ ⊢[PRAAx] le one K) (h : Γ ⊢[PRAAx] frameFactors R A B D e f T P U V x K) :
     Γ ⊢[PRAAx] frameParts R A B D e f T P U V x K := by
@@ -53,6 +57,9 @@ theorem frame_parts_of_factors (R A B D : QBody) (e f : ZT n) (T P U V x K : PTm
 def unitaryFactors (X Y : QBody) (T P U V a L H K x : PTm n) :=
   frameFactors X (adjoint X orderField targetField) Y (adjoint Y orderField sourceField)
     (ZT.ofNat L*ZT.ofNat L) (ZT.ofNat H*ZT.ofNat H) T P U V (translatedFrame T P U V a K x) K
+
+ipra_subst unitaryFactors [subst_frameFactors,translatedFrame,frameArgs,diagonalArgs,
+  subst_pairT,ZT.subst_mul,ZT.subst_ofNat]
 
 theorem unitary_of_factors (X Y : QBody) (T P U V a L H K x : PTm n)
     (hk : Γ ⊢[PRAAx] le one K) (u : Γ ⊢[PRAAx] unitaryFactors X Y T P U V a L H K x) :
@@ -71,6 +78,8 @@ theorem signed_gram_restrict (A G : QBody) (w : ZB) (M L N P T C u g z m d : PTm
     Γ ⊢[PRAAx] signedGram A G w M L N P T C u g z d :=
   QBody.scaled_congr_restrict _ _ _ _ _ _ _ _ hk (dvd_mul_pair (dvd_refl _) hd) r
 
+#print axioms subst_frameFactors
+#print axioms subst_unitaryFactors
 #print axioms frame_parts_restrict
 #print axioms frame_parts_of_factors
 #print axioms unitary_of_factors

@@ -3097,6 +3097,27 @@ of the translation list for a given pair of points. The weighted
 packet identity still has to relate the resulting family of actions
 to the sum over intermediate classes.
 
+### Evaluating a translation at the selected discriminant
+
+Use the [same two principal primes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingTranslationLevel.lean)
+as in the rank programs. Write M for their product, P for the conductor
+and C for the product of the two clearing factors. The working modulus
+is $2(CPM)^2$. It controls the support calculation and retains the
+trace bit after division by the squared denominator.
+
+For [two occupied addresses](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingTracePoints.lean)
+the pairing table gives the exact bit b. With $D=d(CP)^2$ the
+[positive and negative trace remainders](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxBinaryCharacter.lean)
+modulo $2D$ both equal $Db$. At sufficient precision the two root
+samples approximate the sign $(-1)^b$. The bit is independent of
+which [listed translation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingTranslation.lean)
+is used.
+
+The [ordinary query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMovingTranslation.lean)
+now supplies both calculations for [a pair of points and its computed entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingTranslationInput.lean).
+The support tests are obtained separately. Comparing the translated
+columns also requires the row selectors to agree on the two inputs.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
