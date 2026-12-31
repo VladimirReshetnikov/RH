@@ -34,7 +34,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def traceColumn := column (ZB.stacked integralA) (ZB.stacked integralB)
 
-def commonTranslation (f g : PTm 2) (X Y : QBody)
+def commonResult (f g : PTm 2) (X Y : QBody)
     (U V a b L H M x y B s i t j q p n₀ : PTm n) (π : QT n) :=
   let P := conductor a b
   let k := a+b+num 3
@@ -43,11 +43,18 @@ def commonTranslation (f g : PTm 2) (X Y : QBody)
   let u := translatedArgs T P U V (sixth a b) K x
   let test := fun r h => commonInput f g X Y traceColumn T P U V (sixth a b) (L*H) one M x zero
     (pairT (phi P) (point (U*V) P y k r h)) q π
-  unitaryFactors X Y T P U V (sixth a b) L H K x ⟶
-    test s i ⋏ test t j ⋏
+  test s i ⋏ test t j ⋏
     (occupied (U*V) P y k s i ⋏ occupied (U*V) P y k t j ⟶
       movedCharacter (translatedOperator f g X Y) positiveBlocks (U*V*phi P) (U*V) P (L*H)
         u (positiveArgs P) y k B s i t j p n₀)
+
+def commonTranslation (f g : PTm 2) (X Y : QBody)
+    (U V a b L H M x y B s i t j q p n₀ : PTm n) (π : QT n) :=
+  let P := conductor a b
+  let T : PTm n := num 2310
+  let K := workingModulus P (L*H) one M
+  unitaryFactors X Y T P U V (sixth a b) L H K x ⟶
+    commonResult f g X Y U V a b L H M x y B s i t j q p n₀ π
 
 theorem common_translation (f g : PTm 2) (X Y : QBody)
     (U V a b L H M x y B s i t j q p n₀ : PTm n) (π : QT n)

@@ -43,7 +43,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianPolynomialMonicCompanion (rowShape)
 open GaussianRationalMonicReduction (singleton singleton_lookup singleton_length)
 open RationalGaussianEmbedding (scalarOne)
-open CyclotomicRowsIntegerCompanion (integerRows)
+open CyclotomicRowsIntegerCompanion (integerRows integer_rows_count)
 open CyclotomicProgramMonicLists (goodList good_congr cyclotomicStep cyclotomic_step_good tailRows
   tail_rows_length tail_rows_shape tail_rows_integer)
 open CyclotomicProgramDivisorProduct (tableGood table_good_at divisorProduct divisor_product_good
@@ -192,5 +192,16 @@ theorem cyclotomic_row_shape (N : PTm n) :
 theorem cyclotomic_row_integer (N : PTm n) :
     Γ ⊢[PRAAx] integerRows (cyclotomicRow N) (cyclotomicDegree N) zero :=
   tail_rows_integer _ (cyclotomic_list_good N)
+
+/-- Length, shape and integrality at any proved value of the degree. -/
+theorem cyclotomic_rows_at (q f : PTm n) (degree : Γ ⊢[PRAAx] cyclotomicDegree q ≐ f) :
+    Γ ⊢[PRAAx] length (cyclotomicRow q) ≐ f ⋏ rowShape (cyclotomicRow q) f zero ⋏
+      integerRows (cyclotomicRow q) f zero := by
+  refine .andI ((cyclotomic_row_length q).eqTrans degree)
+    (.andI ?_ (integer_rows_count degree (cyclotomic_row_integer q)))
+  ipra_rw [← degree] using [GaussianPolynomialMonicCompanion.subst_rowShape]
+  exact cyclotomic_row_shape q
+
+#print axioms cyclotomic_rows_at
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicProgramTable

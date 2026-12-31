@@ -69,6 +69,13 @@ theorem rows_congr {F F' m b b' : PTm n} (hF : Γ ⊢[PRAAx] F ≐ F') (hb : Γ 
     (h : Γ ⊢[PRAAx] integerRows F m b) : Γ ⊢[PRAAx] integerRows F' m b' := by
   ipra_eqSubsts (integerRows (var 0) (var 1) (var 2) : Fm PTm 3) with [hF, .eqRefl m, hb] from h
 
+theorem integer_rows_count {F m m' c : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m')
+    (h : Γ ⊢[PRAAx] integerRows F m c) : Γ ⊢[PRAAx] integerRows F m' c := by
+  ipra_rw [← hm] using [subst_integerRows]
+  exact h
+
+#print axioms integer_rows_count
+
 def integerEntriesSyntax (C L : PTm n) : BFm n :=
   .all L (.eq (denominatorOf (entry (Syn.shift C) (var 0))) one)
 def integerRowsSyntax (F m c : PTm n) : BFm n :=
@@ -204,8 +211,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem change_count {F m m' : PTm n} (e : Γ ⊢[PRAAx] m ≐ m')
     (h : Γ ⊢[PRAAx] integerRows F m zero) :
-    Γ ⊢[PRAAx] integerRows F m' zero := by
-  ipra_rw [← e] using [CyclotomicRowsIntegerCompanion.subst_integerRows]
-  exact h
+    Γ ⊢[PRAAx] integerRows F m' zero :=
+  CyclotomicRowsIntegerCompanion.integer_rows_count e h
+
+#print axioms change_count
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborOrderEvaluation

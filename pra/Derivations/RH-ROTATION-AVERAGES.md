@@ -1994,13 +1994,60 @@ applies both conclusions to the same pair of stacked columns.
 The estimates apply to each column. Occupancy of the pair also
 gives the two exact residues and the character error bounds.
 
+### Encoding the two translations by bounded words
+
+Fix $K>0$. A cleared $m$ by $m$ matrix has $m^2\varphi(P)$
+quadratic coefficients. Each coefficient has the form $u+\beta v$.
+Take the Chinese remainder of its two components over the prime
+powers dividing $K$. The
+[packing program](Lean/IPRADerivations/Algebra/QuadraticResiduePacking.lean)
+assigns the digit $K(u\bmod K)+(v\bmod K)$ to that coefficient,
+with the power index varying fastest. The resulting word satisfies
+
+$$
+0\le w < K^{2m^2\varphi(P)}.
+$$
+
+[Equality of words](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticClassPacking.lean)
+is equivalent to agreement of the input matrices at every prime
+power of $K$. Conversely,
+[decoding and repacking](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxResidueDecoding.lean)
+recovers every word in range, including the only word when $K=1$.
+
+For the two translations take $m=U$ and $m=V$. The
+[regular matrix](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/QuadraticMonicBlockMod.lean)
+and [adjoint](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicAdjointMod.lean)
+respect coefficientwise congruence. Thus the
+[unitary tests](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxUnitaryResidues.lean)
+depend only on these two words. Both readers ignore the prime
+parameter, so we can [test once modulo $K$](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxResidueUnitary.lean)
+on the constant columns,
+
+$$
+X X^*\equiv L^2 I_U,\qquad Y Y^*\equiv H^2 I_V \pmod K.
+$$
+
+[`translation_codes_closed`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxTranslationCodes.lean)
+supplies bounded words, agreement of all local coefficients and
+equivalence of the tests in iPRA.
+[`coded_translation_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumTranslationCodes.lean)
+uses the two fixed readers for both ordinary columns and their
+binary character. The code bound counts residue tables for given
+clearing factors. Several tables may represent the same double
+coset, and an arbitrary solution of the congruences need not
+come with a lift to a unitary matrix over the local field.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
-are representatives of double cosets. Give a bounded enumeration
-covering the required classes, verify independence of the choices,
-and prove the cleared unitary tests for these representatives and
-the final block lift. The additive translations in the kernel sum
+are representatives of double cosets. The
+[standard-level class bound](../../grh/Lean/grh/src/New/UpperBound/Size/ClassCount.lean)
+uses a short basis with Gram matrix $G$ and an approximation $X$
+to the inverse change of basis. The bounded integral matrices
+$G$ and $GX$ determine the class. Relate the residue words to
+representatives covering the required levels, justify the clearing
+factors and verify independence of the choices. Check the final
+block lift as well. The additive translations in the kernel sum
 are separate inputs. Show that the finite pairing of the adelic
 inputs is represented by the computed turn modulo integers, using
 the normalization in [`ψf_coe` and `ψf_eq_one_of_mem`](../../grh/Lean/grh/src/Lib/Adelic/Adeles/AdditiveCharacter.lean).

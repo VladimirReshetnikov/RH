@@ -36,15 +36,11 @@ set_option maxHeartbeats 950000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicProgramCyclotomicLevel
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianPolynomialMonicCompanion (rowShape)
 open LeanProofs.IPRA.Analysis.GaussianPowerFactorMonicQuotient (zeroRemainder)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open CyclotomicRowsIntegerCompanion (integerRows)
 open CyclotomicRowsConstantBridge (monicList)
 open CyclotomicRowsEulerRows (differentRows)
 open CyclotomicProgramDivisorLevel (discriminant_of_monic_divisor selected_level_at_monic_divisor)
-open CyclotomicProgramTable (cyclotomicRow cyclotomicDegree cyclotomic_row_length
-  cyclotomic_row_shape cyclotomic_row_integer)
+open CyclotomicProgramTable (cyclotomicRow cyclotomicDegree)
 open FinalLevelCofinalPower (piBracketConclusion piPrecision)
 open FinalLevelDifferentNorm (discriminant normMagnitude)
 open FinalLevelPlaceCount (fullCount)
@@ -55,22 +51,8 @@ open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeWindowSupplyCofinal (cutoffWithSupply)
 open PrimeWindowTowerFinalSubstitution (supplyThreshold)
 
-/-! ### The computed rows at a given degree -/
-
-theorem integer_rows_count {n : ℕ} {Θ : List (Fm PTm n)} {F m m' c : PTm n}
-    (hm : Θ ⊢[PRAAx] m ≐ m') (h : Θ ⊢[PRAAx] integerRows F m c) :
-    Θ ⊢[PRAAx] integerRows F m' c := by
-  simpa using Prf.eqSubst (Ax := PRAAx) (Γ := Θ) (integerRows (var 0) (var 1) (var 2) : Fm PTm 3)
-    ![F,m,c] ![F,m',c] (fun i => by fin_cases i; exact .eqRefl _; exact hm; exact .eqRefl _) (by simpa using h)
-
-/-- The rows of the computed `Φ_q`, read at a degree `f` equal to the computed degree. -/
-theorem cyclotomic_rows_at {n : ℕ} {Θ : List (Fm PTm n)} (q f : PTm n)
-    (degree : Θ ⊢[PRAAx] cyclotomicDegree q ≐ f) :
-    Θ ⊢[PRAAx] length (cyclotomicRow q) ≐ f ⋏ rowShape (cyclotomicRow q) f zero ⋏
-      integerRows (cyclotomicRow q) f zero :=
-  .andI ((cyclotomic_row_length q).eqTrans degree)
-    (.andI (LeanProofs.IPRA.Analysis.RationalPolynomialMonicHornerReductionGaussianEmbedding.row_shape_congr
-      (.eqRefl _) degree (.eqRefl _) (cyclotomic_row_shape q)) (integer_rows_count degree (cyclotomic_row_integer q)))
+export CyclotomicRowsIntegerCompanion (integer_rows_count)
+export CyclotomicProgramTable (cyclotomic_rows_at)
 
 /-! ### The discriminant and the final level -/
 
@@ -107,5 +89,8 @@ theorem selected_level_at_cyclotomic_program (s : Inputs) (x t j : PTm 1)
   have rows := cyclotomic_rows_at (conductor s.leftModulus x) (fullCount s.leftModulus x) degree
   selected_level_at_monic_divisor s x t (cyclotomicRow (conductor s.leftModulus x)) j srcF srcG large orig
     twistDivides rows.andE₁ rows.andE₂.andE₁ rows.andE₂.andE₂ divides later
+
+#print axioms discriminant_of_cyclotomic_program
+#print axioms selected_level_at_cyclotomic_program
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicProgramCyclotomicLevel
