@@ -2741,6 +2741,42 @@ also proves integrality of $Y^\dagger Y$ by testing it at every
 prime. The norm bound is independent of the point. The codes of
 the frame and its inverse may still depend on it.
 
+### Bounding the list without bounding its last address
+
+For a fixed arithmetic comparison $R(i,j,x)$, keep a row $i$ if
+it matches itself and no earlier row matches it. Let $c(N,x)$
+count the retained rows below $N$. This count increases weakly
+with $N$ because the comparison does not depend on $N$. Suppose
+the valid rows in each prefix have labels below $K$ and equal
+labels imply a match. Then [the retained rows inject into the labels](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverLength.lean),
+so $c(N,x)\le K$. The labels can change with $N$.
+
+We need a derivation of a quantifier-free test $P(x)$ from one
+of a directed family of bounds on $x$. Assume that in every
+generated model satisfying all the bounds there is a named $K$
+bounding $c(N,x)$ for every $N$. For this proof obligation
+[we may adjoin a cutoff](Lean/IPRADerivations/Foundations/GeneratedModels/RankCut.lean)
+$b$ and assume $c(N,x)\le c(b,x)$ for every $N$, even if $N$
+depends on $b$. The pair $(x,b)$ generates the new model.
+
+Indeed, compactness leaves one query $f(b,x)$ to check against
+$b$. In the original model, start with $b_0=0$ and set
+$b_{i+1}=f(b_i,x)$. The bound at $b_{K+1}$ gives
+[a step without an increase](Lean/IPRADerivations/Foundations/RankWindow.lean)
+in the count. Substituting its starting address for $b$ gives
+$P(x)$, which is independent of that address. This argument
+requires no primitive recursive bound on the position of the
+last retained row.
+
+Under the [cover laws](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverRange.lean),
+the [stabilized prefix](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverStable.lean)
+has a primitive recursive index for every self-matching row.
+With symmetry on those rows, two such indices coincide exactly
+when the inputs match. The [reduction to this case](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverMaximum.lean)
+requires the count bound at the original input and the cover
+laws at the projected input. Applying it to the double cosets
+requires a fixed comparison and the bound for every prefix.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
