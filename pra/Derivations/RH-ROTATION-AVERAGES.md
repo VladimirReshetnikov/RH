@@ -2818,6 +2818,24 @@ $R(i,j,x)$, where $x$ supplies the common data.
 therefore suffice to [bound the count and verify the cover laws](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverLabels.lean)
 used above. Only the comparison has to agree across tables.
 
+### One cutoff for every stage
+
+The number of stages may be nonstandard in a generated model.
+Use the [sum of the counts](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverTotal.lean)
+$c_t(b,x)$ over all stages $t<T(x)$ as the monotone count.
+If each count is at most $K$, the sum is at most $T(x)K$.
+At a maximum $b$ of the sum, any increase in a single count at
+$i$ would force a [strict increase in the sum](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverTotalBounds.lean)
+at $b+i$. Thus a [single cutoff suffices](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverSimultaneous.lean)
+for every stage. Both the stage and the raw row may depend on
+this cutoff.
+
+When each stage has exact labels on every prefix and the label
+bounds are given by one program of $t$ and $x$, take their finite
+maximum for $K$. The [lookup theorem](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverFamily.lean)
+returns a representative for every active row of the chosen stage
+and identifies matching with equality of the resulting indices.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
