@@ -1,12 +1,12 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOverorderEquivalence
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOverorderOutside
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftFactorMatrices
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftLevelReduction
 
 /-! # Comparing the moving order with its maximal enlargement
 
-At all three level primes the explicit change of basis and its
-inverse are locally integral. The same enlarged order works at
-the three primes. -/
+The same two changes of basis work simultaneously at every
+prime away from 18480 times the twist. This includes all three
+level primes. -/
 
 set_option autoImplicit false
 set_option maxRecDepth 60000
@@ -17,7 +17,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLiftLevel
 open_ipra
 open LeanProofs.IPRA.Analysis
 open FinalLevelPlaceCount (fullCount)
-open OrdinaryMovingTrace (atLevel)
+open OrdinaryMovingTrace (atLevel moving_data moving_reduced_outside)
+open Primes (prime)
 open OrdinaryTwistParameter (coefficient)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -31,6 +32,29 @@ variable (s : Inputs) (X t : PTm 1)
 def movingOrder (d X : PTm 1) : OrderProgram :=
   let T := atLevel d X
   ⟨T.E,T.a,two*fullCount (num 18480) X,coefficient d⟩
+
+theorem moving_same_outside {Γ : List (Fm PTm 1)} {d : PTm 1} (X : PTm 1)
+    (hd : Γ ⊢[PRAAx] prime d) (res : Γ ⊢[PRAAx] rem d (num 18480) ≐ num 9239) :
+    Γ ⊢[PRAAx] (movingOrder d X).sameOutside (num 18480*d) :=
+  OrderProgram.same_outside (s := movingOrder d X) (moving_data X hd res)
+    (moving_reduced_outside X res)
+
+theorem same_away {Γ : List (Fm PTm 1)} {d p : PTm 1} (X : PTm 1)
+    (hd : Γ ⊢[PRAAx] prime d) (res : Γ ⊢[PRAAx] rem d (num 18480) ≐ num 9239)
+    (hp : Γ ⊢[PRAAx] prime p) (away : Γ ⊢[PRAAx] neg (dvd p (num 18480*d))) :
+    Γ ⊢[PRAAx] (movingOrder d X).sameAt p :=
+  OrderProgram.sameAt_of_outside (moving_same_outside X hd res) hp away
+
+theorem outside_overorder_closed (d X : PTm 1) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1
+      (prime d ⟶ rem d (num 18480) ≐ num 9239 ⟶ (movingOrder d X).sameOutside (num 18480*d)) := by
+  refine closeUniv 1 ?_
+  ipra_enter [hd,res]
+  exact moving_same_outside X hd res
+
+#print axioms moving_same_outside
+#print axioms same_away
+#print axioms outside_overorder_closed
 
 def sameAtLevel (J : PTm 1) :=
   let O := movingOrder s.twist X

@@ -2467,7 +2467,8 @@ Thus any prime ideal containing $\pi_M$ lies above a divisor of
 $pq$, and one containing $\pi_N$ lies above $N$.
 [The resulting quotient theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftIdealSupport.lean)
 uses precisely the same indices and tests the two generators
-over **every rational prime**. The same isometry works throughout.
+over **every rational prime**. It accepts either the residue tests
+or the localization tests below. The same isometry works throughout.
 
 ### Localizing at prime ideals
 
@@ -2617,6 +2618,18 @@ Thus one test [removes a whole prime power](Lean/IPRADerivations/Analysis/Linear
 When $N=1$ the finite denominator test proves that both
 change of basis matrices have integer entries.
 
+For the ordinary family with $d$ prime and
+$d\equiv9239\pmod{18480}$, the [support of the scale](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingReduction.lean)
+divides a power of $18480d$. The same argument now compares the
+two orders [outside this support](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftOverorder.lean).
+Since $18480=2^4\cdot3\cdot5\cdot7\cdot11$, it suffices to check
+[six primes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftExceptional.lean).
+For each one, take the corresponding factor of the trace order
+and extend its radical test through the other factors. The
+[global comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftMovingIntegral.lean)
+proves that both change of basis matrices have integral entries,
+including at ramified primes.
+
 ### Short integer vectors and orthogonal projection
 
 A finite bound on the number of classes does not by itself bound
@@ -2739,7 +2752,10 @@ $2Um(m+1)C$. For $U\ge 1$ and $UC\ge 5$ this proves invertibility
 at $\lambda=mUC$. The [closed frame theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointShortFrame.lean)
 also proves integrality of $Y^\dagger Y$ by testing it at every
 prime. The norm bound is independent of the point. The codes of
-the frame and its inverse may still depend on it.
+the frame and its inverse may still depend on it. The
+[ordinary specialization](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingShortFrame.lean)
+uses the dual frame of the moving order and gives exactly the
+energy bound used in the principal cover.
 
 ### Bounding the list without bounding its last address
 
@@ -2819,10 +2835,8 @@ bound. Distinct principal classes can still merge at this coarser
 level. The prime ideal test now imposes the correct pattern of
 rows for the [chosen generators](../../grh/Lean/grh/src/New/Reduction/Data/AdmissibleData.lean)
 in the rational order. Compare its prime ideals and their reductions
-with the places and residue maps of the number field. Extend the
-basis comparison to every prime. This includes constructing and
-transporting the ramified certificates at primes dividing the
-conductor and the twist.
+with the places and residue maps of the number field. The integral
+changes of basis above now cover the ramified primes as well.
 The [change-of-level formula](../../grh/Lean/grh/src/Lib/Adelic/Hecke/ClassSums.lean)
 applies to complete class sums and does not by itself control the
 multiplicity of arbitrary frame labels. Relate the representatives
