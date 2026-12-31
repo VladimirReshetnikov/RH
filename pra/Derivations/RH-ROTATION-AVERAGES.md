@@ -3983,6 +3983,18 @@ the scalar factor is nonnegative and is bounded by F T^D / D!,
 where T bounds the original input energy, D counts the selected cells
 and F is the product of the row factorials.
 
+**The grouped filling estimate.** Let the j-th input matrix have
+total squared entry norm at most Tⱼ. If its columns account for Dⱼ
+cells and the product of its row factorials is Fⱼ, the
+[squared gain of the whole operator](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingGain.lean)
+is at most ∏ⱼ (Fⱼ Tⱼ^Dⱼ / Dⱼ!). The hypotheses concern the
+original inputs and the assignment of columns to groups. The
+[product estimate](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalFactorialMonomial.lean)
+bounds this by (∏ⱼ Fⱼ) (∑ⱼ Tⱼ)^D / D! with
+[D equal to the number of diagram cells](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingGroupSize.lean).
+The [resulting weight](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingEnergyWeight.lean)
+retains all factorials without a factor for the number of fillings.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
