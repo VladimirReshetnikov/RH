@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,225 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,228 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2089,6 +2089,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalFillUnitFrames`](Gram/RationalFillUnitFrames.lean) | Gram matrices | Theorem `localFrame_of_fillUnits` gives local membership of a regular matrix from the prescribed columns before proving invertibility. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointUnitFrame`](Gram/RationalPointUnitFrame.lean) | Gram matrices | Theorems `pointFrame_local` and `pointFrame_error` construct a regular frame belonging to every prescribed local lattice and bound its distance from a scalar matrix. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointShortFrame`](Gram/RationalPointShortFrame.lean) | Gram matrices | Theorem `short_point_closed` derives an invertible regular frame with integral Gram operator and bounded squared norm for every finitely supported isometric point with an integral dual witness and sufficient scale. |
+| [`Analysis/LinearAlgebra/Gram/RationalLocalizedChange`](Gram/RationalLocalizedChange.lean) | Gram matrices | Theorem `sends_iff_localized` characterizes integral change of rational isometric points by localization at every prime ideal. |
+| [`Analysis/LinearAlgebra/Gram/RationalLocalizedRows`](Gram/RationalLocalizedRows.lean) | Gram matrices | Theorem `globalRows_iff_localized` identifies the marked row conditions with ideal membership in the corresponding localizations. |
+| [`Analysis/LinearAlgebra/Gram/RationalLocalizedTransport`](Gram/RationalLocalizedTransport.lean) | Gram matrices | Theorem `localized_class` characterizes global class equality by a single rational isometry satisfying all localized change and level conditions. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalizedDenominator`](Local/RationalLocalizedDenominator.lean) | Local matrices | Theorem `allLocalized_of_integral` constructs a denominator outside every prime ideal over p for any column integral at p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalScaleDescent`](Local/RationalLocalScaleDescent.lean) | Local matrices | Theorem `cancel_next_scale` removes one power of p from a scaled matrix that vanishes modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalization`](Local/RationalLocalization.lean) | Local matrices | Theorem `integral_iff_allLocalized` tests integrality at p by denominators in the order outside each prime ideal above p. It also works when the residue algebra has nilpotents. |

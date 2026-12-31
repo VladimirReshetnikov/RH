@@ -29733,3 +29733,6 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRegularProductColumn
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFillUnitFrames
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPointUnitFrame
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPointShortFrame
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLocalizedChange
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLocalizedRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLocalizedTransport

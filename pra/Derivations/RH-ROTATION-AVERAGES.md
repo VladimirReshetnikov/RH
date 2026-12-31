@@ -2498,6 +2498,15 @@ Apply the two tests to the images of the unit under the blocks
 of a matrix to recover [integrality](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalizedBlocks.lean)
 and the [level conditions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalizedEntries.lean).
 
+For two finitely supported isometric points, apply the
+[integrality test to the change of basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLocalizedChange.lean)
+induced by a rational isometry. At the marked primes, apply the
+[ideal test to the prescribed entries](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLocalizedRows.lean).
+The [class comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLocalizedTransport.lean)
+keeps the existential quantifier over the isometry outside all
+the local conditions. The denominators may vary with the prime
+ideal and the entry.
+
 ### Comparing the moving order with its maximal enlargement
 
 Write $G/C$ for the basis of the
