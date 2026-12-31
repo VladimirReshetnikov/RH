@@ -16814,6 +16814,7 @@ import IPRADerivations.Algebra.FiniteFields.FiniteFieldSubspaceSplitting
 import IPRADerivations.Algebra.FiniteFields.FiniteFieldTwoFlagBruhat
 import IPRADerivations.Algebra.FiniteFields.FiniteFieldTwoFlagCommonBasis
 import IPRADerivations.Algebra.FiniteFields.FiniteFieldTwoFlagRectangles
+import IPRADerivations.Algebra.FiniteFields.FiniteFieldBlockTriangular
 import IPRADerivations.Algebra.FiniteFields.RootDegreeLower
 import IPRADerivations.Analysis.Names.LogisticName
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalCode
