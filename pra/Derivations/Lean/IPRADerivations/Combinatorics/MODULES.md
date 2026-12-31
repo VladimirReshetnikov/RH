@@ -1,6 +1,6 @@
 # `Combinatorics` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 200 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 202 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -143,6 +143,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Combinatorics/WeightedTests/ResidueIncidence`](WeightedTests/ResidueIncidence.lean) | Double counting | For an `M` by `N` table with the prescribed row and column test counts, `kernel_balance` equates `N` times the row kernel count with `M` times the column kernel count. |
 | [`Combinatorics/WeightedTests/MatrixTupleMotion`](WeightedTests/MatrixTupleMotion.lean) | Matrix tuples | For `p ≥ 2` and in-range a and b, `permutes_motion` gives the permutation of tuple ranks induced by `i ↦ a⁻¹ i b` and its inverse. |
 | [`Combinatorics/WeightedTests/MatrixRankRightTranslation`](WeightedTests/MatrixRankRightTranslation.lean) | Matrix tuples | Theorem `permutes_right` makes right multiplication by a fixed group index a permutation of the simultaneous ranks, with inverse given by right multiplication by its inverse. |
+| [`Combinatorics/WeightedTests/MatrixRankFibers`](WeightedTests/MatrixRankFibers.lean) | Matrix tuples | Theorem `count_uniform_right` gives equal counts at all attained labels when right multiplication preserves label equality on simultaneous ranks. |
+| [`Combinatorics/FiniteQuotients/UniformImageSize`](FiniteQuotients/UniformImageSize.lean) | Finite quotients | Theorem `size_of_uniform_image` factors the input count as the common multiplicity times the number of attained labels. |
 | [`Combinatorics/WeightedTests/MatrixTupleSlotProduct`](WeightedTests/MatrixTupleSlotProduct.lean) | Matrix tuples | For q ≥ 2, j < f and in-range ranks, `slotRank_lt` bounds the tuple rank. Theorem `slotRank_mul` gives (0,i,0)·(r,h,u) = (r,i·h,u), with the one-place product at j. Taking h = 0 gives the factorization in `slotRank_product`. |
 | [`Combinatorics/WeightedTests/MatrixTupleSlotRightProduct`](WeightedTests/MatrixTupleSlotRightProduct.lean) | Matrix tuples | For q ≥ 2, j < f and in-range ranks, `slotRank_mul_right` gives (r,i,u)·(0,h,0) = (r,i·h,u). |
 | [`Combinatorics/WeightedTests/WeightedIncidence`](WeightedTests/WeightedIncidence.lean) | Weighted incidence | Suppose W has mean d and W,F vanish at zero. If W = d or F = a at each other index, `weighted_incidence` gives W · F = d(a + ∑F). |

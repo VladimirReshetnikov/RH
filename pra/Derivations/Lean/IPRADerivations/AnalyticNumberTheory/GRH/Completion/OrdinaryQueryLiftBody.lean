@@ -32,9 +32,10 @@ def liftBody (b x j B u : PTm 1) : PTm 2 :=
   inst2 (indexMap (rankComparison codeRows codeIndex) B (pairT (liftTag x) x))
     (pointCode liftRows (s (liftCutoff b x j)) t) (var 1)
 
-theorem liftBody_at {M : PRAModel} {z : M.V} (b x j B u i : PTm 1) :
-    let idx := code (rankComparison codeRows codeIndex) B (pairT (liftTag x) x)
-    (inst2 (liftBody b x j B u) i (var 0) ≐ idx (entry b x j (groupRow x i) u)) ∈ theory M z := by
+theorem liftBody_point (b x j B u i : PTm 1) :
+    inst2 (liftBody b x j B u) i (var 0) =
+      code (rankComparison codeRows codeIndex) B (pairT (liftTag x) x)
+        (pointCode liftRows (liftCutoff b x j) (liftArgs b x j (groupRow x i) u)) := by
   let body := indexMap (rankComparison codeRows codeIndex) B (pairT (liftTag x) x)
   have sub : inst2 (liftBody b x j B u) i (var 0) =
       inst2 body (pointCode liftRows (liftCutoff b x j) (liftArgs b x j (groupRow x i) u)) (var 0) := by
@@ -43,8 +44,14 @@ theorem liftBody_at {M : PRAModel} {z : M.V} (b x j B u i : PTm 1) :
       Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,inst1_var]
     exact congrArg (fun t => inst2 body (pointCode liftRows (liftCutoff b x j)
       (liftArgs b x j t u)) (var 0)) (groupBody_at x i)
+  exact sub.trans (indexMap_at _ _ _ _)
+
+theorem liftBody_at {M : PRAModel} {z : M.V} (b x j B u i : PTm 1) :
+    let idx := code (rankComparison codeRows codeIndex) B (pairT (liftTag x) x)
+    (inst2 (liftBody b x j B u) i (var 0) ≐ idx (entry b x j (groupRow x i) u)) ∈ theory M z := by
+  let body := indexMap (rankComparison codeRows codeIndex) B (pairT (liftTag x) x)
   dsimp only
-  rw [sub,← indexMap_at]
+  rw [liftBody_point,← indexMap_at,← indexMap_at]
   ipra_derive [e := lift_code (M := M) (z := z) b x j (groupRow x i) u]
   exact congrInst2 body e.eqSymm (.eqRefl _)
 
@@ -62,6 +69,7 @@ theorem dominatesAt.lift_body_product {M : PRAModel} {z : M.V} {b x j i k : PTm 
     r := atRank (groupRow x k) i,c := hi.group_lift_class hr g h B]
   exact l.eqTrans (c.eqTrans r.eqSymm)
 
+#print axioms PrincipalSlots.liftBody_point
 #print axioms PrincipalSlots.liftBody_at
 #print axioms dominatesAt.lift_body_product
 

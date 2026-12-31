@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,336 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,343 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -310,6 +310,13 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalBorderProductTransport`](Gram/RationalBorderProductTransport.lean) | Gram matrices | Theorem `marked_border_product` transports the marks through common left multiplication followed by a single new algebra coordinate. |
 | [`Analysis/LinearAlgebra/Gram/RationalTwoBorders`](Gram/RationalTwoBorders.lean) | Gram matrices | Theorems `two_border_code` and `marked_two_borders` compute the code and transfer transport when the common factor is applied between two extensions. |
 | [`Analysis/LinearAlgebra/Gram/RationalTwoPrimeBorders`](Gram/RationalTwoPrimeBorders.lean) | Gram matrices | Theorem `two_prime_extension_send` compares the twice extended product at two primes with the extension of a representative paired with the identity. |
+| [`Analysis/LinearAlgebra/Local/RationalRowConjugation`](Local/RationalRowConjugation.lean) | Local matrices | Theorem `fixesRows_conjugate` preserves marked rows under conjugation by an integral isometry that commutes with the mark. |
+| [`Analysis/LinearAlgebra/Gram/RationalCommonRightFrame`](Gram/RationalCommonRightFrame.lean) | Gram matrices | Theorem `change_common_right_integral` computes the conjugated integral change between two points multiplied by the same local matrix. |
+| [`Analysis/LinearAlgebra/Gram/RationalLocalBorder`](Gram/RationalLocalBorder.lean) | Gram matrices | Theorem `local_isometry_border` extends an integral local isometry by an identity block. |
+| [`Analysis/LinearAlgebra/Gram/RationalIntegralPoint`](Gram/RationalIntegralPoint.lean) | Gram matrices | Theorems `two_prime_integral_point` and `integral_point_border` supply integral points from two local matrices and extend their ranks. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointProductBorder`](Gram/RationalPointProductBorder.lean) | Gram matrices | Theorem `two_prime_extension_product` factors the right multiplier out of the two extensions at each prime. |
+| [`Analysis/LinearAlgebra/Gram/RationalRightTransport`](Gram/RationalRightTransport.lean) | Gram matrices | Theorem `equivalent_common_right` preserves equivalence under a common integral right factor compatible with the three marks. |
+| [`Analysis/LinearAlgebra/Gram/RationalRightPrimeMarks`](Gram/RationalRightPrimeMarks.lean) | Gram matrices | Theorem `two_prime_right_equivalent` replaces the identity input by a common two-prime multiplier in both lifted points. |
 | [`Analysis/LinearAlgebra/Local/RationalTensorRowLookup`](Local/RationalTensorRowLookup.lean) | Local matrices | Theorem `modAt_of_tensor_rows` detects congruence at any precision by pairs of tensor rows given an integral left inverse modulo the prime. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointTwoPrimes`](Gram/RationalPointTwoPrimes.lean) | Gram matrices | Theorem `two_prime_isometric` packages two isometries as a single point. Theorems `two_prime_left`, `two_prime_right` and `two_prime_other` read the two matrices and the identity elsewhere. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledRestriction`](Local/RationalScaledRestriction.lean) | Local restrictions | The bound `scaled_restriction_floor` deducts the cost of clearing the scaled operator on a stable summand from the dimension times its chosen order. |

@@ -3420,10 +3420,39 @@ $$
 $$
 The [inverse permutation](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalPermutationWeights.lean)
 retains the original argument of the projector coefficient. These
-identities do not give the size of each fiber of $c_0$ or compare
-different choices of last row. They apply to weights factoring
+identities at arbitrary cutoffs apply to weights factoring
 through the displayed inputs. Identifying the actual kernel and
 its dependence on representatives remains a separate step.
+
+### Multiplicity at one last row
+
+Now take a complete comparison list and fix the last row $j$. For
+$c_0$ as above, let $S_j$ be its image and $h_j$ the number of inputs
+giving the index at rank zero. The [lookup theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftRange.lean)
+puts every index in the last lift list and proves that the representative
+at that index matches the point.
+
+If $c_0(t)=c_0(u)$, completeness supplies a transport between the two
+points. After multiplying both on the right, the same transport still
+works. The [new change of basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCommonRightFrame.lean)
+is the old one conjugated by the twice extended multiplier. At the
+two principal primes the multiplier is integral and respects the mark.
+It is the identity at the third prime. Hence
+[$c_0(ts)=c_0(us)$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRightIndices.lean).
+Right translation by $t^{-1}u$ therefore gives a
+[bijection of fibers](Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankFibers.lean)
+at $t$ and $u$.
+
+For the finite group $G$ of simultaneous ranks the
+[counting identities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftMultiplicity.lean)
+are
+$$
+  |G|=h_j |S_j|,\qquad
+  \#\{t\in G:c(t,s)=a\}=h_j\,\mathbf{1}_{S_j}(a).
+$$
+Both factors are positive. This does not assert that every class is
+attained, that $h_j$ is independent of $j$, or that a projector weight
+is constant on a fiber.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
