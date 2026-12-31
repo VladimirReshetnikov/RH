@@ -1158,6 +1158,46 @@ integrality test, and the comparison of the weighted sums with all
 errors charged. Equality of the indicators alone says nothing about
 the phase of an individual Weil operator.
 
+### From the selected primes to the Fourier test
+
+In the [computed norm data](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Finite/PrincipalLevelComputedNorm.lean)
+the two primes $p_0<p_1$ come from a collision of reduced form keys.
+Put $M=p_0p_1$. The order parameter here is variable. For twist $d$
+write $T=(d+1)/4$ and use $\omega^2=\omega-T$. Thus $\Delta=-d$.
+Take $\pi_M$ to be the conjugate of the computed norm witness, as
+in [the definition of the chosen places](../../grh/Lean/grh/src/New/Derivatives/Field/ChosenPlaces.lean).
+The [order calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Finite/PrincipalLevelOrder.lean)
+proves that its norm is $M$.
+
+* A common divisor of the coordinates of $\pi_M$ has its square
+  dividing $M$. Since the primes are distinct, the divisor must be one.
+  The [Bézout computation](Lean/IPRADerivations/Algebra/QuadraticCoprime.lean)
+  therefore supplies the first input to the cyclic test.
+* Both primes have remainder one modulo the progression modulus $Q$,
+  and $4d\mid Q$. Thus $M$ is coprime to $d$, supplying the second
+  input, an inverse of $\Delta$ modulo $M$.
+
+The [selected projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Finite/PrincipalLevelProjection.lean)
+now needs only the norm data, the divisibility of $Q$ and the residue
+condition on $d$. The closed iPRA theorem
+[`level_projection_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLevelProjection.lean)
+derives all three from the hypotheses of the existing
+[level prime selection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistPrimes.lean).
+The coordinate programs and their length are still arbitrary.
+Identifying them with integral lifts of the moved finite components
+remains open.
+
+At these primes one can also remove the ordinary conductor
+$P=2^{u+1}3^{v+1}\cdot5\cdot7\cdot11$. Indeed $P$ divides a power
+of $2310$, which divides $18480$, which in turn divides $Q$.
+The [residue lift](Lean/IPRADerivations/Algebra/QuadraticResidueLift.lean)
+chooses $U,V$ with $PU+M^2 V=1$. For a quadratic numerator $y$ the
+representative $Uy$ satisfies $P(Uy)\equiv y\pmod{\pi_M^2}$. Its
+class vanishes exactly when that of $y$ does. Theorem
+[`level_lift_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLevelLift.lean)
+proves this for every such numerator. It does not address integrality
+at primes dividing $P$.
+
 ## Open steps for the theta construction
 
 **Identify the action.** Derive the determinant products and the
