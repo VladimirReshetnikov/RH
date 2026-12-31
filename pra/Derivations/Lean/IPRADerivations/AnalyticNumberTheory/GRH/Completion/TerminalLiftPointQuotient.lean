@@ -16,6 +16,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLiftLevel
 open_ipra
 open LeanProofs.IPRA.Analysis.CyclotomicFrame
 open LeanProofs.IPRA.Analysis.RationalDoubleCoset (TransportLevel containsPrincipal marksAtLevel)
+open LeanProofs.IPRA.Analysis.RationalDoubleCoset (isometricPoint frame_point payload)
+open LeanProofs.IPRA.Analysis.RationalStarAlgebraTraceForm (basisTraceGram)
 open FinalLevelPlaceCount (fullCount)
 open OrdinaryMovingTrace (principalCover atLevel trace_basis_at_level metric_weight)
 open OrdinaryTwistParameter (coefficient)
@@ -28,7 +30,8 @@ open TerminalLiftKernel.Program (traceEnergy traceRadius classes)
 open TerminalNullChoice.Stage (liftRank)
 open TerminalRateSelected (certified)
 
-def pointQuotient (F : TransportLevel) (Y L mask : PTm 2) (N d X U D K c x i j r : PTm 1) :=
+def quotientFor (F : TransportLevel) (Y L mask : PTm 2) (N d X U D K c x i j r : PTm 1)
+    (rel : Fm PTm 1) :=
   let P := conductor (num 18480) X
   let T := atLevel d X
   let b := traceRadius P d U
@@ -43,7 +46,43 @@ def pointQuotient (F : TransportLevel) (Y L mask : PTm 2) (N d X U D K c x i j r
     (frameTable Y L mask N T.E T.a T.C P U D (U*traceEnergy P d U) x ⟶
       lt i N ⟶ neg (inst2 mask i z ≐ zero) ⟶ lt j N ⟶ neg (inst2 mask j z ≐ zero) ⟶
       lt (idx i) n ⋏ lt (idx j) n ⋏
-      Fm.iff (idx i ≐ idx j) (samePointClass F L T.E T.a T.C P U D c x i j))
+      Fm.iff (idx i ≐ idx j) rel)
+
+def tablePoint (L : PTm 2) (d X U D x i : PTm 1) :=
+  let T := atLevel d X
+  let h := two*fullCount (num 18480) X
+  isometricPoint L T.E T.a (basisTraceGram T.E T.C h) U h D (pairT i (payload U h D x))
+
+def tableRelation (F : TransportLevel) (L : PTm 2) (d X U D c x i j : PTm 1) :=
+  let T := atLevel d X
+  samePointClass F L T.E T.a T.C (conductor (num 18480) X) U D c x i j
+
+def pointQuotient (F : TransportLevel) (Y L mask : PTm 2) (N d X U D K c x i j r : PTm 1) :=
+  quotientFor F Y L mask N d X U D K c x i j r (tableRelation F L d X U D c x i j)
+
+theorem quotient_for {Γ : List (Fm PTm 1)} {F : TransportLevel}
+    {Y L mask : PTm 2} {N d X U D K c x i j : PTm 1} (r : PTm 1)
+    {rel : Fm PTm 1}
+    (e : Γ ⊢[PRAAx] tablePoint L d X U D x i ⟶ tablePoint L d X U D x j ⟶
+      Fm.iff (tableRelation F L d X U D c x i j) rel)
+    (res : Γ ⊢[PRAAx] rem d (num 18480) ≐ num 9239)
+    (inc : Γ ⊢[PRAAx] containsPrincipal F (U*(two*fullCount (num 18480) X)) K c)
+    (l : Γ ⊢[PRAAx] principalCover Y L mask N d X U D K x i)
+    (r' : Γ ⊢[PRAAx] principalCover Y L mask N d X U D K x j) :
+    Γ ⊢[PRAAx] quotientFor F Y L mask N d X U D K c x i j r rel := by
+  unfold quotientFor
+  refine .andI (le_trans (exact_count F Y L mask N _ _ _ _ _ _ _ K c _ x) l.andE₁) (.andI ?_ ?_)
+  · ipra_enter [hr]
+    exact exact_row hr
+  ipra_enter [table,hi,ai,hj,aj] with [l,r',res,inc,e]
+  have ci := ((l.andE₂.impE table).impE hi).impE ai
+  have cj := ((r'.andE₂.impE table).impE hj).impE aj
+  have test := (e.impE (frame_point (frame_table_at table hi ai))).impE
+    (frame_point (frame_table_at table hj aj))
+  have o := trace_basis_at_level d X res
+  exact .andI (exact_index F c o (metric_weight d X) table ci)
+    (.andI (exact_index F c o (metric_weight d X) table cj)
+      ((exact_index_iff inc o (metric_weight d X) table hi ai hj aj ci cj).iffTrans test))
 
 theorem point_quotient {Γ : List (Fm PTm 1)} {F : TransportLevel}
     {Y L mask : PTm 2} {N d X U D K c x i j : PTm 1} (r : PTm 1)
@@ -51,18 +90,8 @@ theorem point_quotient {Γ : List (Fm PTm 1)} {F : TransportLevel}
     (inc : Γ ⊢[PRAAx] containsPrincipal F (U*(two*fullCount (num 18480) X)) K c)
     (l : Γ ⊢[PRAAx] principalCover Y L mask N d X U D K x i)
     (r' : Γ ⊢[PRAAx] principalCover Y L mask N d X U D K x j) :
-    Γ ⊢[PRAAx] pointQuotient F Y L mask N d X U D K c x i j r := by
-  unfold pointQuotient
-  refine .andI (le_trans (exact_count F Y L mask N _ _ _ _ _ _ _ K c _ x) l.andE₁) (.andI ?_ ?_)
-  · ipra_enter [hr]
-    exact exact_row hr
-  ipra_enter [table,hi,ai,hj,aj] with [l,r',res,inc]
-  have ci := ((l.andE₂.impE table).impE hi).impE ai
-  have cj := ((r'.andE₂.impE table).impE hj).impE aj
-  have o := trace_basis_at_level d X res
-  exact .andI (exact_index F c o (metric_weight d X) table ci)
-    (.andI (exact_index F c o (metric_weight d X) table cj)
-      (exact_index_iff inc o (metric_weight d X) table hi ai hj aj ci cj))
+    Γ ⊢[PRAAx] pointQuotient F Y L mask N d X U D K c x i j r :=
+  quotient_for r (.impI (.impI (.iffRefl _))) res inc l r'
 
 theorem point_quotient_closed (s : Inputs) (X t : PTm 1)
     (Y L mask : PTm 2) (w J N U D x i j r : PTm 1) :
@@ -94,6 +123,7 @@ theorem marked_quotient_closed (s : Inputs) (X t : PTm 1)
   have hk := (modulus_bits s X t w J srcF srcG large cert).andE₁
   exact point_quotient r res (F := .rows V) (.andI hk mk) l r'
 
+#print axioms quotient_for
 #print axioms point_quotient
 #print axioms point_quotient_closed
 #print axioms marked_quotient_closed

@@ -2380,6 +2380,42 @@ same search and quotient now work at either level.
 gives the same bound for the exact classes of the supplied
 points under these row conditions.
 
+**The three selected primes.** Write $p<q$ for the first
+two primes and $N$ for the additional prime. In the moving
+trace basis let $A$ be multiplication by the
+[quadratic generator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftLevelFactors.lean)
+of norm $pq$. For the [additional generator](../../grh/Lean/grh/src/New/Reduction/Data/Existence.lean)
+compute [two squares](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftLevelGaussian.lean)
+$x^2+y^2=N$ and use $C=xI+yJ$, where
+[$J$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingImaginary.lean)
+represents the imaginary unit. The
+[conjugate multiplication matrices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftFactorMatrices.lean)
+$B,D$ satisfy $AB=BA=pqI$ and $CD=DC=NI$.
+
+Write $A_U=I_U\otimes A$, $B_U=I_U\otimes B$ and let $R$ select
+the final block row. For a single rational isometry let $Z_\ell$
+be its change between the two local points at $\ell$. Require
+integrality at every prime. The three row tests use $B_U$ at
+$p,q$ and $DR$ at $N$. By
+[local divisibility](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLevelNorm.lean)
+they are equivalent to
+$$
+Z_p-I=A_U Y_p,\qquad Z_q-I=A_U Y_q,\qquad RZ_N-R=C Y_N,
+$$
+with $Y_\ell$ integral at $\ell$. For example, $B_U(Z_p-I)$
+vanishes modulo $p$ exactly when $B_U(Z_p-I)/(pq)$ is integral
+at $p$, since $q$ is a unit there. This formula also
+[forces the quotient](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRegularDivisor.lean)
+to have blocks in the regular representation.
+
+For positive rank in the certified range,
+[`selected_quotient_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftFactorQuotient.lean)
+gives at most $2^{X^{30}}$ classes and a representative for every
+index. On a valid frame table, two retained points have equal
+indices exactly when there is such an isometry with these
+[three factorizations](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOrderTransport.lean).
+The certificate determines all three row tests.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
@@ -2394,12 +2430,10 @@ uses a last-row condition at the additional places.
 [`principalLevel_le_levelX`](../../grh/Lean/grh/src/New/UpperBound/Objects/Columns.lean)
 explains why the full principal condition suffices for an upper
 bound. Distinct principal classes can still merge at this coarser
-level. To identify the correct quotient, construct row arrays
-for the three level primes. For a factor $π$ with $π\bar π=p$,
-try the regular matrix of $\bar π$ acting on the selected rows.
-Prove that the resulting congruences encode precisely the required
-places above $p$. In particular the last row is constrained only
-at the places selected by $π_N$.
+level. Identify the divisibilities above with the place conditions
+for the [chosen generators](../../grh/Lean/grh/src/New/Reduction/Data/AdmissibleData.lean).
+In particular, prove that the final row at $N$ is constrained at
+exactly the places selected by $π_N$.
 The [change-of-level formula](../../grh/Lean/grh/src/Lib/Adelic/Hecke/ClassSums.lean)
 applies to complete class sums and does not by itself control the
 multiplicity of arbitrary frame labels. Relate the representatives
