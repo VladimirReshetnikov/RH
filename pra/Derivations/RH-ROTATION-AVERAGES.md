@@ -2332,10 +2332,34 @@ $Q(t,u)$ determined by the points alone. Multiply the clearing
 factors of $g_t(p)$ and $g_u(p)^{-1}$ over the support. Then
 $Q(t,u)\gamma$ is integral at every prime by
 $\gamma=g_t(p)Z_p g_u(p)^{-1}$, hence has integer entries.
-To make the existential test finite, bound the entries of
-$Q(t,u)\gamma$ using the trace metric, enumerate the resulting
-integer matrices and verify that decoding preserves the tests.
-Then select one representative per equivalence class.
+**Finite search and exact principal classes.** Put $m=Uh$ and
+$w=\operatorname{tr}(H)$ for the single trace block. The
+[repeated metric](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRepeatedMetric.lean)
+has trace $Uw$ and retains the dual coordinate bound. Each column
+of $Q\gamma$ has [energy](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalIsometryEnergy.lean)
+at most $Q^2 Uw$, hence at most $(QUw)^2$. Thus
+[every cleared entry](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalIsometryBox.lean)
+lies between $-QUw$ and $QUw$. A centered digit per entry gives
+$$
+(2QUw+1)^{m^2}
+$$
+[trials](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTransportBox.lean).
+Decoding may change the matrix code and hence the cutoff for
+checking integrality. [Invariance](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTransportCongruence.lean)
+follows by extending the original check to every prime and
+restricting to the new cutoff. The [least successful trial](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTransportSearch.lean)
+decides the existential relation and returns a witness on success.
+
+The [finite quotient](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointQuotient.lean)
+ranks the least representatives on the list of isometric points.
+Applying this to the [points selected by the cover](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicLevelPoints.lean)
+gives [indices on the original rows](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPointQuotient.lean).
+At the certified level, [`point_quotient_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftPointQuotient.lean)
+bounds their number by $2^{X^{30}}$. Every index below the count
+selects a retained row with that index. Given the frame table,
+two retained rows receive equal indices exactly when they are
+principal-equivalent. This enumerates the principal classes
+represented in the table.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
@@ -2350,8 +2374,9 @@ The [intermediate level](../../grh/Lean/grh/src/New/UpperBound/Size/ShortColumns
 uses a last-row condition at the additional places.
 [`principalLevel_le_levelX`](../../grh/Lean/grh/src/New/UpperBound/Objects/Columns.lean)
 explains why the full principal condition suffices for an upper
-bound. Different labels may still describe a single class. To use
-the sum one must remove repetitions or prove the correct weights.
+bound. Distinct principal classes can still merge at this coarser
+level. For the sum, identify those classes or prove the correct
+weights for summation at principal level.
 The [change-of-level formula](../../grh/Lean/grh/src/Lib/Adelic/Hecke/ClassSums.lean)
 applies to complete class sums and does not by itself control the
 multiplicity of arbitrary frame labels. Relate the representatives

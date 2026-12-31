@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,101 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,113 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1980,6 +1980,18 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalTransportComposition`](Gram/RationalTransportComposition.lean) | Gram matrices | Theorem `sends_mul` composes two witnesses for principal equivalence through a common nonsingular local point. |
 | [`Analysis/LinearAlgebra/Gram/RationalTransportInverse`](Gram/RationalTransportInverse.lean) | Gram matrices | Theorem `sends_inv` uses the integral adjoint to invert a principal change between isometric local points. |
 | [`Analysis/LinearAlgebra/Gram/RationalTransportEquivalence`](Gram/RationalTransportEquivalence.lean) | Gram matrices | Theorems `equivalent_refl`, `equivalent_symm`, `equivalent_trans` and `equivalent_congr` give the equivalence laws for the existence of a rational isometry with principal transports. |
+| [`Analysis/LinearAlgebra/Local/RationalCenteredRectangle`](Local/RationalCenteredRectangle.lean) | Local matrices | Theorem `read_index` encodes and decodes an integer rectangle by one centered digit per entry. |
+| [`Analysis/LinearAlgebra/Local/RationalRectangleBox`](Local/RationalRectangleBox.lean) | Local matrices | Theorems `address_lt` and `candidate_address` enumerate rational rectangles with a prescribed clearing factor and bounded scaled entries. |
+| [`Analysis/LinearAlgebra/Gram/RationalRepeatedMetric`](Gram/RationalRepeatedMetric.lean) | Gram matrices | Theorem `block_unit_dual` extends the dual coordinate bound to repeated diagonal blocks. |
+| [`Analysis/LinearAlgebra/Gram/RationalIsometryEnergy`](Gram/RationalIsometryEnergy.lean) | Gram matrices | Theorems `isometry_energy_le` and `isometry_energy` bound the energy of a scaled isometry column by the metric trace and the scale. |
+| [`Analysis/LinearAlgebra/Gram/RationalIsometryBox`](Gram/RationalIsometryBox.lean) | Gram matrices | Theorems `isometry_box` and `isometry_candidate` put a cleared isometry into the finite rectangle of scaled matrices using the dual coordinate bound. |
+| [`Analysis/LinearAlgebra/Gram/RationalTransportCongruence`](Gram/RationalTransportCongruence.lean) | Gram matrices | Theorem `sends_congr` transfers the transport test across entrywise rational equality even when the matrix codes give different prime cutoffs. |
+| [`Analysis/LinearAlgebra/Gram/RationalTransportBox`](Gram/RationalTransportBox.lean) | Gram matrices | Theorem `trial_of_sends` replaces any principal transport witness by a successful trial within the bound computed from the two points and the trace. |
+| [`Analysis/LinearAlgebra/Gram/RationalIsometryTests`](Gram/RationalIsometryTests.lean) | Gram matrices | Theorem `formula_isometryB` gives a bounded test for regular isometries. |
+| [`Analysis/LinearAlgebra/Gram/RationalTransportTests`](Gram/RationalTransportTests.lean) | Gram matrices | Theorem `formula_sendsB` gives a bounded test for a rational isometry carrying one point to another with a principal local change. |
+| [`Analysis/LinearAlgebra/Gram/RationalTransportSearch`](Gram/RationalTransportSearch.lean) | Gram matrices | Theorems `test_iff` and `witness_spec` decide the existential transport test by bounded search and recover a witness on success. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointTable`](Gram/RationalPointTable.lean) | Gram matrices | Theorem `related_iff` identifies a two-index numerical test with principal equivalence on the supplied list of isometric points. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointQuotient`](Gram/RationalPointQuotient.lean) | Gram matrices | Theorems `point_laws`, `point_index_iff` and `point_row_iff` give the exact quotient of an isometric point list by principal equivalence. |
 | [`Analysis/LinearAlgebra/Gram/RationalLevelWitness`](Gram/RationalLevelWitness.lean) | Gram matrices | Theorem `sends_of_level` exhibits the quotient of the two short frames as a witness for the principal equivalence test. |
 | [`Analysis/LinearAlgebra/Gram/RationalTraceTowerField`](Gram/RationalTraceTowerField.lean) | Trace orders | For prime d the valid quadratic order starts a tower. Theorem `adjoin_odd` adds a factor of conductor p^(a+1) for any smaller odd prime p. Theorem `binary_field` handles a final factor at 2 below the current limit. |
 | [`Analysis/LinearAlgebra/Gram/RationalTraceTowerSeed`](Gram/RationalTraceTowerSeed.lean) | Trace orders | Theorem `rank_one_field` proves the field criterion for any one-dimensional commutative rational algebra. Theorem `Tower.seed` starts a tower at any upper limit using the order for X+1, with identity frame and scale one. |

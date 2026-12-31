@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,997 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,998 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -42,6 +42,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/Primes/Elementary/SquarefreePair`](Primes/Elementary/SquarefreePair.lean) | Prime divisibility | Theorem `square_divisor_one` rules out nontrivial square divisors of a product of two distinct primes. |
 | [`AnalyticNumberTheory/Primes/Elementary/PrimeNumerals`](Primes/Elementary/PrimeNumerals.lean) | Prime numerals | The numerals 2, 3, 5, 7 and 11 are prime. For arbitrary natural numbers a < b whose numerals are provably prime, `coprime_of_lt` gives gcd(a,b) = 1. |
 | [`AnalyticNumberTheory/Primes/Elementary/PrimeDivisibility`](Primes/Elementary/PrimeDivisibility.lean) | Prime divisibility | Theorem `strip_prime` removes a factor indivisible by a given prime. Distinct primes cannot divide one another by `source_prime`, so `joint_divisor` combines two distinct prime divisors of c into a divisor pq of c. |
+| [`AnalyticNumberTheory/Primes/Elementary/BoundedPrimeTests`](Primes/Elementary/BoundedPrimeTests.lean) | Primes | Theorem `formula_allPrimeB` tests an arbitrary bounded predicate at every prime through a numerical cutoff. |
 | [`AnalyticNumberTheory/Primes/Elementary/FactorialExcess`](Primes/Elementary/FactorialExcess.lean) | Factorial arithmetic | `factorial_excess` clears a truncated difference using `⌊X!/u⌋` for any positive denominator `u` under the bound `Y ≤ X W`. `same_fraction` compares two factorial scales. |
 | [`AnalyticNumberTheory/Primes/Elementary/FactorialWeights`](Primes/Elementary/FactorialWeights.lean) | Factorial arithmetic | `factorial_weighted_balance` uses `⌊N!/u⌋` on both adjustments to a scaled equality. Vanishing of the surcharge at `u ≥ N` suffices for the resulting inequality. |
 | [`AnalyticNumberTheory/Primes/Elementary/FactorialMinimum`](Primes/Elementary/FactorialMinimum.lean) | Factorial arithmetic | `factorial_removed` scales a removed minimum by `N!/p` for `1 ≤ p ≤ N`. When `a = NW ≤ NV` the resulting minimum is at least `N! W`, with equality for `V = W`. |
