@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,260 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,262 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2124,6 +2124,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalGaugeLookup`](Gram/RationalGaugeLookup.lean) | Gram matrices | Theorems `gauge_lookup` and `gauge_lookup_row` preserve stable class indices under normalization, including for arbitrary source codes. |
 | [`Analysis/LinearAlgebra/Gram/RationalGaugeWitness`](Gram/RationalGaugeWitness.lean) | Gram matrices | Theorem `pointWitness_gauge` identifies the computed transport with the inverse of the chosen component and proves that the local change of frame is the identity. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointClearing`](Gram/RationalPointClearing.lean) | Gram matrices | Theorems `point_cleared_multiple` and `code_cleared` give a positive common denominator and integrality after clearing at every local index. |
+| [`Analysis/LinearAlgebra/Gram/RationalTwoFullMarks`](Gram/RationalTwoFullMarks.lean) | Gram matrices | Theorems `full_level`, `full_rows` and `forget_rows` give a comparison with just the two full row conditions, containing the principal level for the product of the two primes. |
+| [`Analysis/LinearAlgebra/Gram/RationalAdditionalRows`](Gram/RationalAdditionalRows.lean) | Gram matrices | Theorem `test_additional_rows` splits the three-mark comparison into a two-prime search and one row test on the resulting matrix. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalizedDenominator`](Local/RationalLocalizedDenominator.lean) | Local matrices | Theorem `allLocalized_of_integral` constructs a denominator outside every prime ideal over p for any column integral at p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalScaleDescent`](Local/RationalLocalScaleDescent.lean) | Local matrices | Theorem `cancel_next_scale` removes one power of p from a scaled matrix that vanishes modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalization`](Local/RationalLocalization.lean) | Local matrices | Theorem `integral_iff_allLocalized` tests integrality at p by denominators in the order outside each prime ideal above p. It also works when the residue algebra has nilpotents. |

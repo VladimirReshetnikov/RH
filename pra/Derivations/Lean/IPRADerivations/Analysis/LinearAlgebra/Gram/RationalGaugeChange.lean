@@ -22,11 +22,6 @@ open RationalStarAlgebraTraceForm (isCommRatAlg)
 variable {n : ℕ} {Γ : List (Fm PTm n)} {L V : PTm 2}
 variable {m E a H U h B j p l γ δ : PTm n}
 
-theorem pair_change_congr (L V : PTm 2) (l i j z : PTm n)
-    (eq : Γ ⊢[PRAAx] matEq δ γ m m) :
-    Γ ⊢[PRAAx] matEq (pairChange L V l m δ i j z) (pairChange L V l m γ i j z) m m :=
-  matMul_congr_left _ m m m (matMul_congr_right _ m m m eq)
-
 theorem translated_change_at (z : PTm n) (hl : Γ ⊢[PRAAx] prime l)
     (alg : Γ ⊢[PRAAx] isCommRatAlg E a h) (iso : Γ ⊢[PRAAx] isometry E a H U h γ)
     (f : Γ ⊢[PRAAx] isometricPoint codeRows E a H U h (fstT j) (sndT j))
@@ -64,7 +59,6 @@ theorem gauge_change_at (K z : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   exact matEq_trans (pair_change_congr codeRows codeIndex p i j z eq)
     (translated_change_at z hp alg (gauge_isometry hp alg f) f lo)
 
-#print axioms pair_change_congr
 #print axioms translated_change_at
 #print axioms pair_change_away
 #print axioms gauge_change_at

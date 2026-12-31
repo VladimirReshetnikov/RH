@@ -29810,3 +29810,6 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGaugeLookup
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGaugeWitness
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPointClearing
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftRankGauge
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTwoFullMarks
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalAdditionalRows
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftFullMarks

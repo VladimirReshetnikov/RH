@@ -3005,6 +3005,28 @@ The coefficient calculation still has to express the cleared blocks
 in the basis used by the translation index and verify the conjugate
 products there.
 
+### Testing additional rows after one search
+
+Only the two full marks enter the
+[quotient of the displacement](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMarkedQuotient.lean)
+and the [stabilizer proof](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMarkedStabilizer.lean).
+The third slot of the [two-prime test](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTwoFullMarks.lean)
+repeats the first condition. The principal modulus remains the product
+of the two primes. The [unique matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTransportCompositionLaw.lean)
+for this coarser comparison is therefore the only possible matrix for
+any refinement. For a further array of rows at any prime, the
+[refined test](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalAdditionalRows.lean)
+passes exactly when the two-prime test passes and the computed local
+change fixes those rows.
+
+The [ordinary application](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftFullMarks.lean)
+retains the class bound at the coarser level and recovers the
+intermediate comparison by testing the final block. The
+[target](../../grh/Lean/grh/src/New/UpperBound/Objects/RowChain.lean)
+also requires identity at the chosen places. At the twist places
+it uses block upper triangular reductions and a character on their
+diagonal blocks. Those conditions still require their own tests.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

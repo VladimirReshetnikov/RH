@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMarkedStabilizer
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTwoFullMarks
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPointTransport
 
 /-! # The transport computed on a pair composes across a third point
@@ -20,13 +20,30 @@ open RationalPositiveDefiniteInverse (ratInv_mul_left)
 open RationalMatrixTraceAndProjectors (matTrace)
 open RationalNormRows (levelData)
 open RationalSignedInteger (natCode)
-open RationalStarAlgebraTraceForm (basisTraceGram)
+open RationalStarAlgebraTraceForm (basisTraceGram blockMetric)
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {L V : PTm 2}
 
 section Uniqueness
 
 variable {E a C U h p q N A B F D d γ t : PTm n}
+
+theorem full_unique {R δ u : PTm n}
+    (s : Γ ⊢[PRAAx] freeData E a C h p q N A B F D R) (cap : Γ ⊢[PRAAx] le U R)
+    (left : Γ ⊢[PRAAx] isometricPoint L E a (basisTraceGram E C h) U h d t)
+    (right : Γ ⊢[PRAAx] isometricPoint L E a (basisTraceGram E C h) U h d u)
+    (f : Γ ⊢[PRAAx] markedSend L threeMarks E a (basisTraceGram E C h) U h d
+      (fullData p q U h B) γ t u)
+    (g : Γ ⊢[PRAAx] markedSend L threeMarks E a (basisTraceGram E C h) U h d
+      (fullData p q U h B) δ t u) :
+    Γ ⊢[PRAAx] matEq γ δ (U*h) (U*h) := by
+  have back := marked_inv s.andE₁ left right g
+  have loop := marked_mul s.andE₁.andE₂.andE₁.andE₁ (valid_point right) f back
+  have rows := (full_rows L U h B d _ t t s.andE₂.andE₁ s.andE₂.andE₂.andE₁).iffMp loop.andE₂
+  have eq := two_mark_stabilizer_at s cap left loop.andE₁ rows.andE₁ rows.andE₂
+  refine matEq_trans ?_ (matEq_trans (matMul_congr_left δ _ _ _ eq) (matMul_id_left _ _ _))
+  ipra_mat_mul [ratInv_mul_left δ _ g.andE₁.andE₁.andE₁.andE₂]
 
 theorem marked_unique {R δ u : PTm n}
     (s : Γ ⊢[PRAAx] freeData E a C h p q N A B F D R) (cap : Γ ⊢[PRAAx] le U R)
@@ -37,11 +54,10 @@ theorem marked_unique {R δ u : PTm n}
     (g : Γ ⊢[PRAAx] markedSend L threeMarks E a (basisTraceGram E C h) U h d
       (levelData p q N U h B D) δ t u) :
     Γ ⊢[PRAAx] matEq γ δ (U*h) (U*h) := by
-  have back := marked_inv s.andE₁ left right g
-  have loop := marked_mul s.andE₁.andE₂.andE₁.andE₁ (valid_point right) f back
-  have eq := stabilizer_at s cap left loop
-  refine matEq_trans ?_ (matEq_trans (matMul_congr_left δ _ _ _ eq) (matMul_id_left _ _ _))
-  ipra_mat_mul [ratInv_mul_left δ _ g.andE₁.andE₁.andE₁.andE₂]
+  have hp := s.andE₂.andE₁
+  have hq := s.andE₂.andE₂.andE₁
+  have hn := s.andE₂.andE₂.andE₂.andE₂.andE₁
+  exact full_unique s cap left right (forget_rows hp hq hn f) (forget_rows hp hq hn g)
 
 end Uniqueness
 
@@ -80,6 +96,28 @@ theorem pair_mul (basis : Γ ⊢[PRAAx] traceBasis E a C h)
 
 variable {p q N A B J T R : PTm n}
 
+theorem witness_with_rows {l r Y : PTm n} (hl : Γ ⊢[PRAAx] prime l)
+    (s : Γ ⊢[PRAAx] freeData E a C h p q N A B J T R)
+    (cap : Γ ⊢[PRAAx] le U R)
+    (tr : Γ ⊢[PRAAx] matTrace (basisTraceGram E C h) h ≐ natCode w)
+    (fi : Γ ⊢[PRAAx] rowTest L V E a C U h i z ≐ zero)
+    (fj : Γ ⊢[PRAAx] rowTest L V E a C U h j z ≐ zero)
+    (act : Γ ⊢[PRAAx] pairAccepts (.rows threeMarks) L V E a C U h K
+      (threeData p q l (U*h) r (blockMetric B U h) Y) γ i j z) :
+    let c := threeData p q l (U*h) r (blockMetric B U h) Y
+    Γ ⊢[PRAAx] pairTest (.rows threeMarks) L V E a C U h K c w i j z ≐ zero ⋏
+      matEq γ (pairWitness (.rows threeMarks) L V E a C U h K c w i j z) (U*h) (U*h) := by
+  intro c
+  have hit := (pairTest_iff (.rows threeMarks) K c s.andE₁ tr fi fj).iffMpr
+    (equivalent_of_accepts act)
+  have ok := pair_isometric L V C K i j z s.andE₁.andE₂.andE₁.andE₁
+    ((isometricPointTest_iff L E a _ U h _ _).iffMp fi)
+    ((isometricPointTest_iff L E a _ U h _ _).iffMp fj)
+  have hp := s.andE₂.andE₁
+  have hq := s.andE₂.andE₂.andE₁
+  exact .andI hit (full_unique s cap ok.andE₁ ok.andE₂ (forget_rows hp hq hl act)
+    (forget_rows hp hq hl (pairTest_accepts hit)))
+
 theorem witness_of_accepted (s : Γ ⊢[PRAAx] freeData E a C h p q N A B J T R)
     (cap : Γ ⊢[PRAAx] le U R)
     (tr : Γ ⊢[PRAAx] matTrace (basisTraceGram E C h) h ≐ natCode w)
@@ -89,14 +127,8 @@ theorem witness_of_accepted (s : Γ ⊢[PRAAx] freeData E a C h p q N A B J T R)
       (levelData p q N U h B T) γ i j z) :
     let c := levelData p q N U h B T
     Γ ⊢[PRAAx] pairTest (.rows threeMarks) L V E a C U h K c w i j z ≐ zero ⋏
-      matEq γ (pairWitness (.rows threeMarks) L V E a C U h K c w i j z) (U*h) (U*h) := by
-  intro c
-  have hit := (pairTest_iff (.rows threeMarks) K c s.andE₁ tr fi fj).iffMpr
-    (equivalent_of_accepts act)
-  have ok := pair_isometric L V C K i j z s.andE₁.andE₂.andE₁.andE₁
-    ((isometricPointTest_iff L E a _ U h _ _).iffMp fi)
-    ((isometricPointTest_iff L E a _ U h _ _).iffMp fj)
-  exact .andI hit (marked_unique s cap ok.andE₁ ok.andE₂ act (pairTest_accepts hit))
+      matEq γ (pairWitness (.rows threeMarks) L V E a C U h K c w i j z) (U*h) (U*h) :=
+  witness_with_rows s.andE₂.andE₂.andE₂.andE₂.andE₁ s cap tr fi fj act
 
 theorem witness_mul (s : Γ ⊢[PRAAx] freeData E a C h p q N A B J T R)
     (cap : Γ ⊢[PRAAx] le U R)
@@ -116,9 +148,11 @@ theorem witness_mul (s : Γ ⊢[PRAAx] freeData E a C h p q N A B J T R)
   have comp := pair_mul s.andE₁ rows.andE₂ (pairTest_accepts f) (pairTest_accepts g)
   exact witness_of_accepted s cap tr rows.andE₁ last comp
 
+#print axioms full_unique
 #print axioms marked_unique
 #print axioms pair_at_cutoff
 #print axioms pair_mul
+#print axioms witness_with_rows
 #print axioms witness_of_accepted
 #print axioms witness_mul
 

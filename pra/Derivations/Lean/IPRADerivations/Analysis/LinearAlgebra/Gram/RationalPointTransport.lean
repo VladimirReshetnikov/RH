@@ -18,7 +18,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.Foundations.GeneratedModels
 open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Matches Labels Stable code)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open RationalMatrixAlgebra (integralRect subst_integralRect identityMat)
+open RationalMatrixAlgebra (integralRect subst_integralRect identityMat matEq matMul_congr_left
+  matMul_congr_right)
 open RationalMatrixValuation (modAt subst_modAt fixesRows subst_fixesRows)
 open RationalStarAlgebraTraceForm (basisTraceGram subst_basisTraceGram)
 
@@ -43,6 +44,11 @@ def pairChange (L V : PTm 2) (p m γ i j z : PTm n) :=
   transport (g i) (g j) γ m
 
 ipra_subst pairChange [subst_transport,subst_point,subst_inst2,subst_fstT,subst_sndT]
+
+theorem pair_change_congr {m δ γ : PTm n} (L V : PTm 2) (l i j z : PTm n)
+    (eq : Γ ⊢[PRAAx] matEq δ γ m m) :
+    Γ ⊢[PRAAx] matEq (pairChange L V l m δ i j z) (pairChange L V l m γ i j z) m m :=
+  matMul_congr_left _ m m m (matMul_congr_right _ m m m eq)
 
 theorem pair_change (L V : PTm 2) (p E C U h K γ i j z : PTm n) :
     let D := pairCutoff V i j z
@@ -164,6 +170,7 @@ theorem lookup_transport
 #print axioms subst_pairWitness
 #print axioms subst_pairAccepts
 #print axioms subst_pairChange
+#print axioms pair_change_congr
 #print axioms pair_change
 #print axioms coded_change
 #print axioms pairTest_accepts
