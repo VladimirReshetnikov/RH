@@ -3839,6 +3839,17 @@ includes this cost in the logarithmic allowance for the last map.
 The operator estimate for the integral branching matrix and the
 signed scalar contribution from the exceptional prime are still required.
 
+**Counting row labels in a diagonal minor.** Each retained filling
+selects distinct rows in each column. For a chosen prefix of each column,
+let μᵢ count occurrences of row i and λᵢ count prefixes reaching the i-th
+row when packed from the top. The [decoded incidence matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingOccupancy.lean)
+has total occupancy equal to the sum of the prefix heights and satisfies
+∏ μᵢ! ≤ ∏ λᵢ!. The [binary matrix estimate](Lean/IPRADerivations/Combinatorics/OccupancyMajorization.lean)
+bounds the sum of the excesses above each positive threshold, and
+[truncating the factorials](Lean/IPRADerivations/Combinatorics/FactorialMajorization.lean)
+turns those bounds into a product comparison. This needs no ordering of
+the columns or of the multiplicities.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
