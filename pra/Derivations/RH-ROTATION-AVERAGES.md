@@ -1402,13 +1402,45 @@ then checks the slots one prime at a time. The [character mean](Lean/IPRADerivat
 uses the assembled representatives with the same error bound as
 above. In particular the number of characters is still $D^{L\varphi(P)}$.
 
+### Local tests for the character mean
+
+The closed theorem
+[`prime_frame_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFrameMean.lean)
+gives the following disjunction for the selected ordinary level.
+Either all the local tests pass and the mean is within
+$1/(D^{L\varphi(P)}2^j)$ of one, or the tests fail and the mean
+is within that distance of zero. The
+[estimate](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPrimeMean.lean)
+computes the mean on the assembled representatives. The tests use
+only the original entries at each prime.
+
+Fix a prime $p\le K$, put $a=v_p(K)$ and $Q=p^a$, and write the output
+of one slot at $p$ as $X=f+\beta g$. All congruences below are
+coefficientwise modulo $Q$ in the power basis of $\zeta_P$.
+
+* For $p\nmid P$, the
+  [cofactor identity](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicSplitCoprime.lean)
+  lets us cancel $P$. The sole test is $\bar\eta X=0$.
+* For $p\mid P$, the norm $D$ is a unit modulo $Q$ and $Q\mid T^a$.
+  Write $r$ for the lifted root of $r^2-r+T=0$ with $r^a=0$ modulo $Q$.
+  The [two tests](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicSplitBranches.lean)
+  are
+  $$
+  J(f+rg)=0,\qquad f+(1-r)g=0,\qquad J=Z\Phi'_P(Z).
+  $$
+  In particular the different acts on just one evaluation. The
+  matrix still uses $P$ even when $H$ contributes additional
+  powers of $p$ to $Q$.
+
+The [array theorem](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPrimeArray.lean)
+proves this equivalence for every slot at every prime in the finite test.
+
 **Remaining identification.** Derive the local power-basis matrices
 of $PH B\gamma$ from the moved finite coordinates and show that
-the denominators cover the summation domain. Identify the power basis and
-the two branches with the local support in
+the denominators cover the summation domain. Match the arithmetic
+evaluations above with the places in
 [`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
-At places dividing $K$, the intended interpretation of $e$ is one
-where $\beta$ is a nonunit and zero elsewhere. Multiplication by
+Multiplication by
 $Z\Phi'_P(Z)$ includes a root of unity compared with the local
 different generator. A unit preserves divisibility, but equality of
 the trace phases requires a separate argument. The metric separation

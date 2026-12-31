@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.TraceBoxFrameMean
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.TraceBoxLocal
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimePowerComparison
+import IPRADerivations.Core.GuardedEquivalence
 
 /-! # A trace character mean from prime-power data
 
@@ -45,17 +46,13 @@ theorem local_tests (R S U V f g : ZB) (L W T P K a b x y : PTm n) (η : QT n)
   have i := hi.allImpOpen
   have v := hv.allImpOpen
   simp only [Syn.shift,PTm.subst_mul,phi,subst_ap2] at r i
-  have e := Prf.impI (Prf.impI (matrix_tests R S U V f g (Syn.shift L) (Syn.shift W)
+  simp only [Syn.shift,ZB.subst_blockArgs,phi,subst_ap2]
+  refine .iffImpUnder (.iffImpUnder ?_)
+  exact matrix_tests R S U V f g (Syn.shift L) (Syn.shift W)
     (Syn.shift T) (Syn.shift P) (primePart (var 0) (Syn.shift K)) (Syn.shift a)
     (pairT (var 0) (Syn.shift b)) (Syn.shift x) (pairT (var 0) (Syn.shift y)) (liftQ η)
     (Order.shift_one_le hp).wk.wk (part_positive _ _ Prf.hyp0)
-    (r.wk.impE Prf.hyp0) (i.wk.impE Prf.hyp0) (v.wk.impE Prf.hyp0)))
-  simp only [Syn.shift,ZB.subst_blockArgs,phi,subst_ap2]
-  exact .iffI
-    (.impI (.impI (.impI (((e.wk.wk.wk.impE Prf.hyp1).impE Prf.hyp0).iffMp
-      ((Prf.hyp2.impE Prf.hyp1).impE Prf.hyp0)))))
-    (.impI (.impI (.impI (((e.wk.wk.wk.impE Prf.hyp1).impE Prf.hyp0).iffMpr
-      ((Prf.hyp2.impE Prf.hyp1).impE Prf.hyp0)))))
+    (r.wk.impE Prf.hyp0) (i.wk.impE Prf.hyp0) (v.wk.impE Prf.hyp0)
 
 /-- The target is evaluated on the original data. Each prime supplies
 its own representatives for the computed support and the character mean. -/

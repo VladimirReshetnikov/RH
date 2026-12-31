@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.TraceBoxMixedColumn
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicSplitTransport
 import IPRADerivations.Foundations.SignedActionBlocks
+import IPRADerivations.Core.GuardedEquivalence
 
 /-! # Congruence of the mixed trace test on a rectangular array
 
@@ -51,11 +52,8 @@ theorem rowTests_mod (f g r s : ZB) (L T P K x y : PTm n) (η : QT n)
   have a := hr.allImpOpen
   have b := hi.allImpOpen
   simp only [Syn.shift,subst_rank,PTm.subst_pred] at a b
-  have h := Prf.impI (split_mod f g r s _ (Syn.shift T) _ _ _ (liftQ η)
+  exact .iffImpUnder (split_mod f g r s _ (Syn.shift T) _ _ _ (liftQ η)
     (Order.shift_one_le hk).wk a b)
-  exact .iffI
-    (.impI (.impI ((h.wk.wk.impE Prf.hyp0).iffMp (Prf.hyp1.impE Prf.hyp0))))
-    (.impI (.impI ((h.wk.wk.impE Prf.hyp0).iffMpr (Prf.hyp1.impE Prf.hyp0))))
 
 theorem mixedBit_mod (f g r s : ZB) (L T P D x y : PTm n) (η : QT n)
     (hp : Γ ⊢[PRAAx] le one P) (hd : Γ ⊢[PRAAx] le one D)

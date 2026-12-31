@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.TraceBoxLocalMean
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.TraceBoxPrimeMean
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumTraceLevel
 
 /-! # The finite frame estimate at the selected ordinary primes
@@ -15,7 +15,8 @@ set_option maxRecDepth 29000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.Ramanujan.TraceBox (digitLaw digit_mean assembledLaw assembled_mean)
+open LeanProofs.IPRA.AnalyticNumberTheory.Ramanujan.TraceBox
+  (digitLaw digit_mean assembledLaw assembled_mean primeEstimate prime_estimate)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPrincipalLevel (cofinalBase windowWidth)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -83,6 +84,22 @@ theorem local_frame_closed (R S f : ZB) (L W H r v p y j : PTm 1) :
       (localTrace s (levelThreshold s t) t R S f L W (succ H) r v p y j) :=
   closeUniv 1 (local_frame s _ t R S f L W (succ H) r v p y j (le_refl _) (Common.one_le_succ H))
 
+/-- On the chosen ordinary level, support is tested at the two roots
+over the conductor and by principal divisibility everywhere else. -/
+theorem prime_frame_closed (R S f : ZB) (L W H r v p y j : PTm 1) :
+    let u := ordinaryInputs s
+    let z := levelThreshold s t
+    let Q := progressionModulus u.leftModulus u.twist z
+    let b := cofinalBase u z t
+    let w := windowWidth u z t
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1
+      (primeEstimate R S f L W (num 2310) (conductor r v) (succ H)
+        (principalProduct u.twist Q b w) p y j (piM u.twist Q b w)) :=
+  closeUniv 1 (prime_estimate R S f L W (num 2310) _ _ _ _ p y j _ (Common.one_le_succ H)
+    (level_data (ordinaryInputs s) (levelThreshold s t) t (num 2310) r v rfl ordinary_sources
+      (le_refl _) ordinary_progression ordinary_constant))
+
+#print axioms prime_frame_closed
 #print axioms local_frame
 #print axioms local_frame_closed
 #print axioms frame_trace

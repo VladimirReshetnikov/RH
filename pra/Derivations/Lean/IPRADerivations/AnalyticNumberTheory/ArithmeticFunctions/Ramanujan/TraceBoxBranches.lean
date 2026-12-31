@@ -22,14 +22,17 @@ open Totient (phi)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def branches (f g : ZB) (P r y : PTm n) :=
-  dividesProduct (rootColumn f g) P (pairT r y) P ⋏ complementZero f g (phi P) P r y
+def branchesAt (f g : ZB) (P Q r y : PTm n) :=
+  dividesProduct (rootColumn f g) P (pairT r y) Q ⋏ complementZero f g (phi P) Q r y
+
+def branches (f g : ZB) (P r y : PTm n) := branchesAt f g P P r y
 
 def branchLattice (f g : ZB) (L P r x : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift L) ⟶
     branches f g (Syn.shift P) (Syn.shift r) (pairT (var 0) (Syn.shift x)))
 
-ipra_subst branches [subst_dividesProduct,subst_complementZero,phi,subst_ap2]
+ipra_subst branchesAt [subst_dividesProduct,subst_complementZero,phi,subst_ap2]
+ipra_subst branches [subst_branchesAt]
 ipra_subst branchLattice [subst_branches]
 
 theorem local_branches_iff (f g : ZB) (T P k y : PTm n)

@@ -106,26 +106,30 @@ private theorem backward_probe {P r k : PTm n} {A B C U : ZT n}
   refine .andI (zero_of_multiple (quotient C P - ZT.ofNat r * quotient B P) hp ?_) b
   ipra_zlc multiple_of_zero hp hz - hc - 𝔞 r * multiple_of_zero hp b
 
-theorem root_inDual (R f g : ZB) (N P r y : PTm n)
+/-- The matrix parameter M can be independent of the modulus P. -/
+private def dualAt (R f : ZB) (N M P y : PTm n) :=
+  ZB.allDots (ZB.action R f) N (ZB.actionArgs N M y) P
+
+private theorem root_dualAt (R f g : ZB) (N M P r y : PTm n)
     (hp : Γ ⊢[PRAAx] le one P)
-    (hf : Γ ⊢[PRAAx] inDual R f N P y) (hg : Γ ⊢[PRAAx] inDual R g N P y) :
-    Γ ⊢[PRAAx] inDual R (rootColumn f g) N P (pairT r y) := by
-  have c := root_image (Γ := Γ) R f g N P r y
-  unfold inDual ZB.allDots
+    (hf : Γ ⊢[PRAAx] dualAt R f N M P y) (hg : Γ ⊢[PRAAx] dualAt R g N M P y) :
+    Γ ⊢[PRAAx] dualAt R (rootColumn f g) N M P (pairT r y) := by
+  have c := root_image (Γ := Γ) R f g N M r y
+  unfold dualAt ZB.allDots
   ipra_enter [] with [hp,c] using [ZB.subst_combination,ZT.subst_ofNat]
   have e := ZB.combination_dot _ _ _ ZB.probe _ _ _ _ (var 0) _ _ c
   refine forward_probe hp e ?_ ?_
   · simpa only [Syn.shift,ZB.subst_actionArgs] using! hf.allOpen
   · simpa only [Syn.shift,ZB.subst_actionArgs] using! hg.allOpen
 
-theorem dual_of_splitSupport (R f g : ZB) (N P r k y : PTm n)
+private theorem dualAt_of_root (R f g : ZB) (N M P r k y : PTm n)
     (hp : Γ ⊢[PRAAx] le one P) (hd : Γ ⊢[PRAAx] dvd P (pw r k))
-    (h : Γ ⊢[PRAAx] splitSupport R f g N P r y) :
-    Γ ⊢[PRAAx] inDual R f N P y ⋏ inDual R g N P y := by
-  have c := root_image (Γ := Γ) R f g N P r y
-  have u := ZB.action_combination R f g (complementQuotient f g) N P y y _ _ _
+    (h : Γ ⊢[PRAAx] dualAt R (rootColumn f g) N M P (pairT r y) ⋏ complementZero f g N P r y) :
+    Γ ⊢[PRAAx] dualAt R f N M P y ⋏ dualAt R g N M P y := by
+  have c := root_image (Γ := Γ) R f g N M r y
+  have u := ZB.action_combination R f g (complementQuotient f g) N M y y _ _ _
     (complement_split f g N P r y hp h.andE₂)
-  let q := ZB.actionArgs N P y
+  let q := ZB.actionArgs N M y
   have both : Γ ⊢[PRAAx] Fm.all
       ((remainder (ZB.dot (ZB.action R f) ZB.probe (Syn.shift N) (Syn.shift q) (var 0))
         (Syn.shift P) ≐ zero) ⋏
@@ -140,6 +144,18 @@ theorem dual_of_splitSupport (R f g : ZB) (N P r k y : PTm n)
     simpa only [q,Syn.shift,ZB.subst_actionArgs] using! z
   exact .andI (.allI both.allOpen.andE₁) (.allI both.allOpen.andE₂)
 
+theorem root_inDual (R f g : ZB) (N P r y : PTm n)
+    (hp : Γ ⊢[PRAAx] le one P)
+    (hf : Γ ⊢[PRAAx] inDual R f N P y) (hg : Γ ⊢[PRAAx] inDual R g N P y) :
+    Γ ⊢[PRAAx] inDual R (rootColumn f g) N P (pairT r y) :=
+  root_dualAt R f g N P P r y hp hf hg
+
+theorem dual_of_splitSupport (R f g : ZB) (N P r k y : PTm n)
+    (hp : Γ ⊢[PRAAx] le one P) (hd : Γ ⊢[PRAAx] dvd P (pw r k))
+    (h : Γ ⊢[PRAAx] splitSupport R f g N P r y) :
+    Γ ⊢[PRAAx] inDual R f N P y ⋏ inDual R g N P y :=
+  dualAt_of_root R f g N P P r k y hp hd h
+
 private theorem power_iff_complement (f g : ZB) (N T P k y : PTm n)
     (hp : Γ ⊢[PRAAx] le one P) (hd : Γ ⊢[PRAAx] dvd P (pw T k)) :
     Γ ⊢[PRAAx] Fm.iff (powerCondition f g N T P k y) (complementZero f g N P (root T k) y) := by
@@ -152,17 +168,44 @@ private theorem power_iff_complement (f g : ZB) (N T P k y : PTm n)
   exact .iffI (.impI (project_of_killed _ _ _ _ _ pos.wk div.wk Prf.hyp0))
     (.impI (killed_of_project _ _ _ _ _ pos.wk div.wk Prf.hyp0))
 
-theorem split_support_iff (R f g : ZB) (N T P k y : PTm n)
+private theorem split_dualAt (R f g : ZB) (N M T P k y : PTm n)
     (hp : Γ ⊢[PRAAx] le one P) (hd : Γ ⊢[PRAAx] dvd P (pw T k)) :
-    Γ ⊢[PRAAx] Fm.iff (dualSupport R f g N T P k y)
-      (splitSupport R f g N P (root T k) y) := by
+    Γ ⊢[PRAAx] Fm.iff (powerCondition f g N T P k y ⋏
+      dualAt R f N M P y ⋏ dualAt R g N M P y)
+      (dualAt R (rootColumn f g) N M P (pairT (root T k) y) ⋏ complementZero f g N P (root T k) y) := by
   have e := power_iff_complement f g N T P k y hp hd
   have d := LeanProofs.IPRA.AnalyticNumberTheory.QuadraticRootLift.lift T k P hd
   refine .iffI ?_ ?_
   · ipra_enter [h]
-    exact .andI (root_inDual R f g N P _ y hp.wk h.andE₂.andE₁ h.andE₂.andE₂) (e.wk.iffMp h.andE₁)
+    exact .andI (root_dualAt R f g N M P _ y hp.wk h.andE₂.andE₁ h.andE₂.andE₂) (e.wk.iffMp h.andE₁)
   · ipra_enter [h]
-    exact .andI (e.wk.iffMpr h.andE₂) (dual_of_splitSupport R f g N P _ k y hp.wk d.andE₂.wk h)
+    exact .andI (e.wk.iffMpr h.andE₂) (dualAt_of_root R f g N M P _ k y hp.wk d.andE₂.wk h)
+
+theorem split_support_iff (R f g : ZB) (N T P k y : PTm n)
+    (hp : Γ ⊢[PRAAx] le one P) (hd : Γ ⊢[PRAAx] dvd P (pw T k)) :
+    Γ ⊢[PRAAx] Fm.iff (dualSupport R f g N T P k y)
+      (splitSupport R f g N P (root T k) y) :=
+  split_dualAt R f g N P T P k y hp hd
+
+private theorem image_dualAt (R f : ZB) (N M P y : PTm n) (hp : Γ ⊢[PRAAx] le one P) :
+    Γ ⊢[PRAAx] Fm.iff (le one (ZB.testDiv (ZB.action R f) N (ZB.actionArgs N M y) P))
+      (dualAt R f N M P y) :=
+  .iffI (.impI (ZB.allDots_of_testDiv _ _ _ _ hp.wk Prf.hyp0))
+    (.impI (ZB.testDiv_of_allDots _ _ _ _ hp.wk Prf.hyp0))
+
+/-- Given annihilation on the complementary branch, divisibility on
+both input columns reduces to divisibility on the lifted branch. -/
+theorem split_image (R f g : ZB) (N M T P k y : PTm n)
+    (hp : Γ ⊢[PRAAx] le one P) (hd : Γ ⊢[PRAAx] dvd P (pw T k)) :
+    Γ ⊢[PRAAx] Fm.iff (powerCondition f g N T P k y ⋏
+      le one (ZB.testDiv (ZB.action R f) N (ZB.actionArgs N M y) P) ⋏
+      le one (ZB.testDiv (ZB.action R g) N (ZB.actionArgs N M y) P))
+      (le one (ZB.testDiv (ZB.action R (rootColumn f g)) N (ZB.actionArgs N M (pairT (root T k) y)) P) ⋏
+        complementZero f g N P (root T k) y) :=
+  Prf.iffTrans (.iffAnd (.iffRefl _) (.iffAnd
+      (image_dualAt R f N M P y hp) (image_dualAt R g N M P y hp)))
+    ((split_dualAt R f g N M T P k y hp hd).iffTrans
+      (.iffAnd (image_dualAt R (rootColumn f g) N M P _ hp).iffSymm (.iffRefl _)))
 
 theorem split_support_closed (R f g : ZB) :
     let N : PTm 5 := var 0
@@ -179,6 +222,7 @@ theorem split_support_closed (R f g : ZB) :
 #print axioms root_inDual
 #print axioms dual_of_splitSupport
 #print axioms split_support_iff
+#print axioms split_image
 #print axioms split_support_closed
 
 end LeanProofs.IPRA.DiophantineNumberTheory.QuadraticTracePairing.Columns
