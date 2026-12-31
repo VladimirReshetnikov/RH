@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,238 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,241 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2102,6 +2102,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalPointPairTest`](Gram/RationalPointPairTest.lean) | Gram matrices | Theorems `pairTest_rows` and `pairTest_table` show that a successful search requires two valid rows and that the search recognizes class equality in every table containing those rows. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointRelation`](Gram/RationalPointRelation.lean) | Gram matrices | Theorems `pointRelation_active` and `pointRelation_table` verify one ternary comparison program for all prefixes of a family whose parameters depend on the input. |
 | [`Analysis/LinearAlgebra/Gram/RationalPointLabels`](Gram/RationalPointLabels.lean) | Gram matrices | Theorem `point_labels` uses an exact labeling of a finite table to control the first occurrences of the fixed rational point relation. |
+| [`Analysis/LinearAlgebra/Gram/RationalPointCodes`](Gram/RationalPointCodes.lean) | Gram matrices | Theorems `pointCode_same` and `pointCode_isometric_iff` tabulate a point at its inclusive support bound and preserve its prime values and isometry condition. |
+| [`Analysis/LinearAlgebra/Gram/RationalCodedComparison`](Gram/RationalCodedComparison.lean) | Gram matrices | Theorem `coded_comparison` relates the comparison of two point codes to the original rational transport relation on the points supplied by any decoder. |
+| [`Analysis/LinearAlgebra/Gram/RationalClassLookup`](Gram/RationalClassLookup.lean) | Gram matrices | Theorem `lookup_iff` characterizes equality of the indices of two valid point codes in a stabilized list by the original level equivalence. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalizedDenominator`](Local/RationalLocalizedDenominator.lean) | Local matrices | Theorem `allLocalized_of_integral` constructs a denominator outside every prime ideal over p for any column integral at p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalScaleDescent`](Local/RationalLocalScaleDescent.lean) | Local matrices | Theorem `cancel_next_scale` removes one power of p from a scaled matrix that vanishes modulo p. |
 | [`Analysis/LinearAlgebra/Local/RationalLocalization`](Local/RationalLocalization.lean) | Local matrices | Theorem `integral_iff_allLocalized` tests integrality at p by denominators in the order outside each prime ideal above p. It also works when the residue algebra has nilpotents. |

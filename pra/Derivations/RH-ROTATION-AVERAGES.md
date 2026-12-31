@@ -2870,6 +2870,24 @@ The [selected level theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Compl
 supplies these bounds from the certified level and the ordinary
 source and cutoff hypotheses.
 
+### Looking up finite-support points
+
+Use a row index which pairs $D$ with a sequence of $D+1$
+matrix codes. Read the matrix at $p$ for $p\le D$ and the
+identity beyond $D$. Every point supplied by a program with
+support through $D$ can be [tabulated in this format](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPointCodes.lean).
+The [comparison of two codes](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCodedComparison.lean)
+agrees with the original rational transport test. In particular,
+writing the same point with a larger support need not preserve
+its code.
+
+In a [stabilized list](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalClassLookup.lean)
+the index of each valid input is in range even when its code is
+larger than the list cutoff. For the [moving order](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingLookup.lean)
+and the prescribed level, equality of these indices is equivalent
+to the existence of one rational isometry satisfying the transport
+conditions on the original two points.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

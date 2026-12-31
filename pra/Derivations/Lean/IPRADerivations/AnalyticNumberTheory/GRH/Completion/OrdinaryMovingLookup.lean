@@ -1,0 +1,79 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalClassLookup
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryMovingLabels
+
+/-! # Classifying arbitrary finite-support points of the moving order
+
+Use one list of codes regardless of the program that supplied a
+point. Queries to the index program may exceed the cutoff used
+to build the representative list. -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 4100000
+set_option maxRecDepth 65000
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryMovingTrace
+
+open_ipra
+open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.Foundations.GeneratedModels
+open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Stable code)
+open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
+open FinalLevelPlaceCount (fullCount)
+open RationalDoubleCoset (TransportLevel codeRows codeIndex pointCode pointAt isometricPoint
+  equivalentAt point_matches lookup_iff)
+open RationalStarAlgebraTraceForm (basisTraceGram)
+
+def movingPoint (L : PTm 2) (d X U D t : PTm 1) :=
+  let T := atLevel d X
+  let h := two*fullCount (num 18480) X
+  isometricPoint L T.E T.a (basisTraceGram T.E T.C h) U h D t
+
+variable {M : PRAModel} {x : M.V} {F : TransportLevel} {L : PTm 2}
+variable {d X U c K y b D t u : PTm 1}
+
+private theorem read_point
+    (f : movingPoint L (inst1 d y) (inst1 X y) (inst1 U y) D t ∈ theory M x) :
+    let T := atLevel d X
+    pointAt L T.E T.a T.C U (two*fullCount (num 18480) X) y D t ∈ theory M x := by
+  dsimp only [pointAt]
+  rw [inst1_E,inst1_a,inst1_C,inst1_dimension]
+  exact f
+
+theorem moving_lookup
+    (bounds : labelBounds F (inst1 d y) (inst1 X y) (inst1 U y) K (inst1 c y) ∈ theory M x)
+    (s : Stable M x (movingRelation F codeRows codeIndex d X U c) b y)
+    (f : movingPoint L (inst1 d y) (inst1 X y) (inst1 U y) D t ∈ theory M x) :
+    let R := movingRelation F codeRows codeIndex d X U c
+    let i := pointCode L D t
+    let j := code R b y i
+    lt j (FirstCover.length R b y) ∈ theory M x ∧
+      FirstCover.Matches M x R y (FirstCover.entry R b y j) i :=
+  s.code_spec (point_matches (moving_labels codeRows codeIndex bounds) (read_point f))
+
+theorem moving_lookup_iff
+    (bounds : labelBounds F (inst1 d y) (inst1 X y) (inst1 U y) K (inst1 c y) ∈ theory M x)
+    (s : Stable M x (movingRelation F codeRows codeIndex d X U c) b y)
+    (f : movingPoint L (inst1 d y) (inst1 X y) (inst1 U y) D t ∈ theory M x)
+    (g : movingPoint L (inst1 d y) (inst1 X y) (inst1 U y) D u ∈ theory M x) :
+    let R := movingRelation F codeRows codeIndex d X U c
+    let idx := fun v => code R b y (pointCode L D v)
+    let T := atLevel (inst1 d y) (inst1 X y)
+    let h := two*fullCount (num 18480) (inst1 X y)
+    (idx t ≐ idx u) ∈ theory M x ↔
+      equivalentAt F L T.E T.a (basisTraceGram T.E T.C h) (inst1 U y) h D (inst1 c y) t u ∈ theory M x := by
+  unfold movingRelation at s
+  have test := lookup_iff s (moving_labels codeRows codeIndex bounds) (by
+    rw [inst1_E,inst1_a,inst1_C,inst1_dimension]
+    ipra_derive [bounds]
+    exact trace_basis_at_level _ _ bounds.andE₁) (by
+    rw [inst1_E,inst1_C,inst1_dimension,inst1_weight]
+    ipra_derive []
+    exact metric_weight _ _) (read_point f) (read_point g)
+  dsimp only at test
+  rw [inst1_E,inst1_a,inst1_C,inst1_dimension] at test
+  exact test
+
+#print axioms moving_lookup
+#print axioms moving_lookup_iff
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryMovingTrace
