@@ -50394,3 +50394,12 @@ positivity of the window (the scalar inequality from the determinant branch).
   - **Masked block-upper-triangular matrices & exact `GL` cardinality**: `maskedBlockUpperInd_eq_one_iff`, `maskedBlockUpper_succ_iff`, `maskedBlockUpper_gl_card`, `parabolic_gl_card`.
   - **Subgroup closure under transitive masks**: `maskedBlockUpper_unit`, `maskedBlockUpper_mul`, `maskedBlockUpper_inv`.
 - Remaining concrete gap: bridge `FiniteFieldTwoFlagRectangles` (`twoFlag_concrete_joint_stabilizer_iff`) and `FiniteFieldMaskedBlockTriangular` (`maskedBlockUpper_gl_card`, `parabolic_gl_card`, `maskedBlockUpper_{unit,mul,inv}`) to concrete two-flag parabolic/Bruhat joint-stabilizer cardinality matching `Combinatorics/TwoFlagStabilizer.lean`, orbit-size factorization, strict-block cancellation over `conjugate p N L P A`, and `normalization p N`.
+
+### Wave 84 — Concrete two-flag joint stabilizer in `GL_N(𝔽_p)` (`single_place_packets.md`, item 5)
+
+- [`Algebra/FiniteFields/FiniteFieldTwoFlagStabilizer.lean`](Lean/IPRADerivations/Algebra/FiniteFields/FiniteFieldTwoFlagStabilizer.lean) (1,840 lines, **18 public theorems**, verified under **Leap `4.36-0.19`**, `EXIT=0`, `9s`, `0` errors, `0` warnings, default `maxHeartbeats`, `18/18` `#print axioms` strictly in `[propext, Classical.choice, Quot.sound]`, `0` `sorry`/`sorryAx`/`admit`/`axiom` code tokens, `777` transitive imports, **`0` GRH hits**):
+  - **Lex-flattened cell composition & dominant block mask**: `lexCellWidth_at`, `lexDomMask_at`, `lexDomMask_isBool`, `lexDomMask_isTransitive`, `lexDomMask_forbidden_iff`.
+  - **Exact combinatorial match to `Combinatorics.TwoFlagStabilizer`**: `compSum_lexCellWidth_row`, `compProdGLOrder_lexCellWidth`, `maskedColRows_lexDomMask`, `maskedUpperArea_lexDomMask`, `maskedBlockUpper_twoFlag_card`.
+  - **Conjugation transport on `GL_N(𝔽_p)`**: `conjugate_mul_compat`, `conjugate_frameInverse`, `rank_conjInd_eq`.
+  - **Concrete two-flag joint stabilizer reflection, cardinality & inversion**: `compSum_twoFlag_eq_iter`, `blockOf_twoFlag_eq_colCellIdx`, `twoFlagJointStabInd_eq_one_iff`, `twoFlag_joint_stabilizer_card`, `twoFlag_joint_stabilizer_inv` (no `1 ≤ s` hypothesis required; `s = 0` handled via `N = 0` collapse).
+- Remaining concrete gap: concrete single-flag parabolic stabilizer cardinality, concrete Bruhat orbit-size factorization, strict-block cancellation over `conjugate p N L P A`, and `normalization p N`.
