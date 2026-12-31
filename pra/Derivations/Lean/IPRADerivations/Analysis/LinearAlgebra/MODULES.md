@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,379 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,381 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -59,6 +59,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalWeightedOperatorBound`](Matrices/RationalWeightedOperatorBound.lean) | Operator bounds | Theorem `weighted_operator_bound` gives the corresponding estimate for a weighted family of square matrices. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianMatrixSum`](Matrices/GaussianMatrixSum.lean) | Gaussian matrix sums | Theorems `matrixSum_at` and `matrixSum_succ_at` compute the entries of the sum of a rectangular family. Theorem `realified_matrixSum_succ` transports addition to the real matrix. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianMatrixSumGain`](Matrices/GaussianMatrixSumGain.lean) | Operator bounds | Theorem `realified_matrixSum` commutes realification with the whole sum. Theorem `squaredGain_matrixSum` bounds its squared gain by a common factor times the square of the sum of radii bound. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianMatrixScaleGain`](Matrices/GaussianMatrixScaleGain.lean) | Rectangular operators | Theorems `metricGram_matScale` and `squaredGain_matScale` multiply the real Gram matrix and the squared gain bound by the squared modulus of a common Gaussian factor. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianMatrixSumRadius`](Matrices/GaussianMatrixSumRadius.lean) | Rectangular operators | Theorem `squaredGain_scaledSum` applies a bound on the normalized sum of the scalar radii to the normalized matrix sum without a division or a nonvanishing condition. |
 | [`Analysis/LinearAlgebra/Matrices/RationalGreedyColumnSelection`](Matrices/RationalGreedyColumnSelection.lean) | Column selection | Theorems `greedy_column`, `greedy_translated_column` and `greedy_measured_column` recover the step, block and source slot of a selected column and prove agreement with the original translated input before and after measurement. |
 | [`Analysis/LinearAlgebra/Matrices/RationalOperatorEnergy`](Matrices/RationalOperatorEnergy.lean) | Metric Gram matrices | Theorems `metricGram_mul_le` and `hsNormSq_mul_le` pull an operator bound back along a rational matrix and compare squared Hilbert–Schmidt norms. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianOperatorEnergy`](Matrices/GaussianOperatorEnergy.lean) | Gaussian matrix norms | Theorem `rightMap_total_le` converts a Gram inequality for the realified operator into an energy bound on Gaussian matrices. Theorem `rightMap_diagonal_le` specializes it to a single vector. |

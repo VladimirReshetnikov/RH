@@ -3871,6 +3871,17 @@ uses at most four more units while x⁶ δ ≥ 32 EF. The
 uses the cyclic input price and still requires the matrix and approximation
 tests on both sides.
 
+**A matrix estimate on the signed grid.** At every node let A/B be
+a [nonnegative scalar radius](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianMatrixRows.lean)
+under the radial majorant. If the squared gain of that node's matrix
+is at most R(A/B)² for the same R ≥ 0 throughout, the
+[normalized quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianMatrixObservation.lean)
+has squared gain at most R(H^J + 2⁻ᵏ)². The
+[rectangular sum estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMatrixSumRadius.lean)
+retains the common density and mesh factor, including a possible
+zero value. This still requires the local operator estimate and
+identification of the computed matrix with the intended jet.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
