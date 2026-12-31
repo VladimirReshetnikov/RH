@@ -1,6 +1,6 @@
 # `DiophantineNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 260 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 265 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -81,6 +81,11 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`DiophantineNumberTheory/QuadraticTracePairing`](QuadraticTracePairing.lean) | Signed trace pairings | The theorem `expansion` expands the trace numerator using two exact column divisions for a symmetric integer matrix. |
 | [`DiophantineNumberTheory/QuadraticTraceDigit`](QuadraticTraceDigit.lean) | Signed trace pairings | The theorem `digit` computes the quadratic trace quotient modulo a divisor of the norm from two reduced vectors. |
 | [`DiophantineNumberTheory/QuadraticTraceDual`](QuadraticTraceDual.lean) | Signed trace pairings | The theorem `dual_of_split` constructs the quotient of the first matrix image from a linear decomposition and the quotient of the second image. |
+| [`DiophantineNumberTheory/WeightedSquaresSeed`](WeightedSquaresSeed.lean) | Quadratic norms | Theorem `seed` finds a solution to x² + D y² ≡ −1 modulo every odd prime that does not divide D. |
+| [`DiophantineNumberTheory/OddPrimeNegativeNorm`](OddPrimeNegativeNorm.lean) | Quadratic norms | Theorem `factor_norm` lifts a residue of −1 to every power of an odd prime by multiplying by a computed square. |
+| [`DiophantineNumberTheory/QuadraticNegativeNorm`](QuadraticNegativeNorm.lean) | Quadratic norms | Theorem `norm_negative` constructs an element of norm −1 modulo powers of an odd prime away from the discriminant. |
+| [`DiophantineNumberTheory/SplitNegativeNorm`](SplitNegativeNorm.lean) | Quadratic norms | Theorem `norm_negative` constructs an element of norm −1 modulo prime powers by iterating a quadratic polynomial when the prime divides T. |
+| [`DiophantineNumberTheory/BiquadraticNegativeNorm`](BiquadraticNegativeNorm.lean) | Quadratic norms | Theorem `norm_signature` realizes any mask of signs as local norms in two quadratic generators when 2 and 3 divide T. |
 | [`DiophantineNumberTheory/QuadraticTraceColumns`](QuadraticTraceColumns.lean) | Signed trace pairings | The theorem `z_at` computes the dual column from a signed quotient and a matrix product. |
 | [`DiophantineNumberTheory/QuadraticTraceSupport`](QuadraticTraceSupport.lean) | Signed trace pairings | The theorem `digit_at` derives the digit formula on two raw columns that pass both congruence tests. |
 | [`DiophantineNumberTheory/QuadraticTraceCongruence`](QuadraticTraceCongruence.lean) | Signed trace pairings | The theorem `check_congr` transfers both quadratic support tests between columns that represent the same integers. |

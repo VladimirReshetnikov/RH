@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **1,025 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **1,029 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 ## Cyclotomic polynomials
 

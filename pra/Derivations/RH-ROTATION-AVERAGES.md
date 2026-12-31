@@ -1618,10 +1618,61 @@ yields $E v_t=d\eta w_t$ with $w_t$ in the quadratic order, for
 all $t<UVR$. For $v=P d\gamma$ this gives the fixed denominator
 $PE$. The trace estimate remains independent of the reverse frames.
 
-**Remaining identification.** Supply the four cleared polynomial
-matrices at the actual places, prove the two local products with
-a common positive $E$, and match the forward entries with
-[`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
+### Computing the reverse frames by conjugate transpose
+
+The [ordinary Gram theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGramFrame.lean)
+now takes two cleared point matrices $X_p=Lx_T$ and $Y_p=H x_S$
+and two sign masks. Each mask gives a diagonal matrix $J$ with
+$J^2=I$. A zero selects the sign $-1$. The
+[adjoint program](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicAdjoint.lean)
+transposes the matrix, sends $\beta$ to $1-\beta$ and replaces each
+$Z^j$ by the reduced power $Z^{P-j}$. The
+[inverse power calculation](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicInversePower.lean)
+also covers $j=0$.
+
+The two required Gram identities at $K_p$ are
+
+$$
+\begin{aligned}
+\rho(X_p)\rho(X_p^*)\iota_U &\equiv L^2\iota_U J_T \pmod{K_p},\\
+\rho(Y_p)\rho(Y_p^*)\iota_V &\equiv H^2\iota_V J_S \pmod{K_p}.
+\end{aligned}
+$$
+
+[Signing the columns](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicGramFrame.lean)
+gives the previous tests for $H_p=X_p$, $A_p=X_p^*J_T$,
+$B_p=Y_p$, $D_p=Y_p^*J_S$, with $e=L^2$, $f=H^2$ and $C=E=LH$.
+Thus at $K=P(LH d M^2)$ the
+[trace theorem](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxGramFrame.lean)
+gives the estimate unconditionally and, under the Gram identities,
+a common denominator $PLH$ for every supported input.
+
+### Realizing the diagonal signs locally
+
+For $T=2310$ the
+[closed local theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumNegativeNorm.lean)
+realizes every sign of either mask as a norm modulo $K_p$ in
+$\mathbb Z[\beta,\omega]$ with $\beta^2=\beta-T$ and
+$\omega^2=\omega-1$. Conjugation acts on both generators by
+$u\mapsto 1-u$. The positive sign uses $1$. For the negative sign
+the [program](Lean/IPRADerivations/DiophantineNumberTheory/BiquadraticNegativeNorm.lean)
+uses two cases, writing $K_p=p^k$.
+
+* If $p\mid T$, [iterate](Lean/IPRADerivations/DiophantineNumberTheory/SplitNegativeNorm.lean)
+  $x\mapsto 2+Tx^2$ from zero for $k$ steps. Then $1-x\beta$
+  has norm $1-x+Tx^2\equiv -1$, including at $p=2$.
+* Otherwise $p$ is odd and $p\nmid 3$. A
+  [weighted sum of squares](Lean/IPRADerivations/DiophantineNumberTheory/WeightedSquaresSeed.lean)
+  gives $m=x^2+3y^2\equiv-1\pmod p$. The
+  [lifting rule](Lean/IPRADerivations/DiophantineNumberTheory/OddPrimeNegativeNorm.lean)
+  computes $r-r^2\equiv (m+1)/(4m)\pmod{p^k}$. Then
+  $(1-2r)(x+y(2\omega-1))$ has norm $m(1-2r)^2\equiv-1$.
+
+**Remaining identification.** Substitute $\omega=Z^{P/6}$ in the
+cyclotomic quotient and verify the action of conjugation there.
+Construct the cleared point matrices at the actual places, prove their
+Gram identities at the required precisions and match the forward entries
+with [`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
 Multiplication by
 $Z\Phi'_P(Z)$ includes a root of unity compared with the local
 different generator. A unit preserves divisibility, but equality of

@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,948 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 1,949 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -918,6 +918,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxBasisEstimate`](ArithmeticFunctions/Ramanujan/TraceBoxBasisEstimate.lean) | Ramanujan sums | Theorem `basis_law` evaluates the character mean on the linear combination of the two-sided images. Theorem `diagonal_law` proves the bound for a scalar matrix without an inverse hypothesis. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxCyclotomicFrame`](ArithmeticFunctions/Ramanujan/TraceBoxCyclotomicFrame.lean) | Ramanujan sums | Theorem `cyclotomic_law` combines the character estimate and the conditional denominator bound with the common quotient for the direct product. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxPolynomialFrames`](ArithmeticFunctions/Ramanujan/TraceBoxPolynomialFrames.lean) | Ramanujan sums | Theorem `polynomial_law` combines the trace estimate with a denominator bound for every input coefficient under two local polynomial identities. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxGramFrame`](ArithmeticFunctions/Ramanujan/TraceBoxGramFrame.lean) | Ramanujan sums | Theorem `gram_law` combines the trace estimate with a common denominator on support under two signed Gram identities. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordData`](ArithmeticFunctions/Ramanujan/TraceBoxWordData.lean) | Ramanujan sums | The theorem `word_represents` decodes a word into the original signed array. The same module reads its two integral columns. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxWordLayout`](ArithmeticFunctions/Ramanujan/TraceBoxWordLayout.lean) | Ramanujan sums | The theorem `word_layout` constructs an integral presentation of every accepted word and proves the lattice conditions for its columns. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Convolution`](ArithmeticFunctions/Ramanujan/Convolution.lean) | Ramanujan sums | For fixed cutoff `q + 1` and frequency `k`, `total_product` proves multiplicativity on positive coprime arguments of the signed Möbius convolution with `h ↦ h [h ∣ k]`. |

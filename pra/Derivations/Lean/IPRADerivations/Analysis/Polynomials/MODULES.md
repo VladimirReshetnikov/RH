@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 493 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 497 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -383,6 +383,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFrameInverse`](SpecialPolynomials/Cyclotomic/CyclotomicFrameInverse.lean) | Cyclotomic polynomials | Theorem `inverse_row` computes a row of the inverse operator from one target row and one source column. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPolynomialInverse`](SpecialPolynomials/Cyclotomic/CyclotomicPolynomialInverse.lean) | Cyclotomic polynomials | Theorem `inverse_coefficient` propagates an inverse test on constants to any power in the basis. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicFrameTests`](SpecialPolynomials/Cyclotomic/CyclotomicFrameTests.lean) | Cyclotomic polynomials | Theorem `flat_inverse` obtains the scaled inverse row at every input coordinate from two polynomial products. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicInversePower`](SpecialPolynomials/Cyclotomic/CyclotomicInversePower.lean) | Cyclotomic polynomials | Theorem `inverse_product` multiplies each power by its computed inverse in the power basis, including the constant power. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicAdjoint`](SpecialPolynomials/Cyclotomic/CyclotomicAdjoint.lean) | Cyclotomic polynomials | Theorems `adjoint_term` and `adjoint_at` compute the adjoint by conjugating coefficients, reversing powers and transposing the matrix. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicSignedFrame`](SpecialPolynomials/Cyclotomic/CyclotomicSignedFrame.lean) | Cyclotomic polynomials | Theorem `signed_inverse` converts a signed diagonal product on constant columns into a scaled inverse test. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicGramFrame`](SpecialPolynomials/Cyclotomic/CyclotomicGramFrame.lean) | Cyclotomic polynomials | Theorem `gram_frames` derives both inverse tests from the signed Gram identities of two polynomial matrices. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceShift`](SpecialPolynomials/Cyclotomic/CyclotomicTraceShift.lean) | Cyclotomic polynomials | Theorem `matrix_restore_closed` cancels the shift by P−φ(P) in the trace matrix by shifting another φ(P) steps. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues`](SpecialPolynomials/Cyclotomic/CyclotomicTraceResidues.lean) | Cyclotomic polynomials | Theorem `moment_criterion_closed` converts divisibility of the trace numerators into divisibility of every coefficient of the shifted derivative product. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicTraceDifferent`](SpecialPolynomials/Cyclotomic/CyclotomicTraceDifferent.lean) | Cyclotomic polynomials | Theorem `trace_criterion_closed` proves that Rb vanishes modulo D exactly when XΦ′ b vanishes modulo D in the cyclotomic quotient. |
