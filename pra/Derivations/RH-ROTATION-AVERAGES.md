@@ -3727,6 +3727,23 @@ the two actions. The trace test uses the original marked packet and the
 rank of the new span. It remains to construct suitable ambient spaces,
 prove their ranks and verify the trace comparison.
 
+### Initial vectors in repeated class lists
+
+Let $Y$ have $Lcb$ rows, with $c$ initial classes, $L$ copies of
+each class and $b$ coordinates per copy. A
+[column segment](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftStartColumn.lean)
+of length $b$ is embedded into the Gaussian coordinates of the jet.
+For class $g<c$ and copy $u<L$, its
+[row offset](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftReadoutSegment.lean)
+is $(Lg+u)b$. The entire segment lies inside the column.
+The [observation decoder](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftColumnAddress.lean)
+applies a selection rule to the output index $j$, allowing several
+translated columns to use the same source. The initial digit selects
+both $g$ and $u$. The [source program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftClassSource.lean)
+therefore inherits the column cap independently of the observation's
+support index. Identifying the initial width, the correct selections
+and the coordinate embedding remains necessary for the application.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
