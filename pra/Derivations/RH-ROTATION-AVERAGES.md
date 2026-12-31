@@ -1491,11 +1491,52 @@ If the inverse identities hold uniformly with fixed positive $E$,
 then every supported $\gamma$ lies in the lattice with denominator
 $P E$, independently of $d$.
 
-**Remaining identification.** Construct the three matrices from the
-actual local entries in the cyclotomic power basis. Verify the inverse
-row congruences with a common positive $E$ over the summation domain.
-Match the arithmetic evaluations with the places in
+### One inverse test for a whole input space
+
+The [basis version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFrameBasis.lean)
+of the ordinary estimate uses the images of the input basis matrices
+$X_t$ for $t<N$. At prime $p$ form the matrix $F_p$ of size
+$UVR \times N$ by setting
+
+$$
+(F_p)_{(iV+j)R+k,t}=(A_p(X_{p,t}B_p))_{iR+k,j}.
+$$
+
+This is the entry formula in
+[`frame_columns_at`](Lean/IPRADerivations/Algebra/QuadraticFrameColumns.lean).
+The mean now uses the coefficients of $F_p v$ grouped into $UV$
+blocks of width $R$. For instance, $v$ may list the quadratic
+coefficients of $P d\gamma$. A single $v$ is used at every prime.
+The frame parameters and $v$ are separate inputs.
+
+To recover the coordinate $t$, give a row $r_p$ at each tested prime
+and check the following $N$ congruences, independently of $v$.
+
+$$
+(r_p F_p)_s \equiv C E\,\delta_{t,s} \pmod{K_p}
+\qquad (s<N).
+$$
+
+By [associativity](Lean/IPRADerivations/Algebra/QuadraticMatrixAssoc.lean)
+and the [coordinate row calculation](Lean/IPRADerivations/Algebra/QuadraticMatrixSelector.lean),
+$r_p (F_p v)\equiv C E v_t\pmod{K_p}$. The
+[prime power argument](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerBasis.lean)
+permits different rows at different primes.
+Consequently [`linear_denominator`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxFrameBasis.lean)
+gives $E v_t=d\eta w'$ on support. The modulus still depends on $d$.
+An [exact row identity](Lean/IPRADerivations/Algebra/QuadraticMatrixInverse.lean)
+for all local parameters works for every $d$. For $F_p=C I$ the
+proof constructs the coordinate row with $E=1$, so the
+[diagonal case](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxBasisEstimate.lean)
+needs no inverse hypothesis.
+
+**Remaining identification.** Construct the basis matrices and
+the two frames from actual local entries in the cyclotomic power
+basis. Identify the resulting $F_p v$ with the moved input, verify
+the basis tests with a common positive $E$ and match the arithmetic
+evaluations with the places in
 [`inv_alpha_apply`](../../grh/Lean/grh/src/New/Derivatives/Field/WeilData.lean).
+
 Multiplication by
 $Z\Phi'_P(Z)$ includes a root of unity compared with the local
 different generator. A unit preserves divisibility, but equality of

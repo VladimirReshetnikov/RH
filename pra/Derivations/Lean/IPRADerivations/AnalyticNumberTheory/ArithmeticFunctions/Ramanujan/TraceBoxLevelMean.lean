@@ -38,6 +38,11 @@ structure LevelData (Γ : List (Fm PTm n)) (T P M l : PTm n) (π : QT n) : Prop 
   coprime : Γ ⊢[PRAAx] gcd P (M*M) ≐ one
   annihilator : Γ ⊢[PRAAx] dvd P (pw T l)
 
+theorem LevelData.wk {T P M l : PTm n} {π : QT n} {ψ : Fm PTm n}
+    (data : LevelData Γ T P M l π) : LevelData (ψ :: Γ) T P M l π := by
+  obtain ⟨hp,hm,hn,⟨A,B,hb⟩,⟨e,h,hd⟩,hc,ht⟩ := data
+  exact ⟨hp.wk,hm.wk,hn.wk,⟨A,B,hb.wk⟩,⟨e,h,hd.wk⟩,hc.wk,ht.wk⟩
+
 def estimate (f g : ZB) (L T P D x t z : PTm n) (η : QT n) :=
   let N := L*phi P
   distanceBounded (fractionMean (mixedRe f g) (mixedIm f g) η D P N (arrayArgs T P D x) t)
@@ -65,6 +70,7 @@ theorem level_mean (f g : ZB) (L T P M l x t : PTm n) (π : QT n)
     (Common.eqb_le_one _ _) (Prf.iffTrans ?_ c.wk.iffSymm)
   exact .iffI (.impI (.andI Prf.hyp1 Prf.hyp0)) (.impI Prf.hyp0.andE₂)
 
+#print axioms LevelData.wk
 #print axioms level_mean
 
 end LeanProofs.IPRA.AnalyticNumberTheory.Ramanujan.TraceBox

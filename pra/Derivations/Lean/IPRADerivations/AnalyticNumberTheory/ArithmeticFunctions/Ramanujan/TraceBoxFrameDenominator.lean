@@ -52,6 +52,24 @@ def inverseRow (A X B : QBody) (r s : ZB) (U V T P C d E D x y : PTm n) (v : QT 
     (scale (ZT.ofNat C) (scale (ZT.ofNat E) v))
     (P*(C*d*D)) (U*V*phi P) (pairT (phi P) z) y
 
+theorem entry_denominator (f g r s : ZB) (L T P C d E D l x y : PTm n) (η v : QT n)
+    (hp : Γ ⊢[PRAAx] le one P) (hf : Γ ⊢[PRAAx] le one C)
+    (hd : Γ ⊢[PRAAx] le one d) (hm : Γ ⊢[PRAAx] le one D)
+    (hn : Γ ⊢[PRAAx] ZT.eq (norm (-ZT.ofNat T) (ZT.ofNat one) η) (ZT.ofNat D))
+    (hc : Γ ⊢[PRAAx] gcd P D ≐ one) (ht : Γ ⊢[PRAAx] dvd P (pw T l))
+    (h : Γ ⊢[PRAAx] entrySupport f g L T P (P*(C*d*D)) x η)
+    (hr : Γ ⊢[PRAAx] matchesImage (flat f) (flat g) r s (-ZT.ofNat T) (ZT.ofNat one)
+      (scale (ZT.ofNat C) (scale (ZT.ofNat E) v)) (P*(C*d*D)) (L*phi P) (pairT (phi P) x) y) :
+    Γ ⊢[PRAAx] recovered (-ZT.ofNat T) (ZT.ofNat one) η (scale (ZT.ofNat E) v) d D := by
+  have hh := Common.one_le_mul _ _ hf hd
+  have hk := Common.one_le_mul _ _ hp (Common.one_le_mul _ _ hh hm)
+  have hv := dvd_of_multiple (Γ := Γ) (mul_comm P (C*d*D))
+  have t := flat_level f g L T P (C*d) D l x η hp hh hm hn hc ht h
+  have a := match_image (flat f) (flat g) r s (-ZT.ofNat T) (ZT.ofNat one)
+    (scale (ZT.ofNat C) (scale (ZT.ofNat E) v)) _ (L*phi P) (pairT (phi P) x) y hk hr
+  exact recover_image _ _ (patched r) (patched s) _ _ η _ C d D _ _ _ (pairT (P*(C*d*D)) y)
+    hf hd hm hk hv hn t a.andE₁ a.andE₂
+
 theorem moved_denominator (A X B : QBody) (r s : ZB) (U V T P C d E D l x y : PTm n) (η v : QT n)
     (hp : Γ ⊢[PRAAx] le one P) (hf : Γ ⊢[PRAAx] le one C)
     (hd : Γ ⊢[PRAAx] le one d) (hm : Γ ⊢[PRAAx] le one D)
@@ -60,17 +78,10 @@ theorem moved_denominator (A X B : QBody) (r s : ZB) (U V T P C d E D l x y : PT
     (h : Γ ⊢[PRAAx] movedSupport A X B U V T P (P*(C*d*D)) x η)
     (hr : Γ ⊢[PRAAx] inverseRow A X B r s U V T P C d E D x y v) :
     Γ ⊢[PRAAx] recovered (-ZT.ofNat T) (ZT.ofNat one) η (scale (ZT.ofNat E) v) d D := by
-  let f := QBody.slots A X B
-  let z := QBody.slotArgs T U V (phi P) x
-  have hh := Common.one_le_mul _ _ hf hd
-  have hk := Common.one_le_mul _ _ hp (Common.one_le_mul _ _ hh hm)
-  have hv := dvd_of_multiple (Γ := Γ) (mul_comm P (C*d*D))
-  have t := flat_level f.re f.im (U*V) T P (C*d) D l z η hp hh hm hn hc ht h
-  have a := match_image (flat f.re) (flat f.im) r s (-ZT.ofNat T) (ZT.ofNat one)
-    (scale (ZT.ofNat C) (scale (ZT.ofNat E) v)) _ (U*V*phi P) (pairT (phi P) z) y hk hr
-  exact recover_image _ _ (patched r) (patched s) _ _ η _ C d D _ _ _ (pairT (P*(C*d*D)) y)
-    hf hd hm hk hv hn t a.andE₁ a.andE₂
+  exact entry_denominator _ _ r s (U*V) T P C d E D l (QBody.slotArgs T U V (phi P) x) y
+    η v hp hf hd hm hn hc ht h hr
 
+#print axioms entry_denominator
 #print axioms flat_level
 #print axioms moved_denominator
 
