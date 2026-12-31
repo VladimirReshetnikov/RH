@@ -3850,6 +3850,14 @@ bounds the sum of the excesses above each positive threshold, and
 turns those bounds into a product comparison. This needs no ordering of
 the columns or of the multiplicities.
 
+**Gram matrices and diagonal weights.** The [adjoint identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingAdjoint.lean)
+expresses the full Gram matrix on the retained list by applying the filling
+operator to the individual Gram matrices. For natural row weights sᵢ
+and E selected cells, the [monomial estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingMonomial.lean)
+gives E! ∏ sᵢ^μᵢ ≤ (∏ λᵢ!) (∑ sᵢ)^E, uniformly in the retained
+index. The [underlying multinomial inequality](Lean/IPRADerivations/Combinatorics/Multinomial/MonomialBound.lean)
+allows independent parameters for the weights and the filling.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

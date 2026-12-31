@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSchurMonomialBound
+import IPRADerivations.Combinatorics.Multinomial.MonomialBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryDirichletPayment
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialPowerTerm
 
@@ -18,7 +18,8 @@ open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (power)
 open LeanProofs.IPRA.Analysis.GaussianRationalPolynomialExponential (scalarSum)
 open LeanProofs.IPRA.Analysis.GaussianPositiveExponentialTermBound (actual_positive_fraction)
 open LeanProofs.IPRA.Analysis.GaussianPositiveExponentialPowerTerm (finite_power_bound)
-open TerminalSchurMonomialBound (powers factorials)
+open LeanProofs.IPRA.Combinatorics.FactorialMajorization (factorials)
+open LeanProofs.IPRA.Combinatorics.Multinomial.MonomialBound (powers)
 open TwistThetaOrdinaryDirichletPayment (square_le_reflect)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -48,7 +49,7 @@ theorem finite (f d : PTm 2) (N x Q C Z K A B : PTm n)
   let S := ap2 (sumF f) N x
   have expPrice := cleared_power (S*Z) (Q*C) D K A B (Common.one_le_mul _ _ hQ hC) hB degree expBound
   have split := le_congr (congrMul (.eqRefl _) (pw_mul_bases S Z D)) (.eqRefl _) expPrice
-  have base : Γ ⊢[PRAAx] le (P*fact D) (F*pw S D) := TerminalSchurMonomialBound.finite f d N x
+  have base : Γ ⊢[PRAAx] le (P*fact D) (F*pw S D) := Combinatorics.Multinomial.MonomialBound.finite f d N x
   have middle : Γ ⊢[PRAAx] le (fact D*(P*B*pw Z D)) (F*(B*(pw S D*pw Z D))) :=
     le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (B*pw Z D) base)
   have bound : Γ ⊢[PRAAx] le (F*(B*(pw S D*pw Z D))) (fact D*(F*A*pw (Q*C) D)) :=

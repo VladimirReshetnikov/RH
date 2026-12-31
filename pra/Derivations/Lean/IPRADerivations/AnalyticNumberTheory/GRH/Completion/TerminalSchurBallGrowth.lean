@@ -21,7 +21,8 @@ open LeanProofs.IPRA.Analysis.GaussianPositiveExponentialProduct (positive_scala
 open LeanProofs.IPRA.Analysis.GaussianPositiveScalarProductBound (product_bound_monotone)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (bound_congr qone)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (one_mul_canonical)
-open TerminalSchurMonomialBound (powers factorials)
+open LeanProofs.IPRA.Combinatorics.FactorialMajorization (factorials)
+open LeanProofs.IPRA.Combinatorics.Multinomial.MonomialBound (powers)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
