@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,368 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,371 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -52,6 +52,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalTupleOrbitPositions`](Matrices/RationalTupleOrbitPositions.lean) | Translation orbits | Theorems `orbitPositions_lt` and `orbitPositions_injective` pack a pair of stabilizing elements into a distinct position of the translated matrix. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTupleOrbitRank`](Matrices/RationalTupleOrbitRank.lean) | Translation orbits | Theorems `tupleOrbit_rank_le` and `orbitPart_rank_le` bound the rank of the translated matrix and its span projector by counting equal columns. |
 | [`Analysis/LinearAlgebra/Matrices/RationalTupleOrbitComplement`](Matrices/RationalTupleOrbitComplement.lean) | Translation orbits | Theorems `stable_orbitPart`, `stable_orbit_complement` and `orbit_complement_rank` give translation stability and the rank retained by removing the translated span. |
+| [`Analysis/LinearAlgebra/Matrices/RationalOperatorExtension`](Matrices/RationalOperatorExtension.lean) | Operator bounds | Theorem `euclidean_extension` constructs an operator on the whole row space from an inequality in two frame metrics. Theorem `extend_energy` also allows a positive definite ambient input metric. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianOperatorExtension`](Matrices/GaussianOperatorExtension.lean) | Operator bounds | Theorems `extend_map` and `extend_energy` construct a Gaussian extension with the given action on the input frame and the same squared gain bound. Theorem `squaredGain_matrix` transfers an operator bound through rational embedding. |
+| [`Analysis/LinearAlgebra/Matrices/RationalGreedyColumnSelection`](Matrices/RationalGreedyColumnSelection.lean) | Column selection | Theorems `greedy_column`, `greedy_translated_column` and `greedy_measured_column` recover the step, block and source slot of a selected column and prove agreement with the original translated input before and after measurement. |
 | [`Analysis/LinearAlgebra/Matrices/RationalOperatorEnergy`](Matrices/RationalOperatorEnergy.lean) | Metric Gram matrices | Theorems `metricGram_mul_le` and `hsNormSq_mul_le` pull an operator bound back along a rational matrix and compare squared Hilbert–Schmidt norms. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianOperatorEnergy`](Matrices/GaussianOperatorEnergy.lean) | Gaussian matrix norms | Theorem `rightMap_total_le` converts a Gram inequality for the realified operator into an energy bound on Gaussian matrices. Theorem `rightMap_diagonal_le` specializes it to a single vector. |
 | [`Analysis/LinearAlgebra/Matrices/RationalEmbeddedColumnEnergy`](Matrices/RationalEmbeddedColumnEnergy.lean) | Gaussian matrix norms | Theorem `embedded_vector` identifies the energy of an embedded rational vector with its quadratic form. Theorem `embedded_segment_le` bounds the energy of an embedded segment by the full column bound. |

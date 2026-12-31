@@ -3764,6 +3764,48 @@ To use this bound for a particular family of forbidden averages one
 still needs the two enumerations, their sizes and the required relations
 with the marked columns.
 
+### Passing from frame coordinates to a full operator
+
+Suppose $F$ and $G$ are rational input and output frames,
+$F^\top F$ is nonsingular and $q\ge0$. For a rational matrix $T$
+satisfying $T^\top(G^\top G)T\le q F^\top F$, the
+[rational extension](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOperatorExtension.lean)
+sets
+\[
+ A=GT(F^\top F)^{-1}F^\top .
+\]
+Then $AF=GT$ and $A^\top A\le qI$. The orthogonal projection
+onto the columns of $F$ controls the norm of the coordinate map.
+The [Gaussian extension](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianOperatorExtension.lean)
+uses the same rational reader on real and imaginary coordinates.
+It gives exact table equality on the input frame and the required
+squared gain for arbitrary inputs to the jet. The estimate for $T$
+in the intrinsic metrics must still be proved.
+
+### Which column starts a selected lift
+
+The [greedy selector](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyColumnSelection.lean)
+finds the stage at which a given column was added. Reading the
+recorded absorption index at that stage gives a source slot, even if
+later stages appended no columns. For the
+[orbit witness](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexColumnAddress.lean)
+this recovers the translation and slot from the output column index.
+With the unit lists, [factoring the candidate pool](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPoolSource.lean)
+identifies its input as a particular column of the whole family of
+scalar differences. A spanning result for the pivots alone would
+only give a linear combination.
+
+The [entire readout](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisAllColumns.lean)
+is integral and obeys the squared cap $4^f\,\mathrm{sourceBound}$,
+which [increases with the parameters](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisSourceComparison.lean)
+at fixed place count $f$ and positive upper base.
+For an initial width equal to the retained filling count, the
+[initial vector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftAllColumns.lean)
+uses that same cap for any valid class and scalar residue.
+Matching the first tuple digit to a class and residue, and proving
+the formula for its image through the actual jet matrices, remain
+separate steps.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
