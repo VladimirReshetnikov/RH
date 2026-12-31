@@ -3806,6 +3806,26 @@ Matching the first tuple digit to a class and residue, and proving
 the formula for its image through the actual jet matrices, remain
 separate steps.
 
+### Operator bounds for quadrature sums
+
+For $A_i$ of size $m$ by $k$, suppose $A_i^\top G A_i\le R r_i^2 H$
+with $R,r_i\ge 0$ and $\sum_i r_i\le K$. The
+[quadratic form inequality](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMetricTriangle.lean)
+adds two radii using Cauchy–Schwarz, so the common factor $R$
+can remain outside the square.
+The [sum bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMetricSumBound.lean)
+gives $(\sum_i A_i)^\top G(\sum_i A_i)\le RK^2H$ for a positive
+definite output metric and a positive semidefinite input metric.
+There is also a [weighted square matrix version](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedOperatorBound.lean).
+Realification of the
+[Gaussian sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMatrixSum.lean)
+gives the same sum of the rectangular real matrices. Thus the
+[squared operator gain](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMatrixSumGain.lean)
+is at most $RK^2$ with identity metrics, independently of the
+number of coordinates. Applying this to a particular quadrature
+requires a local bound for each sample and an estimate of the
+sum of its radii including the common quadrature weight.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
