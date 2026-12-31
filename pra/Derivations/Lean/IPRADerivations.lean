@@ -29681,3 +29681,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOverorderLocal
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOverorderEquivalence
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTensorMaximality
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftOverorder
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSplitResidueImage
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCompressedRegular
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCompressedRadical
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalTensorSplitImage
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalUnitEntryRetraction

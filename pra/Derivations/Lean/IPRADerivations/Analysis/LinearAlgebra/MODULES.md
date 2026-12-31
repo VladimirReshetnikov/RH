@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,174 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,179 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2044,6 +2044,11 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalOverorderLocal`](Local/RationalOverorderLocal.lean) | Local matrices | Theorems `over_local_basis` and `OrderProgram.basis_local` show that a radical generator forces local integrality of the basis of an overorder expressed in the old basis. |
 | [`Analysis/LinearAlgebra/Local/RationalOverorderEquivalence`](Local/RationalOverorderEquivalence.lean) | Local matrices | Theorems `same_of_radical` and `same_of_reduced` give mutually inverse integral local basis changes. Theorem `integral_iff` transports local integrality in both directions. |
 | [`Analysis/LinearAlgebra/Gram/RationalTensorMaximality`](Gram/RationalTensorMaximality.lean) | Gram matrices | Theorems `tensor_maximal_at`, `MaximalAt.of_ramified` and `OrderProgram.same_of_ramified` apply the ramified tensor certificate to the ideal test and comparison with the maximal order. |
+| [`Analysis/LinearAlgebra/Local/RationalSplitResidueImage`](Local/RationalSplitResidueImage.lean) | Local matrices | Theorems `split_square` and `split_zero` detect vanishing modulo p by restricting a commuting matrix to the image of a split matrix. |
+| [`Analysis/LinearAlgebra/Local/RationalCompressedRegular`](Local/RationalCompressedRegular.lean) | Local matrices | Theorem `compressed_regular` proves that a compressed multiplication operator is regular if each basis action lifts through both maps. |
+| [`Analysis/LinearAlgebra/Local/RationalCompressedRadical`](Local/RationalCompressedRadical.lean) | Local matrices | Theorem `compressed_radical` derives the local radical test from a factorization of p and a smaller reduced algebra on the image of the first factor. |
+| [`Analysis/LinearAlgebra/Local/RationalTensorSplitImage`](Local/RationalTensorSplitImage.lean) | Local matrices | Theorems `split_tensor` and `split_identity` transport a split image through a Kronecker product in either order. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitEntryRetraction`](Local/RationalUnitEntryRetraction.lean) | Local matrices | Theorem `entry_retraction` constructs an integral left inverse for a column containing a unit entry equal to one. |
 | [`Analysis/LinearAlgebra/Gram/RationalConjugatePair`](Gram/RationalConjugatePair.lean) | Gram matrices | Defines a pair of regular multiplication matrices exchanged by conjugation and proves substitution for this formula. |
 | [`Analysis/LinearAlgebra/Gram/RationalQuadraticNormPair`](Gram/RationalQuadraticNormPair.lean) | Gram matrices | Theorem `norm_pair` gives the two integral multiplication matrices of a quadratic integer and its conjugate with product equal to the scalar norm. |
 | [`Analysis/LinearAlgebra/Gram/RationalQuadraticConjugates`](Gram/RationalQuadraticConjugates.lean) | Gram matrices | Theorems `normAction_regular` and `norm_conjugates` place the quadratic norm factors in the regular algebra and verify conjugation. |

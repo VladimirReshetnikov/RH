@@ -2508,6 +2508,28 @@ the moving order supplies all the required hypotheses. Both
 [changes of basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderEquivalence.lean)
 preserve integrality of well-formed rectangular matrices of coordinates.
 
+### A radical test using a smaller residue algebra
+
+Suppose $ST=\ell I$ with $S$ and $T$ regular. Suppose there are
+integral matrices $P,J,D$ with $S\equiv SJP$ modulo $\ell$ and
+$DSJ=I$. Thus $C=SJ$ gives coordinates on the image of $S$ after
+reduction. For a regular integral matrix $Z$, put $W=PZJ$.
+Commutation with $S$ gives $ZC\equiv CW$. Consequently
+[$SZ^2\equiv 0$ implies $W^2\equiv 0$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSplitResidueImage.lean).
+
+Suppose each basis multiplication $B$ of a smaller algebra admits
+a regular lift $R$ with $PR=BP$ and $RJ=JB$. Then $W$ commutes with
+every $B$, so [$W$ acts by multiplication](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCompressedRegular.lean).
+If the smaller algebra is reduced modulo $\ell$, we get $W\equiv 0$
+and hence $SZ\equiv 0$.
+
+To [test the radical condition](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCompressedRadical.lean)
+take $Z=TY$ with $Y$ regular and both $TY$ and $TY^2$ integral.
+Then $SZ^2=\ell TY^2$, so $SZ=\ell Y$ vanishes modulo $\ell$.
+This gives local integrality of $Y$. The
+[splitting is preserved by tensor products](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTensorSplitImage.lean),
+including the case where either factor is the identity.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
