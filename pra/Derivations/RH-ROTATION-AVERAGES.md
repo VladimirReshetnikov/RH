@@ -1837,12 +1837,48 @@ For $T=2310$ and $d=9239$ the closed iPRA proof
 identifies the digit modulo two with the table bit at two occupied
 addresses for every choice of odd weights.
 
+### A common movement of the finite columns
+
+Write $R$ for the Ramanujan matrix of size $\varphi(P)$ and
+$R_w=\operatorname{diag}(w_j R)$ for odd signed weights $w_j$.
+Stack all slots into the columns $X$ and $Y$. The
+[block calculation](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticBlockNumerator.lean)
+identifies the numerator of $X^* R_w Y$ with the signed sum of
+the earlier slot numerators. This is an identity before division.
+
+Let $U$ be the integral numerator matrix of a change of frame with
+common denominator $C$ and let $G$ be the form on the target coordinates.
+The [pullback calculation](Lean/IPRADerivations/Algebra/QuadraticPullback.lean)
+moves $U$ from both arguments to the form. The
+[modular version](Lean/IPRADerivations/Algebra/QuadraticPullbackMod.lean)
+allows a single test on the entire matrix, even when the movement
+mixes different slots. For a digit modulo $m$ it is enough to know
+
+$$
+U^* G U \equiv C^2 R_w \pmod {m(CP)^2}.
+$$
+
+Indeed, the [discriminant cancellation](Lean/IPRADerivations/DiophantineNumberTheory/QuadraticHermitianDigit.lean)
+reduces the negative trace divided by $d$ to the sum of the two
+coordinates. For $u\equiv Av\bmod ADm$, the
+[signed digit lemma](Lean/IPRADerivations/DiophantineNumberTheory/SignedScaledDigits.lean)
+gives the same quotient digit for $u$ at $AD$ and $v$ at $D$.
+It also identifies the first remainder as $A$ times the second.
+Here $A=C^2$ and $D=P^2$. No prime of $C$ needs to be inverted.
+
+The [trace theorem](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/TraceBoxMovedDigit.lean)
+uses exact division on the original slots alone. For $m=2$,
+[`moved_table_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumMovedPhase.lean)
+identifies the digit of the moved Hermitian trace with the table bit
+for every pair of occupied addresses under the stated Gram test.
+
 **Remaining identification.** Construct the cleared translations
 at the required finite places, prove their local unitary tests and
-derive the isometry identity for the common moved frame at sufficient
-precision. Relate the resulting signed digit to the finite additive
-character, including its sign convention and denominator. The metric
-separation and weighted tail estimate also remain open.
+derive the stacked Gram congruence for the actual common frame.
+The modulus used for the support tests need not supply the precision
+of this congruence. Relate the resulting signed digit to the finite
+additive character with its sign convention and denominator. The
+metric separation and weighted tail estimate also remain open.
 
 ## Open steps for the theta construction
 
