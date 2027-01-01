@@ -4100,9 +4100,23 @@ The [square edge matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completio
 now has a computed diagram, assignment and group dimensions. Its
 quoted gain still requires a finite permutation, a bound on the
 conjugating scalar and a uniform bound on the coefficients at the
-signed nodes, including the two logarithmic estimates. To obtain the
-map from the preceding filling space one must also insert the new
-full-height columns and justify the resulting change of coordinates.
+signed nodes, including the two logarithmic estimates.
+
+**Embedding the old fillings.** When each block acquires B full
+columns, [extend each filling](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingExtension.lean)
+by using the initial increasing selector on those columns. Shift
+the old selectors by B. Only empty columns can fall outside the
+rectangle. Two distinct source fillings differ at an entry in a
+nonempty column, so their extensions still differ. The product of
+identity minors is therefore the Kronecker delta on the **source**
+indices, regardless of the order used by the target enumeration.
+
+The [Gram matrix of this embedding](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingEmbedding.lean)
+is the identity. Multiplying a square action on the right by this
+embedding preserves its upper gain bound. The [rectangular product](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingEmbeddedAction.lean)
+can also be read off by evaluating the action on the extended
+fillings directly. Both statements allow B = 0 and growing ambient
+dimension, as needed for the first lift.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

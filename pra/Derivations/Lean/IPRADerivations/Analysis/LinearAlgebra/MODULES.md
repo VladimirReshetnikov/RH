@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,454 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,465 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -850,6 +850,17 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBlockRows`](Fillings/GaussianFillingBlockRows.lean) | Selected minors | Theorem `profile_of_eq` gives the row lengths in a block from the program at that group. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingProfileCases`](Fillings/GaussianFillingProfileCases.lean) | Selected minors | Theorem `three_profiles` realizes a prescribed profile on each of three consecutive blocks of groups. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingRowFactorStable`](Fillings/GaussianFillingRowFactorStable.lean) | Selected minors | Theorem `rowFactor_stable` allows the dimension bound to increase without changing the product of row factorials. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianIdentityGram`](Matrices/GaussianIdentityGram.lean) | Gaussian matrices | Theorem `gram_matId` proves that the Gram matrix of the identity has the same table code. |
+| [`Analysis/LinearAlgebra/Fillings/TerminalFillingMarkedRows`](Fillings/TerminalFillingMarkedRows.lean) | Selected minors | Theorem `marked_rows_at` gives the selector bounds for a member of an arbitrary list of marked fillings. |
+| [`Analysis/LinearAlgebra/Fillings/TerminalFillingIncreasingDelta`](Fillings/TerminalFillingIncreasingDelta.lean) | Selected minors | Theorem `copied_identity_delta` distinguishes increasing fillings by any copy of the active source columns. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingIdentityInputs`](Fillings/GaussianFillingIdentityInputs.lean) | Selected minors | Theorem `identityInputs_unitary` realizes an identity family at the specified column dimensions. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingAlignment`](Fillings/GaussianFillingAlignment.lean) | Selected minors | Theorems `forward`, `backward` and `aligned_zero` locate old columns after a shift, including a pure change of dimension. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingProfileShift`](Fillings/GaussianFillingProfileShift.lean) | Selected minors | Theorem `three_aligned` proves that every active column from the three profiles still fits after shifting. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingExtension`](Fillings/GaussianFillingExtension.lean) | Selected minors | Theorem `embedded_at` inserts initial selectors and copies the original increasing selectors into the enlarged diagram. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingIsometry`](Fillings/GaussianFillingIsometry.lean) | Selected minors | Theorems `inclusion_gram` and `squaredGain_inclusion` treat arbitrary lists of extensions and unitary component matrices. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingEmbedding`](Fillings/GaussianFillingEmbedding.lean) | Selected minors | Theorems `embedding_gram` and `embedding_gain` give an explicit isometry between the two retained filling spaces. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingRestriction`](Fillings/GaussianFillingRestriction.lean) | Selected minors | Theorem `operator_restriction` computes the product with an identity action on any list of valid inputs. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingEmbeddedAction`](Fillings/GaussianFillingEmbeddedAction.lean) | Selected minors | Theorem `operator_embedding` computes the rectangular action directly on extended input fillings. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingCoordinateCount`](Fillings/GaussianFillingCoordinateCount.lean) | Selected minors | Theorems `coordinateCount_le` and `dimensions_of_assignment` bound all matrix coordinates and all assigned dimensions by the given block bounds. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLastRowGrouping`](Determinants/Expansions/GaussianScalarDeterminantLastRowGrouping.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Groups the actual scalar Leibniz sum by the last row column and binds the grouped terms to the corresponding inserted words. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLastRowProduct`](Determinants/Expansions/GaussianScalarDeterminantLastRowProduct.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Splits the actual original term product into the last row entry and the product of the smaller word on the actual column-deleted minor. |

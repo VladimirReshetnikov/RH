@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingDiagramFactors
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingMarkedRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGridReverse
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowSubspaceSupport
 
@@ -134,17 +135,6 @@ private theorem grid_cell (D P b d count H i j : PTm n)
           with [diagram_polynomial_at D P d count i hi, .eqRefl b, .eqRefl d, .eqRefl z])
         ((evaluated_labels_identity_expansion (rowLabels D P' d) b d z (row_labels_valid D P' d hv hp)).eqTrans
           (identity_action_compact (evaluatedDiagram D P' b d z) d)))).eqSymm)
-
-/-- Every marked filling uses rows from the fixed diagram. -/
-def markedRowsValid (D P d count : PTm n) : Fm PTm n := .all
-  (lt (var 0) (Syn.shift count) ⟶
-    diagramRowValid (Syn.shift D) (entry (Syn.shift P) (var 0)) (Syn.shift d))
-
-ipra_subst markedRowsValid [Syn.subst_shift,Syn.shift_subst,subst_diagramRowValid,subst_entry]
-
-theorem marked_rows_at (D P d count i : PTm n) (h : Γ ⊢[PRAAx] markedRowsValid D P d count)
-    (hi : Γ ⊢[PRAAx] lt i count) : Γ ⊢[PRAAx] diagramRowValid D (entry P i) d :=
-  .impE (by simpa using h.allE i) hi
 
 /-- Cauchy–Binet gives the reverse matrix identity on the literal common interpolation grid. -/
 theorem diagram_grid_expansion (D P b d count : PTm n)
