@@ -43,10 +43,12 @@ def fixedField : TerminalCorrectedGram.Data 1 :=
     gamma := u
     volume := u }
 
-def sampleField (μ : PTm 1) :=
+def sampleTrace (μ : PTm 1) :=
   let a := {d with generator := observed F d.degree μ}
-  let U := pairData (y.table a r F μ) (y'.table a r F μ) (var 0) a r
-  (units U).field r
+  pairData (y.table a r F μ) (y'.table a r F μ) (var 0) a r
+
+def sampleField (μ : PTm 1) :=
+  (units (sampleTrace y y' d F r μ)).field r
 
 theorem fixed_determinant (T μ : PTm 1) (hx : dominatesAt M z (var 0))
     (hm : le one d.degree ∈ theory M z) (int : integers F d.degree ∈ theory M z)

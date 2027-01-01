@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFramedPair
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPoolDeterminant
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantChartObserved
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDirectHeightReserve
 
 /-! # Sampling after the determinant is fixed
 
@@ -25,11 +26,11 @@ open OrdinaryMovingTrace (Frame)
 open PrincipalSlots (groupSize)
 open RationalScalarPowerGaussianEmbedding renaming power → scalarPower
 open RationalSupMetric (denominatorOf)
-open TerminalDeterminantProduct (observedDemand)
+open GaussianRootSchedule (binaryLength)
+open TerminalDeterminantProduct (observedDemand energyCap)
 open TerminalLatticeSource (observed traceCost)
 open TerminalLiftBranchCost (markedTrace)
 open TerminalLiftCredit (adjusted)
-open TerminalLiftSamples (directCost)
 open TerminalRateObservations (precision)
 open TerminalRateSchedule (price)
 open TerminalSourceCredit (count)
@@ -102,7 +103,10 @@ def heights :=
   let H := groupSize (var 0) + (a.left.height a.polynomial m + a.right.height a.polynomial m)
   sampleHeights (a.rows q b) a.polynomial H
 
-def budget := unitBudget (directCost (a.rows q b) (a.heights q b) (a.charge q b).H)
+/-- The energy allowance is independent of the marking search and the mesh. -/
+def allowance := energyCap q.movingInputs (movingOrder q.tailOrder) (succ a.grid)
+
+def budget := unitBudget ((a.charge q b).H*binaryLength (a.allowance q))
 
 def requested :=
   let p := a.charge q b

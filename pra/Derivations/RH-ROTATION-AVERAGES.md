@@ -5017,8 +5017,8 @@ chooses the prefix before asking for the libraries. It leaves open
 the construction of their entries, the signed estimates and the
 fixed determinant tests described above.
 
-**Size and generator tests.** Only two dyadic upper bounds remain
-in the [size test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolSize.lean).
+**Size and generator tests.** Two dyadic upper bounds suffice
+for the [size test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolSize.lean).
 These concern the entry budget and the height of the filling matrix.
 The marking search bounds the number of coordinates
 by the number of rows. The entry budget includes the group order. The
@@ -5030,6 +5030,27 @@ For the [target diagram](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completio
 the square of the final rank is at most the far cutoff. The number of
 slots is twice the number of weight units. This proves the row bound
 independently of the polynomial data.
+
+The [alternative size test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolSize.lean)
+bounds the actual entries of the filled auxiliary columns on both
+sides at every generator label and every scheduled refinement. Write
+$R$ for `directRoom`. Each matrix has at most $2^{2R}$ rows after
+stacking the classes. An [entry bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianAuxiliaryColumns.lean)
+of $2^{5R}$ gives a squared norm bound of $2^{12R}$. The
+[fixed allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDirectHeightReserve.lean)
+pays for this bound before choosing the mesh. The coefficient heights
+still enter the precision calculation. The alternative test requires
+no estimate on the coefficients returned by the marking search.
+
+There is a concrete supply of small columns before the group sum.
+Pairing preserves the height of every column of the diagram. Its
+[degree estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/FillingDegreeDyadic.lean)
+gives $q^{\deg D} \le 2^{q^2 d} \le 2^R$ for the target diagram.
+The [integral generators](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftTargetShort.lean)
+and their images under the selected filling both satisfy this bound.
+The expansion certificate identifies the images with the coefficients
+of the increasing polynomials after recoding. It remains to route the
+generators through the marked group sum and obtain sufficient rank.
 
 One generator option uses a [factored conductor](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorGenerator.lean).
 Remove the leading one from the cyclotomic polynomial. The norm of the

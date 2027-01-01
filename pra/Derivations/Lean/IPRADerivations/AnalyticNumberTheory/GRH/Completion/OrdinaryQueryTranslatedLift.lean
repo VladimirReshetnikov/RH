@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded.Tra
 
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
-open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory)
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Occupied)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open NearRowsCofinal (cutoffCoordinate)
@@ -31,7 +31,7 @@ open TerminalGeneratorSchedule (traces)
 open TerminalLiftCredit (charged charged_paid)
 open TerminalLiftPayload (Family)
 open TerminalLiftSettled (Price)
-open TerminalLiftSamples (directCost)
+open TerminalLiftSamples (directCost directEnergy)
 open TerminalLocalHeight (Budget)
 open TerminalRateBudget (rates)
 open TerminalRateClearing (exact_scale)
@@ -72,8 +72,9 @@ theorem paid_lift (a a' : TranslatedTable) (gen : Generated M z) (hx : dominates
   let u := programs s.single s'.single f x b
   have tests := a.single_tests gen hx occupied s f price rows hp tj
   have tests' := a'.single_tests gen hx occupied s' f price rows hp tj'
-  have obs := sample a a' gen hx occupied s.single s'.single f price d h w extra hm hb hs hr hf
-    cap tr hp cost budget left right tests tests'
+  have obs := sample a a' gen hx occupied s.single s'.single f price d h w extra (directEnergy q h)
+    hm hb hs hr hf cap tr hp cost budget
+    ⟨.inl (of_derivation .nil (le_refl _)),.inl (of_derivation .nil (le_refl _))⟩ left right tests tests'
   ipra_derive [hp,pos,obs,paid]
   exact observed_norms u p q r h base extra hp paid pos obs
 

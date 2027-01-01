@@ -34,15 +34,18 @@ open TerminalRateDiagramRows (edgeRank)
 
 variable {Γ : List (Fm PTm 1)}
 
-theorem target_width_bound (s : Inputs) (x t B : PTm 1)
+def targetDimension (s : Inputs) (x t : PTm 1) := pred (edgeRank s x t (nearRank x))
+
+theorem target_exponent (s : Inputs) (x t B : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus)
     (large : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x)
     (hB : Γ ⊢[PRAAx] le one B) :
     let z := data s x t B zero
-    Γ ⊢[PRAAx] le (targetWidth s x t) (pw two (two*z.far*units z)) := by
-  intro z
+    let q := targetDimension s x t
+    Γ ⊢[PRAAx] le (q*q*slots s x t) (two*z.far*units z) := by
+  intro z q
   let r := edgeRank s x t (nearRank x)
   have place : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x := le_trans (le_add_right _ _) large
   have wide := (scale_bounds s x t srcF large).andE₁
@@ -56,18 +59,30 @@ theorem target_width_bound (s : Inputs) (x t B : PTm 1)
     change Γ ⊢[PRAAx] fullCount s.leftModulus x * (two*(x*z.base)) ≐ two*(z.placeCount*(x*z.base))
     exact (congrMul cnt (.eqRefl _)).eqTrans (by ipra_ring)
   have lower := Common.predecessor_le (Γ := Γ) r
-  refine le_trans (diagram_dyadic lowerProgram _ _ _ _ _ (Common.le_pred_of_lt (last_room s x t))) ?_
-  exact pw_le_pw_exp Common.one_le_two
-    (le_congr (.eqRefl _) (by ipra_ring) (Common.mul_le_mul
-      (le_trans (Common.mul_le_mul lower lower) sq) (le_congr (.eqRefl _) slot (le_refl _))))
+  exact le_congr (.eqRefl _) (by ipra_ring) (Common.mul_le_mul
+    (le_trans (Common.mul_le_mul lower lower) sq) (le_congr (.eqRefl _) slot (le_refl _)))
 
-theorem target_width_room (s : Inputs) (t B : PTm 1)
+theorem target_width_bound (s : Inputs) (x t B : PTm 1)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x)
+    (hB : Γ ⊢[PRAAx] le one B) :
+    let z := data s x t B zero
+    Γ ⊢[PRAAx] le (targetWidth s x t) (pw two (two*z.far*units z)) := by
+  intro z
+  exact le_trans (diagram_dyadic lowerProgram _ _ _ _ _ (Common.le_pred_of_lt (last_room s x t)))
+    (pw_le_pw_exp Common.one_le_two (target_exponent s x t B srcF srcG six large hB))
+
+theorem target_exponent_room (s : Inputs) (t B : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus)
     (large : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) cutoffCoordinate)
     (hB : Γ ⊢[PRAAx] le one B) :
-    Γ ⊢[PRAAx] le (targetWidth s cutoffCoordinate t) (pw two (directRoom s t B)) := by
+    let q := targetDimension s cutoffCoordinate t
+    Γ ⊢[PRAAx] le (q*q*slots s cutoffCoordinate t) (directRoom s t B) := by
+  intro q
   let x := cutoffCoordinate
   let z := data s x t B zero
   have place : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x := le_trans (le_add_right _ _) large
@@ -77,8 +92,20 @@ theorem target_width_room (s : Inputs) (t B : PTm 1)
   have bound : Γ ⊢[PRAAx] le (two*z.far) (rankFactor z.far z.base) :=
     le_congr (by ipra_ring) (.eqRefl _)
       (Common.mul_le_mul (mul_le_mul_left two (mul_le_mul_left z.far hN)) base)
-  exact le_trans (target_width_bound s x t B srcF srcG six large hB)
-    (pw_le_pw_exp Common.one_le_two (mul_le_mul_right (units z) bound))
+  exact le_trans (target_exponent s x t B srcF srcG six large hB) (mul_le_mul_right (units z) bound)
+
+theorem target_width_room (s : Inputs) (t B : PTm 1)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) cutoffCoordinate)
+    (hB : Γ ⊢[PRAAx] le one B) :
+    Γ ⊢[PRAAx] le (targetWidth s cutoffCoordinate t) (pw two (directRoom s t B)) := by
+  exact le_trans (diagram_dyadic lowerProgram _ _ _ _ _ (Common.le_pred_of_lt (last_room s cutoffCoordinate t)))
+    (pw_le_pw_exp Common.one_le_two (target_exponent_room s t B srcF srcG six large hB))
+
+#print axioms target_exponent
+#print axioms target_exponent_room
 
 #print axioms target_width_bound
 #print axioms target_width_room

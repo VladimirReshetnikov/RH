@@ -18,6 +18,7 @@ set_option maxRecDepth 104000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded.TranslatedTable
 
 open_ipra
+open LeanProofs.IPRA.Analysis.GaussianRootSchedule (binaryLength)
 open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Occupied)
@@ -33,7 +34,7 @@ open TerminalLatticeSource (integers observed radius gap traceCost)
 open TerminalLiftBranchCost (markedTrace)
 open TerminalLiftCredit (adjusted)
 open TerminalLiftPayload (Family)
-open TerminalLiftSamples (directCost)
+open TerminalLiftSamples (shortPair)
 open TerminalLocalHeight (Budget)
 open TerminalRateBudget (rates)
 open TerminalRateObservations (Heights precision)
@@ -47,7 +48,7 @@ def sampleHeights (d : TraceData 1) (F H : PTm 1) : Heights :=
   ⟨radius F d.degree,divisor (gap F d.degree),H,budget d.filling d.rows d.coordinates,one,one⟩
 
 theorem framed_norms {M : PRAModel} {z : M.V} (q : Request) (m n e L : PTm 1) (d : TraceData 1)
-    (F μ H demand N b extra : PTm 1) (a a' : TranslatedTable)
+    (F μ H demand N b extra Q : PTm 1) (a a' : TranslatedTable)
     (s s' : Family) (f : Frame) (base : Budget)
     (gen : Generated M z) (hx : dominatesAt M z (var 0))
     (occupied : Occupied M z (rankComparison codeRows codeIndex)
@@ -74,12 +75,13 @@ theorem framed_norms {M : PRAModel} {z : M.V} (q : Request) (m n e L : PTm 1) (d
     let T := precision U r h W p.H (succ extra)
     le (traceCost F d.degree (groupSize x*T)) μ ∈ theory M z →
     allowances h base ∈ theory M z →
-    zle (ZT.ofNat (directCost U h p.H)) W.short ∈ theory M z →
+    zle (ZT.ofNat (p.H*binaryLength Q)) W.short ∈ theory M z →
+    shortPair M z U h r Q →
     (a.checks M z x d r T H p.Y ∧ a.responseTests M z x (framed s.single f x b) x p d r T) →
     (a'.checks M z x d r T H p.Y ∧ a'.responseTests M z x (framed s'.single f x b) x p d r T) →
     (regular d.generator d.degree ⋏ ((units U).field r).norms r
       (rates W p.H (monus d.columns r))) ∈ theory M z := by
-  intro x S t D out w fee p d' r h U W T fine pos cost left right
+  intro x S t D out w fee p d' r h U W T fine pos cost short left right
   have get : ∀ {φ : Fm PTm 1}, ([q.supplyGuard q.tailOrder] ⊢[PRAAx] φ) → φ ∈ theory M z :=
     fun {_} h => of_derivation (ipra_uses [guard]) h
   have bill := framed_charge q m demand N (monus d'.columns r) hN
@@ -95,12 +97,12 @@ theorem framed_norms {M : PRAModel} {z : M.V} (q : Request) (m n e L : PTm 1) (d
     TerminalLatticeSample.generator F d'.degree (groupSize x*T) μ hm int rank
       (Common.one_le_mul _ _ hg ht) fine
   have hf := of_derivation (M := M) (x := z) .nil (filling_bound d'.filling d'.rows d'.coordinates)
-  have ready := sample a a' gen hx occupied s.single s'.single f p d' h W (succ extra)
+  have ready := sample a a' gen hx occupied s.single s'.single f p d' h W (succ extra) Q
     hm (get bill.andE₂.andE₂) hs hr hf cap tr
   have fixed : atCutoff p x = p := adjusted_at_query S t (succ m) D fee.mesh fee.horizon
   dsimp only at ready
   rw [fixed] at ready
-  have obs := ready hp (of_derivation .nil (le_refl _)) cost left.1 right.1 left.2 right.2
+  have obs := ready hp (of_derivation .nil (le_refl _)) cost short left.1 right.1 left.2 right.2
   ipra_derive [hp,paid,pos,obs]
   exact observed_norms (programs s.single s'.single f x b) p U r h base (succ extra) hp paid pos obs
 

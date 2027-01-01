@@ -15,6 +15,7 @@ set_option maxRecDepth 112000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded.TranslatedTable
 
 open_ipra
+open LeanProofs.IPRA.Analysis.GaussianRootSchedule (binaryLength)
 open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Occupied)
@@ -29,7 +30,7 @@ open LeanProofs.IPRA.Analysis.PolynomialBisection (zle_refl)
 open TerminalLatticeSource (integers observed traceCost)
 open TerminalLiftBranchCost (markedTrace)
 open TerminalLiftCredit (adjusted)
-open TerminalLiftSamples (directCost)
+open TerminalLiftSamples (shortPair)
 open TerminalLocalHeight (Budget)
 open TerminalRateBudget (rates)
 open TerminalRateObservations (precision)
@@ -44,7 +45,7 @@ def unitBudget (cost : PTm 1) : Budget :=
   ⟨z,ZT.ofNat cost,z,z,z,z,z,z,z⟩
 
 theorem framed_pair {M : PRAModel} {z : M.V} (q : Request) (m n e L : PTm 1) (d : TraceData 1)
-    (F demand N b extra refinement : PTm 1) (f : Frame) (y y' : PoolSide)
+    (F demand N b extra refinement Q : PTm 1) (f : Frame) (y y' : PoolSide)
     (gen : Generated M z) (hx : dominatesAt M z (var 0))
     (occupied : Occupied M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) (var 0)) b (var 0))
@@ -64,18 +65,19 @@ theorem framed_pair {M : PRAModel} {z : M.V} (q : Request) (m n e L : PTm 1) (d 
     let rows := initial.frame.trace
     let H := groupSize x + (y.height F (succ e) + y'.height F (succ e))
     let h := sampleHeights rows F H
-    let W := selectedBudget p r (unitBudget (directCost rows h p.H))
+    let W := selectedBudget p r (unitBudget (p.H*binaryLength Q))
     let T := precision rows r h W p.H (succ extra)
     let pure := traceCost F (succ e) (groupSize x*T)
     let μ := pure + (y.stages F (succ e) T + y'.stages F (succ e) T) + refinement
     let w := framedOrbit q m n e L {rows with generator := observed F (succ e) μ}
     let d := w.frame.trace
     let U := pairData (y.table d r F μ) (y'.table d r F μ) x d r
+    shortPair M z U h r Q →
     y.estimates M z w S t (succ m) D fee.mesh fee.horizon b f F μ T →
     y'.estimates M z w S t (succ m) D fee.mesh fee.horizon b f F μ T →
     (regular d.generator d.degree ⋏ ((units U).field r).norms r
       (rates W p.H (monus d.columns r))) ∈ theory M z := by
-  intro x S t D fee p profile initial r rows H h W T pure μ w d' U left right
+  intro x S t D fee p profile initial r rows H h W T pure μ w d' U short left right
   have ht : le one T ∈ theory M z := by
     ipra_derive []
     exact le_trans (Common.one_le_succ extra) (le_add_left _ _)
@@ -85,9 +87,9 @@ theorem framed_pair {M : PRAModel} {z : M.V} (q : Request) (m n e L : PTm 1) (d 
     side.verified q m n e L profile F μ H demand N b T f gen hx occupied hN guard int rank ht
       (of_derivation .nil fine) (of_derivation .nil cap)
   let program (side : PoolSide) := side.program w S t (succ m) D fee.mesh fee.horizon
-  refine framed_norms q m n e L profile F μ H demand N b extra (y.table d' r F μ) (y'.table d' r F μ)
-    (program y) (program y') f (unitBudget (directCost rows h p.H)) gen hx occupied hN guard int rank hs
-    (of_derivation .nil (le_add_right _ _)) ?_ ?_ ?_ ?_ ?_
+  refine framed_norms q m n e L profile F μ H demand N b extra Q (y.table d' r F μ) (y'.table d' r F μ)
+    (program y) (program y') f (unitBudget (p.H*binaryLength Q)) gen hx occupied hN guard int rank hs
+    (of_derivation .nil (le_add_right _ _)) ?_ ?_ ?_ short ?_ ?_
   · ipra_derive []
     exact le_trans (le_add_right _ _) (le_add_right _ _)
   · ipra_derive []

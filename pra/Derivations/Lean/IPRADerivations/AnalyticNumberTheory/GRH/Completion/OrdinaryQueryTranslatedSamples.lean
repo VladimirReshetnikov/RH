@@ -7,7 +7,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalTraceOneLift
 
 The two observation programs may differ. Both use the same class
 lists and generator, with one stronger pure trace estimate and a
-single height comparison for all the auxiliary columns. -/
+single energy allowance for all the auxiliary columns. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 8200000
@@ -16,6 +16,7 @@ set_option maxRecDepth 101000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded.TranslatedTable
 
 open_ipra
+open LeanProofs.IPRA.Analysis.GaussianRootSchedule (binaryLength)
 open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory mem_and_iff)
 open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Occupied)
@@ -26,7 +27,7 @@ open PrincipalSlots (groupSize)
 open TerminalGeneratorFilling (filling)
 open TerminalGeneratorSchedule (traces scaled_precision)
 open TerminalLiftPayload (Family)
-open TerminalLiftSamples (Programs directCost)
+open TerminalLiftSamples (Programs shortPair)
 open TerminalLiftSettled (Price)
 open TerminalLocalHeight (Budget)
 open TerminalRateObservations (Heights precision)
@@ -45,7 +46,7 @@ theorem sample (a a' : TranslatedTable) (gen : Generated M z) (hx : dominatesAt 
     (occupied : Occupied M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) x) b x)
     (s s' : Family) (f : Frame) (price : Price)
-    (d : TraceData 1) (h : Heights) (w : Budget) (extra : PTm 1)
+    (d : TraceData 1) (h : Heights) (w : Budget) (extra Q : PTm 1)
     (hm : le one d.degree ∈ theory M z) (hb : le one d.rows ∈ theory M z)
     (hs : le one d.support ∈ theory M z)
     (hr : le r d.columns ∈ theory M z)
@@ -59,13 +60,14 @@ theorem sample (a a' : TranslatedTable) (gen : Generated M z) (hx : dominatesAt 
     let T := precision q r h w p.H extra
     le one p.H ∈ theory M z →
     le (groupSize x*T) E ∈ theory M z →
-    zle (ZT.ofNat (directCost q h p.H)) w.short ∈ theory M z →
+    zle (ZT.ofNat (p.H*binaryLength Q)) w.short ∈ theory M z →
+    shortPair M z q h r Q →
     a.checks M z x rows r T h.entries p.Y →
     a'.checks M z x rows r T h.entries p.Y →
     a.responseTests M z x u.conjugate u.left p rows r T →
     a'.responseTests M z x u.original u.right p rows r T →
     observations u p q r h w extra ∈ theory M z := by
-  intro p rows q u T hp cost budget left right tests tests'
+  intro p rows q u T hp cost budget short left right tests tests'
   have card := hx.projection_size_of_occupied gen occupied
   have hc := (hx.row_count_of_occupied gen occupied).1
   have hg := hx.group_size_pos
@@ -77,10 +79,10 @@ theorem sample (a a' : TranslatedTable) (gen : Generated M z) (hx : dominatesAt 
       (le_trans (le_add_left _ _) (le_trans (le_add_right _ _) (le_add_right _ _))))
   have both := ipra_fact [hd,hg,cost,tr] => scaled_precision hd hg cost tr
   obtain ⟨base,g⟩ := mem_and_iff.mp both
-  have conj := a.side_test gen hx occupied s f price rows h w hb hr hf hd cost cap g
-    hp budget left tests
-  have orig := a'.side_test gen hx occupied s' f price rows h w hb hr hf hd cost cap g
-    hp budget right tests'
+  have conj := a.side_test gen hx occupied s f price rows h w Q hb hr hf hd cost cap g
+    hp budget short.1 left tests
+  have orig := a'.side_test gen hx occupied s' f price rows h w Q hb hr hf hd cost cap g
+    hp budget short.2 right tests'
   unfold observations
   ipra_derive [hm,hb,hc,hs,hr,base,hf,card,conj,orig]
   ipra_split! <;> assumption

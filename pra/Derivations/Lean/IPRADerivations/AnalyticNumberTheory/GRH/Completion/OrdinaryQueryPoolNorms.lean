@@ -21,6 +21,7 @@ open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryInvolutionQueryRule (Request)
 open OrdinaryMovingTrace (Frame rankCount)
 open TerminalLatticeSource (integers gap_positive)
+open TerminalLiftSamples (shortPair)
 open TerminalRateBudget (rates)
 open TerminalTraceOne (selectedBudget)
 
@@ -49,6 +50,12 @@ theorem observed_value (hx : dominatesAt M z (var 0))
   · exact of_derivation .nil
       (le_trans (le_add_left _ _) (le_trans (le_add_left _ _) (le_add_right _ _)))
 
+def shortAt (M : PRAModel) (z : M.V) :=
+  let r := a.rank q b
+  let μ := a.mesh q b extra refinement
+  let d := sampleTrace a.left a.right (a.rows q b) a.polynomial r μ
+  shortPair M z d (a.heights q b) r (a.allowance q)
+
 theorem observed_bounds (f : Frame) (gen : Generated M z) (hx : dominatesAt M z (var 0))
     (occupied : Occupied M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) (var 0)) b (var 0))
@@ -57,6 +64,7 @@ theorem observed_bounds (f : Frame) (gen : Generated M z) (hx : dominatesAt M z 
     (int : integers a.polynomial (succ a.degreeIndex) ∈ theory M z)
     (valid : TerminalEulerRank.test a.polynomial (succ a.degreeIndex) ∈ theory M z)
     (hs : le one a.support ∈ theory M z)
+    (short : a.shortAt q b extra refinement M z)
     (l : a.test q b extra refinement M z f a.left)
     (u : a.test q b extra refinement M z f a.right) :
     let g := a.sampled q b extra refinement
@@ -65,8 +73,8 @@ theorem observed_bounds (f : Frame) (gen : Generated M z) (hx : dominatesAt M z 
     g.norms r (rates (selectedBudget p r (a.budget q b)) p.H (g.auxiliary r)) ∈ theory M z := by
   intro g r p
   exact (framed_pair q a.grid a.powerIndex a.degreeIndex zero a.seed a.polynomial
-    (a.demand q b) (a.extent q b) b extra refinement f a.left a.right gen hx occupied hN guard
-    int valid hs l u).2
+    (a.demand q b) (a.extent q b) b extra refinement (a.allowance q) f a.left a.right gen hx occupied hN guard
+    int valid hs short l u).2
 
 #print axioms precision_bound
 #print axioms observed_value
