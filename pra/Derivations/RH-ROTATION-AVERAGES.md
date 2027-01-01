@@ -5435,6 +5435,23 @@ extend to the completed matrices with [unchanged tolerance](Lean/IPRADerivations
 The primary rank and both comparisons remain obligations, together
 with the arithmetic and local tests and the square estimates.
 
+**Choosing the mesh in advance.** The
+[regularity criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRegularPlans.lean)
+uses a pivot matrix chosen before sampling. The right block after
+completion must pass a rational rank test on its polynomial
+coefficient system. This is an additional algebraic requirement.
+Full rank at a single mesh alone would allow a nearly singular
+sample with a very large inverse.
+
+The [dual estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolDual.lean)
+bounds the inverse Gram height uniformly at all sufficiently fine
+observations. The [mesh calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolSingle.lean)
+then uses the right sample as the common reference. Its comparison
+with itself is exact. Only the conjugated left and original right
+primary columns need to be compared, at one label on that same mesh.
+Constructing the regular completion, proving the comparison and
+paying the prime and square costs are still required.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

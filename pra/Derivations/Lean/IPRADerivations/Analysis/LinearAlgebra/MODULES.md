@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,752 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,753 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1044,6 +1044,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/GaussianMatrixFit`](Gram/GaussianMatrixFit.lean) | Gram matrices | Theorems `fit_at`, `fit_entry`, `fit_self` and `fit_weaken` control entrywise error between Gaussian rational matrices, allowing conjugation of the first table. |
 | [`Analysis/LinearAlgebra/Gram/GaussianMatrixFitBlocks`](Gram/GaussianMatrixFitBlocks.lean) | Gram matrices | Theorems `fit_of_blocks` and `fit_of_prefix` transfer a comparison through blockwise equality and extend it by any number of exactly matching columns. |
 | [`Analysis/LinearAlgebra/Gram/GaussianGramComparison`](Gram/GaussianGramComparison.lean) | Gram matrices | Theorems `gram_entry`, `diagonal` and `selected` bound Gram entries, squared lengths and the determinant of an initial Gram block from entrywise approximation. |
+| [`Analysis/LinearAlgebra/Gram/GaussianDualSample`](Gram/GaussianDualSample.lean) | Gram matrices | Theorems `sample_bounds` and `sample_of_dual` bound the rank and inverse Gram height of an approximate Gaussian rational matrix from a bounded approximate dual. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRightMapSupport`](Matrices/GaussianRightMapSupport.lean) | Matrix operations | Theorems `nonzero_right_factor_at` and `nonzero_right_factor` extract a nonzero entry from the corresponding column of the right factor of a matrix product. |
 | [`Analysis/LinearAlgebra/Gram/GaussianStackedSupport`](Gram/GaussianStackedSupport.lean) | Gram matrices | Theorem `nonzero_stacked` traces a nonzero entry to the same column in the corresponding input block of a stack of products. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBinaryFactors`](Fillings/GaussianFillingBinaryFactors.lean) | Fillings | Theorems `principal_factor` and `binary_factor` give the single-slot evaluations. Theorems `value_one_of_factors` and `value_zero_of_factor` pass to the product of minors. |
