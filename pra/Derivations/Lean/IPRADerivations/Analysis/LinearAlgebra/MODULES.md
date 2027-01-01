@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,528 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,540 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -892,6 +892,18 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingFlagInvariant`](Fillings/GaussianFillingFlagInvariant.lean) | Flag vectors | Theorem `flag_invariant` proves stability of the coefficient span under grouped matrix actions by interpolation on the power curve. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingFlagCommute`](Fillings/GaussianFillingFlagCommute.lean) | Flag vectors | Theorem `flag_commute` proves that the projection commutes with grouped actions in the original filling coordinates. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingFlagMinimal`](Fillings/GaussianFillingFlagMinimal.lean) | Flag vectors | Theorems `flag_fixes_orbit` and `flag_minimal` show that the flag vectors generate exactly the projected subspace. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianProjectedColumn`](Matrices/GaussianProjectedColumn.lean) | Matrix operations | Theorems `intertwined_columns`, `projected_column` and `scale_columns` transport scaled matrix identities through intertwining operators and scalar multiplication. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchAdjoint`](Fillings/GaussianFillingBranchAdjoint.lean) | Branching | Theorems `adjoint_vector_at` and `embedding_adjoint_vector` evaluate adjoint maps by reading the specified rows of a filling. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchRoom`](Fillings/GaussianFillingBranchRoom.lean) | Branching | Theorems `room_diagram` and `initial_columns` give the dimension and initial selector formulas for repeated blocks with a spare row. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingKeptMinor`](Fillings/GaussianFillingKeptMinor.lean) | Branching | Theorem `kept_minor` relates the minors of unchanged height before and after column elimination, including height zero. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingDroppedMinor`](Fillings/GaussianFillingDroppedMinor.lean) | Branching | Theorem `dropped_minor` computes the signed multiplier and column shift for a minor that uses the last row. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchTransform`](Fillings/GaussianFillingBranchTransform.lean) | Branching | Theorems `selected_in` and `selected_minor` give one pivot identity for both possible changes of column height. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchIncreasing`](Fillings/GaussianFillingBranchIncreasing.lean) | Branching | Theorem `selected_increasing` proves that both choices of columns are strictly increasing. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchFactor`](Fillings/GaussianFillingBranchFactor.lean) | Branching | Theorems `newColumns_valid` and `branch_factor` apply the pivot identity to every column of two branching diagrams. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchProduct`](Fillings/GaussianFillingBranchProduct.lean) | Branching | Theorem `branch_product` clears the entire product of minors with two scalars independent of the selected row. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchColumn`](Fillings/GaussianFillingBranchColumn.lean) | Branching | Theorems `seedAt_action` and `branch_column_at` express each entry of the scaled adjoint on a flag vector by an action on a fixed seed. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchSeed`](Fillings/GaussianFillingBranchSeed.lean) | Branching | Theorems `branchSeed_gram` and `branch_column` give a unit seed and prove the scaled identity for the whole column. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchGroup`](Fillings/GaussianFillingBranchGroup.lean) | Branching | Theorems `transformed_byGroup` and `projected_branch` show that the transformation respects repeated inputs and the action can be applied after projecting the seed. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingActionGrid`](Fillings/TerminalFillingActionGrid.lean) | Filling polynomials | Derives the scalar grid expansion from the actual Cauchy–Binet column actions, their ranges and their matching factor codes. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingCoefficientReading`](Fillings/TerminalFillingCoefficientReading.lean) | Filling polynomials | Reads the literal coefficient table in increasing degree order, including every zero beyond a filling buffer. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingDeterminantReading`](Fillings/TerminalFillingDeterminantReading.lean) | Filling polynomials | Reads the original coded coefficient table as the Kronecker specialization of actual products of variable minors, and transfers independence to its rows. |

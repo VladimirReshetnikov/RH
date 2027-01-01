@@ -1,6 +1,6 @@
 # `Combinatorics` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 214 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 215 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -196,6 +196,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Combinatorics/OccupancyDegree`](OccupancyDegree.lean) | Occupancy | Theorems `initial_column` and `initial_total` count initial segments by interchanging column heights and row occupancies. |
 | [`Combinatorics/OccupancyTranspose`](OccupancyTranspose.lean) | Occupancy | Theorems `transpose_bit` and `transpose_twice` transpose a nonincreasing row profile inside a bounded rectangle and read the original lengths back. |
 | [`Combinatorics/OccupancyInterlacing`](OccupancyInterlacing.lean) | Occupancy | Theorems `transpose_interlaced` and `three_interlaced` show that interlacing changes column heights by at most one and is preserved across three blocks. |
+| [`Combinatorics/HookProduct`](HookProduct.lean) | Young diagrams | Theorems `positive`, `bound` and `copies_bound` bound the hook product for a multiplicity table and any positive number of identical diagrams by a power of the total box budget. |
 | [`Combinatorics/OccupancyShift`](OccupancyShift.lean) | Occupancy | Theorems `transpose_full` and `transpose_shift` identify the columns of a profile after adding the same number of boxes to every row. |
 | [`Combinatorics/OccupancyBlocks`](OccupancyBlocks.lean) | Occupancy | Theorems `three_prepend` and `three_width` apply the profile hypotheses to any of three consecutive blocks. |
 | [`Combinatorics/WeightedTests/BlockFiberMass`](WeightedTests/BlockFiberMass.lean) | Finite sums | Theorems `quotient_covers` and `mass_block` identify a fiber of the quotient map with one block of consecutive indices. |

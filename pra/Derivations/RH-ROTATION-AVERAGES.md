@@ -4316,9 +4316,9 @@ A bit comparing the two heights
 [the mask and its output width](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchMask.lean) can be computed at the
 query. This checks the shape. The
 [integral branching map](../../grh/Lean/grh/src/Lib/GLn/Branching/IntegralMap.lean)
-also acts on a Weyl subspace. Comparing it with the adjoint on
-the full filling spaces still requires the subspace argument
-and the hook and sign factors. For the separate scalar factor,
+acts on a Weyl subspace. We now project the adjoint onto
+the span of the target flags and include a hook multiplier.
+The integral comparison remains open. For the separate scalar factor,
 [the exponent comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchNormalization.lean) gives $u\le d$ and hence
 $N^d=N^{d-u}N^u$ with the coded degree $d$ and allowance $u$.
 
@@ -4331,9 +4331,9 @@ computes $N^v p^d/N^d$. Its
 Consequently [both signs meet the projection bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchExactGain.lean).
 
 The ordinary response theorem now sets the trace row count to
-the computed lower width. It uses the chosen mask and this
-Gaussian scalar, so it needs neither a supplied dimension equality
-nor a denominator inequality. For the prescribed source and
+the computed lower width. It uses the chosen mask, the target
+projection, the hook multiplier and this Gaussian scalar. The
+dimension equality and denominator inequality are derived internally. For the prescribed source and
 complete frame lists, the remaining estimate in that theorem is
 the entrywise comparison. Applying it to the intended kernel
 still requires the correct sign at each embedding, the integral
@@ -4382,8 +4382,55 @@ $(v_j,a_j)$ for $0\le j\le m$. Put $w_j=a_0v_j-a_jv_0$ for $j>0$.
 and [last-row expansion](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/GaussianDroppedMinor.lean)
 give $a_0^m\det A=(-1)^m a_0\det[w_1,\ldots,w_m]$, including
 $a_0=0$ and $m=0$. This is the local determinant identity for a
-shortened column. The product identity and the lattice
-denominator bound still require proof.
+shortened column.
+
+**The projected column.** Consider one place, with input columns
+$(v_j,a_j)$ and pivot $a_0$. Use $v_0,w_1,\ldots,w_{m-1}$ as
+the columns of the smaller matrix $T$. For a column of upper
+height $H$ and lower height $h$, the
+[minor calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchTransform.lean)
+has two cases.
+
+| Height | Columns of $T$ used | Multiplier |
+| --- | --- | --- |
+| $H=h$ | $0,\ldots,h-1$ | $1$ |
+| $H=h+1$ | $1,\ldots,h$ | $(-1)^h a_0$ |
+
+Multiply each original minor by $a_0^{\max(H-1,0)}$ before applying
+this table. The [room condition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchRoom.lean)
+ensures the selected columns exist. An empty selection gives the
+unit determinant. Let $C(X)$ be the product of the clearing powers
+over all columns and places, and $J(X)$ the product of the multipliers.
+[Multiplying the identities](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchProduct.lean)
+gives the same two scalars for every coordinate.
+
+Write $E$ for the embedding of lower fillings into upper fillings,
+$V(X)$ for the upper flag vector, $P$ for the
+[projection used at the target](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchFlag.lean)
+and $S$ for the [unit vector](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchSeed.lean)
+specified by the table. The [adjoint](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchAdjoint.lean)
+reads exactly the extended fillings. Elimination uses the same
+matrix for all columns at a given place, so $P$
+[commutes with the lower action](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchGroup.lean)
+$\rho(T)$. For the signed restriction $R=zcPE^*$ we obtain the
+[cleared identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchColumn.lean)
+
+$$ C(X) R V(X) = J(X) \rho(T) (zcPS). $$
+
+This holds even when a pivot vanishes. In that case the identity
+alone need not determine $R V(X)$.
+
+The proposed $c$ is the [hook product](Lean/IPRADerivations/Combinatorics/HookProduct.lean)
+for the target after deleting its first $k-1$ rows, multiplied
+over all places. [Successive row differences](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchHookProfile.lean)
+give the column multiplicities. The [cost estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchHook.lean)
+covers $c^2$, so the [projected map](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchCompression.lean)
+fits the original gain budget. It remains to prove that $cPS$ lies in
+the required integral lattice, pass from the cleared formula to integral
+coefficients on the source, and identify the signed normalization with
+the intended branching map. The [reference argument](../../grh/Lean/grh/src/Lib/GLn/SchurModule/WeylKernel.lean)
+defines its scalar by a Fock pairing. Equality with the combinatorial
+hook product is still open in this development.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

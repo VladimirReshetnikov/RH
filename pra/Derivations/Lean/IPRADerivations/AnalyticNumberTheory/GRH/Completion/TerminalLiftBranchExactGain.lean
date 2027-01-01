@@ -1,12 +1,13 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftBranchMask
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftBranchCompression
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftBranchOperator
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftBranchScalar
 
 /-! # Projection with the exact Gaussian factor
 
-Compute the adjoint from the two diagrams. Only the sign of the
-imaginary part of the prime factor depends on the observation.
-The same output bound works for both choices. -/
+Project the adjoint onto the labelled coefficient span and
+multiply by the hook product. Only the sign of the imaginary
+part of the prime factor depends on the observation. The same
+output bound works for both choices. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2600000
@@ -17,14 +18,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLiftBranchCost
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.IntervalBranch (below subst_below of_lt of_le)
-open GaussianMatrixEnergy (initialDim squaredGain subst_squaredGain squaredGain_adjoint_ceiling)
+open GaussianMatrixEnergy (initialDim squaredGain subst_squaredGain)
 open PrimeRemainderAdmissibleRanks (nearRank)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPrincipalLevel (cutoffWithPrincipal)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open RationalArgmin (rationalLE_congr reflexive)
-open SpreadCodedMatrixAlgebra (matScale)
-open SpreadOrthogonalProjector (adjoint)
 open TerminalGainArchActualPrice (meshFloor)
 open TerminalGramProducer (ratio)
 open TerminalLiftCredit (adjusted levelWidth widthProgram queryReader)
@@ -38,10 +36,7 @@ open TerminalTraceGram (Data)
 variable {Γ : List (Fm PTm 1)} (s : Inputs) (x t I : PTm 1)
 
 def restriction (ε : PTm 1) :=
-  let m := levelWidth s x t (nearRank x)
-  let mask := chosenMask s x t
-  let k := lowerWidth s x t mask
-  matScale (branchScalar s x t I ε) (adjoint (branchMap s x t mask) m k) k m
+  compression s x t (branchHook s x) (branchScalar s x t I ε)
 
 def signedProjection (ε : PTm 2) :=
   below ε one (outputReader (restriction s x t I zero)) (outputReader (restriction s x t I one))
@@ -82,10 +77,9 @@ theorem restriction_gain (ε : PTm 1)
   intro p J
   have price := output_price s x t B I K L v _ srcF srcG six large hB mesh clocks (le_refl _)
   have norm := branchScalar_norm s x t I ε srcF srcG six large orig cert
-  have width := chosen_width s x t srcF srcG (le_trans (le_add_right _ _) large)
-  ipra_rw [width] using [subst_squaredGain]
-  exact squaredGain_adjoint_ceiling price.andE₁ price.andE₂ (branch_gram s x t (chosenMask s x t))
-    (rationalLE_congr norm.eqSymm (.eqRefl _) (reflexive _))
+  have hook := hook_expense s x t B srcF srcG six large hB
+  exact compression_gain s x t srcF srcG (le_trans (le_add_right _ _) large)
+    price.andE₁ price.andE₂ hook.andE₂ norm
 
 theorem signed_gain (ε : PTm 2)
     (W τ a i j h U : PTm 1) (d : Data 1) (A T : PTm 1)
