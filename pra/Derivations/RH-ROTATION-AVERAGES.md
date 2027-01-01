@@ -4818,6 +4818,27 @@ vanishes everywhere, so every coefficient of the difference vanishes.
 recovers the actual table used by $P$. This route never divides
 by the determinant of a singular input.
 
+**Full-column extensions.** Let $J$ embed the old row basis in
+the new one by inserting initial selectors at the front of each
+block. Assume each inserted column has height equal to the old
+dimension and the remaining columns align. Write $X'$ for the
+group inputs padded by zeros. The
+[extension theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingExtensionSpan.lean)
+proves
+$$
+V_E(X')=w(X)J V_D(X),\qquad QJP=JP.
+$$
+Here $P,Q$ are the original flag projections and $w(X)$ multiplies
+one group determinant for each inserted column. The
+[minor calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingShiftedProduct.lean)
+computes the adjoint pullback. Applied to the Gram inputs, it gives
+[the same squared norm](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingExtensionGram.lean)
+on both sides, since the weight becomes $\overline{w(X)}w(X)$.
+The isometry then gives equality of the vectors. Cancel $w(X)$ on
+nonsingular inputs and apply the regular input test to obtain the
+second identity on the full space. The proof also covers an empty
+insertion and arbitrary growth of the ambient dimension.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

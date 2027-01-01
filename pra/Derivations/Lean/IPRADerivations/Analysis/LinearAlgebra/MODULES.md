@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,692 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,704 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -954,6 +954,18 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingRadixSpan`](Fillings/GaussianFillingRadixSpan.lean) | Flag vectors | Theorems `radix_power`, `radix_span` and `radix_transfer` recover the ordinary flag columns after proving an image identity at a larger radix. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingGroupPowerSpan`](Fillings/GaussianFillingGroupPowerSpan.lean) | Flag vectors | Theorems `group_flag_table` and `group_flag_projection` turn a guarded identity on grouped power inputs into one on the actual flag projector. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingRegularSpan`](Fillings/GaussianFillingRegularSpan.lean) | Flag vectors | Theorem `regular_projection` proves the image identity on the full projected space from its restriction to inputs with nonzero determinant product. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianZeroPadding`](Matrices/GaussianZeroPadding.lean) | Matrix operations | Theorems `pad_at`, `pad_row`, `pad_column` and `gram_pad` preserve the old square in a matrix and its Gram matrix after zero extension. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingExtensionMinor`](Fillings/GaussianFillingExtensionMinor.lean) | Fillings | Theorems `minor_grow`, `minor_full` and `factor_empty` evaluate copied, full and empty minors in an enlarged square. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingShiftedSlots`](Fillings/GaussianFillingShiftedSlots.lean) | Fillings | Theorems `copied_group` and `missed` identify the group of each copied slot and show that only empty columns can be lost. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingShiftedFactor`](Fillings/GaussianFillingShiftedFactor.lean) | Fillings | Theorems `new_factor` and `copied_factor` read the old determinant at the front and the old selected minor after the shift. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingExtensionWeight`](Fillings/GaussianFillingExtensionWeight.lean) | Fillings | Theorems `weight_gram` and `weight_nonzero_of_product` compute the determinant weight on Gram matrices and show that it is nonzero for nonsingular inputs. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingExtensionPadding`](Fillings/GaussianFillingExtensionPadding.lean) | Fillings | Theorems `pad_corners` and `gram_corners` identify the old blocks of the padded group inputs and of their Gram matrices. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingCopiedProduct`](Fillings/GaussianFillingCopiedProduct.lean) | Fillings | Theorem `copied_product` computes the product over the copied slots even when some old columns are lost at block boundaries. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingShiftedProduct`](Fillings/GaussianFillingShiftedProduct.lean) | Fillings | Theorem `shifted_value` factors the enlarged filling value as the old value times the common determinant weight. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingExtensionVector`](Fillings/GaussianFillingExtensionVector.lean) | Fillings | Theorem `pullback` computes the adjoint embedding on a padded flag vector. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingExtensionGram`](Fillings/GaussianFillingExtensionGram.lean) | Fillings | Theorems `extend_initial` and `extension_gram` identify the extended initial selectors and the squared norm of the padded vector. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingExtensionSpan`](Fillings/GaussianFillingExtensionSpan.lean) | Fillings | Theorems `extension_lift`, `regular_fixed` and `extension_carries` prove the determinant identity on flag vectors and the inclusion of the full projected spaces. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBlockFront`](Fillings/GaussianFillingBlockFront.lean) | Fillings | Theorems `empty_front`, `three_front` and `diagram_carries` apply the inclusion to three row profiles with a common increment and to a pure change of dimension. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianScaledFixed`](Matrices/GaussianScaledFixed.lean) | Matrix operations | Theorem `fixed_of_scale` transfers a fixed point across a scaled column equality when the factor on the new column is nonzero. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchPivot`](Fillings/GaussianFillingBranchPivot.lean) | Fillings | Theorems `power_pivot_at` and `clearingProduct_nonzero` read each pivot as a power of the parameter and justify cancellation on the punctured power curve. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingTailAction`](Fillings/GaussianFillingTailAction.lean) | Fillings | Theorems `tail_minor` and `tail_action` turn the action on a branch seed into an ordinary flag vector by reading the input one column later in the case where every positive column lost a box. |
