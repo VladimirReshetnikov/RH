@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,712 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,713 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -864,6 +864,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingIsometry`](Fillings/GaussianFillingIsometry.lean) | Selected minors | Theorems `inclusion_gram` and `squaredGain_inclusion` treat arbitrary lists of extensions and unitary component matrices. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingEmbedding`](Fillings/GaussianFillingEmbedding.lean) | Selected minors | Theorems `embedding_gram` and `embedding_gain` give an explicit isometry between the two retained filling spaces. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingEmbeddingIntegral`](Fillings/GaussianFillingEmbeddingIntegral.lean) | Selected minors | Theorem `embedding_integer` proves integrality of every entry of a compatible filling inclusion. |
+| [`Analysis/LinearAlgebra/Fillings/FillingCountDyadic`](Fillings/FillingCountDyadic.lean) | Selected minors | Theorems `total_height_le`, `retained_count_dyadic` and `diagram_dyadic` bound the number of retained fillings by a power of two using the dimension, column height and number of slots. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingRestriction`](Fillings/GaussianFillingRestriction.lean) | Selected minors | Theorem `operator_restriction` computes the product with an identity action on any list of valid inputs. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingEmbeddedAction`](Fillings/GaussianFillingEmbeddedAction.lean) | Selected minors | Theorem `operator_embedding` computes the rectangular action directly on extended input fillings. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingEmbeddedColumns`](Fillings/GaussianFillingEmbeddedColumns.lean) | Selected minors | Theorems `embedded_selection` and `embedded_matrix_eq` show that the extended fillings use only columns below the source dimension. |

@@ -5017,12 +5017,19 @@ chooses the prefix before asking for the libraries. It leaves open
 the construction of their entries, the signed estimates and the
 fixed determinant tests described above.
 
-**Size and generator tests.** Only three dyadic upper bounds remain
+**Size and generator tests.** Only two dyadic upper bounds remain
 in the [size test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolSize.lean).
-These concern the number of rows, the entry budget and the height of
-the filling matrix. The marking search bounds the number of coordinates
+These concern the entry budget and the height of the filling matrix.
+The marking search bounds the number of coordinates
 by the number of rows. The entry budget includes the group order. The
 weight base covers the exponent in the bound on the number of classes.
+
+The [number of retained fillings](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/FillingCountDyadic.lean)
+is at most $2^{q^2 d}$ for $d$ slots of dimension and height at most $q$.
+For the [target diagram](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftTargetCount.lean)
+the square of the final rank is at most the far cutoff. The number of
+slots is twice the number of weight units. This proves the row bound
+independently of the polynomial data.
 
 One generator option uses a [factored conductor](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorGenerator.lean).
 Remove the leading one from the cyclotomic polynomial. The norm of the

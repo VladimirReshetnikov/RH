@@ -69,7 +69,7 @@ theorem cyclotomic_live (h : Conductor M z P) :
 theorem cyclotomic_fixed (h : Conductor M z P) :
     let p := a.cyclotomic P
     let f := (p.input q b).field
-    le one p.support ∈ theory M z → p.threeSizes q b ∈ theory M z →
+    le one p.support ∈ theory M z → p.heightTests q b ∈ theory M z →
     p.fees q b ∈ theory M z → neg (zeroAt f.D f.degree) ∈ theory M z →
     p.places q b (theory M z) → p.fixedTests q b M z := by
   intro p f hs sizes fees gram places

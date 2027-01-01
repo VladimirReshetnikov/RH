@@ -1,11 +1,12 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPoolChart
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftTargetCount
 
-/-! # Three size checks for polynomial plans
+/-! # Two height checks for polynomial plans
 
 The computed row selection has at most as many columns as rows.
 The class count fits the weight base, and the entry budget already
-includes the group order. This leaves the row count, the entry
-budget and the height of the selected filling. -/
+includes the group order. The diagram bounds the row count, leaving
+the entry budget and the height of the selected filling. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 4800000
@@ -23,7 +24,7 @@ open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrincipalSlots (groupSize)
 open TerminalDeterminantProduct (two_le_factor directRoom)
 open TerminalGainCofinalSource (data geometry placeCount_positive)
-open TerminalLiftBranchCost (paired_target_count target_full)
+open TerminalLiftBranchCost (paired_target_count target_full target_width_room)
 open TerminalLiftKernel.Program (classes)
 open TerminalLongFormBudget (rankFactor)
 open TerminalRateAccount (units)
@@ -40,10 +41,8 @@ theorem class_room (q : Request) (m : PTm 1) :
   let X := cutoffCoordinate
   let B := succ m
   let o := data S X t B zero
-  have guard : Δ ⊢[PRAAx] q.supplyGuard q.tailOrder := Prf.hyp0
   have src := q.supply_sources q.tailOrder
-  have large : Δ ⊢[PRAAx] le (cutoffWithPlaces S t) X :=
-    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) guard.andE₂.andE₂)
+  have large := q.supply_large q.tailOrder
   have hs := geometry S X t B zero src.andE₁ src.andE₂ large (Common.one_le_succ m)
   have hx : Δ ⊢[PRAAx] le one X := le_trans (by ipra_le!) hs.andE₁
   have hb : Δ ⊢[PRAAx] le (pw X (num 30)) o.base :=
@@ -59,28 +58,36 @@ theorem class_room (q : Request) (m : PTm 1) :
 
 variable (a : PoolPlan) (q : Request) (b : PTm 1)
 
-def threeSizes :=
-  let d := a.rows q b
+theorem row_room :
+    [q.supplyGuard q.tailOrder] ⊢[PRAAx] le (a.rows q b).rows
+      (pw two (directRoom q.movingInputs (movingOrder q.tailOrder) (succ a.grid))) := by
+  have supply : [q.supplyGuard q.tailOrder] ⊢[PRAAx] q.supplyGuard q.tailOrder := Prf.hyp0
+  have src := q.supply_sources q.tailOrder
+  exact target_width_room q.movingInputs (movingOrder q.tailOrder) _ src.andE₁ src.andE₂ (modulus_six q)
+    (le_trans (le_add_right _ _) supply.andE₂.andE₂) (Common.one_le_succ a.grid)
+
+def heightTests :=
   let h := a.heights q b
   let cap := pw two (directRoom q.movingInputs (movingOrder q.tailOrder) (succ a.grid))
-  le d.rows cap ⋏ le h.entries cap ⋏ le h.filling cap
+  le h.entries cap ⋏ le h.filling cap
 
-theorem sizes_of_three (gen : Generated M z) (hx : dominatesAt M z (var 0))
+theorem sizes_of_heights (gen : Generated M z) (hx : dominatesAt M z (var 0))
     (hb : le one b ∈ theory M z) (guard : q.supplyGuard q.tailOrder ∈ theory M z)
-    (checks : a.threeSizes q b ∈ theory M z) : a.sizes q b ∈ theory M z := by
+    (checks : a.heightTests q b ∈ theory M z) : a.sizes q b ∈ theory M z := by
   let S := q.movingInputs
   let t := movingOrder q.tailOrder
   have h := (hx.row_count_of_occupied gen (hx.rank_family.occupied_of_positive hb)).2
   rw [inst1_var] at h
   have budget := of_derivation (ipra_uses [guard]) (class_room q a.grid)
-  ipra_derive [checks,h,budget]
+  have rows := of_derivation (ipra_uses [guard]) (a.row_room q b)
+  ipra_derive [checks,h,budget,rows]
   have dim := le_congr (.eqRefl _) (paired_target_count S cutoffCoordinate t)
     (target_full (Γ := []) S cutoffCoordinate t).andE₁
-  refine .andI checks.andE₁ (.andI (le_trans h budget) (.andI (le_trans dim.ofNil checks.andE₁)
-    (.andI ?_ checks.andE₂)))
-  exact le_trans (le_add_right (groupSize (var 0)) _) checks.andE₂.andE₁
+  refine .andI rows (.andI (le_trans h budget) (.andI (le_trans dim.ofNil rows) (.andI ?_ checks)))
+  exact le_trans (le_add_right (groupSize (var 0)) _) checks.andE₁
 
 #print axioms class_room
-#print axioms sizes_of_three
+#print axioms row_room
+#print axioms sizes_of_heights
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded.TranslatedTable.PoolPlan

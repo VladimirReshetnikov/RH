@@ -43,7 +43,7 @@ def fixedTests (M : PRAModel) (z : M.V) :=
   let Ω := theory M z
   integers a.polynomial (succ a.degreeIndex) ∈ Ω ∧
   TerminalEulerRank.test a.polynomial (succ a.degreeIndex) ∈ Ω ∧
-  le one a.support ∈ Ω ∧ a.threeSizes q b ∈ Ω ∧ a.fees q b ∈ Ω ∧ a.live q b ∈ Ω ∧
+  le one a.support ∈ Ω ∧ a.heightTests q b ∈ Ω ∧ a.fees q b ∈ Ω ∧ a.live q b ∈ Ω ∧
   a.places q b Ω
 
 def tests (M : PRAModel) (z : M.V) :=
@@ -63,7 +63,7 @@ theorem lift (gen : Generated M z) (hx : dominatesAt M z (var 0))
   obtain ⟨⟨int,valid,hs,bounds,cost,nz,localTests⟩,f,extra,refinement,l,u⟩ := checks
   have occupied := hx.rank_family.occupied_of_positive hb
   have arch := a.height_of_samples q b extra refinement f gen hx occupied hN guard
-    int valid hs l u (a.sizes_of_three q b gen hx hb guard bounds) cost nz
+    int valid hs l u (a.sizes_of_heights q b gen hx hb guard bounds) cost nz
   exact ⟨succ a.grid,a.value q b,a.rank q b,(a.rows q b).columns,w.maps.width,T,
     (a.input q b).chart (a.rank q b),ranks.1,ranks.2.1,ranks.2.2.1,ranks.2.2.2.1,ranks.2.2.2.2.1,
     of_derivation .nil (Common.one_le_succ a.degreeIndex),ranks.2.2.2.2.2.1,ranks.2.2.2.2.2.2.1,
