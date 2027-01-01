@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,661 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,673 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1025,6 +1025,18 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingUniformFibres`](Fillings/GaussianFillingUniformFibres.lean) | Fillings | Theorems `uniform_listed` and `uniform_member` identify the consecutive block of row numbers with a given group. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingHeightWord`](Fillings/GaussianFillingHeightWord.lean) | Fillings | Theorems `diagramOrdinal_lt` and `diagramOrdinal_at` bound the ordinal of the column heights and recover every height from it. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingPairedPrefix`](Fillings/GaussianFillingPairedPrefix.lean) | Fillings | Theorems `paired_prefix` and `paired_initial` identify the paired matrix labels and the initial column selector of each slot. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianColumnTransfer`](Matrices/GaussianColumnTransfer.lean) | Matrix operations | Theorems `integer_image` and `fixed_image` transfer integrality and membership in a column span along a change of generators. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianReindexedPowerColumns`](Matrices/GaussianReindexedPowerColumns.lean) | Matrix operations | Theorem `reindexed_coefficients` compares polynomial coefficient tables by padding the power columns and selecting the reindexed exponents. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingReindexedPowers`](Fillings/GaussianFillingReindexedPowers.lean) | Fillings | Theorem `monomial_reindexed_column` evaluates a column of Kronecker monomials by weighted sums of the exponent digits. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingRelabel`](Fillings/GaussianFillingRelabel.lean) | Fillings | Theorems `relabel_integer` and `relabel_coefficients` give an integer change of coefficient columns for a relabelling of variables. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingLabelMap`](Fillings/GaussianFillingLabelMap.lean) | Fillings | Theorem `labelMap_at` reads a change of variable names at a given slot and cell. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingLabelPowers`](Fillings/GaussianFillingLabelPowers.lean) | Fillings | Theorem `label_samples` expresses power samples on one diagram by relabelling the input variables on another. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingLabelTransfer`](Fillings/GaussianFillingLabelTransfer.lean) | Fillings | Theorems `labelTransfer_integer` and `flag_relabel` realize a change of labels by an integer matrix on flag coefficients. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingLabelConversion`](Fillings/GaussianFillingLabelConversion.lean) | Fillings | Theorems `pairedFromFlat_at` and `flatFromPaired_at` evaluate both conversions between consecutive and paired labels. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingLabelCorrespondence`](Fillings/GaussianFillingLabelCorrespondence.lean) | Fillings | Theorems `pairedFromFlat_map` and `flatFromPaired_map` verify the conversions on every assigned slot. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingSelectedRange`](Fillings/GaussianFillingSelectedRange.lean) | Fillings | Theorems `selected_range` and `retained_range` propagate cell label bounds through selection and retention. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingPairedRange`](Fillings/GaussianFillingPairedRange.lean) | Fillings | Theorem `paired_range` bounds paired labels throughout the retained fillings. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingPairedTransfer`](Fillings/GaussianFillingPairedTransfer.lean) | Fillings | Theorems `paired_integer_image` and `paired_fixed_image` transport integral images and fixed columns from consecutive to paired labels. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingActionGrid`](Fillings/TerminalFillingActionGrid.lean) | Filling polynomials | Derives the scalar grid expansion from the actual Cauchy–Binet column actions, their ranges and their matching factor codes. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingCoefficientReading`](Fillings/TerminalFillingCoefficientReading.lean) | Filling polynomials | Reads the literal coefficient table in increasing degree order, including every zero beyond a filling buffer. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingDeterminantReading`](Fillings/TerminalFillingDeterminantReading.lean) | Filling polynomials | Reads the original coded coefficient table as the Kronecker specialization of actual products of variable minors, and transfers independence to its rows. |

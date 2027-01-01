@@ -21,8 +21,7 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalMatrixFiniteSums (scalarFields)
 open SpreadMassFibers (covers)
-open TerminalFillingDiagramFactors (decoded_column_of_shape)
-open TerminalFillingDiagramRows (decodedFilling decoded_filling_at subst_decodedFilling same_shape_at)
+open TerminalFillingDiagramRows (decodedFilling same_shape_at)
 open TerminalFillingProductAction (dimension subst_dimension height sameColumnShape fillingValid
   retainedFillingCount subst_retainedFillingCount)
 
@@ -86,11 +85,8 @@ theorem paired_columns (g : PTm 2) (D d R y : PTm n) :
     (sequence (pairedTable g) d' (pairT D' (pairT R' y'))) zero (columns D' d') (columns D' d') 3 hk)
 
 theorem paired_decoded (hi : Γ ⊢[PRAAx] lt i (retainedFillingCount (paired g D d R y) d)) :
-    Γ ⊢[PRAAx] decodedFilling (paired g D d R y) d i ≐ decodedFilling D d i := by
-  refine packed_vectors_eq_of_entries d _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
-  ipra_enter [hk] with [hi] using [subst_decodedFilling,subst_paired,subst_entry,subst_retainedFillingCount]
-  exact (decoded_filling_at _ _ _ _ hk).eqTrans
-    (decoded_column_of_shape _ _ _ _ _ (paired_shape g _ _ _ _) hi hk)
+    Γ ⊢[PRAAx] decodedFilling (paired g D d R y) d i ≐ decodedFilling D d i :=
+  shape_decoded (paired_shape g _ _ _ _) hi
 
 theorem paired_at (g : PTm 2) (R y : PTm n) (hk : Γ ⊢[PRAAx] lt k d)
     (hi : Γ ⊢[PRAAx] lt i (dimension (entry D k))) (hj : Γ ⊢[PRAAx] lt j (dimension (entry D k))) :

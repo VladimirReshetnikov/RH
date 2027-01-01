@@ -22,9 +22,10 @@ open GaussianRationalValueEquality (equal_values_of_recode_equal subst_valueEqua
 open GaussianScalarDeterminant (scalarCellsEqual scalarRowEqual)
 open GaussianTranslatedNonconstant (recode_congr)
 open SpreadMassFibers (covers subst_covers)
+open SpreadMatrixTrace (same row)
 open TerminalFillingDiagramRows (decoded_valid same_shape_at increasingFillings diagramPolynomials)
 open TerminalFillingProductAction (dimension subst_dimension fillingValid sameColumnShape
-  subst_sameColumnShape retainedFillingCount)
+  subst_sameColumnShape retainedFillingCount subst_retainedFillingCount subst_fillingValid retained_count_of_shape)
 open TerminalNullFrame.MinorSubst (fillingValue minor_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {D E d M y i j : PTm n} {g : PTm 2}
@@ -48,13 +49,31 @@ theorem labelled_operator (g : PTm 2) (E M y A : PTm n)
   ipra_rw [labelled_decoded ki,labelled_decoded kj] using [subst_value]
   exact value_of_shape _ _ _ (labelled_shape g D E d M y)
 
+theorem shape_vector_at (A : PTm n) (hs : Γ ⊢[PRAAx] sameColumnShape D E d)
+    (hc : Γ ⊢[PRAAx] columns D d ≐ columns E d)
+    (hi : Γ ⊢[PRAAx] lt i (retainedFillingCount D d)) :
+    Γ ⊢[PRAAx] cell (vector D A d) i zero ≐ cell (vector E A d) i zero := by
+  have kept := lt_congr (.eqRefl _) (retained_count_of_shape D E d hs) hi
+  refine ipra_chain [vector_at D A d hi,?_,← vector_at E A d kept]
+  ipra_rw [shape_decoded hs hi,hc] using [subst_value]
+  exact value_of_shape _ _ _ hs
+
+theorem shape_vector {A B : PTm n} (hd : Γ ⊢[PRAAx] fillingValid D d)
+    (hs : Γ ⊢[PRAAx] sameColumnShape D E d) (hc : Γ ⊢[PRAAx] columns D d ≐ columns E d)
+    (h : Γ ⊢[PRAAx] sameValues D A B d) :
+    Γ ⊢[PRAAx] same (vector D A d) (vector E B d) (retainedFillingCount D d) one := by
+  unfold same row
+  ipra_enter [hi,hj] with [hd,hs,hc,h] using [subst_fillingValid,subst_sameColumnShape,
+    subst_columns,subst_sameValues,subst_vector,subst_retainedFillingCount,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hj] using [subst_cell]
+  exact ipra_chain [vector_at _ _ _ hi,value_equal h (decoded_valid _ _ _ hd) (columns_valid _ _ hd),
+    ← vector_at _ _ _ hi,shape_vector_at _ hs hc hi]
+
 theorem labelled_vector (g : PTm 2) (E M y A : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (retainedFillingCount D d)) :
-    Γ ⊢[PRAAx] cell (vector (labelled g D E d M y) A d) i zero ≐ cell (vector D A d) i zero := by
-  have kept := lt_congr (.eqRefl _) (labelled_count g D E d M y).eqSymm hi
-  refine (vector_at (labelled g D E d M y) A d kept).eqTrans (Prf.eqTrans ?_ (vector_at D A d hi).eqSymm)
-  ipra_rw [labelled_decoded kept,labelled_columns g D E d M y] using [subst_value]
-  exact value_of_shape _ _ _ (labelled_shape g D E d M y)
+    Γ ⊢[PRAAx] cell (vector (labelled g D E d M y) A d) i zero ≐ cell (vector D A d) i zero :=
+  shape_vector_at A (labelled_shape g D E d M y) (labelled_columns g D E d M y)
+    (lt_congr (.eqRefl _) (labelled_count g D E d M y).eqSymm hi)
 
 private theorem matched (W : PTm n) {k : PTm n}
     (c : Γ ⊢[PRAAx] covers g d M y) (h : Γ ⊢[PRAAx] assignedDimensions g D E d y)
@@ -96,6 +115,8 @@ theorem labelled_value (W : PTm n) (hd : Γ ⊢[PRAAx] fillingValid D d)
 
 #print axioms value_of_shape
 #print axioms labelled_operator
+#print axioms shape_vector_at
+#print axioms shape_vector
 #print axioms labelled_vector
 #print axioms labelled_same
 #print axioms labelled_samples

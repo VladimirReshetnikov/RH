@@ -53,22 +53,27 @@ theorem flag_value (w : PTm n) (hd : Γ ⊢[PRAAx] fillingValid D d)
     labels (le_congr h.eqSymm (.eqRefl _) (le_succ_self _))
     (degree_le_list_horizon _ _ _ _ _ hi)
 
+theorem flag_in_span (w : PTm n) (hd : Γ ⊢[PRAAx] fillingValid D d)
+    (h : Γ ⊢[PRAAx] labelBounds D d M) :
+    let m := retainedFillingCount D d
+    Γ ⊢[PRAAx] same (samples D w d)
+      (rightMap (flagTable D d) (flagMonomials D w d M) m (succ (flagDegree D d)) one) m one := by
+  dsimp only [same,row]
+  ipra_enter [hi,hj] with [hd,h] using [subst_fillingValid,subst_labelBounds,subst_cell,subst_samples,
+    subst_rightMap,subst_flagTable,subst_flagMonomials,subst_retainedFillingCount,subst_flagDegree]
+  ipra_rw [Order.eq_zero_of_lt_one hj] using [subst_cell]
+  exact flag_value _ hd hi (retained_range hd h hi)
+
 theorem labelled_in_span (w : PTm n) (hd : Γ ⊢[PRAAx] fillingValid D d)
     (c : Γ ⊢[PRAAx] covers g d M y) (h : Γ ⊢[PRAAx] assignedDimensions g D E d y) :
     let L := labelled g D E d M y
     let r := retainedFillingCount L d
     let X := flagMonomials L w d (coordinateCount E M)
-    Γ ⊢[PRAAx] same (samples L w d) (rightMap (flagTable L d) X r (succ (flagDegree L d)) one) r one := by
-  dsimp only
-  unfold same row
-  ipra_enter [hi,hj] with [hd,c,h] using [subst_covers,subst_assignedDimensions,subst_fillingValid,
-    subst_cell,subst_samples,subst_labelled,subst_rightMap,subst_flagTable,subst_flagMonomials,
-    subst_coordinateCount,subst_retainedFillingCount,subst_flagDegree]
-  ipra_rw [Order.eq_zero_of_lt_one hj] using [subst_cell]
-  have orig := lt_congr (.eqRefl _) (labelled_count g _ _ _ _ _) hi
-  exact flag_value _ (labelled_valid g _ _ _ hd) hi (labelled_range hd c h orig)
+    Γ ⊢[PRAAx] same (samples L w d) (rightMap (flagTable L d) X r (succ (flagDegree L d)) one) r one :=
+  flag_in_span w (labelled_valid g E M y hd) (labelled_bounds c h)
 
 #print axioms flag_value
+#print axioms flag_in_span
 #print axioms labelled_in_span
 
 end LeanProofs.IPRA.Analysis.GaussianFillingAction

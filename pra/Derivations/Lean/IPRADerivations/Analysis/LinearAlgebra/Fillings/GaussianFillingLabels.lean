@@ -24,7 +24,7 @@ open GaussianRationalMatrixFiniteSums (scalarFields subst_scalarFields)
 open SpreadMassFibers (covers subst_covers)
 open TerminalFillingDiagramFactors (decoded_column_of_shape)
 open TerminalFillingDiagramRows (decodedFilling decoded_filling_at subst_decodedFilling same_shape_at)
-open TerminalFillingProductAction (dimension subst_dimension sameColumnShape fillingValid
+open TerminalFillingProductAction (dimension subst_dimension sameColumnShape subst_sameColumnShape fillingValid
   retainedFillingCount subst_retainedFillingCount)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {D E d M y k i j p : PTm n} {g : PTm 2}
@@ -60,12 +60,17 @@ theorem labelled_columns (g : PTm 2) (D E d M y : PTm n) :
   exact (columns_at _ _ _ hk).eqTrans (field_at D' (coordinateLabels g E' d' M' y')
     zero (columns D' d') (columns D' d') 3 hk)
 
-theorem labelled_decoded (hi : Γ ⊢[PRAAx] lt i (retainedFillingCount (labelled g D E d M y) d)) :
-    Γ ⊢[PRAAx] decodedFilling (labelled g D E d M y) d i ≐ decodedFilling D d i := by
+theorem shape_decoded (hs : Γ ⊢[PRAAx] sameColumnShape D E d)
+    (hi : Γ ⊢[PRAAx] lt i (retainedFillingCount D d)) :
+    Γ ⊢[PRAAx] decodedFilling D d i ≐ decodedFilling E d i := by
   refine packed_vectors_eq_of_entries d _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
-  ipra_enter [hk] with [hi] using [subst_decodedFilling,subst_labelled,subst_entry,subst_retainedFillingCount]
-  exact (decoded_filling_at _ _ _ _ hk).eqTrans
-    (decoded_column_of_shape _ _ _ _ _ (labelled_shape g _ _ _ _ _) hi hk)
+  ipra_enter [hk] with [hs,hi] using [subst_sameColumnShape,subst_decodedFilling,
+    subst_entry,subst_retainedFillingCount]
+  exact (decoded_filling_at _ _ _ _ hk).eqTrans (decoded_column_of_shape _ _ _ _ _ hs hi hk)
+
+theorem labelled_decoded (hi : Γ ⊢[PRAAx] lt i (retainedFillingCount (labelled g D E d M y) d)) :
+    Γ ⊢[PRAAx] decodedFilling (labelled g D E d M y) d i ≐ decodedFilling D d i :=
+  shape_decoded (labelled_shape g _ _ _ _ _) hi
 
 theorem coordinateLabels_at (E : PTm n) (c : Γ ⊢[PRAAx] covers g d M y)
     (hk : Γ ⊢[PRAAx] lt k d) (hi : Γ ⊢[PRAAx] lt i (dimension (entry E (inst2 g k y))))
@@ -117,6 +122,7 @@ theorem labelled_evaluation_at (W : PTm n) (c : Γ ⊢[PRAAx] covers g d M y)
 #print axioms labelled_valid
 #print axioms labelled_count
 #print axioms labelled_columns
+#print axioms shape_decoded
 #print axioms labelled_decoded
 #print axioms coordinateLabels_at
 #print axioms labelled_at

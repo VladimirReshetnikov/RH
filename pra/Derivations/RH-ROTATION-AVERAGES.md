@@ -4690,9 +4690,25 @@ Together these data [satisfy the input conditions](Lean/IPRADerivations/Analytic
 of the search. Thus for a valid diagram produced by a row program,
 [`diagram_search`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SourceCoefficientReductionUniformSearch.lean)
 proves that the search on the paired copy returns valid marked rows
-and a passing integral certificate. To use these witnesses in the
-branching argument we still need to relate the coefficient tables
-for the two labellings.
+and a passing integral certificate.
+
+**Relabelling the coefficient tables.** Replace variable $i$ by
+$z^{t^{\rho(i)}}$. A monomial with multiplicities $e_i$ becomes
+$z^{\sum_i e_i t^{\rho(i)}}$. The
+[reindexing matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianReindexedPowerColumns.lean)
+adds the coefficients of all monomials that yield the same exponent.
+Padding the power columns before comparison allows the source and
+target tables to have different lengths.
+
+For diagrams with the same shape and column selectors,
+[`flag_relabel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingLabelTransfer.lean)
+gives the resulting integer matrix identity. The
+[two conversions](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingLabelCorrespondence.lean)
+between consecutive and paired labels apply this identity in
+opposite directions. On the [source side](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingPairedTransfer.lean),
+integrality on consecutive generators implies integrality on paired
+ones. On the target side, any columns fixed by the consecutive
+projection are fixed by the paired projection as well.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
