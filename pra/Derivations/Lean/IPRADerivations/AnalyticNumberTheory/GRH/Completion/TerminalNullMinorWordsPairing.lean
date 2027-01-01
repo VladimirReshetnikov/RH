@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorWordsFamily
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGridReverse
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingGridReverse
 
 /-! Matrix of pairings of columns. Transposing exchanges the two families, including rectangular tables. -/
 

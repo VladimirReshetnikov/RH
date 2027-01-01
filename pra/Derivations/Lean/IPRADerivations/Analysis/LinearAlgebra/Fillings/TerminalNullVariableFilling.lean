@@ -1,6 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVariableEmpty
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVariablePrefix
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullFillingColumns
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalNullVariableEmpty
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalNullVariablePrefix
 
 /-! Evaluate every labelled filling under a single bound on its total number of boxes. -/
 

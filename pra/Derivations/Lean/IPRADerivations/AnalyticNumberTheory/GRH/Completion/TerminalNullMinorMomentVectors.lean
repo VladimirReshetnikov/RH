@@ -17,7 +17,7 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open HeckeColengthResidueUnitSearch (coordinateVector coordinate_vector_at subst_coordinateVector)
 open TerminalFillingTraceLabelCounts (degreeCounts subst_degreeCounts)
 open private degree_counts_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingTraceLabelCounts
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingTraceLabelCounts
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

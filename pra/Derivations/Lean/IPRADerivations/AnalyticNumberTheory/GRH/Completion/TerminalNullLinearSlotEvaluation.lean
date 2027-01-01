@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLinearSlotPolynomial
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSubstPowers
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingPowerSpecialization
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSubstEvaluation
 
 /-! A row polynomial evaluated at z is the original finite linear form
 at the vector of Kronecker powers of z. -/

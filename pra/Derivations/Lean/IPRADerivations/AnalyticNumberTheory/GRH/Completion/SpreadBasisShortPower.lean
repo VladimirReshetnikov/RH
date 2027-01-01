@@ -23,8 +23,7 @@ open TerminalFillingProductAction (height subst_height)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalMetric (bounded)
 open GaussianCoefficientNameBounds (bounded_radius_mono_same)
-open private markingHeightBody from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalDiagramRadix
+open TerminalFillingTraceLabelCounts (forwardHeightBody)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -42,7 +41,7 @@ theorem power_step (F q j : PTm n) (hj : Γ ⊢[PRAAx] le (sndT (entry F j)) q)
     Γ ⊢[PRAAx] le (budget F (succ j)) (pw q (markingDegree F (succ j))) := by
   let m := sndT (entry F j)
   have degree : Γ ⊢[PRAAx] markingDegree F (succ j) ≐ markingDegree F j + m := by
-    simpa [markingDegree,m,markingHeightBody,inst2] using sum_succ' (Γ := Γ) markingHeightBody j F
+    simpa [markingDegree,m,forwardHeightBody,inst2] using sum_succ' (Γ := Γ) forwardHeightBody j F
   exact le_congr (Prf.eqTrans (by ipra_ring) (budget_step F j).eqSymm)
     ((congrPw (.eqRefl q) degree).eqTrans (pw_add _ _ _)).eqSymm
     (Common.mul_le_mul ih (le_trans (count_bound m) (pw_le_pw m hj)))
@@ -52,7 +51,7 @@ theorem power (F d q : PTm n) (h : Γ ⊢[PRAAx] small F d q) :
   ipra_qfind_upto d with (le (budget (Syn.shift F) (var 0))
     (pw (Syn.shift q) (markingDegree (Syn.shift F) (var 0)))) (le_QF _ _)
   · exact le_congr (prod_zero factor F).eqSymm
-      ((congrPw (.eqRefl q) (sum_zero markingHeightBody F)).eqTrans (pw_zero q)).eqSymm (le_refl one)
+      ((congrPw (.eqRefl q) (sum_zero forwardHeightBody F)).eqTrans (pw_zero q)).eqSymm (le_refl one)
   · ipra_step [ih,hj] with [h]
     exact power_step _ _ (var 0) (small_at _ _ _ _ h hj) ih
 

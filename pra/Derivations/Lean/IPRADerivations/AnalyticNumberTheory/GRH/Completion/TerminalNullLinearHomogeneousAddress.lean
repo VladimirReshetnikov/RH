@@ -18,7 +18,7 @@ open TerminalFillingKronecker (substitutedExponent)
 open TerminalFillingTraceLabelCounts (degreeCounts subst_degreeCounts)
 open private exponent_body_at from IPRADerivations.Foundations.KroneckerSubstitution
 open private degree_counts_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingTraceLabelCounts
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingTraceLabelCounts
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient subst_exponentCoefficient)
 open GaussianRationalHorner (canonical canonical_congr qmul_canonical qzero)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)

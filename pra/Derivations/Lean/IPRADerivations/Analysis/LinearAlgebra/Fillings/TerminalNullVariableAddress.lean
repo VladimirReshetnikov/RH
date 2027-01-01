@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVariableMinor
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalNullVariableMinor
 
 /-! Recover an exponent vector and its total degree at each nonzero filling or minor coefficient. -/
 

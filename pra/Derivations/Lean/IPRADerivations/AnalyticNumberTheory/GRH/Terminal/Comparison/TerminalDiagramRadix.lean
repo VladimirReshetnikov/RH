@@ -1,6 +1,7 @@
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingRadix
 import IPRADerivations.Foundations.SequenceBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMarkedRankNumerals
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramGrid
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingDiagramGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingRankReading
 import IPRADerivations.Foundations.StandardModel.StandardBoundedNumerals
 
@@ -43,62 +44,14 @@ set_option autoImplicit false
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-private def originalHeightBody : PTm 2 := height (entry (var 1) (var 0))
-private def markingHeightBody : PTm 2 := sndT (entry (var 1) (var 0))
-
-/-- The degree budget from the actual original column heights. -/
-def diagramDegree (D d : PTm k) : PTm k := ap2 (sumF originalHeightBody) d D
-
-/-- Sum the heights read by the existing selected polynomial compiler. -/
-def markingDegree (F d : PTm k) : PTm k := ap2 (sumF markingHeightBody) d F
-
-/-- Use the same original diagram radix for all its fillings. -/
-def diagramRadix (D d : PTm k) : PTm k := succ (succ (diagramDegree D d))
-
-ipra_subst diagramDegree [subst_ap2]
-ipra_subst markingDegree [subst_ap2]
-ipra_subst diagramRadix [subst_diagramDegree,ConciseIPRA.PTm.subst_succ]
-
-theorem marked_column_height (D P d count i j : PTm k)
-    (hi : Γ ⊢[PRAAx] lt i count) (hj : Γ ⊢[PRAAx] lt j d) :
-    Γ ⊢[PRAAx] sndT (entry (entry (diagramPolynomials D P d count) i) j) ≐ height (entry D j) := by
-  let A := rowLabels D (entry P i) d
-  let c := entry A j
-  have rows := diagram_polynomial_at D P d count i hi
-  have read := (LeanProofs.IPRA.Foundations.SequenceComposition.entry_congr rows (.eqRefl j)).eqTrans
-    (selected_label_column_at A d j hj)
-  have sh : Γ ⊢[PRAAx] sndT (selectedLabelColumn c) ≐ height c := by
-    unfold selectedLabelColumn column
-    exact snd_pair _ _
-  exact (congrSnd read).eqTrans (sh.eqTrans (label_height_at D (entry P i) d j hj))
-
-theorem marked_degree_eq (D P d count i : PTm k) (hi : Γ ⊢[PRAAx] lt i count) :
-    Γ ⊢[PRAAx] markingDegree (entry (diagramPolynomials D P d count) i) d ≐ diagramDegree D d := by
-  unfold markingDegree diagramDegree
-  refine sum_congr_bounded markingHeightBody originalHeightBody _ _ _ (.allI (.impI ?_))
-  let j : PTm (k+1) := var 0
-  let Δ := lt j (Syn.shift d) :: Γ.map Fm.shift
-  have eq := marked_column_height (Γ := Δ) (Syn.shift D) (Syn.shift P) (Syn.shift d)
-    (Syn.shift count) (Syn.shift i) j (Order.shift_lt hi).wk Prf.hyp0
-  simpa only [Δ,j,markingHeightBody,originalHeightBody,inst2,subst_height,subst_entry,subst_sndT,
-    subst_diagramPolynomials,Syn.shift,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using eq
-
-theorem diagram_radix_positive (D d : PTm k) : Γ ⊢[PRAAx] lt one (diagramRadix D d) :=
-  Order.lt_succ_of_le (Order.succ_le_succ (zero_le (diagramDegree D d)))
-
-theorem marked_degree_lt_radix (D P d count i : PTm k) (hi : Γ ⊢[PRAAx] lt i count) :
-    Γ ⊢[PRAAx] lt (markingDegree (entry (diagramPolynomials D P d count) i) d) (diagramRadix D d) :=
-  lt_congr (marked_degree_eq D P d count i hi).eqSymm (.eqRefl _)
-    (Order.lt_succ_of_le (le_succ_self (diagramDegree D d)))
-
 theorem marking_degree_read (F d : PTm k) (e : Fin k → ℕ) :
     termValue (markingDegree F d) e = markingDegreeBound F d e := by
   unfold markingDegree markingDegreeBound
   rw [eval_sumF, Fin.sum_univ_eq_sum_range
     (fun j : ℕ => termValue (sndT (entry F (num j))) e) (termValue d e)]
   refine Finset.sum_congr rfl fun j _ => ?_
-  have eq : inst2 markingHeightBody (num j : PTm k) F = sndT (entry F (num j)) := by
-    simp only [inst2,markingHeightBody,subst_sndT,subst_entry,Syn.subst_var,
+  have eq : inst2 TerminalFillingTraceLabelCounts.forwardHeightBody (num j : PTm k) F = sndT (entry F (num j)) := by
+    simp only [inst2,TerminalFillingTraceLabelCounts.forwardHeightBody,subst_sndT,subst_entry,Syn.subst_var,
       Matrix.cons_val_zero,Matrix.cons_val_one]
   rw [← eq, eval_inst2, eval_numeral]
 

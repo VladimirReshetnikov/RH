@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianKroneckerConvolution
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVariableAddress
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalNullVariableAddress
 
 /-! The filling prefix and the next minor are separately homogeneous.
 Their degrees add to the number of boxes, so adjoining a column with

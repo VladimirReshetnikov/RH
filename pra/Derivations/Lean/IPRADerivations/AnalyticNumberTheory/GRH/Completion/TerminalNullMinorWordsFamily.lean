@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorWordsPolynomial
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPaddedCoefficients
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPaddedCoefficients
 
 /-! Pack each side of the Cauchy–Binet expansion into the native filling-list representation. -/
 

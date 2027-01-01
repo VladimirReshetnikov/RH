@@ -18,7 +18,7 @@ open TerminalFillingKronecker (totalDegree substitutedExponent mergeCounts subst
   zero_counts_total_degree zero_counts_exponent)
 open TerminalFillingTraceLabelCounts (degreeCounts subst_degreeCounts)
 open private degree_counts_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingTraceLabelCounts
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingTraceLabelCounts
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

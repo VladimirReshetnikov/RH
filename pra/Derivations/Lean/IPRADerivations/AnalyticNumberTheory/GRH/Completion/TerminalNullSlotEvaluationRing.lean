@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVectorGridEstimate
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplaySourceReadout
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVariableFilling
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalNullVariableFilling
 
 /-! Associativity and the unit laws used when evaluating a filling in the lifted algebra. -/
 

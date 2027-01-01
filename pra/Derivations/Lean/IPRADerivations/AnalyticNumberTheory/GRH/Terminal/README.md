@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **209 Lean modules**. Original finite source families, rows and fillings, local-to-global carrying constructions, rank/height/covolume comparisons, and exact terminal arithmetic.
+This family contains **198 Lean modules**. Original finite source families, rows and fillings, local-to-global carrying constructions, rank/height/covolume comparisons, and exact terminal arithmetic.
 
 ## Subdirectories
 
@@ -10,7 +10,7 @@ This family contains **209 Lean modules**. Original finite source families, rows
 |---|---:|---|
 | `Bordering/` | 20 | Matrix bordering and augmented determinant/rank bounds. |
 | `Comparison/` | 15 | Signed covolume/height/rank terminal comparisons. |
-| `Filling/` | 34 | Increasing-filling combinatorics and row constructions. |
+| `Filling/` | 23 | Increasing-filling combinatorics and row constructions. |
 | `FiniteAlgebra/` | 7 | Finite-algebraic identities for terminal source spaces. |
 | `Rows/` | 0 | Source row tables and Gram-matrix estimates (`Gram/`). |
 | `Source/` | 133 | Original finite source families (`Families/`), geometry (`Geometry/`), and products (`Products/`). [Counting selected places](../../../Foundations/SequenceMembership.lean) uses the occurrence sum for a distinct sequence. |

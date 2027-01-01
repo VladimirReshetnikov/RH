@@ -18,7 +18,7 @@ open GaussianRationalRightMapComposition (right_map_assoc_at)
 open GaussianTranslatedNonconstant (recode_congr)
 open TerminalWeylCoefficientSplit (coefficientAgreement subst_coefficientAgreement equalRow agreement_at dot_agreement)
 open private right_dot_agreement common_bound_left reconstructed_table from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGridReverse
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingGridReverse
 open TerminalFillingDiagramGrid (increasingPolynomials)
 open TerminalFillingDiagramRows (diagramPolynomials)
 open TerminalFillingPolynomialRows (coefficientTable commonHorizon)

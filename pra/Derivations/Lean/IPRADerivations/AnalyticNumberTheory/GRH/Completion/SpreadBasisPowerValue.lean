@@ -1,8 +1,9 @@
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingPowerCurve
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianPowerColumn
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingSamples
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisIncreasingValue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSubstSpecialization
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPaddedCoefficients
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPaddedCoefficients
 
 /-! # The retained table on the univariate power curve
 
@@ -21,18 +22,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianFillingAction (samples samples_at)
-open GaussianPolynomialDegreePadding (padded_length)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianPowerColumn (powerColumn power_dot)
-open GaussianRationalHorner (evaluate)
+open GaussianPowerColumn (powerColumn)
 open GaussianRationalMatrixFiniteSums (scalarDot)
 open TerminalDiagramRadix (diagramRadix diagramLabelCount subst_diagramRadix subst_diagramLabelCount)
 open TerminalFillingDiagramGrid (increasingPolynomials)
 open TerminalFillingDiagramRows (increasingFillings)
-open TerminalFillingPaddedCoefficients (paddedBuffer subst_paddedBuffer padded_exponent_at padded_value)
-open TerminalFillingPolynomialRows (coefficientTable subst_coefficientTable coefficient_table_at
-  degree_le_common_left)
-open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon filling_polynomial_length)
+open TerminalFillingPolynomialRows (degree_le_common_left)
 open TerminalFillingProductAction (fillingValid retainedFillingCount)
 open TerminalNullFrame.MinorSubst (powerVector subst_powerVector power_vector_at power_specialization)
 open TerminalReferenceGram (count)
@@ -48,16 +44,6 @@ theorem power_labels_at (D d z j : PTm n) (hj : Γ ⊢[PRAAx] lt j (diagramLabel
     Γ ⊢[PRAAx] entry (powerLabels D d z) j ≐ GaussianRationalReciprocal.power z (pw (diagramRadix D d) j) :=
   power_vector_at _ _ _ _ hj
 
-theorem filling_power_dot (F b d r H z i : PTm n) (hi : Γ ⊢[PRAAx] lt i r)
-    (hH : Γ ⊢[PRAAx] le (fillingHorizon (entry F i) b d) H) :
-    Γ ⊢[PRAAx] scalarDot (coefficientTable F b d r H) (powerColumn z (succ H)) (succ H) i zero ≐
-      evaluate (fillingPolynomial (entry F i) b d) z := by
-  refine Prf.eqTrans ?_ (padded_value _ H z (filling_polynomial_length _ _ _) hH)
-  refine power_dot z _ _ H i (padded_length _ _ _ _ _) ?_
-  ipra_enter [hj] with [hi] using [subst_paddedBuffer, subst_coefficientTable]
-  have he := Order.le_of_lt_succ hj
-  exact (coefficient_table_at _ _ _ _ _ _ _ hi he).eqTrans (padded_exponent_at _ _ _ he).eqSymm
-
 theorem power_value (D z d i : PTm n) (hd : Γ ⊢[PRAAx] fillingValid D d)
     (hi : Γ ⊢[PRAAx] lt i (retainedFillingCount D d)) :
     Γ ⊢[PRAAx] scalarDot (increasing D d) (powerColumn z (width D d)) (width D d) i zero ≐
@@ -70,7 +56,6 @@ theorem power_value (D z d i : PTm n) (hd : Γ ⊢[PRAAx] fillingValid D d)
     (samples_at D (powerLabels D d z) d hd hi).eqSymm
 
 #print axioms power_labels_at
-#print axioms filling_power_dot
 #print axioms power_value
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadColumnBasis.Short

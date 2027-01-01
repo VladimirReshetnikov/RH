@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPaddedCoefficients
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPaddedCoefficients
 
 /-!
 # From the specialized reverse action to the Weyl coefficient identity

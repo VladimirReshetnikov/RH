@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingLabelBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorderingSelectedLabel
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorderingCofactorWord
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.Expansions.GaussianScalarDeterminantLastRowGrouping
@@ -154,16 +155,6 @@ theorem minor_coefficient_at_top (E b m L L' e : PTm n)
       entry (polynomialMinor E b m L') (monus (m*L') e) :=
   (minor_coefficient_at_degree E b (succ m) L (parentDegree E b m e) large parent).eqTrans
     ((signed_sum_at_top E b m e h).eqTrans (minor_coefficient_at_degree E b m L' e small child).eqSymm)
-
-/-- All selected labels in any retained word fit within the common
-variable-label bound. -/
-def retainedLabelRange (E m N : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (count (Syn.shift m)) ⟶ labelRange
-    (selectedLabelWord (Syn.shift E) (Syn.shift m) (wordCode (Syn.shift m) (var 0)) (Syn.shift m))
-      (Syn.shift m) (Syn.shift N))
-
-ipra_subst retainedLabelRange [Syn.subst_shift, Syn.shift_subst, subst_count, subst_lt, subst_labelRange,
-  subst_selectedLabelWord, subst_wordCode]
 
 private theorem retained_label_range_at (E m N t : PTm n)
     (h : Γ ⊢[PRAAx] retainedLabelRange E m N) (ht : Γ ⊢[PRAAx] lt t (count m)) :

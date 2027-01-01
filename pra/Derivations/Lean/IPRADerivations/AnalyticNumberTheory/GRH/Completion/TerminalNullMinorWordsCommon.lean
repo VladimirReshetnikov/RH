@@ -64,7 +64,7 @@ open GaussianRationalFullRowInverse (inverse subst_inverse)
 open GaussianRationalRankNullityCriterion (rank subst_rank)
 open TerminalFillingPolynomialRows (commonHorizon subst_commonHorizon)
 open private common_bound_right reconstructed_table from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGridReverse
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingGridReverse
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

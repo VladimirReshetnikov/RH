@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVariableSplit
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalNullVariableSplit
 
 /-! The empty filling evaluates to the unit for arbitrary slot values. -/
 

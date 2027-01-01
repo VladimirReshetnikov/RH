@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalDiagramRadix
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianIntegralSigns
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialRows
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialRows
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 import IPRADerivations.Foundations.BoundedInductTactic
 

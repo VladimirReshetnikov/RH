@@ -21,7 +21,7 @@ open TerminalFillingKronecker (mergeCounts subst_mergeCounts merged_counts_at)
 open TerminalFillingTraceLabelCounts (degreeCounts subst_degreeCounts)
 open MonomialValue (monomial digit_at paired_product)
 open private degree_counts_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingTraceLabelCounts
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingTraceLabelCounts
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

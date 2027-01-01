@@ -23,7 +23,7 @@ open GaussianRationalSyntheticCoefficientValues (qmul_recode_right)
 open TerminalFillingPolynomialRows (bufferDegree)
 open TerminalFillingPaddedCoefficients (interpolate_coefficient)
 open private contributionBody from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPaddedCoefficients
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPaddedCoefficients
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

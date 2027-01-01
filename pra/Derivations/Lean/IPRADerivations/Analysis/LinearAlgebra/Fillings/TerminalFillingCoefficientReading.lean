@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialRows
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialRows
 import Mathlib.Algebra.Polynomial.Roots
 
 /-!

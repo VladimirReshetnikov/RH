@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingLabelBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionPivotLayout
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorderingCofactorCoefficient
 
@@ -51,7 +52,7 @@ open TerminalFillingTraceLabelCounts
   (traceCounts traceLabelsBound traceHeightSum degreeCounts trace_count_invariant factorLabels)
 
 open private degree_counts_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingTraceLabelCounts
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingTraceLabelCounts
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -154,15 +155,5 @@ theorem retained_label_range (E R m N : PTm n) (paired : Γ ⊢[PRAAx] pairedPre
   unfold retainedLabelRange
   ipra_enter [ht] with [paired, below]
   exact word_label_range _ _ _ _ _ paired below
-
-/-- If all cells of the label matrices of the first `d` columns of a filling are below `N`, the
-labels of every trace of the prefix are below `N`. -/
-theorem trace_labels_bound_of_columns (F b d e N : PTm n) (h : Γ ⊢[PRAAx] columnsLabelRange F d N) :
-    Γ ⊢[PRAAx] traceLabelsBound F b d e N := by
-  unfold traceLabelsBound labelRange
-  ipra_enter [hk, hi] with [h]
-  dsimp only [factorLabels]
-  exact lt_congr (selected_label_at _ _ _ _ (var 0) hi).eqSymm (.eqRefl _)
-    (columns_label_range_at _ _ _ _ _ (var 0) h (Common.monus_succ_lt _ _ hk) (digit_bound _ _ _ hi) hi)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionPivotDigits

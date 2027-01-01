@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianKroneckerEvaluation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVariableRaw
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalNullVariableRaw
 
 /-! Sum the signed determinant grid by permutation and by degree. -/
 

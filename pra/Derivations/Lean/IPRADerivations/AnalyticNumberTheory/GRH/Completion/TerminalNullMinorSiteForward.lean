@@ -28,7 +28,7 @@ open TerminalFillingPolynomialRows (coefficientTable subst_coefficientTable comm
 open TerminalFillingDiagramRows (diagramPolynomials)
 open TerminalFillingGridReverse (gridExpansion subst_horizonBound)
 open private horizonBound bound_at common_bound_left common_bound_right from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGridReverse
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingGridReverse
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

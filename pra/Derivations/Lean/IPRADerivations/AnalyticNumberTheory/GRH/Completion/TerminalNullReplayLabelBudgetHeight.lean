@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open TerminalDiagramRadix (diagramDegree)
 open private originalHeightBody from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalDiagramRadix
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingRadix
 open TerminalFillingTraceLabelCounts (traceHeightSum full_trace_height_sum forwardHeightBody)
 open TerminalFillingProductAction (height subst_height)
 open TerminalFillingPolynomialMinor (exponentAt)

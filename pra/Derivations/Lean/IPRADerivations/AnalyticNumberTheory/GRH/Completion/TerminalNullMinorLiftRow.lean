@@ -17,7 +17,7 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open GaussianRationalFubini (row row_entry row_sum_at)
 open MinorSite (subst_polynomial)
 open private contributionBody from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPaddedCoefficients
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPaddedCoefficients
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

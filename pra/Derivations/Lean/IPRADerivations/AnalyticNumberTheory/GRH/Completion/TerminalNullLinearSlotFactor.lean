@@ -28,7 +28,7 @@ open TerminalFillingTraceLabelCounts (degreeCounts subst_degreeCounts)
 open GaussianRationalPolynomialProduct (product subst_product product_length product_evaluation)
 open GaussianRationalPolynomialPowers (power_length power_evaluation)
 open private degree_counts_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingTraceLabelCounts
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingTraceLabelCounts
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

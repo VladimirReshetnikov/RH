@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadVectorDifference
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadVectorDifference
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianPivotTransposeCoordinates
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalFullRowInverse
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRankKernelComparison

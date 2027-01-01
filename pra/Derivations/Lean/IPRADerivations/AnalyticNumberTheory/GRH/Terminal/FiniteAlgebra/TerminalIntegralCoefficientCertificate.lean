@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalCertifiedRowRank
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianSignedTable
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianEmbedding
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramGrid
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingDiagramGrid
 import IPRADerivations.Foundations.BoundedSyntax
 
 /-!

@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingProductAction
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGridReverse
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingGridReverse
 
 /-!
 # Grid expansion from Cauchy–Binet factors

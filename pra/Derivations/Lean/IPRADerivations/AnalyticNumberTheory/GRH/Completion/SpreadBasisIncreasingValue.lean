@@ -1,5 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingEvaluation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVariableFilling
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingTableValue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortExpansion
 
 /-! # Evaluate the retained coefficient table at an arbitrary label assignment
@@ -18,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadColumnBasis.Short
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open GaussianFillingAction (monomialColumn value_dot)
+open GaussianFillingAction (monomialColumn)
 open GaussianRationalMatrixFiniteSums (scalarDot)
 open SourceCoefficientReductionPivotLayout (columnsLabelRange columnLabelRange columnLabelRangeAt)
 open TerminalDiagramRadix (diagramDegree diagramRadix diagramLabelCount marked_column_height
@@ -32,21 +31,9 @@ open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon subst_fi
 open TerminalFillingProductAction (retainedFillingCount)
 open TerminalFillingTraceLabelCounts (traceHeightSum full_trace_height_sum)
 open TerminalNullFrame.MinorSubst (fillingValue)
-open TerminalNullFrame.MonomialValue (filling_value)
 open TerminalReferenceGram (count)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem filling_table_value (F w d T N r H i : PTm n) (hi : Γ ⊢[PRAAx] lt i r)
-    (labels : Γ ⊢[PRAAx] columnsLabelRange (entry F i) d N)
-    (radix : Γ ⊢[PRAAx] le (traceHeightSum (entry F i) d d) T)
-    (bound : Γ ⊢[PRAAx] le (fillingHorizon (entry F i) (succ T) d) H) :
-    Γ ⊢[PRAAx] fillingValue w (entry F i) d ≐ scalarDot
-      (coefficientTable F (succ T) d r H) (monomialColumn w (succ T) N (succ H)) (succ H) i zero := by
-  refine (filling_value w T N _ _ labels radix).eqSymm.eqTrans
-    (value_dot _ _ _ _ _ _ _ _ (Order.succ_le_succ bound) ?_)
-  ipra_enter [hj] with [hi] using [subst_coefficientTable, subst_fillingPolynomial, subst_fillingHorizon]
-  exact coefficient_table_at _ _ _ _ _ _ _ hi (Order.le_of_lt_succ hj)
 
 theorem diagram_labels (D P d r i : PTm n) (hi : Γ ⊢[PRAAx] lt i r) :
     Γ ⊢[PRAAx] columnsLabelRange (entry (diagramPolynomials D P d r) i) d (diagramLabelCount D) := by
@@ -74,7 +61,6 @@ theorem increasing_value_diagram (D w d i : PTm n)
         (width D d) i zero :=
   increasing_value D w d _ i hi (diagram_labels D (increasingFillings D d) d _ i hi)
 
-#print axioms filling_table_value
 #print axioms diagram_labels
 #print axioms increasing_value
 #print axioms increasing_value_diagram

@@ -59,7 +59,7 @@ open TerminalWeylCoefficientSplit (coefficientAgreement subst_coefficientAgreeme
   equalRow agreement_at dot_agreement)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open private right_dot_agreement horizonBound reconstructed_table from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGridReverse
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingGridReverse
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

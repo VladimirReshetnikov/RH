@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianPolynomialDegreePadding
 import IPRADerivations.Analysis.Polynomials.Interpolation.GaussianLagrangeInterpolation
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialRows
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialRows
 
 /-!
 # Interpolation of the original filling coefficient buffers

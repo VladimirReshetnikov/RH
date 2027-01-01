@@ -21,7 +21,7 @@ open TerminalWeylCoefficientSplit (coefficientAgreement)
 open TerminalFillingPaddedCoefficients (fillingGrid)
 open TerminalFillingPolynomialRows (listHorizon commonHorizon coefficientTable)
 open private common_bound_left reconstructed_table from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGridReverse
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingGridReverse
 open TerminalFillingDiagramGrid (increasingPolynomials)
 open TerminalFillingDiagramRows (diagramPolynomials)
 open GaussianRationalRightMapRank (rightMap)

@@ -71,7 +71,7 @@ open TerminalSourceRawFibreCoverage
 open TerminalSourceRawFibreMarking (rawFibreMarking)
 
 open private originalHeightBody from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalDiagramRadix
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingRadix
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

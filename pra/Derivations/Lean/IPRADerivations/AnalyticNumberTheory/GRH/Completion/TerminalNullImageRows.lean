@@ -25,7 +25,7 @@ open GaussianTranslatedNonconstant (recode recode_eq)
 open GaussianRationalSyntheticCoefficientValues (qmul_recode_right)
 open TerminalFillingPaddedCoefficients (interpolate_coefficient)
 open private contributionBody contribution_at gridContribution from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPaddedCoefficients
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPaddedCoefficients
 open TerminalFillingPolynomialProduct (filling_polynomial_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 

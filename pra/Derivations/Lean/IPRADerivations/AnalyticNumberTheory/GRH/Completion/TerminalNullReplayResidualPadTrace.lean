@@ -19,7 +19,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 open TerminalFillingTraceLabelCounts (degreeCounts traceHeightSum traceLabelWeightSum
   weighted_degree_of_supported_filling trace_label_weight_sum_congr subst_weightData)
 open private weight_body_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingTraceLabelCounts
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingTraceLabelCounts
 open TerminalFillingSupportTrace (coefficientSupported)
 open SourceCoefficientReductionPivotDigits (trace_labels_bound_of_columns)
 open TerminalJetChain (labelWeight charge_weights)

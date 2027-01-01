@@ -19,7 +19,7 @@ open TerminalWeylCoefficientSplit (coefficientAgreement)
 open TerminalFillingPaddedCoefficients (fillingGrid)
 open TerminalFillingPolynomialRows (listHorizon commonHorizon coefficientTable)
 open private common_bound_left reconstructed_table from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGridReverse
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingGridReverse
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

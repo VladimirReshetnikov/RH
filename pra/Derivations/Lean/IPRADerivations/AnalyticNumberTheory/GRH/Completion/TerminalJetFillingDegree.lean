@@ -21,7 +21,7 @@ open TerminalFillingTraceLabelCounts (degreeCounts subst_degreeCounts trace_digi
 open TerminalFillingSupportTrace (coefficientSupported subst_coefficientSupported)
 open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
 open private degree_counts_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingTraceLabelCounts
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingTraceLabelCounts
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

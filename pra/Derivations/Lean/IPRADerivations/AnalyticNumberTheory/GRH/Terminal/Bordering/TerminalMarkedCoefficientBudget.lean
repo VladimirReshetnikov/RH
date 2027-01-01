@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDeterminantReading
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingDeterminantReading
 import Mathlib.Algebra.MvPolynomial.Degrees
 
 /-!

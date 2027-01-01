@@ -23,7 +23,7 @@ open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)
 open MinorLift (bound subst_bound degrees subst_degrees degreesBody boundBody)
 open private contributionBody from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPaddedCoefficients
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPaddedCoefficients
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

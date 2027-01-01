@@ -18,7 +18,7 @@ open TerminalFillingKronecker (substitutedExponent)
 open TerminalFillingTraceLabelCounts (degreeCounts subst_degreeCounts)
 open MonomialValue (monomial subst_monomial digit_at)
 open private degree_counts_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingTraceLabelCounts
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingTraceLabelCounts
 open private exponent_body_at from IPRADerivations.Foundations.KroneckerSubstitution
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

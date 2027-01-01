@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingLabelBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionPivotBranchOrder
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 
@@ -114,20 +115,5 @@ theorem height_prefix_mono (p J K : PTm n) (h : Γ ⊢[PRAAx] le J K) :
     Γ ⊢[PRAAx] le (heightPrefix p J) (heightPrefix p K) :=
   le_congr (.eqRefl _) (congrAp2 (sumF heightBody) (eq_add_of_le h).eqSymm (.eqRefl p))
     (height_prefix_add p J (monus K J))
-
-/-! ## One column of a filling -/
-
-/-- The coefficient buffer of the minor of a filling column, at its computed horizon. -/
-def columnMinor (c b : PTm n) : PTm n := polynomialMinor (fstT c) b (sndT c) (horizon (fstT c) b (sndT c))
-
-/-- The degree bound of the coefficient buffer of a filling column. -/
-def columnDegree (c b : PTm n) : PTm n := sndT c * horizon (fstT c) b (sndT c)
-
-/-- The coefficient of degree `x` of the minor of a filling column. -/
-def columnCoefficient (c b x : PTm n) : PTm n := exponentCoefficient (columnMinor c b) (columnDegree c b) x
-
-ipra_subst columnMinor
-ipra_subst columnDegree
-ipra_subst columnCoefficient
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionPivotPrefix

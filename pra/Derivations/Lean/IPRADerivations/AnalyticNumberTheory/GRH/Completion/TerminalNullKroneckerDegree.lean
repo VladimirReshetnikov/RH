@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.KroneckerDigits
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingTraceLabelCounts
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingTraceLabelCounts
 
 /-! # Kronecker exponents for the multiplicities of the filling trace -/
 

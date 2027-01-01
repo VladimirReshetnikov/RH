@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.KroneckerDegrees
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingSupportTrace
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingSupportTrace
 
 /-!
 # Label multiplicities of the actual retained filling trace

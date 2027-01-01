@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianRowRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMarkedCoefficientBudget
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramGrid
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingDiagramGrid
 
 /-!
 # Standard-model rank of the marked filling coefficients

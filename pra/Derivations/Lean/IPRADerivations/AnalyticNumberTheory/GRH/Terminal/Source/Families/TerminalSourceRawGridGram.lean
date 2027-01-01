@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceRawCoefficientTrace
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGramLower
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingGramLower
 
 /-!
 # The weighted Gram lower bound on the actual source value grid

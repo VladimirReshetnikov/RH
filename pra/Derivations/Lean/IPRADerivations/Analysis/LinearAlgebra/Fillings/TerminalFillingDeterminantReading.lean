@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPermutationReading
 import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantSignReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingLeibnizReading
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingLeibnizReading
 import IPRADerivations.Algebra.MarkedKronecker
 import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic

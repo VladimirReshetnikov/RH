@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Exponential.StandardGaussianExponential
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingCoefficientReading
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingCoefficientReading
 import Mathlib.Algebra.Polynomial.BigOperators
 
 /-!

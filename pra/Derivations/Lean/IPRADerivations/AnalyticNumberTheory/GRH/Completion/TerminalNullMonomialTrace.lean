@@ -17,7 +17,7 @@ open TerminalFillingTraceLabelCounts (factorLabels subst_factorLabels factorHeig
   traceLabelWeightSum subst_traceLabelWeightSum traceLabelsBound traceHeightSum degreeCounts
   weighted_degree_of_supported_filling)
 open private weight_body_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingTraceLabelCounts
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingTraceLabelCounts
 open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

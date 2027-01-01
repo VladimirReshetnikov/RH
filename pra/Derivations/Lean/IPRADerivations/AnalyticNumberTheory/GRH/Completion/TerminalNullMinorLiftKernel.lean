@@ -22,7 +22,7 @@ open TerminalFillingPolynomialProduct (filling_polynomial_length)
 open TerminalFillingPaddedCoefficients (interpolate_coefficient)
 open GaussianTranslatedNonconstant (recode recode_eq)
 open private contributionBody contribution_at gridContribution from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPaddedCoefficients
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPaddedCoefficients
 open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
