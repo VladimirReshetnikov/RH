@@ -30,6 +30,16 @@ open TerminalRowGramVariation (entriesClose)
 
 variable {M : PRAModel} {z : M.V} (s : Program) (x p F m W t L P k D μ i : PTm 1)
 
+def matrixChecks (M : PRAModel) (z : M.V) :=
+  let w := root F m μ i
+  let c := item (item L k) p
+  let A := fstT c
+  let H := sndT c
+  let q := loopPrecision F m W A H (radius F m) t D
+  ∀ j, lt j t ∈ theory M z →
+    entriesClose (matrixAt (item A j) (item W (succ j)) (item W j) m w) (s.matrix s.jet x p j)
+      (item W (succ j)) (item W j) one (q j) ∈ theory M z
+
 def edgeChecks (M : PRAModel) (z : M.V) :=
   let w := root F m μ i
   let c := item (item L k) p
@@ -37,9 +47,7 @@ def edgeChecks (M : PRAModel) (z : M.V) :=
   let H := sndT c
   let q := loopPrecision F m W A H (radius F m) t D
   close (evaluated H (item W zero) m w) (s.start x p) (item W zero) zero zero one (q zero) ∈ theory M z ∧
-  ∀ j, lt j t ∈ theory M z →
-    entriesClose (matrixAt (item A j) (item W (succ j)) (item W j) m w) (s.matrix s.jet x p j)
-      (item W (succ j)) (item W j) one (q j) ∈ theory M z
+  s.matrixChecks x p F m W t L k D μ i M z
 
 theorem path_at_address (N : PTm 1) (gen : Generated M z)
     (hd : le one D ∈ theory M z)

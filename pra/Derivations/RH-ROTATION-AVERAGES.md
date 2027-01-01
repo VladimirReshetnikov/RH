@@ -5124,6 +5124,19 @@ lift, before any multiplication. It remains to supply these local
 data uniformly over the generator labels and to meet the shift,
 weight, field, size, fee, nonvanishing and local place conditions.
 
+**Computed initial columns.** The [rational source block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftPolynomialStart.lean)
+comes from the column label stored at an address. The first digit of
+the path determines the class and the copy within that class. Using
+[constant polynomials](Lean/IPRADerivations/Analysis/Polynomials/Horner/RationalConstantColumn.lean)
+recovers every initial entry exactly at every generator sample.
+
+The [matrix criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMatrixPlans.lean)
+installs the seeds before computing the reductions and their precision.
+Each used record must have the right output column label. The remaining
+approximation compares each supplied polynomial matrix with the sampled
+matrix on its edge. Constructing these matrices uniformly and proving
+the fixed tests are still open.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

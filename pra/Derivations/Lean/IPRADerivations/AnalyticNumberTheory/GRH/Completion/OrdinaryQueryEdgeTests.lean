@@ -33,7 +33,8 @@ open TerminalRateBudget (scale)
 variable {M : PRAModel} {z : M.V} (a : PoolPlan) (q : Request) (b J extra refinement : PTm 1)
     (f : Frame) (y : PoolSide) (G V : PTm 1)
 
-def edgeTest (M : PRAModel) (z : M.V) :=
+def edgeInputs (M : PRAModel) (z : M.V)
+    (check : TerminalLiftKernel.Program → PTm 1 → PTm 1 → PTm 1 → PTm 1 → PTm 1 → Prop) :=
   let S := q.movingInputs
   let t := movingOrder q.tailOrder
   let D := fieldDiscriminant S
@@ -62,8 +63,12 @@ def edgeTest (M : PRAModel) (z : M.V) :=
       lt index (liftCount b x) ∈ theory M z →
       lt k (length y.values) ∈ theory M z ∧
       ∀ u, lt u (pathCount f b) ∈ theory M z →
-        P.program.edgeChecks o u F d.degree (widths q) (nearRank cutoffCoordinate) y.values k
-          (a.edgePrecision q b f y) μ i M z
+        check P.program o i j k u
+
+def edgeTest (M : PRAModel) (z : M.V) :=
+  a.edgeInputs q b J extra refinement f y G V M z fun P o i _ k u =>
+    P.edgeChecks o u a.polynomial (succ a.degreeIndex) (widths q) (nearRank cutoffCoordinate)
+      y.values k (a.edgePrecision q b f y) (a.mesh q b extra refinement) i M z
 
 theorem paths_of_edges
     (gen : Generated M z) (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
