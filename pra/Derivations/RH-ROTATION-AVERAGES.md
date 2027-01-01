@@ -5452,6 +5452,18 @@ primary columns need to be compared, at one label on that same mesh.
 Constructing the regular completion, proving the comparison and
 paying the prime and square costs are still required.
 
+**Exact row extension.** For matrices over a field represented by
+rational blocks, [one step](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockExtension.lean)
+selects a candidate row with nonzero action on the current kernel.
+The [iteration](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockCompletion.lean)
+preserves the original full row rank up to any target between the
+initial row count and the block rank of the candidates.
+[Reading each block](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockCompletionEntries.lean)
+identifies the unchanged original rows and the chosen candidate indices.
+For the regularity test we still have to represent polynomial columns
+as these rows, establish their initial rank and realize the chosen
+supplementary columns in the fixed polynomial libraries.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

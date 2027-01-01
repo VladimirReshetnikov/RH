@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,753 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,757 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -409,6 +409,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalProperIdempotent`](Matrices/RationalProperIdempotent.lean) | Idempotent matrices | For an m × m rational idempotent E distinct from zero and the identity, `proper_rank` gives 1 ≤ rank E < m using the ranks of E and its complement. |
 | [`Analysis/LinearAlgebra/Matrices/RationalFittingSplit`](Matrices/RationalFittingSplit.lean) | Stable images of matrix powers | For m ≥ 1 and Aᵐ ≠ 0, `fitting_split_of_singular` shows that a singular A has a nonzero proper Fitting projector. Theorem `fitting_split` accepts a nonzero matrix X with AX = 0 as the singularity witness. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockCount`](Matrices/RationalBlockCount.lean) | Block Krylov matrices | For block size h ≥ 1 over a field, `count_dimensions` bounds the pivot count by both block dimensions. Theorem `fixes_of_count_le` reverses a span inclusion given the opposite bound on counts. With full column count, `left_inverse_of_count` gives a left inverse from the scan. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockSupplement`](Matrices/RationalBlockSupplement.lean) | Block Krylov matrices | Theorems `outside` and `next_row` select a row of field blocks that acts nontrivially on the kernel when the candidate matrix has more block rank than the current row count. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockExtension`](Matrices/RationalBlockExtension.lean) | Block Krylov matrices | Theorems `full_stack_of_kernel` and `extend_one` append one independent block row, preserving full row rank and the represented field. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockCompletion`](Matrices/RationalBlockCompletion.lean) | Block Krylov matrices | Theorems `complete_rows` and `choiceAt_lt` iterate the independent row extension to a prescribed size and bound every chosen index. |
+| [`Analysis/LinearAlgebra/Matrices/RationalBlockCompletionEntries`](Matrices/RationalBlockCompletionEntries.lean) | Block Krylov matrices | Theorems `completeRows_prefix` and `completeRows_chosen` read each block of the completed matrix in the original prefix or in its selected candidate row. |
 | [`Analysis/LinearAlgebra/Matrices/RationalBlockKrylov`](Matrices/RationalBlockKrylov.lean) | Block Krylov matrices | Starting with the empty prefix, `orbit_succ` appends TⁱV at step i. Theorem `orbit_block` shows that every prefix remains a block matrix over the algebra of T and V. |
 | [`Analysis/LinearAlgebra/Matrices/RationalInvariantRestriction`](Matrices/RationalInvariantRestriction.lean) | Invariant subspaces | For P² = P and PXP = XP, `fixed_of_left_inverse` derives PV = V from PXV = XV and a left inverse of X. If PXV = XV but PV ≠ V, `singular_of_quotient_kernel` proves X singular. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKrylovInvariance`](Matrices/RationalKrylovInvariance.lean) | Block Krylov matrices | When PTP = TP and PV = V, `fixes_orbit` shows that P fixes every Krylov prefix. Theorem `fixes_shift` shows that fixing the first s + 1 columns suffices to fix T times the first s columns. |
