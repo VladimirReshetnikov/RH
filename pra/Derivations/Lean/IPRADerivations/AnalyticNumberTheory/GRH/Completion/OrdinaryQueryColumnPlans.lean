@@ -26,23 +26,27 @@ namespace PoolPlan
 variable {M : PRAModel} {z : M.V} (a : PoolPlan) (q : Request) (b J : PTm 1)
   (f : Frame) (u v : ColumnChoices)
 
-def columnTests (M : PRAModel) (z : M.V) :=
+def squareChecks (M : PRAModel) (z : M.V) :=
   let h := a.addressedSquares q b f u v
   let s := (h.fromSquares q b f).fromMatrices q b f
   let c := a.compileSquares q b f
   let d := a.rows q b
   let p := a.signedSquares q b f u v J
   let unsigned := h.compileSquares q b f
+  ∃ extra refinement : PTm 1,
+    let cost := p.edgeCost q b f s.left + p.edgeCost q b f s.right
+    let r := p.signCost q b J unsigned.left + p.signCost q b J unsigned.right + (cost + refinement)
+    p.squareTest q b J extra r f h.left (u.translations d.columns) (a.generatorAddresses q b u c.left) M z ∧
+    p.squareTest q b J extra r f h.right (v.translations d.columns) (a.generatorAddresses q b v c.right) M z
+
+def columnTests (M : PRAModel) (z : M.V) :=
+  let p := a.signedSquares q b f u v J
   let m := succ p.degreeIndex
   let Ω := theory M z
   imaginaryUnit a.polynomial J (succ a.degreeIndex) ∈ Ω ∧ integers p.polynomial m ∈ Ω ∧
     TerminalEulerRank.test p.polynomial m ∈ Ω ∧ le one p.support ∈ Ω ∧
     p.fees q b ∈ Ω ∧ p.live q b ∈ Ω ∧ p.places q b Ω ∧
-    ∃ extra refinement : PTm 1,
-    let cost := p.edgeCost q b f s.left + p.edgeCost q b f s.right
-    let r := p.signCost q b J unsigned.left + p.signCost q b J unsigned.right + (cost + refinement)
-    p.squareTest q b J extra r f h.left (u.translations d.columns) (a.generatorAddresses q b u c.left) M z ∧
-    p.squareTest q b J extra r f h.right (v.translations d.columns) (a.generatorAddresses q b v c.right) M z
+    a.squareChecks q b J f u v M z
 
 private theorem addresses_eq (V : PTm 1) :
     (a.withGenerators q b u v).sumAddresses q b V = a.sumAddresses q b V := by

@@ -5380,6 +5380,26 @@ observation. It remains to establish independence of the primary
 sample and the required pairing between the two sides. Full column
 rank of each side separately does not ensure an invertible pairing.
 
+**Testing the pairing at one embedding.** In the
+[primary plan criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimaryPlans.lean)
+choose the right primary sample at a single mesh and label. Compute
+the supplementary pivots from this sample. The resulting signed
+plan fixes the field data and the price. Its
+[square tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnPlans.lean)
+may use a later mesh. Their address bounds and primary independence
+give a [full-rank reference](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRightFrame.lean)
+$Y$ on the original rows.
+
+At one embedding of the fixed field compare both stacks, with the
+left one conjugated, to $Y$. The [inverse estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleFrame.lean)
+specifies the required precision from the computed inverse of the
+Gram matrix of $Y$. Under the quotient domain and regularity tests
+this [proves nonvanishing](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolFrame.lean)
+of the corrected determinant. The comparison is still a hypothesis.
+A construction must supply both the rank of the primary matrix and
+the approximation to $Y$ at the stated precision, together with the
+arithmetic, price, local and square tests.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
