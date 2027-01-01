@@ -681,3 +681,15 @@ common-scale parameter schedule plugged into `master_erh_contradiction`
 (`biniBatchSize`, `lowDigitPrecision`, `bini_batch_absorbs_m`,
 `common_scale_exponent_room`, `effective_common_scale_budget`,
 `finitary_erh_contradiction`).
+
+[`CyclicVectorAlgebra`](CyclicVectorAlgebra.lean) provides the general cyclic-ring
+vector-sum and iterated-product algebra over `CyclicRing`, `RationalVectorSum`,
+`CyclicPeriodEmbedding`, `CyclicRingConjugation`, `CyclicRingDilation`, and
+`RationalFiniteFubini` / `RationalPermutationSum` (zero `GRH/` imports; default
+`maxHeartbeats`): conditional `itePos` and `le one d` conjugation/dilation laws;
+coordinate readout, extensionality, congruence, split, scaling, left/right product
+distributivity, Fubini interchange, permutation reindexing, filtered bijection
+transport, grid product, and operator commutation for `rationalVectorSum`; and
+`cyclicVecProd` laws including `split_at`, `mul_distrib`, `extract_factor`,
+`row_collapse`, `natScale_basis`, `conjugate`, `dilate`, `mul_eigen`, and
+`reindex_perm`.
