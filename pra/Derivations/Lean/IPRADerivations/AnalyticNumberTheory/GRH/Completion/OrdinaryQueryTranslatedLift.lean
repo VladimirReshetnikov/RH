@@ -30,6 +30,7 @@ open TerminalGeneratorFilling (filling)
 open TerminalGeneratorSchedule (traces)
 open TerminalLiftCredit (charged charged_paid)
 open TerminalLiftPayload (Family)
+open TerminalLiftSettled (Price)
 open TerminalLiftSamples (directCost)
 open TerminalLocalHeight (Budget)
 open TerminalRateBudget (rates)
@@ -40,6 +41,41 @@ open TerminalTraceGram renaming Data → TraceData
 open TerminalTraceOne (allowances units selectedBudget observed_norms)
 
 variable {M : PRAModel} {z : M.V} {b x r E : PTm 1}
+
+theorem paid_lift (a a' : TranslatedTable) (gen : Generated M z) (hx : dominatesAt M z x)
+    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
+      (inst1 (rankCount cutoffCoordinate) x) b x)
+    (s s' : Family) (f : Frame) (price : Price)
+    (d : TraceData 1) (h : Heights) (base : Budget) (extra : PTm 1)
+    (hp : le one price.H ∈ theory M z)
+    (paid : (atCutoff price x).paid (monus d.columns r) ∈ theory M z)
+    (hm : le one d.degree ∈ theory M z) (hb : le one d.rows ∈ theory M z)
+    (hs : le one d.support ∈ theory M z) (hr : le r d.columns ∈ theory M z)
+    (hf : filling d.filling d.rows d.coordinates h.filling ∈ theory M z)
+    (cap : le (groupSize x) h.entries ∈ theory M z)
+    (tr : traces d.generator d.degree h.generator h.gap E ∈ theory M z)
+    (pos : allowances h base ∈ theory M z) :
+    let p := atCutoff price x
+    let w := selectedBudget p r base
+    let rows := {d with classes := rowCount b x}
+    let q := pairData a a' x rows r
+    let T := precision q r h w p.H extra
+    le (groupSize x*T) E ∈ theory M z →
+    zle (ZT.ofNat (directCost q h p.H)) w.short ∈ theory M z →
+    a.checks M z x rows r T h.entries p.Y →
+    a'.checks M z x rows r T h.entries p.Y →
+    a.operatorTests M z x b s f price rows r T →
+    a'.operatorTests M z x b s' f price rows r T →
+    (regular d.generator d.degree ⋏ ((units q).field r).norms r
+      (rates w p.H (monus d.columns r))) ∈ theory M z := by
+  intro p w rows q T cost budget left right tj tj'
+  let u := programs s.single s'.single f x b
+  have tests := a.single_tests gen hx complete s f price rows hp tj
+  have tests' := a'.single_tests gen hx complete s' f price rows hp tj'
+  have obs := sample a a' gen hx complete s.single s'.single f price d h w extra hm hb hs hr hf
+    cap tr hp cost budget left right tests tests'
+  ipra_derive [hp,pos,obs,paid]
+  exact observed_norms u p q r h base extra hp paid pos obs
 
 theorem charged_lift (a a' : TranslatedTable) (gen : Generated M z) (hx : dominatesAt M z x)
     (complete : Simultaneous M z (rankComparison codeRows codeIndex)
@@ -70,17 +106,14 @@ theorem charged_lift (a a' : TranslatedTable) (gen : Generated M z) (hx : domina
     (regular d.generator d.degree ⋏ ((units q).field r).norms r
       (rates w p.H (monus d.columns r))) ∈ theory M z := by
   intro X p w rows q T cost budget left right tj tj'
-  let u := programs s.single s'.single f x b
   have hp : le one p.H ∈ theory M z := ipra_fact [sources,large,hB] =>
     (exact_scale S X t B sources.andE₁ sources.andE₂ large hB).andE₁
-  have tests := a.single_tests gen hx complete s f p rows hp tj
-  have tests' := a'.single_tests gen hx complete s' f p rows hp tj'
-  have obs := sample a a' gen hx complete s.single s'.single f p d h w extra hm hb hs hr hf
-    cap tr hp cost budget left right tests tests'
-  ipra_derive [hp,pos,obs,sources,large,hB]
-  have paid := charged_paid S X t B I K L (monus d.columns r) sources large hB
-  exact observed_norms u p q r h base extra hp paid pos obs
+  have paid := ipra_fact [sources,large,hB] =>
+    charged_paid S X t B I K L (monus d.columns r) sources large hB
+  exact paid_lift a a' gen hx complete s s' f p d h base extra hp paid hm hb hs hr hf cap tr pos
+    cost budget left right tj tj'
 
+#print axioms paid_lift
 #print axioms charged_lift
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded.TranslatedTable

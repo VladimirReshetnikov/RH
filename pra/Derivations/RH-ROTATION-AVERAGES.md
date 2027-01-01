@@ -4019,6 +4019,19 @@ of exp(−R/(HQ)) for a/b. The
 [product of the two exact decay names](Lean/IPRADerivations/Analysis/Euler/Integration/Decay/GaussianRadialSplit.lean)
 is equivalent to exp(−R/(2Q)).
 
+**The source test for a translated table.** A positive source width
+forces both the class count and the repetition count to be positive.
+[Reducing the two selectors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceCodes.lean)
+modulo these counts handles every initial digit and preserves
+selectors already in range. The initial width is the source width.
+All later widths are unchanged. The
+[framed table test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySelectedStart.lean)
+uses the selected column bound at the adjusted price. The
+[paired lift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTranslatedLift.lean)
+accepts any price satisfying the payment condition. Both tables
+still need bounds on their step matrices, projection and response
+approximation.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
