@@ -4765,6 +4765,24 @@ between zero and one conjugates $\alpha_e$. The
 also proves uniqueness. We still need to identify the sign of each
 embedding and the corresponding product over its places.
 
+**Nonvanishing in the computed bases.** Let $V,W$ be the selected
+source and target columns, $B$ the integral branch matrix and $R$
+the unsigned restriction. The [source reader](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchSource.lean)
+recovers coordinates $C$ of any fixed input $Z$, including the flag
+witness. The identity $RZ=WBC$ then applies. On the witness the
+top entry equals the positive denominator. This proves
+[$B\ne 0$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchNonzero.lean)
+inside iPRA.
+
+For the sign selected by a query the
+[response calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftMarkedResponse.lean)
+gives $W(\alpha_e BC)$. It works on one column at a time.
+[Exact agreement](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftMarkedAccuracy.lean)
+of those coordinates with the observation suffices for the accuracy
+test at every required precision. Applying this criterion still
+requires source reconstruction for the path sum and identification
+of the observed column.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

@@ -18,6 +18,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLiftBranchCost
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.IntervalBranch (below subst_below of_lt of_le)
+open GaussianLevelScalar (subst_scalar)
+open SpreadCodedMatrixAlgebra (subst_matScale)
 open GaussianMatrixEnergy (initialDim squaredGain subst_squaredGain)
 open PrimeRemainderAdmissibleRanks (nearRank)
 open PrimeRemainderCenterName (source)
@@ -41,19 +43,36 @@ def restriction (ε : PTm 1) :=
 def signedProjection (ε : PTm 2) :=
   below ε one (outputReader (restriction s x t I zero)) (outputReader (restriction s x t I one))
 
+private theorem restriction_choice (e : PTm 1) :
+    Γ ⊢[PRAAx] below e one (restriction s x t I zero) (restriction s x t I one) ≐
+      restriction s x t I e := by
+  ipra_cases lt_or_le e one as [pos,neg]
+  · refine (of_lt _ _ pos).eqTrans ?_
+    dsimp only [restriction,compression,branchScalar,primeFactor]
+    ipra_rw [Order.eq_zero_of_lt_one pos] using [subst_matScale,subst_scalar,subst_below]
+  · refine (of_le _ _ neg).eqTrans ?_
+    dsimp only [restriction,compression,branchScalar,primeFactor]
+    ipra_rw [of_le _ _ neg,of_le _ _ (le_refl one)] using [subst_matScale,subst_scalar]
+
+theorem signed_read_at (ε : PTm 2) (d : Data 1) (A T U i j h : PTm 1) :
+    let w := info d A T (var 0)
+    Γ ⊢[PRAAx] read (signedProjection s x t I ε) i j h U w ≐
+      restriction s x t I (read ε i j h U w) := by
+  intro w
+  refine Prf.eqTrans ?_ (restriction_choice s x t I _)
+  simp only [signedProjection,TerminalLiftPayload.Family.read,inst2,subst_below,one,
+    PTm.subst_succ,PTm.subst_zero]
+  have at_query (a : PTm 1) : Γ ⊢[PRAAx] Syn.subst
+      ![TerminalLiftPayload.Family.address i j h,pairT U w] (outputReader a) ≐ a :=
+    output_read _ d A T U i j h
+  ipra_rw [at_query (restriction s x t I zero),at_query (restriction s x t I one)] using [subst_below]
+
 theorem signed_read (ε : PTm 2) (d : Data 1) (A T U i j h : PTm 1) :
     let w := info d A T (var 0)
     let R := read (signedProjection s x t I ε) i j h U w
     Γ ⊢[PRAAx] (R ≐ restriction s x t I zero) ⋎ (R ≐ restriction s x t I one) := by
   intro w R
-  have eq : Γ ⊢[PRAAx] R ≐ below (read ε i j h U w) one
-      (restriction s x t I zero) (restriction s x t I one) := by
-    simp only [R,signedProjection,TerminalLiftPayload.Family.read,inst2,subst_below,one,
-      PTm.subst_succ,PTm.subst_zero]
-    have at_query (a : PTm 1) : Γ ⊢[PRAAx] Syn.subst
-        ![TerminalLiftPayload.Family.address i j h,pairT U w] (outputReader a) ≐ a :=
-      output_read _ d A T U i j h
-    ipra_rw [at_query (restriction s x t I zero),at_query (restriction s x t I one)] using [subst_below]
+  have eq := (signed_read_at s x t I ε d A T U i j h (Γ := Γ)).eqTrans (restriction_choice s x t I _).eqSymm
   ipra_cases lt_or_le (read ε i j h U w) one as [pos,neg] with [eq]
   · exact .orI₁ (eq.eqTrans (of_lt _ _ pos))
   · exact .orI₂ (eq.eqTrans (of_le _ _ neg))
@@ -104,16 +123,11 @@ theorem signed_gain (ε : PTm 2)
   have dim : Γ ⊢[PRAAx] inst2 (initialDim widthProgram (queryReader W)) p.k o ≐
       levelWidth s x t (nearRank x) :=
     last_width s x t B I K L W τ a J (p.E*p.F) i j h U w srcF six (le_trans (le_add_right _ _) large)
-  have cap (e : PTm 1) := restriction_gain s x t I B K L v e srcF srcG six large hB mesh clocks orig cert
-  have left := cap zero
-  have right := cap one
-  ipra_rw [rows,dim] using [subst_squaredGain]
-  ipra_cases signed_read s x t I ε d A T U i j h as [plus,minus] with [left,right]
-  · ipra_rw [plus] using [subst_squaredGain]
-    exact left
-  · ipra_rw [minus] using [subst_squaredGain]
-    exact right
+  ipra_rw [rows,dim,signed_read_at s x t I ε d A T U i j h] using [subst_squaredGain]
+  exact restriction_gain s x t I B K L v (read ε i j h U w) srcF srcG six large hB mesh clocks orig cert
 
+#print axioms restriction_choice
+#print axioms signed_read_at
 #print axioms signed_read
 #print axioms restriction_gain
 #print axioms signed_gain
