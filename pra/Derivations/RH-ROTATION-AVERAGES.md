@@ -5061,6 +5061,24 @@ still needs valid addresses and estimates for the actual integral
 branch before scaling. The fixed determinant, size, fee and local
 conditions apply to the resulting signed plan.
 
+**One address per source column.** The [source sum test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourcePool.lean)
+asks for a column of polynomials for each selected column, translated
+class and support index. Evaluate this column at the generator sample
+and compare it with the sum computed by the observation program.
+
+The [integer matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSourceTransform.lean)
+first extracts the marked coordinates and then applies the integral
+branch. It is independent of the sample. Applying it to the
+[coefficients](Lean/IPRADerivations/Analysis/Polynomials/Horner/RationalMatrixEvaluation.lean)
+gives the polynomials for all unsigned coordinates. With K outputs,
+the [expanded addresses](Lean/IPRADerivations/Foundations/SequenceRowMajorAddresses.lean)
+for source address i run from iK through iK + K − 1. The
+[error bound](Lean/IPRADerivations/Analysis/Polynomials/Horner/RationalMatrixLibrary.lean)
+uses the inner dimension and a bound for the matrix entries.
+The [resulting plan](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourcePlans.lean)
+keeps the fixed tests on the final signed tables. Constructing the
+source columns and proving their accuracy remain open.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

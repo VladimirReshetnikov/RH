@@ -30,7 +30,6 @@ open TerminalLiftBranchCost (accurate branchCoordinates coordinatePrecision mark
   readSource sampled_accurate_of_close)
 open TerminalLiftCredit (Samples adjusted)
 open TerminalLiftKernel (Program)
-open TerminalLiftPayload (Family rates)
 open TerminalLiftPayload.Family (columnReader info labelReader observationInput read responsePrecision)
 open TerminalLiftResidual (close)
 open TerminalRateBudget (scale)
@@ -39,13 +38,15 @@ open TerminalTraceGram renaming Data → TraceData
 variable {M : PRAModel} {z : M.V} (S : SourceInputs) (t B D K L v : PTm 1)
     (ε : PTm 2) (P : Program) (d : TraceData 1) (A T U V i j h τ a : PTm 1)
 
-def sourceColumn :=
+def sourceSum :=
   let p := adjusted S cutoffCoordinate t B D K L
   let J := scale p.H v
   let w := info d A T (var 0)
   let o := observationInput τ a cutoffCoordinate J (p.E*p.F) p.y i j h U w
-  let Z := P.singleJet.withRates rates
-  readSource S cutoffCoordinate t (Z.sum o p.k) one
+  P.sum o p.k
+
+def sourceColumn :=
+  readSource S cutoffCoordinate t (sourceSum S t B D K L v P d A T U i j h τ a) one
 
 def signedColumn :=
   let w := info d A T (var 0)

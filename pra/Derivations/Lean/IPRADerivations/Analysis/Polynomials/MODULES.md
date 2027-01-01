@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 604 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 606 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -302,6 +302,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/Horner/MonicDivision/RationalNormalizedRows`](Horner/MonicDivision/RationalNormalizedRows.lean) | Monic division | Theorem `normalized_strip_matrix` shows that stripping the singleton rows and normalizing the coefficients preserves their matrix. |
 | [`Analysis/Polynomials/Horner/RationalAffineEvaluation`](Horner/RationalAffineEvaluation.lean) | Rational polynomial evaluation | Theorems `affine_value` and `affine_bound` implement a complex scalar by multiplying a rational polynomial by its imaginary coordinate and adding its real coordinate. |
 | [`Analysis/Polynomials/Horner/RationalAffineClearing`](Horner/RationalAffineClearing.lean) | Rational polynomial evaluation | Theorems `clearedAffine_integer`, `clearedAffine_raw` and `clearedAffine_bound` give integrality and a coefficient bound after multiplying by a common denominator. |
+| [`Analysis/Polynomials/Horner/RationalMatrixEvaluation`](Horner/RationalMatrixEvaluation.lean) | Rational polynomial evaluation | Theorems `applyMatrix_at` and `applyMatrix_value` multiply the coefficient matrix of a column of rational polynomials by an integer matrix and identify evaluation with the same action on values. |
+| [`Analysis/Polynomials/Horner/RationalMatrixLibrary`](Horner/RationalMatrixLibrary.lean) | Rational polynomial evaluation | Theorems `library_index`, `library_value` and `library_close` give consecutive addresses and transfer the input error bound to every output coordinate after the same integer matrix acts on all columns. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalAffineResidue`](CompanionMatrices/RationalAffineResidue.lean) | Monic quotients | At positive modulus `q`, `affine_holds` reads a stored entry of `G + AH` for integer rows and a represented scalar. In ascending degree order `affine_coefficient` gives the corresponding residue. `subtract_multiple_coefficient` uses `(q−1)d` for `−d`. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalAffineValue`](CompanionMatrices/RationalAffineValue.lean) | Monic quotients | `affine_value` evaluates the affine combination of integral rows using a residue of its scalar. `add_value` handles addition, and `subtract_multiple_value` uses the weight `(q−1)d` for subtracting a natural multiple. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalConstantValue`](CompanionMatrices/RationalConstantValue.lean) | Monic quotients | For `q,m ≥ 1` and an integral reading `a` of the scalar, `constant_row_value` evaluates the constant row at any point as `a` times the unit. The lemmas `natural_value`, `zero_value` and `one_value` specialize this formula. |
