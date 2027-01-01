@@ -38,12 +38,15 @@ open TerminalTraceGram renaming Data → TraceData
 variable {M : PRAModel} {z : M.V} (S : SourceInputs) (t B D K L v : PTm 1)
     (ε : PTm 2) (P : Program) (d : TraceData 1) (A T U V i j h τ a : PTm 1)
 
-def sourceSum :=
+def sourceInput :=
   let p := adjusted S cutoffCoordinate t B D K L
   let J := scale p.H v
   let w := info d A T (var 0)
-  let o := observationInput τ a cutoffCoordinate J (p.E*p.F) p.y i j h U w
-  P.sum o p.k
+  observationInput τ a cutoffCoordinate J (p.E*p.F) p.y i j h U w
+
+def sourceSum :=
+  let p := adjusted S cutoffCoordinate t B D K L
+  P.sum (sourceInput S t B D K L v d A T U i j h τ a) p.k
 
 def sourceColumn :=
   readSource S cutoffCoordinate t (sourceSum S t B D K L v P d A T U i j h τ a) one

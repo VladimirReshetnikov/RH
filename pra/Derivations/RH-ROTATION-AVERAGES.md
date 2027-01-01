@@ -5076,8 +5076,21 @@ for source address i run from iK through iK + K − 1. The
 [error bound](Lean/IPRADerivations/Analysis/Polynomials/Horner/RationalMatrixLibrary.lean)
 uses the inner dimension and a bound for the matrix entries.
 The [resulting plan](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySourcePlans.lean)
-keeps the fixed tests on the final signed tables. Constructing the
-source columns and proving their accuracy remain open.
+keeps the fixed tests on the final signed tables. The next
+criterion constructs these source columns from individual paths.
+
+**One polynomial column per path.** The [class frame](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPathSums.lean)
+fixes the number P of ordered paths independently of the generator
+label. Paths with the same endpoint still count separately. For a
+target error of 1/D, the [sum estimate](Lean/IPRADerivations/Analysis/Polynomials/Horner/RationalColumnSumError.lean)
+uses error at most 1/((P + 1)D) on each path. This includes P = 0.
+
+The [polynomial sums](Lean/IPRADerivations/Analysis/Polynomials/Horner/RationalColumnSumBank.lean)
+use the same addresses as the input lists. The
+[path criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPathPlans.lean)
+chooses the frame before summation, marking and signing. It still
+requires a polynomial approximation to each ordered matrix product
+that works for every generator label on the common mesh.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

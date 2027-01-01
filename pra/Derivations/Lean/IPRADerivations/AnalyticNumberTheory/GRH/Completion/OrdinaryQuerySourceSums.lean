@@ -27,7 +27,6 @@ open GaussianUnitProductApproximation (precision positive)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryInvolutionQueryRule (Request)
 open OrdinaryInvolutionQueryRule.Request (movingOrder)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open RationalConstantEvaluation (evaluated library_index)
 open TerminalGeneratorReadback (value subst_value)
 open TerminalLatticeSample (limit)
@@ -68,13 +67,10 @@ theorem unsigned_of_sum (P : Program) (A T U i j h τ a l F H V n m c : PTm 1)
       distanceBounded (value (entry R k) d.degree (entry d.generator i))
         (cell (unsignedCoordinates S x t C d.coordinates) l zero) one δ ∈ theory M z := by
   intro S t x D R δ Z C g k hg near
-  have supply : [q.supplyGuard q.tailOrder] ⊢[PRAAx] q.supplyGuard q.tailOrder := Prf.hyp0
-  have large : [q.supplyGuard q.tailOrder] ⊢[PRAAx] le (cutoffWithPlaces S t) x :=
-    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) supply.andE₂.andE₂)
   have get : ∀ {φ : Fm PTm 1}, ([q.supplyGuard q.tailOrder] ⊢[PRAAx] φ) → φ ∈ theory M z :=
     fun {_} h => of_derivation (ipra_uses [guard]) h
   apply mem_and_iff.mp
-  ipra_derive [src := get (q.supply_sources q.tailOrder),big := get large,hB,hi,hj,hc,ha,hl,hg,near]
+  ipra_derive [src := get (q.supply_sources q.tailOrder),big := get (q.supply_large q.tailOrder),hB,hi,hj,hc,ha,hl,hg,near]
   have pos := response_positive S x t B D K L v d.rows src.andE₁ src.andE₂ big hB
   have hd : _ ⊢[PRAAx] le one δ := positive _ (Common.one_le_mul _ _ (Common.one_le_succ _) pos)
   have hA := sourceTransform_integer S x t src.andE₁ src.andE₂ big

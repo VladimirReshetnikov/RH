@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 606 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 609 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -304,6 +304,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/Horner/RationalAffineClearing`](Horner/RationalAffineClearing.lean) | Rational polynomial evaluation | Theorems `clearedAffine_integer`, `clearedAffine_raw` and `clearedAffine_bound` give integrality and a coefficient bound after multiplying by a common denominator. |
 | [`Analysis/Polynomials/Horner/RationalMatrixEvaluation`](Horner/RationalMatrixEvaluation.lean) | Rational polynomial evaluation | Theorems `applyMatrix_at` and `applyMatrix_value` multiply the coefficient matrix of a column of rational polynomials by an integer matrix and identify evaluation with the same action on values. |
 | [`Analysis/Polynomials/Horner/RationalMatrixLibrary`](Horner/RationalMatrixLibrary.lean) | Rational polynomial evaluation | Theorems `library_index`, `library_value` and `library_close` give consecutive addresses and transfer the input error bound to every output coordinate after the same integer matrix acts on all columns. |
+| [`Analysis/Polynomials/Horner/RationalColumnSum`](Horner/RationalColumnSum.lean) | Rational polynomial evaluation | Theorem `sumColumns_value` evaluates a coefficientwise sum of polynomial columns as the corresponding row sum, including the empty sum. |
+| [`Analysis/Polynomials/Horner/RationalColumnSumError`](Horner/RationalColumnSumError.lean) | Rational polynomial evaluation | Theorem `sum_error` transfers per-term approximations to the evaluated column sum using `sumPrecision`. |
+| [`Analysis/Polynomials/Horner/RationalColumnSumBank`](Horner/RationalColumnSumBank.lean) | Rational polynomial evaluation | Theorems `sumBank_at`, `sumBank_length` and `sumBank_shape` add the columns at each address and preserve the length of the address list. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalAffineResidue`](CompanionMatrices/RationalAffineResidue.lean) | Monic quotients | At positive modulus `q`, `affine_holds` reads a stored entry of `G + AH` for integer rows and a represented scalar. In ascending degree order `affine_coefficient` gives the corresponding residue. `subtract_multiple_coefficient` uses `(q−1)d` for `−d`. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalAffineValue`](CompanionMatrices/RationalAffineValue.lean) | Monic quotients | `affine_value` evaluates the affine combination of integral rows using a residue of its scalar. `add_value` handles addition, and `subtract_multiple_value` uses the weight `(q−1)d` for subtracting a natural multiple. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalConstantValue`](CompanionMatrices/RationalConstantValue.lean) | Monic quotients | For `q,m ≥ 1` and an integral reading `a` of the scalar, `constant_row_value` evaluates the constant row at any point as `a` times the unit. The lemmas `natural_value`, `zero_value` and `one_value` specialize this formula. |
