@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryUnsignedColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftSourceLibrary
-import IPRADerivations.Foundations.SequenceRowMajorAddresses
+import IPRADerivations.Foundations.SequenceRowMajorPrefix
 
 /-! # Recovering all marked coordinates from an approximation of the source sum
 
@@ -19,7 +19,7 @@ open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation mem_and_i
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Foundations.SequenceRowMajor (addresses address_at)
+open LeanProofs.IPRA.Foundations.SequenceRowMajor (prefixAddresses prefixAddress_at)
 open LeanProofs.IPRA.Foundations.Table (cell)
 open GaussianIntegerCells (integerRect)
 open GaussianRationalMetric (distanceBounded)
@@ -59,7 +59,7 @@ theorem unsigned_of_sum (P : Program) (A T U i j h τ a l F H V n m c : PTm 1)
     let Z := sourceSum S t B D K L v P d A T U i j h τ a
     let C := sourceColumn S t B D K L v P d A T U i j h τ a
     let g := entry (entry (entry V j) c) a
-    let k := cell (entry (entry (addresses V n m d.support d.coordinates) j) c) a l
+    let k := cell (entry (entry (prefixAddresses V n m d.support d.coordinates) j) c) a l
     lt g (length H) ∈ theory M z →
     close (evaluated (entry H g) (sourceRows S x t) d.degree (entry d.generator i)) Z
       (sourceRows S x t) zero zero one (sourcePrecision S x t d.coordinates δ) ∈ theory M z →
@@ -76,7 +76,7 @@ theorem unsigned_of_sum (P : Program) (A T U i j h τ a l F H V n m c : PTm 1)
   have hA := sourceTransform_integer S x t src.andE₁ src.andE₂ big
   change _ ⊢[PRAAx] integerRect (sourceTransform S x t (targetCount q)) (targetCount q) (sourceRows S x t) at hA
   rw [← coords] at hA
-  have addr := address_at V n m d.support d.coordinates j c a l hj hc ha hl
+  have addr := prefixAddress_at V n m d.support d.coordinates j c a l hj hc ha hl
   unfold k
   ipra_rw [addr] using [subst_entry,subst_value]
   exact .andI (library_index _ _ _ hg hl)

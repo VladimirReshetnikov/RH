@@ -21,7 +21,7 @@ open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Foundations.SequenceRowMajor (addresses)
+open LeanProofs.IPRA.Foundations.SequenceRowMajor (prefixAddresses)
 open LeanProofs.IPRA.Foundations.Table (cell)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryInvolutionQueryRule (Request)
@@ -81,7 +81,7 @@ theorem unsigned_of_sums (w : OrbitWitness) (B K L b : PTm 1) (f : Frame) (F μ 
     let r := w.selectedRank S t D
     let R := y.fromSums q d.coordinates d.degree
     R.unsignedEstimates q M z w B K L b f F μ T J G
-      (addresses V r (liftCount b (var 0)) d.support d.coordinates) := by
+      (prefixAddresses V r (liftCount b (var 0)) d.support d.coordinates) := by
   intro S t D d r R
   obtain ⟨shifts,paid,near⟩ := checks
   refine ⟨shifts,paid,?_⟩

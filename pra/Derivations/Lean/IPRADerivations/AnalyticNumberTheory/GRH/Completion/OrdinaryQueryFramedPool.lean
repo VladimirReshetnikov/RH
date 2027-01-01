@@ -54,6 +54,8 @@ structure PoolSide where
   classIndex : PTm 2
   copyIndex : PTm 2
   sign : PTm 2
+  /-- Independent response polynomials appended after signing the lifted columns. -/
+  supplement : PTm 1 := zero
 
 namespace PoolSide
 

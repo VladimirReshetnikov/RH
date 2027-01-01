@@ -5144,6 +5144,19 @@ approximation compares each supplied polynomial matrix with the sampled
 matrix on its edge. Constructing these matrices uniformly and proving
 the fixed tests are still open.
 
+**Independent auxiliary columns.** The [address expansion](Lean/IPRADerivations/Foundations/SequenceRowMajorPrefix.lean)
+now stops at the selected rank and preserves the rest of the address
+table. Beyond this rank each translated class supplies one address per
+coordinate. If there are $n$ signed polynomials, address $n+k$ reads
+[entry $k$ of the supplementary list](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAuxiliaryResponses.lean).
+This list is appended after signing and before the determinant and mesh
+are computed. It is shared across generator labels.
+
+For a [constant polynomial](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAuxiliaryTerms.lean)
+the direct summand is the rational value times the marked group
+coefficient at every label. The construction must still choose these
+columns to have suitable size and give a nonzero determinant.
+
 **Square quadrature matrices.** The [transition program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftQuadrature.lean)
 reads a square matrix followed by a fixed diagram inclusion. At step
 zero it also applies the initial filling column. Both right factors

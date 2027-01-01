@@ -5,7 +5,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryUnsigned
 
 A library entry contains one polynomial per source row. Use the
 computed integer matrix to make the unsigned library and expand the
-address table before signing, computing the fees or refining the mesh. -/
+addresses of the selected columns before signing. Preserve the direct
+addresses of all auxiliary columns. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 7800000
@@ -17,7 +18,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis.RationalMonicProductResidual (imaginaryUnit)
 open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.SequenceRowMajor (addresses)
+open LeanProofs.IPRA.Foundations.SequenceRowMajor (prefixAddresses)
 open OrdinaryInvolutionQueryRule (Request)
 open OrdinaryMovingTrace (Frame)
 open RHEndpointUnit (cutoff)
@@ -33,7 +34,7 @@ def fromSums : PoolPlan :=
   {a with left := a.left.fromSums q K m, right := a.right.fromSums q K m}
 
 def sumAddresses (V : PTm 1) :=
-  addresses V (a.rank q b) (liftCount b (var 0)) a.support (targetCount q)
+  prefixAddresses V (a.rank q b) (liftCount b (var 0)) a.support (targetCount q)
 
 def sumTest (extra refinement : PTm 1) (M : PRAModel) (z : M.V) (f : Frame)
     (y : PoolSide) (G V : PTm 1) :=
