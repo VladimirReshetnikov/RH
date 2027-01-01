@@ -5092,6 +5092,22 @@ chooses the frame before summation, marking and signing. It still
 requires a polynomial approximation to each ordered matrix product
 that works for every generator label on the common mesh.
 
+**Polynomial matrix products.** The [forward recurrence](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicMatrixLoop.lean)
+multiplies a polynomial column by a sequence of rectangular matrices.
+Each multiplication reduces modulo the same monic polynomial F.
+Evaluation at an approximate root w incurs an error from the discarded
+multiple of F. The [one-step estimate](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicMatrixPerturbation.lean)
+reserves half the tolerance for this error and half for approximating
+the two input factors.
+
+The [backward recurrence](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicMatrixPrecision.lean)
+starts at the desired output precision and computes how accurate the
+seed and each edge must be. The [induction](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicMatrixApproximation.lean)
+works for varying dimensions and a chain of any length, including zero.
+The [common root demand](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicMatrixPathDemand.lean)
+bounds the denominator required for the residual of F at w across all
+paths. It depends on the supplied polynomial data and a radius for w.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
