@@ -33,14 +33,20 @@ theorem cancel_scales (h : Γ ⊢[PRAAx] qmul s t ≐ qone)
     Γ ⊢[PRAAx] same (matScale s (matScale t X m k) m k) X m k :=
   ipra_chain chain [matScale_mul s t X m k,matScale_congr h (same_refl X m k),matScale_one X m k hc]
 
-theorem gram_phase (X m k : PTm n) (h : Γ ⊢[PRAAx] qmul (point s) s ≐ qone) :
-    Γ ⊢[PRAAx] gram (matScale s X m k) m k ≐ gram X m k := by
+theorem gram_scale (s X m k : PTm n) :
+    Γ ⊢[PRAAx] same (gram (matScale s X m k) m k)
+      (matScale (qmul (point s) s) (gram X m k) k k) k k := by
   let Y := adjoint X m k
-  apply right_map_code
   exact ipra_chain chain [post (matScale s X m k) k (adjoint_scale s X m k),
     rightMap_scale_left (point s) Y (matScale s X m k) k m k,
     matScale_congr (.eqRefl _) (rightMap_scale_right s Y X k m k),
-    cancel_scales h (rightMap_canonical Y X k m k)]
+    matScale_mul (point s) s (gram X m k) k k]
+
+theorem gram_phase (X m k : PTm n) (h : Γ ⊢[PRAAx] qmul (point s) s ≐ qone) :
+    Γ ⊢[PRAAx] gram (matScale s X m k) m k ≐ gram X m k := by
+  apply right_map_code
+  exact ipra_chain chain [gram_scale s X m k,matScale_congr h (same_refl _ _ _),
+    matScale_one _ _ _ (rightMap_canonical _ _ _ _ _)]
 
 theorem square (h : Γ ⊢[PRAAx] (s ≐ qone) ⋎ (s ≐ qnegative qone)) :
     Γ ⊢[PRAAx] qmul s s ≐ qone := by
@@ -62,6 +68,7 @@ theorem gram_sign (X m k : PTm n) (h : Γ ⊢[PRAAx] (s ≐ qone) ⋎ (s ≐ qne
   · exact ipra_chain [point_congr neg,point_negative _,negative_congr point_one,← neg]
 
 #print axioms cancel_scales
+#print axioms gram_scale
 #print axioms gram_phase
 #print axioms square
 #print axioms twice

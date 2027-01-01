@@ -4641,6 +4641,25 @@ rows and the target certificate therefore give
 of these columns. The [combined restriction result](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingMarkedBranch.lean)
 assumes the indicated witnesses.
 
+**Block diagonal action.** Let $J$ denote the isometric inclusion
+of the smaller filling space. Write $X$ for the upper action of
+$\operatorname{diag}(W_p,s_p)$ in each group $p$, and $U$ for
+the lower action of the $W_p$. Each [compressed entry](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchCompression.lean)
+uses two extended selectors. A [minor](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchBlockMinor.lean)
+contributes the extra factor $s_p$ precisely when the column
+gains a box. With $\chi$ the product of these factors we obtain
+[$J^* X J=\chi U$](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchBlock.lean).
+
+Apply the same calculation to the Gram matrices of the blocks.
+It gives $J^*X^*XJ=(\chi U)^*(\chi U)$. By the
+[isometry criterion](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianIsometryCompression.lean)
+we have $XJ=J(\chi U)$. Applying this to adjoints gives
+[$J^*X=(\chi U)J^*$](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchBlockGram.lean).
+The target projection commutes with $U$, so the
+[projected restriction](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchEquivariance.lean)
+also intertwines the two actions. This includes singular blocks
+and zero last entries.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
