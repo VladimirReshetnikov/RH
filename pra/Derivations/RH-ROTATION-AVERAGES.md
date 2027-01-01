@@ -5292,6 +5292,41 @@ primary family. This avoids constructing $Q$. We still need to verify
 the size, nonvanishing and primary conditions on the actual data and
 to relate the two sides of the determinant.
 
+**Testing the marked dimension.** It is enough to exhibit $k$
+products of minors and $k$ grouped inputs whose evaluations give the
+identity matrix. The [dimension lemma](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianCoordinateImages.lean)
+uses each column of the identity separately. The
+[paired marking theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingMarkedEvaluations.lean)
+shows that each such column factors through the $N$ marked coordinates.
+The row selectors may be unsorted.
+
+The [binary matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianBinaryCorner.lean)
+has identity diagonal blocks. In the lower left block each pair of rows
+records a bit and its complement. The principal minors are one. At a
+column of height $h$, replace row $a$ by $h+2b+\epsilon$. The minor is
+one if the bit indexed by $(a,b)$ equals $\epsilon$ and zero otherwise.
+The [product lemmas](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBinaryFactors.lean)
+then test agreement of all chosen bits.
+
+For $m$ the near rank, $r$ the auxiliary rank, and $f$ the number of
+places, the [orbit estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitBits.lean)
+gives $2|G|\le 2^{(2mr)(mr)f}$. The
+[selector program](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBinarySelectors.lean)
+assigns $AB$ tests to consecutive slots of height $h$ in each
+group. For $A\le h$ and ambient dimension at least $h+2B$, the
+[comparison theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBinaryDimension.lean)
+gives the identity on all $2^{ABf}$ words. The
+[interval criterion](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBinaryInterval.lean)
+only requires the gap between rows $h-1$ and $h$ to contain the same
+interval of $AB$ slots in every group. It remains to verify the gap
+and room estimates for $A=2mr$ and $B=mr$ in the target diagram.
+
+For the nonvanishing condition,
+[extraction of a nonzero fiber](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianFiberSupport.lean)
+reduces a nonzero weighted sum to a nonzero sum of weights on one
+label, provided the remaining factor is constant on each label.
+The ordinary projection still needs this identification.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

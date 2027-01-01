@@ -1,6 +1,6 @@
 # `Combinatorics` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 221 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 222 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -195,6 +195,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Combinatorics/OccupancyMajorization`](OccupancyMajorization.lean) | Products of factorials | Theorem `factorial_le` maximizes the product of row count factorials for binary matrices with given column capacities by packing the columns from the top. |
 | [`Combinatorics/OccupancyDegree`](OccupancyDegree.lean) | Occupancy | Theorems `initial_column` and `initial_total` count initial segments by interchanging column heights and row occupancies. |
 | [`Combinatorics/OccupancyTranspose`](OccupancyTranspose.lean) | Occupancy | Theorems `transpose_bit` and `transpose_twice` transpose a nonincreasing row profile inside a bounded rectangle and read the original lengths back. |
+| [`Combinatorics/OccupancyPlateau`](OccupancyPlateau.lean) | Occupancy | Theorem `transpose_between` computes the exact column height in the interval between two consecutive row lengths. |
 | [`Combinatorics/OccupancyInterlacing`](OccupancyInterlacing.lean) | Occupancy | Theorems `transpose_interlaced` and `three_interlaced` show that interlacing changes column heights by at most one and is preserved across three blocks. |
 | [`Combinatorics/HookProduct`](HookProduct.lean) | Young diagrams | Theorems `positive`, `bound` and `copies_bound` bound the hook product for a multiplicity table and any positive number of identical diagrams by a power of the total box budget. |
 | [`Combinatorics/OccupancyTransposeDrop`](OccupancyTransposeDrop.lean) | Young diagrams | Theorems `interlaced_decreasing` and `transpose_drop` derive monotone row profiles and a strict difference of transposed heights from interlacing and the tight row condition. |
