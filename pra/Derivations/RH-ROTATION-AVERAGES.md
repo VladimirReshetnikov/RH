@@ -4663,19 +4663,12 @@ and zero last entries.
 **Application to the terminal query.** The
 [unsigned restriction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchCoefficients.lean)
 uses the trimmed denominator above. It takes the entire source
-coefficient table to integer columns. With supplied certificates,
-write $V$ and $W$ for the expansions from the source and target
-markings. The [marked map](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftMarkedBranch.lean)
-$B$ has integer entries and the actual signed restriction $R$
-satisfies $RV=\alpha WB$, where $\alpha$ is the observation scalar.
-The [block identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchEquivariance.lean)
-$RX=(\chi U)R$ holds on the ambient spaces independently of the
-certificates.
-
-The [marking search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SourceCoefficientReductionUniqueSource.lean)
-uses pairs of global row and local column indices. The flag tables
-here number the independent entries consecutively. We also
-need to identify the signed normalization at the embeddings.
+coefficient table to integer columns. The
+[block identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchEquivariance.lean)
+$RX=(\chi U)R$ holds on the ambient spaces. The
+[marking search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SourceCoefficientReductionUniqueSource.lean)
+uses pairs of global row and local column indices, while the flag
+tables here number the independent entries consecutively.
 
 **Producing the paired certificates.** For groups of common
 dimension $r$, give the entry in row $i$ and column $j$ of group
@@ -4709,6 +4702,21 @@ opposite directions. On the [source side](Lean/IPRADerivations/Analysis/LinearAl
 integrality on consecutive generators implies integrality on paired
 ones. On the target side, any columns fixed by the consecutive
 projection are fixed by the paired projection as well.
+
+**Computing the terminal map.** Both
+[paired searches](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftPairedBranch.lean)
+succeed. Each returns a coordinate count and a full rank expansion
+for the reference Gram construction. Write $V$ and $W$ for the two
+expansions. The [coordinate map](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SourceCoefficientReductionMarkedMap.lean)
+$B$ reads the marked target rows of the unsigned image of $V$.
+Its entries are integers by the source search. The target search
+reconstructs the image from these coordinates.
+
+Thus the [signed restriction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftMarkedBranch.lean)
+satisfies $RV=\alpha WB$ with $\alpha$ the observation scalar.
+Both integrality and the identity require only the two source
+hypotheses and the cutoff bound. The comparison of $\alpha$ with
+the normalization at the embeddings remains open.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
