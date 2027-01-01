@@ -5289,8 +5289,8 @@ Hence $k\le N$ and such an entry
 The [sampling theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryInitialRank.lean)
 then reduces full rank to the rank and selected readings of the
 primary family. This avoids constructing $Q$. We still need to verify
-the size, nonvanishing and primary conditions on the actual data and
-to relate the two sides of the determinant.
+the nonvanishing and primary conditions on the actual data and to
+relate the two sides of the determinant.
 
 **Testing the marked dimension.** It is enough to exhibit $k$
 products of minors and $k$ grouped inputs whose evaluations give the
@@ -5318,14 +5318,31 @@ group. For $A\le h$ and ambient dimension at least $h+2B$, the
 gives the identity on all $2^{ABf}$ words. The
 [interval criterion](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBinaryInterval.lean)
 only requires the gap between rows $h-1$ and $h$ to contain the same
-interval of $AB$ slots in every group. It remains to verify the gap
-and room estimates for $A=2mr$ and $B=mr$ in the target diagram.
+interval of $AB$ slots in every group.
 
 For the nonvanishing condition,
 [extraction of a nonzero fiber](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianFiberSupport.lean)
 reduces a nonzero weighted sum to a nonzero sum of weights on one
 label, provided the remaining factor is constant on each label.
 The ordinary projection still needs this identification.
+
+**Fitting the tests into the target.** Write $d=5r+1$ and
+let $k_0$ be the starting rank. At height
+$h=k_0+\lfloor m/2\rfloor d$ the
+[midpoint bounds](Lean/IPRADerivations/Foundations/BlockMidpoint.lean)
+give $2mr\le h$ and leave room for another $2mr$ rows below it.
+The [row calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftTargetGap.lean)
+gives a common gap of at least $r^8-\lfloor d/2\rfloor$ slots,
+which [covers](Lean/IPRADerivations/Foundations/EighthPowerRoom.lean)
+$(2mr)(mr)$. Thus the
+[certified search result](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftTargetDimension.lean)
+has $N\ge 2^{(2mr)(mr)f}$.
+
+This [bounds the translated orbit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitDimension.lean)
+by $k\le 2|G|\le N$ for every choice of grid. The
+[rank theorem for a plan](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitRank.lean)
+uses the actual width and selected rank. Its remaining matrix hypotheses
+are the nonzero projected entry and the primary rank and readings.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
