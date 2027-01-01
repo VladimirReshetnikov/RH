@@ -4172,6 +4172,38 @@ the pointwise vacuum estimate and compare the rectangular sample
 with the translated response. In particular the extra coordinates
 in the square grid still need to be integrated out.
 
+**Computing the scalar.** At precision $k$ advance the π and
+center samples by $k$ beyond their respective starting indices. Write
+$p_i/q_i$ for the resulting sample of π and $c/G$ for the signed
+center with $G=2^j$ at the new center index $j$. Let $I$ be the
+principal product, $D$ the discriminant input and $E$ twice the
+place count. The [one-box estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftScalarPeriod.lean)
+bounds the logarithm of $U/Y$ for $U=(I q_i)^E D$ and $Y=(2p_i)^E$.
+
+Choose a [rational radius](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalWeightedRadius.lean)
+$a/b$ using the reciprocal exponential ceiling at exponent $2E$.
+The [two bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftScalarQuote.lean)
+for $Z=(a/b)^{2E}Y/U$ give
+
+$$
+E(G+c)-4\le G\log Z\le E(G+c).
+$$
+
+Combining the upper estimate with the cost of $U/Y$ cancels the
+period factor. The [rounding calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftScalarBudget.lean)
+uses at most four of the 31 reserved units. Multiplying by a
+[normalized rational direction](Lean/IPRADerivations/Analysis/RationalArithmetic/Directions/GaussianRationalPolarSample.lean)
+preserves the squared radius exactly, for every input.
+
+The [program bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftComputedScalar.lean)
+uses this scalar. It [composes](Lean/IPRADerivations/Foundations/PermutationComposition.lean)
+the change from diagram order to increasing residue order with
+[multiplication by a unit](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitLabelPermutation.lean).
+One valid residue index determines both the unit and its inverse.
+What remains here is to construct the change of order, identify the
+direction and radius with the conjugated scalar to the required
+accuracy, produce the controls and prove the pointwise vacuum bound.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

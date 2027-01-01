@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **837 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+This directory contains **838 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
 
 [Distributivity](Complex/GaussianRationalDistributivity.lean) holds for
 Gaussian rationals with independent denominators. The resulting codes
@@ -543,7 +543,7 @@ supplies this inverse identity for `d` and `1/d`.
 |---|---:|---|
 | `Complex/` | 33 | [Cancel nonzero factors in Gaussian rational products](Complex/GaussianProductCancellation.lean). [Compare Gaussian rationals by real differences](Complex/GaussianPositiveDifferences.lean), [read off numerator inequalities](Complex/GaussianRealComparison.lean), and [cancel positive factors](Complex/GaussianPositiveCancellation.lean). Right-half-plane arguments, circle parametrizations and [Gaussian integer operations](Complex/GaussianIntegerOperations.lean). [Recover Cartesian coordinates](Complex/GaussianRationalCartesian.lean) and [bound the conjugation error](Complex/GaussianQuadraticResidual.lean) via the quadratic residual. |
 | `Covers/` | 11 | φ-covers, finite span covers, and subspace searches. |
-| `Directions/` | 7 | Unit/rational direction selections. |
+| `Directions/` | 8 | Unit/rational direction selections. |
 | `Distances/` | 21 | Scalar and Gaussian rational metrics, sup distances, [fraction bounds by cross multiplication](Distances/GaussianFractionDistance.lean), and [inverse estimates from a lower slope](Distances/GaussianRationalLowerSlopeDistance.lean). |
 | `Embeddings/` | 36 | [Add and scale nonnegative fractions](Embeddings/GaussianNaturalFraction.lean) and [identify points fixed by conjugation](Embeddings/GaussianRealPoints.lean). [Relate natural scaling to multiplication of Gaussian rationals](Embeddings/GaussianNaturalMultiples.lean). [Embed natural sums and products](Embeddings/GaussianNatural.lean). [Recover absolute value from the Gaussian one-norm](Embeddings/RationalAbsoluteEmbedding.lean). Natural/integer/rational/Gaussian embeddings and [reading integers from Gaussian scalars](Embeddings/GaussianIntegerReading.lean). [Recover a rational code from a scaled Gaussian identity](Embeddings/GaussianScaledReading.lean), [recover a natural point](Scaling/GaussianRationalNaturalPoint.lean), [read a scaled product](Embeddings/GaussianScaledProduct.lean), [combine scaled factors](FiniteSums/RationalIdentities/RationalScaledFactors.lean) and [sum centered products](FiniteSums/WeightedSums/GaussianCenteredProduct.lean). |
 | `Fibers/` | 4 | Completed-fiber right inverses and fiber arithmetic. |
