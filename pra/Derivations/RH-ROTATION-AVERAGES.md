@@ -4492,8 +4492,26 @@ $a$. Thus the
 computes integral coordinates for $a P X$ for every integral $X$,
 assuming the diagram is valid, its column heights fit, the labelled
 groups have the assigned dimensions and the column selectors are
-initial. We still need positivity, the bound for the expense and
-the link to the multiplier in the restriction.
+initial.
+
+**A positive denominator with an explicit size bound.** Write $j$
+for the initial index, $t$ for the number of boxes and $B$ for
+the padded table. The [multiplier](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingFockNorm.lean)
+is the natural number
+$$a=\sum_{|\alpha|=t}\left(\prod_i\alpha_i!\right)|B_{j,\alpha}|^2.$$
+At the [identity matrices](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingSeedNonzero.lean)
+the initial polynomial evaluates to one. Its coefficients are
+supported on the degree $t$ addresses, so at least one summand
+is positive. The [row estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingCoefficientNorm.lean)
+and the [factorial estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianFactorialNormBound.lean)
+give
+$$1\le a\le t!\left(\sum_\alpha |B_{j,\alpha}|\right)^2\le (t^t)^3.$$
+This includes the empty diagram. The
+[denominator theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingProjectionDenominator.lean)
+discards the padding and computes an integral $Y$ such that
+$a P X=B_0 Y$ for the original table $B_0$ and any integral $X$.
+The branching estimate still needs a multiplier whose cost
+depends only on the tall columns.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

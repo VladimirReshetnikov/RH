@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,574 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,583 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -938,6 +938,15 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingSeedAxis`](Fillings/GaussianFillingSeedAxis.lean) | Fillings | Theorems `simple_seed` and `scalar_on_seed` derive scalar action on the initial vector from commutation with grouped matrices. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingFockScalar`](Fillings/GaussianFillingFockScalar.lean) | Fillings | Theorems `fockScalar_integer` and `fock_seed` compute the integer by which the weighted Gram operator acts on the initial vector. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingFockLattice`](Fillings/GaussianFillingFockLattice.lean) | Fillings | Theorem `fock_lattice` computes integral coordinates of the scaled projection of any integral matrix, with the scalar determined by the diagram and the grouping. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianIntegerRowMass`](Matrices/GaussianIntegerRowMass.lean) | Matrix operations | Theorem `rowMass_coefficientNorm` computes the mass of an integral matrix row from the norm of its polynomial when the buffer contains all coefficients. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianAxisColumn`](Matrices/GaussianAxisColumn.lean) | Matrix operations | Theorems `apply_axis` and `apply_axis_canonical` evaluate a rectangular matrix on a coordinate vector. |
+| [`Analysis/LinearAlgebra/Gram/GaussianFactorialNorm`](Gram/GaussianFactorialNorm.lean) | Gram matrices | Theorems `gram_at` and `term_positive` compute a diagonal Gram entry as a weighted sum of squares and detect a positive contribution. |
+| [`Analysis/LinearAlgebra/Gram/GaussianFactorialNormBound`](Gram/GaussianFactorialNormBound.lean) | Gram matrices | Theorems `norm_bound` and `norm_cube` bound the factorial norm in terms of the row mass and the factorial of the degree, independently of the buffer width. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingCoefficientNorm`](Fillings/GaussianFillingCoefficientNorm.lean) | Fillings | Theorems `minor_norm`, `filling_norm` and `flag_row_norm` bound the coefficient mass for one minor, a product of minors and a retained row. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingSeedNonzero`](Fillings/GaussianFillingSeedNonzero.lean) | Fillings | Theorems `labelled_seed_value` and `labelled_seed_nonzero` use the identity matrices to exhibit a nonzero evaluation of the initial polynomial. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingFockNorm`](Fillings/GaussianFillingFockNorm.lean) | Fillings | Theorems `fockScalar_eq` and `fockMultiplier_positive` identify the scalar on the initial vector with a natural number and prove its positivity. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingFockBound`](Fillings/GaussianFillingFockBound.lean) | Fillings | Theorems `buffer_mass` and `fockMultiplier_bound` give a bound on the multiplier depending only on the number of boxes. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingProjectionDenominator`](Fillings/GaussianFillingProjectionDenominator.lean) | Fillings | Theorems `projection_denominator` and `scaled_projection_integer` compute integral coordinates for the scaled projection in the original coefficient table and prove integrality of the resulting matrix. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingActionGrid`](Fillings/TerminalFillingActionGrid.lean) | Filling polynomials | Derives the scalar grid expansion from the actual Cauchy–Binet column actions, their ranges and their matching factor codes. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingCoefficientReading`](Fillings/TerminalFillingCoefficientReading.lean) | Filling polynomials | Reads the literal coefficient table in increasing degree order, including every zero beyond a filling buffer. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingDeterminantReading`](Fillings/TerminalFillingDeterminantReading.lean) | Filling polynomials | Reads the original coded coefficient table as the Kronecker specialization of actual products of variable minors, and transfers independence to its rows. |
