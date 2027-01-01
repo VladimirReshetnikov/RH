@@ -4455,9 +4455,45 @@ The [multinomial theorem](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/G
 expands a power of a sum using the same addresses.
 A [matrix criterion](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianReproducingKernel.lean)
 reduces commutation to an identity of evaluation matrices.
-To use this for the restriction we still need to verify the
-criterion for the grouped action, identify the scalar on the
-initial vector and show that the multiplier fits the gain budget.
+
+**Commutation on the power grid.** Take $m$ large enough for
+every polynomial and the entire radix block. For $0\le j<m$
+use the labels $x_j=(j^{b^i})_{i<N}$ with radix $b=t+2$.
+The [original matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianVandermondeSolve.lean)
+$W=(j^e)_{e,j<m}$ has a computed right inverse.
+Let $Z_A$ consist of the monomials of the transformed labels $A x_j$.
+The [action on the grid](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingGridAction.lean)
+gives $\rho(A)B W=B Z_A$. The
+[weighted pairing](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianMultinomialPairing.lean)
+only uses the first radix block and evaluates to
+$\langle x_i,A x_j\rangle^t$.
+Moving $A$ across the
+[label pairing](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingLabelAdjoint.lean)
+therefore proves $W^* K Z_A=Z_{A^*}^* K W$.
+
+Solving $W R=D B^*$ and multiplying the last identity by $R^*$
+and $R$ gives the [commutation result](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingFockCommute.lean)
+after cancelling $t!$.
+
+**An integer eigenvalue on the initial filling.** The
+[geometric diagonal](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingGeometricDiagonal.lean)
+uses $2^i$ in row $i$ of each group. Its action on each filling
+is multiplication by $2^s$, where $s$ is the sum of the selected
+row indices. Among increasing fillings the initial one is the
+[unique minimizer](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingSelectorMinimum.lean).
+The [seed calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingSeedIndex.lean)
+finds its index $j$ by bounded search. The
+[simple eigenvalue argument](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingSeedAxis.lean)
+forces the commuting Gram operator to preserve this coordinate line.
+Reading the image of the seed at $j$ gives an
+[integer scalar](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingFockScalar.lean)
+$a$. Thus the
+[coordinate theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingFockLattice.lean)
+computes integral coordinates for $a P X$ for every integral $X$,
+assuming the diagram is valid, its column heights fit, the labelled
+groups have the assigned dimensions and the column selectors are
+initial. We still need positivity, the bound for the expense and
+the link to the multiplier in the restriction.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

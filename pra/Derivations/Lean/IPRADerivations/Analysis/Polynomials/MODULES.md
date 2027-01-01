@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 579 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 581 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -126,6 +126,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/Evaluation/GaussianMultinomialTerm`](Evaluation/GaussianMultinomialTerm.lean) | Multinomial theorem | Theorem `shifted_term` relates each weighted monomial after a digit increment to the corresponding product with one variable. |
 | [`Analysis/Polynomials/Evaluation/GaussianMultinomialRow`](Evaluation/GaussianMultinomialRow.lean) | Multinomial theorem | Theorems `row_sum` and `expansion_zero` evaluate one row of the recurrence and the degree zero expansion. |
 | [`Analysis/Polynomials/Evaluation/GaussianMultinomialExpansion`](Evaluation/GaussianMultinomialExpansion.lean) | Multinomial theorem | Theorems `multinomial` and `multinomial_of_entries` expand powers of sums of Gaussian rationals in a buffer of fixed width. |
+| [`Analysis/Polynomials/Evaluation/GaussianKroneckerPowers`](Evaluation/GaussianKroneckerPowers.lean) | Polynomial evaluation | Theorems `monomial_power_vector` and `power_vector_residue` compute a monomial on the Kronecker power curve, inside the radix block and at arbitrary addresses. |
+| [`Analysis/Polynomials/Evaluation/GaussianMultinomialKernel`](Evaluation/GaussianMultinomialKernel.lean) | Multinomial theorem | Theorems `monomial_pairs` and `term_pairs` distribute the conjugate product over the monomial and the weighted evaluation term. |
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianDyadicApproximation`](Evaluation/Circle/GaussianDyadicApproximation.lean) | Circle averages | The estimate `approximation_total` allows errors at the center and at every rotated point in addition to the polynomial moment error. |
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianSharedOrbit`](Evaluation/Circle/GaussianSharedOrbit.lean) | Circle averages | The bound `shared_loss` shows that one precision computed from the coefficient table suffices for all the polynomials on the rotation grid. |
 | [`Analysis/Polynomials/Evaluation/Circle/GaussianRotationProfiles`](Evaluation/Circle/GaussianRotationProfiles.lean) | Circle averages | The theorem `profile_errors` converts polynomial approximations on the common grid into bounds on every weighted rotation total. |
