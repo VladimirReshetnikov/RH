@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,744 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,748 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1038,6 +1038,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianReplacedRows`](Determinants/CauchyBinet/GaussianReplacedRows.lean) | Cauchy–Binet and rotation weights | Theorems `replaced_at`, `replaced_other` and `replaced_in` replace one row selection while preserving the bounds, without requiring sorted indices. |
 | [`Analysis/LinearAlgebra/Determinants/CauchyBinet/GaussianCornerMinors`](Determinants/CauchyBinet/GaussianCornerMinors.lean) | Cauchy–Binet and rotation weights | Theorems `principal` and `replacement` evaluate leading minors and one-row substitutions of a lower block unitriangular matrix. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianBinaryCorner`](Matrices/GaussianBinaryCorner.lean) | Matrix operations | Theorems `matrix_corner`, `test_at` and `test_minor` realize equality of two specified bits as a determinant. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRankWitness`](Matrices/GaussianRankWitness.lean) | Matrix operations | Theorems `nonzero_cell` and `nonzero_block_cell` locate a nonzero recoded entry of a positive-rank matrix, also in block row coordinates. |
+| [`Analysis/LinearAlgebra/Gram/SpreadBasisWitness`](Gram/SpreadBasisWitness.lean) | Gram matrices | Theorem `nonzero_first_primary` locates a nonzero entry of the first selected primary column directly from positive primary rank. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRightMapSupport`](Matrices/GaussianRightMapSupport.lean) | Matrix operations | Theorems `nonzero_right_factor_at` and `nonzero_right_factor` extract a nonzero entry from the corresponding column of the right factor of a matrix product. |
+| [`Analysis/LinearAlgebra/Gram/GaussianStackedSupport`](Gram/GaussianStackedSupport.lean) | Gram matrices | Theorem `nonzero_stacked` traces a nonzero entry to the same column in the corresponding input block of a stack of products. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBinaryFactors`](Fillings/GaussianFillingBinaryFactors.lean) | Fillings | Theorems `principal_factor` and `binary_factor` give the single-slot evaluations. Theorems `value_one_of_factors` and `value_zero_of_factor` pass to the product of minors. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBinarySelectors`](Fillings/GaussianFillingBinarySelectors.lean) | Fillings | Theorems `family_at`, `selectors_at` and `group_at` compute a block of bit tests inside an equal-width diagram, including the unchanged slots. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBinaryTests`](Fillings/GaussianFillingBinaryTests.lean) | Fillings | Theorems `selector_test` and `classify` locate every binary test and show that all other slots keep the original leading rows. |

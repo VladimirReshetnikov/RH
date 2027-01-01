@@ -5289,8 +5289,8 @@ Hence $k\le N$ and such an entry
 The [sampling theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryInitialRank.lean)
 then reduces full rank to the rank and selected readings of the
 primary family. This avoids constructing $Q$. We still need to verify
-the nonvanishing and primary conditions on the actual data and to
-relate the two sides of the determinant.
+the primary conditions on the actual data and to relate the two sides
+of the determinant.
 
 **Testing the marked dimension.** It is enough to exhibit $k$
 products of minors and $k$ grouped inputs whose evaluations give the
@@ -5324,7 +5324,6 @@ For the nonvanishing condition,
 [extraction of a nonzero fiber](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianFiberSupport.lean)
 reduces a nonzero weighted sum to a nonzero sum of weights on one
 label, provided the remaining factor is constant on each label.
-The ordinary projection still needs this identification.
 
 **Fitting the tests into the target.** Write $d=5r+1$ and
 let $k_0$ be the starting rank. At height
@@ -5343,6 +5342,25 @@ by $k\le 2|G|\le N$ for every choice of grid. The
 [rank theorem for a plan](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitRank.lean)
 uses the actual width and selected rank. Its remaining matrix hypotheses
 are the nonzero projected entry and the primary rank and readings.
+
+**Finding a nonzero class.** The selected rank is positive. The
+[first primary pivot](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisWitness.lean)
+therefore has a nonzero entry. The primary reading transfers it to
+the same row of column zero in the sampled matrix. A nonzero entry of
+a [product](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRightMapSupport.lean)
+gives a nonzero summand. Applying this to the filling matrix
+[recovers a nonzero coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorSelectedSupport.lean)
+in the same class before filling.
+
+Two group elements with the same lift label retain equal labels after
+the chosen right translation. They therefore read the same
+[response](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryActiveResponse.lean)
+at every mesh. Extract a fiber of nonzero total weight and use the
+identity translation to read this weight as an
+[entry of the class projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryActiveProjection.lean).
+Consequently [full reference rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryActivePrimary.lean)
+requires only the primary rank and agreement at the selected primary
+columns.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
