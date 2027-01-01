@@ -4087,6 +4087,23 @@ inputs, the change of rank and the identification with the translated
 jet. The [grid parameters](Lean/IPRADerivations/Analysis/Integration/Gaussian/Bounds/GaussianMatrixObservation.lean)
 are shared by the scalar and matrix observations.
 
+**Computing the columns.** The [row programs](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramShape.lean)
+are nonincreasing on the source rank and bounded by 2xb. Use that
+many slots per place. [Transposition in a rectangle](Lean/IPRADerivations/Combinatorics/OccupancyTranspose.lean)
+constructs the column heights and recovers the desired row lengths,
+including empty rows and columns. [Three blocks of places](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramBlocks.lean)
+then give the prescribed profiles. Increasing the ambient dimension
+to the target rank [preserves the factorial product](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingRowFactorStable.lean)
+because the extra rows all have length zero.
+
+The [square edge matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftGridDiagram.lean)
+now has a computed diagram, assignment and group dimensions. Its
+quoted gain still requires a finite permutation, a bound on the
+conjugating scalar and a uniform bound on the coefficients at the
+signed nodes, including the two logarithmic estimates. To obtain the
+map from the preceding filling space one must also insert the new
+full-height columns and justify the resulting change of coordinates.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,450 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,454 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -846,6 +846,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingDampingRate`](Fillings/GaussianFillingDampingRate.lean) | Selected minors | Theorems `degree_le_radialDegree` and `radialScalar_rate` choose one degree for the operator bound and for dyadic approximation of the original Gaussian. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingRowProfile`](Fillings/GaussianFillingRowProfile.lean) | Selected minors | Theorem `group_from_profile` reads the row factorial product and degree of a group from its row lengths. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingProfileBlocks`](Fillings/GaussianFillingProfileBlocks.lean) | Selected minors | Theorems `profile_start`, `profile_extend` and `profile_total` combine adjacent groups of identical profiles. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBlocks`](Fillings/GaussianFillingBlocks.lean) | Selected minors | Theorems `valid`, `diagram_heights` and `assigned` construct a family of columns with one block per group, allowing zero widths and heights. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBlockRows`](Fillings/GaussianFillingBlockRows.lean) | Selected minors | Theorem `profile_of_eq` gives the row lengths in a block from the program at that group. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingProfileCases`](Fillings/GaussianFillingProfileCases.lean) | Selected minors | Theorem `three_profiles` realizes a prescribed profile on each of three consecutive blocks of groups. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingRowFactorStable`](Fillings/GaussianFillingRowFactorStable.lean) | Selected minors | Theorem `rowFactor_stable` allows the dimension bound to increase without changing the product of row factorials. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingCoordinateCount`](Fillings/GaussianFillingCoordinateCount.lean) | Selected minors | Theorems `coordinateCount_le` and `dimensions_of_assignment` bound all matrix coordinates and all assigned dimensions by the given block bounds. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLastRowGrouping`](Determinants/Expansions/GaussianScalarDeterminantLastRowGrouping.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Groups the actual scalar Leibniz sum by the last row column and binds the grouped terms to the corresponding inserted words. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLastRowProduct`](Determinants/Expansions/GaussianScalarDeterminantLastRowProduct.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Splits the actual original term product into the last row entry and the product of the smaller word on the actual column-deleted minor. |
