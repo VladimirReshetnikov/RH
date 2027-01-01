@@ -1,28 +1,15 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalDiagramRadix
+import IPRADerivations.Foundations.SequenceBounds
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianIntegralSigns
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialRows
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 import IPRADerivations.Foundations.BoundedInductTactic
 
-/-!
-# Every coefficient of a filling polynomial is an integer
+/-! # Integral coefficients of products of minors
 
-The coefficient tables of the terminal marking search store Gaussian scalar codes. This module
-proves, as object derivations for arbitrary terms in an arbitrary context, that each of these
-codes has an integer value in the sense of `SourceCoefficientReductionIntegerReading.integral`:
-
-* `integral_sum`: a Gaussian finite sum of integral terms is integral;
-* `minor_coefficient_integral`: every coefficient of a polynomial minor (a signed sum over
-  permutation words) is integral;
-* `filling_coefficient_integral`: every coefficient of `fillingPolynomial F b d`, the product of
-  the first `d` column minors, is integral. The proof is an induction on `d` over a bounded
-  formula, through the degree convolution of the fold;
-* `coefficient_table_integral`: every cell of `coefficientTable F b d count H` is integral;
-* `coefficient_table_integer_le`: the absolute value of the integer in a cell is at most the code
-  of the table.
-
-Nothing is assumed about the list `F`, the radix or the horizon.
--/
+Each coefficient of a minor is a signed sum indexed by permutation
+words. A bounded induction on the number of columns preserves integrality
+through the degree convolution. The common padded table therefore has
+integral entries, with absolute value bounded by the table code. -/
 
 set_option autoImplicit false
 
@@ -42,7 +29,7 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open SourceCoefficientReductionIntegerReading
   (integerPos integerNeg integral integral_zero integral_one integral_congr integral_mul integer_parts_le)
-open TerminalDiagramRadix (entry_le_code)
+open LeanProofs.IPRA.Foundations.SequenceBounds (entry_le_code)
 open TerminalFillingPolynomialMinor
   (polynomialMinor horizon signedTermAtDegree signedBody signed_body_at signedWordsAtDegree
     computed_minor_coefficient_at_degree)
@@ -65,8 +52,8 @@ theorem signed_term_integral (E b m t e : PTm n) : Γ ⊢[PRAAx] integral (signe
   integral_mul _ _ (integral_sign _ _) (integral_delta _ _)
 
 theorem signed_words_integral (E b m e : PTm n) : Γ ⊢[PRAAx] integral (signedWordsAtDegree E b m e) := by
-  refine integral_sum signedBody (count m) (pairT E (pairT b (pairT m e))) (.allI (.impI ?_))
-  rw [shift_pairT, shift_pairT, shift_pairT]
+  refine integral_sum signedBody (count m) (pairT E (pairT b (pairT m e))) ?_
+  ipra_enter [hi]
   exact integral_congr (signed_body_at _ _ _ _ _).eqSymm (signed_term_integral _ _ _ _ _)
 
 /-- Every coefficient of a polynomial minor at its computed horizon is integral. -/
@@ -142,4 +129,51 @@ theorem coefficient_table_integer_le (F b d count H i j : PTm n) (hi : Γ ⊢[PR
     (le_trans (entry_le_code (entry (coefficientTable F b d count H) i) j)
       (entry_le_code (coefficientTable F b d count H) i))
 
+#print axioms signed_term_integral
+#print axioms signed_words_integral
+#print axioms minor_coefficient_integral
+#print axioms prefix_integral_at
+#print axioms convolution_integral
+#print axioms filling_prefix_integral
+#print axioms filling_coefficient_integral
+#print axioms coefficient_table_integral
+#print axioms coefficient_table_integer_le
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionIntegralCoefficients
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+
+open_ipra
+open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open GaussianRationalHorner (canonical subst_canonical canonical_congr)
+open GaussianRationalSyntheticDivision (qzero_canonical qone_canonical)
+open GaussianRationalFiniteSum (sum_canonical)
+open GaussianRationalLowCoefficientConvolution
+  (exponentCoefficient subst_exponentCoefficient exponent_inside exponent_outside)
+open GaussianRationalMonicReduction (singleton_lookup)
+open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon
+  subst_fillingPolynomial subst_fillingHorizon empty_filling_horizon filling_coefficient_succ)
+open private fold_zero from
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+theorem filling_coefficient_canonical (F b d e : PTm n) :
+    Γ ⊢[PRAAx] canonical (exponentCoefficient (fillingPolynomial F b d) (fillingHorizon F b d) e) := by
+  ipra_cases (lt_or_le (fillingHorizon F b d) e) as [large,small]
+  · exact canonical_congr (exponent_outside _ _ _ large) qzero_canonical
+  ipra_cases (zero_or_succ d) as [base,step] with [small]
+  · ipra_rw [base] at small using [subst_fillingHorizon]
+    ipra_rw [base] using [subst_canonical,subst_exponentCoefficient,subst_fillingPolynomial,subst_fillingHorizon]
+    exact canonical_congr ((exponent_inside _ _ _ small).eqTrans
+      ((entry_congr (fold_zero _ _)
+        ((congrMonus (empty_filling_horizon _ _) (.eqRefl _)).eqTrans (zero_monus _))).eqTrans
+        (singleton_lookup _))) qone_canonical
+  · ipra_rw [step] at small using [subst_fillingHorizon]
+    ipra_rw [step] using [subst_canonical,subst_exponentCoefficient,subst_fillingPolynomial,subst_fillingHorizon]
+    exact canonical_congr (filling_coefficient_succ _ _ _ _ small) (sum_canonical _ _ _)
+
+#print axioms filling_coefficient_canonical
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame

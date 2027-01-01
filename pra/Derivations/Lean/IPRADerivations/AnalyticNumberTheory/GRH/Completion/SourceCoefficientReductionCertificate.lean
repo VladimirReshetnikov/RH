@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionInverseCap
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionIntegralCoefficients
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingIntegralCoefficients
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalDiagramRadix
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionCount
 
 /-!

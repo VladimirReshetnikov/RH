@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisCoefficients
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionIntegralCoefficients
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingIntegralCoefficients
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalDiagramRadix
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGaussianIntegerSpan
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullRows
 

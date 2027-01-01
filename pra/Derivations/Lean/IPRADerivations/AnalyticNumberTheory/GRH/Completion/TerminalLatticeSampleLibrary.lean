@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleConstant
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionIntegralCoefficients
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingIntegralCoefficients
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalDiagramRadix
 
 /-! Extend the source list by constant polynomials for signed
 integers. The two parts of a signed code give an address in the

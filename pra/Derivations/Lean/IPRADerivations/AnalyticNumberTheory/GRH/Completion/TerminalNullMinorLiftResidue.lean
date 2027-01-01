@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullImageLive
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionIntegralCoefficients
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingIntegralCoefficients
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalDiagramRadix
 
 /-! The natural lift of a canonical real integral Gaussian coefficient
 represents the same integer at full prime power precision. -/

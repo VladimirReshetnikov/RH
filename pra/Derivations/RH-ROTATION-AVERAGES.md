@@ -4432,6 +4432,33 @@ the intended branching map. The [reference argument](../../grh/Lean/grh/src/Lib/
 defines its scalar by a Fock pairing. Equality with the combinatorial
 hook product is still open in this development.
 
+**Integral coordinates from a weighted Gram matrix.** Let $B$
+be the [integer coefficient table](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingFlagIntegral.lean)
+of the labelled flag vectors and let $P$ project onto their span.
+For an integer weight matrix $D$, set $U=B D B^*$. Suppose $U$
+commutes with every grouped action and scales the initial vector
+by $a$. Then $U P=aP$ by the
+[orbit argument](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingFlagScalar.lean).
+Since $B^* P=B^*$, the
+[coordinate formula](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingFlagLattice.lean)
+is $a P X=B(D B^* X)$, with integral coordinates for integral $X$.
+This applies in particular to an
+[integral seed](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingSeedIntegral.lean).
+
+For a diagram with $t$ boxes, take the diagonal weight
+$D_{\alpha}=\prod_i \alpha_i!$ and the complementary multinomial
+weight $K_{\alpha}=t!/D_{\alpha}$ on degree $t$.
+The [support calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingFlagSupport.lean)
+and the [weight identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingFlagWeights.lean)
+give $K D B^*=t! B^*$ even with extra zero columns.
+The [multinomial theorem](Lean/IPRADerivations/Analysis/Polynomials/Evaluation/GaussianMultinomialExpansion.lean)
+expands a power of a sum using the same addresses.
+A [matrix criterion](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianReproducingKernel.lean)
+reduces commutation to an identity of evaluation matrices.
+To use this for the restriction we still need to verify the
+criterion for the grouped action, identify the scalar on the
+initial vector and show that the multiplier fits the gain budget.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
