@@ -4032,6 +4032,17 @@ accepts any price satisfying the payment condition. Both tables
 still need bounds on their step matrices, projection and response
 approximation.
 
+**One degree for gain and accuracy.** For a list of square matrices
+of varying dimensions, [concatenating the entries](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingCoordinates.lean)
+preserves total squared mass. A mass at most (T/U)(S/Q) suffices
+for the [radial gain estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingRadial.lean)
+at scale (1 + 1/L)T/U. Use the larger of the diagram degree and the
+[finite reciprocal cutoff](Lean/IPRADerivations/Analysis/Euler/Integration/Decay/GaussianFiniteExponentialReciprocal.lean).
+At this degree the [same scalar multiplier](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingDampingRate.lean)
+approximates exp(−S/(2Q)) to 2⁻ᵖ, with the usual additional
+allowance for evaluating the target name. The two rational factors
+each use [two extra precision bits](Lean/IPRADerivations/Analysis/Euler/Integration/Decay/GaussianEulerProductCut.lean).
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
