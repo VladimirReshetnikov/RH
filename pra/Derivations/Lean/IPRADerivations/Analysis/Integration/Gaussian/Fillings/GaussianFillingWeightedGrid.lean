@@ -16,8 +16,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianFillingNode
 
 open_ipra
 open GaussianCoefficientNameBounds (unit)
-open GaussianFastValueCut (exponent)
-open GaussianMatrixEnergy (squaredGain subst_squaredGain matrixSum scaledBody)
+open GaussianGridMatrix (grid grid_positive)
+open GaussianMatrixEnergy (squaredGain subst_squaredGain scaledBody)
 open GaussianEuclideanDistanceName (fraction fraction_order)
 open GaussianCoefficientNameBounds (unit_positive)
 open GaussianFillingAction (heightSum rowFactor)
@@ -26,17 +26,8 @@ open RationalGaussianEmbedding (scalarZero)
 open RationalNonnegativePowers (fraction_multiply)
 open RationalOrderLaws (product_nonneg)
 open GaussianGridMatrix (weights scaled_tests)
-open GaussianNameArithmetic (multiplyModulus)
-open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (squaredTolerance)
-open GaussianRationalReciprocal (power)
-open GaussianRationalRiemannRefinement (weight)
 open RationalArithmetic (multiply)
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedMatrixAlgebra (matScale)
-open GaussianComplexMass (densityF densityPoint componentClock)
-open GaussianMassReserve (precision)
-open GaussianScale (scaleNumerator)
-open GaussianTensorMass (axisF axisPoint)
 
 open GaussianFillingAction (coordinateCount dimensions assignedDimensions radialFactor radialFactor_nonnegative)
 open GaussianRadialSplit (scale scale_positive)
@@ -70,40 +61,25 @@ theorem weighted_grid (G : PTm 2) (k extra p xπ z P Q : PTm n)
     let H := scale L
     let J := coordinateCount F M
     let m := retainedFillingCount D d
-    let t := k+two
-    let axes := two*J
-    let pr := GaussianGridClock.precision axes t+extra
-    let s := precision H J t
-    let a := unit s
-    let b := scaleNumerator H s
-    let j := componentClock a b J xπ pr
-    let u := exponent (multiplyModulus axisF axisF (axisPoint a b) (axisPoint a b)) j
-    let clk := GaussianEvenMomentWholeLine.clock u
-    let w := GaussianEvenMomentWholeLine.count clk zero (a*a) (b*b)
-    let C := GaussianEvenMomentWholeLine.span clk zero (a*a) (b*b)
-    let E := GaussianEvenMomentWholeLine.lowerDenominator clk zero (a*a) (b*b)
-    let S := power (ap2 densityF j (densityPoint xπ)) J
-    let W := power (weight C E w) axes
-    let nn := pw (two*w) axes
-    let args := parameters D F d M y v B E L p w C
+    let q := grid H J k extra xπ
+    let args := parameters D F d M y v B q.denominator L p q.mesh q.span
     let inputs := pairT (pairT z args) (pairT m m)
-    let O := matScale (qmul S W) (matrixSum (scaledBody (matrixBody g σ) G) nn inputs m m) m m
+    let O := q.sample (scaledBody (matrixBody g σ) G) J inputs m m
     let e := heightSum D d
     let r := pw H J*unit k+one
-    (Γ ⊢[PRAAx] weights G nn z (fraction P Q)) →
+    (Γ ⊢[PRAAx] weights G (q.size J) z (fraction P Q)) →
       (Γ ⊢[PRAAx] squaredGain O m m (fraction
         (P*(rowFactor g D d M N y * pw (T*succ L) e)*(r*r))
         (Q*pw (U*L) e*(unit k*unit k)))) := by
-  intro H J m t axes pr s a b j u clk w C E S W nn args inputs O e r bounds
-  have hw : Γ ⊢[PRAAx] le one w := GaussianCompactRiemannName.mesh_positive _ _ _
-  have he : Γ ⊢[PRAAx] le one E := unit_positive _
+  intro H J m q args inputs O e r bounds
+  ipra_rcases grid_positive (Γ := Γ) H J k extra xπ as ⟨hw,he⟩
   have pos : Γ ⊢[PRAAx] rationalLE scalarZero (fraction P Q) :=
     fraction_order zero one _ _ (le_refl _) hq (by ipra_le!)
   exact collect hq (pw_one_le (Common.one_le_mul _ _ hu hl) e) (unit_positive k)
     (GaussianGridMatrix.operator_bound (scaledBody (matrixBody g σ) G) topBody denBody
       H J k extra args xπ inputs m m (multiply (fraction P Q) (radialFactor g D d M N y T U L))
       (scale_positive L) (product_nonneg pos (radialFactor_nonnegative g D d M N y T hu hl))
-      (scaled_tests (grid_tests p C hd hn hf c h ht hu hl hb he hw inverse scalar) bounds))
+      (scaled_tests (grid_tests p q.span hd hn hf c h ht hu hl hb he hw inverse scalar) bounds))
 
 #print axioms collect
 #print axioms weighted_grid

@@ -15,19 +15,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianFillingNode
 
 open_ipra
 open GaussianCoefficientNameBounds (unit)
-open GaussianFastValueCut (exponent)
-open GaussianMatrixEnergy (squaredGain matrixSum)
-open GaussianNameArithmetic (multiplyModulus)
-open GaussianRationalHorner (qmul)
+open GaussianGridMatrix (grid grid_positive)
+open GaussianMatrixEnergy (squaredGain)
 open GaussianRationalMetric (squaredTolerance)
-open GaussianRationalReciprocal (power)
-open GaussianRationalRiemannRefinement (weight)
 open RationalArithmetic (multiply)
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedMatrixAlgebra (matScale)
-open GaussianComplexMass (densityF densityPoint componentClock)
-open GaussianMassReserve (precision)
-open GaussianScale (scaleNumerator)
-open GaussianTensorMass (axisF axisPoint)
 
 open GaussianFillingAction (coordinateCount dimensions assignedDimensions radialFactor radialFactor_nonnegative)
 open GaussianRadialSplit (scale scale_positive)
@@ -49,31 +40,16 @@ theorem grid_bound (k extra p xπ : PTm n) (hd : Γ ⊢[PRAAx] fillingValid D d)
     let J := coordinateCount F M
     let m := retainedFillingCount D d
     let R := radialFactor g D d M N y T U L
-    let t := k+two
-    let axes := two*J
-    let pr := GaussianGridClock.precision axes t+extra
-    let s := precision H J t
-    let a := unit s
-    let b := scaleNumerator H s
-    let j := componentClock a b J xπ pr
-    let u := exponent (multiplyModulus axisF axisF (axisPoint a b) (axisPoint a b)) j
-    let clk := GaussianEvenMomentWholeLine.clock u
-    let w := GaussianEvenMomentWholeLine.count clk zero (a*a) (b*b)
-    let C := GaussianEvenMomentWholeLine.span clk zero (a*a) (b*b)
-    let E := GaussianEvenMomentWholeLine.lowerDenominator clk zero (a*a) (b*b)
-    let S := power (ap2 densityF j (densityPoint xπ)) J
-    let W := power (weight C E w) axes
-    let nn := pw (two*w) axes
-    let args := parameters D F d M y v B E L p w C
-    Γ ⊢[PRAAx] squaredGain (matScale (qmul S W) (matrixSum (matrixBody g σ) nn args m m) m m) m m
+    let q := grid H J k extra xπ
+    let args := parameters D F d M y v B q.denominator L p q.mesh q.span
+    Γ ⊢[PRAAx] squaredGain (q.sample (matrixBody g σ) J args m m) m m
       (multiply R (squaredTolerance (pw H J*unit k+one) (unit k))) := by
-  intro H J m R t axes pr s a b j u clk w C E S W nn args
-  have hw : Γ ⊢[PRAAx] le one w := GaussianCompactRiemannName.mesh_positive _ _ _
-  have he : Γ ⊢[PRAAx] le one E := GaussianCoefficientNameBounds.unit_positive _
+  intro H J m R q args
+  ipra_rcases grid_positive (Γ := Γ) H J k extra xπ as ⟨hw,he⟩
   exact GaussianGridMatrix.operator_bound (matrixBody g σ) topBody denBody
     H J k extra args xπ args m m R (scale_positive L)
     (radialFactor_nonnegative g D d M N y T hu hl)
-    (grid_tests p C hd hn hf c h ht hu hl hb he hw inverse scalar)
+    (grid_tests p q.span hd hn hf c h ht hu hl hb he hw inverse scalar)
 
 #print axioms grid_bound
 

@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,447 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,450 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -844,6 +844,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingCoordinates`](Fillings/GaussianFillingCoordinates.lean) | Selected minors | Theorems `familyEnergy_flat` and `coordinate_energy` compute the energy of a list of matrices of varying dimensions on a single coordinate sequence. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingRadial`](Fillings/GaussianFillingRadial.lean) | Selected minors | Theorems `assigned_byGroup` and `squaredGain_radial` build the input list and bound the radial action from the total energy of the group matrices. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingDampingRate`](Fillings/GaussianFillingDampingRate.lean) | Selected minors | Theorems `degree_le_radialDegree` and `radialScalar_rate` choose one degree for the operator bound and for dyadic approximation of the original Gaussian. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingRowProfile`](Fillings/GaussianFillingRowProfile.lean) | Selected minors | Theorem `group_from_profile` reads the row factorial product and degree of a group from its row lengths. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingProfileBlocks`](Fillings/GaussianFillingProfileBlocks.lean) | Selected minors | Theorems `profile_start`, `profile_extend` and `profile_total` combine adjacent groups of identical profiles. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingCoordinateCount`](Fillings/GaussianFillingCoordinateCount.lean) | Selected minors | Theorems `coordinateCount_le` and `dimensions_of_assignment` bound all matrix coordinates and all assigned dimensions by the given block bounds. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLastRowGrouping`](Determinants/Expansions/GaussianScalarDeterminantLastRowGrouping.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Groups the actual scalar Leibniz sum by the last row column and binds the grouped terms to the corresponding inserted words. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLastRowProduct`](Determinants/Expansions/GaussianScalarDeterminantLastRowProduct.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Splits the actual original term product into the last row entry and the product of the smaller word on the actual column-deleted minor. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLaplace`](Determinants/Expansions/GaussianScalarDeterminantLaplace.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Proves the full signed last-row expansion of the actual scalar determinant into the determinants of its actual column-deleted matrices. |

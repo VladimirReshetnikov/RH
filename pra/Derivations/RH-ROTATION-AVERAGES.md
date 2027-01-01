@@ -4069,6 +4069,24 @@ for Γ(½) and Γ(½)². They need no theta transformation or character
 data. The native square and π at observation p differ by at most
 2 · 2⁻ᵖ.
 
+**One quoted edge.** The [profile calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramProfile.lean)
+checks the factorial product and the degree in the signed grid
+formula against the [three classes of places](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramEdge.lean)
+at that lift. Take r = x⁶. The [logarithm of (r+1)/r](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmPowerOffset.lean)
+is at most 1/r, so this correction uses [one of the 32 rounded units](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftGridPrice.lean)
+per box. The [coordinate count](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingCoordinateCount.lean)
+and the [rank bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftGridRoom.lean)
+pay for the factorial rounding and the normalized mass with x⁵⁰.
+The coefficient's squared modulus has another x⁵⁰.
+
+The [resulting quote](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftGridObservation.lean)
+applies directly to a weighted square filling matrix with these
+profiles, a bound on the conjugating scalar and a priced uniform
+bound on the coefficients. It leaves the construction of those
+inputs, the change of rank and the identification with the translated
+jet. The [grid parameters](Lean/IPRADerivations/Analysis/Integration/Gaussian/Bounds/GaussianMatrixObservation.lean)
+are shared by the scalar and matrix observations.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

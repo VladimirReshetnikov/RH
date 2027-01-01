@@ -1,6 +1,6 @@
 # `Analysis/Logarithm` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 120 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 125 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -31,6 +31,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Logarithm/PositiveAxis/NamedValues/GaussianNamedPositiveLogarithm`](PositiveAxis/NamedValues/GaussianNamedPositiveLogarithm.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Extends the original positive rational logarithm to compact positive names with a literal decoded sampler and a frozen-input rate. |
 | [`Analysis/Logarithm/PositiveAxis/NamedValues/GaussianNamedPositiveLogarithmRate`](PositiveAxis/NamedValues/GaussianNamedPositiveLogarithmRate.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Transports a quantitative independent-clock distance through the original named positive logarithm at a common lower bound. |
 | [`Analysis/Logarithm/PositiveAxis/Bounds/GaussianCompactLogarithmBounds`](PositiveAxis/Bounds/GaussianCompactLogarithmBounds.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Bounds each original rational logarithm observation on a fixed positive compact interval. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmPowerOffset`](PositiveAxis/Bounds/RationalLogarithmPowerOffset.lean) | Logarithms | Theorems `under_unit_ratio_power` and `under_unit_offset_square` bound the logarithmic cost of a ratio or a rounded power. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmProductPower`](PositiveAxis/Bounds/RationalLogarithmProductPower.lean) | Logarithms | Theorems `under_successor_factor` and `under_weighted_power` combine a coefficient, a power and a squared mass at one logarithmic scale. |
 | [`Analysis/Logarithm/FiniteSeries/GaussianLogarithmFactorialPowerBound`](FiniteSeries/GaussianLogarithmFactorialPowerBound.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Bound literal original log powers on rational inputs at least one by the exact factorial coefficient and the requested dyadic observation allowance. |
 | [`Analysis/Logarithm/PositiveAxis/Bounds/GaussianUpperTimeLogarithmBound`](PositiveAxis/Bounds/GaussianUpperTimeLogarithmBound.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Bound the original log samples at times at least one by the time plus a dyadic observation error, using a finite original harmonic comparison. |
 | [`Analysis/Logarithm/PositiveAxis/Bounds/GaussianUpperTimeLogarithmPower`](PositiveAxis/Bounds/GaussianUpperTimeLogarithmPower.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Construct the original regular logarithmic power name on times at least one with the bound by the corresponding time power and requested observation error. |
