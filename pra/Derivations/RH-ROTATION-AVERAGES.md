@@ -5017,6 +5017,25 @@ chooses the prefix before asking for the libraries. It leaves open
 the construction of their entries, the signed estimates and the
 fixed determinant tests described above.
 
+**Size and generator tests.** Only three dyadic upper bounds remain
+in the [size test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolSize.lean).
+These concern the number of rows, the entry budget and the height of
+the filling matrix. The marking search bounds the number of coordinates
+by the number of rows. The entry budget includes the group order. The
+weight base covers the exponent in the bound on the number of classes.
+
+One generator option uses a [factored conductor](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorGenerator.lean).
+Remove the leading one from the cyclotomic polynomial. The norm of the
+Euler element divides a power of the conductor, which gives
+[full rank](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicEulerRank.lean)
+for the original coefficient list. [Normalizing that list](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicMonicGenerator.lean)
+preserves the multiplication matrix. The field action in the
+[power basis](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalPowerColumnField.lean)
+then excludes zero divisors. For this [specialization](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolCyclotomic.lean),
+nonvanishing of the Gram element suffices. The construction does not
+establish that the signed responses on both sides can be realized in
+a cyclotomic field. The general reduction still permits larger fields.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
