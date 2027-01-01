@@ -51,6 +51,12 @@ theorem PoolPlan.rows_positive {Γ : List (Fm PTm 1)} (a : PoolPlan) (q : Reques
   exact le_trans (Common.one_le_succ _) (seedIndex_spec (target_valid S x t)
     (fits_diagram lowerProgram _ _ _ (Common.le_pred_of_lt (last_room S x t)))).andE₁
 
+theorem PoolPlan.rank_fits (a : PoolPlan) (b : PTm 1) (hx : dominatesAt M z (var 0)) :
+    le (a.rank rankRequest b) (a.rows rankRequest b).columns ∈ theory M z :=
+  of_derivation (ipra_uses [hx.rank_supply])
+    (framed_lift_ranks rankRequest a.grid a.powerIndex a.degreeIndex zero (a.profile rankRequest b)
+      (le_add_left _ _)).andE₁.andE₂.andE₂.andE₂.andE₁
+
 namespace ColumnChoices
 
 theorem rank_on_orbit (u : ColumnChoices) (p : PoolPlan) (b X m F J μ i : PTm 1) (y : PoolSide)
@@ -73,6 +79,7 @@ theorem rank_on_orbit (u : ColumnChoices) (p : PoolPlan) (b X m F J μ i : PTm 1
 
 #print axioms dominatesAt.rank_supply
 #print axioms PoolPlan.rows_positive
+#print axioms PoolPlan.rank_fits
 #print axioms rank_on_orbit
 
 end ColumnChoices

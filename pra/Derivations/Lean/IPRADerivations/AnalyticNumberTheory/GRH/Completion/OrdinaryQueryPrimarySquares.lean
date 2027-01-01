@@ -71,10 +71,7 @@ theorem square_rank (extra refinement H : PTm 1) (gen : Generated M z)
       (w.addressRows b r d.columns d.coordinates H) M z →
     (matrixRank T R d.columns ≐ d.columns) ∈ theory M z := by
   intro q d r R Y X B w T full checks
-  have guard := hx.rank_supply
-  have fit : le r d.columns ∈ theory M z := of_derivation (ipra_uses [guard])
-    (framed_lift_ranks q p.grid p.powerIndex p.degreeIndex zero (p.profile q b)
-      (le_add_left _ _)).andE₁.andE₂.andE₂.andE₂.andE₁
+  have fit := p.rank_fits b hx
   have hv := ipra_fact [full] => le_congr full (.eqRefl _) (rank_le_rows X R r)
   refine u.extend_primary p b p.polynomial J μ i Y gen hx cover hi
     (u.range_of_pivots q b X B R r r d Y fit hv ?_) full

@@ -1,5 +1,8 @@
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantVariation
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramDiagonal
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramHadamardReal
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianMatrixFit
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianStackedApproximation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGeneratorClass
 
 /-! A uniform entry error on the filled class rows gives a squared
 length error for each new column and a single determinant error for
@@ -16,7 +19,7 @@ open GaussianCharacteristicFactorBounds (entryBounds rowBounds entryDistances ro
 open GaussianCharacteristicSensitivity (sensitivity)
 open GaussianCoefficientNameBounds (bounded_radius_mono_one)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalConjugation (point point_bound point_distance point_canonical)
+open GaussianRationalConjugation (point point_canonical)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_den norm_from_distance_same)
 open GaussianRationalMatrixFiniteSums (scalarDot scalar_body_at)
 open GaussianRationalMetric (distanceBounded)
@@ -57,11 +60,6 @@ theorem adjoint (A b r i t : PTm n) (hi : Γ ⊢[PRAAx] lt i r) (ht : Γ ⊢[PRA
   simp only [inst2,PTm.subst_succ,PTm.subst_zero] at e
   exact e.eqTrans ((qmul_congr natural_point_one (.eqRefl _)).eqTrans
     ((qmul_commutative _ _).eqTrans (qmul_one_right _ (point_canonical _))))
-
-theorem conjugate {x y E B R : PTm n} (hR : Γ ⊢[PRAAx] le one R)
-    (h : Γ ⊢[PRAAx] approx x y E B R) :
-    Γ ⊢[PRAAx] approx (point x) (point y) E B R :=
-  .andI (point_distance _ _ _ _ hR h.andE₁) (point_bound _ _ _ (le_refl one) h.andE₂)
 
 theorem gram_entry (A C b k r E B R i j : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (h : Γ ⊢[PRAAx] rect A C b k E B R) (hr : Γ ⊢[PRAAx] le r k)

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGeneratorGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianGramComparison
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGeneratorClass
 import IPRADerivations.Analysis.Gamma.Names.Symmetry.GaussianGammaRealValues
 
 /-! Scalar allowances for a sampled Gram side. Only the selected

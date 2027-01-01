@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianMatrixFit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossPolynomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceShortNorm
 
@@ -15,7 +16,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalConjugation (point subst_point point_canonical point_congr point_involution_canonical)
+open GaussianRationalConjugation (point point_canonical point_congr point_involution_canonical)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open GaussianRationalHorner (qmul canonical horner_canonical)
 open GaussianRationalMatrixFiniteSums (scalar_dot_zero scalar_dot_succ)
@@ -34,8 +35,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def identity : PTm n := singleton (singleton qone)
 def wrapBody : PTm 2 := singleton (entry (var 1) (var 0))
 def wrap (X h : PTm n) := sequence wrapBody h X
-
-def adjust (left : Bool) (q : PTm n) := if left then point q else q
 
 def body (left : Bool) : PTm 3 :=
   let x := var 2
@@ -77,12 +76,6 @@ theorem unwrap (X h k t j : PTm n) (ht : Γ ⊢[PRAAx] lt t h) (hj : Γ ⊢[PRAA
   have read := entry_congr (wrap_at X h t ht) (.eqRefl j)
   exact (qadd_congr (scalar_dot_zero _ _ _ _) ((qmul_congr unit read).eqTrans (left_one _ hx))).eqTrans
     ((qadd_commutative _ _).eqTrans (qadd_zero_right _ hx))
-
-theorem subst_adjust (left : Bool) {m : ℕ} (σ : Fin n → PTm m) (q : PTm n) :
-    Syn.subst σ (adjust left q) = adjust left (Syn.subst σ q) := by
-  cases left
-  · rfl
-  · exact subst_point _ _
 
 theorem at_row (left : Bool) (P d h k z t j : PTm n)
     (ht : Γ ⊢[PRAAx] lt t h) (hj : Γ ⊢[PRAAx] lt j k) :

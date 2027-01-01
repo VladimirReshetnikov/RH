@@ -40,10 +40,7 @@ theorem extend_primary (gen : Generated M z) (hx : dominatesAt M z (var 0))
     (rank T R d.columns ≐ d.columns) ∈ theory M z := by
   intro q d r X R T bound full
   let B := candidates q b d.rows
-  have guard := hx.rank_supply
-  have fit : le r d.columns ∈ theory M z := of_derivation (ipra_uses [guard])
-    (framed_lift_ranks q p.grid p.powerIndex p.degreeIndex zero (p.profile q b)
-      (le_add_left _ _)).andE₁.andE₂.andE₂.andE₂.andE₁
+  have fit := p.rank_fits b hx
   refine u.rank_from_primary p b X r F J μ i y gen hx cover hi full ?_
   intro h l j hh hl _hj sel
   have hv := ipra_fact [full,sel] =>

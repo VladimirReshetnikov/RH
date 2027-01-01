@@ -5419,6 +5419,22 @@ to the fixed blocks at a
 The root, solver denominator and both block bounds are now outputs.
 The comparison at this precision still needs proof.
 
+**Comparing just the primary columns.** In the
+[prefix criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrefixPlans.lean)
+both sides use the supplementary pivots of the first right sample.
+Their primary addresses and translations can still differ. On the
+later mesh compare each primary matrix to the first right primary
+matrix, conjugating the left side. The completed reference $Y$
+still determines the precision.
+
+The [supplementary entries](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAuxiliaryEquality.lean)
+are products of real class sums and integer polynomial coefficients.
+They agree exactly across the two observations, including after
+conjugation. Thus the [two primary comparisons](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrefixReadings.lean)
+extend to the completed matrices with [unchanged tolerance](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianMatrixFitBlocks.lean).
+The primary rank and both comparisons remain obligations, together
+with the arithmetic and local tests and the square estimates.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
