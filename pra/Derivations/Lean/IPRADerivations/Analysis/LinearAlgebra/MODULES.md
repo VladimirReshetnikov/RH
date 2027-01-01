@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,673 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,679 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1037,6 +1037,12 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingSelectedRange`](Fillings/GaussianFillingSelectedRange.lean) | Fillings | Theorems `selected_range` and `retained_range` propagate cell label bounds through selection and retention. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingPairedRange`](Fillings/GaussianFillingPairedRange.lean) | Fillings | Theorem `paired_range` bounds paired labels throughout the retained fillings. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingPairedTransfer`](Fillings/GaussianFillingPairedTransfer.lean) | Fillings | Theorems `paired_integer_image` and `paired_fixed_image` transport integral images and fixed columns from consecutive to paired labels. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianFixedPairing`](Matrices/GaussianFixedPairing.lean) | Matrix operations | Theorems `fixed_pairing` and `fixed_row` evaluate a projected adjoint against a fixed vector or at a fixed coordinate. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianCoordinateTransport`](Matrices/GaussianCoordinateTransport.lean) | Matrix operations | Theorems `transport` and `nonzero_of_entry` compute images in two generating systems and detect a nonzero coordinate matrix from one evaluation. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingSeedProjection`](Fillings/GaussianFillingSeedProjection.lean) | Fillings | Theorems `seed_fixed` and `seedAt_adjoint` place the initial seed in the flag span and read a product of minors from an identity filling. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingWitnessMinor`](Fillings/GaussianFillingWitnessMinor.lean) | Fillings | Theorem `witness_minor_one` evaluates each kept or extended minor at the identity matrix with final row replaced by ones. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingWitnessValue`](Fillings/GaussianFillingWitnessValue.lean) | Fillings | Theorem `witness_value` gives a simultaneous evaluation of the extended minors at the witness matrices of the groups. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchTop`](Fillings/GaussianFillingBranchTop.lean) | Fillings | Theorems `restriction_top` and `restriction_witness` compute the initial coordinate after restriction and specialize it to the denominator multiplier. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingActionGrid`](Fillings/TerminalFillingActionGrid.lean) | Filling polynomials | Derives the scalar grid expansion from the actual Cauchy–Binet column actions, their ranges and their matching factor codes. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingCoefficientReading`](Fillings/TerminalFillingCoefficientReading.lean) | Filling polynomials | Reads the literal coefficient table in increasing degree order, including every zero beyond a filling buffer. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingDeterminantReading`](Fillings/TerminalFillingDeterminantReading.lean) | Filling polynomials | Reads the original coded coefficient table as the Kronecker specialization of actual products of variable minors, and transfers independence to its rows. |

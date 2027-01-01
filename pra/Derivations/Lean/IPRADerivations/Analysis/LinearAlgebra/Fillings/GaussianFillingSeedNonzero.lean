@@ -45,6 +45,14 @@ theorem identityInputs_byGroup (c : Γ ⊢[PRAAx] covers g d M y)
   refine ipra_chain [hx.andE₂,identityInputs_at _ hx.andE₁, ?_, ← identityInputs_at _ hk]
   ipra_rw [assigned_dimension_at h hk] using [subst_matId]
 
+theorem seed_vector (c : Γ ⊢[PRAAx] covers g d M y)
+    (h : Γ ⊢[PRAAx] assignedDimensions g D E d y)
+    (init : Γ ⊢[PRAAx] columns D d ≐ initialFilling D d) :
+    Γ ⊢[PRAAx] vector D (byGroup g (identityInputs E M) d y) d ≐ seed D d := by
+  ipra_rw [identityInputs_byGroup c h] using [subst_vector]
+  change Γ ⊢[PRAAx] seedAt D d (columns D d) ≐ seedAt D d (initialFilling D d)
+  ipra_rw [init] using [subst_seedAt]
+
 theorem labelled_seed_value (hd : Γ ⊢[PRAAx] fillingValid D d)
     (c : Γ ⊢[PRAAx] covers g d M y) (h : Γ ⊢[PRAAx] assignedDimensions g D E d y)
     (init : Γ ⊢[PRAAx] columns D d ≐ initialFilling D d)
@@ -57,10 +65,7 @@ theorem labelled_seed_value (hd : Γ ⊢[PRAAx] fillingValid D d)
       cell (seed D d) i zero := by
   intro L w
   have kept := lt_congr (.eqRefl _) (labelled_count g D E d M y).eqSymm hi
-  have v : Γ ⊢[PRAAx] vector D (byGroup g (identityInputs E M) d y) d ≐ seed D d := by
-    ipra_rw [identityInputs_byGroup c h] using [subst_vector]
-    change Γ ⊢[PRAAx] seedAt D d (columns D d) ≐ seedAt D d (initialFilling D d)
-    ipra_rw [init] using [subst_seedAt]
+  have v := seed_vector c h init
   exact ipra_chain [← buffer_value w (labelled_valid g E M y hd) kept (labelled_range hd c h hi) size,
     labelled_samples (identityInputs E M) hd c h hi,cell_congr v (.eqRefl _) (.eqRefl _)]
 
@@ -87,6 +92,7 @@ theorem labelled_seed_nonzero (hd : Γ ⊢[PRAAx] fillingValid D d) (fit : Γ �
   exact .impI (gaussian_one_nonzero.impE (unit.eqSymm.wk.eqTrans (zero_row_dot Prf.hyp0)))
 
 #print axioms identityInputs_byGroup
+#print axioms seed_vector
 #print axioms labelled_seed_value
 #print axioms labelled_seed_nonzero
 

@@ -4718,6 +4718,22 @@ Both integrality and the identity require only the two source
 hypotheses and the cutoff bound. The comparison of $\alpha$ with
 the normalization at the embeddings remains open.
 
+**A test for the top coordinate.** Let $P$ be the lower flag
+projection and $E$ the insertion matrix. The lower initial filling
+$v$ is a coordinate vector fixed by $P$. Since $P$ is self-adjoint,
+$v^* P E^* = (Ev)^*$. The
+[initial entry after restriction](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchTop.lean)
+therefore equals the clearing multiplier times the product of the
+minors at the extended initial filling.
+
+For a group of dimension $n+1$, replace the last row of the
+identity matrix by ones. Each
+[minor](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingWitnessMinor.lean)
+is lower triangular with unit diagonal, whether the column height
+is kept or drops by one. This includes the empty minor. Their
+[product](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingWitnessValue.lean)
+is one, so the top entry is exactly the clearing multiplier.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
