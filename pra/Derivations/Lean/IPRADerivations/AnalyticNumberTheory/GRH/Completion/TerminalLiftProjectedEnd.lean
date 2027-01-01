@@ -1,9 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftBranchOperator
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftBranchExactGain
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftResponseBudget
 
 /-! # Discharging all bounds at the last observation
 
-Use the scaled restriction, radius one and a single precision for
+Use the exact scaled restriction, radius one and a single precision for
 the whole table. For a nonempty list of paths the residual test
 is just the entrywise comparison with the filled trace column. -/
 
@@ -34,6 +34,7 @@ open TerminalRateBudget (scale scale_positive)
 open TerminalRateClearing (exact_scale)
 open TerminalRateJetPrice (diagramClocks)
 open TerminalTraceGram (Data)
+open TerminalRateSelected (certified)
 
 def accurate (F : Family) (d : Data 1) (A T U V i j h τ a k W J D y : PTm 1) :=
   let w := info d A T (var 0)
@@ -44,15 +45,15 @@ def accurate (F : Family) (d : Data 1) (A T U V i j h τ a k W J D y : PTm 1) :=
   let P := read F.projection i j h U w
   close C (Z.restrict x k P d.rows) d.rows a zero one (read F.precision i j h U w)
 
-variable {M : PRAModel} {z : M.V} (s : Inputs) (x t B I K L v mask Y : PTm 1) (H c : PTm 2)
+variable {M : PRAModel} {z : M.V} (s : Inputs) (x t B I K L v : PTm 1) (ε : PTm 2)
 
 def projected (W rows : PTm 1) (P : Program) : Family :=
   let p := adjusted s x t B I K L
   let J := scale p.H v
-  ⟨{P with dim := initialDim widthProgram (queryReader W)}, projection s x t mask Y H c,
+  ⟨{P with dim := initialDim widthProgram (queryReader W)}, signedProjection s x t I ε,
     one, outputReader (responsePrecision rows J (p.input v) (p.output v))⟩
 
-theorem projected_end (W : PTm 1) (P : Program) (R : PTm 2)
+theorem projected_end {b : PTm 1} (W : PTm 1) (P : Program) (R : PTm 2)
     (d : Data 1) (A T U V i j h τ a : PTm 1)
     (reader : P.radix = labelReader R)
     (srcF : source s.leftModulus s.twist ∈ theory M z)
@@ -62,11 +63,12 @@ theorem projected_end (W : PTm 1) (P : Program) (R : PTm 2)
     (hB : le one B ∈ theory M z)
     (mesh : le (meshFloor s x t) K ∈ theory M z)
     (clocks : diagramClocks s x t I K L ∈ theory M z)
-    (hy : le (divisor s x t I) Y ∈ theory M z)
-    (rows : (d.rows ≐ lowerWidth s x t mask) ∈ theory M z) :
+    (orig : (s.leftModulus ≐ num 18480) ∈ theory M z)
+    (cert : certified s x t b I ∈ theory M z)
+    (rows : (d.rows ≐ targetWidth s x t) ∈ theory M z) :
     let p := adjusted s x t B I K L
     let J := scale p.H v
-    let F := projected s x t B I K L v mask Y H c W d.rows P
+    let F := projected s x t B I K L v ε W d.rows P
     le one (count R (var 0) p.k) ∈ theory M z →
     accurate F d A T U V i j h τ a p.k x J (p.E*p.F) p.y ∈ theory M z →
     F.operatorEnd M z d A T U V i j h (var 0) τ a p.k x J (p.E*p.F) p.y (p.input v) (p.output v) := by
@@ -82,8 +84,8 @@ theorem projected_end (W : PTm 1) (P : Program) (R : PTm 2)
   dsimp only [Family.operatorEnd]
   rw [unit]
   refine ⟨?_,?_,near,?_⟩
-  · ipra_derive [srcF,srcG,six,large,hB,mesh,clocks,hy,rows]
-    exact projection_gain s x t B I K L v mask Y H c W τ a i j h U d A T srcF srcG six large hB mesh clocks hy rows
+  · ipra_derive [srcF,srcG,six,large,hB,mesh,clocks,orig,cert,rows]
+    exact signed_gain s x t I B K L v ε W τ a i j h U d A T srcF srcG six large hB mesh clocks orig cert rows
   · ipra_derive [budget]
     exact budget.andE₁
   · ipra_derive [budget]

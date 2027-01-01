@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftProjectedEnd
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFramedLift
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPrime
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQuerySampledStart
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryDyadicPrices
 
@@ -7,7 +8,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryDyadicPr
 
 Use the occupied empty diagram of the computed coset source.
 Changing the trace, cut and norm power preserves its single column.
-The query guard supplies both the source limits and the jet clocks. -/
+The query guard supplies the source limits, jet clocks and prime.
+Use the exact Gaussian scalar and the computed lower width. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000
@@ -28,7 +30,7 @@ open OrdinaryInvolutionQueryRule (Request)
 open OrdinaryInvolutionQueryRule.Request (movingOrder)
 open OrdinaryMovingTrace (Frame rankCount)
 open PrimeRemainderAdmissibleRanks (nearRank)
-open TerminalLiftBranchCost (accurate divisor lowerWidth projected_end)
+open TerminalLiftBranchCost (accurate targetWidth projected_end)
 open TerminalLiftKernel (Program)
 open TerminalLiftTuple (count)
 open TerminalRateClearing (exact_scale)
@@ -68,7 +70,7 @@ selector, the frame, the single jet and the rate reader. -/
 private def emptyProgram : Program := ⟨zero,zero,zero,zero,zero,zero,zero,zero,zero⟩
 
 theorem framed_responses {M : PRAModel} {z : M.V} (a : TranslatedTable)
-    (demand N b T mask Y : PTm 1) (sam : Samples) (g u H c : PTm 2) (f : Frame)
+    (demand N b T : PTm 1) (sam : Samples) (g u ε : PTm 2) (f : Frame)
     (gen : Generated M z) (hx : dominatesAt M z (var 0))
     (complete : Simultaneous M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) (var 0)) b (var 0))
@@ -77,7 +79,8 @@ theorem framed_responses {M : PRAModel} {z : M.V} (a : TranslatedTable)
     let S := q.movingInputs
     let t := movingOrder q.tailOrder
     let D := fieldDiscriminant S
-    let w := framedOrbit q m n e L d
+    let out := {d with rows := targetWidth S cutoffCoordinate t}
+    let w := framedOrbit q m n e L out
     let fee := price S cutoffCoordinate t (succ m) (level S cutoffCoordinate t D) D demand N
     let d := w.frame.trace
     let x : PTm 1 := var 0
@@ -86,25 +89,27 @@ theorem framed_responses {M : PRAModel} {z : M.V} (a : TranslatedTable)
     let v := monus d.columns r
     let J := scale p.H v
     let A := a.packets x d r
-    let s := TerminalLiftBranchCost.projected S cutoffCoordinate t (succ m) D fee.mesh fee.horizon v mask Y H c w.sourceWidth
+    let s := TerminalLiftBranchCost.projected S cutoffCoordinate t (succ m) D fee.mesh fee.horizon v ε w.sourceWidth
       d.rows emptyProgram
     let P := sampledFamily w S t D D sam s g u
-    le (divisor S cutoffCoordinate t D) Y ∈ theory M z →
-    (d.rows ≐ lowerWidth S cutoffCoordinate t mask) ∈ theory M z →
     (∀ i, lt i d.degree ∈ theory M z → ∀ j, lt j r ∈ theory M z → ∀ h, lt h d.classes ∈ theory M z →
       ∀ τ, lt τ (groupSize x) ∈ theory M z → ∀ l, lt l d.support ∈ theory M z →
         let U := cell A h j
         accurate (framed P f x b) d A T U (entry (cell a.responses h j) τ)
           i j h τ l p.k p.x J (p.E*p.F) p.y ∈ theory M z) →
     a.responseTests M z x (framed P.single f x b) x p d r T := by
-  intro S t D w fee d' x p r v J A s P hy rows near
+  intro S t D out w fee d' x p r v J A s P near
   have supply : [q.supplyGuard q.tailOrder] ⊢[PRAAx] q.supplyGuard q.tailOrder := Prf.hyp0
   have src := q.supply_sources q.tailOrder
   have disc := field_of_supply q q.tailOrder hN
   have clocks := TerminalRateJetPrice.at_price S cutoffCoordinate t (succ m) D demand N
     (query_modulus q) src supply.andE₂.andE₂ supply.andE₂.andE₁ (Common.one_le_succ m)
     (.andI disc.andE₁ disc.andE₂.andE₁)
-  have source := framed_source q m n e L d hN
+  have source := framed_source q m n e L out hN
+  have orig : [q.supplyGuard q.tailOrder] ⊢[PRAAx] S.leftModulus ≐ num 18480 := by
+    rw [show S.leftModulus = num 18480 from query_modulus q]
+    exact .eqRefl _
+  have cert := prime_of_supply q q.tailOrder (succ m) hN
   have large : [q.supplyGuard q.tailOrder] ⊢[PRAAx] le (cutoffWithPrincipal S t) cutoffCoordinate :=
     le_trans (le_add_right _ _) supply.andE₂.andE₂
   have get : ∀ {φ : Fm PTm 1}, ([q.supplyGuard q.tailOrder] ⊢[PRAAx] φ) → φ ∈ theory M z :=
@@ -126,13 +131,14 @@ theorem framed_responses {M : PRAModel} {z : M.V} (a : TranslatedTable)
     (get source.andE₂.andE₂.andE₂) ?_
   intro i hi j hj h hh τ hτ l hl
   let F := framed P f x b
-  have same : TerminalLiftBranchCost.projected S cutoffCoordinate t (succ m) D fee.mesh fee.horizon v mask Y H c
+  have same : TerminalLiftBranchCost.projected S cutoffCoordinate t (succ m) D fee.mesh fee.horizon v ε
       w.sourceWidth d'.rows F.program = F := rfl
-  have endTest := projected_end S cutoffCoordinate t (succ m) D fee.mesh fee.horizon v mask Y H c
+  have endTest := projected_end S cutoffCoordinate t (succ m) D fee.mesh fee.horizon v ε
     w.sourceWidth F.program (classRadix f b x) d' A T (cell A h j)
     (entry (cell a.responses h j) τ) i j h τ l rfl
     (get src.andE₁) (get src.andE₂) (get (modulus_six q)) (get large) (get (Common.one_le_succ m))
-    (get clocks.andE₁) (get clocks.andE₂.andE₂.andE₂.andE₂) hy rows
+    (get clocks.andE₁) (get clocks.andE₂.andE₂.andE₂.andE₂)
+    (get orig) (get cert) (get (.eqRefl _))
   dsimp only at endTest
   rw [same] at endTest
   exact endTest paths (near i hi j hj h hh τ hτ l hl)

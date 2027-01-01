@@ -4322,6 +4322,23 @@ and the hook and sign factors. For the separate scalar factor,
 [the exponent comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchNormalization.lean) gives $u\le d$ and hence
 $N^d=N^{d-u}N^u$ with the coded degree $d$ and allowance $u$.
 
+**Exact normalization in the ordinary query.** The allowance
+[is even](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchParity.lean). Put $v=u/2$ and take a Gaussian integer
+$p=A\pm i B$ with $A^2+B^2=N$, using the two-square witnesses
+for the certified prime. The [power normalization](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/GaussianLevelScalar.lean)
+computes $N^v p^d/N^d$. Its
+[squared modulus](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchScalar.lean) is exactly $1/N^{d-u}$.
+Consequently [both signs meet the projection bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchExactGain.lean).
+
+The ordinary response theorem now sets the trace row count to
+the computed lower width. It uses the chosen mask and this
+Gaussian scalar, so it needs neither a supplied dimension equality
+nor a denominator inequality. For the prescribed source and
+complete frame lists, the remaining estimate in that theorem is
+the entrywise comparison. Applying it to the intended kernel
+still requires the correct sign at each embedding, the integral
+branching identity, and the estimate for the sampled chain.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
