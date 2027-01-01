@@ -23,16 +23,15 @@ open FinalLevelPlaceCount (fullCount)
 open GaussianFillingBlocks (groups tag tag_covers assigned)
 open GaussianFillingBranch (branchSeed trim trimMultiplier trim_denominator)
 open GaussianIntegerCells (integerRect subst_integerRect)
-open GaussianNaturalMultiples (signed_natural)
-open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open PrimeRemainderAdmissibleRanks (nearRank)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderCofinalPrincipalLevel (cutoffWithPrincipal)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open RationalGaussianEmbedding (embed embed_congr)
-open RationalSignedInteger (natCode normalize_one)
+open RationalGaussianEmbedding (embed)
+open RationalSignedInteger (natCode)
+open private natural_point_embed from IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramDiagonal
 open SpreadCodedMatrixAlgebra (matScale subst_matScale)
 open TerminalDiagramRadix (diagramDegree)
 open TerminalGainCofinalSource (data)
@@ -71,10 +70,8 @@ theorem branch_denominator (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (assigned lowerProgram _ _ _ _ _) (target_dimensions_at_least s x t)
     (target_spare_row s x t large) (short_drop s x t srcF srcG large)
   refine .andI base.andE₁ (.andI base.andE₂.andE₁ ?_)
-  have e : Γ ⊢[PRAAx] embed (natCode a) ≐ naturalPoint a :=
-    (embed_congr (normalize_one (ZT.ofNat a))).eqTrans (signed_natural a)
   dsimp only [clearedSeed,projectedSeed]
-  ipra_rw [e,target_projection s x t] using [subst_integerRect,subst_matScale,subst_rightMap]
+  ipra_rw [← natural_point_embed a,target_projection s x t] using [subst_integerRect,subst_matScale,subst_rightMap]
   exact base.andE₂.andE₂
 
 theorem denominator_expense (B : PTm 1)

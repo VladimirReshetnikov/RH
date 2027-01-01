@@ -4660,6 +4660,24 @@ The target projection commutes with $U$, so the
 also intertwines the two actions. This includes singular blocks
 and zero last entries.
 
+**Application to the terminal query.** The
+[unsigned restriction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchCoefficients.lean)
+uses the trimmed denominator above. It takes the entire source
+coefficient table to integer columns. With supplied certificates,
+write $V$ and $W$ for the expansions from the source and target
+markings. The [marked map](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftMarkedBranch.lean)
+$B$ has integer entries and the actual signed restriction $R$
+satisfies $RV=\alpha WB$, where $\alpha$ is the observation scalar.
+The [block identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchEquivariance.lean)
+$RX=(\chi U)R$ holds on the ambient spaces independently of the
+certificates.
+
+The [marking search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SourceCoefficientReductionUniqueSource.lean)
+uses pairs of global row and local column indices. The flag tables
+here number the independent entries consecutively. It remains to
+relate the two labellings for the terminal diagrams, and identify
+the signed normalization at the embeddings.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
