@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,686 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,692 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -948,6 +948,12 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingFockBound`](Fillings/GaussianFillingFockBound.lean) | Fillings | Theorems `buffer_mass` and `fockMultiplier_bound` give a bound on the multiplier depending only on the number of boxes. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingProjectionDenominator`](Fillings/GaussianFillingProjectionDenominator.lean) | Fillings | Theorems `projection_denominator` and `scaled_projection_integer` compute integral coordinates for the scaled projection in the original coefficient table and prove integrality of the resulting matrix. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianPuncturedColumns`](Matrices/GaussianPuncturedColumns.lean) | Interpolation | Theorems `punctured_products` and `fixesAway_product` recover matrix products and fixed columns from tests along the power curve away from zero. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianPolynomialColumns`](Matrices/GaussianPolynomialColumns.lean) | Matrix operations | Theorems `sameOffRoots_powers` and `fixesOffRoots_product` transfer guarded identities on power columns to all columns of the coefficient matrix. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingNonzero`](Fillings/GaussianFillingNonzero.lean) | Flag vectors | Theorems `nonzero_of_kronecker_value` and `filling_nonzero_of_value` turn a nonzero specialization into a nonzero polynomial coefficient at any sufficient radix. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingFullMinors`](Fillings/GaussianFillingFullMinors.lean) | Flag vectors | Theorems `fullMinors_identity`, `fullMinors_nonzero` and `fullMinors_power` exhibit a polynomial for the product of group determinants and witness its nonvanishing at identity inputs. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingRadixSpan`](Fillings/GaussianFillingRadixSpan.lean) | Flag vectors | Theorems `radix_power`, `radix_span` and `radix_transfer` recover the ordinary flag columns after proving an image identity at a larger radix. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingGroupPowerSpan`](Fillings/GaussianFillingGroupPowerSpan.lean) | Flag vectors | Theorems `group_flag_table` and `group_flag_projection` turn a guarded identity on grouped power inputs into one on the actual flag projector. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingRegularSpan`](Fillings/GaussianFillingRegularSpan.lean) | Flag vectors | Theorem `regular_projection` proves the image identity on the full projected space from its restriction to inputs with nonzero determinant product. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianScaledFixed`](Matrices/GaussianScaledFixed.lean) | Matrix operations | Theorem `fixed_of_scale` transfers a fixed point across a scaled column equality when the factor on the new column is nonzero. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchPivot`](Fillings/GaussianFillingBranchPivot.lean) | Fillings | Theorems `power_pivot_at` and `clearingProduct_nonzero` read each pivot as a power of the parameter and justify cancellation on the punctured power curve. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingTailAction`](Fillings/GaussianFillingTailAction.lean) | Fillings | Theorems `tail_minor` and `tail_action` turn the action on a branch seed into an ordinary flag vector by reading the input one column later in the case where every positive column lost a box. |

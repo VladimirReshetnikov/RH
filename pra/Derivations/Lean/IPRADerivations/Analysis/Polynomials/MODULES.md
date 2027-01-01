@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 589 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 590 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -45,6 +45,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/CompanionMatrices/GaussianScalarPolynomialMatrixProduct`](CompanionMatrices/GaussianScalarPolynomialMatrixProduct.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) | Evaluation of the original scalar-left polynomial matrix product agrees cell by cell with the actual scalar matrix product. The derived determinant evaluation uses the same stored matrix. |
 | [`Analysis/Polynomials/Interpolation/GaussianRationalGridCoefficientEquality`](Interpolation/GaussianRationalGridCoefficientEquality.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) | On the actual grid of `N+1` points, equality of evaluations gives equality of recoded coefficients for two length-`N+1) buffers, and literal entry equality when both buffers are canonical. |
 | [`Analysis/Polynomials/Interpolation/GaussianPuncturedGrid`](Interpolation/GaussianPuncturedGrid.lean) | Interpolation | Theorem `coefficient` recovers coefficients from equality of polynomial evaluations at every nonzero canonical parameter by appending one zero to both buffers. |
+| [`Analysis/Polynomials/Interpolation/GaussianPolynomialCancellation`](Interpolation/GaussianPolynomialCancellation.lean) | Interpolation | Theorems `coefficient` and `evaluate_eq` recover polynomial equality from agreement wherever a fixed polynomial with a nonzero coefficient does not vanish. |
 | [`Analysis/Polynomials/Interpolation/GaussianLagrangeInterpolation`](Interpolation/GaussianLagrangeInterpolation.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Recovers every original finite-buffer coefficient from the exact Lagrange sum of its evaluations at the numerical grid. |
 | [`Analysis/Polynomials/Interpolation/GaussianLagrangeCoefficientSensitivity`](Interpolation/GaussianLagrangeCoefficientSensitivity.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Computes the gain of the actual inverse coefficient row and bounds the original coefficient error from finite-grid errors. |
 | [`Analysis/Polynomials/Determinants/Multilinearity/GaussianPolynomialScalarLeftDeterminant`](Determinants/Multilinearity/GaussianPolynomialScalarLeftDeterminant.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) | For the original polynomial table shape, the determinant of the scalar-left product has the actual scaled coefficients and corresponding evaluations. The same identity applies to the original fiber product `WM`. |

@@ -4801,6 +4801,23 @@ source reconstruction in the exact accuracy criterion. The
 identification with the observed column still requires a proof,
 or a direct error estimate when using an approximate response.
 
+**Testing only nonsingular inputs.** Let $P$ be the flag
+projection for grouped inputs and $J,Q$ any compatible matrices.
+[Regular input tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingRegularSpan.lean)
+prove $QJP=JP$ once $Q$ fixes $J V(X)$ for every grouped flag
+vector whose input determinant product is nonzero. The
+[product polynomial](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingFullMinors.lean)
+has a nonzero coefficient because it has value one at the identity.
+The proof chooses a radix larger than both the flag degree and the
+degree needed for the determinant test.
+
+[Polynomial cancellation](Lean/IPRADerivations/Analysis/Polynomials/Interpolation/GaussianPolynomialCancellation.lean)
+then removes the test. Each difference times the product polynomial
+vanishes everywhere, so every coefficient of the difference vanishes.
+[Changing the radix back](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingRadixSpan.lean)
+recovers the actual table used by $P$. This route never divides
+by the determinant of a singular input.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
