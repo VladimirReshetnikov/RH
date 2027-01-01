@@ -4202,7 +4202,7 @@ the change from diagram order to increasing residue order with
 One valid residue index determines both the unit and its inverse.
 What remains here is to identify the
 direction and radius with the conjugated scalar to the required
-accuracy, produce the controls and prove the pointwise vacuum bound.
+accuracy and prove the pointwise vacuum bound.
 
 **Matching the place order.** Start from the
 [increasing list of reduced residues](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimitiveResidues.lean).
@@ -4230,6 +4230,31 @@ distinguish the two indices. The row length uses the original
 residue. The grid input uses its product with the chosen unit,
 reduced modulo the conductor. The lift program now computes
 both tables from the input data and that unit index.
+
+**Computing the controls.** The [reader](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftControlProgram.lean)
+can recover every unary term at the initial query, which the
+observation stores with its trace data. The edge gives the current
+level. Together these supply the radius, the place tables, the
+block size and the sample allowance with $C=x$. Reduce the chosen
+conjugate index modulo the positive number of places.
+
+The [norm test](Lean/IPRADerivations/Analysis/RationalArithmetic/Distances/GaussianRationalCut.lean)
+returns zero outside the allowed disk. When all samples pass,
+[congruence of finite matrix sums](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMatrixSumCongruence.lean)
+gives [equality of the entire grid sample](Lean/IPRADerivations/Analysis/Integration/Gaussian/Bounds/GaussianGridWeightCut.lean).
+The resulting [matrix bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftControlGain.lean)
+holds for every path, direction and sample program at the indicated
+clocks. This is the bound for the full initial diagram. Matching the
+one-column source and identifying the response still require work.
+In particular, using the equality for the intended vacuum samples
+requires their pointwise estimate.
+
+**Unused columns.** The [embedded selectors](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingEmbeddedColumns.lean)
+all lie below the source dimension. At a fixed grid step, agreement
+on those columns after the permutation therefore fixes the
+[rectangular polynomial matrix](Lean/IPRADerivations/Analysis/Integration/Gaussian/Fillings/GaussianFillingActiveColumns.lean).
+The full node also agrees if the total energies agree. Integrating
+the Gaussian factor over the unused coordinates remains necessary.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

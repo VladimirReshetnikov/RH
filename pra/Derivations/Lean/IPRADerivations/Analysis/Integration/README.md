@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **181 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive quadrature and integration: Riemann sums, compact grids, Gaussian moments, partitions, and quadrature substitutions.
+This directory contains **183 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive quadrature and integration: Riemann sums, compact grids, Gaussian moments, partitions, and quadrature substitutions.
 
 The [weighted interval estimates](IntervalBounds.lean) bound an integral of a product and the error from approximating one factor.
 
@@ -15,7 +15,7 @@ to control both the size and the width of each interval.
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `CompactGrids/` | 22 | Grid splits and comparisons on compact intervals, including [lower bounds from rational subdivisions](CompactGrids/ContinuousMargin.lean). |
-| `Gaussian/` | 38 | [Signed grids](Gaussian/Grid/), [mass estimates](Gaussian/Mass/), [radial decay](Gaussian/Radial/), [operator bounds](Gaussian/Bounds/) and [actions on fillings](Gaussian/Fillings/). |
+| `Gaussian/` | 40 | [Signed grids](Gaussian/Grid/), [mass estimates](Gaussian/Mass/), [radial decay](Gaussian/Radial/), [operator bounds](Gaussian/Bounds/) and [actions on fillings](Gaussian/Fillings/). |
 | `Moments/` | 79 | Even/odd Gaussian moments and monomial decay. |
 | `Partitions/` | 8 | Partitioned finite sums and distance bounds. |
 | `Quadrature/` | 26 | Quadrature rules including square substitution and [equal meshes with approximate weights](Quadrature/EqualMesh.lean) and [powered `2π` quadrature brackets and later-sample jet bounds](Quadrature/PoweredPiBracketBounds.lean). |
