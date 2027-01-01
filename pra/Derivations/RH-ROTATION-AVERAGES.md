@@ -5108,6 +5108,22 @@ The [common root demand](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatr
 bounds the denominator required for the residual of F at w across all
 paths. It depends on the supplied polynomial data and a radius for w.
 
+**Local comparisons for the ordinary lift.** An entry in the
+[edge library](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryEdgeLibrary.lean)
+contains one list of polynomial matrices and one initial polynomial
+column for each path. The [dimension list](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftPolynomialWidths.lean)
+starts at one and ends at the number of paired source rows. The same
+list applies to every generator label.
+
+The [sample comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftPolynomialBank.lean)
+uses the existing field test to bound the root residual. The
+[two-sided criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryEdgePlans.lean)
+includes both tables' reduction demands in the mesh. The hypotheses
+now compare the seed and individual edges directly with the sampled
+lift, before any multiplication. It remains to supply these local
+data uniformly over the generator labels and to meet the shift,
+weight, field, size, fee, nonvanishing and local place conditions.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
