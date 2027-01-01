@@ -4560,9 +4560,25 @@ $S_D$ is $\epsilon$. Since both columns have norm one, the
 gives $S_D=\epsilon U J S_A$. As $U$ is integral and commutes
 with $P_D$, [the same integer](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingRotationDenominator.lean)
 that clears $P_A S_A$ also clears $P_D S_D$. This step gives
-integral entries of the projected seed. We still need to iterate
-through the common rows, bound the remaining degree for the
-terminal diagrams and transfer integrality to the source coefficients.
+integral entries of the projected seed.
+
+**Restoring every common row.** At depth $j$, [trimming](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingTrim.lean)
+subtracts $j$ from column heights and dimensions, with a floor of
+zero. Assume that every target slot has dimension at least $p$
+and has a spare row. Each target column of height between one and
+$p$ must be shorter than its source column. This last condition
+[excludes](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingTrimCommon.lean)
+the case in which two selections starting at zero have just one
+row each when restoring a row at position one.
+
+Let $t$ be the number of boxes left in the target at depth $p$.
+Compute the multiplier $a$ on this smaller diagram. After $i$
+steps of [bounded induction](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingTrimInduction.lean),
+the same $a$ clears the projection at depth $p-i$. At $i=p$ this
+gives [integral entries of the original projected seed](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingTrimDenominator.lean)
+with $1\le a\le (t^t)^3$. We still need to verify the diagram
+hypotheses and the box budget at the terminal lift and transfer
+integrality to the source coefficients.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

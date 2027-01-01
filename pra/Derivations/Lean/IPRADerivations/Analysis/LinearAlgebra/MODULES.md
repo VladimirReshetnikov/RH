@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,618 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,624 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -982,6 +982,12 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingRotationValue`](Fillings/GaussianFillingRotationValue.lean) | Fillings | Theorem `rotation_value` multiplies all slot signs to compute the pairing of the rotated extension with the larger branch seed. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingRotationSeed`](Fillings/GaussianFillingRotationSeed.lean) | Fillings | Theorem `rotation_seed` reconstructs the larger branch seed by inserting the last row and rotating it into position one, up to the computed sign. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingRotationDenominator`](Fillings/GaussianFillingRotationDenominator.lean) | Fillings | Theorems `seed_denominator` and `transfer_denominator` give an initial denominator bound and carry the same denominator up one row for a compatible pair of branching seeds. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingTrim`](Fillings/GaussianFillingTrim.lean) | Fillings | Theorems `trim_height`, `trim_dimension`, `trim_valid`, `trim_initial` and `trim_assigned` compute the diagrams at depth $j$ and transport the validity, initial columns and group assignments. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingTrimRoom`](Fillings/GaussianFillingTrimRoom.lean) | Fillings | Theorems `trim_branches`, `trim_room` and `trim_step` preserve the branching and space conditions and relate successive trimmed targets. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingTrimBlocks`](Fillings/GaussianFillingTrimBlocks.lean) | Fillings | Theorems `dimensionsAtLeast_diagram` and `spareRow_diagram` supply the two dimension conditions for diagrams formed from blocks of rows. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingTrimCommon`](Fillings/GaussianFillingTrimCommon.lean) | Fillings | Theorem `trim_common` verifies the shared row condition at every depth below the cutoff when every short positive target column is shorter than its source. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingTrimInduction`](Fillings/GaussianFillingTrimInduction.lean) | Fillings | Theorems `restore_row` and `restore_rows` use bounded induction to carry one denominator from depth $p$ to the original projected seed. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingTrimDenominator`](Fillings/GaussianFillingTrimDenominator.lean) | Fillings | Theorem `trim_denominator` bounds a positive denominator of the original branching projection by the size of the trimmed target alone. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingActionGrid`](Fillings/TerminalFillingActionGrid.lean) | Filling polynomials | Derives the scalar grid expansion from the actual Cauchy–Binet column actions, their ranges and their matching factor codes. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingCoefficientReading`](Fillings/TerminalFillingCoefficientReading.lean) | Filling polynomials | Reads the literal coefficient table in increasing degree order, including every zero beyond a filling buffer. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingDeterminantReading`](Fillings/TerminalFillingDeterminantReading.lean) | Filling polynomials | Reads the original coded coefficient table as the Kronecker specialization of actual products of variable minors, and transfers independence to its rows. |
