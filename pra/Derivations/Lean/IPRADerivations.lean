@@ -16827,6 +16827,7 @@ import IPRADerivations.Algebra.FiniteFields.FiniteFieldInducedFlagFunctions
 import IPRADerivations.Algebra.FiniteFields.FiniteFieldFlagOrderIndependence
 import IPRADerivations.Algebra.FiniteFields.FiniteFieldStandardFlag
 import IPRADerivations.Algebra.FiniteFields.FiniteFieldAllowedPacketBudget
+import IPRADerivations.Algebra.FiniteFields.FiniteFieldTauFunctions
 import IPRADerivations.Algebra.FiniteFields.RootDegreeLower
 import IPRADerivations.Analysis.Names.LogisticName
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalCode
