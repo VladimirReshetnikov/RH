@@ -16,33 +16,27 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Analysis.RationalProjectedEnergy.Regular (kernel_orbit)
 open PrincipalSlots (first second width places groupSize liftBody unitRow markedWeight markedParameter)
 open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open NearRowsCofinal (cutoffCoordinate)
-open OrdinaryMovingTrace (rankCount)
-
 
 variable {M : PRAModel} {z : M.V} {b x j r i l : PTm 1}
   (hi : dominatesAt M z x)
-  (complete : Simultaneous M z (rankComparison codeRows codeIndex)
-    (inst1 (rankCount cutoffCoordinate) x) b x)
+  (cover : LiftCovered M z b x)
   (hj : lt j (rowCount b x) ∈ theory M z) (hr : lt r (rowCount b x) ∈ theory M z)
   (g : lt i (groupSize x) ∈ theory M z) (h : lt l (groupSize x) ∈ theory M z)
   (hit : (inst2 (liftBody b x j b (unitRow x)) i (var 0) ≐
     inst2 (liftBody b x r b (unitRow x)) l (var 0)) ∈ theory M z)
 
-include hi complete hj hr g h hit
+include hi cover hj hr g h hit
 
 theorem dominatesAt.projected_lift_agree {k m : PTm 1} (hk : lt k m ∈ theory M z)
     (W : PTm 3) (a : PTm 1) :
     (cell (projectedLift W b x j b m a) i k ≐
       cell (projectedLift W b x r b m a) l k) ∈ theory M z := by
   ipra_derive [bd := hi.principal_parameters.1,g,h,hk,
-    e := hi.lift_orbit_base complete hj hr g h hit]
+    e := hi.lift_orbit_base cover hj hr g h hit]
   exact kernel_orbit markedWeight W (inst1 markedParameter x) a
     (q := inst1 first x) (p := inst1 second x) (d := inst1 width x) (f := inst1 places x)
     bd.andE₁.andE₁ bd.andE₂.andE₁.andE₁ g h hk e
@@ -52,7 +46,7 @@ theorem dominatesAt.projected_sum_agree (W : PTm 3) (k a : PTm 1) :
   have hk : lt k (k+one) ∈ theory M z := by
     ipra_derive []
     ipra_le!
-  ipra_derive [p := hi.projected_lift_agree complete hj hr g h hit hk W a,
+  ipra_derive [p := hi.projected_lift_agree cover hj hr g h hit hk W a,
     u := hi.projected_lift_at hj g hk W b a,v := hi.projected_lift_at hr h hk W b a]
   exact u.eqSymm.eqTrans (p.eqTrans v)
 

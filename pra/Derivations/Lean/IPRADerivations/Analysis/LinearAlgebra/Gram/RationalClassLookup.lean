@@ -79,6 +79,27 @@ theorem lookup_iff
   exact point_matches_iff basis tr f g
 
 /-- With different support bounds the two points are compared at their joint cutoff. -/
+theorem pair_matches_iff {A : PTm 1} {P : PTm 2}
+    (basis : traceBasis (inst1 E y) (inst1 a y) (inst1 C y) (inst1 h y) ∈ theory M x)
+    (tr : (matTrace (basisTraceGram (inst1 E y) (inst1 C y) (inst1 h y)) (inst1 h y)
+      ≐ natCode (inst1 w y)) ∈ theory M x)
+    (f : pointAt L E a C U h y D t ∈ theory M x)
+    (g : pointAt P E a C U h y A u ∈ theory M x) :
+    let R := pointRelation F codeRows codeIndex E a C U h K c w
+    let i := pointCode L D t
+    let j := pointCode P A u
+    Matches M x R y i j ↔
+      pairEquivalent F codeRows codeIndex (inst1 E y) (inst1 a y)
+        (basisTraceGram (inst1 E y) (inst1 C y) (inst1 h y)) (inst1 C y) (inst1 U y)
+        (inst1 h y) (inst1 K y) (inst1 c y) i j y ∈ theory M x := by
+  dsimp only
+  unfold Matches
+  rw [pointRelation_at]
+  unfold pointAt at f g
+  apply mem_iff_iff.mp
+  ipra_derive [basis,tr,f,g]
+  exact pairTest_iff F (inst1 K y) (inst1 c y) basis tr (coded_test y f) (coded_test y g)
+
 theorem pair_lookup_iff {A : PTm 1} {P : PTm 2}
     (s : Stable M x (pointRelation F codeRows codeIndex E a C U h K c w) b y)
     (labels : ∀ N, Labels M x (pointRelation F codeRows codeIndex E a C U h K c w) N y B
@@ -97,13 +118,9 @@ theorem pair_lookup_iff {A : PTm 1} {P : PTm 2}
         (inst1 h y) (inst1 K y) (inst1 c y) i j y ∈ theory M x := by
   refine (s.code_iff (Labels.symmetricOnSelf labels) (point_matches labels f)
     (point_matches labels g)).symm.trans ?_
-  unfold Matches
-  rw [pointRelation_at]
-  unfold pointAt at f g
-  apply mem_iff_iff.mp
-  ipra_derive [basis,tr,f,g]
-  exact pairTest_iff F (inst1 K y) (inst1 c y) basis tr (coded_test y f) (coded_test y g)
+  exact pair_matches_iff basis tr f g
 
+#print axioms pair_matches_iff
 #print axioms pair_lookup_iff
 #print axioms point_matches_iff
 #print axioms point_active

@@ -4,7 +4,7 @@ import IPRADerivations.Combinatorics.WeightedTests.MatrixRankFibers
 /-! # Equal multiplicities of the attained lift indices
 
 Right multiplication carries any group label to any other and preserves
-equality of lift indices when the class list is exhaustive. -/
+equality of lift indices when the class list covers the queried lifts. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 6600000
@@ -13,12 +13,8 @@ set_option maxRecDepth 85000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
-open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open NearRowsCofinal (cutoffCoordinate)
-open OrdinaryMovingTrace (rankCount)
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded.Simultaneous
   (count_uniform_right total_pos)
 open LeanProofs.IPRA.Foundations.FiniteLargestFiber (count)
@@ -32,8 +28,7 @@ theorem dominatesAt.group_size_pos (hi : dominatesAt M z x) :
   exact total_pos (inst1 width x) (inst1 places x) bd.andE₁.andE₁ bd.andE₂.andE₁.andE₁
 
 theorem dominatesAt.lift_count_uniform (hi : dominatesAt M z x)
-    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
-      (inst1 (rankCount cutoffCoordinate) x) b x)
+    (cover : LiftCovered M z b x)
     (hr : lt j (rowCount b x) ∈ theory M z)
     (g : lt i (groupSize x) ∈ theory M z) (h : lt l (groupSize x) ∈ theory M z) :
     let F := liftBody b x j b (unitRow x)
@@ -44,7 +39,7 @@ theorem dominatesAt.lift_count_uniform (hi : dominatesAt M z x)
   have q := ipra_fact [bd] => bd.andE₂.andE₁.andE₁
   exact count_uniform_right (d := inst1 width x) (f := inst1 places x)
     (F := liftBody b x j b (unitRow x)) (y := var 0) p q
-    (fun _ _ _ u v w => hi.lift_equal_right complete hr u v w) g h
+    (fun _ _ _ u v w => hi.lift_equal_right cover hr u v w) g h
 
 #print axioms dominatesAt.group_size_pos
 #print axioms dominatesAt.lift_count_uniform

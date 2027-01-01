@@ -120,19 +120,29 @@ theorem LabeledFamily.lookup_window (h : LabeledFamily M x R N y K active)
     lt k (length R b z) ∈ theory M x ∧ Matches M x R z (entry R b z k) i :=
   Labels.lookup_of_length_le (h t ht) (win t ht) hi low
 
+theorem LabeledFamily.code_iff_of_lookups (h : LabeledFamily M x R N y K active)
+    (ht : lt t N ∈ theory M x) (hi : active t i)
+    (left : let z := pairT t y
+            let k := code R b z i
+            lt k (length R b z) ∈ theory M x ∧ Matches M x R z (entry R b z k) i)
+    (right : let z := pairT t y
+             Matches M x R z (entry R b z (code R b z j)) j) :
+    Matches M x R (pairT t y) i j ↔
+      (code R b (pairT t y) i ≐ code R b (pairT t y) j) ∈ theory M x := by
+  refine ⟨fun hit => Labels.code_congr (h t ht) hit b,fun eq => ?_⟩
+  obtain ⟨hk,left⟩ := left
+  have rev := Labels.symmetricOnSelf (h t ht) _ _ (entry_spec hk).2.1 ((h.self_iff ht).mpr hi) left
+  refine (Labels.matches_iff (h t ht) right i).mp ?_
+  exact rev.of_eq (of_derivation .nil (.eqRefl _)) (ipra_fact [eq] =>
+    FilteredEnumerationCode.sel_congr (keep R) eq.eqSymm (.eqRefl b) (.eqRefl (pairT t y)))
+
 theorem LabeledFamily.code_iff_window (h : LabeledFamily M x R N y K active)
     (win : Window M x R N b y w) (ht : lt t N ∈ theory M x)
     (hi : active t i) (hj : active t j)
     (lowI : lt i w ∈ theory M x) (lowJ : lt j w ∈ theory M x) :
     Matches M x R (pairT t y) i j ↔
-      (code R b (pairT t y) i ≐ code R b (pairT t y) j) ∈ theory M x := by
-  refine ⟨fun hit => Labels.code_congr (h t ht) hit b,fun eq => ?_⟩
-  obtain ⟨hk,left⟩ := h.lookup_window win ht hi lowI
-  have right := (h.lookup_window win ht hj lowJ).2
-  have rev := Labels.symmetricOnSelf (h t ht) _ _ (entry_spec hk).2.1 ((h.self_iff ht).mpr hi) left
-  refine (Labels.matches_iff (h t ht) right i).mp ?_
-  exact rev.of_eq (of_derivation .nil (.eqRefl _)) (ipra_fact [eq] =>
-    FilteredEnumerationCode.sel_congr (keep R) eq.eqSymm (.eqRefl b) (.eqRefl (pairT t y)))
+      (code R b (pairT t y) i ≐ code R b (pairT t y) j) ∈ theory M x :=
+  h.code_iff_of_lookups ht hi (h.lookup_window win ht hi lowI) (h.lookup_window win ht hj lowJ).2
 
 #print axioms positiveCounter_at
 #print axioms nextQuery_at
@@ -144,6 +154,7 @@ theorem LabeledFamily.code_iff_window (h : LabeledFamily M x R N y K active)
 #print axioms LabeledFamily.window
 #print axioms Labels.lookup_of_length_le
 #print axioms LabeledFamily.lookup_window
+#print axioms LabeledFamily.code_iff_of_lookups
 #print axioms LabeledFamily.code_iff_window
 
 end LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover

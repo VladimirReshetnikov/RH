@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryRightEqu
 
 /-! # Equality of lift indices after a common right translation
 
-A complete list turns equality of the computed indices back into
+Coverage of the two inputs turns equality of the computed indices into
 equivalence. Transport the equivalence, then read off the new indices. -/
 
 set_option autoImplicit false
@@ -38,8 +38,7 @@ theorem dominatesAt.lift_body_iff (hi : dominatesAt M z x)
     (hi.lift_point hr (hi.group_point g) aux) (hi.lift_point hr (hi.group_point h) aux)
 
 theorem dominatesAt.lift_equal_across {r : PTm 1} (hi : dominatesAt M z x)
-    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
-      (inst1 (rankCount cutoffCoordinate) x) b x)
+    (cover : LiftCovered M z b x)
     (hj : lt j (rowCount b x) ∈ theory M z) (hr : lt r (rowCount b x) ∈ theory M z)
     (g : lt i (groupSize x) ∈ theory M z) (h : lt l (groupSize x) ∈ theory M z)
     (hk : lt k (groupSize x) ∈ theory M z)
@@ -47,13 +46,12 @@ theorem dominatesAt.lift_equal_across {r : PTm 1} (hi : dominatesAt M z x)
       inst2 (liftBody b x r b (unitRow x)) l (var 0)) ∈ theory M z) :
     (inst2 (liftBody b x j b (unitRow x)) (productIndex x i k) (var 0) ≐
       inst2 (liftBody b x r b (unitRow x)) (productIndex x l k) (var 0)) ∈ theory M z := by
-  have v := hi.lift_agree_right complete hj hr g h hk eq
+  have v := hi.lift_agree_right cover hj hr g h hk eq
   ipra_derive [v,a := hi.lift_body_product hj g hk b,d := hi.lift_body_product hr h hk b]
   exact a.eqTrans (v.eqTrans d.eqSymm)
 
 theorem dominatesAt.lift_equal_right (hi : dominatesAt M z x)
-    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
-      (inst1 (rankCount cutoffCoordinate) x) b x)
+    (cover : LiftCovered M z b x)
     (hr : lt j (rowCount b x) ∈ theory M z)
     (g : lt i (groupSize x) ∈ theory M z) (h : lt l (groupSize x) ∈ theory M z)
     (hk : lt k (groupSize x) ∈ theory M z)
@@ -61,7 +59,7 @@ theorem dominatesAt.lift_equal_right (hi : dominatesAt M z x)
           (inst2 a i (var 0) ≐ inst2 a l (var 0)) ∈ theory M z) :
     let a := liftBody b x j b (unitRow x)
     (inst2 a (productIndex x i k) (var 0) ≐ inst2 a (productIndex x l k) (var 0)) ∈ theory M z :=
-  hi.lift_equal_across complete hr hr g h hk eq
+  hi.lift_equal_across cover hr hr g h hk eq
 
 #print axioms dominatesAt.lift_equal_across
 #print axioms dominatesAt.lift_body_iff

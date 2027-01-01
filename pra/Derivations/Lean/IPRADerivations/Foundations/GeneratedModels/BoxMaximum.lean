@@ -21,6 +21,19 @@ private theorem rowMaximum_at {n : ℕ} {Γ : List (Fm PTm n)} (A : PTm 3) (i q 
     Matrix.cons_val_one,Matrix.cons_val_zero]
   exact congrAp2 (mxF (rowB A)) (fst_pair q y) (congrPairT (.eqRefl i) (snd_pair q y))
 
+/-- An arithmetical upper bound for every entry of a rectangle.
+No positivity condition on either dimension is needed. -/
+def boxBound {n : ℕ} (A : PTm 3) (h w y : PTm n) :=
+  mx (rowMaximum A) h (pairT w y)
+
+ipra_subst boxBound [subst_mx]
+
+theorem le_boxBound {n : ℕ} {Γ : List (Fm PTm n)} (A : PTm 3) (y : PTm n)
+    {i j h w : PTm n} (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j w) :
+    Γ ⊢[PRAAx] le (inst3 A i j y) (boxBound A h w y) :=
+  le_trans (le_congr (Fubini.row_pt A i j y) (rowMaximum_at A i w y).eqSymm
+    (le_mx (rowB A) hj)) (le_mx (rowMaximum A) hi)
+
 theorem box_maximum {M : PRAModel} {x : M.V} (A : PTm 3) (y : PTm 1) {n q : PTm 1}
     (hn : le one n ∈ theory M x) (hq : le one q ∈ theory M x) :
     ∃ i j, lt i n ∈ theory M x ∧ lt j q ∈ theory M x ∧
@@ -31,11 +44,11 @@ theorem box_maximum {M : PRAModel} {x : M.V} (A : PTm 3) (y : PTm 1) {n q : PTm 
   refine ⟨i,j,hi,hj,?_⟩
   intro k l hk hl
   ipra_derive [hk,hl,ei,ej]
-  refine le_trans (le_congr (Fubini.row_pt A k l y) (rowMaximum_at A k q y).eqSymm
-    (le_mx (rowB A) hl)) ?_
   exact le_congr (.eqRefl _) (ipra_chain [← ei,rowMaximum_at A i q y,← ej,Fubini.row_pt A i j y])
-    (le_mx (rowMaximum A) hk)
+    (le_boxBound A y hk hl)
 
+#print axioms subst_boxBound
+#print axioms le_boxBound
 #print axioms box_maximum
 
 end LeanProofs.IPRA.Foundations.GeneratedModels

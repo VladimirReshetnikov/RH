@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairTwoPrimes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryMovingRankPair
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryLiftCoverage
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryRightPoint
 
 /-! # Agreement of lifts from two last rows
@@ -17,10 +18,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GeneratedModels (theory mem_and_iff)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open NearRowsCofinal (cutoffCoordinate)
-open OrdinaryMovingTrace (rankCount trace_basis_at_level)
+open OrdinaryMovingTrace (trace_basis_at_level)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank nearRank)
 open PrincipalSlots (first second third degree groupSize groupRow unitRow conjugate
   extensionRank liftCutoff liftRows liftBody liftBody_point)
@@ -29,8 +29,7 @@ open RationalNormRows (lastRows)
 
 theorem dominatesAt.lift_agree_right {M : PRAModel} {z : M.V} {x b j r i k l : PTm 1}
     (hi : dominatesAt M z x)
-    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
-      (inst1 (rankCount cutoffCoordinate) x) b x)
+    (cover : LiftCovered M z b x)
     (hj : lt j (rowCount b x) ∈ theory M z) (hr : lt r (rowCount b x) ∈ theory M z)
     (g : lt i (groupSize x) ∈ theory M z) (h : lt l (groupSize x) ∈ theory M z)
     (hk : lt k (groupSize x) ∈ theory M z)
@@ -41,10 +40,12 @@ theorem dominatesAt.lift_agree_right {M : PRAModel} {z : M.V} {x b j r i k l : P
   rw [liftBody_point,liftBody_point] at eq ⊢
   obtain ⟨ht,rank⟩ := mem_and_iff.mp hi.lift_tag
   have v := hi.lift_point hj (hi.group_point g) (unit_point M z x)
-  have test := fun {u v} => hi.rank_family.rank_pair_lookup_iff (L := liftRows) (P := liftRows)
-    (D := liftCutoff b x j) (A := liftCutoff b x r) (t₁ := u) (t₂ := v) complete ht rank
-  have f := (test v (hi.lift_point hr (hi.group_point h) (unit_point M z x))).mp eq
+  have test := fun {u v} => hi.rank_family.rank_pair_matches_iff (L := liftRows) (P := liftRows)
+    (D := liftCutoff b x j) (A := liftCutoff b x r) (t₁ := u) (t₂ := v) ht rank
+  have hit := (hi.lift_match_iff cover hj hr g h).mpr eq
+  have f := (test v (hi.lift_point hr (hi.group_point h) (unit_point M z x))).mp hit
   have aux := hi.group_point hk
+  refine hi.rank_code_congr ht ?_ b
   apply (test (hi.lift_point hj (hi.group_point g) aux) (hi.lift_point hr (hi.group_point h) aux)).mpr
   let X := inst1 cutoffCoordinate x
   let U := auxiliaryRank X

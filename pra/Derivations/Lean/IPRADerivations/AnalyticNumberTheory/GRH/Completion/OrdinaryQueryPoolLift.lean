@@ -39,12 +39,15 @@ def places (Ω : Set (Fm PTm 1)) :=
   let N := a.extent q b
   activePairs c Z U r N Ω ∧ inactiveChecks Z U c.clearing r N c.combined Ω
 
-def tests (M : PRAModel) (z : M.V) :=
+def fixedTests (M : PRAModel) (z : M.V) :=
   let Ω := theory M z
   integers a.polynomial (succ a.degreeIndex) ∈ Ω ∧
   TerminalEulerRank.test a.polynomial (succ a.degreeIndex) ∈ Ω ∧
   le one a.support ∈ Ω ∧ a.sizes q b ∈ Ω ∧ a.fees q b ∈ Ω ∧ a.live q b ∈ Ω ∧
-  a.places q b Ω ∧ ∃ (f : Frame) (extra refinement : PTm 1),
+  a.places q b Ω
+
+def tests (M : PRAModel) (z : M.V) :=
+  a.fixedTests q b M z ∧ ∃ (f : Frame) (extra refinement : PTm 1),
     a.test q b extra refinement M z f a.left ∧ a.test q b extra refinement M z f a.right
 
 theorem lift (gen : Generated M z) (hx : dominatesAt M z (var 0))
@@ -57,7 +60,7 @@ theorem lift (gen : Generated M z) (hx : dominatesAt M z (var 0))
   let T := w.scheduledSteps S (movingOrder q.tailOrder) (fieldDiscriminant S)*w.maps.width
   have ranks := of_derivation (ipra_uses [guard])
     (framed_lift_ranks q a.grid a.powerIndex a.degreeIndex zero (a.profile q b) hN).andE₁
-  obtain ⟨int,valid,hs,bounds,cost,nz,localTests,f,extra,refinement,l,u⟩ := checks
+  obtain ⟨⟨int,valid,hs,bounds,cost,nz,localTests⟩,f,extra,refinement,l,u⟩ := checks
   have occupied := hx.rank_family.occupied_of_positive hb
   have arch := a.height_of_samples q b extra refinement f gen hx occupied hN guard
     int valid hs l u bounds cost nz

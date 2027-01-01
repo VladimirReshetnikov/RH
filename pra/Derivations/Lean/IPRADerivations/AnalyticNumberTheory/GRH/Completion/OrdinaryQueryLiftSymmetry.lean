@@ -18,14 +18,10 @@ open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum (range_at)
 open LeanProofs.IPRA.Analysis.RationalFiniteSum (sum)
 open LeanProofs.IPRA.Analysis.RationalPermutationSum
   (permutes reindexes reindexes_model reindex_at atIndex atImage reindex_weights sum_eq)
-open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded.Simultaneous
   (args orbitShift orbit_reindex permutation)
 open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open NearRowsCofinal (cutoffCoordinate)
-open OrdinaryMovingTrace (rankCount)
 open PrincipalSlots (first second width places groupSize groupRow unitRow liftBody)
 
 def PrincipalSlots.orbitData (x i l : PTm 1) :=
@@ -35,14 +31,13 @@ open PrincipalSlots (orbitData)
 
 variable {M : PRAModel} {z : M.V} {b x j r i l : PTm 1}
   (hi : dominatesAt M z x)
-  (complete : Simultaneous M z (rankComparison codeRows codeIndex)
-    (inst1 (rankCount cutoffCoordinate) x) b x)
+  (cover : LiftCovered M z b x)
   (hj : lt j (rowCount b x) ∈ theory M z) (hr : lt r (rowCount b x) ∈ theory M z)
   (g : lt i (groupSize x) ∈ theory M z) (h : lt l (groupSize x) ∈ theory M z)
   (hit : (inst2 (liftBody b x j b (unitRow x)) i (var 0) ≐
     inst2 (liftBody b x r b (unitRow x)) l (var 0)) ∈ theory M z)
 
-include hi complete hj hr g h hit
+include hi cover hj hr g h hit
 
 theorem dominatesAt.lift_orbit_base :
     let n := groupSize x
@@ -55,19 +50,19 @@ theorem dominatesAt.lift_orbit_base :
   have q := ipra_fact [bd] => bd.andE₂.andE₁.andE₁
   exact orbit_reindex (d := inst1 width x) (f := inst1 places x)
     (F := liftBody b x j b (unitRow x)) (G := liftBody b x r b (unitRow x)) (y := var 0)
-    p q g h (fun _ hk => hi.lift_equal_across complete hj hr g h hk hit)
+    p q g h (fun _ hk => hi.lift_equal_across cover hj hr g h hk hit)
 
 theorem dominatesAt.lift_orbit_reindex {k : PTm 1} (hk : lt k (groupSize x) ∈ theory M z) :
     let F := fun s => liftBody b x s b (groupRow x k)
     reindexes (F j) (F r) (permutation true) (groupSize x) (var 0) (var 0) (orbitData x i l)
       ∈ theory M z := by
-  have u := hi.lift_orbit_base complete hj hr g h hit
+  have u := hi.lift_orbit_base cover hj hr g h hit
   dsimp only at u
   apply reindexes_model
   intro t ht
   have a := ipra_fact [u,ht] => range_at _ _ _ _ u.andE₁.andE₁ ht
   have e := ipra_fact [u,ht] => reindex_at u.andE₂ ht
-  exact hi.lift_agree_right complete hj hr a ht hk e
+  exact hi.lift_agree_right cover hj hr a ht hk e
 
 theorem dominatesAt.lift_orbit_weighted {k : PTm 1} (hk : lt k (groupSize x) ∈ theory M z)
     (W : PTm 3) (a : PTm 1) :
@@ -76,9 +71,9 @@ theorem dominatesAt.lift_orbit_weighted {k : PTm 1} (hk : lt k (groupSize x) ∈
     (sum (atIndex W (F r)) (groupSize x) y ≐
       sum (atImage W (permutation false) (F j)) (groupSize x) (pairT (orbitData x i l) y))
       ∈ theory M z := by
-  have u := hi.lift_orbit_base complete hj hr g h hit
+  have u := hi.lift_orbit_base cover hj hr g h hit
   dsimp only at u
-  ipra_derive [u,e := hi.lift_orbit_reindex complete hj hr g h hit hk]
+  ipra_derive [u,e := hi.lift_orbit_reindex cover hj hr g h hit hk]
   exact (sum_eq u.andE₁ (reindex_weights W a u.andE₁ e)).eqSymm
 
 #print axioms dominatesAt.lift_orbit_base

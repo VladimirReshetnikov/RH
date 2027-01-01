@@ -3168,7 +3168,7 @@ through the lift remain separate steps.
 ### Constructing the last point from a row class
 
 The outer row index $i$ ranges over the [list at the last row rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingRowEntry.lean),
-independently of the tuple. For a complete cover the [size of the range](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBorderEdge.lean)
+independently of the tuple. For a positive prefix the [size of the range](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBorderEdge.lean)
 is positive and at most the common class bound. Write $A$ for that
 representative, $r$ for the auxiliary rank and $m$ for the number of
 steps. For any two isometric points $T,S$ of rank $r$, the final point is
@@ -3426,13 +3426,14 @@ its dependence on representatives remains a separate step.
 
 ### Multiplicity at one last row
 
-Now take a complete comparison list and fix the last row $j$. For
+Take a list covering every lift with the identity in the second slot.
+Fix the last row $j$. For
 $c_0$ as above, let $S_j$ be its image and $h_j$ the number of inputs
 giving the index at rank zero. The [lookup theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftRange.lean)
 puts every index in the last lift list and proves that the representative
 at that index matches the point.
 
-If $c_0(t)=c_0(u)$, completeness supplies a transport between the two
+If $c_0(t)=c_0(u)$, coverage supplies a transport between the two
 points. After multiplying both on the right, the same transport still
 works. The [new change of basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCommonRightFrame.lean)
 is the old one conjugated by the twice extended multiplier. At the
@@ -3456,8 +3457,8 @@ is constant on a fiber.
 
 ### Two last rows with a common lift index
 
-Suppose $c_{j,0}(i)=c_{r,0}(l)$ for two last rows $j,r$ at a complete
-cutoff. Their representatives may have different support bounds.
+Suppose $c_{j,0}(i)=c_{r,0}(l)$ for two last rows $j,r$ under this
+coverage assumption. Their representatives may have different support bounds.
 The [pair comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPairRight.lean)
 pads each point with identities up to the joint bound. Thus
 [common right multiplication](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftAgreement.lean)
@@ -3494,7 +3495,7 @@ idempotent. Both lifted radical sums
 [annihilate the projected table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectedCancellation.lean)
 at every width from $1$ to $d-1$. These identities hold at every lookup cutoff.
 
-For a complete cutoff, $c_{j,0}(i)=c_{r,0}(l)$ implies
+Under the same coverage assumption, $c_{j,0}(i)=c_{r,0}(l)$ implies
 [$(P A_j)(i,k)=(P A_r)(l,k)$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectedIndex.lean).
 The [kernel comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelOrbit.lean)
 uses invariance of the relative rank under simultaneous left translation.
@@ -3562,7 +3563,7 @@ $$
 The [coordinate calculation](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalGaussianWeightedSum.lean)
 moves the common scale outside both sums. For a valid group input,
 each inner sum is the corresponding entry of the marked projection
-at $s$. At a complete cutoff, the same observation program and parameter
+at $s$. Given coverage of the identity lifts, the same program and parameter
 give equal scaled sums whenever two rows reach the same lift class.
 This proves the finite expansion for the constructed table
 with arbitrary input observations. It leaves the choice and estimates
@@ -3587,7 +3588,7 @@ the stored denominator is separate, and $a$ is the numerator.
 Thus $ND\le E$ and an image bound $H\ge N$ suffice for
 [every marked coefficient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedSource.lean)
 given the pure generator estimate at precision $E$ and $D>2$.
-With a complete cutoff and valid column shifts, every translated
+With the same coverage and valid column shifts, every translated
 observation comes from the original list of lift classes.
 The [joint source test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClassSources.lean)
 therefore requires the remaining input checks only on the common
@@ -4298,7 +4299,7 @@ works for every packet, translate and support index. The
 [final test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftProjectedEnd.lean) therefore needs the row count to match,
 the divisor to be covered, and each entry of the filled column
 to lie within $1/((r+1)Q)$ of the corresponding sampled entry.
-The ordinary query obtains nonemptiness from the complete frame lists.
+The identity code gives nonemptiness of each frame list at every positive prefix.
 
 **Choosing the mask.** With rows counted from zero, write $F(i)$
 for the length of row $i$ before restriction. The row of length
@@ -4335,7 +4336,7 @@ The ordinary response theorem now sets the trace row count to
 the computed lower width. It uses the chosen mask, the target
 projection, the trimmed denominator and this Gaussian scalar. The
 dimension equality and denominator inequality are derived internally. For the prescribed source and
-complete frame lists, the remaining estimate in that theorem is
+nonempty frame lists, the remaining estimate in that theorem is
 the entrywise comparison. Applying it to the intended kernel
 still requires the correct sign at each embedding, the integral
 branching identity, and the estimate for the sampled chain.
@@ -4990,6 +4991,31 @@ the construction specify the search bound first. The remaining work
 is to construct the inputs and prove the polynomial estimates, size
 bounds, nonvanishing, local charges and active and inactive prime
 conditions for them.
+
+**A prefix for the actual lift queries.** The [search program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftWindow.lean)
+takes a candidate prefix $b$ and bounds the point codes over the
+[rectangle](Lean/IPRADerivations/Foundations/GeneratedModels/BoxMaximum.lean)
+of raw row codes below $b$ and all group indices. Every retained last
+row lies in that rectangle. One plus the bound is a valid query
+for the finite search above. Hence every dominating model has a
+positive prefix [covering the lifts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftCoverage.lean)
+with the identity in the second slot.
+
+This suffices for the multiplicity, orbit and projection results.
+A shared class index gives a match between the two original points.
+After a common right translation, the [comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalClassLookup.lean)
+gives a match between the new points. Matching points have equal
+indices at any prefix. For [polynomial addresses](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryResponseAddresses.lean),
+multiply the group index by the shift of the column and use the
+identity in the second slot. The resulting index is in range.
+
+The [sample test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolAddresses.lean)
+now reads the polynomial from the indicated class in the column
+library. The two sides can use different shifts and addresses.
+The [reduction to these plans](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftPlans.lean)
+chooses the prefix before asking for the libraries. It leaves open
+the construction of their entries, the signed estimates and the
+fixed determinant tests described above.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

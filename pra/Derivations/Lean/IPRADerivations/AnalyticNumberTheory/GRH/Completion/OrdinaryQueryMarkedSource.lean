@@ -4,9 +4,9 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPacketSources
 
 /-! # Sources of the marked response lists
 
-At a complete cutoff, every copied response comes from an actual
-class on the final lift list. The common coefficient column needs
-only the pure generator trace estimate and the group order bounds. -/
+Coverage of the products with the identity suffices to locate every
+copied response on the final lift list. The coefficient column uses
+the pure generator trace estimate and the group order bounds. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 5800000
@@ -15,15 +15,11 @@ set_option maxRecDepth 86000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
-open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.Table (cell label_row_at)
-open NearRowsCofinal (cutoffCoordinate)
-open OrdinaryMovingTrace (rankCount)
 open PrincipalSlots (first second width places groupRow groupSize liftBody markedWeight markedParameter)
 open TerminalCoefficientColumn (column columnSources kernel_sources)
 open TerminalGeneratorHankel (close)
@@ -41,15 +37,17 @@ theorem dominatesAt.marked_sources (hx : dominatesAt M z x)
     pr.andE₁ pr.andE₂ hd cost cap g
 
 theorem dominatesAt.response_origin (hx : dominatesAt M z x)
-    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
-      (inst1 (rankCount cutoffCoordinate) x) b x)
+    (cover : LiftCovered M z b x)
     (L V : PTm 1) (hh : lt h (rowCount b x) ∈ theory M z)
     (hj : lt j k ∈ theory M z) (hs : lt (entry L j) (groupSize x) ∈ theory M z)
     (ht : lt t (groupSize x) ∈ theory M z) :
     ∃ v, lt v (liftCount b x) ∈ theory M z ∧
       (entry (cell (responseLists b x b L V k) h j) t ≐ entry (entry V j) v) ∈ theory M z := by
   let F := liftBody b x h b (groupRow x (entry L j))
-  refine ⟨inst2 F t (var 0),(hx.lift_body_lookup complete hh ht (hx.group_point hs)).1,?_⟩
+  refine ⟨inst2 F t (var 0),?_,?_⟩
+  · ipra_derive [low := cover.index_lt hh (hx.group_product ht hs),
+      e := hx.lift_body_product hh ht hs b]
+    exact lt_congr e (.eqRefl _) low
   ipra_derive [e := response_list_at b L V hh hj,ht]
   exact (entry_congr e (.eqRefl t)).eqTrans (label_row_at F (var 0) (entry V j) ht)
 

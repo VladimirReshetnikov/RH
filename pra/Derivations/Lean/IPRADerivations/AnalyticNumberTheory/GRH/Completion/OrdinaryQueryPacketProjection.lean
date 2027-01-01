@@ -19,10 +19,6 @@ open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.Table (cell)
-open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
-open NearRowsCofinal (cutoffCoordinate)
-open OrdinaryMovingTrace (rankCount)
 open PrincipalSlots (groupSize liftBody unitRow)
 open TerminalCoefficientColumn (classValue supportValue supportArgs directValue)
 
@@ -73,19 +69,18 @@ section
 
 variable {M : PRAModel} {z : M.V} {b x j r i l : PTm 1}
   (hi : dominatesAt M z x)
-  (complete : Simultaneous M z (rankComparison codeRows codeIndex)
-    (inst1 (rankCount cutoffCoordinate) x) b x)
+  (cover : LiftCovered M z b x)
   (hj : lt j (rowCount b x) ∈ theory M z) (hr : lt r (rowCount b x) ∈ theory M z)
   (g : lt i (groupSize x) ∈ theory M z) (h : lt l (groupSize x) ∈ theory M z)
   (hit : (inst2 (liftBody b x j b (unitRow x)) i (var 0) ≐
     inst2 (liftBody b x r b (unitRow x)) l (var 0)) ∈ theory M z)
 
-include hi complete hj hr g h hit
+include hi cover hj hr g h hit
 
 theorem dominatesAt.class_sum_agree (W : PTm 3) (k a : PTm 1) :
     (classSum W b x b j i k a ≐ classSum W b x b r l k a) ∈ theory M z := by
-  ipra_derive [p := hi.projected_sum_agree complete hj hr g h hit (fstT W) k a,
-    q := hi.projected_sum_agree complete hj hr g h hit (sndT W) k a]
+  ipra_derive [p := hi.projected_sum_agree cover hj hr g h hit (fstT W) k a,
+    q := hi.projected_sum_agree cover hj hr g h hit (sndT W) k a]
   exact scaled_pair_congr (groupSize x) p q
 
 end

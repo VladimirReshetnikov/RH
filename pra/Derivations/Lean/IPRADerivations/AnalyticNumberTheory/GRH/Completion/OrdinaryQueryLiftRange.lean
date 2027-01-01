@@ -23,7 +23,7 @@ open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryMovingTrace (Frame moving_lookup moving_point_at_tag rankCount)
 open PrimeRemainderAdmissibleRanks (nearRank)
-open PrincipalSlots (second groupRow groupSize liftBody liftBody_point liftTag entry)
+open PrincipalSlots (unitRow second groupRow groupSize liftBody liftBody_point liftTag entry)
 
 def liftCount (b x : PTm 1) :=
   inst2 (classRadix .lift b x) (nearRank (inst1 cutoffCoordinate x)) (var 0)
@@ -61,6 +61,21 @@ theorem dominatesAt.lift_range (hi : dominatesAt M z x)
     boundedInto (liftBody b x j b w) (groupSize x) (liftCount b x) (var 0) ∈ theory M z :=
   boundedInto_iff.mpr fun _ g => (hi.lift_body_lookup complete hr g aux).1
 
+theorem LiftCovered.index_lt (cover : LiftCovered M z b x)
+    (hr : lt j (rowCount b x) ∈ theory M z)
+    (g : lt i (groupSize x) ∈ theory M z) :
+    lt (inst2 (liftBody b x j b (unitRow x)) i (var 0)) (liftCount b x) ∈ theory M z := by
+  dsimp only [liftCount,classRadix]
+  rw [liftBody_point,radix_at]
+  exact (cover j hr i g).1
+
+theorem LiftCovered.range (cover : LiftCovered M z b x)
+    (hr : lt j (rowCount b x) ∈ theory M z) :
+    boundedInto (liftBody b x j b (unitRow x)) (groupSize x) (liftCount b x) (var 0) ∈ theory M z :=
+  boundedInto_iff.mpr fun _ g => cover.index_lt hr g
+
+#print axioms LiftCovered.index_lt
+#print axioms LiftCovered.range
 #print axioms dominatesAt.lift_body_lookup
 #print axioms dominatesAt.lift_range
 
