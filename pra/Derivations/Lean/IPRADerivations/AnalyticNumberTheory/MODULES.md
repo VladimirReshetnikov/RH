@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 2,027 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 2,030 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -124,6 +124,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiSelectorProjection`](ModularArithmetic/JacobiSelectorProjection.lean) | Jacobi image tests | Given prime q, q−1 = hM, h ≥ 1 and integer T, `selector_projects` proves idempotence modulo q of each place selector at i < M from split rows with a q-integral left inverse modulo q. |
 | [`AnalyticNumberTheory/ModularArithmetic/UnitRowSelection`](ModularArithmetic/UnitRowSelection.lean) | Jacobi image tests | For m ≤ φ(M), `labels_valid` selects the first m unit residues below M. Theorem `label_delta` shows that the equality bit on labels equals the equality bit on positions. |
 | [`AnalyticNumberTheory/ModularArithmetic/UnitLabelPermutation`](ModularArithmetic/UnitLabelPermutation.lean) | Reduced residues | Theorems `label_permutation`, `label_permutation_read` and `label_inverse_read` give the two permutation tables and their values under multiplication by a labelled unit and its computed inverse. |
+| [`AnalyticNumberTheory/ModularArithmetic/PrimitiveResidues`](ModularArithmetic/PrimitiveResidues.lean) | Reduced residues | Theorems `unit_count`, `unit_at`, `unit_rank` and `label_exponent` count the primitive exponents, invert their enumeration and identify them with the reduced residue labels. |
+| [`AnalyticNumberTheory/ModularArithmetic/GroupedResidues`](ModularArithmetic/GroupedResidues.lean) | Reduced residues | Theorems `grouped_sites` and `grouped_label` construct the permutation of the totient interval for two tests on unit representatives. |
+| [`AnalyticNumberTheory/ModularArithmetic/ClassOneRank`](ModularArithmetic/ClassOneRank.lean) | Reduced residues | Theorem `class_rank` counts the units in the class of one when all lifts of that class are units. |
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiDualTable`](ModularArithmetic/JacobiDualTable.lean) | Jacobi image tests | For prime q, q−1 = hM and h ≥ 1, `dual_table` gives dual columns modulo q for any prefix of the unit rows when T is integer and its split unit rows send a common q-integral column X to one modulo q. For M ≥ 2, `normalized_live` detects the nonzero row at one. |
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiRowInverse`](ModularArithmetic/JacobiRowInverse.lean) | Jacobi image tests | For prime q, q−1 = hM, h ≥ 1 and m ≤ φ(M), `row_inverse` constructs a q-integral R satisfying RH = I over the rationals from the split rows H of an integer T and their common q-integral normalizing column. |
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiSlotSelector`](ModularArithmetic/JacobiSlotSelector.lean) | Jacobi image tests | Theorems `slot_selector` and `slot_selector_action` repeat a cyclic selector on the last tensor factor and give its action on the unit labels. |

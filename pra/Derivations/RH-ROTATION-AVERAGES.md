@@ -4200,9 +4200,36 @@ uses this scalar. It [composes](Lean/IPRADerivations/Foundations/PermutationComp
 the change from diagram order to increasing residue order with
 [multiplication by a unit](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitLabelPermutation.lean).
 One valid residue index determines both the unit and its inverse.
-What remains here is to construct the change of order, identify the
+What remains here is to identify the
 direction and radius with the conjugated scalar to the required
 accuracy, produce the controls and prove the pointwise vacuum bound.
+
+**Matching the place order.** Start from the
+[increasing list of reduced residues](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimitiveResidues.lean).
+[Separate](Lean/IPRADerivations/Foundations/FilteredPermutation.lean)
+the units congruent to one modulo the base modulus. Keeping that
+[prefix fixed](Lean/IPRADerivations/Foundations/PermutationPrefix.lean),
+[split the remainder](Lean/IPRADerivations/Foundations/FilteredThreeGroups.lean)
+by membership in the selected list. The construction also works
+when a group is empty. Both directions of the resulting
+[permutation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/GroupedResidues.lean)
+are now computed.
+
+The [first count](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ClassOneRank.lean)
+uses the conductor factorization. Every selected place is in the
+class of minus one, so the [second count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSelectedRank.lean)
+is exactly the length of the distinct list. The
+[index tests](Lean/IPRADerivations/Foundations/FilteredGroupTests.lean)
+recover the [two masks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftPlaceOrder.lean)
+on the resulting unit label.
+
+For each diagram position the [row program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftOrderedRows.lean)
+therefore uses exactly the order and weight in the original
+increasing tables. The [row identity and conjugate label](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftOrderBlocks.lean)
+distinguish the two indices. The row length uses the original
+residue. The grid input uses its product with the chosen unit,
+reduced modulo the conductor. The lift program now computes
+both tables from the input data and that unit index.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

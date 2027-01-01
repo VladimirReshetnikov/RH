@@ -646,7 +646,7 @@ ordinal among the $c$ nonprimitive words. These ordinals
 [the count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelTupleBound.lean) satisfies
 $a^s≤j+c^s$.
 
-**Unit orbits.** Put $m=B-1$. The [unit enumeration](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelUnits.lean)
+**Unit orbits.** Put $m=B-1$. The [unit enumeration](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimitiveResidues.lean)
 has exactly $φ(m)$ entries. For each unit $a$ define its leader to be
 the least residue of $a p^j$ modulo $m$ for $0≤j<N$. Two units have
 [the same leader](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelLeader.lean) exactly when they are
