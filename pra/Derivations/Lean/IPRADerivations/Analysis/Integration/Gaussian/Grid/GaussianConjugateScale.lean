@@ -65,17 +65,19 @@ theorem squared_point (v B i E z : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   exact scalar_congr (.eqRefl _) (ZT.derive (by simpa only [ZT.toZ_ofNat] using natEq e)) (.eqRefl _)
     (qnormSq_represents _ _ _ h (ofGaussian_represents _ _ h))
 
-/-- The permutation code uses the same datum as the scalar and signed word. -/
+/-- The first field of v is the complex scalar. Its second field
+can carry a permutation key independent of that scalar. The word z
+varies over the signed grid. -/
 def scaledSquareBody (σ : PTm 2) : PTm 2 :=
-  normSq (scaledCode (fstT (var 1)) σ (sndT (var 1)))
+  normSq (scaledCode (fstT (fstT (var 1))) σ (sndT (var 1)))
 
 private theorem scaled_square_at (σ : PTm 2) (v z i : PTm n) :
     Γ ⊢[PRAAx] inst2 (scaledSquareBody σ) i (pairT v z) ≐
-      normSq (scaledCode v (inst2 σ i (pairT v z)) z) := by
+      normSq (scaledCode (fstT v) (inst2 σ i (pairT v z)) z) := by
   simp only [scaledSquareBody,inst2,subst_scaledCode,subst_normSq,subst_fstT,subst_sndT,
     Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_zero]
   ipra_congr (normSq (scaledCode (var 0) (var 1) (var 2)) : PTm 3) with
-    [fst_pair v z,.eqRefl _,snd_pair v z]
+    [congrFst (fst_pair v z),.eqRefl _,snd_pair v z]
 
 /-- The squared numerator summed over the original permuted conjugate
 coordinates is the scalar's square times the original signed radius. -/
@@ -83,17 +85,17 @@ theorem total (σ τ : PTm 2) (v z J : PTm n)
     (hz : Γ ⊢[PRAAx] le one (step z))
     (inverse : Γ ⊢[PRAAx] Permutation.invAll σ τ J (pairT v z)) :
     Γ ⊢[PRAAx] ap2 (sumF (scaledSquareBody σ)) J (pairT v z) ≐
-      normSq v*ap2 (sumF axisSquareBody) (two*J) z := by
+      normSq (fstT v)*ap2 (sumF axisSquareBody) (two*J) z := by
   have range := Permutation.covers_of_invAll inverse
   have returns := Permutation.retAll_of_invAll inverse
   have embedding : Γ ⊢[PRAAx] embeds σ τ J J (pairT v z) :=
     .allImpI (.andI range.allOpen.impOpen returns.allOpen.impOpen)
   refine (natural_sum (scaledSquareBody σ) (scaleB complexSquareBody)
-    (pairT v z) (pairT (normSq v) z) embedding ?_).eqTrans
+    (pairT v z) (pairT (normSq (fstT v)) z) embedding ?_).eqTrans
       ((sum_scale _ _ _ _).eqTrans (congrMul (.eqRefl _) (GaussianSignedNodes.total_square J z)))
   ipra_enter [_hi] with [hz] using [GaussianSignedNodes.subst_step,subst_normSq,one]
   ipra_scope i sh Δ shifting [v,z]
-  refine (scaled_square_at σ v' z' i).eqTrans ((squared_code v' _ z' hz).eqTrans ?_)
+  refine (scaled_square_at σ v' z' i).eqTrans ((squared_code (fstT v') _ z' hz).eqTrans ?_)
   rw [← complex_at]
   exact (scale_at _ _ _ _).eqSymm
 
@@ -102,14 +104,14 @@ ball bound for the polynomial argument, at the literal permuted node. -/
 theorem radius_guard (σ τ : PTm 2) (v z J B T S : PTm n)
     (hz : Γ ⊢[PRAAx] le one (step z))
     (inverse : Γ ⊢[PRAAx] Permutation.invAll σ τ J (pairT v z))
-    (scalar : Γ ⊢[PRAAx] le (normSq v*S) (T*(B*B))) :
+    (scalar : Γ ⊢[PRAAx] le (normSq (fstT v)*S) (T*(B*B))) :
     let R := ap2 (sumF axisSquareBody) (two*J) z
     Γ ⊢[PRAAx] le (ap2 (sumF (scaledSquareBody σ)) J (pairT v z)*S) (T*R*(B*B)) := by
   intro R
   have read := total σ τ v z J hz inverse
   have cleared := mul_le_mul_right R scalar
   refine le_congr ?_ (by ipra_ring) cleared
-  exact (by ipra_ring : Γ ⊢[PRAAx] (normSq v*S)*R ≐ (normSq v*R)*S).eqTrans
+  exact (by ipra_ring : Γ ⊢[PRAAx] (normSq (fstT v)*S)*R ≐ (normSq (fstT v)*R)*S).eqTrans
     (congrMul read.eqSymm (.eqRefl S))
 
 #print axioms squared_point

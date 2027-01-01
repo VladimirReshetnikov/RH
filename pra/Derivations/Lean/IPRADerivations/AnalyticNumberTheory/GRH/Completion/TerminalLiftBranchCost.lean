@@ -40,19 +40,24 @@ def squaredCost (L : PTm n) := pw (pw (pw L L) (num 3)) two
 
 ipra_subst squaredCost
 
+theorem rank_bound {u : PTm n} (hx : Γ ⊢[PRAAx] le one x)
+    (hr : Γ ⊢[PRAAx] le r (num 3*pw x (num 5))) (hk : Γ ⊢[PRAAx] le k (succ r))
+    (hu : Γ ⊢[PRAAx] le one u) (hm : Γ ⊢[PRAAx] le m u) :
+    Γ ⊢[PRAAx] le (finalRank k m r) (num 20*u*pw x (num 5)) := by
+  let A := pw x (num 5)
+  have ha : Γ ⊢[PRAAx] le one A := pw_one_le hx _
+  have start : Γ ⊢[PRAAx] le k (num 4*A) := by ipra_le! with [hk,hr,ha] using [A]
+  have step : Γ ⊢[PRAAx] le (num 5*r+one) (num 16*A) := by ipra_le! with [hr,ha] using [A]
+  ipra_le! with [start,Common.mul_le_mul hm step,mul_le_mul_left A hu] using [A,finalRank]
+
 theorem final_square (hx : Γ ⊢[PRAAx] le (num 400) x)
     (hr : Γ ⊢[PRAAx] le r (num 3*pw x (num 5)))
     (hm : Γ ⊢[PRAAx] le (m*m) (num 4*x)) (hk : Γ ⊢[PRAAx] le k (succ r)) :
     Γ ⊢[PRAAx] le (finalRank k m r*finalRank k m r) (pw x (num 13)) := by
-  let A := pw x (num 5)
   have hx₁ : Γ ⊢[PRAAx] le one x := le_trans (by ipra_le!) hx
-  have ha : Γ ⊢[PRAAx] le one A := pw_one_le hx₁ _
-  have start : Γ ⊢[PRAAx] le k (num 4*A) := by ipra_le! with [hk,hr,ha] using [A]
-  have step : Γ ⊢[PRAAx] le (num 5*r+one) (num 16*A) := by ipra_le! with [hr,ha] using [A]
   have mx := Common.le_of_sq_le (le_trans hm (mul_le_mul_right x (le_trans (by ipra_le!) hx)))
-  have cap : Γ ⊢[PRAAx] le (finalRank k m r) (num 20*pw x (num 6)) := by
-    ipra_rw [pw_succ x (num 5)]
-    ipra_le! with [start,Common.mul_le_mul mx step,mul_le_mul_left A hx₁] using [A,finalRank]
+  have cap : Γ ⊢[PRAAx] le (finalRank k m r) (num 20*pw x (num 6)) :=
+    le_congr (.eqRefl _) (by ipra_pow_eq) (rank_bound hx₁ hr hk hx₁ mx)
   have cost : Γ ⊢[PRAAx] le (num 400*pw x (num 12)) (pw x (num 13)) :=
     le_congr (.eqRefl _) (by ipra_pow_eq) (mul_le_mul_right _ hx)
   exact le_trans (le_congr (.eqRefl _) (by ipra_pow_eq) (Common.mul_le_mul cap cap)) cost
@@ -136,6 +141,7 @@ theorem restricted (x J m f F P E debit C U V : PTm 1)
   ipra_close
 
 #print axioms subst_squaredCost
+#print axioms rank_bound
 #print axioms final_square
 #print axioms gap_bound
 #print axioms box_limit_bound

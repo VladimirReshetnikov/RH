@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.Permutation
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadMassFibers (covers)
-open LeanProofs.IPRA.PairedSum (fstB inst2_fstB)
+open LeanProofs.IPRA.PairedSum (fstB inst2_fstB sndB inst2_sndB)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {σ τ : PTm 2} {N J v : PTm n}
 
@@ -32,6 +32,14 @@ theorem invAll_fstB (z : PTm n) (h : Γ ⊢[PRAAx] invAll σ τ N v) :
   ipra_enter [hi]
   simp only [inst2_fstB]
   ipra_rw [fst_pair] using [subst_inst2]
+  exact h.allOpen.wk.impE hi
+
+theorem invAll_sndB (z : PTm n) (h : Γ ⊢[PRAAx] invAll σ τ N v) :
+    Γ ⊢[PRAAx] invAll (sndB σ) (sndB τ) N (pairT z v) := by
+  unfold invAll
+  ipra_enter [hi]
+  simp only [inst2_sndB]
+  ipra_rw [snd_pair] using [subst_inst2]
   exact h.allOpen.wk.impE hi
 
 theorem retAll_fstB (z : PTm n) (h : Γ ⊢[PRAAx] retAll σ τ N v) :
@@ -68,6 +76,7 @@ theorem retAll_indexOnly (v : PTm n)
 
 #print axioms covers_fstB
 #print axioms invAll_fstB
+#print axioms invAll_sndB
 #print axioms retAll_fstB
 #print axioms indexOnly_at
 #print axioms covers_indexOnly

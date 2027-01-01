@@ -32,10 +32,9 @@ open PrimeRemainderPairedSourceConfiguration (Inputs)
 
 variable {Γ : List (Fm PTm 1)}
 
-theorem full_count_twelfth (s : Inputs) (x t : PTm 1)
-    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+theorem conductor_twelfth (s : Inputs) (x t : PTm 1)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x) :
-    Γ ⊢[PRAAx] le (fullCount s.leftModulus x) (pw x (num 12)) := by
+    Γ ⊢[PRAAx] le (conductor s.leftModulus x) (pw x (num 12)) := by
   let a := (atNear s x t).geometry.scale
   let P := placePeriod (fieldExponent x)
   have floor : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
@@ -57,13 +56,17 @@ theorem full_count_twelfth (s : Inputs) (x t : PTm 1)
           ((pw_add a _ (num 11)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl a))))
     exact le_congr e.eqSymm (.eqRefl _) (le_trans (pw_le_pw_exp ha₁ (by ipra_le!)) ax)
   have h := Common.mul_le_mul head tail
-  have con : Γ ⊢[PRAAx] le (conductor s.leftModulus x) (pw x (num 12)) := by
-    exact le_trans (le_congr (mul_assoc _ _ _) (mul_assoc _ _ _).eqSymm h)
-      (le_congr (.eqRefl _) ((mul_comm _ _).eqTrans (pw_succ x (num 11)).eqSymm)
-        (mul_le_mul_right _ cap))
+  exact le_trans (le_congr (mul_assoc _ _ _) (mul_assoc _ _ _).eqSymm h)
+    (le_congr (.eqRefl _) ((mul_comm _ _).eqTrans (pw_succ x (num 11)).eqSymm)
+      (mul_le_mul_right _ cap))
+
+theorem full_count_twelfth (s : Inputs) (x t : PTm 1)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x) :
+    Γ ⊢[PRAAx] le (fullCount s.leftModulus x) (pw x (num 12)) := by
   have pos : Γ ⊢[PRAAx] le one (conductor s.leftModulus x) := by
     ipra_pos with [srcF.andE₁] using [conductor,placePeriod]
-  exact le_trans (SieveWeightFacts.phi_le (Common.pos_of_one_le pos)) con
+  exact le_trans (SieveWeightFacts.phi_le (Common.pos_of_one_le pos)) (conductor_twelfth s x t large)
 
 theorem level_product_bits (s : Inputs) (x t q p : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
@@ -148,6 +151,7 @@ theorem flat_fits (s : Inputs) (x t q p z : PTm 1)
   exact le_trans digits (le_congr (.eqRefl _) ((pw_pow _ _ _).eqTrans
     (congrAp2 powF ((mul_comm _ _).eqTrans (pw_succ x (num 33)).eqSymm) (.eqRefl _))) cap)
 
+#print axioms conductor_twelfth
 #print axioms full_count_twelfth
 #print axioms level_product_bits
 #print axioms flat_digits

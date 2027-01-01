@@ -57,7 +57,7 @@ theorem weighted_grid (G : PTm 2) (k extra p xπ z P Q : PTm n)
     (ht : Γ ⊢[PRAAx] le one T) (hu : Γ ⊢[PRAAx] le one U) (hl : Γ ⊢[PRAAx] le one L)
     (hb : Γ ⊢[PRAAx] le one B)
     (inverse : Γ ⊢[PRAAx] Permutation.invAll σ τ (coordinateCount F M) v)
-    (scalar : Γ ⊢[PRAAx] le (normSq v * U) (T * (B*B))) :
+    (scalar : Γ ⊢[PRAAx] le (normSq (fstT v) * U) (T * (B*B))) :
     let H := scale L
     let J := coordinateCount F M
     let m := retainedFillingCount D d

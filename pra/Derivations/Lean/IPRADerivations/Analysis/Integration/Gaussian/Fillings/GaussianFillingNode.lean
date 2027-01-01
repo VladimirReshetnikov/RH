@@ -6,7 +6,8 @@ import IPRADerivations.Combinatorics.WeightedTests.PermutationInverse
 /-! # A normalized filling matrix at a signed Gaussian node
 
 Apply one fixed permutation to the scaled conjugate coordinates
-before splitting them into the input matrices. The same rational
+before splitting them into the input matrices. The first field of v
+is the scalar, leaving its second field for the permutation. The same rational
 cut supplies the scalar radius in the matrix estimate and the
 comparison with the radial Gaussian. -/
 
@@ -60,7 +61,7 @@ theorem node_test (p : PTm n) (hd : Γ ⊢[PRAAx] fillingValid D d)
     (ht : Γ ⊢[PRAAx] le one T) (hu : Γ ⊢[PRAAx] le one U) (hl : Γ ⊢[PRAAx] le one L)
     (hb : Γ ⊢[PRAAx] le one B) (he : Γ ⊢[PRAAx] le one E) (hz : Γ ⊢[PRAAx] le one (step z))
     (inverse : Γ ⊢[PRAAx] Permutation.invAll σ τ (coordinateCount F M) v)
-    (scalar : Γ ⊢[PRAAx] le (normSq v * U) (T * (B*B))) :
+    (scalar : Γ ⊢[PRAAx] le (normSq (fstT v) * U) (T * (B*B))) :
     let S := energy F M z
     let Q := divisor E z
     let k := retainedFillingCount D d

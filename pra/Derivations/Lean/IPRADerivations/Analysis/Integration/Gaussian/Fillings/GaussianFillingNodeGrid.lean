@@ -85,7 +85,7 @@ theorem grid_tests (p C : PTm n) (hd : Γ ⊢[PRAAx] fillingValid D d)
     (ht : Γ ⊢[PRAAx] le one T) (hu : Γ ⊢[PRAAx] le one U) (hl : Γ ⊢[PRAAx] le one L)
     (hb : Γ ⊢[PRAAx] le one B) (he : Γ ⊢[PRAAx] le one E) (hw : Γ ⊢[PRAAx] le one w)
     (inverse : Γ ⊢[PRAAx] Permutation.invAll σ τ (coordinateCount F M) v)
-    (scalar : Γ ⊢[PRAAx] le (normSq v * U) (T * (B*B))) :
+    (scalar : Γ ⊢[PRAAx] le (normSq (fstT v) * U) (T * (B*B))) :
     let args := parameters D F d M y v B E L p w C
     let k := retainedFillingCount D d
     Γ ⊢[PRAAx] tests (matrixBody g σ) topBody denBody (scale L) (two * coordinateCount F M)

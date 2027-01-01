@@ -78,7 +78,7 @@ theorem quoted_grid (s : Inputs) (x t B I M L j J k T U P Q : PTm 1)
     (Γ ⊢[PRAAx] heights D d N) →
     (Γ ⊢[PRAAx] edgeProfiles s x t j g D d y) →
     (Γ ⊢[PRAAx] Permutation.invAll σ τ count v) →
-    (Γ ⊢[PRAAx] le (normSq v * U) (T * (b*b))) →
+    (Γ ⊢[PRAAx] le (normSq (fstT v) * U) (T * (b*b))) →
     (Γ ⊢[PRAAx] under T U R (ZT.ofNat (available (periodAt s x t I M L) r a.E a.F))) →
     (Γ ⊢[PRAAx] weights G (q.size count) z (fraction P Q)) →
     (Γ ⊢[PRAAx] under P Q R (ZT.ofNat (R*pw x (num 50)))) →

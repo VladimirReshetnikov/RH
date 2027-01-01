@@ -44,7 +44,7 @@ def data (v B E z : PTm n) := pairT (pairT v z) (pairT B E)
 def scaledGrid (σ : PTm 2) : PTm 2 :=
   let t := fstT (var 1)
   let d := sndT (var 1)
-  scaledPoint (fstT t) (fstT d) (inst2 σ (var 0) t) (sndT d) (sndT t)
+  scaledPoint (fstT (fstT t)) (fstT d) (inst2 σ (var 0) t) (sndT d) (sndT t)
 
 def matrices (perm : PTm 2) (L M v B E z : PTm n) :=
   coordinateMatrices (scaledGrid perm) L M (data v B E z)
@@ -58,14 +58,14 @@ ipra_subst scaledPoint [GaussianRationalHorner.subst_ofGaussian,subst_scaledCode
 
 theorem scaledGrid_at (σ : PTm 2) (v B E z i : PTm n) :
     Γ ⊢[PRAAx] inst2 (scaledGrid σ) i (data v B E z) ≐
-      scaledPoint v B (inst2 σ i (pairT v z)) E z := by
+      scaledPoint (fstT v) B (inst2 σ i (pairT v z)) E z := by
   unfold data
   ipra_eval! [scaledGrid,subst_scaledPoint,subst_inst2]
 
 theorem matrix_cell (σ : PTm 2) (v B E z : PTm n) (hp : Γ ⊢[PRAAx] lt p M)
     (hi : Γ ⊢[PRAAx] lt i (dimension (entry L p))) (hj : Γ ⊢[PRAAx] lt j (dimension (entry L p))) :
     Γ ⊢[PRAAx] cell (entry (matrices σ L M v B E z) p) i j ≐
-      scaledPoint v B (inst2 σ (coordinateIndex L p i j) (pairT v z)) E z :=
+      scaledPoint (fstT v) B (inst2 σ (coordinateIndex L p i j) (pairT v z)) E z :=
   (read_coordinate (matrices_read _ _ _ _) hp hi hj).eqTrans (scaledGrid_at _ _ _ _ _ _)
 
 theorem squareDen_positive (hB : Γ ⊢[PRAAx] le one B) (hE : Γ ⊢[PRAAx] le one E)
@@ -81,7 +81,7 @@ private theorem square_at (σ : PTm 2) (v i : PTm n) (hB : Γ ⊢[PRAAx] le one 
   change Γ ⊢[PRAAx] represents (RationalFiniteSum.term (normBody (scaledGrid σ)) i (data v B E z)) _ _
   rw [norm_term]
   ipra_rw [scaledGrid_at σ v B E z i,scaled_square_at σ v z i,
-    squared_code v (inst2 σ i (pairT v z)) z hz] using [subst_represents,ZT.subst_ofNat,subst_qnormSq]
+    squared_code (fstT v) (inst2 σ i (pairT v z)) z hz] using [subst_represents,ZT.subst_ofNat,subst_qnormSq]
   exact squared_point _ _ _ _ _ hB hE hz
 
 theorem energy_fraction (σ : PTm 2) (L M v : PTm n) (hB : Γ ⊢[PRAAx] le one B)
@@ -98,14 +98,14 @@ theorem total_bounded (σ τ : PTm 2) (L M v : PTm n) (hB : Γ ⊢[PRAAx] le one
     (hE : Γ ⊢[PRAAx] le one E) (hz : Γ ⊢[PRAAx] le one (step z))
     (inverse : Γ ⊢[PRAAx] Permutation.invAll σ τ (coordinateCount L M) (pairT v z)) :
     Γ ⊢[PRAAx] familyEnergy L (matrices σ L M v B E z) M ≐
-      fraction (normSq v * ap2 (sumF axisSquareBody) (two * coordinateCount L M) z) (squareDen B E z) := by
+      fraction (normSq (fstT v) * ap2 (sumF axisSquareBody) (two * coordinateCount L M) z) (squareDen B E z) := by
   refine (energy_fraction σ L M v hB hE hz).eqTrans ?_
   ipra_rw [GaussianConjugateScale.total σ τ v z _ hz inverse] using [subst_fraction]
 
 theorem radius_guard_bounded (σ τ : PTm 2) (L M v T S : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hE : Γ ⊢[PRAAx] le one E) (hz : Γ ⊢[PRAAx] le one (step z)) (hs : Γ ⊢[PRAAx] le one S)
     (inverse : Γ ⊢[PRAAx] Permutation.invAll σ τ (coordinateCount L M) (pairT v z))
-    (scalar : Γ ⊢[PRAAx] le (normSq v*S) (T*(B*B))) :
+    (scalar : Γ ⊢[PRAAx] le (normSq (fstT v)*S) (T*(B*B))) :
     let R := ap2 (sumF axisSquareBody) (two * coordinateCount L M) z
     let D := denominator E z
     Γ ⊢[PRAAx] rationalLE (familyEnergy L (matrices σ L M v B E z) M) (fraction (T*R) (S*(D*D))) := by

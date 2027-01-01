@@ -4141,6 +4141,37 @@ sampling error. The argument uses the dyadic cap $2^{1+8x^{49}}$,
 whose square is at most $2^{x^{50}}$. Proving the modulus bound
 for the actual translated vacuum remains open.
 
+**One transition program.** At level zero take the initial diagram
+in the original dimension and add no columns. At a positive level
+the input equals the preceding output and the row increment
+[prepends full columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramIncrement.lean).
+In both cases the [computed embedding](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftEdgeCoordinates.lean)
+has identity Gram matrix. The [transition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftGridTransition.lean)
+therefore has the same quoted gain bound as the square operator.
+
+The [signed sample program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSampleProgram.lean)
+reads the diagram data from the very observation used for the
+price. For each edge a control program supplies the sampling
+parameters. The [matrix estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftProgramQuote.lean)
+uses the width and matrix functions of the lift program itself.
+This gives the first inequality in the operator test whenever the
+control readout and local grid tests hold.
+
+The first field of the grid parameter is the scalar numerator.
+The second can hold both place tables and the block width. The
+[place tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftPlaceCoordinates.lean)
+take a permutation on the places, a scalar bound with its logarithmic
+estimate and a bound on every sample. Write $N$ for the target rank,
+$q$ for the conductor and $C$ for the constant in the vacuum estimate.
+Keeping the bound on the square of the number of lifts gives
+$N^2\le x^{12}$. Since $q\le x^{12}$ too, $C\le x$ gives
+$C(qN^2+1)^2\le4x^{49}$, within the preceding allowance.
+
+It remains to realize these controls at the conjugated data, prove
+the pointwise vacuum estimate and compare the rectangular sample
+with the translated response. In particular the extra coordinates
+in the square grid still need to be integrated out.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
