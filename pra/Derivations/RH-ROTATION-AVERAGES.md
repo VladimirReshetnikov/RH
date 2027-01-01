@@ -5208,6 +5208,49 @@ the common mesh. It still requires square polynomials that approximate
 the sampled operators across generator labels, valid shifts, weights and
 address labels, and the fixed determinant tests.
 
+**Choosing auxiliary columns.** On each side choose a shift, a
+class label and a generator index for each auxiliary column. Reduce
+the [shifts and indices](Lean/IPRADerivations/Foundations/SequenceTailResidues.lean)
+modulo the group order and the generator count. If the compiled library
+has length $H$, the [supplement](Lean/IPRADerivations/Analysis/Polynomials/Horner/RationalConstantDictionary.lean)
+starts with zero at $H$. The entry for column $j$ and coordinate $l$
+is at $H+1+jN+l$, where $N$ is the number of coordinates.
+
+The [address table](Lean/IPRADerivations/Foundations/SequenceRowMajorIndicator.lean)
+keeps the selected prefix intact. For an auxiliary column the
+[translated class test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAuxiliaryMask.lean)
+chooses between its generator and zero, uniformly over the coordinates.
+This [verifies the constant polynomial test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAuxiliaryWitness.lean)
+even for a label that never occurs. It gives the
+[size estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAuxiliaryPlans.lean)
+for both libraries on every mesh. In the resulting
+[criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnPlans.lean)
+the determinant and local tests must use these same columns. The
+size bound alone does not ensure independence.
+
+**From pivots to entries.** The real and imaginary parts of the coset
+table give two rows per group element. The [ambient rank bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitWidth.lean)
+therefore puts the requested width $k$ at most $2|G|$. This is an upper
+bound on the number of columns we need.
+
+Order the supplementary candidates in blocks of $s$ generators per
+lift class. For a candidate family spanning the $k$ compressed rows,
+the [basis selection](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisSecondary.lean)
+gives a pivot $t=sa+p$ in the supplementary part. Its quotient $a$
+and remainder $p$ determine the class and generator. Use group index
+zero for the supplementary translations. If $P$ is the marked projector
+and $E_h$ records which lift class each group element reaches in block
+$h$, the [class sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClassIndicator.lean)
+is $|G|(P E_h)_{0,a}$.
+
+The [reference matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAuxiliaryEntry.lean)
+multiplies this scalar by entry $(l,p)$ of the increasing polynomial
+table in row $l$ of block $h$. The [pivot choices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAuxiliaryPivots.lean)
+preserve the selected translations. It remains to exhibit a compression
+on which these candidates span, identify the rank of the selected
+columns on that compression and verify the common determinant and
+local estimates for the two sides.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

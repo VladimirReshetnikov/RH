@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 624 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 625 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -321,6 +321,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/Horner/RationalColumnSum`](Horner/RationalColumnSum.lean) | Rational polynomial evaluation | Theorem `sumColumns_value` evaluates a coefficientwise sum of polynomial columns as the corresponding row sum, including the empty sum. |
 | [`Analysis/Polynomials/Horner/RationalColumnSumError`](Horner/RationalColumnSumError.lean) | Rational polynomial evaluation | Theorem `sum_error` transfers per-term approximations to the evaluated column sum using `sumPrecision`. |
 | [`Analysis/Polynomials/Horner/RationalColumnSumBank`](Horner/RationalColumnSumBank.lean) | Rational polynomial evaluation | Theorems `sumBank_at`, `sumBank_length` and `sumBank_shape` add the columns at each address and preserve the length of the address list. |
+| [`Analysis/Polynomials/Horner/RationalConstantDictionary`](Horner/RationalConstantDictionary.lean) | Rational polynomial evaluation | Theorems `dictionary_zero` and `dictionary_at` read the zero polynomial and the constant polynomials for the entries of a chosen list of matrix columns. |
 | [`Analysis/Polynomials/Horner/RationalConstantColumn`](Horner/RationalConstantColumn.lean) | Rational polynomial evaluation | Theorems `constantColumn_exact` and `constantColumn_close` represent a rational column by constant polynomials and recover its Gaussian embedding at every argument. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalAffineResidue`](CompanionMatrices/RationalAffineResidue.lean) | Monic quotients | At positive modulus `q`, `affine_holds` reads a stored entry of `G + AH` for integer rows and a represented scalar. In ascending degree order `affine_coefficient` gives the corresponding residue. `subtract_multiple_coefficient` uses `(q−1)d` for `−d`. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalAffineValue`](CompanionMatrices/RationalAffineValue.lean) | Monic quotients | `affine_value` evaluates the affine combination of integral rows using a residue of its scalar. `add_value` handles addition, and `subtract_multiple_value` uses the weight `(q−1)d` for subtracting a natural multiple. |

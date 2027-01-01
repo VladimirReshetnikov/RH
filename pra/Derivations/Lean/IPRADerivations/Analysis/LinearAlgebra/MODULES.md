@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,717 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,719 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2554,6 +2554,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/GaussianAuxiliaryColumns`](Gram/GaussianAuxiliaryColumns.lean) | Gram matrices | Theorems `auxiliary_mono`, `auxiliaryRadius_at` and `auxiliary_of_radius` give monotonicity, entry bounds and a squared norm estimate for the columns from a specified index onward. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianScaledColumn`](Matrices/GaussianScaledColumn.lean) | Matrix operations | Theorems `rightMap_at`, `rightMap_recoded` and `rightMap_scaled` preserve a scalar relation between two columns after multiplication by a common matrix. |
 | [`Analysis/LinearAlgebra/Gram/GaussianScaledBlocks`](Gram/GaussianScaledBlocks.lean) | Gram matrices | Theorem `stacked_radius` bounds the entries in the auxiliary columns of a stack using a bound on the common image and on the scalar chosen for each block and column. |
+| [`Analysis/LinearAlgebra/Gram/SpreadBasisSecondary`](Gram/SpreadBasisSecondary.lean) | Gram matrices | Theorems `secondary_decode`, `secondary_pick_at` and `secondary_frame_at` recover the block and column of a supplementary pivot in two bounded lists. |
+| [`Analysis/LinearAlgebra/Matrices/RationalClassIndicator`](Matrices/RationalClassIndicator.lean) | Matrix operations | Theorems `label_indicator_at` and `coefficientMask_sum` translate a sum of scaled rational coefficients on one class into a kernel sum against its indicator. |
 | [`Analysis/LinearAlgebra/Fillings/FillingDegreeDyadic`](Fillings/FillingDegreeDyadic.lean) | Selected minors | Theorems `degree_dyadic`, `diagram_degree_dyadic` and `paired_heights` control a power of the diagram degree by the number and heights of columns and preserve the height bound under pairing. |
 | [`Analysis/LinearAlgebra/Gram/GaussianStackedBound`](Gram/GaussianStackedBound.lean) | Gram matrices | Theorem `stacked` bounds one Gram diagonal of a stack of rectangular matrix products using only the corresponding column of each input block. |
 | [`Analysis/LinearAlgebra/Gram/RationalQuadraticAction`](Gram/RationalQuadraticAction.lean) | Gram matrices | Theorems `normAction_iff`, `normAction_add` and `normAction_mul` give a faithful rational matrix action of quadratic pairs, for arbitrary parameters. |

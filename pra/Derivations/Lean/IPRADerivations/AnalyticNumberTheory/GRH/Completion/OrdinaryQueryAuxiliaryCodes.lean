@@ -36,41 +36,52 @@ namespace PoolSide
 
 variable (y : PoolSide) (d : TraceData 1) (r : PTm 1)
 
-def constantCodes (M : PRAModel) (z : M.V) :=
+def codeAt (M : PRAModel) (z : M.V) (h j p : PTm 1) (f : PTm 2) (u : PTm 1) :=
   let S := q.movingInputs
   let t := movingOrder q.tailOrder
   let D := pairedTarget S cutoffCoordinate t
   let n := slots S cutoffCoordinate t
   let G := groupSize (var 0)
-  ∀ h j, lt h d.classes ∈ theory M z → lt j d.columns ∈ theory M z → le r j ∈ theory M z →
-    ∃ (p : PTm 1) (f : PTm 2) (u : PTm 1), lt p (width D n) ∈ theory M z ∧
-      let read := fun τ l v =>
-        (polynomial y.values (cell (fstT (cell y.responses h j)) τ l) ≐ constantRow v d.degree) ∈ theory M z
-      ∀ τ, lt τ G ∈ theory M z →
-        ((inst2 f τ u ≐ qzero) ∈ theory M z ∧ ∀ l, lt l d.coordinates ∈ theory M z → read τ l scalarZero) ∨
-        ((inst2 f τ u ≐ markedScalar (var 0) τ) ∈ theory M z ∧ ∀ l, lt l d.coordinates ∈ theory M z →
-          read τ l (cell (generators D n) l p))
+  let read := fun τ l v =>
+    (polynomial y.values (cell (fstT (cell y.responses h j)) τ l) ≐ constantRow v d.degree) ∈ theory M z
+  ∀ τ, lt τ G ∈ theory M z →
+    ((inst2 f τ u ≐ qzero) ∈ theory M z ∧ ∀ l, lt l d.coordinates ∈ theory M z → read τ l scalarZero) ∨
+    ((inst2 f τ u ≐ markedScalar (var 0) τ) ∈ theory M z ∧ ∀ l, lt l d.coordinates ∈ theory M z →
+      read τ l (cell (generators D n) l p))
 
-theorem generators_of_codes (F μ i : PTm 1) (gen : Generated M z) (hx : dominatesAt M z (var 0))
-    (hi : lt i d.degree ∈ theory M z)
-    (dim : d.coordinates = TerminalReferenceGram.count
-      (pairedTarget q.movingInputs cutoffCoordinate (movingOrder q.tailOrder))
-      (slots q.movingInputs cutoffCoordinate (movingOrder q.tailOrder)))
-    (codes : y.constantCodes q d r M z) :
-    let G := groupSize (var 0)
-    let P := (y.table d r F μ).packets (var 0) d r
-    let X := referenceClasses P d.degree i d.classes d.coordinates d.columns G d.support r
-    generatorBlocks q.movingInputs (movingOrder q.tailOrder) M z X d.classes d.columns r G := by
-  intro G P X h j hh hj ha
+def constantCodes (M : PRAModel) (z : M.V) :=
   let S := q.movingInputs
   let t := movingOrder q.tailOrder
   let D := pairedTarget S cutoffCoordinate t
   let n := slots S cutoffCoordinate t
-  obtain ⟨p,f,u,hp,select⟩ := codes h j hh hj ha
+  ∀ h j, lt h d.classes ∈ theory M z → lt j d.columns ∈ theory M z → le r j ∈ theory M z →
+    ∃ (p : PTm 1) (f : PTm 2) (u : PTm 1), lt p (width D n) ∈ theory M z ∧ y.codeAt q d M z h j p f u
+
+theorem factor_of_code (F μ i h j p : PTm 1) (f : PTm 2) (u : PTm 1) (gen : Generated M z) (hx : dominatesAt M z (var 0))
+    (hi : lt i d.degree ∈ theory M z)
+    (dim : d.coordinates = TerminalReferenceGram.count
+      (pairedTarget q.movingInputs cutoffCoordinate (movingOrder q.tailOrder))
+      (slots q.movingInputs cutoffCoordinate (movingOrder q.tailOrder)))
+    (hh : lt h d.classes ∈ theory M z) (hj : lt j d.columns ∈ theory M z)
+    (ha : le r j ∈ theory M z)
+    (hp : lt p (width (pairedTarget q.movingInputs cutoffCoordinate (movingOrder q.tailOrder))
+      (slots q.movingInputs cutoffCoordinate (movingOrder q.tailOrder))) ∈ theory M z)
+    (select : y.codeAt q d M z h j p f u) :
+    let S := q.movingInputs
+    let t := movingOrder q.tailOrder
+    let D := pairedTarget S cutoffCoordinate t
+    let n := slots S cutoffCoordinate t
+    let G := groupSize (var 0)
+    let P := (y.table d r F μ).packets (var 0) d r
+    let X := referenceClasses P d.degree i d.classes d.coordinates d.columns G d.support r
+    let v := GaussianRationalFiniteSum.sum f G u
+    GaussianRationalMetric.bounded v (G*G) one ∈ theory M z ∧
+      GaussianScaledColumn.scaled (Foundations.MasterCertificate.entry X h)
+        (coefficients D n) (TerminalReferenceGram.count D n) j p v ∈ theory M z := by
+  intro S t D n G P X v
   have integral : RationalIntegerTable.integralCells (coefficients D n) d.coordinates (width D n) ∈ theory M z := by
     rw [dim]
     exact of_derivation .nil (integral_cells D n)
-  refine ⟨p,GaussianRationalFiniteSum.sum f G u,hp,?_⟩
   rw [← dim]
   refine (y.table d r F μ).auxiliary_class_factor d F μ h j gen hx hh hj ha hi integral hp ?_
   intro τ ht
@@ -83,6 +94,21 @@ theorem generators_of_codes (F μ i : PTm 1) (gen : Generated M z) (hx : dominat
   · refine .inr ⟨e,fun l hl => sample l _ hl ?_⟩
     rw [dim]
     exact on l hl
+
+theorem generators_of_codes (F μ i : PTm 1) (gen : Generated M z) (hx : dominatesAt M z (var 0))
+    (hi : lt i d.degree ∈ theory M z)
+    (dim : d.coordinates = TerminalReferenceGram.count
+      (pairedTarget q.movingInputs cutoffCoordinate (movingOrder q.tailOrder))
+      (slots q.movingInputs cutoffCoordinate (movingOrder q.tailOrder)))
+    (codes : y.constantCodes q d r M z) :
+    let G := groupSize (var 0)
+    let P := (y.table d r F μ).packets (var 0) d r
+    let X := referenceClasses P d.degree i d.classes d.coordinates d.columns G d.support r
+    generatorBlocks q.movingInputs (movingOrder q.tailOrder) M z X d.classes d.columns r G := by
+  intro G P X h j hh hj ha
+  obtain ⟨p,f,u,hp,select⟩ := codes h j hh hj ha
+  exact ⟨p,GaussianRationalFiniteSum.sum f G u,hp,
+    y.factor_of_code q d r F μ i h j p f u gen hx hi dim hh hj ha hp select⟩
 
 end PoolSide
 
@@ -99,6 +125,7 @@ theorem PoolPlan.short_of_constants (a : PoolPlan) (b : PTm 1)
   exact ⟨fun i hi => a.left.generators_of_codes q _ _ a.polynomial μ i gen hx hi rfl left,
     fun i hi => a.right.generators_of_codes q _ _ a.polynomial μ i gen hx hi rfl right⟩
 
+#print axioms PoolSide.factor_of_code
 #print axioms PoolSide.generators_of_codes
 #print axioms PoolPlan.short_of_constants
 
