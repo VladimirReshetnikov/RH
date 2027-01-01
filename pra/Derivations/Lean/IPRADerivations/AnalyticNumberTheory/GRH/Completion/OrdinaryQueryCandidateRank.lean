@@ -25,7 +25,7 @@ open GaussianRationalRightMapRank (rightMap)
 open GaussianRationalRowElimination (shape)
 open GaussianRationalRowIndependence (transpose)
 open GaussianTranslatedNonconstant (recode recode_congr)
-open SpreadColumnBasis (agree_self position lifted_rank_of_entries)
+open SpreadColumnBasis (agree_self position secondary_column lifted_rank_of_entries)
 open OrdinaryInvolutionQueryRule (Request)
 open TerminalReferenceGram (reference_shape)
 open TerminalTraceGram renaming Data → TraceData
@@ -41,7 +41,7 @@ theorem rank_of_prefix (gen : Generated M z) (hx : dominatesAt M z (var 0))
     let s := candidateCount q b
     let A := rightMap Q X k R m
     let B := rightMap Q (candidates q b d.rows) k R s
-    let T := u.pivotReference q b A B m r F J μ i d y
+    let T := u.pivotReference q b A B k m r F J μ i d y
     (rank A k m ≐ r) ∈ theory M z →
     (rank (transpose B k s) s k ≐ k) ∈ theory M z →
     (∀ h l j, lt h d.classes ∈ theory M z → lt l d.rows ∈ theory M z →
@@ -56,7 +56,9 @@ theorem rank_of_prefix (gen : Generated M z) (hx : dominatesAt M z (var 0))
   refine lifted_rank_of_entries (X := X) (Z := candidates q b d.rows) (Q := Q) gen hm sy hr full
     (of_derivation .nil (agree_self A k m)) (of_derivation .nil (agree_self B k s)) first ?_
   intro h l j hh hl hj ha
-  have e := u.pivot_read q b A B m r F J μ i d y gen hx cover dims hm hi hh hl hj ha hr full
+  have lo := ipra_fact [hr,ha] => le_congr hr.eqSymm (.eqRefl _) ha
+  have ht := ipra_fact [full,lo,hj] => (secondary_column A B k m s j full lo hj).andE₂
+  have e := u.pivot_read q b A B k m r F J μ i d y gen hx cover dims hm hi hh hl hj ha hj ht
   ipra_derive [e]
   exact recode_congr e
 

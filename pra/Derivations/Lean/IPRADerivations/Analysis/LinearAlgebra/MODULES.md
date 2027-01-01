@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,725 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,731 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -2556,6 +2556,12 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/GaussianScaledBlocks`](Gram/GaussianScaledBlocks.lean) | Gram matrices | Theorem `stacked_radius` bounds the entries in the auxiliary columns of a stack using a bound on the common image and on the scalar chosen for each block and column. |
 | [`Analysis/LinearAlgebra/Gram/SpreadBasisSecondary`](Gram/SpreadBasisSecondary.lean) | Gram matrices | Theorems `secondary_decode`, `secondary_pick_at` and `secondary_frame_at` recover the block and column of a supplementary pivot in two bounded lists. |
 | [`Analysis/LinearAlgebra/Gram/SpreadBasisGenerated`](Gram/SpreadBasisGenerated.lean) | Gram matrices | Theorems `agreement_of_block_entries` and `lifted_rank_of_entries` prove agreement and full column rank from pointwise readings in a generated model, using block and within-block row indices. |
+| [`Analysis/LinearAlgebra/Gram/GaussianKroneckerCopies`](Gram/GaussianKroneckerCopies.lean) | Gram matrices | Theorems `read_blocks` and `copies_at` compute Kronecker entries before and after multiplying by independent copies of a coefficient table. |
+| [`Analysis/LinearAlgebra/Gram/GaussianKroneckerFactor`](Gram/GaussianKroneckerFactor.lean) | Gram matrices | Theorems `copies_product`, `copies_rank` and `compressed_span` transfer a spanning expansion across the second factor of a Kronecker product, including after a linear map. |
+| [`Analysis/LinearAlgebra/Gram/GaussianKroneckerRank`](Gram/GaussianKroneckerRank.lean) | Gram matrices | Theorems `rank_le_kron` and `kron_rank` recover the rank of the second factor as a lower bound when one entry of the first factor is nonzero. |
+| [`Analysis/LinearAlgebra/Gram/SpreadBasisCombinedRank`](Gram/SpreadBasisCombinedRank.lean) | Gram matrices | Theorem `rank_le_combined` extracts the second block of a horizontal concatenation by multiplying with selected identity columns. |
+| [`Analysis/LinearAlgebra/Gram/SpreadBasisInitial`](Gram/SpreadBasisInitial.lean) | Gram matrices | Theorems `initial_primary_at`, `initial_secondary_at` and `initial_frame_rank` identify the two parts of a prefix of independent columns and prove that its rank equals its length. |
+| [`Analysis/LinearAlgebra/Gram/SpreadBasisInitialGenerated`](Gram/SpreadBasisInitialGenerated.lean) | Gram matrices | Theorem `initial_rank_of_entries` transfers an initial sequence of pivots to any sampled matrix agreeing at each block row in a generated model. |
 | [`Analysis/LinearAlgebra/Gram/GaussianRepeatedColumns`](Gram/GaussianRepeatedColumns.lean) | Gram matrices | Theorems `hit`, `miss`, `inside` and `outside` read the block copies of a rectangular matrix and their contributions to a pairing. |
 | [`Analysis/LinearAlgebra/Gram/GaussianKroneckerBlocks`](Gram/GaussianKroneckerBlocks.lean) | Gram matrices | Theorem `read_pair` separates the two entries in a rectangular Kronecker product when the second row index varies fastest. |
 | [`Analysis/LinearAlgebra/Gram/GaussianKroneckerTerms`](Gram/GaussianKroneckerTerms.lean) | Gram matrices | Theorems `pair_term` and `grouped` compute one summand and one block of the Gram matrix of a Kronecker product. |

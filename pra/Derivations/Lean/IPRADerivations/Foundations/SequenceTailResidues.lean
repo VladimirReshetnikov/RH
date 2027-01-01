@@ -31,6 +31,11 @@ theorem tailResidues_at (V r k m j : PTm n) (hj : Γ ⊢[PRAAx] lt j k) :
     Γ ⊢[PRAAx] entry (tailResidues V r k m) j ≐ below j r (entry V j) (rem (entry V j) m) := by
   ipra_seq hj [residueBody,subst_below,subst_entry,rem,subst_ap2]
 
+theorem tailResidues_agree {j k K : PTm n} (V r m : PTm n)
+    (hj : Γ ⊢[PRAAx] lt j k) (hK : Γ ⊢[PRAAx] lt j K) :
+    Γ ⊢[PRAAx] entry (tailResidues V r K m) j ≐ entry (tailResidues V r k m) j :=
+  (tailResidues_at V r K m j hK).eqTrans (tailResidues_at V r k m j hj).eqSymm
+
 theorem tailResidues_prefix (V r k m j : PTm n) (hj : Γ ⊢[PRAAx] lt j k) (hr : Γ ⊢[PRAAx] lt j r) :
     Γ ⊢[PRAAx] entry (tailResidues V r k m) j ≐ entry V j :=
   (tailResidues_at V r k m j hj).eqTrans (of_lt _ _ hr)
@@ -53,6 +58,7 @@ theorem tailResidues_pad (V r k m j : PTm n) (hj : Γ ⊢[PRAAx] lt j k) (hr : �
 #print axioms subst_tailResidues
 #print axioms tailResidues_length
 #print axioms tailResidues_at
+#print axioms tailResidues_agree
 #print axioms tailResidues_prefix
 #print axioms tailResidues_lt
 

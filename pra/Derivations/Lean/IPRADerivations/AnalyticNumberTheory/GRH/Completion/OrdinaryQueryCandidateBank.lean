@@ -19,15 +19,13 @@ open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalHorner (qmul)
-open GaussianRationalRankNullityCriterion (rank)
-open GaussianRationalRowIndependence (transpose)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianScalarColumnSelection (cell_congr)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryInvolutionQueryRule (Request)
 open OrdinaryInvolutionQueryRule.Request (movingOrder)
 open PrincipalSlots (groupSize)
-open SpreadColumnBasis (secondary secondary_column)
+open SpreadColumnBasis (secondary)
 open SpreadColumnBasis.Short (increasing)
 open SpreadNeighborKronecker (kron read_pair)
 open TerminalGeneratorSide (reference)
@@ -61,11 +59,11 @@ theorem candidate_at {w h l j : PTm 1} (gen : Generated M z) (hx : dominatesAt M
   ipra_derive [hh,hl,hj,e := projection_grid_at gen hx hh ha]
   exact (read_pair (projectionGrid b) Y hh hl hj).eqTrans (qmul_congr e (.eqRefl _))
 
-variable (A B m r F J μ i : PTm 1) (d : TraceData 1) (y : PoolSide)
+variable (A B v m r F J μ i : PTm 1) (d : TraceData 1) (y : PoolSide)
 
 def pivotReference :=
-  let v := u.pivots q b A B d.columns m r
-  let Y := (v.install q b r d y).withScalar q F J d.degree
+  let p := u.pivots q b A B v m r
+  let Y := (p.install q b r d y).withScalar q F J d.degree
   let P := (Y.table d r F μ).packets (var 0) d r
   reference d.filling P d.degree i d.classes d.rows d.coordinates d.columns (groupSize (var 0)) d.support r
 
@@ -82,21 +80,18 @@ theorem pivot_read {h l j : PTm 1} (gen : Generated M z) (hx : dominatesAt M z (
     (hm : le one d.rows ∈ theory M z) (hi : lt i d.degree ∈ theory M z)
     (hh : lt h d.classes ∈ theory M z) (hl : lt l d.rows ∈ theory M z)
     (hj : lt j d.columns ∈ theory M z) (ha : le r j ∈ theory M z)
-    (hr : (rank A d.columns m ≐ r) ∈ theory M z) :
+    (hv : lt j v ∈ theory M z) :
     let s := candidateCount q b
-    (rank (transpose B d.columns s) s d.columns ≐ d.columns) ∈ theory M z →
-    let t := secondary A B d.columns m s j
-    let T := u.pivotReference q b A B m r F J μ i d y
+    let t := secondary A B v m s j
+    lt t s ∈ theory M z →
+    let T := u.pivotReference q b A B v m r F J μ i d y
     (cell T (d.rows*h+l) j ≐ cell (candidates q b d.rows) (d.rows*h+l) t) ∈ theory M z := by
-  intro s full t T
+  intro s t ht T
   obtain ⟨classes,coords,rows,fill⟩ := dims
-  have lo := ipra_fact [hr,ha] => le_congr hr.eqSymm (.eqRefl _) ha
-  have ht : lt t s ∈ theory M z :=
-    ipra_fact [full,lo,hj] => (secondary_column A B d.columns m s j full lo hj).andE₂
-  let v := u.pivots q b A B d.columns m r
-  have read := v.reference_entry q b r F J μ i h l j d y gen hx cover classes hm hi hh hl hj ha coords rows fill
+  let p := u.pivots q b A B v m r
+  have read := p.reference_entry q b r F J μ i h l j d y gen hx cover classes hm hi hh hl hj ha coords rows fill
   rw [classes] at hh
-  obtain ⟨ec,ep⟩ := u.pivot_factors q b A B d.columns m r hx hh hj ha lo full
+  obtain ⟨ec,ep⟩ := u.pivot_factors q b A B v m r hx hh hv hj ha ht
   ipra_derive [read,ec,ep,e := candidate_at q b gen hx hh hl ht]
   exact read.eqTrans ((qmul_congr ec (cell_congr (.eqRefl _) (.eqRefl _) ep)).eqTrans e.eqSymm)
 

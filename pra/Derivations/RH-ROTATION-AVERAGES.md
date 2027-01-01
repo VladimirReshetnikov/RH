@@ -5269,6 +5269,29 @@ we still need $X$ and $Q$ satisfying these rank and prefix conditions.
 A nonzero determinant pairing the two sides additionally requires
 control of how their readings correspond.
 
+**Keeping the original rows.** There is a second way to select
+the columns. Compute the pivots of $[X\mid Z]$ in the original row
+space and retain just the first $k$. If $X$ has rank $r\le k$, the
+first $r$ pivots belong to $X$. The
+[prefix theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisInitial.lean)
+shows that these $k$ columns remain independent even when the two
+families together span only a proper subspace.
+
+Write $B$ for the matrix of the $N$ marked filling columns. Expanding
+the increasing polynomials in this basis gives
+$U=BY$ up to recoding, with $Y$ of full row rank. Multiplying
+$H\otimes B$ by independent copies of $Y$ therefore gives the
+[same rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisCandidateSpan.lean)
+as $Z$. A single nonzero entry of $H$ suffices to
+[retain the rank of $B$](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianKroneckerRank.lean).
+Hence $k\le N$ and such an entry
+[supply enough pivots](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCandidateSpan.lean).
+The [sampling theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryInitialRank.lean)
+then reduces full rank to the rank and selected readings of the
+primary family. This avoids constructing $Q$. We still need to verify
+the size, nonvanishing and primary conditions on the actual data and
+to relate the two sides of the determinant.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
