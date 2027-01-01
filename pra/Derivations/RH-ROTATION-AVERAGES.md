@@ -4510,8 +4510,39 @@ This includes the empty diagram. The
 [denominator theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingProjectionDenominator.lean)
 discards the padding and computes an integral $Y$ such that
 $a P X=B_0 Y$ for the original table $B_0$ and any integral $X$.
-The branching estimate still needs a multiplier whose cost
-depends only on the tall columns.
+
+**Removing one common row.** Let $D$ have one more available
+row than $A$ in each slot, with enough room for the heights of $D$
+even in the lower dimensions. Every positive column of $D$ loses
+one box in $A$. Let $J$ append the new last basis vector in
+each such column. For initial column selectors and the same
+group labels, the [insertion identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingRowInsertion.lean)
+is $P_D J = J P_A$.
+
+* For the adjoint inclusion, elimination expresses the pullback
+  of an upper sample as a scalar multiple of a lower sample
+  when the clearing product is nonzero. Every
+  [pivot on the power curve](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchPivot.lean)
+  is a power of $z$. To recover all the columns from the tests
+  with $z\ne 0$, [multiply both polynomials by the variable](Lean/IPRADerivations/Analysis/Polynomials/Interpolation/GaussianPuncturedGrid.lean)
+  and apply grid interpolation. The resulting
+  [adjoint inclusion](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingTailSpan.lean)
+  holds without an invertibility hypothesis.
+* For the forward inclusion, extend each matrix $W$ by the blocks
+  $\left(\begin{smallmatrix}0&W\\1&0\end{smallmatrix}\right)$.
+  Its leading Gram minors are the old ones with a unit pivot.
+  Pullback thus preserves the squared norm. The
+  [isometry argument](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianIsometryLift.lean)
+  shows that the extended vector is the
+  [inserted vector up to sign](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingFrontLift.lean).
+  This proves the [forward inclusion](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingFrontSpan.lean)
+  on the entire span.
+
+Since $J$ is integral, [the same denominator](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingRowDenominator.lean)
+clears the entries of $P_D JY$ whenever it clears those of $P_A Y$.
+For the branching estimate we still need to put the actual seed
+in this form up to signed row permutations, iterate through its
+common rows, and apply the degree bound to the remaining diagram.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
