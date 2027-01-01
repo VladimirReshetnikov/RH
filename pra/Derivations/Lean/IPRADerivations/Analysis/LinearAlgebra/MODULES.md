@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,657 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,661 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1021,6 +1021,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchBlock`](Fillings/GaussianFillingBranchBlock.lean) | Fillings | Theorem `block_compression` computes the compression of a block diagonal action to the embedded filling space. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchBlockGram`](Fillings/GaussianFillingBranchBlockGram.lean) | Fillings | Theorems `block_embedding` and `block_adjoint_embedding` prove intertwining for the inclusion and its adjoint by comparison of Gram matrices. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchEquivariance`](Fillings/GaussianFillingBranchEquivariance.lean) | Fillings | Theorem `restriction_equivariant` gives the block diagonal action on the projected restriction with an arbitrary clearing multiplier. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingPairedLabels`](Fillings/GaussianFillingPairedLabels.lean) | Fillings | Theorems `paired_at` and `paired_evaluation_at` label each variable by a global row and a local column and recover arbitrary group inputs. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingUniformFibres`](Fillings/GaussianFillingUniformFibres.lean) | Fillings | Theorems `uniform_listed` and `uniform_member` identify the consecutive block of row numbers with a given group. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingHeightWord`](Fillings/GaussianFillingHeightWord.lean) | Fillings | Theorems `diagramOrdinal_lt` and `diagramOrdinal_at` bound the ordinal of the column heights and recover every height from it. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingPairedPrefix`](Fillings/GaussianFillingPairedPrefix.lean) | Fillings | Theorems `paired_prefix` and `paired_initial` identify the paired matrix labels and the initial column selector of each slot. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingActionGrid`](Fillings/TerminalFillingActionGrid.lean) | Filling polynomials | Derives the scalar grid expansion from the actual Cauchy–Binet column actions, their ranges and their matching factor codes. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingCoefficientReading`](Fillings/TerminalFillingCoefficientReading.lean) | Filling polynomials | Reads the literal coefficient table in increasing degree order, including every zero beyond a filling buffer. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingDeterminantReading`](Fillings/TerminalFillingDeterminantReading.lean) | Filling polynomials | Reads the original coded coefficient table as the Kronecker specialization of actual products of variable minors, and transfers independence to its rows. |

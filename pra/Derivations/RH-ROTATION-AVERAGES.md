@@ -4674,9 +4674,25 @@ certificates.
 
 The [marking search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SourceCoefficientReductionUniqueSource.lean)
 uses pairs of global row and local column indices. The flag tables
-here number the independent entries consecutively. It remains to
-relate the two labellings for the terminal diagrams, and identify
-the signed normalization at the embeddings.
+here number the independent entries consecutively. We also
+need to identify the signed normalization at the embeddings.
+
+**Producing the paired certificates.** For groups of common
+dimension $r$, give the entry in row $i$ and column $j$ of group
+$p$ the [label](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingPairedLabels.lean)
+$(pr+i,j)$. The diagram keeps its column heights, selectors and
+retained fillings. A [table of global rows](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingUniformFibres.lean)
+lists precisely the rows of each colour, including when $r=0$.
+The [height ordinal](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingHeightWord.lean)
+selects the original column heights in the search table.
+
+Together these data [satisfy the input conditions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SourceCoefficientReductionUniformLayout.lean)
+of the search. Thus for a valid diagram produced by a row program,
+[`diagram_search`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SourceCoefficientReductionUniformSearch.lean)
+proves that the search on the paired copy returns valid marked rows
+and a passing integral certificate. To use these witnesses in the
+branching argument we still need to relate the coefficient tables
+for the two labellings.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
