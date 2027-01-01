@@ -1,6 +1,6 @@
 # `Analysis/Gamma` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 373 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md). For source-ledger coverage, see [`GAMMA-CLAIMS.md`](../../../../GAMMA-CLAIMS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 374 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md). For source-ledger coverage, see [`GAMMA-CLAIMS.md`](../../../../GAMMA-CLAIMS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -241,6 +241,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Gamma/HalfInteger/SquareRoots/GaussianGammaHalfPositiveRoot`](HalfInteger/SquareRoots/GaussianGammaHalfPositiveRoot.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Proves the original Gamma value at one half is a real positive square root of the exact pi name. |
 | [`Analysis/Gamma/HalfInteger/SquareRoots/GaussianGammaHalfSqrtBrackets`](HalfInteger/SquareRoots/GaussianGammaHalfSqrtBrackets.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Checks bounded dyadic root selection against rational square-root brackets. |
 | [`Analysis/Gamma/HalfInteger/SquareRoots/GaussianGammaHalfSqrtPi`](HalfInteger/SquareRoots/GaussianGammaHalfSqrtPi.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Identifies original Gamma at one half with the independently evaluated positive square root of the pi quadrature. |
+| [`Analysis/Gamma/HalfInteger/SquareRoots/GaussianGammaHalfSqrtPiSquare`](HalfInteger/SquareRoots/GaussianGammaHalfSqrtPiSquare.lean) | Half-integer Γ | Theorem `square_cross` identifies the square of the native square root of π via the two half-integer Gamma identities. Theorem `square_at` gives a two-unit error bound. |
 | [`Analysis/Gamma/FunctionalEquations/Recurrence/GaussianNamedGammaHalfShift`](FunctionalEquations/Recurrence/GaussianNamedGammaHalfShift.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Constructs both original half-shifted Gamma input names on the certified domain and derives the exact relation between the shifted unit and three halves. |
 | [`Analysis/Gamma/Names/PositiveAxis/GaussianNamedGammaFirstCrossing`](Names/PositiveAxis/GaussianNamedGammaFirstCrossing.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Derives the original named Gamma crossing equivalence with three halves from the actual recurrence and positive cancellation. |
 | [`Analysis/Gamma/FunctionalEquations/Recurrence/GaussianGammaNativeShiftRecurrence`](FunctionalEquations/Recurrence/GaussianGammaNativeShiftRecurrence.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Identifies the original pole-free rational Gamma evaluator at a backward shift with the original positive Gamma evaluation and the exact reciprocal factor. |

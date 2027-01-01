@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **784 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Euler Gamma function: Euler/Gauss/Weierstrass/canonical products, poles, negative-axis values/derivatives/critical points, half-integer values, ratio inequalities (Gautschi/Wendel), functional equations (including Gauss multiplication), Bohr–Mollerup uniqueness, digamma, Taylor coefficients, and zeta Dirichlet/Mellin integrals.
+This directory contains **785 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Euler Gamma function: Euler/Gauss/Weierstrass/canonical products, poles, negative-axis values/derivatives/critical points, half-integer values, ratio inequalities (Gautschi/Wendel), functional equations (including Gauss multiplication), Bohr–Mollerup uniqueness, digamma, Taylor coefficients, and zeta Dirichlet/Mellin integrals.
 
 ## Subdirectories
 
@@ -15,7 +15,7 @@ This directory contains **784 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Distributions/` | 5 | Gamma distribution identities and bounds. |
 | `EulerProducts/` | 189 | Approximants, canonical products, exponents, factorials, finite heads, Gauss products, log-Gamma, and Weierstrass approximants. |
 | `FunctionalEquations/` | 89 | Recurrence, reflection, and Gauss multiplication functional equations. |
-| `HalfInteger/` | 13 | Half-integer Gamma values, Euler products, positive square roots, and π. |
+| `HalfInteger/` | 14 | Half-integer Gamma values, Euler products, positive square roots, and π. |
 | `Integrals/` | 14 | Euler integral representation for Gamma via compact quadrature and substitutions. |
 | `Names/` | 54 | Pole-free regular names, conjugation, and symmetry. |
 | `NegativeAxis/` | 85 | Values, apartness, signs, logarithms, derivatives, and critical points between negative poles. |

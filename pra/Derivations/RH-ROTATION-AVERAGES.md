@@ -3872,10 +3872,10 @@ uses the cyclic input price and still requires the matrix and approximation
 tests on both sides.
 
 **A matrix estimate on the signed grid.** At every node let A/B be
-a [nonnegative scalar radius](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianMatrixRows.lean)
+a [nonnegative scalar radius](Lean/IPRADerivations/Analysis/Integration/Gaussian/Bounds/GaussianMatrixRows.lean)
 under the radial majorant. If the squared gain of that node's matrix
 is at most R(A/B)² for the same R ≥ 0 throughout, the
-[normalized quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianMatrixObservation.lean)
+[normalized quadrature](Lean/IPRADerivations/Analysis/Integration/Gaussian/Bounds/GaussianMatrixObservation.lean)
 has squared gain at most R(H^J + 2⁻ᵏ)². The
 [rectangular sum estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMatrixSumRadius.lean)
 retains the common density and mesh factor, including a possible
@@ -4046,13 +4046,13 @@ each use [two extra precision bits](Lean/IPRADerivations/Analysis/Euler/Integrat
 **From the signed points to a weighted matrix.** An in-range
 [right inverse](Lean/IPRADerivations/Combinatorics/WeightedTests/PermutationInverse.lean)
 suffices for the permutation of the complex coordinates. After
-conjugation and scaling by v/B, [splitting into group matrices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurCoordinateEnergy.lean)
+conjugation and scaling by v/B, [splitting into group matrices](Lean/IPRADerivations/Analysis/Integration/Gaussian/Fillings/GaussianFillingCoordinateEnergy.lean)
 preserves the squared radius times |v/B|². If |v/B|² ≤ T/U, the
-[local tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianNodeGrid.lean)
+[local tests](Lean/IPRADerivations/Analysis/Integration/Gaussian/Fillings/GaussianFillingNodeGrid.lean)
 hold at every word. With J complex coordinates, H = 2(L+1), diagram
-degree e and row factorial product F, the [normalized sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianGridBound.lean)
+degree e and row factorial product F, the [normalized sum](Lean/IPRADerivations/Analysis/Integration/Gaussian/Fillings/GaussianFillingGridBound.lean)
 has squared gain at most F ((T/U)(1+1/L))ᵉ (Hᴶ + 2⁻ᵏ)².
-A [varying complex coefficient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianWeightedGrid.lean)
+A [varying complex coefficient](Lean/IPRADerivations/Analysis/Integration/Gaussian/Fillings/GaussianFillingWeightedGrid.lean)
 of squared modulus at most P/Q adds a single factor P/Q. The theorem
 returns the numerator and denominator separately.
 
@@ -4062,6 +4062,12 @@ A logarithmic estimate at this price suffices for the matrix inequality
 in the translated response. It remains to identify the coefficient and
 map with the intended translated jet, handle its changing ranks, and
 pay for the factorials and the other factors at that price.
+
+**Independence of the Gaussian estimates.** The signed integration
+lemmas use the [two Gamma identities](Lean/IPRADerivations/Analysis/Gamma/HalfInteger/SquareRoots/GaussianGammaHalfSqrtPiSquare.lean)
+for Γ(½) and Γ(½)². They need no theta transformation or character
+data. The native square and π at observation p differ by at most
+2 · 2⁻ᵖ.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
