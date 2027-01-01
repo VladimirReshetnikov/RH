@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,679 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,683 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -939,7 +939,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingFockScalar`](Fillings/GaussianFillingFockScalar.lean) | Fillings | Theorems `fockScalar_integer` and `fock_seed` compute the integer by which the weighted Gram operator acts on the initial vector. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingFockLattice`](Fillings/GaussianFillingFockLattice.lean) | Fillings | Theorem `fock_lattice` computes integral coordinates of the scaled projection of any integral matrix, with the scalar determined by the diagram and the grouping. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianIntegerRowMass`](Matrices/GaussianIntegerRowMass.lean) | Matrix operations | Theorem `rowMass_coefficientNorm` computes the mass of an integral matrix row from the norm of its polynomial when the buffer contains all coefficients. |
-| [`Analysis/LinearAlgebra/Matrices/GaussianAxisColumn`](Matrices/GaussianAxisColumn.lean) | Matrix operations | Theorems `apply_axis` and `apply_axis_canonical` evaluate a rectangular matrix on a coordinate vector. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianAxisColumn`](Matrices/GaussianAxisColumn.lean) | Matrix operations | Theorems `apply_axis_canonical` and `axis_row_canonical` read a column or a row of a canonical rectangular matrix using a coordinate vector. |
 | [`Analysis/LinearAlgebra/Gram/GaussianFactorialNorm`](Gram/GaussianFactorialNorm.lean) | Gram matrices | Theorems `gram_at` and `term_positive` compute a diagonal Gram entry as a weighted sum of squares and detect a positive contribution. |
 | [`Analysis/LinearAlgebra/Gram/GaussianFactorialNormBound`](Gram/GaussianFactorialNormBound.lean) | Gram matrices | Theorems `norm_bound` and `norm_cube` bound the factorial norm in terms of the row mass and the factorial of the degree, independently of the buffer width. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingCoefficientNorm`](Fillings/GaussianFillingCoefficientNorm.lean) | Fillings | Theorems `minor_norm`, `filling_norm` and `flag_row_norm` bound the coefficient mass for one minor, a product of minors and a retained row. |
@@ -1043,6 +1043,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingWitnessMinor`](Fillings/GaussianFillingWitnessMinor.lean) | Fillings | Theorem `witness_minor_one` evaluates each kept or extended minor at the identity matrix with final row replaced by ones. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingWitnessValue`](Fillings/GaussianFillingWitnessValue.lean) | Fillings | Theorem `witness_value` gives a simultaneous evaluation of the extended minors at the witness matrices of the groups. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchTop`](Fillings/GaussianFillingBranchTop.lean) | Fillings | Theorems `restriction_top` and `restriction_witness` compute the initial coordinate after restriction and specialize it to the denominator multiplier. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianColumnResidual`](Matrices/GaussianColumnResidual.lean) | Matrix operations | Theorems `exact_close` and `column` give a zero error witness for an exact column and transfer an energy bound to a nearby column. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianOnesColumn`](Matrices/GaussianOnesColumn.lean) | Matrix operations | Theorems `ones_at` and `ones_frame` read the column of ones and compute its scalar Gram matrix. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianFixedSum`](Matrices/GaussianFixedSum.lean) | Matrix operations | Theorems `ones_product_at` and `fixed_sum` write the vector of row sums as a product and show that a common fixed space contains this sum. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianFixedTransport`](Matrices/GaussianFixedTransport.lean) | Matrix operations | Theorems `fixed_transfer`, `carries_comp` and `carries_scale` propagate a fixed space through a rectangular matrix, a composition or a scalar multiple. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingActionGrid`](Fillings/TerminalFillingActionGrid.lean) | Filling polynomials | Derives the scalar grid expansion from the actual Cauchy–Binet column actions, their ranges and their matching factor codes. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingCoefficientReading`](Fillings/TerminalFillingCoefficientReading.lean) | Filling polynomials | Reads the literal coefficient table in increasing degree order, including every zero beyond a filling buffer. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingDeterminantReading`](Fillings/TerminalFillingDeterminantReading.lean) | Filling polynomials | Reads the original coded coefficient table as the Kronecker specialization of actual products of variable minors, and transfers independence to its rows. |

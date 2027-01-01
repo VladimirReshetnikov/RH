@@ -1,33 +1,36 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassTensor
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixEquality
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
+import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalScale
+import IPRADerivations.Core.Chain
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.InductTactics
 
-/-! The one-column array of ones presents the scalar p as
-a Gram matrix. Repeat this column to obtain pI in variable
-dimension without a square-root extraction. -/
+/-! # The column of ones and its Gram matrix
+
+The Gram matrix of the column of p ones represents the scalar p
+without extracting a square root. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 155000
+set_option maxHeartbeats 240000
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborKronecker
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
-open GaussianRationalHorner (qmul subst_qmul)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalConjugation (point point_congr point_mul)
-open GaussianRationalMatrixFiniteSums (scalarData scalarBody scalar_body_at subst_scalarData)
-open SpreadNeighborRepeatedColumns (offset_lt)
-open SpreadOrthogonalProjector (adjoint subst_adjoint adjoint_at gram subst_gram)
-open SpreadMatrixTrace (same subst_same)
-variable {n : ℕ} {Γ : List (Fm PTm n)} {a b m p i j k t : PTm n}
-
-open GaussianRationalSyntheticDivision (qone subst_qone qone_canonical qadd_congr)
+open GaussianRationalSyntheticDivision (qone subst_qone qone_canonical qmul_congr qadd_congr)
+open GaussianRationalConjugation (point_congr point_one)
+open GaussianRationalMatrixFiniteSums (scalarDot scalar_body_at subst_scalarData)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natural_point_zero
   natural_point_one natural_point_add)
-open GaussianRationalFiniteSum (sum subst_sum sum_succ sum_zero)
+open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRationalRightMapRank (right_map_cell)
+open GaussianReciprocalHorner (qmul_one_right)
+open SpreadOrthogonalProjector (subst_adjoint adjoint_at gram subst_gram)
+open SpreadMatrixTrace (same)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)} {p i j k : PTm n}
 
 def ones (p : PTm n) := table (var 2) p one qone
 def scalar (p : PTm n) := table (var 2) one one (naturalPoint p)
@@ -62,14 +65,19 @@ theorem ones_frame (p : PTm n) :
   ipra_enter [hi,hj] using [subst_cell,subst_scalar,subst_ones,subst_gram]
   refine (scalar_at hi hj _).eqTrans ((total _).eqSymm.eqTrans (Prf.eqTrans ?_
     (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm))
-  apply GaussianRationalFiniteSum.sum_congr_bounded
-  ipra_enter [hk] with [hi,hj] using [subst_qone,subst_scalarData,subst_adjoint,subst_ones]
+  ipra_qsum_congr [hk] with [hi,hj] using [scalarDot,subst_qone,subst_scalarData,subst_adjoint,subst_ones]
   apply Prf.eqSymm
-  refine (term _ hk hi _).eqTrans ((qmul_congr ((point_congr (ones_at hk hi)).eqTrans
-    GaussianRationalConjugation.point_one) (ones_at hk hj)).eqTrans
-      ((GaussianReciprocalHorner.qmul_one_right _ qone_canonical).eqTrans ?_))
+  refine ipra_chain [scalar_body_at _ _ _ _ _,qmul_congr
+    (ipra_chain [adjoint_at _ _ _ _ _ hk hi,point_congr (ones_at hk hi),point_one]) (ones_at hk hj),
+    qmul_one_right _ qone_canonical,?_]
   ipra_eval
 
+#print axioms subst_ones
+#print axioms subst_scalar
+#print axioms ones_at
+#print axioms scalar_at
+#print axioms point_step
+#print axioms total
 #print axioms ones_frame
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborKronecker

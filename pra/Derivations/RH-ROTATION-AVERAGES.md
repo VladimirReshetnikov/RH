@@ -4734,6 +4734,19 @@ is kept or drops by one. This includes the empty minor. Their
 [product](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingWitnessValue.lean)
 is one, so the top entry is exactly the clearing multiplier.
 
+**Locating the sum in the source space.** At stage $j$ let $P_j$
+be the prescribed projection and $A_j$ the matrix evaluated at
+the edge of a tuple. The
+[local test](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianFixedTransport.lean)
+is $P_{j+1}A_jP_j=A_jP_j$. If $P_0$ fixes the initial column,
+[bounded induction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftImage.lean)
+shows that $P_j$ fixes the column at each step. The final columns
+form a [table indexed by tuples](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftGridFixed.lean).
+Multiplication by the column of ones gives the
+[fixed sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianFixedSum.lean),
+including when there are no tuples. The initial and local tests
+still have to be verified for the sampled family.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftResidual
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianColumnResidual
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGramProducer
 import IPRADerivations.Foundations.MixedRadixExpansion
 

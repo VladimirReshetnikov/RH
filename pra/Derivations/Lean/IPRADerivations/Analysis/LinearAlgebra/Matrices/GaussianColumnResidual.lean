@@ -1,8 +1,10 @@
 import IPRADerivations.Core.SpecializeTactic
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianWeightedRow
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixColumn
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSumAdditivity
 
-/-! Transfer a bound on a filled Weyl column to a nearby observation.
+/-! Transfer a bound on a Gaussian column to a nearby column.
 All row errors have the same rational radius. The row count is
 charged only on those errors. -/
 
@@ -14,10 +16,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLiftResidual
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (cell)
+open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFubini (row)
 open GaussianRationalHorner (qadd qzero qadd_represents)
-open GaussianRationalMetric (qnormSq qnormSq_canonical qsub qsub_represents distanceBounded squaredTolerance)
+open GaussianRationalMetric (qnormSq qnormSq_canonical qsub qsub_represents distanceBounded subst_distanceBounded
+  squaredTolerance)
 open GaussianRationalProductWitness (qnormSq_congr)
 open GaussianRationalSyntheticBounds (natCode natCode_congr natCode_add natCode_multiply natCode_nonnegative
   add_monotone)
@@ -48,6 +51,14 @@ def error (b c d : PTm n) := scale b (squaredTolerance c d)
 ipra_subst norm
 ipra_subst close [Syn.shift_subst,Syn.subst_shift]
 ipra_subst error [scale,RationalArithmetic.subst_multiply,GaussianRationalSyntheticBounds.subst_natCode]
+
+theorem exact_close {A B b j q : PTm n}
+    (hq : Γ ⊢[PRAAx] le one q) (h : Γ ⊢[PRAAx] GaussianMatrixColumn.column A j B b) :
+    Γ ⊢[PRAAx] close A B b j zero one q := by
+  unfold close
+  ipra_enter [hl] with [h,hq] using [subst_distanceBounded,subst_cell,GaussianMatrixColumn.subst_column]
+  ipra_rw [GaussianMatrixColumn.at_row h hl] using [subst_distanceBounded]
+  exact MetricTactics.distance_refl hq
 
 private theorem recover (u v : PTm n) :
     Γ ⊢[PRAAx] qnormSq (qadd v (qsub u v)) ≐ qnormSq u := by
@@ -117,6 +128,7 @@ theorem transfer (A B b j k c d L : PTm n) (hd : Γ ⊢[PRAAx] le one d)
   exact transitive (column _ _ _ _ _ _ _ hd h) (rationalLE_congr (.eqRefl _) e
     (multiply_monotone _ _ _ (natCode_nonnegative two) (add_monotone _ _ _ _ cap budget)))
 
+#print axioms exact_close
 #print axioms transfer
 #print axioms point
 #print axioms column

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassDyadicScalar
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianOnesColumn
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassTensor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborRepeatedFrame
 
 /-! For a conductor which is a power of two, the cyclotomic
