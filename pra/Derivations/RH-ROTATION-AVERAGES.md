@@ -4244,8 +4244,8 @@ returns zero outside the allowed disk. When all samples pass,
 gives [equality of the entire grid sample](Lean/IPRADerivations/Analysis/Integration/Gaussian/Bounds/GaussianGridWeightCut.lean).
 The resulting [matrix bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftControlGain.lean)
 holds for every path, direction and sample program at the indicated
-clocks. This is the bound for the full initial diagram. Matching the
-one-column source and identifying the response still require work.
+clocks. This is the bound for the full initial diagram. The source
+restriction below reduces its initial width to one.
 In particular, using the equality for the intended vacuum samples
 requires their pointwise estimate.
 
@@ -4255,6 +4255,49 @@ on those columns after the permutation therefore fixes the
 [rectangular polynomial matrix](Lean/IPRADerivations/Analysis/Integration/Gaussian/Fillings/GaussianFillingActiveColumns.lean).
 The full node also agrees if the total energies agree. Integrating
 the Gaussian factor over the unused coordinates remains necessary.
+
+**Starting with one column.** For a diagram that fits, fill each column
+with its initial segment. The [resulting vector](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingSeed.lean)
+has norm one. [Precomposition on the first edge](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianInitialRestriction.lean)
+therefore preserves the matrix bound. The
+[initial column reader](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSeed.lean) and
+[edge estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSeedGain.lean) give the
+[chain bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSeedTail.lean) from width one.
+Combine it with the [selected source digit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySampledStart.lean).
+The [ordinary query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedStart.lean) has this width by the
+empty diagram calculation, even after changing the trace data.
+Its supply guard gives the required sampling clocks.
+
+**Last projection.** [Extend increasing fillings](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranch.lean)
+by appending the last label in selected columns.
+The [lower diagram](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchDiagram.lean) drops a box
+from every full column and lets the mask choose for shorter columns.
+This gives an [isometry at the last rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchDiagram.lean).
+Use its [scaled adjoint](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianScaledAdjoint.lean) with a
+[rational scalar](Lean/IPRADerivations/Analysis/RationalArithmetic/Directions/GaussianRationalPolarRoot.lean). At a target squared
+modulus at most one, the deficit at positive precision $H$ is at most $3/H$.
+The [reciprocal power estimate](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalReciprocalPower.lean) allows
+the exponent of the [divisor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchPrice.lean) to truncate
+to zero. The [output estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchAdjoint.lean) applies
+whenever the scalar denominator covers that divisor.
+
+The [projection reader](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchReader.lean) realizes this
+matrix in the [last observation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchOperator.lean) when
+the row count agrees with the lower diagram width. This proves
+the norm estimate. Identifying the mask, scalar, and action on
+the required subspace in the [branching construction](../../grh/Lean/grh/src/New/UpperBound/Objects/Columns.lean)
+and bounding the resulting response error remain open.
+
+**Error budget.** For a nonempty list of paths the
+[response allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftPaymentFloor.lean) is at least $1/Q$, where $Q$ is
+the product of the input and output rate denominators. On $r$
+rows, [precision $(r+1)Q$](Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianSquaredToleranceBudget.lean) keeps the sum of the squared
+tolerances within that allowance. The [same precision](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftResponseBudget.lean)
+works for every packet, translate and support index. The
+[final test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftProjectedEnd.lean) therefore needs the row count to match,
+the divisor to be covered, and each entry of the filled column
+to lie within $1/((r+1)Q)$ of the corresponding sampled entry.
+The ordinary query obtains nonemptiness from the complete frame lists.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

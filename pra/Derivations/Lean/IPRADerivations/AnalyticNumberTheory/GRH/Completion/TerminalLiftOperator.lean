@@ -30,10 +30,10 @@ open TerminalTraceGram (Data)
 
 variable {M : PRAModel} {z : M.V} (s : Family)
 
-def operatorTail (M : PRAModel) (z : M.V)
+/-- The last projection and the accuracy of the resulting response. -/
+def operatorEnd (M : PRAModel) (z : M.V)
     (d : Data 1) (A T U V i j h v t a k W J D y : PTm 1) (L B : ZT 1) :=
   let w := info d A T v
-  let Y := packed W J D y (extraData i j h U w)
   let x := observationInput t a W J D y i j h U w
   let P := s.program
   let Z := P.singleJet.withRates rates
@@ -42,13 +42,21 @@ def operatorTail (M : PRAModel) (z : M.V)
   let e := read s.precision i j h U w
   let C := filledResponse (matrix d.filling d.rows d.coordinates) V d.degree i
     d.rows d.coordinates d.support
-  (∀ p, lt p (count P.radix x k) ∈ theory M z → ∀ l, lt l k ∈ theory M z →
-    squaredGain (P.matrix P.jet x p l) (P.width x (succ l)) (P.width x l)
-      (ratio (quoteNum rates l J Y) (quoteDen rates l J Y)) ∈ theory M z) ∧
   squaredGain F d.rows (P.width x k) (ratio (top J B) (bottom J B)) ∈ theory M z ∧
   le one e ∈ theory M z ∧
   close C (Z.restrict x k F d.rows) d.rows a zero c e ∈ theory M z ∧
   rationalLE (error d.rows c e) (Z.bound (top J L) (bottom J L) x k (top J B) (bottom J B)) ∈ theory M z
+
+def operatorTail (M : PRAModel) (z : M.V)
+    (d : Data 1) (A T U V i j h v t a k W J D y : PTm 1) (L B : ZT 1) :=
+  let w := info d A T v
+  let Y := packed W J D y (extraData i j h U w)
+  let x := observationInput t a W J D y i j h U w
+  let P := s.program
+  (∀ p, lt p (count P.radix x k) ∈ theory M z → ∀ l, lt l k ∈ theory M z →
+    squaredGain (P.matrix P.jet x p l) (P.width x (succ l)) (P.width x l)
+      (ratio (quoteNum rates l J Y) (quoteDen rates l J Y)) ∈ theory M z) ∧
+  s.operatorEnd M z d A T U V i j h v t a k W J D y L B
 
 def operatorTest (M : PRAModel) (z : M.V) (R : PTm 2)
     (d : Data 1) (A T U V i j h v t a k W J D y : PTm 1) (L B : ZT 1) :=

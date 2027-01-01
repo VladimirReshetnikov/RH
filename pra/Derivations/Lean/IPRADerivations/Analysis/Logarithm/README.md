@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **191 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive logarithm: finite series, local/near-one Mercator comparisons, positive-axis values/increments/bounds (including rational-rate `under` calculus and Robin artanh bounds in `RationalLogarithmRate`), right-half-plane charts, and Robin logarithm estimates.
+This directory contains **192 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive logarithm: finite series, local/near-one Mercator comparisons, positive-axis values/increments/bounds (including rational-rate `under` calculus and Robin artanh bounds in `RationalLogarithmRate`), right-half-plane charts, and Robin logarithm estimates.
 
 The [square root bound](PositiveAxis/Bounds/LogSqrtBound.lean) for the real logarithm is a standard-model estimate used in the Euler series and contour sums.
 
@@ -150,7 +150,7 @@ upper bound on its absolute value.
 |---|---:|---|
 | `FiniteSeries/` | 19 | Exponential composition and finite-series remainders. |
 | `Local/` | 9 | Local logarithm estimates. |
-| `PositiveAxis/` | 145 | [Beta-kernel and series certificates](PositiveAxis/Bounds/BetaKernelAndSeriesCertificates.lean), [Right-half-plane logarithm, Mercator series, and factorial-power certificates](PositiveAxis/Bounds/RightHalfPlaneAndMercatorCertificates.lean), [cyclotomic-line, twist-action, and matrix-Horner certificates](PositiveAxis/Bounds/CyclotomicLineAndHornerCertificates.lean), and [clipped-valuation and cyclotomic-average norm certificates](PositiveAxis/Bounds/ClippedValuationAndAverageCertificates.lean). |
+| `PositiveAxis/` | 146 | [Beta-kernel and series certificates](PositiveAxis/Bounds/BetaKernelAndSeriesCertificates.lean), [Right-half-plane logarithm, Mercator series, and factorial-power certificates](PositiveAxis/Bounds/RightHalfPlaneAndMercatorCertificates.lean), [cyclotomic-line, twist-action, and matrix-Horner certificates](PositiveAxis/Bounds/CyclotomicLineAndHornerCertificates.lean), and [clipped-valuation and cyclotomic-average norm certificates](PositiveAxis/Bounds/ClippedValuationAndAverageCertificates.lean). |
 | `RightHalfPlane/` | 15 | Right-half-plane increments, continuity, and Mercator comparisons near one. |
 | `Robin/` | 3 | Logarithm estimates used by the Robin inequality development. |
 

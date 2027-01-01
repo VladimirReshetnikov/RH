@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,470 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,475 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -864,6 +864,11 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingRestriction`](Fillings/GaussianFillingRestriction.lean) | Selected minors | Theorem `operator_restriction` computes the product with an identity action on any list of valid inputs. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingEmbeddedAction`](Fillings/GaussianFillingEmbeddedAction.lean) | Selected minors | Theorem `operator_embedding` computes the rectangular action directly on extended input fillings. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingEmbeddedColumns`](Fillings/GaussianFillingEmbeddedColumns.lean) | Selected minors | Theorems `embedded_selection` and `embedded_matrix_eq` show that the extended fillings use only columns below the source dimension. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingSeed`](Fillings/GaussianFillingSeed.lean) | Selected minors | Theorems `empty_rows` and `seed_gram` give a unit vector from initial segments in a fitting diagram. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianInitialRestriction`](Matrices/GaussianInitialRestriction.lean) | Matrix bounds | Theorem `initial_gain` preserves the matrix estimate after restricting the source by an isometry on the first edge. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranch`](Fillings/GaussianFillingBranch.lean) | Selected minors | Theorem `embedding_gram` proves orthonormality of the columns obtained by extending increasing fillings with the last label. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchDiagram`](Fillings/GaussianFillingBranchDiagram.lean) | Selected minors | Theorem `lower_gram` constructs the isometry for a masked drop from a fitting diagram of positive dimensions. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianScaledAdjoint`](Matrices/GaussianScaledAdjoint.lean) | Matrix bounds | Theorem `squaredGain_adjoint_ceiling` bounds a scaled adjoint of an isometry by a rounded rational allowance. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianMatrixSumCongruence`](Matrices/GaussianMatrixSumCongruence.lean) | Matrix sums | Theorems `matrixSum_congr` and `scaledBody_congr` give equality of rectangular tables when the summands or their scalar weights agree throughout the range. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBlockPermutation`](Fillings/GaussianFillingBlockPermutation.lean) | Selected minors | Theorems `coordinate_invAll`, `forward_coordinate` and `backward_coordinate` permute the matrix blocks while preserving both entry indices. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingCoordinateCount`](Fillings/GaussianFillingCoordinateCount.lean) | Selected minors | Theorems `coordinateCount_le` and `dimensions_of_assignment` bound all matrix coordinates and all assigned dimensions by the given block bounds. |
