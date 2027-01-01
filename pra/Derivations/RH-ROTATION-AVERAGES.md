@@ -4873,6 +4873,15 @@ or `H = 0`. Taking `q` to be the program's response precision gives
 under this coordinate bound. Establishing the bound for the arithmetic
 observations remains open.
 
+**Packing an exact response.** A
+[column program](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPackedColumns.lean)
+can store a coordinate for each label in a common packet at each
+support index and row. For any positive common denominator the
+[observation reader](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPackedResponse.lean)
+then recovers its canonical columns exactly. The program must be
+specified independently of the packet it constructs. This readback
+alone gives no bound on the mixed traces of the scaled entries.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

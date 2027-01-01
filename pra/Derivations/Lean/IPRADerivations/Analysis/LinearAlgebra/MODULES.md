@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,706 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,707 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1063,6 +1063,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchTop`](Fillings/GaussianFillingBranchTop.lean) | Fillings | Theorems `restriction_top` and `restriction_witness` compute the initial coordinate after restriction and specialize it to the denominator multiplier. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianColumnResidual`](Matrices/GaussianColumnResidual.lean) | Matrix operations | Theorems `exact_close` and `column` give a zero error witness for an exact column and transfer an energy bound to a nearby column. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianColumnError`](Matrices/GaussianColumnError.lean) | Matrix operations | Theorems `product_at` and `product_close` propagate a uniform error on two selected columns through a common rectangular matrix with a precision budget from the maximum entry norm. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianPackedColumns`](Matrices/GaussianPackedColumns.lean) | Matrix operations | Theorems `pack_at`, `packet_entry` and `recover` store columns for all labels at a common denominator and recover their canonical entries. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianOnesColumn`](Matrices/GaussianOnesColumn.lean) | Matrix operations | Theorems `ones_at` and `ones_frame` read the column of ones and compute its scalar Gram matrix. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianFixedSum`](Matrices/GaussianFixedSum.lean) | Matrix operations | Theorems `ones_product_at` and `fixed_sum` write the vector of row sums as a product and show that a common fixed space contains this sum. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianFixedTransport`](Matrices/GaussianFixedTransport.lean) | Matrix operations | Theorems `carries_target`, `carries_of_commute`, `fixed_transfer`, `carries_comp` and `carries_scale` propagate a fixed space through a rectangular matrix, a composition or a scalar multiple. |
