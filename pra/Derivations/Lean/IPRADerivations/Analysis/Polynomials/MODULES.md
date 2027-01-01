@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 621 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 624 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -35,6 +35,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicMatrixApproximation`](CompanionMatrices/RationalMonicMatrixApproximation.lean) | Monic quotients | Theorems `tracks_upto` and `loop_error` use bounded induction to compare the final polynomial iterate with a sampled column under a single root tolerance and local matrix errors. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicMatrixPaths`](CompanionMatrices/RationalMonicMatrixPaths.lean) | Monic quotients | Theorems `paths_length`, `paths_count` and `paths_at` tabulate final polynomial columns for a list of paths at each address. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicMatrixPathDemand`](CompanionMatrices/RationalMonicMatrixPathDemand.lean) | Monic quotients | Theorems `pathsDemand_pos` and `loop_le` combine the required root precisions over all addresses and paths. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalPolynomialRightAction`](CompanionMatrices/RationalPolynomialRightAction.lean) | Monic quotients | Theorems `rightAction_shape`, `rightAction_width` and `rightAction_cell` show that coefficientwise right multiplication by an integer matrix preserves the polynomial width and commutes with evaluation. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalPolynomialRightApproximation`](CompanionMatrices/RationalPolynomialRightApproximation.lean) | Monic quotients | Theorems `rightPrecision_pos` and `right_error` bound the precision needed before right multiplication by a constant integer matrix. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalPolynomialInitialRestriction`](CompanionMatrices/RationalPolynomialInitialRestriction.lean) | Monic quotients | Theorems `firstPrecision_pos` and `first_error` account for a change of initial space at step zero. Later steps retain their matrices and tolerances. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicProducts`](CompanionMatrices/RationalMonicProducts.lean) | Monic quotients | Theorems `product_at`, `budget_at` and `precision_at` multiply a list of polynomials by a common factor and sum the stage demands to cover every address. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicActionIntegerOrbit`](CompanionMatrices/RationalMonicActionIntegerOrbit.lean) | Companion matrices | Every power of the companion operator for an integral monic relation has integral entries. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicActionVanish`](CompanionMatrices/RationalMonicActionVanish.lean) | Companion matrices | Divisibility of the input coefficients passes to every entry of the multiplication matrix. |

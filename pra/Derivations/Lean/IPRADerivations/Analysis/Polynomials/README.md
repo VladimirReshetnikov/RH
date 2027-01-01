@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **1,153 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **1,156 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 ## Cyclotomic polynomials
 
@@ -527,7 +527,7 @@ give [overlap estimates](Translation/ChartOverlap.lean) at a half step and
 |---|---:|---|
 | `Annihilators/` | 4 | Polynomial annihilator constructions. |
 | `Coefficients/` | 24 | Finite norms, named coefficients, and coefficient operations/recursions. |
-| `CompanionMatrices/` | 202 | [Test the quotient domain in an arithmetic model](CompanionMatrices/RationalMonicModel.lean). [Clear a cyclic divisor with one small shift](CompanionMatrices/RationalMonicShiftDivisor.lean). [Estimate small powers of a prime power root in a monic quotient](CompanionMatrices/RationalMonicPrimePowerShifts.lean). Companion matrix constructions and bounds. |
+| `CompanionMatrices/` | 205 | [Test the quotient domain in an arithmetic model](CompanionMatrices/RationalMonicModel.lean). [Clear a cyclic divisor with one small shift](CompanionMatrices/RationalMonicShiftDivisor.lean). [Estimate small powers of a prime power root in a monic quotient](CompanionMatrices/RationalMonicPrimePowerShifts.lean). Companion matrix constructions and bounds. |
 | `Determinants/` | 30 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
 | `Division/` | 5 | Polynomial division with remainder. |
 | `Elimination/` | 46 | Bivariate Gaussian/rational elimination, Vandermonde, and superelliptic elimination. |

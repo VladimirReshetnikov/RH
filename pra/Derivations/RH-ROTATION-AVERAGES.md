@@ -5137,6 +5137,20 @@ approximation compares each supplied polynomial matrix with the sampled
 matrix on its edge. Constructing these matrices uniformly and proving
 the fixed tests are still open.
 
+**Square quadrature matrices.** The [transition program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftQuadrature.lean)
+reads a square matrix followed by a fixed diagram inclusion. At step
+zero it also applies the initial filling column. Both right factors
+have integer entries, so [multiplying the coefficients](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalPolynomialRightAction.lean)
+commutes with evaluation. The [error estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftEdgeRestriction.lean)
+works back from the required precision through the initial column
+when present, then through the inclusion.
+
+The [square criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySquarePlans.lean)
+computes the rectangular matrices before pricing the paths and choosing
+the common mesh. It still requires square polynomials that approximate
+the sampled operators across generator labels, valid shifts, weights and
+address labels, and the fixed determinant tests.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,710 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,712 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -863,6 +863,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingExtension`](Fillings/GaussianFillingExtension.lean) | Selected minors | Theorem `embedded_at` inserts initial selectors and copies the original increasing selectors into the enlarged diagram. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingIsometry`](Fillings/GaussianFillingIsometry.lean) | Selected minors | Theorems `inclusion_gram` and `squaredGain_inclusion` treat arbitrary lists of extensions and unitary component matrices. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingEmbedding`](Fillings/GaussianFillingEmbedding.lean) | Selected minors | Theorems `embedding_gram` and `embedding_gain` give an explicit isometry between the two retained filling spaces. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingEmbeddingIntegral`](Fillings/GaussianFillingEmbeddingIntegral.lean) | Selected minors | Theorem `embedding_integer` proves integrality of every entry of a compatible filling inclusion. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingRestriction`](Fillings/GaussianFillingRestriction.lean) | Selected minors | Theorem `operator_restriction` computes the product with an identity action on any list of valid inputs. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingEmbeddedAction`](Fillings/GaussianFillingEmbeddedAction.lean) | Selected minors | Theorem `operator_embedding` computes the rectangular action directly on extended input fillings. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingEmbeddedColumns`](Fillings/GaussianFillingEmbeddedColumns.lean) | Selected minors | Theorems `embedded_selection` and `embedded_matrix_eq` show that the extended fillings use only columns below the source dimension. |
@@ -1066,6 +1067,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/GaussianColumnResidual`](Matrices/GaussianColumnResidual.lean) | Matrix operations | Theorems `exact_close` and `column` give a zero error witness for an exact column and transfer an energy bound to a nearby column. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianColumnError`](Matrices/GaussianColumnError.lean) | Matrix operations | Theorems `product_at` and `product_close` propagate a uniform error on two selected columns through a common rectangular matrix with a precision budget from the maximum entry norm. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianColumnPerturbation`](Matrices/GaussianColumnPerturbation.lean) | Matrix operations | Theorems `perturb_close` and `perturb_of_columns` control a matrix product when both factors change, using entry bounds for the original matrix and column. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRightProductError`](Matrices/GaussianRightProductError.lean) | Matrix operations | Theorems `right_product_close` and `right_product_close_ext` bound the error after multiplying two nearby rectangular matrices on the right by the same matrix. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianPackedColumns`](Matrices/GaussianPackedColumns.lean) | Matrix operations | Theorems `pack_at`, `packet_entry` and `recover` store columns for all labels at a common denominator and recover their canonical entries. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianOnesColumn`](Matrices/GaussianOnesColumn.lean) | Matrix operations | Theorems `ones_at` and `ones_frame` read the column of ones and compute its scalar Gram matrix. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianFixedSum`](Matrices/GaussianFixedSum.lean) | Matrix operations | Theorems `ones_product_at` and `fixed_sum` write the vector of row sums as a product and show that a common fixed space contains this sum. |
