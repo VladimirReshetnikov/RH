@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFrameRows
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianSummandLift
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianFrameRows
 
 /-! Reindex a Gaussian sum when the permutation and the two
 summands have separate data. This allows the permutation
@@ -36,8 +38,7 @@ private def first (t : PTm 2) : PTm 2 := inst2 t (var 0) (fstT (var 1))
 
 private theorem first_at (t : PTm 2) (i x z : PTm n) :
     Γ ⊢[PRAAx] inst2 (first t) i (pairT x z) ≐ inst2 t i x := by
-  ipra_eval [first]
-  exact congrInst2 t (.eqRefl _) (fst_pair _ _)
+  ipra_eval! [first]
 
 private theorem lift_range (f : PTm 2) (M x z : PTm n) (h : Γ ⊢[PRAAx] boundedRange f M z) :
     Γ ⊢[PRAAx] boundedRange (liftBody f) M (pairT x z) := by

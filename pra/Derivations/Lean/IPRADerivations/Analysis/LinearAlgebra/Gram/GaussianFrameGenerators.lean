@@ -1,5 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFrameAction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectionOnto
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianFrameAction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorImage
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalProperSpanWitness
 
 /-! Compute the projection from any finite generating matrix.
@@ -60,7 +62,7 @@ theorem generator (A M N i j : PTm n) (hA : Γ ⊢[PRAAx] shape A M N)
 
 theorem projection (A M N : PTm n) (hA : Γ ⊢[PRAAx] shape A M N) :
     Γ ⊢[PRAAx] orthogonal (onto A M N) M :=
-  of_frame _ _ _ (frame_shape _ _ _) (frame_rank _ _ _ hA)
+  SpreadProjectionPairing.of_onto A M N hA
 
 theorem trace (A M N : PTm n) (hA : Γ ⊢[PRAAx] shape A M N) :
     Γ ⊢[PRAAx] SpreadMatrixTrace.tr (onto A M N) M ≐ GaussianRationalNaturalScale.naturalPoint (rank A M N) :=

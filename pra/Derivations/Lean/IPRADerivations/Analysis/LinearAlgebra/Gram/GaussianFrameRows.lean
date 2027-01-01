@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDiagonalLevel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectionPairing
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalPermutationSum
 
 /-! Move the rows of a rectangular matrix by a finite map.
 Precomposing rows with a bounded map commutes with every

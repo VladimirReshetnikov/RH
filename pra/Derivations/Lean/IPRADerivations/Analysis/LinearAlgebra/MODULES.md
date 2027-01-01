@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,476 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,485 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -870,6 +870,15 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchDiagram`](Fillings/GaussianFillingBranchDiagram.lean) | Selected minors | Theorem `lower_gram` constructs the isometry for a masked drop from a fitting diagram of positive dimensions. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingInterlacing`](Fillings/GaussianFillingInterlacing.lean) | Selected minors | Theorems `mask_at` and `lower_eq` recover the second diagram from interlaced profiles by marking exactly the shorter columns. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianScaledAdjoint`](Matrices/GaussianScaledAdjoint.lean) | Matrix bounds | Theorem `squaredGain_adjoint_ceiling` bounds a scaled adjoint of an isometry by a rounded rational allowance. |
+| [`Analysis/LinearAlgebra/Gram/SpreadProjectionOnto`](Gram/SpreadProjectionOnto.lean) | Orthogonal projections | Theorem `of_onto` proves orthogonality of the projection onto the column span, allowing dependent generators and rank zero. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianProjectionGain`](Matrices/GaussianProjectionGain.lean) | Matrix bounds | Theorems `squaredGain_left_projection` and `squaredGain_left_onto` show that projecting the output onto a column span preserves a squared gain bound. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianProjectionScale`](Matrices/GaussianProjectionScale.lean) | Matrix bounds | Theorems `signedScale_norm` and `squaredGain_projected_adjoint_exact` bound the adjoint of an isometry followed by projection, integral scaling and a signed Gaussian factor. |
+| [`Analysis/LinearAlgebra/Gram/GaussianFrameRows`](Gram/GaussianFrameRows.lean) | Gaussian frames | Moving matrix rows along a bounded finite map commutes with right multiplication. |
+| [`Analysis/LinearAlgebra/Gram/GaussianFrameReindex`](Gram/GaussianFrameReindex.lean) | Gaussian frames | Reindex Gaussian sums with separate data for the permutation and each summand. |
+| [`Analysis/LinearAlgebra/Gram/GaussianFrameSpan`](Gram/GaussianFrameSpan.lean) | Gaussian frames | Pass stability from generating columns to their linear combinations and the frame projection. |
+| [`Analysis/LinearAlgebra/Gram/GaussianFrameAction`](Gram/GaussianFrameAction.lean) | Gaussian frames | A self-adjoint projection is invariant under simultaneous row and column permutation if both directions preserve its range. |
+| [`Analysis/LinearAlgebra/Gram/GaussianFrameGenerators`](Gram/GaussianFrameGenerators.lean) | Gaussian frames | The projection from pivot coordinates fixes all the generators and has trace equal to the computed rank. |
+| [`Analysis/LinearAlgebra/Gram/GaussianFrameColumn`](Gram/GaussianFrameColumn.lean) | Gaussian frames | A column matching an original canonical generator is fixed by the computed projection. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianMatrixSumCongruence`](Matrices/GaussianMatrixSumCongruence.lean) | Matrix sums | Theorems `matrixSum_congr` and `scaledBody_congr` give equality of rectangular tables when the summands or their scalar weights agree throughout the range. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBlockPermutation`](Fillings/GaussianFillingBlockPermutation.lean) | Selected minors | Theorems `coordinate_invAll`, `forward_coordinate` and `backward_coordinate` permute the matrix blocks while preserving both entry indices. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingCoordinateCount`](Fillings/GaussianFillingCoordinateCount.lean) | Selected minors | Theorems `coordinateCount_le` and `dimensions_of_assignment` bound all matrix coordinates and all assigned dimensions by the given block bounds. |

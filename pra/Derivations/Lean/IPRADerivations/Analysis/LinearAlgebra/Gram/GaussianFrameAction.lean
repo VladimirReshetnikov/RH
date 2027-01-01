@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFrameSpan
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianFrameSpan
 
 /-! A self-adjoint projection that fixes the translates of
 its columns by a permutation and its inverse commutes

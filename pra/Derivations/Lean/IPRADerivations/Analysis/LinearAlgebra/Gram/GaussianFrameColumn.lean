@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFrameGenerators
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianFrameGenerators
 
 /-! Check a translated column by finding it among the
 original generators. The index may depend on the

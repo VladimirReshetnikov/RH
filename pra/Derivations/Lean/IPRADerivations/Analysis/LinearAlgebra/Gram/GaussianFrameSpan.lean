@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFrameReindex
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianFrameReindex
 
 /-! Test stability on the generating columns. Once the
 projection fixes their translates, it also fixes the

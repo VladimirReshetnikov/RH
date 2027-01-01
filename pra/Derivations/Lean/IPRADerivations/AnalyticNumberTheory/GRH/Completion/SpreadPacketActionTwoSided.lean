@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPacketActionLevels
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFrameReindex
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianFrameReindex
 
 /-! Recover the full permutation contract for a pair of residual groups. Both directions will be needed when averaging a level kernel over the address group. -/
 

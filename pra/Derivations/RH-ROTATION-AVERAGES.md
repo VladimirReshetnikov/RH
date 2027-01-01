@@ -4339,6 +4339,21 @@ the entrywise comparison. Applying it to the intended kernel
 still requires the correct sign at each embedding, the integral
 branching identity, and the estimate for the sampled chain.
 
+**Projection onto a generated subspace.** The
+[projection from a pivot frame](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadProjectionOnto.lean)
+is orthogonal even for dependent generators or rank zero. Its
+[action on generating columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianFrameGenerators.lean)
+and [invariance under permutations](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianFrameAction.lean)
+are now in the general linear algebra library.
+[Left projection](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianProjectionGain.lean)
+does not increase the squared gain. For a matrix $U$ with
+$U^*U=I$, a projection $P$ onto a given column span, an integer
+$c$ with $c^2\le C$, and $|z|^2=1/Y$, the
+[scaled estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianProjectionScale.lean)
+bounds $zcPU^*$ by the rounded budget for $C/Y$ in squared gain.
+The bound works for either sign. It does not identify the
+generated subspace or prove integrality of this map.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

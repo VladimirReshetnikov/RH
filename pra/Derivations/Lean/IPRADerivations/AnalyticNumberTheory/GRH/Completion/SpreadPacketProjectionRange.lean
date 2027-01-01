@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFrameGenerators
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianFrameGenerators
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPacketActionStable
 
 /-! Project onto the columns of the packet sum. Duplicate generators contribute no extra dimension. The projection fixes the original columns entry by entry. -/

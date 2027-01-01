@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFrameColumn
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDiagonalLevel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianFrameColumn
 
 /-! Generate the two-sided ideal of a list of functions on
 the split group. The column numbered (tG+u)G+v evaluates
