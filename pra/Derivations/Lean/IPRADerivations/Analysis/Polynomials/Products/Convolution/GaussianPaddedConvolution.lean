@@ -1,5 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPivotSum
+import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationalDegreeConvolution
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalZeroTail
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Ascending coefficients of the Gaussian product, including degrees
 outside its horizon. Both factor readers pad by zero, so the sum has
@@ -21,9 +24,6 @@ open GaussianRationalLowCoefficientConvolution
     getP getQ getN getM getE)
 open GaussianRationalPolynomialProduct (product subst_product)
 open GaussianRationalFiniteSum (sum subst_sum)
-open SourceCoefficientReductionIntegralCoefficients (prefixIntegral subst_prefixIntegral prefix_integral_at)
-open SourceCoefficientReductionIntegerReading
-  (integral subst_integral integral_zero integral_mul integral_congr)
 open RetainedGaussianZeroTail (sum_without_zero_tail zeroTail)
 open private degreeBody degree_body_at term_inside term_after from
   IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationalDegreeConvolution
@@ -96,6 +96,7 @@ theorem product_padded_convolution (A B d e l : PTm n) :
     exact outside_split _ _ _ _ _ _ outside (Order.le_of_lt_succ hi)
   · exact (product_exponent_at_degree _ _ _ _ _ inside).eqTrans (degree_to_padded _ _ _ _ _)
 
+#print axioms subst_paddedConvolutionTerm
 #print axioms padded_convolution_body_at
 #print axioms degree_to_padded
 #print axioms product_padded_convolution

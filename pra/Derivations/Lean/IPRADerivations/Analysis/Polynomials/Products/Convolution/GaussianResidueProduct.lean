@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSparseCoefficientConvolution
+import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianPaddedConvolution
+import IPRADerivations.Analysis.Polynomials.Products.GaussianIntegralProduct
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianResidueSum
 
 /-! Read a product coefficient by its finite ascending convolution
 modulo q. Only the source coefficients within the two declared
@@ -12,17 +14,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qzero qmul subst_qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
-open GaussianRationalDegreeConvolution (degreeConvolution product_exponent_at_degree)
 open GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient subst_exponentCoefficient exponent_inside exponent_outside data subst_data
-    getP getQ getN getM getE)
-open GaussianRationalPolynomialProduct (product subst_product)
-open GaussianRationalFiniteSum (sum subst_sum)
-open SourceCoefficientReductionIntegralCoefficients (prefixIntegral subst_prefixIntegral prefix_integral_at)
-open SourceCoefficientReductionIntegerReading
-  (integral subst_integral integral_zero integral_mul integral_congr)
+  (exponentCoefficient subst_exponentCoefficient data subst_data getP getQ getN getM getE)
+open GaussianRationalPolynomialProduct (product)
+open SourceCoefficientReductionIntegralCoefficients (prefixIntegral subst_prefixIntegral)
+open SourceCoefficientReductionIntegerReading (integral subst_integral integral_mul)
+
+export LeanProofs.IPRA.Analysis.GaussianIntegralProduct (prefix_integral_all product_prefix_integral)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -42,12 +40,6 @@ theorem lift_convolution_body_at (q A B d e l i : PTm n) :
       integerLift q (exponentCoefficient A d i) * integerLift q (exponentCoefficient B e (monus l i)) := by
   change Γ ⊢[PRAAx] _ ≐ liftConvolutionTerm q A B d e l i
   ipra_eval [liftConvolutionBody,liftConvolutionData,subst_liftConvolutionTerm,data,getP,getQ,getN,getM,getE]
-
-theorem prefix_integral_all (A d i : PTm n) (ha : Γ ⊢[PRAAx] prefixIntegral A d) :
-    Γ ⊢[PRAAx] integral (exponentCoefficient A d i) := by
-  ipra_cases (lt_or_le d i) as [outside,inside] with [ha]
-  · exact integral_congr (exponent_outside _ _ _ outside).eqSymm integral_zero
-  · exact prefix_integral_at _ _ _ ha (Order.lt_succ_of_le inside)
 
 private theorem lift_product_pair (q A B d e l i : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (ha : Γ ⊢[PRAAx] prefixIntegral A d) (hb : Γ ⊢[PRAAx] prefixIntegral B e) :
@@ -76,13 +68,8 @@ theorem lift_product_coefficient (q A B d e l : PTm n) (hq : Γ ⊢[PRAAx] le on
       rem (ap2 (sumF liftConvolutionBody) (succ l) (liftConvolutionData q A B d e l)) q :=
   (lift_product_integral q A B d e l hq ha hb).andE₂
 
-theorem product_prefix_integral (A B d e : PTm n)
-    (ha : Γ ⊢[PRAAx] prefixIntegral A d) (hb : Γ ⊢[PRAAx] prefixIntegral B e) :
-    Γ ⊢[PRAAx] prefixIntegral (product A B d e) (d+e) := by
-  unfold prefixIntegral
-  ipra_enter [_hi] with [ha,hb] using [subst_prefixIntegral,subst_product]
-  exact (lift_product_integral one _ _ _ _ _ (le_refl one) ha hb).andE₁
-
+#print axioms subst_liftConvolutionData
+#print axioms subst_liftConvolutionTerm
 #print axioms lift_convolution_body_at
 #print axioms prefix_integral_all
 #print axioms lift_product_integral

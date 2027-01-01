@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,626 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,633 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -990,6 +990,13 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingTrimDenominator`](Fillings/GaussianFillingTrimDenominator.lean) | Fillings | Theorem `trim_denominator` bounds a positive denominator of the original branching projection by the size of the trimmed target alone. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingShortDrop`](Fillings/GaussianFillingShortDrop.lean) | Fillings | Theorems `short_column` and `shortDrop_of_rows` convert interlacing with tight initial rows in every group into the strict drop of each short positive column. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingTrimDegree`](Fillings/GaussianFillingTrimDegree.lean) | Fillings | Theorem `trim_degree_le` bounds the degree after trimming a block diagram by the number of groups times the sum of their common remaining row profile. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianPolynomialMatrixColumn`](Matrices/GaussianPolynomialMatrixColumn.lean) | Matrix operations | Theorems `coefficients_integer` and `evaluate_column` give an integral coefficient matrix for the action of an integral polynomial matrix on a fixed integral column. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianPolynomialMatrixScale`](Matrices/GaussianPolynomialMatrixScale.lean) | Matrix operations | Theorems `scale_integral` and `scale_value` multiply a rectangular matrix of polynomial buffers by a scalar polynomial. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianShiftedPowerColumns`](Matrices/GaussianShiftedPowerColumns.lean) | Matrix operations | Theorems `shifted_coefficients` and `integerRect_of_shiftedAway` recover a coefficient matrix after multiplying its evaluations by a power and comparing away from zero. |
+| [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianCofactorPowers`](Determinants/Expansions/GaussianCofactorPowers.lean) | Determinants | Theorem `product_of_signed_powers` combines powers of one point and cofactor signs by summing their exponents. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingClearingPower`](Fillings/GaussianFillingClearingPower.lean) | Fillings | Theorems `clearingProduct_power` and `multiplierProduct_power` give exact monomials on the grouped power curve for the clearing factor and signed multiplier. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchPolynomial`](Fillings/GaussianFillingBranchPolynomial.lean) | Fillings | Theorems `branch_poly_integral` and `branch_poly_value` represent the transformed entries by polynomials with integer coefficients even at a vanishing pivot. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianPolynomialMinorSelection`](Fillings/GaussianPolynomialMinorSelection.lean) | Fillings | Theorems `minor_integral` and `minor_value` select arbitrary rows and columns of a polynomial matrix and relate the determinant to the scalar minor after evaluation. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingActionGrid`](Fillings/TerminalFillingActionGrid.lean) | Filling polynomials | Derives the scalar grid expansion from the actual Cauchy–Binet column actions, their ranges and their matching factor codes. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingCoefficientReading`](Fillings/TerminalFillingCoefficientReading.lean) | Filling polynomials | Reads the literal coefficient table in increasing degree order, including every zero beyond a filling buffer. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingDeterminantReading`](Fillings/TerminalFillingDeterminantReading.lean) | Filling polynomials | Reads the original coded coefficient table as the Kronecker specialization of actual products of variable minors, and transfers independence to its rows. |

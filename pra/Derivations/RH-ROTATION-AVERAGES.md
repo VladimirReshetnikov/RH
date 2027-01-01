@@ -4602,6 +4602,26 @@ use this same $c$. The next step is to transfer integrality to
 the source coefficients, including the effect of vanishing pivots.
 Identifying the signed normalization at the embeddings also remains.
 
+**Recovering coefficients after a monomial shift.** On the grouped
+power curve every pivot is a power of the parameter $z$. The
+[clearing and multiplier products](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingClearingPower.lean)
+are $z^a$ and $(-1)^s z^b$ respectively, with explicitly summed
+exponents. In the transformed matrices the first column consists
+of powers of $z$. Each other entry is a
+[difference of two powers](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchPolynomial.lean).
+The [selected minors](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianPolynomialMinorSelection.lean)
+therefore have integer coefficients.
+
+Let $v_r(z)=(1,z,\ldots,z^{r-1})^t$. Suppose $X$ and $Y$ have
+$r$ and $s$ columns respectively, and $z^a Xv_r(z)=Yv_s(z)$
+for every nonzero canonical $z$. Comparing the two matrices
+after inserting zero columns at a common width gives
+[coefficient equality after the shift](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianShiftedPowerColumns.lean).
+Thus canonical $X$ has integer entries whenever $Y$ does. To
+apply this to the restriction, assemble the products of minors
+and the signed monomial as an integral polynomial matrix and
+[apply it to the cleared seed](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPolynomialMatrixColumn.lean).
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

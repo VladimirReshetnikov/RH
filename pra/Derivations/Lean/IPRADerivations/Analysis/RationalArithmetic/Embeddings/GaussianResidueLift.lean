@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPivotColumn
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianIntegerReading
+import IPRADerivations.Core.Division
 
 /-! Reading the integral coefficients of the Gaussian polynomial compiler modulo q respects addition and multiplication. Use equality up to multiples of q, so the two input representations need not be normalized alike. -/
 
@@ -10,17 +11,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qzero qadd qmul qadd_canonical qmul_canonical)
+open GaussianRationalHorner (qadd qmul qadd_canonical qmul_canonical)
 open GaussianRationalSyntheticCoefficientValues
   (qadd_recode_left qadd_recode_right qmul_recode_left qmul_recode_right)
-open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qadd_congr qmul_congr)
-open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
-open SourceCoefficientReductionSignedScalar (signed signed_add signed_mul signed_neg signed_zero signed_one)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
+open GaussianTranslatedNonconstant (recode recode_eq)
+open SourceCoefficientReductionSignedScalar (signed signed_add signed_mul)
 open SourceCoefficientReductionIntegerReading
-  (integerPos integerNeg subst_integerPos subst_integerNeg integral subst_integral integer_parts_of_reading)
-open SourceCoefficientReductionIntegralCoefficients (integral_sum)
+  (integerPos integerNeg subst_integerPos subst_integerNeg integral integer_parts_of_reading)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+def integerLift (q z : PTm n) := integerPos z + monus q one * integerNeg z
+ipra_subst integerLift
 
 theorem same_modulus (q x y u v : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (h : Γ ⊢[PRAAx] x+q*u ≐ y+q*v) :
@@ -60,6 +63,7 @@ theorem lift_mul (q a b : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   ipra_lc 𝔞 (monus q one*integerNeg a*integerNeg b)*natEq (eq_add_of_le hq) -
     𝔞 (integerNeg a*integerNeg b)*natEq (eq_add_of_le hq)
 
+#print axioms subst_integerLift
 #print axioms same_modulus
 #print axioms lift_reading
 #print axioms lift_add

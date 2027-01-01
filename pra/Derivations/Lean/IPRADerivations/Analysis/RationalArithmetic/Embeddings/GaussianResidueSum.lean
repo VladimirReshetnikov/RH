@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPivotRing
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianResidueLift
+import IPRADerivations.Core.InductTactics
 
 /-! Sum integral Gaussian coefficients and their residue representatives in parallel. Equality of the reductions is preserved even when signed contributions cancel. -/
 
@@ -10,16 +11,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qzero qadd qmul qadd_canonical qmul_canonical)
-open GaussianRationalSyntheticCoefficientValues
-  (qadd_recode_left qadd_recode_right qmul_recode_left qmul_recode_right)
-open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qadd_congr qmul_congr)
-open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
-open SourceCoefficientReductionSignedScalar (signed signed_add signed_mul signed_neg signed_zero signed_one)
+open GaussianRationalHorner (qzero)
+open GaussianRationalSyntheticDivision (qzero_canonical)
+open GaussianTranslatedNonconstant (recode_eq)
+open SourceCoefficientReductionSignedScalar (signed_zero)
 open SourceCoefficientReductionIntegerReading
-  (integerPos integerNeg subst_integerPos subst_integerNeg integral subst_integral integer_parts_of_reading)
-open SourceCoefficientReductionIntegralCoefficients (integral_sum)
-open SourceCoefficientReductionIntegerReading (integral_add integral_zero)
+  (integral subst_integral integer_parts_of_reading integral_add integral_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -50,9 +47,10 @@ theorem lift_sum (f g : PTm 2) (q N x y : PTm n)
     ipra_rw [GaussianRationalFiniteSum.sum_succ,sum_succ'] using [subst_integral,subst_integerLift]
     refine .andI (integral_add _ _ ih.andE₁ term.andE₁) ?_
     exact (lift_add _ _ _ hq ih.andE₁ term.andE₁).eqTrans
-      (rem_add_congr (Common.pos_of_one_le hq) ih.andE₂ term.andE₂)
+      (Division.rem_add_congr_all ih.andE₂ term.andE₂)
 
 #print axioms integer_lift_zero
+#print axioms subst_liftedTerms
 #print axioms lift_sum
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame

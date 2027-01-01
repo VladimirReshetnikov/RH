@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPivotSum
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianResidueSum
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPivotColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMonomialSpacing
 
 /-! The two determinant programs use the same signed words. Identify the reduction of the Gaussian coefficient sum with the address sum at the lifted modulus, including cancellations. -/

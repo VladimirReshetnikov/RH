@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianResidueLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPivotSearch
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionPivotIdentity
 
@@ -16,8 +17,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open SourceCoefficientReductionSignedScalar (signed_one signed_zero)
-open SourceCoefficientReductionIntegerReading (integerPos integerNeg subst_integerPos subst_integerNeg
-  integer_parts_of_reading)
+open SourceCoefficientReductionIntegerReading (integer_parts_of_reading)
 open SourceCoefficientReductionCertificate (pivotIdentity subst_pivotIdentity pivot_identity_at)
 open SourceCoefficientReductionTriangularIdentity (pivotsBelow)
 
@@ -35,9 +35,6 @@ theorem isolate_term (f : PTm 2) (N i x : PTm n) (hi : Γ ⊢[PRAAx] lt i N)
   ipra_cases (eq_or_ne (var 0) (Syn.shift i)) as [same,diff] with [h]
   · exact ((congrMul (eqb_of_eq same.eqSymm) (.eqRefl _)).eqTrans (one_mul _)).eqSymm
   · exact (h.impE diff).eqTrans (mul_eq_zero_of_left (eqb_of_ne (Order.ne_symm diff))).eqSymm
-
-def integerLift (q z : PTm n) := integerPos z + monus q one * integerNeg z
-ipra_subst integerLift
 
 def comboTerm (q A B j t : PTm n) :=
   rem (entry A t) q * integerLift q (cell B t j)

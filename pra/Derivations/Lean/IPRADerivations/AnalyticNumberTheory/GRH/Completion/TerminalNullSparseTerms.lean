@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSparseRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSparseCoefficient
+import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianResidueProduct
 
 /-! Compare the contribution of a single translated polynomial with its corresponding term of the signed convolution. Terms with offsets above the requested degree vanish. -/
 
