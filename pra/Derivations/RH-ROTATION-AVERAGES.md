@@ -3879,8 +3879,8 @@ is at most R(A/B)² for the same R ≥ 0 throughout, the
 has squared gain at most R(H^J + 2⁻ᵏ)². The
 [rectangular sum estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMatrixSumRadius.lean)
 retains the common density and mesh factor, including a possible
-zero value. This still requires the local operator estimate and
-identification of the computed matrix with the intended jet.
+zero value. The local estimate for the filling action is given below.
+Identifying the computed matrix with the intended jet remains open.
 
 **A rational rotation on two columns.** Let p be the real part of
 their inner product and h the difference of their squared lengths.
@@ -4042,6 +4042,26 @@ At this degree the [same scalar multiplier](Lean/IPRADerivations/Analysis/Linear
 approximates exp(−S/(2Q)) to 2⁻ᵖ, with the usual additional
 allowance for evaluating the target name. The two rational factors
 each use [two extra precision bits](Lean/IPRADerivations/Analysis/Euler/Integration/Decay/GaussianEulerProductCut.lean).
+
+**From the signed points to a weighted matrix.** An in-range
+[right inverse](Lean/IPRADerivations/Combinatorics/WeightedTests/PermutationInverse.lean)
+suffices for the permutation of the complex coordinates. After
+conjugation and scaling by v/B, [splitting into group matrices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurCoordinateEnergy.lean)
+preserves the squared radius times |v/B|². If |v/B|² ≤ T/U, the
+[local tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianNodeGrid.lean)
+hold at every word. With J complex coordinates, H = 2(L+1), diagram
+degree e and row factorial product F, the [normalized sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianGridBound.lean)
+has squared gain at most F ((T/U)(1+1/L))ᵉ (Hᴶ + 2⁻ᵏ)².
+A [varying complex coefficient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianWeightedGrid.lean)
+of squared modulus at most P/Q adds a single factor P/Q. The theorem
+returns the numerator and denominator separately.
+
+The [edge price](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftOperatorPrice.lean)
+allows the diagram term divided by its denominator plus 2W⁵⁰.
+A logarithmic estimate at this price suffices for the matrix inequality
+in the translated response. It remains to identify the coefficient and
+map with the intended translated jet, handle its changing ranks, and
+pay for the factorials and the other factors at that price.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

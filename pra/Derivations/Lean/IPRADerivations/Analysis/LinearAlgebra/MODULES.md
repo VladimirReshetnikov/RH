@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,445 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,447 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -60,6 +60,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/GaussianMatrixSum`](Matrices/GaussianMatrixSum.lean) | Gaussian matrix sums | Theorems `matrixSum_at` and `matrixSum_succ_at` compute the entries of the sum of a rectangular family. Theorem `realified_matrixSum_succ` transports addition to the real matrix. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianMatrixSumGain`](Matrices/GaussianMatrixSumGain.lean) | Operator bounds | Theorem `realified_matrixSum` commutes realification with the whole sum. Theorem `squaredGain_matrixSum` bounds its squared gain by a common factor times the square of the sum of radii bound. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianMatrixScaleGain`](Matrices/GaussianMatrixScaleGain.lean) | Rectangular operators | Theorems `metricGram_matScale` and `squaredGain_matScale` multiply the real Gram matrix and the squared gain bound by the squared modulus of a common Gaussian factor. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianMatrixScaleBound`](Matrices/GaussianMatrixScaleBound.lean) | Rectangular operators | Theorems `squaredGain_matScale_bound` and `squaredGain_scaledBody` multiply an operator bound by a squared modulus bound for a varying complex coefficient. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianOperatorLogarithm`](Matrices/GaussianOperatorLogarithm.lean) | Rectangular operators | Theorem `squaredGain_ceiling` converts a logarithmic price for a rational squared gain to the corresponding exponential ceiling. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianMatrixSumRadius`](Matrices/GaussianMatrixSumRadius.lean) | Rectangular operators | Theorem `squaredGain_scaledSum` applies a bound on the normalized sum of the scalar radii to the normalized matrix sum without a division or a nonvanishing condition. |
 | [`Analysis/LinearAlgebra/Matrices/RationalScalarRing`](Matrices/RationalScalarRing.lean) | Rational arithmetic | Theorem `derive` turns equalities in the ring of rational codes modulo provable equality into iPRA derivations. |
 | [`Analysis/LinearAlgebra/Matrices/RationalScalarOrder`](Matrices/RationalScalarOrder.lean) | Rational arithmetic | Theorems `deriveLE` and `derivePos` transfer comparisons and positivity back to the object language. The scalar normalization tactic translates arithmetic into the quotient ring. |

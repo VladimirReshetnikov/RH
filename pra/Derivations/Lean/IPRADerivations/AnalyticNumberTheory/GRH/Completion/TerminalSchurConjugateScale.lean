@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSchurGaussianSignedNodes
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
-import IPRADerivations.Analysis.RationalArithmetic.Powers.PowerSums
+import IPRADerivations.Combinatorics.NaturalReindex
+import IPRADerivations.Combinatorics.WeightedTests.PermutationInverse
 
 /-! The conjugated polynomial in the Weil jet is evaluated at a common
 complex scalar times the conjugated, permuted signed quadrature node.
@@ -21,7 +21,10 @@ open GaussianRationalMetric (qnormSq qnormSq_represents)
 open GaussianRationalReciprocal (conjugate norm_conjugate subst_conjugate)
 open TerminalSchurGaussianSignedNodes
   (coordinateCode denominator complexSquare complexSquareBody step axisSquareBody code_square)
-open PowerSums (mulParam inst2_mulParam sum_mul_param)
+open LeanProofs.IPRA.Combinatorics.FiniteRetraction (embeds natural_sum)
+open LeanProofs.IPRA.PairedSum (scaleB scale_at sum_scale)
+open private complex_at from
+  IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSchurGaussianSignedNodes
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -67,8 +70,6 @@ theorem squared_point (v B i E z : PTm n) (hB : Γ ⊢[PRAAx] le one B)
 def scaledSquareBody (σ : PTm 2) : PTm 2 :=
   normSq (scaledCode (fstT (var 1)) σ (sndT (var 1)))
 
-abbrev sourceSquareBody : PTm 2 := complexSquare (var 0) (sndT (var 1))
-
 private theorem scaled_square_at (σ : PTm 2) (v z i : PTm n) :
     Γ ⊢[PRAAx] inst2 (scaledSquareBody σ) i (pairT v z) ≐
       normSq (scaledCode v (inst2 σ i (pairT v z)) z) := by
@@ -81,63 +82,32 @@ private theorem scaled_square_at (σ : PTm 2) (v z i : PTm n) :
 coordinates is the scalar's square times the original signed radius. -/
 theorem total (σ τ : PTm 2) (v z J : PTm n)
     (hz : Γ ⊢[PRAAx] le one (step z))
-    (range : Γ ⊢[PRAAx] Permutation.rangeAll σ J (pairT v z))
-    (inverse : Γ ⊢[PRAAx] Permutation.invAll σ τ J (pairT v z))
-    (returns : Γ ⊢[PRAAx] Permutation.retAll σ τ J (pairT v z)) :
+    (inverse : Γ ⊢[PRAAx] Permutation.invAll σ τ J (pairT v z)) :
     Γ ⊢[PRAAx] ap2 (sumF (scaledSquareBody σ)) J (pairT v z) ≐
       normSq v*ap2 (sumF axisSquareBody) (two*J) z := by
-  let X := pairT v z
-  let F := Permutation.FS sourceSquareBody σ
-  let c : PTm 1 := normSq (fstT (var 0))
-  have at_scalar : Syn.subst ![X] c = normSq (fstT X) := by simp [c,subst_normSq]
-  have read_source {m : ℕ} {Δ : List (Fm PTm m)} (a b i : PTm m) :
-      Δ ⊢[PRAAx] inst2 sourceSquareBody i (pairT a b) ≐ complexSquare i b := by
-    simp only [sourceSquareBody,inst2,TerminalSchurGaussianSignedNodes.subst_complexSquare,subst_sndT,
-      Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-    ipra_congr (complexSquare (var 0) (var 1) : PTm 2) with [.eqRefl _,snd_pair a b]
-  have rows : Γ ⊢[PRAAx] ap2 (sumF (scaledSquareBody σ)) J X ≐ ap2 (sumF (mulParam c F)) J X := by
-    apply sum_congr_bounded
-    ipra_enter [hi] with [hz] using [X,TerminalSchurGaussianSignedNodes.subst_step,one]
-    let a := Syn.shift v
-    let b := Syn.shift z
-    let i : PTm (n+1) := var 0
-    let Δ := lt i (Syn.shift J) :: Γ.map Fm.shift
-    have hzs : Δ ⊢[PRAAx] le one (step b) := hz
-    change Δ ⊢[PRAAx] inst2 (scaledSquareBody σ) i (pairT a b) ≐ inst2 (mulParam c F) i (pairT a b)
-    rw [inst2_mulParam,Permutation.inst2_FS]
-    have eq : Syn.subst ![pairT a b] c = normSq (fstT (pairT a b)) := by simp [c,subst_normSq]
-    rw [eq]
-    have read := read_source (Δ := Δ) a b (inst2 σ i (pairT a b))
-    have factor : Δ ⊢[PRAAx] normSq (fstT (pairT a b)) ≐ normSq a := by
-      ipra_congr (normSq (var 0) : PTm 1) with [fst_pair a b]
-    exact (scaled_square_at σ a b i).eqTrans ((squared_code a _ b hzs).eqTrans
-      (congrMul factor read).eqSymm)
-  have factor : Γ ⊢[PRAAx] normSq (fstT X) ≐ normSq v := by
-    ipra_congr (normSq (var 0) : PTm 1) with [fst_pair v z]
-  have reindex := LeanProofs.IPRA.AnalyticNumberTheory.Totatives.sum_perm (f := sourceSquareBody) range inverse returns
-  have read : Γ ⊢[PRAAx] ap2 (sumF sourceSquareBody) J X ≐ ap2 (sumF complexSquareBody) J z := by
-    apply sum_congr_bounded
-    ipra_enter [_hi]
-    simpa only [X,Syn.shift,subst_pairT,complexSquareBody,inst2,TerminalSchurGaussianSignedNodes.subst_complexSquare,
-      Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using
-      (read_source (Syn.shift v) (Syn.shift z) (var 0))
-  have scaled := sum_mul_param (Γ := Γ) c F J X
-  rw [at_scalar] at scaled
-  exact rows.eqTrans (scaled.eqTrans
-    (congrMul factor (reindex.eqTrans (read.eqTrans (TerminalSchurGaussianSignedNodes.total_square J z)))))
+  have range := Permutation.covers_of_invAll inverse
+  have returns := Permutation.retAll_of_invAll inverse
+  have embedding : Γ ⊢[PRAAx] embeds σ τ J J (pairT v z) :=
+    .allImpI (.andI range.allOpen.impOpen returns.allOpen.impOpen)
+  refine (natural_sum (scaledSquareBody σ) (scaleB complexSquareBody)
+    (pairT v z) (pairT (normSq v) z) embedding ?_).eqTrans
+      ((sum_scale _ _ _ _).eqTrans (congrMul (.eqRefl _) (TerminalSchurGaussianSignedNodes.total_square J z)))
+  ipra_enter [_hi] with [hz] using [TerminalSchurGaussianSignedNodes.subst_step,subst_normSq,one]
+  ipra_scope i sh Δ shifting [v,z]
+  refine (scaled_square_at σ v' z' i).eqTrans ((squared_code v' _ z' hz).eqTrans ?_)
+  rw [← complex_at]
+  exact (scale_at _ _ _ _).eqSymm
 
 /-- A cleared squared bound on the common scale gives the required
 ball bound for the polynomial argument, at the literal permuted node. -/
 theorem radius_guard (σ τ : PTm 2) (v z J B T S : PTm n)
     (hz : Γ ⊢[PRAAx] le one (step z))
-    (range : Γ ⊢[PRAAx] Permutation.rangeAll σ J (pairT v z))
     (inverse : Γ ⊢[PRAAx] Permutation.invAll σ τ J (pairT v z))
-    (returns : Γ ⊢[PRAAx] Permutation.retAll σ τ J (pairT v z))
     (scalar : Γ ⊢[PRAAx] le (normSq v*S) (T*(B*B))) :
     let R := ap2 (sumF axisSquareBody) (two*J) z
     Γ ⊢[PRAAx] le (ap2 (sumF (scaledSquareBody σ)) J (pairT v z)*S) (T*R*(B*B)) := by
   intro R
-  have read := total σ τ v z J hz range inverse returns
+  have read := total σ τ v z J hz inverse
   have cleared := mul_le_mul_right R scalar
   refine le_congr ?_ (by ipra_ring) cleared
   exact (by ipra_ring : Γ ⊢[PRAAx] (normSq v*S)*R ≐ (normSq v*R)*S).eqTrans
