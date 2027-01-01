@@ -4916,6 +4916,43 @@ and lists realizing the arithmetic data and satisfying both
 one-sided estimates. The rank and nonvanishing conditions on
 the corrected determinant also need separate proofs.
 
+**Fixing the determinant before sampling.** The price can depend on
+the denominator of a power of the determinant. To avoid requiring that
+denominator when choosing the root mesh, compute the determinant from
+the two lists on each side, their addresses and the group coefficients.
+
+For a rational constant the mixed moments are scalar multiples of
+the first trace column. The
+[Hankel calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/IntegerHankelConstantRecovery.lean)
+and [constant recovery](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalConstantRecovery.lean)
+identify the code using the companion moments alone. The
+[unit corrections](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceOneRecovery.lean)
+have this form. For the
+[group column](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCoefficientRecovery.lean)
+the numerator bound for the central projector explains the factor
+of the group size in the pure trace precision.
+
+The [packet identities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeMixedPacket.lean)
+allow the support and response lists to differ. The
+[table identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeMixedFamily.lean)
+covers the auxiliary columns as well. Apply it to
+[the marked column and translated tables](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolRecovery.lean)
+on each side. The [matrix calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeMixedField.lean)
+then gives [exact equality of the determinants](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolDeterminant.lean)
+on every mesh that meets the trace bounds. This uses no estimate
+on the signed coordinates and no assumption of nonvanishing.
+
+For a nonzero determinant, the
+[logarithmic estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCorrectedGramBudget.lean)
+transfers the observed norm bounds to the fixed value.
+The [chart calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartObserved.lean)
+charges the short columns with their actual multiplicity.
+[Six size bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDirectHeightReserve.lean)
+suffice for this charge. They concern the row count, classes,
+coordinates, group order, entry bound and filling bound. The choice
+of the arithmetic inputs, their estimates, nonvanishing and the
+remaining chart fees still require proofs.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

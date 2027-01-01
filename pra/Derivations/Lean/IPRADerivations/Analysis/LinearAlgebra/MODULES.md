@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,707 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,708 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -40,6 +40,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalKernelCoefficientInteger`](Matrices/RationalKernelCoefficientInteger.lean) | Restricted determinants and tuple actions | Theorems `scaled_coefficient_integer` and `scaled_coefficient_height` give denominator one and bound the absolute numerator by the order of the group for a scaled symmetric central idempotent. |
 | [`Analysis/LinearAlgebra/Matrices/IntegerHankelConstantMoments`](Matrices/IntegerHankelConstantMoments.lean) | Hankel matrices | Theorem `constant_moment` factors a constant Gaussian weight out of each sampled power sum. |
 | [`Analysis/LinearAlgebra/Matrices/IntegerHankelConstantTrace`](Matrices/IntegerHankelConstantTrace.lean) | Hankel matrices | Theorem `constant_trace` recovers the signed mixed trace from the rounded pure trace for a constant integer weight with sufficient precision. |
+| [`Analysis/LinearAlgebra/Matrices/IntegerHankelConstantRecovery`](Matrices/IntegerHankelConstantRecovery.lean) | Hankel matrices | Theorems `scaled_integer` and `same_constant` identify the rational readings of a constant multiple of the first trace column and prove that its recovered code depends only on the required moments. |
 | [`Analysis/LinearAlgebra/Matrices/RationalGaussianKernelSum`](Matrices/RationalGaussianKernelSum.lean) | Restricted determinants and tuple actions | Theorem `weighted_label_sum` uses one label lookup and one weight function in both coordinates of a Gaussian kernel sum. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKernelActionProjection`](Matrices/RationalKernelActionProjection.lean) | Restricted determinants and tuple actions | Theorem `weighted_kernel_idempotent` transfers regular idempotence to a left action. For the product of good projections, `pair_action_idempotent` transfers idempotence and `commute_pair_action` gives commutation with every operator preserving the action. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKernelActionDeterminant`](Matrices/RationalKernelActionDeterminant.lean) | Restricted determinants and tuple actions | Theorem `determinant_of_pair_rows` compares two isometric actions of the same central idempotent pair. A test annihilating the regular product and trace differences in its row span give equal image dimensions and restricted determinants. |
