@@ -4540,9 +4540,29 @@ is $P_D J = J P_A$.
 
 Since $J$ is integral, [the same denominator](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingRowDenominator.lean)
 clears the entries of $P_D JY$ whenever it clears those of $P_A Y$.
-For the branching estimate we still need to put the actual seed
-in this form up to signed row permutations, iterate through its
-common rows, and apply the degree bound to the remaining diagram.
+
+**Restoring row one of the branch seed.** The common row of
+the upper branch seed occupies position one, counting from zero.
+First [insert the last row](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingSeedInsertion.lean)
+and then [cycle the positive coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianTailCycle.lean)
+to move that row to position one. Suppose a positive column of
+the upper target has height $h+1$, with height $h$ below it.
+If both selections start at one, the
+[minor](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingRotationMinor.lean)
+contributes $(-1)^h$. If both start at zero and $h>0$, position
+zero stays fixed and the sign is $(-1)^{h-1}$. Empty slots
+contribute one.
+
+Write $U$ for the action of these permutations and $\epsilon$
+for the product of the signs. The pairing of $U J S_A$ with
+$S_D$ is $\epsilon$. Since both columns have norm one, the
+[seed identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingRotationSeed.lean)
+gives $S_D=\epsilon U J S_A$. As $U$ is integral and commutes
+with $P_D$, [the same integer](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingRotationDenominator.lean)
+that clears $P_A S_A$ also clears $P_D S_D$. This step gives
+integral entries of the projected seed. We still need to iterate
+through the common rows, bound the remaining degree for the
+terminal diagrams and transfer integrality to the source coefficients.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
