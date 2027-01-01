@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,624 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,626 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -988,6 +988,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingTrimCommon`](Fillings/GaussianFillingTrimCommon.lean) | Fillings | Theorem `trim_common` verifies the shared row condition at every depth below the cutoff when every short positive target column is shorter than its source. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingTrimInduction`](Fillings/GaussianFillingTrimInduction.lean) | Fillings | Theorems `restore_row` and `restore_rows` use bounded induction to carry one denominator from depth $p$ to the original projected seed. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingTrimDenominator`](Fillings/GaussianFillingTrimDenominator.lean) | Fillings | Theorem `trim_denominator` bounds a positive denominator of the original branching projection by the size of the trimmed target alone. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingShortDrop`](Fillings/GaussianFillingShortDrop.lean) | Fillings | Theorems `short_column` and `shortDrop_of_rows` convert interlacing with tight initial rows in every group into the strict drop of each short positive column. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingTrimDegree`](Fillings/GaussianFillingTrimDegree.lean) | Fillings | Theorem `trim_degree_le` bounds the degree after trimming a block diagram by the number of groups times the sum of their common remaining row profile. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingActionGrid`](Fillings/TerminalFillingActionGrid.lean) | Filling polynomials | Derives the scalar grid expansion from the actual Cauchy–Binet column actions, their ranges and their matching factor codes. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingCoefficientReading`](Fillings/TerminalFillingCoefficientReading.lean) | Filling polynomials | Reads the literal coefficient table in increasing degree order, including every zero beyond a filling buffer. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingDeterminantReading`](Fillings/TerminalFillingDeterminantReading.lean) | Filling polynomials | Reads the original coded coefficient table as the Kronecker specialization of actual products of variable minors, and transfers independence to its rows. |

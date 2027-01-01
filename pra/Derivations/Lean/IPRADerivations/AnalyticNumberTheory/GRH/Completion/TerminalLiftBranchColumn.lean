@@ -5,9 +5,9 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftBranchRoo
 
 /-! # Evaluating the last restriction on flag vectors
 
-Project one seed and scale it by the hook multiplier and the signed
-Gaussian factor. Every evaluation reduces to applying the smaller
-matrix action to this fixed vector, after clearing the pivots. -/
+The signed Gaussian factor multiplies the integral projected
+seed. After clearing the pivots, each evaluation is the smaller
+matrix action on this fixed vector. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1700000
@@ -19,7 +19,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianFillingAction (operator vector)
 open GaussianFillingBlocks (tag_covers assigned)
-open GaussianFillingBranch (branchSeed branchSeed_gram transformed clearingProduct multiplierProduct
+open GaussianFillingBranch (branchSeed_gram transformed clearingProduct multiplierProduct
   projected_branch subst_embedding)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open PrimeRemainderAdmissibleRanks (nearRank)
@@ -35,17 +35,8 @@ open TerminalLiftCredit (levelWidth incoming_valid)
 
 variable {Γ : List (Fm PTm 1)} (s : Inputs) (x t : PTm 1)
 
-def seedVector :=
-  branchSeed (targetDiagram s x t) (lastDiagram s x t) (slots s x t)
-
-def projectedSeed :=
-  let k := targetWidth s x t
-  rightMap (targetProjection s x t) (seedVector s x t) k k one
-
 def signedSeed (I ε : PTm 1) :=
-  let k := targetWidth s x t
-  matScale (branchScalar s x t I ε)
-    (matScale (embed (natCode (branchHook s x))) (projectedSeed s x t) k one) k one
+  matScale (branchScalar s x t I ε) (clearedSeed s x t) (targetWidth s x t) one
 
 theorem seed_unit (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
@@ -96,7 +87,7 @@ theorem restriction_column (I ε W : PTm 1) (srcF : Γ ⊢[PRAAx] source s.leftM
       (matScale (clearingProduct A D X d) (rightMap T (vector D X d) k m one) k one)
       (matScale (multiplierProduct A D X d) (rightMap U (signedSeed s x t I ε) k k one) k one)
       k one :=
-  scale_columns (branchScalar s x t I ε) (scale_columns (embed (natCode (branchHook s x)))
+  scale_columns (branchScalar s x t I ε) (scale_columns (embed (natCode (branchDenominator s x t)))
     (projected_column s x t W srcF srcG large))
 
 #print axioms seed_unit

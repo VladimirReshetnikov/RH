@@ -4317,8 +4317,8 @@ A bit comparing the two heights
 query. This checks the shape. The
 [integral branching map](../../grh/Lean/grh/src/Lib/GLn/Branching/IntegralMap.lean)
 acts on a Weyl subspace. We now project the adjoint onto
-the span of the target flags and include a hook multiplier.
-The integral comparison remains open. For the separate scalar factor,
+the span of the target flags and scale by the denominator
+computed below on the trimmed diagram. For the separate scalar factor,
 [the exponent comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchNormalization.lean) gives $u\le d$ and hence
 $N^d=N^{d-u}N^u$ with the coded degree $d$ and allowance $u$.
 
@@ -4332,7 +4332,7 @@ Consequently [both signs meet the projection bound](Lean/IPRADerivations/Analyti
 
 The ordinary response theorem now sets the trace row count to
 the computed lower width. It uses the chosen mask, the target
-projection, the hook multiplier and this Gaussian scalar. The
+projection, the trimmed denominator and this Gaussian scalar. The
 dimension equality and denominator inequality are derived internally. For the prescribed source and
 complete frame lists, the remaining estimate in that theorem is
 the entrywise comparison. Applying it to the intended kernel
@@ -4420,17 +4420,14 @@ $$ C(X) R V(X) = J(X) \rho(T) (zcPS). $$
 This holds even when a pivot vanishes. In that case the identity
 alone need not determine $R V(X)$.
 
-The proposed $c$ is the [hook product](Lean/IPRADerivations/Combinatorics/HookProduct.lean)
-for the target after deleting its first $k-1$ rows, multiplied
-over all places. [Successive row differences](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchHookProfile.lean)
-give the column multiplicities. The [cost estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchHook.lean)
-covers $c^2$, so the [projected map](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchCompression.lean)
-fits the original gain budget. It remains to prove that $cPS$ lies in
-the required integral lattice, pass from the cleared formula to integral
-coefficients on the source, and identify the signed normalization with
-the intended branching map. The [reference argument](../../grh/Lean/grh/src/Lib/GLn/SchurModule/WeylKernel.lean)
-defines its scalar by a Fock pairing. Equality with the combinatorial
-hook product is still open in this development.
+The [hook product](Lean/IPRADerivations/Combinatorics/HookProduct.lean) of the trimmed diagram is one
+candidate for $c$. Its [squared cost](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchHook.lean)
+fits the budget, and [successive row differences](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchHookProfile.lean)
+give its multiplicities. The restriction uses the multiplier from
+the [Fock pairing](../../grh/Lean/grh/src/Lib/GLn/SchurModule/WeylKernel.lean)
+on the trimmed diagram. The argument below proves the required
+denominator and cost bounds directly. Equality of the two candidate
+multipliers remains open here and is unnecessary for these bounds.
 
 **Integral coordinates from a weighted Gram matrix.** Let $B$
 be the [integer coefficient table](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingFlagIntegral.lean)
@@ -4576,9 +4573,34 @@ Compute the multiplier $a$ on this smaller diagram. After $i$
 steps of [bounded induction](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingTrimInduction.lean),
 the same $a$ clears the projection at depth $p-i$. At $i=p$ this
 gives [integral entries of the original projected seed](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingTrimDenominator.lean)
-with $1\le a\le (t^t)^3$. We still need to verify the diagram
-hypotheses and the box budget at the terminal lift and transfer
-integrality to the source coefficients.
+with $1\le a\le (t^t)^3$.
+
+**The terminal multiplier.** Write $k$ for the initial rank and
+take $p=k-1$. The [rank gap](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchTrimSpace.lean)
+provides enough room for all the insertions. For $i<p$ the target
+row at $i$ agrees with the source row at $i+1$. Interlacing and
+[transposition](Lean/IPRADerivations/Combinatorics/OccupancyTransposeDrop.lean)
+therefore give the [strict drop](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchTrimDrop.lean)
+for each positive target column of height at most $p$.
+
+At every place the rows below the cut have the same lengths.
+Deleting $p$ boxes from a column leaves at most the number of
+rows below the cut that reach this column. Thus the
+[remaining degree](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingTrimDegree.lean)
+is at most the number of places times the sum of these lengths.
+The [last length is zero](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchTrimProfile.lean),
+so [summing successive differences](Lean/IPRADerivations/Combinatorics/HookProductRows.lean)
+with their height weights gives exactly this sum. The resulting
+[box count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchTrimDegree.lean)
+fits the budget used in the gain estimate.
+
+Take $c=a$ from the trimmed diagram. We now have both
+[$cPS$ integral and $c^2$ within the expense](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchDenominator.lean).
+The [gain estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchExactGain.lean)
+and the [cleared identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchColumn.lean)
+use this same $c$. The next step is to transfer integrality to
+the source coefficients, including the effect of vanishing pivots.
+Identifying the signed normalization at the embeddings also remains.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

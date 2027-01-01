@@ -1,11 +1,11 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftBranchCompression
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftBranchDenominator
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftBranchOperator
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftBranchScalar
 
 /-! # Projection with the exact Gaussian factor
 
 Project the adjoint onto the labelled coefficient span and
-multiply by the hook product. Only the sign of the imaginary
+scale by the denominator of the projected seed. Only the sign of the imaginary
 part of the prime factor depends on the observation. The same
 output bound works for both choices. -/
 
@@ -36,7 +36,7 @@ open TerminalTraceGram (Data)
 variable {Γ : List (Fm PTm 1)} (s : Inputs) (x t I : PTm 1)
 
 def restriction (ε : PTm 1) :=
-  compression s x t (branchHook s x) (branchScalar s x t I ε)
+  compression s x t (branchDenominator s x t) (branchScalar s x t I ε)
 
 def signedProjection (ε : PTm 2) :=
   below ε one (outputReader (restriction s x t I zero)) (outputReader (restriction s x t I one))
@@ -77,9 +77,9 @@ theorem restriction_gain (ε : PTm 1)
   intro p J
   have price := output_price s x t B I K L v _ srcF srcG six large hB mesh clocks (le_refl _)
   have norm := branchScalar_norm s x t I ε srcF srcG six large orig cert
-  have hook := hook_expense s x t B srcF srcG six large hB
+  have cost := denominator_expense s x t B srcF srcG six large hB
   exact compression_gain s x t srcF srcG (le_trans (le_add_right _ _) large)
-    price.andE₁ price.andE₂ hook.andE₂ norm
+    price.andE₁ price.andE₂ cost norm
 
 theorem signed_gain (ε : PTm 2)
     (W τ a i j h U : PTm 1) (d : Data 1) (A T : PTm 1)

@@ -1,6 +1,6 @@
 # `Combinatorics` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 218 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 221 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -197,6 +197,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Combinatorics/OccupancyTranspose`](OccupancyTranspose.lean) | Occupancy | Theorems `transpose_bit` and `transpose_twice` transpose a nonincreasing row profile inside a bounded rectangle and read the original lengths back. |
 | [`Combinatorics/OccupancyInterlacing`](OccupancyInterlacing.lean) | Occupancy | Theorems `transpose_interlaced` and `three_interlaced` show that interlacing changes column heights by at most one and is preserved across three blocks. |
 | [`Combinatorics/HookProduct`](HookProduct.lean) | Young diagrams | Theorems `positive`, `bound` and `copies_bound` bound the hook product for a multiplicity table and any positive number of identical diagrams by a power of the total box budget. |
+| [`Combinatorics/OccupancyTransposeDrop`](OccupancyTransposeDrop.lean) | Young diagrams | Theorems `interlaced_decreasing` and `transpose_drop` derive monotone row profiles and a strict difference of transposed heights from interlacing and the tight row condition. |
+| [`Combinatorics/OccupancyTrim`](OccupancyTrim.lean) | Young diagrams | Theorems `trimmed_transpose_le` and `transpose_total_le` bound the remaining boxes by the sum of the row lengths beyond a cut, even for unsorted lengths. |
+| [`Combinatorics/HookProductRows`](HookProductRows.lean) | Young diagrams | Theorems `rows_prefix` and `rows_eq_boxes` count boxes by summing row lengths or by weighting gaps between successive rows. |
 | [`Combinatorics/OccupancyShift`](OccupancyShift.lean) | Occupancy | Theorems `transpose_full` and `transpose_shift` identify the columns of a profile after adding the same number of boxes to every row. |
 | [`Combinatorics/OccupancyBlocks`](OccupancyBlocks.lean) | Occupancy | Theorems `three_prepend` and `three_width` apply the profile hypotheses to any of three consecutive blocks. |
 | [`Combinatorics/WeightedTests/BlockFiberMass`](WeightedTests/BlockFiberMass.lean) | Finite sums | Theorems `quotient_covers` and `mass_block` identify a fiber of the quotient map with one block of consecutive indices. |
