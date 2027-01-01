@@ -3530,8 +3530,9 @@ For a shared list of translation weights $S$, the
 at label $i$ is independent of the class, the selected column and the
 response matrices. The [row theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPacketRows.lean)
 uses one bound on that sum at $i$, together with each translated response
-test. Constructing the weights and responses with those estimates and
-checking the mixed traces of the inputs remain open.
+test. The polynomial construction below supplies the mixed trace checks.
+The choice of weights and response polynomials satisfying the
+remaining estimates is open.
 
 ### Entries of the reference matrix from class observations
 
@@ -4881,6 +4882,39 @@ support index and row. For any positive common denominator the
 then recovers its canonical columns exactly. The program must be
 specified independently of the packet it constructs. This readback
 alone gives no bound on the mixed traces of the scaled entries.
+
+**Polynomial samples for the two sides.** Start with a monic integral
+generator polynomial passing the Euler rank test. On each side give
+a list of response polynomials, a list for support weights and the
+addresses to read. The
+[translated table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTranslatedPool.lean)
+uses the same observed roots for both lists. The
+[entry calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTranslatedValues.lean)
+identifies a selected observation with the polynomial value at the
+root indexed by the embedding. The address still depends on the
+translate, the support index and the coordinate.
+
+The [class and copy selectors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedCoordinates.lean)
+read a block of the table of differences. The
+[query guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedError.lean)
+supplies the seed and edge conditions. Its jet clocks also
+[pay for the adjusted period](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedCharge.lean).
+The [one-sided test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedPool.lean)
+asks for a bound on the total support mass and a comparison between
+each addressed polynomial value and the signed coordinate of the
+computed column at the precision above.
+
+The [norm estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedNorms.lean)
+uses pure traces at the group size times the packet precision. In
+[the paired construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedPair.lean)
+that precision is determined by dimensions, heights and charges
+before any roots are sampled. The common mesh is the sum of the
+pure trace cost and four mixed trace costs, plus an arbitrary
+refinement. The conclusion gives regularity and the norm bounds
+with unit scalar packets. The construction still needs a generator
+and lists realizing the arithmetic data and satisfying both
+one-sided estimates. The rank and nonvanishing conditions on
+the corrected determinant also need separate proofs.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

@@ -67,7 +67,7 @@ namespace TranslatedTable
 
 /-- All fields are set by the projection, the sampled chain, the source
 selector, the frame, the single jet and the rate reader. -/
-private def emptyProgram : Program := ⟨zero,zero,zero,zero,zero,zero,zero,zero,zero⟩
+def emptyProgram : Program := ⟨zero,zero,zero,zero,zero,zero,zero,zero,zero⟩
 
 theorem framed_responses {M : PRAModel} {z : M.V} (a : TranslatedTable)
     (demand N b T : PTm 1) (sam : Samples) (g u ε : PTm 2) (f : Frame)
