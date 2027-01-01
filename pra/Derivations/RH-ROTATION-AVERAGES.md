@@ -5246,10 +5246,27 @@ is $|G|(P E_h)_{0,a}$.
 The [reference matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAuxiliaryEntry.lean)
 multiplies this scalar by entry $(l,p)$ of the increasing polynomial
 table in row $l$ of block $h$. The [pivot choices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAuxiliaryPivots.lean)
-preserve the selected translations. It remains to exhibit a compression
-on which these candidates span, identify the rank of the selected
-columns on that compression and verify the common determinant and
-local estimates for the two sides.
+preserve the selected translations. The following rank test uses this choice.
+
+**Completing the reference matrix.** Let $H$ be the
+[table of projected coefficients](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectionGrid.lean)
+and $U$ the increasing polynomial table. The entire supplementary
+family is $Z=H\otimes U$. In each block the
+[sampling program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCandidateBank.lean)
+reads exactly the entries of $Z$ at the chosen supplementary pivots.
+This identity holds at every generator label on every mesh.
+
+Let $X$ be the primary family before selection and $Q$ a linear map
+to $k$ rows. Assume $QZ$ has row rank $k$ and $QX$ has rank $r$.
+Select a basis from $[QX\mid QZ]$ in that order. If the first $r$
+columns of the reference matrix agree with the corresponding columns
+of $X$, the [rank theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCandidateRank.lean)
+gives rank $k$ for the whole reference matrix. The
+[general argument](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisGenerated.lean)
+uses the readings one row at a time in a generated model. To apply it
+we still need $X$ and $Q$ satisfying these rank and prefix conditions.
+A nonzero determinant pairing the two sides additionally requires
+control of how their readings correspond.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
