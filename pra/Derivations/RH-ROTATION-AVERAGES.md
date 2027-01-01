@@ -4747,6 +4747,24 @@ Multiplication by the column of ones gives the
 including when there are no tuples. The initial and local tests
 still have to be verified for the sampled family.
 
+**Unit pivots and the observation scalar.** The
+[extension by one](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingUnitBlocks.lean)
+constructs $\operatorname{diag}(W_p,1)$ in each group. The character
+is one. The [terminal block identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchUnit.lean)
+then gives $RX=YR$ for arbitrary lower blocks, including singular
+ones.
+
+Let $N$ be the selected level, $p_e$ its Gaussian factor for sign
+$e$, $d$ the excess degree, and $v$ the integer quotient of the
+allowance by two. For the original modulus $18480$ and a certified
+choice of level, the
+[cleared identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchClearing.lean)
+is $\alpha_e\overline{p_e}^{\,d}=N^v=p_0^v p_1^v$. Switching
+between zero and one conjugates $\alpha_e$. The
+[Gaussian calculation](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/GaussianLevelScalarClearing.lean)
+also proves uniqueness. We still need to identify the sign of each
+embedding and the corresponding product over its places.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

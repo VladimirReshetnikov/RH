@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,683 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,685 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1047,6 +1047,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/GaussianOnesColumn`](Matrices/GaussianOnesColumn.lean) | Matrix operations | Theorems `ones_at` and `ones_frame` read the column of ones and compute its scalar Gram matrix. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianFixedSum`](Matrices/GaussianFixedSum.lean) | Matrix operations | Theorems `ones_product_at` and `fixed_sum` write the vector of row sums as a product and show that a common fixed space contains this sum. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianFixedTransport`](Matrices/GaussianFixedTransport.lean) | Matrix operations | Theorems `fixed_transfer`, `carries_comp` and `carries_scale` propagate a fixed space through a rectangular matrix, a composition or a scalar multiple. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianAppendScalar`](Matrices/GaussianAppendScalar.lean) | Matrix operations | Theorem `append_block` verifies the block matrix obtained by adjoining a scalar on a new final coordinate. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingUnitBlocks`](Fillings/GaussianFillingUnitBlocks.lean) | Fillings | Theorems `unit_finalBlocks` and `blockWeight_unit` construct the extension by one in every group and evaluate its character. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingActionGrid`](Fillings/TerminalFillingActionGrid.lean) | Filling polynomials | Derives the scalar grid expansion from the actual Cauchy–Binet column actions, their ranges and their matching factor codes. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingCoefficientReading`](Fillings/TerminalFillingCoefficientReading.lean) | Filling polynomials | Reads the literal coefficient table in increasing degree order, including every zero beyond a filling buffer. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingDeterminantReading`](Fillings/TerminalFillingDeterminantReading.lean) | Filling polynomials | Reads the original coded coefficient table as the Kronecker specialization of actual products of variable minors, and transfers independence to its rows. |
