@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,708 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,709 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -175,6 +175,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalGramRowFloor`](Matrices/RationalGramRowFloor.lean) | Gram determinants | Theorem `changed_bound` transfers a prime estimate from a local Gram matrix after two changes of coordinates and successive row and column scans. |
 | [`Analysis/LinearAlgebra/Matrices/RationalScanMultiplier`](Matrices/RationalScanMultiplier.lean) | Prime valuations | Theorems `scan_below` and `scan_above` certify determinant orders using a rational multiplier prescribed by signed row and column costs. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCyclicClearance`](Matrices/RationalCyclicClearance.lean) | Gram determinants | Theorem `divide_cyclic_power_bound` removes a common clearing from a powered cyclic bound and retains a specified allowance. |
+| [`Analysis/LinearAlgebra/Matrices/RationalCyclicQuarterTurn`](Matrices/RationalCyclicQuarterTurn.lean) | Cyclic actions | Theorems `negative_involution` and `quarter_turn` identify the square of a primitive order-four action with minus the identity. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMeasuredLattice`](Matrices/RationalMeasuredLattice.lean) | Gram determinants | Theorem `gram_order` splits the local Gram order into twice the signed row lattice order and a nonnegative residual from the integral span. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMeasuredContent`](Matrices/RationalMeasuredContent.lean) | Gram determinants | Theorem `normalized_order` accounts for the clearing once per column in the signed order and leaves the integral Gram residual unchanged. |
 | [`Analysis/LinearAlgebra/Matrices/RationalCyclicGramPower`](Matrices/RationalCyclicGramPower.lean) | Gram determinants | Theorem `cleared_power_bound` bounds powers of the normalized Gram determinant by the cyclic factor alone. |

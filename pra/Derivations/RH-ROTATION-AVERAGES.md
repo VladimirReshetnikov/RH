@@ -5036,6 +5036,31 @@ nonvanishing of the Gram element suffices. The construction does not
 establish that the signed responses on both sides can be realized in
 a cyclotomic field. The general reduction still permits larger fields.
 
+**Signing the response polynomials.** The [unsigned plan](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnsignedPlans.lean)
+uses a single polynomial J whose square is −1 modulo the field polynomial.
+A [primitive fourth root](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicImaginaryUnit.lean)
+gives an integral J for the factored cyclotomic presentation. A larger
+field may supply any J passing the same remainder test.
+
+The [reader](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSignReader.lean)
+uses the sign of the imaginary part of J at the observed generator.
+If the level scalar for the first branch is a + bi, use the
+[polynomial a + bJ](Lean/IPRADerivations/Analysis/Polynomials/Horner/RationalAffineEvaluation.lean)
+at every embedding. Its error against the selected branch is at most
+the error in J² = −1. The [square estimate](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicProductResidual.lean)
+gets the latter from the monic residual and the quotient of J² + 1.
+
+Multiply each response polynomial by a + bJ and reduce modulo the
+field polynomial before computing the fees. For precision 1/D in
+a signed coordinate, the [product estimate](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/GaussianPowers/GaussianUnitProductApproximation.lean)
+uses precision 1/((H + 2)D) in the scalar, the unsigned response
+and the product reduction, with H the unsigned evaluation bound.
+Add the [two library costs](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnsignedAddresses.lean)
+to the refinement. The [unsigned test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnsignedPool.lean)
+still needs valid addresses and estimates for the actual integral
+branch before scaling. The fixed determinant, size, fee and local
+conditions apply to the resulting signed plan.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

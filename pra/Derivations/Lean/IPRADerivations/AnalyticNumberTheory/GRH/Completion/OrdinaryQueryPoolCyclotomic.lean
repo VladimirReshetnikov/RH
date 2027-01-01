@@ -1,4 +1,6 @@
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicProductResidual
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicConductorGenerator
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicImaginaryUnit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPoolLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPoolRank
 
@@ -18,11 +20,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GeneratedModels (theory mem_and_iff)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open CyclotomicPowerColumn (coefficientList)
+open CyclotomicPowerColumn (coefficientList imaginaryList)
 open DescendingPrimeFactors (Conductor)
 open OrdinaryInvolutionQueryRule (Request)
 open RationalMonicDomain (domain subst_domain)
 open RationalMonicKernel (zeroAt)
+open RationalMonicProductResidual (imaginaryUnit subst_imaginaryUnit)
 open RationalPolynomialBuffersGaussianEmbedding (normalized subst_normalized)
 open RationalScalarRows (subst_rows)
 open TerminalLatticeSource (integers subst_integers)
@@ -47,6 +50,14 @@ theorem cyclotomic_generator (h : Conductor M z P) :
     using [subst_integers,TerminalEulerRank.subst_test,subst_domain,subst_rows,subst_normalized]
   exact good.andE₂
 
+theorem cyclotomic_imaginary (h : Conductor M z P) :
+    let p := a.cyclotomic P
+    imaginaryUnit p.polynomial (imaginaryList P) (succ p.degreeIndex) ∈ theory M z := by
+  change imaginaryUnit (coefficientList P) (imaginaryList P) (succ (pred (phi P))) ∈ theory M z
+  ipra_derive [good := h.monic_generator,square := h.imaginary_unit]
+  ipra_rw [← Common.pos_of_one_le good.andE₁] using [subst_imaginaryUnit]
+  exact square.andE₂
+
 theorem cyclotomic_live (h : Conductor M z P) :
     let p := a.cyclotomic P
     let f := (p.input q b).field
@@ -67,6 +78,7 @@ theorem cyclotomic_fixed (h : Conductor M z P) :
 
 #print axioms cyclotomic_fixed
 #print axioms cyclotomic_generator
+#print axioms cyclotomic_imaginary
 #print axioms cyclotomic_live
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded.TranslatedTable.PoolPlan
