@@ -70,6 +70,12 @@ private theorem checked_range (q : OrdinaryInvolutionQueryRule.Request) (y y' : 
   rw [← he]
   exact out
 
+theorem rank_fits (hx : dominatesAt M z (var 0)) :
+    le (a.rank rankRequest b) (a.rows rankRequest b).columns ∈ theory M z :=
+  of_derivation (ipra_uses [hx.rank_supply])
+    (framed_lift_ranks rankRequest a.grid a.powerIndex a.degreeIndex zero (a.profile rankRequest b)
+      (le_add_left _ _)).andE₁.andE₂.andE₂.andE₂.andE₁
+
 theorem right_frame_rank (gen : Generated M z) (hx : dominatesAt M z (var 0))
     (cover : LiftCovered M z b (var 0)) (hi : lt i (succ a.degreeIndex) ∈ theory M z) :
     let q := rankRequest
@@ -86,10 +92,7 @@ theorem right_frame_rank (gen : Generated M z) (hx : dominatesAt M z (var 0))
   let p := a.signedSquares q b f u w J
   let c := a.compileSquares q b f
   let X := a.rightPrimary b J μ i f v
-  have guard := hx.rank_supply
-  have fit : le r d.columns ∈ theory M z := of_derivation (ipra_uses [guard])
-    (framed_lift_ranks q a.grid a.powerIndex a.degreeIndex zero (a.profile q b)
-      (le_add_left _ _)).andE₁.andE₂.andE₂.andE₂.andE₁
+  have fit := a.rank_fits b hx
   have hv := ipra_fact [full] => le_congr full (.eqRefl _) (rank_le_rows X N r)
   refine ⟨?_,v.extend_primary a b a.polynomial J μ i c.right gen hx cover hi ?_ full⟩
   · unfold Y rightFrame ColumnChoices.pivotReference
@@ -109,6 +112,7 @@ theorem right_frame_rank (gen : Generated M z) (hx : dominatesAt M z (var 0))
         rows,initial,profile,seed]
       rfl
 
+#print axioms rank_fits
 #print axioms right_frame_rank
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded.TranslatedTable.PoolPlan

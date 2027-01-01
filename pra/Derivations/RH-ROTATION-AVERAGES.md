@@ -5400,6 +5400,25 @@ A construction must supply both the rank of the primary matrix and
 the approximation to $Y$ at the stated precision, together with the
 arithmetic, price, local and square tests.
 
+**Computing the comparison mesh.** The
+[label criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolLabel.lean)
+uses the same primary rank and plan tests. After fixing $Y$, choose
+an error numerator $J$. The
+[grid calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolGrid.lean)
+gives a denominator $R$ and a lower bound on a fresh observation mesh.
+At any mesh above that bound it suffices to find one label where
+the conjugated left and ordinary right **finite tables** both agree
+with $Y$ to within $J/R$ entrywise. There is no requirement that this
+label have the same number as the one used to construct $Y$.
+
+The [source bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolSources.lean)
+use the two polynomial lists and the marked kernel. Exact recovery
+[transfers both estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolAlignment.lean)
+to the fixed blocks at a
+[computed solver root](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolRoot.lean).
+The root, solver denominator and both block bounds are now outputs.
+The comparison at this precision still needs proof.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

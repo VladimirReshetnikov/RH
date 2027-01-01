@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPoolFrame
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPoolGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryRightFrame
 
 /-! # Ordinary RH from primary rank and agreement at a single embedding
@@ -17,12 +18,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded.Tra
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open GaussianRationalRankNullityCriterion renaming rank → matrixRank
 open OrdinaryMovingTrace (Frame)
 open RationalMonicProductResidual (imaginaryUnit)
-open TerminalLatticeSample (frameCap frameDemand inverseMesh aligned)
 open TerminalLatticeSource (integers)
 
 namespace PoolPlan
@@ -30,7 +29,7 @@ namespace PoolPlan
 variable {M : PRAModel} {z : M.V} (a : PoolPlan) (b J μ i : PTm 1)
   (f : Frame) (u v : ColumnChoices)
 
-def primaryTests (M : PRAModel) (z : M.V) :=
+def primaryConditions (M : PRAModel) (z : M.V) :=
   let q := rankRequest
   let d := a.rows q b
   let r := a.rank q b
@@ -38,16 +37,18 @@ def primaryTests (M : PRAModel) (z : M.V) :=
   let p := a.signedSquares q b f u w J
   let m := succ p.degreeIndex
   let g := (p.input q b).field
-  let Y := a.rightFrame b J μ i f v
   let Ω := theory M z
   imaginaryUnit a.polynomial J (succ a.degreeIndex) ∈ Ω ∧ integers p.polynomial m ∈ Ω ∧
     TerminalEulerRank.test p.polynomial m ∈ Ω ∧ le one p.support ∈ Ω ∧
     p.fees q b ∈ Ω ∧ p.places q b Ω ∧ a.squareChecks q b J f u w M z ∧
     lt i (succ a.degreeIndex) ∈ Ω ∧ (matrixRank (a.rightPrimary b J μ i f v) (d.rows*d.classes) r ≐ r) ∈ Ω ∧
-    g.fieldTest ∈ Ω ∧
-    ∃ E B R S j, le (frameDemand g Y E B) R ∈ Ω ∧
-      le (inverseMesh g (frameCap g Y)) S ∈ Ω ∧ lt j g.degree ∈ Ω ∧
-      aligned g Y E B R (entry (g.sampleList S) j) ∈ Ω
+    g.fieldTest ∈ Ω
+
+def primaryTests (M : PRAModel) (z : M.V) :=
+  let q := rankRequest
+  let p := a.signedSquares q b f u (a.rightPivots b J μ i f v) J
+  a.primaryConditions b J μ i f u v M z ∧
+    frameWitness (p.input q b).field (a.rightFrame b J μ i f v) (theory M z)
 
 theorem columns_of_primary (gen : Generated M z) (hx : dominatesAt M z (var 0))
     (cover : LiftCovered M z b (var 0)) (tests : a.primaryTests b J μ i f u v M z) :
@@ -56,7 +57,7 @@ theorem columns_of_primary (gen : Generated M z) (hx : dominatesAt M z (var 0))
   let w := a.rightPivots b J μ i f v
   let p := a.signedSquares q b f u w J
   let Y := a.rightFrame b J μ i f v
-  obtain ⟨unit,int,valid,hs,fees,places,checks,hi,full,field,E,B,R,S,j,hr,grid,hj,near⟩ := tests
+  obtain ⟨⟨unit,int,valid,hs,fees,places,checks,hi,full,field⟩,E,B,R,S,j,hr,grid,hj,near⟩ := tests
   obtain ⟨shape,rankY⟩ := a.right_frame_rank b J μ i f u v gen hx cover hi full checks
   have dims : let d := a.rows rankRequest b
       let g := (p.input q b).field
