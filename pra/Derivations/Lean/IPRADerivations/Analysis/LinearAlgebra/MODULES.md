@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,465 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,467 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -851,6 +851,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingProfileCases`](Fillings/GaussianFillingProfileCases.lean) | Selected minors | Theorem `three_profiles` realizes a prescribed profile on each of three consecutive blocks of groups. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingRowFactorStable`](Fillings/GaussianFillingRowFactorStable.lean) | Selected minors | Theorem `rowFactor_stable` allows the dimension bound to increase without changing the product of row factorials. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianIdentityGram`](Matrices/GaussianIdentityGram.lean) | Gaussian matrices | Theorem `gram_matId` proves that the Gram matrix of the identity has the same table code. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRightMapScaleCode`](Matrices/GaussianRightMapScaleCode.lean) | Gaussian matrices | Theorem `scale_left` moves a common scale through a matrix product with equality of the generated codes. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianMatrixSumRight`](Matrices/GaussianMatrixSumRight.lean) | Gaussian matrices | Theorems `matrixSum_rightMap` and `matrixSum_scaledBody_rightMap` distribute a fixed right factor through ordinary and weighted rectangular matrix sums. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingMarkedRows`](Fillings/TerminalFillingMarkedRows.lean) | Selected minors | Theorem `marked_rows_at` gives the selector bounds for a member of an arbitrary list of marked fillings. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingIncreasingDelta`](Fillings/TerminalFillingIncreasingDelta.lean) | Selected minors | Theorem `copied_identity_delta` distinguishes increasing fillings by any copy of the active source columns. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingIdentityInputs`](Fillings/GaussianFillingIdentityInputs.lean) | Selected minors | Theorem `identityInputs_unitary` realizes an identity family at the specified column dimensions. |

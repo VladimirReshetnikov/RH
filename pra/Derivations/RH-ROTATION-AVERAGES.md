@@ -4118,6 +4118,14 @@ can also be read off by evaluating the action on the extended
 fillings directly. Both statements allow B = 0 and growing ambient
 dimension, as needed for the first lift.
 
+**Restricting before summing.** The same embedding works at every
+signed word. A [weighted matrix sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMatrixSumRight.lean)
+commutes with this fixed right factor. The common normalization
+then gives equality of the two [rectangular samples](Lean/IPRADerivations/Analysis/Integration/Gaussian/Fillings/GaussianFillingRestrictedGrid.lean)
+as table codes. This lets the gain argument use the square action
+while the entry calculation uses only the extended source fillings.
+The grid still has the square number of coordinates per place.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
