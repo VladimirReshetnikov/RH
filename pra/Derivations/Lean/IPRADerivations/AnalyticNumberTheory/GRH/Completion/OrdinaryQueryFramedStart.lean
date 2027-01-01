@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
+open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Occupied)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.Table (cell)
@@ -72,7 +72,7 @@ def emptyProgram : Program := ⟨zero,zero,zero,zero,zero,zero,zero,zero,zero⟩
 theorem framed_responses {M : PRAModel} {z : M.V} (a : TranslatedTable)
     (demand N b T : PTm 1) (sam : Samples) (g u ε : PTm 2) (f : Frame)
     (gen : Generated M z) (hx : dominatesAt M z (var 0))
-    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
+    (occupied : Occupied M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) (var 0)) b (var 0))
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
     (guard : q.supplyGuard q.tailOrder ∈ theory M z) :
@@ -118,9 +118,9 @@ theorem framed_responses {M : PRAModel} {z : M.V} (a : TranslatedTable)
     (exact_scale S cutoffCoordinate t (succ m) src.andE₁ src.andE₂
       (le_trans (le_add_right _ _) large) (Common.one_le_succ m)).andE₁
   have paths : le one (count (classRadix f b x) (var 0) (nearRank (inst1 cutoffCoordinate x))) ∈ theory M z :=
-    (hx.rank_family.frame_tuples complete hx.cutoff_40 f).2.1
+    (hx.rank_family.frame_tuples_of_occupied occupied hx.cutoff_40 f).2.1
   rw [show inst1 cutoffCoordinate x = cutoffCoordinate from inst1_var _] at paths
-  have resp := a.single_tests (b := b) (r := r) (T := T) gen hx complete P f p d' hp
+  have resp := a.single_tests (b := b) (r := r) (T := T) gen hx occupied P f p d' hp
   have fixed : atCutoff p x = p := adjusted_at_query S t (succ m) D fee.mesh fee.horizon
   rw [fixed] at resp
   apply resp

@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded.Tra
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
+open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Occupied)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryInvolutionQueryRule (Request)
@@ -50,7 +50,7 @@ theorem framed_norms {M : PRAModel} {z : M.V} (q : Request) (m n e L : PTm 1) (d
     (F μ H demand N b extra : PTm 1) (a a' : TranslatedTable)
     (s s' : Family) (f : Frame) (base : Budget)
     (gen : Generated M z) (hx : dominatesAt M z (var 0))
-    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
+    (occupied : Occupied M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) (var 0)) b (var 0))
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
     (guard : q.supplyGuard q.tailOrder ∈ theory M z)
@@ -95,7 +95,7 @@ theorem framed_norms {M : PRAModel} {z : M.V} (q : Request) (m n e L : PTm 1) (d
     TerminalLatticeSample.generator F d'.degree (groupSize x*T) μ hm int rank
       (Common.one_le_mul _ _ hg ht) fine
   have hf := of_derivation (M := M) (x := z) .nil (filling_bound d'.filling d'.rows d'.coordinates)
-  have ready := sample a a' gen hx complete s.single s'.single f p d' h W (succ extra)
+  have ready := sample a a' gen hx occupied s.single s'.single f p d' h W (succ extra)
     hm (get bill.andE₂.andE₂) hs hr hf cap tr
   have fixed : atCutoff p x = p := adjusted_at_query S t (succ m) D fee.mesh fee.horizon
   dsimp only at ready

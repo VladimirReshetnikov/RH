@@ -23,9 +23,9 @@ open TerminalLiftKernel.Program (classes)
 
 variable {M : PRAModel} {z : M.V} {F : TransportLevel} {d X c x b i j : PTm 1}
 
-theorem FamilyBounds.frame_radix
+theorem FamilyBounds.frame_radix_of_occupied
     (h : FamilyBounds M z F d (rankInput X) rankValue c (inst1 (rankCount X) x) x)
-    (complete : FirstCover.Simultaneous M z
+    (occupied : FirstCover.Occupied M z
       (movingRelation F codeRows codeIndex d (rankInput X) rankValue c) (inst1 (rankCount X) x) b x)
     (f : Frame) (hw : le (num 40) (inst1 X x) ∈ theory M z)
     (hj : le j (nearRank (inst1 X x)) ∈ theory M z) :
@@ -36,9 +36,21 @@ theorem FamilyBounds.frame_radix
   intro R W r
   unfold r
   rw [FirstCover.radix_at]
-  apply h.class_size complete
+  apply h.class_size_of_occupied occupied
   ipra_derive [hw,hj]
   exact (f.rank_at X x j hw hj).andE₁
+
+theorem FamilyBounds.frame_radix
+    (h : FamilyBounds M z F d (rankInput X) rankValue c (inst1 (rankCount X) x) x)
+    (complete : FirstCover.Simultaneous M z
+      (movingRelation F codeRows codeIndex d (rankInput X) rankValue c) (inst1 (rankCount X) x) b x)
+    (f : Frame) (hw : le (num 40) (inst1 X x) ∈ theory M z)
+    (hj : le j (nearRank (inst1 X x)) ∈ theory M z) :
+    let R := movingRelation F codeRows codeIndex d (rankInput X) rankValue c
+    let W := inst1 X x
+    let r := inst2 (radix R (f.tag W) b x) j (var 0)
+    le one r ∈ theory M z ∧ le r (classes W) ∈ theory M z :=
+  h.frame_radix_of_occupied (h.occupied_of_complete complete) f hw hj
 
 theorem Frame.representative_point (f : Frame)
     (hw : le (num 40) (inst1 X x) ∈ theory M z)
@@ -55,6 +67,7 @@ theorem Frame.representative_point (f : Frame)
   ipra_derive [hw,hj]
   exact (f.rank_at X x j hw hj).andE₂
 
+#print axioms FamilyBounds.frame_radix_of_occupied
 #print axioms FamilyBounds.frame_radix
 #print axioms Frame.representative_point
 

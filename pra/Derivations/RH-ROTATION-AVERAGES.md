@@ -3703,7 +3703,7 @@ These are the original group and list used by the
 The [one-sided observation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySideLabels.lean)
 reads the tuple labels from those same lists. For a single rational
 jet at each step, [the two positivity checks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingleJet.lean)
-use completeness at rank zero and along the tuple.
+need only nonempty lists at rank zero and along the tuple.
 The [joint sample](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTranslatedSamples.lean)
 requires one generator estimate at the stronger precision. Its gap
 parameter makes the working precision strictly greater than two.
@@ -4952,6 +4952,44 @@ suffice for this charge. They concern the row count, classes,
 coordinates, group order, entry bound and filling bound. The choice
 of the arithmetic inputs, their estimates, nonvanishing and the
 remaining chart fees still require proofs.
+
+**From the sampled height estimate to the ordinary lift.** A single
+[plan](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolSchedule.lean)
+chooses the generator, two pairs of polynomial lists, their addresses,
+the group and support data, and the local rows. The fixed matrix
+determines the powered determinant used in the price. The
+[norm calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolNorms.lean)
+uses that price and recovers the same determinant on the grid.
+The [height theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolChart.lean)
+then supplies the powered height test under the size, sample,
+nonvanishing and fee hypotheses.
+
+For the list sizes, [one active index](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverOccupied.lean)
+in the prefix is enough. The [identity code](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryMovingClassSizes.lean)
+is zero, so every positive prefix works simultaneously at all
+ranks. When actual representatives are needed, a
+[finite search bound](Lean/IPRADerivations/Foundations/GeneratedModels/FirstCoverWindow.lean)
+may depend on the prefix. Iterate the query bound, keeping the
+prefix positive and increasing, until the sum of the list lengths
+stops growing. Each list then covers its active targets below the
+requested bound. This argument makes no claim about larger targets.
+
+For nonvanishing, [the action on the first basis vector](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicUnitNonzero.lean)
+shows that [both unit corrections](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceOneLive.lean)
+are nonzero. Over a quotient domain, the remaining
+[Gram test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolRank.lean)
+can use a bounded approximate inverse at a single embedding.
+The domain test does not follow from the Euler rank assumption.
+
+The [conditional reduction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPoolLift.lean)
+uses the same powered determinant for the height test, the index
+table and both local tests. The theorem `rh_of_pool_plans` asks for
+one positive prefix and a successful plan in each generated model
+with a dominating cutoff. Alternatively, `rh_of_window_plans` lets
+the construction specify the search bound first. The remaining work
+is to construct the inputs and prove the polynomial estimates, size
+bounds, nonvanishing, local charges and active and inactive prime
+conditions for them.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

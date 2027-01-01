@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
+open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Occupied)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.Table (cell)
@@ -94,7 +94,7 @@ def estimates (M : PRAModel) (z : M.V) (w : OrbitWitness) (S : SourceInputs)
 theorem verified {M : PRAModel} {z : M.V} (q : Request) (m n e L : PTm 1) (d : TraceData 1)
     (F μ H demand N b T : PTm 1) (f : Frame)
     (gen : Generated M z) (hx : dominatesAt M z (var 0))
-    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
+    (occupied : Occupied M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) (var 0)) b (var 0))
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
     (guard : q.supplyGuard q.tailOrder ∈ theory M z)
@@ -131,7 +131,7 @@ theorem verified {M : PRAModel} {z : M.V} (q : Request) (m n e L : PTm 1) (d : T
     · exact ipra_fact [cap] => le_trans (le_add_right _ _) cap
     · exact ipra_fact [cap] => le_trans (le_add_left _ _) cap
   refine framed_responses_of_close q m n e L base a demand N b T y.samples y.classIndex y.copyIndex
-    y.sign f gen hx complete hN guard ?_
+    y.sign f gen hx occupied hN guard ?_
   intro i hi j hj h hh τ hτ k hk
   let v := monus d'.columns r
   let A := a.packets x d' r

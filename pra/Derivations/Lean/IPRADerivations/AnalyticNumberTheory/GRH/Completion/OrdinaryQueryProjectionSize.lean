@@ -21,7 +21,7 @@ open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded.Simultaneous
   (total total_le subst_total)
 open LeanProofs.IPRA.Foundations.DyadicSize renaming mul_bound → dyadic_mul_bound
 open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation pull pull_bounds)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
+open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Occupied Simultaneous)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryInvolutionQueryRule.Request (movingOrder)
@@ -76,23 +76,37 @@ theorem dominatesAt.group_size_bound (hx : dominatesAt M z x) :
   simp only [subst_le,subst_total,pw,subst_ap2,PTm.subst_num,two,one,PTm.subst_succ,PTm.subst_zero] at h
   exact h
 
+theorem dominatesAt.projection_size_of_cap (hx : dominatesAt M z x) {r : PTm 1}
+    (cap : le r (classes (inst1 cutoffCoordinate x)) ∈ theory M z) :
+    TerminalRestrictedPayment.size r (groupSize x)
+      (pw (inst1 cutoffCoordinate x) (num 99)) ∈ theory M z := by
+  ipra_derive [g := hx.group_size_bound,pos := hx.group_size_pos,h := hx.cutoff_40,cap]
+  have h₂ : _ ⊢[PRAAx] le two (inst1 cutoffCoordinate x) := le_trans (by ipra_le 38) h
+  have sq := dyadic_mul_bound h₂ (le_refl (num 25)) g g
+  have fourth := dyadic_mul_bound h₂ (le_refl (num 26)) sq sq
+  unfold classes at cap
+  have cost := dyadic_mul_bound h₂ (by ipra_le 3) fourth cap
+  exact .andI pos (le_trans (le_congr (mul_comm _ _) (.eqRefl _) cost) (pw_le_pw_exp Common.one_le_two
+    (pw_le_pw_exp (le_trans Common.one_le_two h₂) (by ipra_le 68))))
+
+theorem dominatesAt.projection_size_of_occupied (hx : dominatesAt M z x) (gen : Generated M z)
+    (occupied : Occupied M z (rankComparison codeRows codeIndex)
+      (inst1 (rankCount cutoffCoordinate) x) b x) :
+    TerminalRestrictedPayment.size (rowCount b x) (groupSize x)
+      (pw (inst1 cutoffCoordinate x) (num 99)) ∈ theory M z :=
+  hx.projection_size_of_cap (hx.row_count_of_occupied gen occupied).2
+
 theorem dominatesAt.projection_size (hx : dominatesAt M z x) (gen : Generated M z)
     (complete : Simultaneous M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) x) b x) :
     TerminalRestrictedPayment.size (rowCount b x) (groupSize x)
-      (pw (inst1 cutoffCoordinate x) (num 99)) ∈ theory M z := by
-  ipra_derive [g := hx.group_size_bound,pos := hx.group_size_pos,
-    h := hx.cutoff_40,c := (hx.row_count gen complete).2]
-  have h₂ : _ ⊢[PRAAx] le two (inst1 cutoffCoordinate x) := le_trans (by ipra_le 38) h
-  have sq := dyadic_mul_bound h₂ (le_refl (num 25)) g g
-  have fourth := dyadic_mul_bound h₂ (le_refl (num 26)) sq sq
-  unfold classes at c
-  have cost := dyadic_mul_bound h₂ (by ipra_le 3) fourth c
-  exact .andI pos (le_trans (le_congr (mul_comm _ _) (.eqRefl _) cost) (pw_le_pw_exp Common.one_le_two
-    (pw_le_pw_exp (le_trans Common.one_le_two h₂) (by ipra_le 68))))
+      (pw (inst1 cutoffCoordinate x) (num 99)) ∈ theory M z :=
+  hx.projection_size_of_occupied gen (hx.rank_family.occupied_of_complete complete)
 
 #print axioms PrincipalSlots.group_bits
 #print axioms dominatesAt.group_size_bound
+#print axioms dominatesAt.projection_size_of_cap
+#print axioms dominatesAt.projection_size_of_occupied
 #print axioms dominatesAt.projection_size
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded.Tra
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
+open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Occupied)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryInvolutionQueryRule (Request)
@@ -46,7 +46,7 @@ def unitBudget (cost : PTm 1) : Budget :=
 theorem framed_pair {M : PRAModel} {z : M.V} (q : Request) (m n e L : PTm 1) (d : TraceData 1)
     (F demand N b extra refinement : PTm 1) (f : Frame) (y y' : PoolSide)
     (gen : Generated M z) (hx : dominatesAt M z (var 0))
-    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
+    (occupied : Occupied M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) (var 0)) b (var 0))
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
     (guard : q.supplyGuard q.tailOrder ∈ theory M z)
@@ -82,11 +82,11 @@ theorem framed_pair {M : PRAModel} {z : M.V} (q : Request) (m n e L : PTm 1) (d 
   have check (side : PoolSide)
       (fine : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (side.stages F (succ e) T) μ)
       (cap : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (side.height F (succ e)) H) :=
-    side.verified q m n e L profile F μ H demand N b T f gen hx complete hN guard int rank ht
+    side.verified q m n e L profile F μ H demand N b T f gen hx occupied hN guard int rank ht
       (of_derivation .nil fine) (of_derivation .nil cap)
   let program (side : PoolSide) := side.program w S t (succ m) D fee.mesh fee.horizon
   refine framed_norms q m n e L profile F μ H demand N b extra (y.table d' r F μ) (y'.table d' r F μ)
-    (program y) (program y') f (unitBudget (directCost rows h p.H)) gen hx complete hN guard int rank hs
+    (program y) (program y') f (unitBudget (directCost rows h p.H)) gen hx occupied hN guard int rank hs
     (of_derivation .nil (le_add_right _ _)) ?_ ?_ ?_ ?_ ?_
   · ipra_derive []
     exact le_trans (le_add_right _ _) (le_add_right _ _)

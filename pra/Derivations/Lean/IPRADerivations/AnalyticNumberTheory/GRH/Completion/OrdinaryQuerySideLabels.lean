@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryAdjacent
 
 /-! # One side of the lift estimate on the ordinary class lists
 
-The complete cutoff is used for the tuple indices in the jet program.
+Nonempty lists suffice for the tuple bounds in the jet program.
 The endpoint responses can still depend on the original translate. -/
 
 set_option autoImplicit false
@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded.Tra
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
+open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Occupied)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryMovingTrace (Frame rankCount)
@@ -43,7 +43,7 @@ def atCutoff (p : Price) (x : PTm 1) : Price :=
   {p with x := X, k := nearRank X}
 
 theorem side_test (a : TranslatedTable) (gen : Generated M z) (hx : dominatesAt M z x)
-    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
+    (occupied : Occupied M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) x) b x)
     (s : Family) (f : Frame) (price : Price)
     (d : TraceData 1) (h : Heights) (w : Budget)
@@ -65,7 +65,7 @@ theorem side_test (a : TranslatedTable) (gen : Generated M z) (hx : dominatesAt 
   let L := (prior h w p.H (monus d.columns r)).short
   let u := monus d.columns r
   let J := scale p.H u
-  have small := (hx.rank_family.frame_tuples complete hx.cutoff_40 f).1
+  have small := (hx.rank_family.frame_tuples_of_occupied occupied hx.cutoff_40 f).1
   apply (G.reads_iff_tests d' A r T h.entries (mass p.H u p.Y) L p.y (var 0) p.k p.x J (p.E*p.F)
     (top J (p.input u)) (bottom J (p.input u)) (top J (p.output u)) (bottom J (p.output u))
     (R := classRadix f b x) gen rfl small).mpr

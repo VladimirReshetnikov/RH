@@ -38,13 +38,20 @@ def borderEntry (G : PTm 2) (b x i B u : PTm 1) :=
 
 variable {M : PRAModel} {z : M.V} {G : PTm 2} {b x i B u : PTm 1}
 
+theorem dominatesAt.row_count_of_occupied (hx : dominatesAt M z x) (gen : Generated M z)
+    (occupied : LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover.Occupied M z (rankComparison codeRows codeIndex)
+      (inst1 (rankCount cutoffCoordinate) x) b x) :
+    le one (rowCount b x) ∈ theory M z ∧
+      le (rowCount b x) (classes (inst1 cutoffCoordinate x)) ∈ theory M z :=
+  (ordinary_rank_bounds M z gen x hx).frame_radix_of_occupied occupied .row hx.cutoff_40
+    (of_derivation .nil (le_refl (nearRank (inst1 cutoffCoordinate x))))
+
 theorem dominatesAt.row_count (hi : dominatesAt M z x) (gen : Generated M z)
     (complete : Simultaneous M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) x) b x) :
     le one (rowCount b x) ∈ theory M z ∧
       le (rowCount b x) (classes (inst1 cutoffCoordinate x)) ∈ theory M z :=
-  (ordinary_rank_bounds M z gen x hi).frame_radix complete .row hi.cutoff_40
-    (of_derivation .nil (le_refl (nearRank (inst1 cutoffCoordinate x))))
+  hi.row_count_of_occupied gen (hi.rank_family.occupied_of_complete complete)
 
 theorem dominatesAt.last_row (hi : dominatesAt M z x)
     (hr : lt i (rowCount b x) ∈ theory M z) :
@@ -70,6 +77,7 @@ theorem dominatesAt.border_entry (hi : dominatesAt M z x)
   ipra_derive [hw := hi.cutoff_40,r,g]
   exact last_border_point hw ((rank_twist_at x).weaken (List.nil_subset _)) r g
 
+#print axioms dominatesAt.row_count_of_occupied
 #print axioms dominatesAt.row_count
 #print axioms dominatesAt.last_row
 #print axioms rank_twist_at

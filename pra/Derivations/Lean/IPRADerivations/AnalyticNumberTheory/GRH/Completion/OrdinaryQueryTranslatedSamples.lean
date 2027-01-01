@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded.Tra
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory mem_and_iff)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
+open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Occupied)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryMovingTrace (Frame rankCount)
@@ -42,7 +42,7 @@ def programs (s s' : Family) (f : Frame) (x b : PTm 1) : Programs :=
   ⟨framed s f x b, framed s' f x b, var 0, var 0⟩
 
 theorem sample (a a' : TranslatedTable) (gen : Generated M z) (hx : dominatesAt M z x)
-    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
+    (occupied : Occupied M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) x) b x)
     (s s' : Family) (f : Frame) (price : Price)
     (d : TraceData 1) (h : Heights) (w : Budget) (extra : PTm 1)
@@ -66,8 +66,8 @@ theorem sample (a a' : TranslatedTable) (gen : Generated M z) (hx : dominatesAt 
     a'.responseTests M z x u.original u.right p rows r T →
     observations u p q r h w extra ∈ theory M z := by
   intro p rows q u T hp cost budget left right tests tests'
-  have card := hx.projection_size gen complete
-  have hc := (hx.row_count gen complete).1
+  have card := hx.projection_size_of_occupied gen occupied
+  have hc := (hx.row_count_of_occupied gen occupied).1
   have hg := hx.group_size_pos
   have hd : lt two T ∈ theory M z := by
     ipra_derive [tr]
@@ -77,9 +77,9 @@ theorem sample (a a' : TranslatedTable) (gen : Generated M z) (hx : dominatesAt 
       (le_trans (le_add_left _ _) (le_trans (le_add_right _ _) (le_add_right _ _))))
   have both := ipra_fact [hd,hg,cost,tr] => scaled_precision hd hg cost tr
   obtain ⟨base,g⟩ := mem_and_iff.mp both
-  have conj := a.side_test gen hx complete s f price rows h w hb hr hf hd cost cap g
+  have conj := a.side_test gen hx occupied s f price rows h w hb hr hf hd cost cap g
     hp budget left tests
-  have orig := a'.side_test gen hx complete s' f price rows h w hb hr hf hd cost cap g
+  have orig := a'.side_test gen hx occupied s' f price rows h w hb hr hf hd cost cap g
     hp budget right tests'
   unfold observations
   ipra_derive [hm,hb,hc,hs,hr,base,hf,card,conj,orig]

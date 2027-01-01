@@ -6,7 +6,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftOperator
 
 Use the initial list at level zero for the source columns. Its
 positivity and the positivity of the tuple count both follow
-from completeness of the same lists. -/
+from the presence of a representative in each list. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 4800000
@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded.Tra
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
+open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Occupied)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.Table (cell)
@@ -44,7 +44,7 @@ def operatorTests (M : PRAModel) (z : M.V) (x b : PTm 1) (s : Family) (f : Frame
         (p.E*p.F) p.y (p.input u) (p.output u)
 
 theorem single_tests (gen : Generated M z) (hx : dominatesAt M z x)
-    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
+    (occupied : Occupied M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) x) b x)
     (s : Family) (f : Frame) (price : Price) (d : TraceData 1)
     (hp : le one price.H ∈ theory M z)
@@ -54,8 +54,8 @@ theorem single_tests (gen : Generated M z) (hx : dominatesAt M z x)
   let u := monus d.columns r
   let A := a.packets x d r
   have hJ := ipra_fact [hp] => scale_positive price.H u hp
-  have count := (hx.rank_family.frame_tuples complete hx.cutoff_40 f).2.1
-  have init := (hx.rank_family.frame_radix complete f hx.cutoff_40
+  have count := (hx.rank_family.frame_tuples_of_occupied occupied hx.cutoff_40 f).2.1
+  have init := (hx.rank_family.frame_radix_of_occupied occupied f hx.cutoff_40
     (of_derivation .nil (zero_le (nearRank (inst1 cutoffCoordinate x))))).1
   intro i hi j hj h hh t ht l hl
   exact (framed s f x b).operator_response (R := classRadix f b x) d A T (cell A h j)

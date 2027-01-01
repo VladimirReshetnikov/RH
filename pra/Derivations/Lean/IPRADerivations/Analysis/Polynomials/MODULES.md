@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 590 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 591 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -19,6 +19,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceColumns`](CompanionMatrices/GaussianMonicTraceColumns.lean) | Companion matrices | Theorem `product_column` identifies a constant-input column at shift s+i with column i at shift s after left multiplication. |
 | [`Analysis/Polynomials/CompanionMatrices/GaussianMonicTraceRow`](CompanionMatrices/GaussianMonicTraceRow.lean) | Companion matrices | Theorem `trace_in_row` places a full block of consecutive traces in the top coefficient row of one multiplication matrix. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicActionDiagonal`](CompanionMatrices/RationalMonicActionDiagonal.lean) | Companion matrices | Theorem `recover_cell` recovers a coefficient of column j by adding a multiple of its leading term to a coefficient of column j+1. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalMonicUnitNonzero`](CompanionMatrices/RationalMonicUnitNonzero.lean) | Companion matrices | Theorem `nonzero_of_first_unit` shows that the action on the first basis vector detects a nonzero coefficient of the reduced element. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicActionIntegerOrbit`](CompanionMatrices/RationalMonicActionIntegerOrbit.lean) | Companion matrices | Every power of the companion operator for an integral monic relation has integral entries. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicActionVanish`](CompanionMatrices/RationalMonicActionVanish.lean) | Companion matrices | Divisibility of the input coefficients passes to every entry of the multiplication matrix. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicIntegralAction`](CompanionMatrices/RationalMonicIntegralAction.lean) | Companion matrices | Theorem `integer_at` proves integrality of the multiplication matrix in a monic quotient. Theorem `scalar_of_values` identifies the action of a constant. |

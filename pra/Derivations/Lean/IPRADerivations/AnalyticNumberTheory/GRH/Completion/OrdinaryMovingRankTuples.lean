@@ -73,6 +73,23 @@ theorem Frame.rank_at {Δ : List (Fm PTm 1)} (f : Frame) (X y j : PTm 1)
   simpa only [lt,inst1,rankCount,pw,subst_ap2,PTm.subst_num] using
     le_congr e.eqSymm (.eqRefl _) p.andE₂
 
+theorem FamilyBounds.frame_tuples_of_occupied {M : PRAModel} {x : M.V} {F : TransportLevel}
+    {d X c y b : PTm 1}
+    (h : FamilyBounds M x F d (rankInput X) rankValue c (inst1 (rankCount X) y) y)
+    (occupied : FirstCover.Occupied M x
+      (movingRelation F codeRows codeIndex d (rankInput X) rankValue c) (inst1 (rankCount X) y) b y)
+    (hw : le (num 40) (inst1 X y) ∈ theory M x) (f : Frame) :
+    let W := inst1 X y
+    let m := nearRank W
+    let R := movingRelation F codeRows codeIndex d (rankInput X) rankValue c
+    let r := FirstCover.radix R (f.tag W) b y
+    small r (var 0) m (classes W) ∈ theory M x ∧ le one (count r (var 0) m) ∈ theory M x ∧
+      le (count r (var 0) m) (pw (classes W) m) ∈ theory M x := by
+  refine h.tuples_of_occupied occupied (f.tag (inst1 X y)) ?_
+  intro j hj
+  ipra_derive [hw,hj]
+  exact (f.rank_at X y j hw (le_of_lt hj)).andE₁
+
 theorem FamilyBounds.frame_tuples {M : PRAModel} {x : M.V} {F : TransportLevel}
     {d X c y b : PTm 1}
     (h : FamilyBounds M x F d (rankInput X) rankValue c (inst1 (rankCount X) y) y)
@@ -84,15 +101,13 @@ theorem FamilyBounds.frame_tuples {M : PRAModel} {x : M.V} {F : TransportLevel}
     let R := movingRelation F codeRows codeIndex d (rankInput X) rankValue c
     let r := FirstCover.radix R (f.tag W) b y
     small r (var 0) m (classes W) ∈ theory M x ∧ le one (count r (var 0) m) ∈ theory M x ∧
-      le (count r (var 0) m) (pw (classes W) m) ∈ theory M x := by
-  refine h.tuples complete (f.tag (inst1 X y)) ?_
-  intro j hj
-  ipra_derive [hw,hj]
-  exact (f.rank_at X y j hw (le_of_lt hj)).andE₁
+      le (count r (var 0) m) (pw (classes W) m) ∈ theory M x :=
+  h.frame_tuples_of_occupied (h.occupied_of_complete complete) hw f
 
 #print axioms Frame.tag_at
 #print axioms Frame.bounds
 #print axioms Frame.rank_at
+#print axioms FamilyBounds.frame_tuples_of_occupied
 #print axioms FamilyBounds.frame_tuples
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryMovingTrace

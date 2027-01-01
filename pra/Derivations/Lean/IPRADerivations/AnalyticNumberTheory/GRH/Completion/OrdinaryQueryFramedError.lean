@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
+open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Occupied)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.Table (cell)
@@ -38,7 +38,7 @@ namespace TranslatedTable
 theorem framed_responses_of_close {M : PRAModel} {z : M.V} (a : TranslatedTable)
     (demand N b T : PTm 1) (sam : Samples) (g u ε : PTm 2) (f : Frame)
     (gen : Generated M z) (hx : dominatesAt M z (var 0))
-    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
+    (occupied : Occupied M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) (var 0)) b (var 0))
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) q.N)
     (guard : q.supplyGuard q.tailOrder ∈ theory M z) :
@@ -71,7 +71,7 @@ theorem framed_responses_of_close {M : PRAModel} {z : M.V} (a : TranslatedTable)
     apply get
     exact le_trans (le_add_right _ _) (le_trans (le_add_right _ _) Prf.hyp0.andE₂.andE₂)
   have hw := get (framed_source q m n e L out hN).andE₁
-  refine framed_responses q m n e L out a demand N b T sam g u ε f gen hx complete hN guard ?_
+  refine framed_responses q m n e L out a demand N b T sam g u ε f gen hx occupied hN guard ?_
   intro i hi j hj h hh τ hτ l hl
   exact framed_accuracy S t (succ m) D fee.mesh fee.horizon v ε d' A T (cell A h j)
     (entry (cell a.responses h j) τ) i j h τ l w sam g u f b gen hw

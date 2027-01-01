@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded.Tra
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalDoubleCoset (codeRows codeIndex)
 open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory)
-open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Simultaneous)
+open LeanProofs.IPRA.Foundations.GeneratedModels.FirstCover (Occupied)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryMovingTrace (Frame rankCount)
@@ -43,7 +43,7 @@ open TerminalTraceOne (allowances units selectedBudget observed_norms)
 variable {M : PRAModel} {z : M.V} {b x r E : PTm 1}
 
 theorem paid_lift (a a' : TranslatedTable) (gen : Generated M z) (hx : dominatesAt M z x)
-    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
+    (occupied : Occupied M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) x) b x)
     (s s' : Family) (f : Frame) (price : Price)
     (d : TraceData 1) (h : Heights) (base : Budget) (extra : PTm 1)
@@ -70,15 +70,15 @@ theorem paid_lift (a a' : TranslatedTable) (gen : Generated M z) (hx : dominates
       (rates w p.H (monus d.columns r))) ∈ theory M z := by
   intro p w rows q T cost budget left right tj tj'
   let u := programs s.single s'.single f x b
-  have tests := a.single_tests gen hx complete s f price rows hp tj
-  have tests' := a'.single_tests gen hx complete s' f price rows hp tj'
-  have obs := sample a a' gen hx complete s.single s'.single f price d h w extra hm hb hs hr hf
+  have tests := a.single_tests gen hx occupied s f price rows hp tj
+  have tests' := a'.single_tests gen hx occupied s' f price rows hp tj'
+  have obs := sample a a' gen hx occupied s.single s'.single f price d h w extra hm hb hs hr hf
     cap tr hp cost budget left right tests tests'
   ipra_derive [hp,pos,obs,paid]
   exact observed_norms u p q r h base extra hp paid pos obs
 
 theorem charged_lift (a a' : TranslatedTable) (gen : Generated M z) (hx : dominatesAt M z x)
-    (complete : Simultaneous M z (rankComparison codeRows codeIndex)
+    (occupied : Occupied M z (rankComparison codeRows codeIndex)
       (inst1 (rankCount cutoffCoordinate) x) b x)
     (s s' : Family) (f : Frame) (S : SourceInputs) (t B I K L : PTm 1)
     (d : TraceData 1) (h : Heights) (base : Budget) (extra : PTm 1)
@@ -110,7 +110,7 @@ theorem charged_lift (a a' : TranslatedTable) (gen : Generated M z) (hx : domina
     (exact_scale S X t B sources.andE₁ sources.andE₂ large hB).andE₁
   have paid := ipra_fact [sources,large,hB] =>
     charged_paid S X t B I K L (monus d.columns r) sources large hB
-  exact paid_lift a a' gen hx complete s s' f p d h base extra hp paid hm hb hs hr hf cap tr pos
+  exact paid_lift a a' gen hx occupied s s' f p d h base extra hp paid hm hb hs hr hf cap tr pos
     cost budget left right tj tj'
 
 #print axioms paid_lift
