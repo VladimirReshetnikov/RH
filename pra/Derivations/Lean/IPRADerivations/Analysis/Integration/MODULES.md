@@ -1,6 +1,6 @@
 # `Analysis/Integration` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 104 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 106 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -84,6 +84,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Integration/Gaussian/Bounds/GaussianMatrixRows`](Gaussian/Bounds/GaussianMatrixRows.lean) | Gaussian bounds | Theorem `rows` uses the fractions supplied at the signed nodes both for the operator bounds and for the scalar radial test. |
 | [`Analysis/Integration/Gaussian/Bounds/GaussianMatrixObservation`](Gaussian/Bounds/GaussianMatrixObservation.lean) | Gaussian bounds | Theorem `operator_bound` transfers the scalar signed grid estimate to a rectangular matrix program with a common squared gain factor and local radial bounds. |
 | [`Analysis/Integration/Gaussian/Bounds/GaussianMatrixSampleProduct`](Gaussian/Bounds/GaussianMatrixSampleProduct.lean) | Gaussian bounds | Theorems `sample_rightMap` and `weighted_rightMap` move a right factor inside the signed grid observation with exact table equality. |
+| [`Analysis/Integration/Gaussian/Bounds/GaussianFixedSample`](Gaussian/Bounds/GaussianFixedSample.lean) | Gaussian bounds | Theorem `carries_weightedSample` transports a fixed space through the signed grid average from the corresponding property at each node. |
+| [`Analysis/Integration/Gaussian/Fillings/GaussianFillingFixedSample`](Gaussian/Fillings/GaussianFillingFixedSample.lean) | Gaussian fillings | Theorems `matrix_carries` and `sample_carries` show that both the radial action and the full weighted sample preserve the flag projection. |
 | [`Analysis/Integration/Gaussian/Bounds/GaussianGridWeightCap`](Gaussian/Bounds/GaussianGridWeightCap.lean) | Gaussian bounds | Theorems `weights_under` and `weights_sample` derive both the squared modulus test and the logarithmic estimate from one pointwise bound. |
 | [`Analysis/Integration/Gaussian/Fillings/GaussianFillingActiveColumns`](Gaussian/Fillings/GaussianFillingActiveColumns.lean) | Gaussian fillings | Theorems `restricted_matrix_eq` and `restricted_eq` isolate the dependence on the active columns after permutation and on the total energy. |
 | [`Analysis/Integration/Gaussian/Bounds/GaussianGridWeightCut`](Gaussian/Bounds/GaussianGridWeightCut.lean) | Gaussian bounds | Theorems `cut_weights` and `Grid.cut_sample_eq` give a uniform grid bound and preserve the full matrix when the original weights satisfy the bound. |

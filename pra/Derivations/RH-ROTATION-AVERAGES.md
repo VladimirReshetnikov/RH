@@ -4783,6 +4783,24 @@ test at every required precision. Applying this criterion still
 requires source reconstruction for the path sum and identification
 of the observed column.
 
+**Projection along the sampled path.** The
+[query reader](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftReadProjection.lean)
+returns the identity at level zero and the incoming flag projector
+at each positive level. The
+[sampled action](Lean/IPRADerivations/Analysis/Integration/Gaussian/Fillings/GaussianFillingFixedSample.lean)
+preserves this space on the output diagram. Each node does so by
+commutation with its projector. Signed weights, radial factors and
+the finite sum preserve the same identity. Consequently the
+[transition test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftTransitionImage.lean)
+only needs the embedding to carry the source space to the target.
+
+Given these local path conditions,
+[the final sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftMarkedPath.lean)
+has the coordinates read from its selected rows. This discharges
+source reconstruction in the exact accuracy criterion. The
+identification with the observed column still requires a proof,
+or a direct error estimate when using an approximate response.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
