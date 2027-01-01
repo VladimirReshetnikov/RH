@@ -5049,8 +5049,7 @@ gives $q^{\deg D} \le 2^{q^2 d} \le 2^R$ for the target diagram.
 The [integral generators](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftTargetShort.lean)
 and their images under the selected filling both satisfy this bound.
 The expansion certificate identifies the images with the coefficients
-of the increasing polynomials after recoding. It remains to route the
-generators through the marked group sum and obtain sufficient rank.
+of the increasing polynomials after recoding. The marked group sum is treated below.
 
 One generator option uses a [factored conductor](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicConductorGenerator.lean).
 Remove the leading one from the cyclotomic polynomial. The norm of the
@@ -5175,8 +5174,25 @@ are computed. It is shared across generator labels.
 
 For a [constant polynomial](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAuxiliaryTerms.lean)
 the direct summand is the rational value times the marked group
-coefficient at every label. The construction must still choose these
-columns to have suitable size and give a nonzero determinant.
+coefficient at every label. The following choice controls their size.
+
+**Constant auxiliary columns.** In each class and auxiliary column
+choose an integral generator. At each group index either take all its
+coordinates or return zero. The [dictionary check](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAuxiliaryCodes.lean)
+takes place before choosing the mesh. The active indices may vary
+between classes. Within a column and class they are the same for
+every coordinate.
+
+This lets the [finite sum](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/GaussianGeneratedSum.lean)
+factor out the generator entry. The [remaining factor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAuxiliaryFactors.lean)
+is the sum of the active marked coefficients. Its modulus is at most
+the square of the group order. The group order is at most $2^R$ by
+the [ordinary projection estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAuxiliaryRadius.lean).
+The scalar passes through the [filling matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianScaledColumn.lean).
+Each entry of the [stacked result](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianScaledBlocks.lean)
+therefore has modulus at most $2^{3R}$, within the [allowed radius](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftTargetRadius.lean).
+The active sets and generators must still be chosen to give the needed
+rank and local estimates.
 
 **Square quadrature matrices.** The [transition program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftQuadrature.lean)
 reads a square matrix followed by a fixed diagram inclusion. At step
