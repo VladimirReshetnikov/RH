@@ -1,4 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborBasisFrame
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadAdjoint
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.GaussianRationalFiniteProduct
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Foundations.GuardedTotalization
+import IPRADerivations.Foundations.StackedRowBlockIndexing
 
 /-! Rectangular block copies of a single reference frame. The rows
 are grouped in blocks of height b and the columns in blocks of
@@ -48,7 +53,7 @@ theorem read (A b m : PTm n) (ht : Γ ⊢[PRAAx] lt t (b*r)) (hi : Γ ⊢[PRAAx]
 
 theorem offset_lt (ht : Γ ⊢[PRAAx] lt t b) (hk : Γ ⊢[PRAAx] lt k r) :
     Γ ⊢[PRAAx] lt (b*k+t) (b*r) :=
-  lt_congr (by ipra_ring) (by ipra_ring) (Order.mul_add_lt_mul hk ht)
+  Foundations.StackedRowBlockIndexing.block_row_index_lt b r k t hk ht
 
 theorem hit (A : PTm n) (ht : Γ ⊢[PRAAx] lt t b) (hk : Γ ⊢[PRAAx] lt k r)
     (hi : Γ ⊢[PRAAx] lt i (m*r)) (e : Γ ⊢[PRAAx] k ≐ quo i m) :

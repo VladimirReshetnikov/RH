@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborRepeatedColumns
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianRepeatedColumns
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborBasisFrame
 
 /-! The pairing of two repeated frames is the repeated pairing.
 A common block contributes the original finite sum once. Columns

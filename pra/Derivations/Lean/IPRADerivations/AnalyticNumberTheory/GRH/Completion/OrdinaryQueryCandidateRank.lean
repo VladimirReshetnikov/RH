@@ -1,6 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisGenerated
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryCandidateBank
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisClasses
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramFilled
 
 /-! # Completing a primary family in the sampled reference matrix

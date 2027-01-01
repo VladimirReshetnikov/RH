@@ -5251,7 +5251,8 @@ preserve the selected translations. The following rank test uses this choice.
 **Completing the reference matrix.** Let $H$ be the
 [table of projected coefficients](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectionGrid.lean)
 and $U$ the increasing polynomial table. The entire supplementary
-family is $Z=H\otimes U$. In each block the
+family is the [Kronecker product](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianKroneckerBlocks.lean)
+$Z=H\otimes U$. In each block the
 [sampling program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCandidateBank.lean)
 reads exactly the entries of $Z$ at the chosen supplementary pivots.
 This identity holds at every generator label on every mesh.

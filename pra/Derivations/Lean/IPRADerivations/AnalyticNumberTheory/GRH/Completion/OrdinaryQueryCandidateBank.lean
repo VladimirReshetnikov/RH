@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianKroneckerBlocks
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryProjectionGrid
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassKronecker
 
 /-! # The full family of supplementary columns
 

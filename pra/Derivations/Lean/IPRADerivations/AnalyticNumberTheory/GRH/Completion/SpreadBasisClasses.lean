@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisIndependent
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisCopies
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisCell
 
@@ -13,23 +14,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadColumnBasis
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianRationalRankNullityCriterion (rank rank_bound)
 open GaussianRationalRowElimination (shape)
 open GaussianRationalRowIndependence (transpose)
 open GaussianRationalRightMapRank (rightMap)
-open GaussianTranslatedNonconstant (subst_recode)
 open SourceCoefficientReductionSearch (searchResult)
 open SpreadNeighborRepeatedColumns (copies)
 open TerminalReferenceGram (count)
-open TerminalWeylCoefficientSplit (coefficientAgreement equalRow)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem agree_self (Y R v : PTm n) : Γ ⊢[PRAAx] coefficientAgreement Y Y R v := by
-  unfold coefficientAgreement equalRow
-  ipra_enter [hi,hj] using [subst_recode,subst_cell]
-  exact .eqRefl _
 
 variable (D d c : PTm n)
 
@@ -58,7 +51,6 @@ theorem classes_project (hs : Γ ⊢[PRAAx] searchResult D d)
   exact projected _ _ _ _ _ sq onto (class_span D d c hs
     (OrderTactics.one_le_of_mul_left (le_trans hv rows)))
 
-#print axioms agree_self
 #print axioms class_span
 #print axioms classes_project
 

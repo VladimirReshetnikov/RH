@@ -24,6 +24,11 @@ open TerminalWeylCoefficientSplit (coefficientAgreement equalRow agreement_at su
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+theorem agree_self (Y R v : PTm n) : Γ ⊢[PRAAx] coefficientAgreement Y Y R v := by
+  unfold coefficientAgreement equalRow
+  ipra_enter [hi,hj] using [subst_recode,subst_cell]
+  exact .eqRefl _
+
 variable (A B X Z Q R v m s : PTm n)
 
 theorem compressed_at (i j : PTm n) (h : Γ ⊢[PRAAx] rank (transpose B v s) s v ≐ v)
@@ -61,6 +66,7 @@ theorem lifted_rank_of_readings (Y : PTm n) (sy : Γ ⊢[PRAAx] shape Y R v)
   (matching_rank _ _ _ _ sy (lifted_shape _ _ _ _ _ _ _ _ h) hy).eqTrans
     (lifted_rank A B X Z Q R v m s h hx hz)
 
+#print axioms agree_self
 #print axioms compressed_at
 #print axioms lifted_rank
 #print axioms lifted_rank_of_readings

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassKronecker
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianKroneckerBlocks
 
 /-! Blockwise contraction of a rectangular tensor frame. -/
 
@@ -11,14 +11,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalConjugation (point point_congr point_mul)
 open GaussianRationalMatrixFiniteSums (scalarData scalarBody scalar_body_at subst_scalarData)
 open SpreadNeighborRepeatedColumns (offset_lt)
 open SpreadOrthogonalProjector (adjoint subst_adjoint adjoint_at gram subst_gram)
-open SpreadMatrixTrace (same subst_same)
 variable {n : ℕ} {Γ : List (Fm PTm n)} {a b m p i j k t : PTm n}
 
 open GaussianRationalBlockSums (blockBody block_body_at sum_blocks)

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassNativeDimension
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianRepeatedColumns
 
 /-! Rectangular Kronecker tables. The second frame varies
 fastest in both the row and column index. All four dimensions
@@ -17,10 +17,7 @@ open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalConjugation (point point_congr point_mul)
-open GaussianRationalMatrixFiniteSums (scalarData scalarBody scalar_body_at subst_scalarData)
 open SpreadNeighborRepeatedColumns (offset_lt)
-open SpreadOrthogonalProjector (adjoint subst_adjoint adjoint_at gram subst_gram)
-open SpreadMatrixTrace (same subst_same)
 variable {n : ℕ} {Γ : List (Fm PTm n)} {a b m p i j k t : PTm n}
 
 def product (A B b p r i : PTm n) :=
