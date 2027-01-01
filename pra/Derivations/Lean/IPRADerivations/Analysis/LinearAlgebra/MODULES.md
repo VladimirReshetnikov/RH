@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,475 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,476 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -868,6 +868,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/GaussianInitialRestriction`](Matrices/GaussianInitialRestriction.lean) | Matrix bounds | Theorem `initial_gain` preserves the matrix estimate after restricting the source by an isometry on the first edge. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranch`](Fillings/GaussianFillingBranch.lean) | Selected minors | Theorem `embedding_gram` proves orthonormality of the columns obtained by extending increasing fillings with the last label. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBranchDiagram`](Fillings/GaussianFillingBranchDiagram.lean) | Selected minors | Theorem `lower_gram` constructs the isometry for a masked drop from a fitting diagram of positive dimensions. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingInterlacing`](Fillings/GaussianFillingInterlacing.lean) | Selected minors | Theorems `mask_at` and `lower_eq` recover the second diagram from interlaced profiles by marking exactly the shorter columns. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianScaledAdjoint`](Matrices/GaussianScaledAdjoint.lean) | Matrix bounds | Theorem `squaredGain_adjoint_ceiling` bounds a scaled adjoint of an isometry by a rounded rational allowance. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianMatrixSumCongruence`](Matrices/GaussianMatrixSumCongruence.lean) | Matrix sums | Theorems `matrixSum_congr` and `scaledBody_congr` give equality of rectangular tables when the summands or their scalar weights agree throughout the range. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBlockPermutation`](Fillings/GaussianFillingBlockPermutation.lean) | Selected minors | Theorems `coordinate_invAll`, `forward_coordinate` and `backward_coordinate` permute the matrix blocks while preserving both entry indices. |

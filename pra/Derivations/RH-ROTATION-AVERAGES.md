@@ -4284,7 +4284,7 @@ whenever the scalar denominator covers that divisor.
 The [projection reader](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchReader.lean) realizes this
 matrix in the [last observation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchOperator.lean) when
 the row count agrees with the lower diagram width. This proves
-the norm estimate. Identifying the mask, scalar, and action on
+the norm estimate. Identifying the scalar and action on
 the required subspace in the [branching construction](../../grh/Lean/grh/src/New/UpperBound/Objects/Columns.lean)
 and bounding the resulting response error remain open.
 
@@ -4298,6 +4298,29 @@ works for every packet, translate and support index. The
 the divisor to be covered, and each entry of the filled column
 to lie within $1/((r+1)Q)$ of the corresponding sampled entry.
 The ordinary query obtains nonemptiness from the complete frame lists.
+
+**Choosing the mask.** With rows counted from zero, write $F(i)$
+for the length of row $i$ before restriction. The row of length
+$G(i)$ after restriction contains all columns reaching the next
+row and those kept at height $i+1$. Thus
+$G(i)=F(i+1)+K(i+1)$, with $K$ from
+[the ordinary weights](../../grh/Lean/grh/src/New/UpperBound/Objects/Weights.lean).
+The reduced half-gap [fits in both kinds of blocks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchWidths.lean).
+The [quotient calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchKept.lean) locates the jumps at heights
+$k,k+(5r+1),k+2(5r+1),\ldots$. In particular,
+$F(i+1)\le G(i)\le F(i)$ [at each place](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchInterlacing.lean).
+
+[Transposition](Lean/IPRADerivations/Combinatorics/OccupancyInterlacing.lean) now changes each height by zero or one.
+A bit comparing the two heights
+[recovers the whole lower diagram](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingInterlacing.lean), so
+[the mask and its output width](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchMask.lean) can be computed at the
+query. This checks the shape. The
+[integral branching map](../../grh/Lean/grh/src/Lib/GLn/Branching/IntegralMap.lean)
+also acts on a Weyl subspace. Comparing it with the adjoint on
+the full filling spaces still requires the subspace argument
+and the hook and sign factors. For the separate scalar factor,
+[the exponent comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchNormalization.lean) gives $u\le d$ and hence
+$N^d=N^{d-u}N^u$ with the coded degree $d$ and allowance $u$.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
