@@ -5288,9 +5288,8 @@ Hence $k\le N$ and such an entry
 [supply enough pivots](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCandidateSpan.lean).
 The [sampling theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryInitialRank.lean)
 then reduces full rank to the rank and selected readings of the
-primary family. This avoids constructing $Q$. We still need to verify
-the primary conditions on the actual data and to relate the two sides
-of the determinant.
+primary family. This avoids constructing $Q$. The primary matrix below
+makes this comparison at the observed entries.
 
 **Testing the marked dimension.** It is enough to exhibit $k$
 products of minors and $k$ grouped inputs whose evaluations give the
@@ -5361,6 +5360,25 @@ identity translation to read this weight as an
 Consequently [full reference rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryActivePrimary.lean)
 requires only the primary rank and agreement at the selected primary
 columns.
+
+**Choosing the primary matrix first.** Fix one observation and let
+$r$ now denote the selected rank, with $k$ the orbit width. Form
+$X$ with just $r$ columns from the signed list, without appending
+generators. The pivot choices preserve both the
+[translation and the address](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimaryAddress.lean)
+for $j<r$. The [edge tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimaryRange.lean)
+keep these addresses in the original list at every class visited.
+Thus the sampled values coincide. The equality passes through the
+[marked sums](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySameObservation.lean)
+and [filling](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorSelectedReading.lean),
+so the first $r$ columns of the final reference are exactly $X$.
+
+If $X$ has column rank $r$, [each pivot position](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisFull.lean)
+in this prefix is unchanged. The [square test theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimarySquares.lean)
+then gives column rank $k$ for the whole reference at the chosen
+observation. It remains to establish independence of the primary
+sample and the required pairing between the two sides. Full column
+rank of each side separately does not ensure an invertible pairing.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

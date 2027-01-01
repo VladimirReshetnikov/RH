@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,748 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,749 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -1040,6 +1040,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/GaussianBinaryCorner`](Matrices/GaussianBinaryCorner.lean) | Matrix operations | Theorems `matrix_corner`, `test_at` and `test_minor` realize equality of two specified bits as a determinant. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRankWitness`](Matrices/GaussianRankWitness.lean) | Matrix operations | Theorems `nonzero_cell` and `nonzero_block_cell` locate a nonzero recoded entry of a positive-rank matrix, also in block row coordinates. |
 | [`Analysis/LinearAlgebra/Gram/SpreadBasisWitness`](Gram/SpreadBasisWitness.lean) | Gram matrices | Theorem `nonzero_first_primary` locates a nonzero entry of the first selected primary column directly from positive primary rank. |
+| [`Analysis/LinearAlgebra/Gram/SpreadBasisFull`](Gram/SpreadBasisFull.lean) | Gram matrices | Theorem `position_of_full_rank` proves that pivot selection fixes each column position of an independent first block. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianRightMapSupport`](Matrices/GaussianRightMapSupport.lean) | Matrix operations | Theorems `nonzero_right_factor_at` and `nonzero_right_factor` extract a nonzero entry from the corresponding column of the right factor of a matrix product. |
 | [`Analysis/LinearAlgebra/Gram/GaussianStackedSupport`](Gram/GaussianStackedSupport.lean) | Gram matrices | Theorem `nonzero_stacked` traces a nonzero entry to the same column in the corresponding input block of a stack of products. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingBinaryFactors`](Fillings/GaussianFillingBinaryFactors.lean) | Fillings | Theorems `principal_factor` and `binary_factor` give the single-slot evaluations. Theorems `value_one_of_factors` and `value_zero_of_factor` pass to the product of minors. |
