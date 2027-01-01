@@ -26,7 +26,7 @@ open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open SpreadMatrixTrace (subst_same)
 open TerminalCoefficientColumn (observations)
-open TerminalLiftCredit (adjusted levelWidth levelProjector queryReader projector_read)
+open TerminalLiftCredit (adjusted levelWidth levelProjector incomingProjection queryReader projector_read)
 open TerminalLiftKernel (Program)
 open TerminalLiftPayload (rates)
 open TerminalLiftPayload.Family (info read observationInput)
@@ -34,6 +34,16 @@ open TerminalRateBudget (scale)
 open TerminalTraceGram (Data)
 
 variable {Γ : List (Fm PTm 1)} (s : Inputs) (x t B I K L v : PTm 1) (ε : PTm 2)
+
+theorem path_coordinates (Z : Program) (size : PTm 2) (o k : PTm 1)
+    (width : Γ ⊢[PRAAx] Z.width o k ≐ levelWidth s x t (nearRank x))
+    (last : Γ ⊢[PRAAx] inst2 (levelProjector size) k o ≐ incomingProjection s x t (nearRank x))
+    (paths : Γ ⊢[PRAAx] Z.carriesAll (levelProjector size) o k) :
+    Γ ⊢[PRAAx] sourceCoordinates s x t (Z.sum o k) (readSource s x t (Z.sum o k) one) one := by
+  have fixed := Z.sum_atLevel _ paths
+  dsimp only [Program.atLevel] at fixed
+  ipra_rw [width,last] at fixed using [subst_same,subst_rightMap]
+  exact readSource_fixed s x t _ one fixed
 
 theorem marked_path_accurate (W : PTm 1) (P : Program) (profile : Data 1)
     (A T U V i j h τ a : PTm 1)
@@ -58,16 +68,14 @@ theorem marked_path_accurate (W : PTm 1) (P : Program) (profile : Data 1)
     (Γ ⊢[PRAAx] accurate F d A T U V i j h τ a p.k x J (p.E*p.F) p.y) := by
   intro d p J F w o Z e C paths output
   refine marked_accurate s x t B I K L v ε W P profile A T U V i j h τ a C
-    srcF srcG six large hB ha (readSource_fixed s x t _ one ?_) output
-  have fixed := Z.sum_atLevel _ paths
+    srcF srcG six large hB ha ?_ output
   have width : Γ ⊢[PRAAx] Z.width o p.k ≐ levelWidth s x t (nearRank x) :=
     last_width s x t B I K L W τ a J (p.E*p.F) i j h U w srcF six large
   have last := projector_read (queryReader W) s x t B I K L (nearRank x) τ a J (p.E*p.F)
     i j h U w srcF six large (pw_one_le Common.one_le_two _)
-  dsimp only [Program.atLevel] at fixed
-  ipra_rw [width,last] at fixed using [subst_same,subst_rightMap]
-  exact fixed
+  exact path_coordinates s x t Z (queryReader W) o p.k width last paths
 
+#print axioms path_coordinates
 #print axioms marked_path_accurate
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLiftBranchCost

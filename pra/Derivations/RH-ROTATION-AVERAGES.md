@@ -4860,6 +4860,19 @@ on those coordinates. This last equality is a hypothesis. A
 sufficiently precise comparison is also enough for the original
 accuracy condition.
 
+**Precision of the marked coordinates.** The
+[computed response](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftMarkedError.lean)
+is the filling matrix applied to the signed branch on the source
+coordinates, independently of the proposed response. For a filling
+matrix with `N` columns and entry bound `H`, the
+[rectangular product estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianColumnError.lean)
+takes a coordinate error of at most `1 / ((N*H+1)*q)` to an error
+of at most `1/q` on each filled row. This works even when `N = 0`
+or `H = 0`. Taking `q` to be the program's response precision gives
+[accuracy of the sampled lift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSampleError.lean)
+under this coordinate bound. Establishing the bound for the arithmetic
+observations remains open.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)
