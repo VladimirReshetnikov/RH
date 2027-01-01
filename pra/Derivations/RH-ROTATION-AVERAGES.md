@@ -4839,6 +4839,27 @@ nonsingular inputs and apply the regular input test to obtain the
 second identity on the full space. The proof also covers an empty
 insertion and arbitrary growth of the ambient dimension.
 
+**Image of the actual sampled program.** At level zero the
+[embedding](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftEmbeddingImage.lean)
+changes only the dimension. At each subsequent edge the increment
+of all three profiles gives the required full-height columns.
+[Reading the controls](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSampleImage.lean)
+therefore gives a transition carrying the incoming flag space into
+the next one. The
+[first step](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSeedImage.lean)
+also injects the single initial coordinate via the seed column.
+
+For any rational frame column and offset, the
+[path theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftPathImage.lean)
+supplies the image conditions for all paths in a generated model.
+In particular the sum has the source coordinates read from its
+marked rows. For this program the
+[exact accuracy test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSampleAccuracy.lean)
+reduces to identifying one observed column with the signed branch
+on those coordinates. This last equality is a hypothesis. A
+sufficiently precise comparison is also enough for the original
+accuracy condition.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

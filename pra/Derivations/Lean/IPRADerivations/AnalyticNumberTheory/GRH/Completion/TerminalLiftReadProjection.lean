@@ -47,6 +47,19 @@ theorem levelProjector_zero (o : PTm 1) :
   rw [inst2,subst_matId]
   exact .eqRefl _
 
+theorem incoming_read (s : Inputs) (x t B I M L j T a J D l q h U v : PTm 1)
+    (src : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x) :
+    let y := (adjusted s x t B I M L).y
+    Γ ⊢[PRAAx] inst2 (projection rowProgram) j (observationInput T a x J D y l q h U v) ≐
+      incomingProjection s x t j := by
+  let z := data s x t B zero
+  let P := adjusted s x t B I M L
+  have split := (TerminalGainArchPlacePartition.cofinal s x t large src.andE₁ six).andE₂
+  exact projection_at rowProgram j T a x J D z.rank (auxiliaryRank x) (x*z.base) z.base
+    (offWeight x z.far z.base) M L P.E (periodAt s x t I M L + extraPeriod s x L) l q h U v split
+
 theorem projector_read (s : Inputs) (x t B I M L j T a J D l q h U v : PTm 1)
     (src : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus)
@@ -55,16 +68,13 @@ theorem projector_read (s : Inputs) (x t B I M L j T a J D l q h U v : PTm 1)
     let y := (adjusted s x t B I M L).y
     Γ ⊢[PRAAx] inst2 (levelProjector size) j (observationInput T a x J D y l q h U v) ≐
       incomingProjection s x t j := by
-  let z := data s x t B zero
-  let P := adjusted s x t B I M L
-  have split := (TerminalGainArchPlacePartition.cofinal s x t large src.andE₁ six).andE₂
   dsimp only [levelProjector]
   rw [initial_dim_at]
   refine (select_one _ _ _ (Common.sg_of_one_le hj)).eqTrans ?_
-  exact projection_at rowProgram j T a x J D z.rank (auxiliaryRank x) (x*z.base) z.base
-    (offWeight x z.far z.base) M L P.E (periodAt s x t I M L + extraPeriod s x L) l q h U v split
+  exact incoming_read s x t B I M L j T a J D l q h U v src six large
 
 #print axioms levelProjector_zero
+#print axioms incoming_read
 #print axioms projector_read
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLiftCredit
