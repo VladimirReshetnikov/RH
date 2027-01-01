@@ -4598,9 +4598,8 @@ Take $c=a$ from the trimmed diagram. We now have both
 [$cPS$ integral and $c^2$ within the expense](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchDenominator.lean).
 The [gain estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchExactGain.lean)
 and the [cleared identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchColumn.lean)
-use this same $c$. The next step is to transfer integrality to
-the source coefficients, including the effect of vanishing pivots.
-Identifying the signed normalization at the embeddings also remains.
+use this same $c$. The transfer to the source coefficients is
+described below.
 
 **Recovering coefficients after a monomial shift.** On the grouped
 power curve every pivot is a power of the parameter $z$. The
@@ -4617,10 +4616,30 @@ $r$ and $s$ columns respectively, and $z^a Xv_r(z)=Yv_s(z)$
 for every nonzero canonical $z$. Comparing the two matrices
 after inserting zero columns at a common width gives
 [coefficient equality after the shift](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianShiftedPowerColumns.lean).
-Thus canonical $X$ has integer entries whenever $Y$ does. To
-apply this to the restriction, assemble the products of minors
-and the signed monomial as an integral polynomial matrix and
-[apply it to the cleared seed](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPolynomialMatrixColumn.lean).
+Thus canonical $X$ has integer entries whenever $Y$ does. We use this to
+[apply the integral polynomial matrix to the cleared seed](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPolynomialMatrixColumn.lean).
+
+**From one seed to all columns.** The [cleared curve identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchCurve.lean)
+has the form $z^a Bv_r(z)=(-1)^s z^b U(z)w$. Here $B$ is the
+restriction applied to the source coefficient table, $w$ is the
+cleared projected seed and $U(z)$ is the
+[action on increasing fillings](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchAction.lean).
+Its entries are products of minors with integer coefficients.
+Thus integrality of $w$ implies
+[integrality of every column of $B$](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBranchCoefficients.lean)
+with the same denominator. Comparing at nonzero parameters suffices
+to recover all coefficients, including the constant column.
+
+For [certified markings](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/TerminalIntegralCoefficientCertificate.lean)
+there are two separate steps. The source certificate supplies
+integer combinations of the source coefficient columns. Applying
+the identity minors on the target then gives an
+[integer matrix in marked coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingMarkedMap.lean).
+The target projection fixes each restricted column. Valid target
+rows and the target certificate therefore give
+[reconstruction](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingMarkedReconstruction.lean)
+of these columns. The [combined restriction result](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingMarkedBranch.lean)
+assumes the indicated witnesses.
 
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),

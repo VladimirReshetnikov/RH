@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalIntegralCoefficientCertificate
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalIntegralCoefficientCertificate
 import IPRADerivations.Foundations.BoundedPairSearch
 
 /-!
