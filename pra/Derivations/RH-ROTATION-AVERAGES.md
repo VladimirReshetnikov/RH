@@ -4126,6 +4126,21 @@ as table codes. This lets the gain argument use the square action
 while the entry calculation uses only the extended source fillings.
 The grid still has the square number of coordinates per place.
 
+**Reading dimensions and budgeting the samples.** The
+[dimension program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftDiagramProgram.lean)
+reads the row data shared by the three blocks and adds their counts.
+At level j it uses the previous shape (index j minus one, truncated
+at zero) in the current dimension. A [permutation of the places](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBlockPermutation.lean)
+carries entire square blocks and leaves each matrix entry at the
+same row and column within the new block.
+
+For the [complex coefficient](Lean/IPRADerivations/Analysis/Integration/Gaussian/Bounds/GaussianGridWeightCap.lean),
+a pointwise modulus at most $3^K+1$ with $K\le 4x^{49}$ suffices
+for both tests when $x\ge 18$. The extra unit allows an absolute
+sampling error. The argument uses the dyadic cap $2^{1+8x^{49}}$,
+whose square is at most $2^{x^{50}}$. Proving the modulus bound
+for the actual translated vacuum remains open.
+
 **Remaining identification.** In the
 [finite kernel sum](../../grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean),
 the [intermediate points](../../grh/Lean/grh/src/New/UpperBound/Objects/LiftChains.lean)

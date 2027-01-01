@@ -1,6 +1,6 @@
 # `Analysis/Integration` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 100 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 101 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -84,6 +84,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Integration/Gaussian/Bounds/GaussianMatrixRows`](Gaussian/Bounds/GaussianMatrixRows.lean) | Gaussian bounds | Theorem `rows` uses the fractions supplied at the signed nodes both for the operator bounds and for the scalar radial test. |
 | [`Analysis/Integration/Gaussian/Bounds/GaussianMatrixObservation`](Gaussian/Bounds/GaussianMatrixObservation.lean) | Gaussian bounds | Theorem `operator_bound` transfers the scalar signed grid estimate to a rectangular matrix program with a common squared gain factor and local radial bounds. |
 | [`Analysis/Integration/Gaussian/Bounds/GaussianMatrixSampleProduct`](Gaussian/Bounds/GaussianMatrixSampleProduct.lean) | Gaussian bounds | Theorems `sample_rightMap` and `weighted_rightMap` move a right factor inside the signed grid observation with exact table equality. |
+| [`Analysis/Integration/Gaussian/Bounds/GaussianGridWeightCap`](Gaussian/Bounds/GaussianGridWeightCap.lean) | Gaussian bounds | Theorems `weights_under` and `weights_sample` derive both the squared modulus test and the logarithmic estimate from one pointwise bound. |
 | [`Analysis/Integration/Gaussian/Fillings/GaussianFillingRestrictedNode`](Gaussian/Fillings/GaussianFillingRestrictedNode.lean) | Gaussian fillings | Theorems `matrix_embedding` and `each_embedding` restrict the normalized filling action to extended inputs at each word. |
 | [`Analysis/Integration/Gaussian/Fillings/GaussianFillingRestrictedGrid`](Gaussian/Fillings/GaussianFillingRestrictedGrid.lean) | Gaussian fillings | Theorem `sample_embedding` replaces the restriction of a square observation by the observation of rectangular matrices. |
 | [`Analysis/Integration/Gaussian/Bounds/GaussianWeightedRows`](Gaussian/Bounds/GaussianWeightedRows.lean) | Gaussian bounds | Theorem `scaled_tests` incorporates a complex coefficient at each signed grid word and retains the same scalar quadrature. |

@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,467 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 2,468 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -863,6 +863,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingEmbedding`](Fillings/GaussianFillingEmbedding.lean) | Selected minors | Theorems `embedding_gram` and `embedding_gain` give an explicit isometry between the two retained filling spaces. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingRestriction`](Fillings/GaussianFillingRestriction.lean) | Selected minors | Theorem `operator_restriction` computes the product with an identity action on any list of valid inputs. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingEmbeddedAction`](Fillings/GaussianFillingEmbeddedAction.lean) | Selected minors | Theorem `operator_embedding` computes the rectangular action directly on extended input fillings. |
+| [`Analysis/LinearAlgebra/Fillings/GaussianFillingBlockPermutation`](Fillings/GaussianFillingBlockPermutation.lean) | Selected minors | Theorems `coordinate_invAll`, `forward_coordinate` and `backward_coordinate` permute the matrix blocks while preserving both entry indices. |
 | [`Analysis/LinearAlgebra/Fillings/GaussianFillingCoordinateCount`](Fillings/GaussianFillingCoordinateCount.lean) | Selected minors | Theorems `coordinateCount_le` and `dimensions_of_assignment` bound all matrix coordinates and all assigned dimensions by the given block bounds. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLastRowGrouping`](Determinants/Expansions/GaussianScalarDeterminantLastRowGrouping.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Groups the actual scalar Leibniz sum by the last row column and binds the grouped terms to the corresponding inserted words. |
 | [`Analysis/LinearAlgebra/Determinants/Expansions/GaussianScalarDeterminantLastRowProduct`](Determinants/Expansions/GaussianScalarDeterminantLastRowProduct.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Splits the actual original term product into the last row entry and the product of the smaller word on the actual column-deleted minor. |
